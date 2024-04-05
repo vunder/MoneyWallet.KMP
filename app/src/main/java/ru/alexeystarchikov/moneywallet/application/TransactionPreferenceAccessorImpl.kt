@@ -176,7 +176,10 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         )
         set(value) {
             _preferences.edit {
-                putInt(PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS, value.value)
+                if (value == TransactionTemplateFields.all)
+                    remove(PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS)
+                else
+                    putInt(PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS, value.value)
             }
         }
     override val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>

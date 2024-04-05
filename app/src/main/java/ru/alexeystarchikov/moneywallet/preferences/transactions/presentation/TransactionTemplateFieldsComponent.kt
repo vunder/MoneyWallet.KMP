@@ -24,7 +24,14 @@ fun TransactionTemplateFieldsComponent(
             TransactionTemplateFields.Tags to stringResource(id = R.string.transaction_editor_field_tags),
         ),
         selected = value.split().toPersistentList(),
-        onSave = { onChange(it.reduce { a, b -> a + b }) }
+        onSave = {
+            onChange(
+                if (it.isEmpty())
+                    TransactionTemplateFields(0)
+                else
+                    it.reduce { a, b -> a + b }
+            )
+        }
     )
 }
 

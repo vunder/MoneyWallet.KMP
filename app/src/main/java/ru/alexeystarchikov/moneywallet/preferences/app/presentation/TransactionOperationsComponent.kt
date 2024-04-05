@@ -32,7 +32,13 @@ fun TransactionOperationsComponent(
             TransactionOperations.ClearLocation to stringResource(id = R.string.transaction_remove_location),
         ),
         selected = value.split().toPersistentList(),
-        onSave = { onChange(it.reduce { a, b -> a + b }) }
+        onSave = {
+            onChange(
+                if (it.isEmpty())
+                    TransactionOperations(0)
+                else
+                    it.reduce { a, b -> a + b })
+        }
     )
 }
 
