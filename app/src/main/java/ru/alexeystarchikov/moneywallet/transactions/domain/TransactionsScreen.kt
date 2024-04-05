@@ -11,5 +11,7 @@ sealed class TransactionsScreen(val route: String) {
     data object ChangeCategory : TransactionsScreen("transactions-change-category")
     data object ClearProject : TransactionsScreen("transactions-clear-project")
     data object ChangeProject : TransactionsScreen("transactions-change-project")
+    data object ClearTags : TransactionsScreen("transactions-clear-tags")
+    data object ChangeTags : TransactionsScreen("transactions-change-tags")
     data object RemoveLocationData : TransactionsScreen("transactions-remove-location-data")
 }

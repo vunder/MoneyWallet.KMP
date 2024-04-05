@@ -388,6 +388,24 @@ fun TransactionsListScreen(
                             )
                             DropdownMenuItem(
                                 text = {
+                                    ContextMenuText(stringResource(id = R.string.transactions_change_tags))
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onActionOverSelection(ActionOverSelection.ChangeTags)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    ContextMenuText(stringResource(id = R.string.transactions_clear_tags))
+                                },
+                                onClick = {
+                                    menuExpanded = false
+                                    onActionOverSelection(ActionOverSelection.ClearTags)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = {
                                     ContextMenuText(stringResource(id = R.string.transaction_remove_location))
                                 },
                                 onClick = {

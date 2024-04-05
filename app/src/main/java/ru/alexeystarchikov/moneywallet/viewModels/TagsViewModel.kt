@@ -32,6 +32,8 @@ class TagsViewModel @Inject constructor(
                 }
             }
 
+    val tagsFlat: Flow<List<String>> = database.tagDao.allTagsFlow
+
     suspend fun setQuery(text: String) {
         query.emit(text)
     }

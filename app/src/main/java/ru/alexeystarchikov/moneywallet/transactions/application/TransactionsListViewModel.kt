@@ -383,6 +383,48 @@ class TransactionsListViewModel @Inject constructor(
         GlobalBus.post(DataChangeNotification("Transaction", transaction))
     }
 
+    fun clearTagsForSelected() {
+        for (transactionId in selectedIds.value) {
+            database.transactionDao[transactionId]?.let { transaction ->
+                changeTagsTransaction(transaction, emptyList())
+                transaction.otherTransactionId?.let {
+                    database.transactionDao[it]?.let { otherTransaction ->
+                        changeTagsTransaction(otherTransaction, emptyList())
+                    }
+                }
+            }
+        }
+        clearSelectedIds()
+    }
+
+    fun changeTagsForSelected(tags: List<String>) {
+        for (transactionId in selectedIds.value) {
+            database.transactionDao[transactionId]?.let { transaction ->
+                changeTagsTransaction(transaction, tags)
+                transaction.otherTransactionId?.let {
+                    database.transactionDao[it]?.let { otherTransaction ->
+                        changeTagsTransaction(otherTransaction, tags)
+                    }
+                }
+            }
+        }
+        clearSelectedIds()
+    }
+
+    private fun changeTagsTransaction(transaction: Transaction, tags: List<String>) {
+        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
+        database.tagDao.clear(transaction.id)
+        tags.forEach { database.tagDao.addTag(transaction.id, it) }
+        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+        GlobalBus.post(
+            TransactionNotificationPair(
+                oldTransactionNotification,
+                newTransactionNotification
+            )
+        )
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
+    }
+
     fun removeLocationForSelected() {
         var hasChanged = false
         for (transactionId in selectedIds.value) {

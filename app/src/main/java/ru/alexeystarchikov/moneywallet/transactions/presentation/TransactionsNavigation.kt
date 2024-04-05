@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.transactions.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -23,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Categor
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.DeleteSelectedDialogContent
@@ -30,8 +32,11 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ChangeTagsDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearProjectDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearReceiverDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearTagsDialogContent
+import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
 @Composable
 fun TransactionsNavigation(
@@ -101,6 +106,12 @@ fun TransactionsNavigation(
 
                         ActionOverSelection.ClearProject ->
                             navController.navigate(TransactionsScreen.ClearProject.route)
+
+                        ActionOverSelection.ClearTags ->
+                            navController.navigate(TransactionsScreen.ClearTags.route)
+
+                        ActionOverSelection.ChangeTags ->
+                            navController.navigate(TransactionsScreen.ChangeTags.route)
 
                         ActionOverSelection.RemoveLocationData ->
                             navController.navigate(TransactionsScreen.RemoveLocationData.route)
@@ -290,6 +301,57 @@ fun TransactionsNavigation(
                         confirmationDialog = true
                     },
                     isSearchActive = projectsViewModel.activateProjectSearch
+                )
+            }
+        }
+
+        dialog(route = TransactionsScreen.ClearTags.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+
+            ClearTagsDialogContent(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.clearTagsForSelected()
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
+        }
+
+        dialog(route = TransactionsScreen.ChangeTags.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            var confirmationDialog by remember { mutableStateOf(false) }
+            val selectedTags = remember { mutableStateListOf<String>() }
+
+            if (confirmationDialog) {
+                if (selectedTags.isEmpty()) {
+                    navController.popBackStack()
+                } else {
+                    ChangeTagsDialog(
+                        names = selectedTags.joinToString(", "),
+                        count = selectedItems.size,
+                        onConfirm = {
+                            transactionsViewModel.changeTagsForSelected(selectedTags)
+                            navController.popBackStack()
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
+                }
+            } else {
+                val tagsViewModel = hiltViewModel<TagsViewModel>()
+                val tags by tagsViewModel.tagsFlat.collectAsState(initial = emptyList())
+
+                SelectTagsDialogContent(
+                    tags = tags.toImmutableList(),
+                    selected = selectedTags,
+                    onConfirm = { confirmationDialog = true },
+                    onDismiss = { navController.popBackStack() }
                 )
             }
         }

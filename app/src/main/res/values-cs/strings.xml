@@ -570,6 +570,12 @@ Are you sure to restore this backup?</string>
     <string name="transactions_change_project">Change project</string>
     <string name="transactions_change_project_title">Changing project</string>
     <string name="transactions_change_project_message">Change project to \"%1$s\" for %2$d transaction(s)\nIn case transaction has splits all splits would get this project</string>
+    <string name="transactions_clear_tags">Clear tags</string>
+    <string name="transactions_clear_tags_title">Clearing tags</string>
+    <string name="transactions_clear_tags_message">Clear all tags for %1$d transaction(s)</string>
+    <string name="transactions_change_tags">Change tags</string>
+    <string name="transactions_change_tags_title">Changing tags</string>
+    <string name="transactions_change_tags_message">Change tags \"%1$s\" for %2$d transaction(s)</string>
     <string name="transactions_remove_location_title">Removing location</string>
     <string name="transactions_remove_location_message">Remove location from %1$d selected transaction(s)</string>
     <string name="transactions_filter_total_sum">Filtered: %1$s (%2$d)</string>

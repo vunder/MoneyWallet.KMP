@@ -10,5 +10,7 @@ sealed interface ActionOverSelection {
     data object ChangeCategory : ActionOverSelection
     data object ClearProject : ActionOverSelection
     data object ChangeProject : ActionOverSelection
+    data object ClearTags : ActionOverSelection
+    data object ChangeTags : ActionOverSelection
     data object RemoveLocationData : ActionOverSelection
 }

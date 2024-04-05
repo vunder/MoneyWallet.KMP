@@ -49,6 +49,9 @@ abstract class TagDao {
     @get:Query("SELECT Name FROM Tags ORDER BY Name")
     abstract val allTags: List<String>
 
+    @get:Query("SELECT Name FROM Tags ORDER BY Name")
+    abstract val allTagsFlow: Flow<List<String>>
+
     @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")
     abstract fun getTags(transactionId: UUID): List<String>
 
@@ -72,4 +75,7 @@ abstract class TagDao {
 
     @Query("SELECT COUNT(*) FROM Tags WHERE Id=:tagId")
     abstract fun tagUsage(tagId: UUID): Int
+
+    @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId")
+    abstract fun clear(transactionId: UUID)
 }
