@@ -1,0 +1,96 @@
+package ru.alexeystarchikov.moneywallet.transactions.presentation
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChipDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
+import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
+
+@Composable
+fun RowScope.SelectedToolbarIcons(
+    transactionOperations: TransactionOperations,
+    singleSelection: Boolean,
+    onAction: (ActionOverSelection) -> Unit
+) {
+    // Confirm
+    if (transactionOperations.contains(TransactionOperations.Confirm))
+        IconButton(onClick = { onAction(ActionOverSelection.Confirm) }) {
+            DrawableResource(
+                modifier = Modifier.size(InputChipDefaults.AvatarSize),
+                drawableResId = R.drawable.ic_confirmed_black_24dp,
+                contentDescription = stringResource(id = R.string.transaction_confirm)
+            )
+        }
+    // Delete
+    if (transactionOperations.contains(TransactionOperations.Delete))
+        IconButton(onClick = { onAction(ActionOverSelection.Delete) }) {
+            Icon(
+                Icons.Default.Delete,
+                stringResource(id = R.string.budget_delete)
+            )
+        }
+    if (singleSelection) {
+        // Duplicate
+        if (transactionOperations.contains(TransactionOperations.Duplicate))
+            IconButton(onClick = { onAction(ActionOverSelection.Duplicate) }) {
+                Icon(
+                    Icons.Default.ContentCopy,
+                    stringResource(id = R.string.transaction_duplicate)
+                )
+            }
+        // Schedule
+        if (transactionOperations.contains(TransactionOperations.Schedule))
+            IconButton(onClick = { onAction(ActionOverSelection.Schedule) }) {
+                Icon(
+                    Icons.Default.Schedule,
+                    stringResource(id = R.string.transaction_schedule)
+                )
+            }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSelectedToolbarIconsSingleSelection() {
+    AppTheme {
+        Row {
+            SelectedToolbarIcons(
+                TransactionOperations(
+                    (0..12).sumOf { 1 shl it }
+                ),
+                singleSelection = true,
+                onAction = {}
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewSelectedToolbarIconsMiltipleSelection() {
+    AppTheme {
+        Row {
+            SelectedToolbarIcons(
+                TransactionOperations(
+                    (0..12).sumOf { 1 shl it }
+                ),
+                singleSelection = false,
+                onAction = {}
+            )
+        }
+    }
+}

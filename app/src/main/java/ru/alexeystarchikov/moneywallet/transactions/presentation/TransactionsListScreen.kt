@@ -5,21 +5,14 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -46,10 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.paging.compose.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.models.ReviewType
-import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
-import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
@@ -196,41 +186,7 @@ fun TransactionsListScreen(
                         }
                     } else {
                         // When has selection
-                        // Confirm
-                        if (transactionOperations.contains(TransactionOperations.Confirm))
-                            IconButton(onClick = { onActionOverSelection(ActionOverSelection.Confirm) }) {
-                                DrawableResource(
-                                    modifier = Modifier.size(InputChipDefaults.AvatarSize),
-                                    drawableResId = R.drawable.ic_confirmed_black_24dp,
-                                    contentDescription = stringResource(id = R.string.transaction_confirm)
-                                )
-                            }
-                        // Delete
-                        if (transactionOperations.contains(TransactionOperations.Delete))
-                            IconButton(onClick = { onActionOverSelection(ActionOverSelection.Delete) }) {
-                                Icon(
-                                    Icons.Default.Delete,
-                                    stringResource(id = R.string.budget_delete)
-                                )
-                            }
-                        if (selectedItems.size == 1) {
-                            // Duplicate
-                            if (transactionOperations.contains(TransactionOperations.Duplicate))
-                                IconButton(onClick = { onActionOverSelection(ActionOverSelection.Duplicate) }) {
-                                    Icon(
-                                        Icons.Default.ContentCopy,
-                                        stringResource(id = R.string.transaction_duplicate)
-                                    )
-                                }
-                            // Schedule
-                            if (transactionOperations.contains(TransactionOperations.Schedule))
-                                IconButton(onClick = { onActionOverSelection(ActionOverSelection.Schedule) }) {
-                                    Icon(
-                                        Icons.Default.Schedule,
-                                        stringResource(id = R.string.transaction_schedule)
-                                    )
-                                }
-                        }
+                        SelectedToolbarIcons(transactionOperations, selectedItems.size == 1, onActionOverSelection)
                         // Group operations menu
                         SelectedMoreMenu(transactionOperations, onActionOverSelection)
                     }

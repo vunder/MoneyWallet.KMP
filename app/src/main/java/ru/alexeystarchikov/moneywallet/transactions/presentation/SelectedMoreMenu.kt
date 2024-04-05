@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transactions.presentation
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
@@ -17,7 +18,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 
 @Composable
-fun SelectedMoreMenu(
+fun RowScope.SelectedMoreMenu(
     transactionOperations: TransactionOperations,
     onAction: (ActionOverSelection) -> Unit
 ) {

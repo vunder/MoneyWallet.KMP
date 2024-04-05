@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transactions.presentation
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -16,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 
 @Composable
-fun FilteringToolbarButton(
+fun RowScope.FilteringToolbarButton(
     filterMode: TransactionFilterModeEnum,
     onChange:(TransactionFilterModeEnum)->Unit
 ) {
