@@ -82,6 +82,7 @@ fun TransactionsPreferencesContent() {
     val fnsSignedIn = viewModel.fnsSignedIn.collectAsState()
     val fnsLogin = viewModel.fnsLogin.collectAsState()
     val fnsPassword = viewModel.fnsPassword.collectAsState()
+    val transactionTemplateFields by viewModel.transactionTemplateFields.collectAsState()
 
     val scrollState = rememberScrollState()
     var fnsLoginItemPosition by remember { mutableFloatStateOf(0f) }
@@ -120,6 +121,11 @@ fun TransactionsPreferencesContent() {
             DateFormatComponent(
                 value = dateFormat,
                 onChange = viewModel::setDateFormat
+            )
+
+            TransactionTemplateFieldsComponent(
+                value = transactionTemplateFields,
+                onChange = viewModel::setTransactionTemplateFields
             )
         }
 

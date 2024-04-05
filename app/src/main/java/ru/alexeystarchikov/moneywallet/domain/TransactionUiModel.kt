@@ -34,7 +34,10 @@ data class TransactionUiModel(
             yearProvider: (Date) -> Int?,
             dateProvider: (Date) -> String,
             timeProvider: (Date) -> String,
-            memoProcessor: MemoProcessor
+            memoProcessor: MemoProcessor,
+            hasReceiver: Boolean = true,
+            hasProject: Boolean = true,
+            hasMemo: Boolean = true
         ): TransactionUiModel {
             val amountText = details.currency.amountToText(details.transaction.amount)
 
@@ -60,16 +63,19 @@ data class TransactionUiModel(
                 },
                 isConfirmed = details.transaction.isConfirmed,
                 number = details.transaction.number,
-                memo = memoProcessor.processTemplates(details.transaction.memo, details.transaction.date),
+                memo = if (hasMemo) memoProcessor.processTemplates(
+                    details.transaction.memo,
+                    details.transaction.date
+                ) else null,
                 contact = details.transaction.contact,
                 hasSplits = details.hasSplits,
                 hasLocation = details.hasLocation,
                 hasImages = details.hasImages,
                 accountName = details.accountName,
                 accountType = details.accountType,
-                receiverName = details.receiverName,
+                receiverName = if (hasReceiver) details.receiverName else null,
                 categoryName = details.categoryName,
-                projectName = details.projectName,
+                projectName = if (hasProject) details.projectName else null,
                 otherAccountName = details.otherAccountName,
                 otherAccountType = details.otherAccountType
             )

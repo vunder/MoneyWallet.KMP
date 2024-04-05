@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -76,10 +77,11 @@ class TransactionsListViewModel @Inject constructor(
             )
             val config = PagingConfig(
                 enablePlaceholders = false,
-                prefetchDistance = 50,
-                pageSize = 25,
-                initialLoadSize = 50,
-                maxSize = 200 // Must be at least pageSize + 2*prefetchDist
+                pageSize = 100
+//                prefetchDistance = 50,
+//                pageSize = 25,
+//                initialLoadSize = 50,
+//                maxSize = 200 // Must be at least pageSize + 2*prefetchDist
             )
             Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
         }
@@ -106,13 +108,21 @@ class TransactionsListViewModel @Inject constructor(
                     null
             }
 
+            val fields = transactionPrefsAccessor.transactionTemplateFields
+            val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+            val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+            val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+
             list.map {
                 TransactionUiModel.from(
                     it,
                     yearProvider,
                     dateProvider,
                     timeProvider,
-                    memoProcessor
+                    memoProcessor,
+                    hasReceiver = hasReceiverField,
+                    hasProject = hasProjectField,
+                    hasMemo = hasMemoField
                 )
             }
         }
