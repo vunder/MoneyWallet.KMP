@@ -448,4 +448,12 @@ class TransactionsListViewModel @Inject constructor(
         if (hasChanged)
             _forceUpdate.update { it + 1 }
     }
+
+    val transactionOperations
+        get() = applicationPrefsAccessor.transactionOperationsFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                applicationPrefsAccessor.transactionOperations
+            )
 }
