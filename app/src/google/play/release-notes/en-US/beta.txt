@@ -1,8 +1,4 @@
-Updated application preferences UI
-Added configuration for start month of dashboard yearly value
-Fixed transaction image removal
-Fixed database restore
-Fixed currencies list screen state
-Fixed OneDrive auto backup
-Fixed titles for scheduled transactions
+Updated list of transactions UI
+Configurable list of operation over the selected transactions
+New operations over the selected transactions: clear receiver, clear project, change tags, clear tags
 Improved app stability in some cases
