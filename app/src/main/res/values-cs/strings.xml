@@ -419,6 +419,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_trn_preserve_decimals_summary">Always preserve decimal places for amount values</string>
     <string name="prefs_trn_autogenerate_number">Automatically generate number</string>
     <string name="prefs_trn_autogenerate_number_summary">When turned on generates transaction number automatically once you are creating new transaction or changing account within new transaction</string>
+    <string name="prefs_trn_transaction_template_fields">Transaction template fields</string>
     <string name="prefs_database_section_backup">Zálohovat data</string>
     <string name="prefs_backup">Zálohovat data</string>
     <string name="prefs_backup_description">Vytvoření aktuální zálohy databáze</string>

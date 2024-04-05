@@ -424,6 +424,7 @@
     <string name="prefs_trn_preserve_decimals_summary">Всегда полностью отображать десятичные дроби в суммах</string>
     <string name="prefs_trn_autogenerate_number">Автозаполнение номера платежа</string>
     <string name="prefs_trn_autogenerate_number_summary">При включении автоматически генерирует значение номера при создании нового платежа, а также при изменении счета нового платежа</string>
+    <string name="prefs_trn_transaction_template_fields">Поля шаблона платежа</string>
     <string name="prefs_database_section_backup">Архивация</string>
     <string name="prefs_backup">Архивация</string>
     <string name="prefs_backup_description">Создать архивную копию базы данных</string>
