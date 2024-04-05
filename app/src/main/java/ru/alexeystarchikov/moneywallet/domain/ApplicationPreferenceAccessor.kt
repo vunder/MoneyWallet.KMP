@@ -19,6 +19,8 @@ interface ApplicationPreferenceAccessor {
     val yearlyDashboardValuesMonthFlow: Flow<Int>
     var extendedPreferences: Boolean
     val extendedPreferencesFlow: Flow<Boolean>
+    var transactionOperations: TransactionOperations
+    val transactionOperationsFlow: Flow<TransactionOperations>
 
     fun resetDashboard()
 }
