@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Tag
@@ -34,8 +35,8 @@ class TagsViewModel @Inject constructor(
 
     val tagsFlat: Flow<List<String>> = database.tagDao.allTagsFlow
 
-    suspend fun setQuery(text: String) {
-        query.emit(text)
+    fun setQuery(text: String) {
+        query.update { text }
     }
 
     fun delete(tag: Tag) {
