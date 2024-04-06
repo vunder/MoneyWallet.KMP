@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.transactions.presentation
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -23,9 +24,10 @@ fun TransactionsListContent(
     LazyColumn(modifier = modifier) {
         items(
             count = transactions.itemCount,
-            key = { transactions[it]?.id ?: UUID.randomUUID() }
+            key = { transactions[it]?.id?.toString() ?: it.toString() }
         ) { index ->
-            val transaction = transactions[index]!!
+            val transaction = transactions[index]
+            if (transaction != null)
             TransactionListItem(
                 item = transaction,
                 onClick = { onItemClick(transaction.id) },
@@ -35,6 +37,8 @@ fun TransactionsListContent(
                     .padding(horizontal = 10.dp),
                 isSelected = selectedItems.contains(transaction.id)
             )
+            else
+                Text("TRANSACTION PLACEHOLDER")
         }
         // transactions.loadState.refresh - FIRST LOAD
         // transactions.loadState.append - Pagination

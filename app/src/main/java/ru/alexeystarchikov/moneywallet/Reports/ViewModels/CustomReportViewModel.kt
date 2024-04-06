@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.cachedIn
 import androidx.paging.map
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.kizitonwose.calendar.core.atStartOfMonth
@@ -35,10 +36,11 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -58,7 +60,7 @@ import javax.inject.Inject
 @Stable
 open class CustomReportViewModel @Inject constructor(
     protected val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor,
+    private val preferenceAccessor: TransactionPreferenceAccessor,
 ) : ViewModel() {
     private lateinit var memoProcessor: MemoProcessor
     private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())
@@ -78,7 +80,8 @@ open class CustomReportViewModel @Inject constructor(
     private val _configurationChangeCounter = MutableStateFlow(0)
     val configurationChangeCounter = _configurationChangeCounter.asStateFlow()
 
-    val preserveDecimals get() = preferenceAccessor.preserveDecimals
+    val preserveDecimals
+        get() = preferenceAccessor.preserveDecimals
 
     fun setPresenter(presenter: ReportPresenter, context: Context) =
         setPresenter(presenter, context, false)
@@ -483,16 +486,27 @@ open class CustomReportViewModel @Inject constructor(
                     null
             }
 
+            val fields = preferenceAccessor.transactionTemplateFields
+            val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+            val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+            val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+            val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+
             list.map {
                 TransactionUiModel.from(
                     it,
                     yearProvider,
                     dateProvider,
                     timeProvider,
-                    memoProcessor
+                    memoProcessor,
+                    hasReceiver = hasReceiverField,
+                    hasProject = hasProjectField,
+                    hasMemo = hasMemoField,
+                    hasTags = hasTagsField
                 )
             }
         }
+        .cachedIn(viewModelScope)
 
     companion object {
         const val MAX_PARENT_LEVEL = 128

@@ -20,10 +20,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import kotlinx.collections.immutable.PersistentList
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun ReportSimpleSelector(
@@ -69,7 +71,7 @@ fun ReportSimpleSelector(
                     ReportSimpleItem(
                         firstLine = report.name,
                         secondLine = report.description ?: "",
-                        hasIcon = report.configName == selectedReport.configName && report.reportType == selectedReport.reportType
+//                        hasIcon = report.configName == selectedReport.configName && report.reportType == selectedReport.reportType
                     )
 //                        ListItem(
 //                            headlineContent = { Text(text = report.name) },
@@ -90,7 +92,7 @@ fun ReportSimpleSelector(
 }
 
 @Composable
-private fun ReportSimpleItem(firstLine: String, secondLine: String, hasIcon: Boolean) {
+private fun ReportSimpleItem(firstLine: String, secondLine: String) {
     Column(modifier = Modifier.padding(vertical = 8.dp)) {
         Text(
             text = firstLine,
@@ -100,5 +102,13 @@ private fun ReportSimpleItem(firstLine: String, secondLine: String, hasIcon: Boo
             text = secondLine,
             style = MaterialTheme.typography.bodyMedium
         )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewReportSimpleItem() {
+    AppTheme {
+        ReportSimpleItem("Report", "Some repost description")
     }
 }

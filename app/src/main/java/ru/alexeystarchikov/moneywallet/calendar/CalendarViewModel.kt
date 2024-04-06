@@ -9,12 +9,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
@@ -31,7 +32,7 @@ import javax.inject.Inject
 class CalendarViewModel @Inject constructor(
     private val useCases: CalendarUseCases,
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor,
+    private val preferenceAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
     private val _currentMonthFlow = MutableStateFlow(YearMonth.now())
@@ -80,6 +81,12 @@ class CalendarViewModel @Inject constructor(
                     database.transactionDao
                         .getTransactionsDetails(date)
                         .map { list ->
+                            val fields = preferenceAccessor.transactionTemplateFields
+                            val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+                            val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+                            val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+                            val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+
                             list.map {
                                 it.currency.setPreserveDecimals(preserveDecimals)
                                 TransactionUiModel.from(
@@ -87,7 +94,11 @@ class CalendarViewModel @Inject constructor(
                                     yearProvider,
                                     dateProvider,
                                     timeProvider,
-                                    memoProcessor
+                                    memoProcessor,
+                                    hasReceiver = hasReceiverField,
+                                    hasProject = hasProjectField,
+                                    hasMemo = hasMemoField,
+                                    hasTags = hasTagsField
                                 )
                             }
                         }

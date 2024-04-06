@@ -7,14 +7,27 @@ import androidx.paging.map
 import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.*
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
@@ -23,20 +36,25 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.math.MathContext
 import java.text.DateFormat
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class BudgetDetailsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor,
+    private val preferenceAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
@@ -68,8 +86,8 @@ class BudgetDetailsViewModel @Inject constructor(
             .combine(
                 database.currencyRepo.mainCurrency
                     .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
-            ) { budget, currency ->
-                budget.toBudgetInfo(currency)
+            ) { b, c ->
+                b.toBudgetInfo(c)
             }
 
     val statistics
@@ -139,6 +157,11 @@ class BudgetDetailsViewModel @Inject constructor(
                                 null
                         }
                         val preserveDecimals = preferenceAccessor.preserveDecimals
+                        val fields = preferenceAccessor.transactionTemplateFields
+                        val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+                        val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+                        val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+                        val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
                         pagingData.map {
                             it.currency.setPreserveDecimals(preserveDecimals)
@@ -147,7 +170,11 @@ class BudgetDetailsViewModel @Inject constructor(
                                 yearProvider,
                                 dateProvider,
                                 timeProvider,
-                                memoProcessor
+                                memoProcessor,
+                                hasReceiver = hasReceiverField,
+                                hasProject = hasProjectField,
+                                hasMemo = hasMemoField,
+                                hasTags = hasTagsField
                             )
                         }
                     }

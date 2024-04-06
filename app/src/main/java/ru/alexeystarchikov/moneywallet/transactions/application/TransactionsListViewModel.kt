@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.cachedIn
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -76,7 +77,7 @@ class TransactionsListViewModel @Inject constructor(
                 applicationPrefsAccessor.yearlyDashboardValuesMonth
             )
             val config = PagingConfig(
-                enablePlaceholders = false,
+                enablePlaceholders = true,
                 pageSize = 100
 //                prefetchDistance = 50,
 //                pageSize = 25,
@@ -128,6 +129,7 @@ class TransactionsListViewModel @Inject constructor(
                 )
             }
         }
+        .cachedIn(viewModelScope)
 
     val selectedAmountText = combine(
         database.currencyRepo.mainCurrency,
