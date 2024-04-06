@@ -549,7 +549,8 @@ SELECT
     Category.FullName AS CategoryName,
     Project.FullName AS ProjectName,
     OtherAccount.Name AS OtherAccountName,
-    OtherAccount.Type AS OtherAccountType
+    OtherAccount.Type AS OtherAccountType,
+    (SELECT group_concat(Tags.Name,'|') FROM TagTransaction JOIN Tags ON Tags.Id=TagTransaction.TagId WHERE TagTransaction.TransactionID=t.TransactionID) AS Tags
 FROM `Transaction` t
 LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID
 JOIN Account ON Account.AccountID=t.AccountAccountID
