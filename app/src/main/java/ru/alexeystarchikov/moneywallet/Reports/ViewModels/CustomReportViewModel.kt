@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
+import androidx.paging.insertSeparators
 import androidx.paging.map
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.kizitonwose.calendar.core.atStartOfMonth
@@ -512,6 +513,15 @@ open class CustomReportViewModel @Inject constructor(
                     hasTags = hasTagsField
                 )
             }
+                .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
+                    if (preferenceAccessor.groupTransactions
+                        && after != null
+                        && before?.date?.dayMonth != after.date.dayMonth
+                    )
+                        TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
+                    else
+                        null
+                }
         }
         .cachedIn(viewModelScope)
 
