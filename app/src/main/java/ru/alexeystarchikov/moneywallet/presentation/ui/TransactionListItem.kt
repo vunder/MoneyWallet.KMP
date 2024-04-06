@@ -241,7 +241,7 @@ fun TransactionListItem(
                                 .background(MaterialTheme.colorScheme.inverseOnSurface, RoundedCornerShape(35))
                                 .padding(horizontal = 4.dp),
                             text = it,
-                            style = MaterialTheme.typography.labelSmall
+                            style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
                         )
                     }
                 }
@@ -392,5 +392,21 @@ fun PreviewIncomeSelected() {
             projectName = "Work"
         ),
         isSelected = true
+    )
+}
+
+@Preview(heightDp = 90)
+@Composable
+fun PreviewTags() {
+    TransactionListItem(
+        TransactionUiModel(
+            amount = Amount.IncomeAmount("$136543.89"),
+            memo = "Monthly salary for Nov 2023",
+            isConfirmed = true,
+            accountName = "CitiBank",
+            categoryName = "Incomes:Salary",
+            projectName = "Work",
+            tags = listOf("foo", "Goo", "boo-moo")
+        )
     )
 }
