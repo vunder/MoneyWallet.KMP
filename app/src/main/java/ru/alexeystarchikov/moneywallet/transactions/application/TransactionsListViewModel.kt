@@ -5,11 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -71,7 +73,7 @@ class TransactionsListViewModel @Inject constructor(
         filter
     ) { reviewType, pattern, filter -> Triple(reviewType, pattern, filter) }
 
-    val transactions = commonParameters
+    val transactions: Flow<PagingData<TransactionUiModel>> = commonParameters
         .combine(_forceUpdate) { source, _ -> source }
         .flatMapLatest {
             val factory = database.transactionDao.getReviewTransactions(
@@ -117,7 +119,11 @@ class TransactionsListViewModel @Inject constructor(
                     time = it
                 }
 
-                LocalDate.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DAY_OF_MONTH])
+                LocalDate.of(
+                    calendar[Calendar.YEAR],
+                    calendar[Calendar.MONTH] + 1,
+                    calendar[Calendar.DAY_OF_MONTH]
+                )
             }
 
             val fields = transactionPrefsAccessor.transactionTemplateFields
@@ -126,29 +132,43 @@ class TransactionsListViewModel @Inject constructor(
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
-            pagingData.map {
-                TransactionUiModel.DataUiModel.from(
-                    it,
-                    dayMonthProvider,
-                    yearProvider,
-                    dateProvider,
-                    timeProvider,
-                    memoProcessor,
-                    hasReceiver = hasReceiverField,
-                    hasProject = hasProjectField,
-                    hasMemo = hasMemoField,
-                    hasTags = hasTagsField
-                )
-            }
-                .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
-                    if (transactionPrefsAccessor.groupTransactions
-                        && after != null
-                        && before?.date?.dayMonth != after.date.dayMonth
+            return@map if (transactionPrefsAccessor.groupTransactions)
+                pagingData.map {
+                    TransactionUiModel.DataUiModel.from(
+                        it,
+                        dayMonthProvider,
+                        yearProvider,
+                        dateProvider,
+                        timeProvider,
+                        memoProcessor,
+                        hasReceiver = hasReceiverField,
+                        hasProject = hasProjectField,
+                        hasMemo = hasMemoField,
+                        hasTags = hasTagsField
                     )
-                        TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
-                    else
-                        null
                 }
+                    .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
+                        if (after != null && before?.date?.dayMonth != after.date.dayMonth)
+                            TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
+                        else
+                            null
+                    }
+            else
+                pagingData.map {
+                    TransactionUiModel.DataUiModel.from(
+                        it,
+                        dayMonthProvider,
+                        yearProvider,
+                        dateProvider,
+                        timeProvider,
+                        memoProcessor,
+                        hasReceiver = hasReceiverField,
+                        hasProject = hasProjectField,
+                        hasMemo = hasMemoField,
+                        hasTags = hasTagsField
+                    ) as TransactionUiModel
+                }
+
         }
         .cachedIn(viewModelScope)
 
