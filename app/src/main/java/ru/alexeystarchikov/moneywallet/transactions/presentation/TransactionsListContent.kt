@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transactions.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
@@ -10,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
+import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
 import java.util.UUID
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -22,24 +24,37 @@ fun TransactionsListContent(
     modifier: Modifier
 ) {
     LazyColumn(modifier = modifier) {
-        items(
-            count = transactions.itemCount,
-            key = { transactions[it]?.id?.toString() ?: it.toString() }
-        ) { index ->
-            val transaction = transactions[index]
-            if (transaction != null)
-            TransactionListItem(
-                item = transaction,
-                onClick = { onItemClick(transaction.id) },
-                onLongClick = { onItemLongClick(transaction.id) },
-                modifier = Modifier
-                    .animateItemPlacement()
-                    .padding(horizontal = 10.dp),
-                isSelected = selectedItems.contains(transaction.id)
-            )
-            else
-                Text("TRANSACTION PLACEHOLDER")
+        for (index in 0..<transactions.itemCount) {
+            when (val item = transactions[index]) {
+                is TransactionUiModel.SeparatorUiModel ->
+                    stickyHeader(key = item.text, contentType = 0) {
+                        TransactionsGroupDayHeader(
+                            modifier = Modifier.fillMaxWidth().animateItemPlacement(),
+                            text = item.text
+                        )
+                    }
+                is TransactionUiModel.DataUiModel ->
+                    item(key = item.id, contentType = 1) {
+                        TransactionListItem(
+                            item = item,
+                            onClick = { onItemClick(item.id) },
+                            onLongClick = { onItemLongClick(item.id) },
+                            modifier = Modifier
+                                .animateItemPlacement()
+                                .padding(horizontal = 10.dp),
+                            isSelected = selectedItems.contains(item.id)
+                        )
+                    }
+                else ->
+                    item(key = index, contentType = 2) {
+                        Text(
+                            modifier = Modifier.animateItemPlacement(),
+                            text = "TRANSACTION PLACEHOLDER"
+                        )
+                    }
+            }
         }
+
         // transactions.loadState.refresh - FIRST LOAD
         // transactions.loadState.append - Pagination
 //            if (transactions.loadState.refresh is LoadState.Loading) {

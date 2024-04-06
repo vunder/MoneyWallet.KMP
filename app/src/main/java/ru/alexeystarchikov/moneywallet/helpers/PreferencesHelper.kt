@@ -110,6 +110,7 @@ object PreferencesHelper {
     const val ANALYTICS_ENABLED = "analytics_enabled"
     const val TRANSACTION_OPERATIONS = "transaction_operations"
     const val TRANSACTION_TEMPLATE_FIELDS = "transaction_template_fields"
+    const val GROUP_TRANSACTIONS = "group_transactions"
 
     // Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -687,9 +688,15 @@ object PreferencesHelper {
                     TRANSACTION_OPERATIONS,
                     value!!.toInt()
                 )
+
                 APPLICATION_PREFIX + "transaction_template_fields" -> editor.putInt(
                     TRANSACTION_TEMPLATE_FIELDS,
                     value!!.toInt()
+                )
+
+                APPLICATION_PREFIX + "group_transactions" -> editor.putBoolean(
+                    GROUP_TRANSACTIONS,
+                    java.lang.Boolean.parseBoolean(value)
                 )
             }
         }
@@ -1468,6 +1475,13 @@ object PreferencesHelper {
             APPLICATION_PREFIX + "transaction_template_fields",
             TRANSACTION_TEMPLATE_FIELDS,
             0,
+            preferences,
+            dao
+        )
+        updateOrRemoveOptionsValue(
+            APPLICATION_PREFIX + "group_transactions",
+            GROUP_TRANSACTIONS,
+            false,
             preferences,
             dao
         )

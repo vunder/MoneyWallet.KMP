@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Date
@@ -217,6 +218,7 @@ fun PreviewScheduledIncome() {
             memo = "Weekly check",
             date = TransactionDate(
                 year = null,
+                dayMonth = LocalDate.now().plusDays(1),
                 dateText = "20.11",
                 timeText = "",
                 value = Date.from(
@@ -244,6 +246,7 @@ fun PreviewScheduledExpense() {
             memo = "Some new clothes",
             date = TransactionDate(
                 year = null,
+                dayMonth = LocalDate.now(),
                 dateText = "20.11",
                 timeText = "",
                 value = Date()
@@ -266,6 +269,7 @@ fun PreviewScheduledTransfer() {
             memo = "Money flow",
             date = TransactionDate(
                 year = null,
+                dayMonth = LocalDate.now().plusDays(1),
                 dateText = "20.11",
                 timeText = "",
                 value = Date.from(

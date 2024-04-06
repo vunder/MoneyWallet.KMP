@@ -1,0 +1,50 @@
+package ru.alexeystarchikov.moneywallet.preferences.transactions.application
+
+import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import java.util.UUID
+
+class ChangeCategoryUseCase(
+    private val database: MoneyWalletDatabase
+) {
+    operator fun invoke(categoryId: UUID, transactionIds: List<UUID>) {
+        for (transactionId in transactionIds) {
+            database.transactionDao[transactionId]?.let { transaction ->
+                changeCategoryTransaction(transaction, categoryId)
+                transaction.otherTransactionId?.let {
+                    database.transactionDao[it]?.let { otherTransaction ->
+                        changeCategoryTransaction(otherTransaction, categoryId)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun changeCategoryTransaction(transaction: Transaction, categoryId: UUID) {
+        if (transaction.otherTransactionId == null) {
+            val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
+            if (database.transactionDao.hasSplits(transaction.id)) {
+                //Updating split's project
+                for (split in database.transactionDao.getSplits(transaction.id)) {
+                    split.categoryId = categoryId
+                    database.transactionDao.update(split)
+                }
+            } else {
+                transaction.categoryId = categoryId
+                database.transactionDao.update(transaction)
+            }
+            val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+            GlobalBus.post(
+                TransactionNotificationPair(
+                    oldTransactionNotification,
+                    newTransactionNotification
+                )
+            )
+            GlobalBus.post(DataChangeNotification("Transaction", transaction))
+        }
+    }
+}

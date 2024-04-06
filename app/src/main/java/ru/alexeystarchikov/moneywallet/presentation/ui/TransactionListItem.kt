@@ -39,12 +39,13 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import java.time.LocalDate
 import java.util.Date
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun TransactionListItem(
-    item: TransactionUiModel,
+    item: TransactionUiModel.DataUiModel,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
@@ -275,7 +276,7 @@ fun TransactionListItem(
 }
 
 @Composable
-private fun getSourceString(item: TransactionUiModel): String {
+private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         if (item.accountType == AccountType.Loan)
             return stringResource(
@@ -305,7 +306,7 @@ private fun getSourceString(item: TransactionUiModel): String {
 }
 
 @Composable
-private fun getDestString(item: TransactionUiModel): String {
+private fun getDestString(item: TransactionUiModel.DataUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         return if (item.accountType == AccountType.Loan)
             "[${item.accountName ?: "<unknown>"}]"
@@ -324,7 +325,7 @@ private fun getDestString(item: TransactionUiModel): String {
 @Composable
 fun PreviewIncome() {
     TransactionListItem(
-        TransactionUiModel(
+        TransactionUiModel.DataUiModel(
             amount = Amount.IncomeAmount("$136543.89"),
             memo = "Monthly salary for Nov 2023",
             isConfirmed = true,
@@ -340,11 +341,12 @@ fun PreviewIncome() {
 @Composable
 fun PreviewExpense() {
     TransactionListItem(
-        TransactionUiModel(
+        TransactionUiModel.DataUiModel(
             amount = Amount.ExpenseAmount("$-532.12"),
             memo = "Some new clothes",
             date = TransactionDate(
                 year = 2022,
+                dayMonth = LocalDate.now(),
                 dateText = "15.10",
                 timeText = "15:23",
                 value = Date()
@@ -364,7 +366,7 @@ fun PreviewExpense() {
 @Composable
 fun PreviewTransfer() {
     TransactionListItem(
-        TransactionUiModel(
+        TransactionUiModel.DataUiModel(
             amount = Amount.TransferAmount("$-532.12", false),
             memo = "Some new clothes",
             hasLocation = true,
@@ -383,7 +385,7 @@ fun PreviewTransfer() {
 @Composable
 fun PreviewIncomeSelected() {
     TransactionListItem(
-        TransactionUiModel(
+        TransactionUiModel.DataUiModel(
             amount = Amount.IncomeAmount("$136543.89"),
             memo = "Monthly salary for Nov 2023",
             isConfirmed = true,
@@ -399,7 +401,7 @@ fun PreviewIncomeSelected() {
 @Composable
 fun PreviewTags() {
     TransactionListItem(
-        TransactionUiModel(
+        TransactionUiModel.DataUiModel(
             amount = Amount.IncomeAmount("$136543.89"),
             memo = "Monthly salary for Nov 2023",
             isConfirmed = true,

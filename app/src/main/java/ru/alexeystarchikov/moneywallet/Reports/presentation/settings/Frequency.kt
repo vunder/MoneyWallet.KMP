@@ -125,6 +125,7 @@ fun ReportFrequencySelectDialog(
     )
 }
 
+@OptIn(ExperimentalStdlibApi::class)
 @Composable
 private fun MonthSelector(
     date: LocalDate,

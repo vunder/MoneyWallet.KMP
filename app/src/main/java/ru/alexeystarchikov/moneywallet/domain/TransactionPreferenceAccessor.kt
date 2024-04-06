@@ -30,6 +30,18 @@ interface TransactionPreferenceAccessor {
     val useContactsFlow: Flow<Boolean>
     var generateTransactionNumber: Boolean
     val generateTransactionNumberFlow: Flow<Boolean>
+    var groupTransactions: Boolean
+    val groupTransactionsFlow: Flow<Boolean>
     var transactionTemplateFields: TransactionTemplateFields
     val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>
+
+    // QR
+    var showQrScanIcon: Boolean
+    val showQrScanIconFlow: Flow<Boolean>
+    var fillSplitsFromReceipt: Boolean
+    val fillSplitsFromReceiptFlow: Flow<Boolean>
+    var fnsLogin: String?
+    val fnsLoginFlow: Flow<String?>
+    var fnsPassword: String?
+    val fnsPasswordFlow: Flow<String?>
 }

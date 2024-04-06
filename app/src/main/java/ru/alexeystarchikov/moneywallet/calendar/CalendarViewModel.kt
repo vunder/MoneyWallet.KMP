@@ -17,12 +17,11 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
-import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
@@ -59,13 +58,20 @@ class CalendarViewModel @Inject constructor(
                 val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
                 val timeProvider: ((Date) -> String) =
                     if (preferenceAccessor.showTime) { d -> timeFormat.format(d) } else { _ -> "" }
-                val currentYear = DateTimeHelper.year
-                val yearProvider: ((Date) -> Int?) = {
-                    val yearValue = it.getDateYear()
+                val currentYear = YearMonth.now().year
+                val yearProvider: ((LocalDate) -> Int?) = {
+                    val yearValue = it.year
                     if (yearValue != currentYear)
                         yearValue
                     else
                         null
+                }
+                val dayMonthProvider: ((Date) -> LocalDate) = {
+                    val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                        time = it
+                    }
+
+                    LocalDate.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DAY_OF_MONTH])
                 }
                 val preserveDecimals = preferenceAccessor.preserveDecimals
 
@@ -75,7 +81,7 @@ class CalendarViewModel @Inject constructor(
                         .map { list ->
                             list.map {
                                 it.currency.setPreserveDecimals(preserveDecimals)
-                                ScheduleUiModel.from(it, yearProvider, dateProvider, memoProcessor)
+                                ScheduleUiModel.from(it, dayMonthProvider, yearProvider, dateProvider, memoProcessor)
                             }
                         },
                     database.transactionDao
@@ -89,8 +95,9 @@ class CalendarViewModel @Inject constructor(
 
                             list.map {
                                 it.currency.setPreserveDecimals(preserveDecimals)
-                                TransactionUiModel.from(
+                                TransactionUiModel.DataUiModel.from(
                                     it,
+                                    dayMonthProvider,
                                     yearProvider,
                                     dateProvider,
                                     timeProvider,

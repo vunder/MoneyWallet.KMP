@@ -40,7 +40,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 fun ShortcutListItem(
     shortText: String,
     longText: String,
-    model: TransactionUiModel,
+    model: TransactionUiModel.DataUiModel,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onDeleteClick: () -> Unit
@@ -206,7 +206,7 @@ private fun PreviewShortcutListItem() {
         ShortcutListItem(
             "Short title",
             "Long shortcut title",
-            TransactionUiModel(
+            TransactionUiModel.DataUiModel(
                 amount = Amount.ExpenseAmount("$-532.12"),
                 memo = "Some notes for transaction",
                 date = TransactionDate.Unknown,

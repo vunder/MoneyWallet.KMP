@@ -415,6 +415,8 @@ All data is aggregated by user ID and cannot be associated with any specific per
         <item>MM/dd</item>
         <item>M/d</item>
     </string-array>
+    <string name="prefs_trn_group_transactions">Group transactions</string>
+    <string name="prefs_trn_group_transactions_description">Group list of transaction by date</string>
     <string name="prefs_trn_editing_category">Transaction editing</string>
     <string name="prefs_trn_auto_fill_transaction">Autofill transaction</string>
     <string name="prefs_trn_auto_fill_transaction_summary">Automatically fill transaction fields when selecting receiver</string>
