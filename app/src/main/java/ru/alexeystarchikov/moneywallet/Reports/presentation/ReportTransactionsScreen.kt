@@ -24,35 +24,45 @@ fun ReportTransactionsScreen(
     Log.d("report", "ReportTransactionsScreen ${transactions.itemCount}")
 
     LazyColumn(modifier = Modifier.padding(horizontal = 8.dp)) {
-        for (index in 0..<transactions.itemCount) {
+        items(
+            count = transactions.itemCount,
+            key = {
+                when (val item = transactions[it]) {
+                    is TransactionUiModel.SeparatorUiModel -> item.text
+                    is TransactionUiModel.DataUiModel -> item.id
+                    else -> it
+                }
+            },
+            contentType = {
+                when (transactions[it]) {
+                    is TransactionUiModel.SeparatorUiModel -> 0
+                    is TransactionUiModel.DataUiModel -> 1
+                    else -> 2
+                }
+            }
+        ) { index ->
             when (val item = transactions[index]) {
                 is TransactionUiModel.SeparatorUiModel ->
-                    stickyHeader(key = item.text, contentType = 0) {
-                        TransactionsGroupDayHeader(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .animateItemPlacement(),
-                            text = item.text
-                        )
-                    }
+                    TransactionsGroupDayHeader(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItemPlacement(),
+                        text = item.text
+                    )
 
                 is TransactionUiModel.DataUiModel ->
-                    item(key = item.id, contentType = 1) {
-                        TransactionListItem(
-                            item = item,
-                            onClick = { onClick(item.id) },
-                            modifier = Modifier
-                                .animateItemPlacement()
-                        )
-                    }
+                    TransactionListItem(
+                        item = item,
+                        onClick = { onClick(item.id) },
+                        modifier = Modifier
+                            .animateItemPlacement()
+                    )
 
                 else ->
-                    item(key = index, contentType = 2) {
-                        Text(
-                            modifier = Modifier.animateItemPlacement(),
-                            text = "TRANSACTION PLACEHOLDER"
-                        )
-                    }
+                    Text(
+                        modifier = Modifier.animateItemPlacement(),
+                        text = "TRANSACTION PLACEHOLDER"
+                    )
             }
         }
 

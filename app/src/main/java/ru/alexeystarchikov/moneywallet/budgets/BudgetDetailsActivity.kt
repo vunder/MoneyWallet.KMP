@@ -142,41 +142,52 @@ class BudgetDetailsActivity : ComposableActivityBase() {
 //                        Text(text = stringResource(id = R.string.prefs_transactions))
 //                    }
 //                }
-                for (index in 0..<transactions.itemCount) {
+                items(
+                    count = transactions.itemCount,
+                    key = {
+                        when (val item = transactions[it]) {
+                            is TransactionUiModel.SeparatorUiModel -> item.text
+                            is TransactionUiModel.DataUiModel -> item.id
+                            else -> it
+                        }
+                    },
+                    contentType = {
+                        when (transactions[it]) {
+                            is TransactionUiModel.SeparatorUiModel -> 0
+                            is TransactionUiModel.DataUiModel -> 1
+                            else -> 2
+                        }
+                    }
+                ) { index ->
                     when (val item = transactions[index]) {
                         is TransactionUiModel.SeparatorUiModel ->
-//                            stickyHeader(key = item.text, contentType = 0) {
-                            item(key = item.text, contentType = 0) {
-                                TransactionsGroupDayHeader(
-                                    modifier = Modifier.fillMaxWidth().animateItemPlacement(),
-                                    text = item.text
-                                )
-                            }
+                            TransactionsGroupDayHeader(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .animateItemPlacement(),
+                                text = item.text
+                            )
 
                         is TransactionUiModel.DataUiModel ->
-                            item(key = item.id, contentType = 1) {
-                                TransactionListItem(
-                                    item = item,
-                                    onClick = {
-                                        startActivity(
-                                            TransactionActivity.newIntent(
-                                                this@BudgetDetailsActivity,
-                                                item.id
-                                            )
+                            TransactionListItem(
+                                item = item,
+                                onClick = {
+                                    startActivity(
+                                        TransactionActivity.newIntent(
+                                            this@BudgetDetailsActivity,
+                                            item.id
                                         )
-                                    },
-                                    modifier = Modifier
-                                        .animateItemPlacement()
-                                )
-                            }
+                                    )
+                                },
+                                modifier = Modifier
+                                    .animateItemPlacement()
+                            )
 
                         else ->
-                            item(key = index, contentType = 2) {
-                                Text(
-                                    modifier = Modifier.animateItemPlacement(),
-                                    text = "TRANSACTION PLACEHOLDER"
-                                )
-                            }
+                            Text(
+                                modifier = Modifier.animateItemPlacement(),
+                                text = "TRANSACTION PLACEHOLDER"
+                            )
                     }
                 }
 //                items(

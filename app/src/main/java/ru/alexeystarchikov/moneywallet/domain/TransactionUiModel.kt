@@ -9,7 +9,9 @@ import java.time.LocalDate
 import java.util.Date
 import java.util.UUID
 
+@Stable
 sealed interface TransactionUiModel {
+    @Stable
     data class SeparatorUiModel(val text: String) : TransactionUiModel
 
     @Stable
