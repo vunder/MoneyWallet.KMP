@@ -2,13 +2,18 @@ package ru.alexeystarchikov.moneywallet.presentation.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.CheckCircle
@@ -36,7 +41,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResour
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.util.Date
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun TransactionListItem(
     item: TransactionUiModel,
@@ -225,6 +230,22 @@ fun TransactionListItem(
                     fontSize = 10.sp,
                     lineHeight = 12.sp
                 )
+            // Tags
+            if (!item.tags.isNullOrEmpty()) {
+                Spacer(Modifier.size(4.dp))
+                FlowRow {
+                    item.tags.forEach {
+                        Text(
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .background(MaterialTheme.colorScheme.inverseOnSurface, RoundedCornerShape(35))
+                                .padding(horizontal = 4.dp),
+                            text = it,
+                            style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
+                        )
+                    }
+                }
+            }
         }
         Column(
             modifier = Modifier
@@ -371,5 +392,21 @@ fun PreviewIncomeSelected() {
             projectName = "Work"
         ),
         isSelected = true
+    )
+}
+
+@Preview(heightDp = 90)
+@Composable
+fun PreviewTags() {
+    TransactionListItem(
+        TransactionUiModel(
+            amount = Amount.IncomeAmount("$136543.89"),
+            memo = "Monthly salary for Nov 2023",
+            isConfirmed = true,
+            accountName = "CitiBank",
+            categoryName = "Incomes:Salary",
+            projectName = "Work",
+            tags = listOf("foo", "Goo", "boo-moo")
+        )
     )
 }

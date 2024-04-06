@@ -2,4 +2,5 @@ Updated list of transactions UI
 Configurable list of operation over the selected transactions
 New operations over the selected transactions: clear receiver, clear project, change tags, clear tags
 Ability to configure transaction fields that are showing in the list
+Showing tags in the list of transactions
 Improved app stability in some cases

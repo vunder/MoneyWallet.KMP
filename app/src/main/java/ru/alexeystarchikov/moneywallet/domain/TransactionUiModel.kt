@@ -26,7 +26,8 @@ data class TransactionUiModel(
     val categoryName: String? = null,
     val projectName: String? = null,
     val otherAccountName: String? = null,
-    val otherAccountType: AccountType? = null
+    val otherAccountType: AccountType? = null,
+    val tags: List<String>? = null
 ) {
     companion object {
         fun from(
@@ -37,7 +38,8 @@ data class TransactionUiModel(
             memoProcessor: MemoProcessor,
             hasReceiver: Boolean = true,
             hasProject: Boolean = true,
-            hasMemo: Boolean = true
+            hasMemo: Boolean = true,
+            hasTags: Boolean = true
         ): TransactionUiModel {
             val amountText = details.currency.amountToText(details.transaction.amount)
 
@@ -77,7 +79,8 @@ data class TransactionUiModel(
                 categoryName = details.categoryName,
                 projectName = if (hasProject) details.projectName else null,
                 otherAccountName = details.otherAccountName,
-                otherAccountType = details.otherAccountType
+                otherAccountType = details.otherAccountType,
+                tags = if (hasTags) details.tags?.split('|') else null
             )
         }
     }

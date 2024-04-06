@@ -112,6 +112,7 @@ class TransactionsListViewModel @Inject constructor(
             val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
             val hasProjectField = fields.contains(TransactionTemplateFields.Project)
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+            val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
             list.map {
                 TransactionUiModel.from(
@@ -122,7 +123,8 @@ class TransactionsListViewModel @Inject constructor(
                     memoProcessor,
                     hasReceiver = hasReceiverField,
                     hasProject = hasProjectField,
-                    hasMemo = hasMemoField
+                    hasMemo = hasMemoField,
+                    hasTags = hasTagsField
                 )
             }
         }
