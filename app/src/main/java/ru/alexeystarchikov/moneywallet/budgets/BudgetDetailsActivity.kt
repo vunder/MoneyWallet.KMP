@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.budgets
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,17 +35,19 @@ import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.budgets.presentation.BudgetInfo
 import ru.alexeystarchikov.moneywallet.budgets.presentation.BudgetStatisticsRow
 import ru.alexeystarchikov.moneywallet.budgets.presentation.NameValueRow
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
+import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
 import java.util.UUID
 
 @AndroidEntryPoint
 class BudgetDetailsActivity : ComposableActivityBase() {
-    @OptIn(ExperimentalMaterial3Api::class)
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
     @Composable
     override fun ScreenContent() {
         val viewModel = hiltViewModel<BudgetDetailsViewModel>()
@@ -139,24 +142,61 @@ class BudgetDetailsActivity : ComposableActivityBase() {
 //                        Text(text = stringResource(id = R.string.prefs_transactions))
 //                    }
 //                }
-                items(
-                    count = transactions.itemCount,
-                    key = { transactions[it]?.id ?: UUID.randomUUID() }
-                ) { index ->
-                    transactions[index]?.let { item ->
-                        TransactionListItem(
-                            item = item,
-                            onClick = {
-                                startActivity(
-                                    TransactionActivity.newIntent(
-                                        this@BudgetDetailsActivity,
-                                        item.id
-                                    )
+                for (index in 0..<transactions.itemCount) {
+                    when (val item = transactions[index]) {
+                        is TransactionUiModel.SeparatorUiModel ->
+//                            stickyHeader(key = item.text, contentType = 0) {
+                            item(key = item.text, contentType = 0) {
+                                TransactionsGroupDayHeader(
+                                    modifier = Modifier.fillMaxWidth().animateItemPlacement(),
+                                    text = item.text
                                 )
                             }
-                        )
+
+                        is TransactionUiModel.DataUiModel ->
+                            item(key = item.id, contentType = 1) {
+                                TransactionListItem(
+                                    item = item,
+                                    onClick = {
+                                        startActivity(
+                                            TransactionActivity.newIntent(
+                                                this@BudgetDetailsActivity,
+                                                item.id
+                                            )
+                                        )
+                                    },
+                                    modifier = Modifier
+                                        .animateItemPlacement()
+                                )
+                            }
+
+                        else ->
+                            item(key = index, contentType = 2) {
+                                Text(
+                                    modifier = Modifier.animateItemPlacement(),
+                                    text = "TRANSACTION PLACEHOLDER"
+                                )
+                            }
                     }
                 }
+//                items(
+//                    count = transactions.itemCount,
+//                    key = { transactions[it]?.id ?: UUID.randomUUID() }
+//                ) { index ->
+//                    transactions[index]?.let { item ->
+//                        TransactionListItem(
+//                            item = item,
+//                            onClick = {
+//                                startActivity(
+//                                    TransactionActivity.newIntent(
+//                                        this@BudgetDetailsActivity,
+//                                        item.id
+//                                    )
+//                                )
+//                            }
+//                        )
+//                    }
+//                }
             }
         }
     }

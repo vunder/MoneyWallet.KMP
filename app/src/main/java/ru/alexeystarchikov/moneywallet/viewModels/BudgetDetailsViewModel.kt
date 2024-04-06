@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.insertSeparators
 import androidx.paging.map
 import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -185,6 +186,15 @@ class BudgetDetailsViewModel @Inject constructor(
                                 hasTags = hasTagsField
                             )
                         }
+                            .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
+                                if (preferenceAccessor.groupTransactions
+                                    && after != null
+                                    && before?.date?.dayMonth != after.date.dayMonth
+                                )
+                                    TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
+                                else
+                                    null
+                            }
                     }
             }
 

@@ -2,19 +2,17 @@ package ru.alexeystarchikov.moneywallet.Reports.presentation
 
 import android.util.Log
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
+import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
 import java.util.UUID
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -30,12 +28,14 @@ fun ReportTransactionsScreen(
             when (val item = transactions[index]) {
                 is TransactionUiModel.SeparatorUiModel ->
                     stickyHeader(key = item.text, contentType = 0) {
-                        Text(
-                            modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).animateItemPlacement(),
-                            text = "== ${item.text}  ==",
-                            textAlign = TextAlign.Center
+                        TransactionsGroupDayHeader(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animateItemPlacement(),
+                            text = item.text
                         )
                     }
+
                 is TransactionUiModel.DataUiModel ->
                     item(key = item.id, contentType = 1) {
                         TransactionListItem(
@@ -45,6 +45,7 @@ fun ReportTransactionsScreen(
                                 .animateItemPlacement()
                         )
                     }
+
                 else ->
                     item(key = index, contentType = 2) {
                         Text(
