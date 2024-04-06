@@ -83,6 +83,7 @@ fun TransactionsPreferencesContent() {
     val fnsLogin = viewModel.fnsLogin.collectAsState()
     val fnsPassword = viewModel.fnsPassword.collectAsState()
     val transactionTemplateFields by viewModel.transactionTemplateFields.collectAsState()
+    val groupTransactions = viewModel.groupTransactions.collectAsState()
 
     val scrollState = rememberScrollState()
     var fnsLoginItemPosition by remember { mutableFloatStateOf(0f) }
@@ -126,6 +127,11 @@ fun TransactionsPreferencesContent() {
             TransactionTemplateFieldsComponent(
                 value = transactionTemplateFields,
                 onChange = viewModel::setTransactionTemplateFields
+            )
+
+            GroupTransactionsComponent(
+                value = groupTransactions,
+                onChange = viewModel::setGroupTransactions
             )
         }
 

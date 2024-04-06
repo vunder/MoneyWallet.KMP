@@ -232,6 +232,18 @@ class TransactionsPreferencesViewModel @Inject constructor(
         preferenceAccessor.transactionTemplateFields = value
     }
 
+    val groupTransactions
+        get() = preferenceAccessor.groupTransactionsFlow
+            .stateIn(
+                viewModelScope,
+                SharingStarted.Lazily,
+                preferenceAccessor.groupTransactions
+            )
+
+    fun setGroupTransactions(value: Boolean) {
+        preferenceAccessor.groupTransactions = value
+    }
+
     private fun hasCredentials(login: String?, password: String?) =
         !login.isNullOrBlank() && !password.isNullOrBlank()
 }

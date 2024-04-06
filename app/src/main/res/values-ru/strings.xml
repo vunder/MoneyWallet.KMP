@@ -408,6 +408,8 @@
         <item>Месяц(01–12).День(01–31)</item>
         <item>Месяц(1–12).День(1–31)</item>
     </string-array>
+    <string name="prefs_trn_group_transactions">Группировка платежей</string>
+    <string name="prefs_trn_group_transactions_description">Группировать платежи в списках по дате</string>
     <string name="prefs_trn_editing_category">Редактирование платежа</string>
     <string name="prefs_trn_auto_fill_transaction">Автозаполнение платежа</string>
     <string name="prefs_trn_auto_fill_transaction_summary">Автоматическое заполнение полей платежа при выборе получателя</string>
