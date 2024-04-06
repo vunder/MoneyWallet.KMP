@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -33,12 +32,8 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
-import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.preferences.transactions.domain.TransactionsUseCasesFactory
-import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
-import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -246,65 +241,13 @@ class TransactionsListViewModel @Inject constructor(
     val hasFilter = filter.map { it.isNotNone }
 
     fun maskSelectedAsConfirmed() {
-        val transactionDao = database.transactionDao
-        for (transactionId in selectedIds.value) {
-            val transaction = transactionDao[transactionId]
-            transaction?.let { confirmTransaction(it) }
-        }
+        useCasesFactory.getConfirmTransactionsUseCase()(selectedIds.value)
         clearSelectedIds()
-    }
-
-    private fun confirmTransaction(transaction: Transaction) {
-        val transactionDao = database.transactionDao
-        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
-        transaction.isConfirmed = true
-        transactionDao.update(transaction)
-        if (transaction.otherTransactionId != null) {
-            val otherTransaction = transactionDao[transaction.otherTransactionId!!]
-            if (otherTransaction != null) {
-                otherTransaction.isConfirmed = true
-                transactionDao.update(otherTransaction)
-            }
-        }
-        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-        GlobalBus.post(
-            TransactionNotificationPair(
-                oldTransactionNotification,
-                newTransactionNotification
-            )
-        )
-        GlobalBus.post(DataChangeNotification("Transaction", transaction))
     }
 
     fun deleteSelected() {
-        for (transactionId in selectedIds.value) {
-            val transaction = database.transactionDao[transactionId]
-            transaction?.let { deleteTransaction(it) }
-        }
+        useCasesFactory.getDeleteTransactionsUseCase()(selectedIds.value)
         clearSelectedIds()
-    }
-
-    private fun deleteTransaction(transaction: Transaction) {
-        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
-        GlobalBus.post(TransactionNotificationPair(oldTransactionNotification, null))
-        var account = database.accountDao[transaction.accountId]
-        if (account!!.balance == null) {
-            account.balance = database.accountDao.getBalance(account.id)
-        }
-        account.balance = account.balance!!.subtract(transaction.amount)
-        database.accountDao.update(account)
-        if (transaction.otherTransactionId != null) {
-            val otherTransaction = database.transactionDao[transaction.otherTransactionId!!]
-            if (otherTransaction != null) {
-                account = database.accountDao[otherTransaction.accountId]
-                if (account!!.balance == null) account.balance =
-                    database.accountDao.getBalance(account.id)
-                account.balance = account.balance!!.subtract(otherTransaction.amount)
-                database.accountDao.update(account)
-            }
-        }
-        database.transactionDao.removeTransaction(transaction)
-        GlobalBus.post(DataChangeNotification("Transaction", transaction))
     }
 
     fun clearReceiverForSelected() {

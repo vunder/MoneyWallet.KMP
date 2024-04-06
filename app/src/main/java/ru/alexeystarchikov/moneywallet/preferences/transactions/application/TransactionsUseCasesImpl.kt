@@ -7,6 +7,10 @@ import javax.inject.Inject
 class TransactionsUseCasesImpl @Inject constructor(
     private val database: MoneyWalletDatabase
 ) : TransactionsUseCasesFactory {
+    override fun getConfirmTransactionsUseCase() = ConfirmTransactionsUseCase(database)
+
+    override fun getDeleteTransactionsUseCase() = DeleteTransactionsUseCase(database)
+
     override fun getChangeCategoryUseCase() = ChangeCategoryUseCase(database)
 
     override fun getChangeProjectUseCase() = ChangeProjectUseCase(database)
