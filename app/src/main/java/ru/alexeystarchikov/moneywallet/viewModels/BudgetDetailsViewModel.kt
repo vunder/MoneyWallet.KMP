@@ -31,10 +31,8 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
@@ -44,6 +42,8 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.text.DateFormat
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.YearMonth
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -148,13 +148,20 @@ class BudgetDetailsViewModel @Inject constructor(
                             if (preferenceAccessor.showTime) { date ->
                                 timeFormat.format(date)
                             } else { _ -> "" }
-                        val currentYear = DateTimeHelper.year
-                        val yearProvider: ((Date) -> Int?) = {
-                            val yearValue = it.getDateYear()
+                        val currentYear = YearMonth.now().year
+                        val yearProvider: ((LocalDate) -> Int?) = {
+                            val yearValue = it.year
                             if (yearValue != currentYear)
                                 yearValue
                             else
                                 null
+                        }
+                        val dayMonthProvider: ((Date) -> LocalDate) = {
+                            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                                time = it
+                            }
+
+                            LocalDate.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DAY_OF_MONTH])
                         }
                         val preserveDecimals = preferenceAccessor.preserveDecimals
                         val fields = preferenceAccessor.transactionTemplateFields
@@ -167,6 +174,7 @@ class BudgetDetailsViewModel @Inject constructor(
                             it.currency.setPreserveDecimals(preserveDecimals)
                             TransactionUiModel.DataUiModel.from(
                                 it,
+                                dayMonthProvider,
                                 yearProvider,
                                 dateProvider,
                                 timeProvider,

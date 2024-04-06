@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import java.time.LocalDate
 import java.util.Date
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -345,6 +346,7 @@ fun PreviewExpense() {
             memo = "Some new clothes",
             date = TransactionDate(
                 year = 2022,
+                dayMonth = LocalDate.now(),
                 dateText = "15.10",
                 timeText = "15:23",
                 value = Date()

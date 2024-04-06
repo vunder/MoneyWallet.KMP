@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
+import androidx.paging.insertSeparators
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,9 +28,7 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
-import ru.alexeystarchikov.moneywallet.helpers.DateTimeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.getDateYear
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -39,6 +38,9 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
@@ -88,7 +90,7 @@ class TransactionsListViewModel @Inject constructor(
             )
             Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
         }
-        .map { list ->
+        .map { pagingData ->
             val dateFormat = SimpleDateFormat(
                 transactionPrefsAccessor.dateFormat,
                 Locale.getDefault()
@@ -102,13 +104,20 @@ class TransactionsListViewModel @Inject constructor(
                 if (transactionPrefsAccessor.showTime) { date ->
                     timeFormat.format(date)
                 } else { _ -> "" }
-            val currentYear = DateTimeHelper.year
-            val yearProvider: ((Date) -> Int?) = {
-                val yearValue = it.getDateYear()
+            val currentYear = YearMonth.now().year
+            val yearProvider: ((LocalDate) -> Int?) = {
+                val yearValue = it.year
                 if (yearValue != currentYear)
                     yearValue
                 else
                     null
+            }
+            val dayMonthProvider: ((Date) -> LocalDate) = {
+                val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                    time = it
+                }
+
+                LocalDate.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DAY_OF_MONTH])
             }
 
             val fields = transactionPrefsAccessor.transactionTemplateFields
@@ -117,9 +126,10 @@ class TransactionsListViewModel @Inject constructor(
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
-            list.map {
+            pagingData.map {
                 TransactionUiModel.DataUiModel.from(
                     it,
+                    dayMonthProvider,
                     yearProvider,
                     dateProvider,
                     timeProvider,
@@ -130,6 +140,15 @@ class TransactionsListViewModel @Inject constructor(
                     hasTags = hasTagsField
                 )
             }
+                .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
+                    if (transactionPrefsAccessor.groupTransactions
+                        && after != null
+                        && before?.date?.dayMonth != after.date.dayMonth
+                    )
+                        TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
+                    else
+                        null
+                }
         }
         .cachedIn(viewModelScope)
 

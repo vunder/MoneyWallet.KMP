@@ -5,6 +5,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.Date
 import java.util.UUID
 
@@ -29,16 +30,19 @@ data class ScheduleUiModel(
     companion object {
         fun from(
             details: ScheduleDetails,
-            yearProvider: (Date) -> Int?,
+            dayMonthProvider: (Date) -> LocalDate,
+            yearProvider: (LocalDate) -> Int?,
             dateProvider: (Date) -> String,
             memoProcessor: MemoProcessor
         ): ScheduleUiModel {
             val amountText = details.currency.amountToText(details.transaction.amount)
 
+            val dayMonth = dayMonthProvider(details.transaction.nextPayDate)
             return ScheduleUiModel(
                 id = details.transaction.id,
                 date = TransactionDate(
-                    year = yearProvider(details.transaction.nextPayDate),
+                    year = yearProvider(dayMonth),
+                    dayMonth = dayMonth,
                     dateText = dateProvider(details.transaction.nextPayDate),
                     timeText = "",
                     value = details.transaction.nextPayDate

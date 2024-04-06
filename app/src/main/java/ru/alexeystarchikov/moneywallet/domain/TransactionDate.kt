@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Stable
+import java.time.LocalDate
+import java.time.YearMonth
 import java.util.Date
 
 @Stable
@@ -10,6 +12,8 @@ data class TransactionDate(
      * If null - current year
      */
     val year: Int?,
+
+    val dayMonth: LocalDate,
 
     /**
      * Pre-formatted date
@@ -24,6 +28,6 @@ data class TransactionDate(
     val value: Date
 ) {
     companion object {
-        val Unknown = TransactionDate(null, "", "", Date())
+        val Unknown = TransactionDate(null, LocalDate.now(), "", "", Date())
     }
 }

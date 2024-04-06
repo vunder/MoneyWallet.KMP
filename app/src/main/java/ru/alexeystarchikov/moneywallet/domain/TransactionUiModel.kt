@@ -5,11 +5,12 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.Date
 import java.util.UUID
 
 sealed interface TransactionUiModel {
-    data class Separator(val text: String) : TransactionUiModel
+    data class SeparatorUiModel(val text: String) : TransactionUiModel
 
     @Stable
     data class DataUiModel(
@@ -35,7 +36,8 @@ sealed interface TransactionUiModel {
         companion object {
             fun from(
                 details: TransactionDetails,
-                yearProvider: (Date) -> Int?,
+                dayMonthProvider: (Date) -> LocalDate,
+                yearProvider: (LocalDate) -> Int?,
                 dateProvider: (Date) -> String,
                 timeProvider: (Date) -> String,
                 memoProcessor: MemoProcessor,
@@ -46,10 +48,12 @@ sealed interface TransactionUiModel {
             ): DataUiModel {
                 val amountText = details.currency.amountToText(details.transaction.amount)
 
+                val dayMonth = dayMonthProvider(details.transaction.date)
                 return DataUiModel(
                     id = details.transaction.id,
                     date = TransactionDate(
-                        year = yearProvider(details.transaction.date),
+                        year = yearProvider(dayMonth),
+                        dayMonth = dayMonth,
                         dateText = dateProvider(details.transaction.date),
                         timeText = timeProvider(details.transaction.date),
                         value = details.transaction.date
