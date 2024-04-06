@@ -89,7 +89,7 @@ class CalendarViewModel @Inject constructor(
 
                             list.map {
                                 it.currency.setPreserveDecimals(preserveDecimals)
-                                TransactionUiModel.from(
+                                TransactionUiModel.DataUiModel.from(
                                     it,
                                     yearProvider,
                                     dateProvider,

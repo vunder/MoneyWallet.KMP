@@ -493,7 +493,7 @@ open class CustomReportViewModel @Inject constructor(
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
             list.map {
-                TransactionUiModel.from(
+                TransactionUiModel.DataUiModel.from(
                     it,
                     yearProvider,
                     dateProvider,

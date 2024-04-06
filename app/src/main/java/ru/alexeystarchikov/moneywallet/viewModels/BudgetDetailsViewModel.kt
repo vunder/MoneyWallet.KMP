@@ -165,7 +165,7 @@ class BudgetDetailsViewModel @Inject constructor(
 
                         pagingData.map {
                             it.currency.setPreserveDecimals(preserveDecimals)
-                            TransactionUiModel.from(
+                            TransactionUiModel.DataUiModel.from(
                                 it,
                                 yearProvider,
                                 dateProvider,

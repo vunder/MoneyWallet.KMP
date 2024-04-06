@@ -39,7 +39,7 @@ class ShortcutsViewModel @Inject constructor(
                 item.id,
                 item.shortText,
                 item.longText,
-                TransactionUiModel(
+                TransactionUiModel.DataUiModel(
                     id = item.transaction.id,
                     date = TransactionDate.Unknown,
                     amount = when {

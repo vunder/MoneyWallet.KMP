@@ -13,7 +13,7 @@ import java.util.UUID
 
 @Composable
 fun ReportTransactionsScreen(
-    transactions: LazyPagingItems<TransactionUiModel>,
+    transactions: LazyPagingItems<TransactionUiModel.DataUiModel>,
     onClick: (UUID) -> Unit
 ) {
     Log.d("report", "ReportTransactionsScreen ${transactions.itemCount}")

@@ -15,7 +15,7 @@ import java.util.UUID
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TransactionsListContent(
-    transactions: LazyPagingItems<TransactionUiModel>,
+    transactions: LazyPagingItems<TransactionUiModel.DataUiModel>,
     selectedItems: List<UUID>,
     onItemClick: (UUID) -> Unit,
     onItemLongClick: (UUID) -> Unit,

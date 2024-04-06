@@ -6,6 +6,6 @@ data class ShortcutData(
     val id: String,
     val shortText: String,
     val longText: String,
-    val transaction: TransactionUiModel,
+    val transaction: TransactionUiModel.DataUiModel,
     val tags: List<String> = emptyList()
 )
