@@ -292,7 +292,7 @@ abstract class TransactionDao {
         val query = SimpleSQLiteQuery("""
     WITH
         TrdIds AS (SELECT DISTINCT TransactionID FROM (SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC)),
-        TrnTags AS (SELECT tt.TransactionId, t.Name FROM TagTransaction tt JOIN Tag t ON t.Id=tt.TagId WHERE tt.TransactionID IN TrdIds)
+        TrnTags AS (SELECT tt.TransactionId, t.Name FROM TagTransaction tt JOIN Tags t ON t.Id=tt.TagId WHERE tt.TransactionID IN TrdIds)
 
     SELECT
     	t.*,
@@ -306,7 +306,8 @@ abstract class TransactionDao {
         Category.FullName AS CategoryName,
         Project.FullName AS ProjectName,
         OtherAccount.Name AS OtherAccountName,
-        OtherAccount.Type AS OtherAccountType
+        OtherAccount.Type AS OtherAccountType,
+        (SELECT group_concat(Name,'|') FROM TrnTags WHERE TrnTags.TransactionID=t.TransactionID) AS Tags
     FROM `Transaction` t
     JOIN TrdIds ON TrdIds.TransactionID=t.TransactionID
     LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID

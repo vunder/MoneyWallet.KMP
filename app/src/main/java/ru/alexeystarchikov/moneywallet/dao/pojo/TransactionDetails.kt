@@ -52,5 +52,8 @@ data class TransactionDetails(
         parentColumn = "AccountCurrencyID",
         entityColumn = "CurrencyID"
     )
-    val currency: Currency
+    val currency: Currency,
+
+    @ColumnInfo(name = "Tags")
+    val tags: String? = null
 )
