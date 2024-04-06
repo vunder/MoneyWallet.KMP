@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
+import ru.alexeystarchikov.moneywallet.preferences.transactions.domain.TransactionsUseCasesFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
@@ -50,7 +51,8 @@ class TransactionsListViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val applicationPrefsAccessor: ApplicationPreferenceAccessor,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
-    private val memoProcessor: MemoProcessor
+    private val memoProcessor: MemoProcessor,
+    private val useCasesFactory: TransactionsUseCasesFactory
 ) : ViewModel() {
     private val _reviewTypeFlow = MutableSharedFlow<ReviewType>(1)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
@@ -267,197 +269,42 @@ class TransactionsListViewModel @Inject constructor(
     }
 
     fun clearReceiverForSelected() {
-        for (transactionId in selectedIds.value) {
-            database.transactionDao[transactionId]?.let { transaction ->
-                changeReceiverTransaction(transaction, null)
-                transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
-                        changeReceiverTransaction(otherTransaction, null)
-                    }
-                }
-            }
-        }
+        useCasesFactory.getChangeReceiverUseCase()(null, selectedIds.value)
         clearSelectedIds()
     }
 
     fun changeReceiverForSelected(receiverId: UUID) {
-        for (transactionId in selectedIds.value) {
-            database.transactionDao[transactionId]?.let { transaction ->
-                changeReceiverTransaction(transaction, receiverId)
-                transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
-                        changeReceiverTransaction(otherTransaction, receiverId)
-                    }
-                }
-            }
-        }
+        useCasesFactory.getChangeReceiverUseCase()(receiverId, selectedIds.value)
         clearSelectedIds()
-    }
-
-    private fun changeReceiverTransaction(transaction: Transaction, receiverId: UUID?) {
-        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
-        transaction.receiverId = receiverId
-        database.transactionDao.update(transaction)
-        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-        GlobalBus.post(
-            TransactionNotificationPair(
-                oldTransactionNotification,
-                newTransactionNotification
-            )
-        )
-        GlobalBus.post(DataChangeNotification("Transaction", transaction))
     }
 
     fun changeCategoryForSelected(categoryId: UUID) {
-        for (transactionId in selectedIds.value) {
-            database.transactionDao[transactionId]?.let { transaction ->
-                changeCategoryTransaction(transaction, categoryId)
-                transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
-                        changeCategoryTransaction(otherTransaction, categoryId)
-                    }
-                }
-            }
-        }
+        useCasesFactory.getChangeCategoryUseCase()(categoryId, selectedIds.value)
         clearSelectedIds()
     }
 
-    private fun changeCategoryTransaction(transaction: Transaction, categoryId: UUID) {
-        if (transaction.otherTransactionId == null) {
-            val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
-            if (database.transactionDao.hasSplits(transaction.id)) {
-                //Updating split's project
-                for (split in database.transactionDao.getSplits(transaction.id)) {
-                    split.categoryId = categoryId
-                    database.transactionDao.update(split)
-                }
-            } else {
-                transaction.categoryId = categoryId
-                database.transactionDao.update(transaction)
-            }
-            val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-            GlobalBus.post(
-                TransactionNotificationPair(
-                    oldTransactionNotification,
-                    newTransactionNotification
-                )
-            )
-            GlobalBus.post(DataChangeNotification("Transaction", transaction))
-        }
-    }
-
     fun clearProjectForSelected() {
-        for (transactionId in selectedIds.value) {
-            database.transactionDao[transactionId]?.let { transaction ->
-                changeProjectTransaction(transaction, null)
-                transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
-                        changeProjectTransaction(otherTransaction, null)
-                    }
-                }
-            }
-        }
+        useCasesFactory.getChangeProjectUseCase()(null, selectedIds.value)
         clearSelectedIds()
     }
 
     fun changeProjectForSelected(projectId: UUID) {
-        for (transactionId in selectedIds.value) {
-            database.transactionDao[transactionId]?.let { transaction ->
-                changeProjectTransaction(transaction, projectId)
-                transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
-                        changeProjectTransaction(otherTransaction, projectId)
-                    }
-                }
-            }
-        }
+        useCasesFactory.getChangeProjectUseCase()(projectId, selectedIds.value)
         clearSelectedIds()
     }
 
-    private fun changeProjectTransaction(transaction: Transaction, projectId: UUID?) {
-        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
-        val dao = database.transactionDao
-        if (dao.hasSplits(transaction.id)) {
-            //Updating split's project
-            for (split in dao.getSplits(transaction.id)) {
-                split.projectId = projectId
-                dao.update(split)
-            }
-        } else {
-            transaction.projectId = projectId
-            dao.update(transaction)
-        }
-        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-        GlobalBus.post(
-            TransactionNotificationPair(
-                oldTransactionNotification,
-                newTransactionNotification
-            )
-        )
-        GlobalBus.post(DataChangeNotification("Transaction", transaction))
-    }
-
     fun clearTagsForSelected() {
-        for (transactionId in selectedIds.value) {
-            database.transactionDao[transactionId]?.let { transaction ->
-                changeTagsTransaction(transaction, emptyList())
-                transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
-                        changeTagsTransaction(otherTransaction, emptyList())
-                    }
-                }
-            }
-        }
+        useCasesFactory.getChangeTagsUseCase()(emptyList(), selectedIds.value)
         clearSelectedIds()
     }
 
     fun changeTagsForSelected(tags: List<String>) {
-        for (transactionId in selectedIds.value) {
-            database.transactionDao[transactionId]?.let { transaction ->
-                changeTagsTransaction(transaction, tags)
-                transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
-                        changeTagsTransaction(otherTransaction, tags)
-                    }
-                }
-            }
-        }
+        useCasesFactory.getChangeTagsUseCase()(tags, selectedIds.value)
         clearSelectedIds()
     }
 
-    private fun changeTagsTransaction(transaction: Transaction, tags: List<String>) {
-        val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
-        database.tagDao.clear(transaction.id)
-        tags.forEach { database.tagDao.addTag(transaction.id, it) }
-        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-        GlobalBus.post(
-            TransactionNotificationPair(
-                oldTransactionNotification,
-                newTransactionNotification
-            )
-        )
-        GlobalBus.post(DataChangeNotification("Transaction", transaction))
-    }
-
     fun removeLocationForSelected() {
-        var hasChanged = false
-        for (transactionId in selectedIds.value) {
-            if (database.transactionDao.hasLocation(transactionId)) {
-                val transaction = database.transactionDao[transactionId]
-                val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
-                database.transactionDao.removeLocation(transactionId)
-                val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-                GlobalBus.post(
-                    TransactionNotificationPair(
-                        oldTransactionNotification,
-                        newTransactionNotification
-                    )
-                )
-                GlobalBus.post(DataChangeNotification("TransactionLocation", null))
-                hasChanged = true
-            }
-        }
-
+        val hasChanged = useCasesFactory.getRemoveLocationUseCase()(selectedIds.value)
         clearSelectedIds()
         if (hasChanged)
             _forceUpdate.update { it + 1 }
