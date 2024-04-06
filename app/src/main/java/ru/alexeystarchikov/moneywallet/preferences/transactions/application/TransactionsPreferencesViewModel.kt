@@ -6,15 +6,13 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import javax.inject.Inject
 
 @HiltViewModel
 class TransactionsPreferencesViewModel @Inject constructor(
-    private val preferenceAccessor: PreferenceAccessor,
-    private val transactionPreferenceAccessor: TransactionPreferenceAccessor
+    private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     val preserveDecimals
         get() = preferenceAccessor.preserveDecimalsFlow
@@ -223,15 +221,15 @@ class TransactionsPreferencesViewModel @Inject constructor(
     }
 
     val transactionTemplateFields
-        get() = transactionPreferenceAccessor.transactionTemplateFieldsFlow
+        get() = preferenceAccessor.transactionTemplateFieldsFlow
             .stateIn(
                 viewModelScope,
                 SharingStarted.Lazily,
-                transactionPreferenceAccessor.transactionTemplateFields
+                preferenceAccessor.transactionTemplateFields
             )
 
     fun setTransactionTemplateFields(value: TransactionTemplateFields) {
-        transactionPreferenceAccessor.transactionTemplateFields = value
+        preferenceAccessor.transactionTemplateFields = value
     }
 
     private fun hasCredentials(login: String?, password: String?) =

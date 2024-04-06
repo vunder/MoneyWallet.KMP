@@ -8,8 +8,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.decrypt
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.encrypt
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.Locale
 
@@ -29,16 +31,13 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     private val _activateProjectSearchFlow = MutableStateFlow(0)
     private val _useContactsFlow = MutableStateFlow(0)
     private val _generateTransactionNumberFlow = MutableStateFlow(0)
+    private val _transactionTemplateFields = MutableStateFlow(0)
+    private val _groupTransactions = MutableStateFlow(0)
+    // QR
     private val _showQrScanIconFlow = MutableStateFlow(0)
     private val _fillSplitsFromReceiptFlow = MutableStateFlow(0)
     private val _fnsLoginFlow = MutableStateFlow(0)
     private val _fnsPasswordFlow = MutableStateFlow(0)
-    private val _transactionTemplateFields = MutableStateFlow(0)
-
-    // Confirmations
-    private val _exitConfirmationFlow = MutableStateFlow(0)
-    private val _scheduledTransactionExecutionFlow = MutableStateFlow(0)
-    private val _confirmChangesCancellationFlow = MutableStateFlow(0)
 
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
@@ -185,6 +184,60 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>
         get() = _transactionTemplateFields.map { transactionTemplateFields }
 
+    override var groupTransactions: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.GROUP_TRANSACTIONS, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.GROUP_TRANSACTIONS, value)
+            }
+        }
+    override val groupTransactionsFlow: Flow<Boolean>
+        get() = _groupTransactions.map { groupTransactions }
+
+    override var showQrScanIcon: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, value)
+            }
+        }
+    override val showQrScanIconFlow: Flow<Boolean>
+        get() = _showQrScanIconFlow.map { showQrScanIcon }
+
+    override var fillSplitsFromReceipt: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, value)
+            }
+        }
+    override val fillSplitsFromReceiptFlow: Flow<Boolean>
+        get() = _fillSplitsFromReceiptFlow.map { fillSplitsFromReceipt }
+
+    override var fnsLogin: String?
+        get() = _preferences.getString(PreferencesHelper.FNS_LK_LOGIN, null)?.decrypt()
+        set(value) {
+            _preferences.edit {
+                value
+                    ?.let { putString(PreferencesHelper.FNS_LK_LOGIN, it.encrypt()) }
+                    ?: run { remove(PreferencesHelper.FNS_LK_LOGIN) }
+            }
+        }
+    override val fnsLoginFlow: Flow<String?>
+        get() = _fnsLoginFlow.map { fnsLogin }
+
+    override var fnsPassword: String?
+        get() = _preferences.getString(PreferencesHelper.FNS_LK_PASSWORD, null)?.decrypt()
+        set(value) {
+            _preferences.edit {
+                value
+                    ?.let { putString(PreferencesHelper.FNS_LK_PASSWORD, it.encrypt()) }
+                    ?: run { remove(PreferencesHelper.FNS_LK_PASSWORD) }
+            }
+        }
+    override val fnsPasswordFlow: Flow<String?>
+        get() = _fnsPasswordFlow.map { fnsPassword }
+
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
     }
@@ -209,8 +262,8 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             PreferencesHelper.FILL_SPLIT_FROM_RECEIPT -> _fillSplitsFromReceiptFlow.update { it + 1 }
             PreferencesHelper.FNS_LK_LOGIN -> _fnsLoginFlow.update { it + 1 }
             PreferencesHelper.FNS_LK_PASSWORD -> _fnsPasswordFlow.update { it + 1 }
-            PreferencesHelper.APP_EXIT_CONFIRMATION -> _exitConfirmationFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS -> _transactionTemplateFields.update { it + 1 }
+            PreferencesHelper.GROUP_TRANSACTIONS -> _groupTransactions.update { it + 1 }
         }
     }
 }
