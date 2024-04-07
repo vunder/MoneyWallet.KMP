@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 
-import androidx.compose.runtime.Stable
+import androidx.compose.runtime.Immutable
 import com.mimetis.dotmim.sync.DateSerializer
 import com.mimetis.dotmim.sync.UUIDSerializer
 import kotlinx.serialization.Serializable
@@ -8,7 +8,7 @@ import java.util.Date
 import java.util.UUID
 
 @Serializable
-@Stable
+@Immutable
 class LicenseStatusResponse(
         @Serializable(with = UUIDSerializer::class)
         val id: UUID,

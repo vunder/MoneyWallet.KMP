@@ -1,11 +1,10 @@
 package ru.alexeystarchikov.moneywallet.domain
 
-import androidx.compose.runtime.Stable
+import androidx.compose.runtime.Immutable
 import java.time.LocalDate
-import java.time.YearMonth
 import java.util.Date
 
-@Stable
+@Immutable
 data class TransactionDate(
     /**
      * Year value

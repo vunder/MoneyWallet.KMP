@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.domain
 
-import androidx.compose.runtime.Stable
+import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -9,12 +9,12 @@ import java.time.LocalDate
 import java.util.Date
 import java.util.UUID
 
-@Stable
+@Immutable
 sealed interface TransactionUiModel {
-    @Stable
+    @Immutable
     data class SeparatorUiModel(val text: String) : TransactionUiModel
 
-    @Stable
+    @Immutable
     data class DataUiModel(
         val id: UUID = emptyGuid(),
         val date: TransactionDate = TransactionDate.Unknown,
