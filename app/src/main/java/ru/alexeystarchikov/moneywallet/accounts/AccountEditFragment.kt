@@ -1,18 +1,10 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import android.Manifest
-import android.app.Activity
-import android.content.Context
-import android.content.DialogInterface
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
-import android.os.Build
+import android.net.Uri
 import android.os.Bundle
-import android.os.Parcelable
-import android.provider.MediaStore
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,13 +12,8 @@ import android.widget.AdapterView
 import android.widget.AdapterView.OnItemSelectedListener
 import android.widget.ArrayAdapter
 import android.widget.CompoundButton
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContract
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
-import androidx.annotation.RequiresApi
-import androidx.appcompat.app.AlertDialog
-import androidx.core.app.ActivityCompat
 import androidx.core.os.bundleOf
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
@@ -79,27 +66,9 @@ class AccountEditFragment : FragmentBase() {
     private val viewModel: AccountEditViewModel by activityViewModels()
     private var currencies: List<Currency?>? = null
 
-    private var permissionsObserver: ActivityResultLauncher<Array<String>> =
-        registerForActivityResult(
-            RequestMultiplePermissions()
-        ) { map: Map<String, Boolean> ->
-            if (map.containsValue(true)) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                    cameraPickerObserver.launch(null)
-                else
-                    pictureObserver.launch(null)
-            }
-        }
-
-    private var pictureObserver = registerForActivityResult(
-        PictureContract()
-    ) { data: Intent? -> data?.let { processPictureIntent(it) } }
     private var picturePickerObserver = registerForActivityResult(
-        PicturePickerContract()
-    ) { data: Intent? -> data?.let { processPictureIntent(it) } }
-    private var cameraPickerObserver = registerForActivityResult(
-        ActivityResultContracts.TakePicturePreview()
-    ) { data: Bitmap? -> data?.let { setAccountBitmap(it, 0) } }
+        ActivityResultContracts.PickVisualMedia()
+    ) { processPictureIntent(it) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -147,10 +116,8 @@ class AccountEditFragment : FragmentBase() {
                     .collectLatest { value -> viewModel.setDescription(value) }
             }
         }
-        binding.image.setOnClickListener { selectImage(false) }
-        binding.image.setOnLongClickListener {
-            selectImage(true)
-            true
+        binding.image.setOnClickListener {
+            picturePickerObserver.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
         binding.clearImageButton.setOnClickListener { viewModel.setImage(null) }
         binding.status.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean ->
@@ -292,51 +259,7 @@ class AccountEditFragment : FragmentBase() {
 
     override fun onDestroy() {
         super.onDestroy()
-        permissionsObserver.unregister()
-        pictureObserver.unregister()
         picturePickerObserver.unregister()
-        cameraPickerObserver.unregister()
-    }
-
-    private fun selectImage(useCamera: Boolean) {
-        if (!useCamera && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            picturePickerObserver.launch(null)
-            return
-        }
-
-        val hasCamera = ActivityCompat.checkSelfPermission(
-            requireActivity(),
-            Manifest.permission.CAMERA
-        ) == PackageManager.PERMISSION_GRANTED
-        val hasStorage = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
-                && ActivityCompat.checkSelfPermission(
-            requireActivity(),
-            Manifest.permission.READ_EXTERNAL_STORAGE
-        ) == PackageManager.PERMISSION_GRANTED
-        if (!hasCamera && !hasStorage) {
-            if (ActivityCompat.shouldShowRequestPermissionRationale(
-                    requireActivity(),
-                    Manifest.permission.CAMERA
-                ) || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && ActivityCompat.shouldShowRequestPermissionRationale(
-                    requireActivity(),
-                    Manifest.permission.READ_EXTERNAL_STORAGE
-                )
-            ) {
-                AlertDialog.Builder(requireActivity())
-                    .setTitle(R.string.dialog_permissions_image_select_request_title)
-                    .setMessage(R.string.dialog_permissions_image_select_request_message)
-                    .setPositiveButton(R.string.dialog_permissions_request) { _: DialogInterface?, _: Int -> requestPicturePermissions() }
-                    .setNegativeButton(R.string.dialog_permissions_deny, null)
-                    .show()
-            } else {
-                requestPicturePermissions()
-            }
-        } else {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                cameraPickerObserver.launch(null)
-            else
-                pictureObserver.launch(null)
-        }
     }
 
     private fun initialBalanceClick() {
@@ -368,50 +291,34 @@ class AccountEditFragment : FragmentBase() {
         requireActivity().onBackPressedDispatcher.onBackPressed()
     }
 
-    private fun requestPicturePermissions() {
-        val permissions = mutableListOf(Manifest.permission.CAMERA)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
-            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE)
-        permissionsObserver.launch(permissions.toTypedArray())
-    }
-
-    private fun processPictureIntent(data: Intent) {
-        val extras = data.extras
-        if (extras != null && extras.containsKey("data")) {
-            val selectedImage = data.extras!!["data"] as Bitmap?
-            if (selectedImage != null) {
-                setAccountBitmap(selectedImage, 0)
-            }
-        } else if (context != null) {
-            val uri = data.data
-            if (uri != null) {
-                var bitmap: Bitmap? = null
-                var rotation = 0
-                try {
-                    var inputStream = requireContext().contentResolver.openInputStream(uri)
-                    if (inputStream != null) {
-                        bitmap = BitmapFactory.decodeStream(inputStream)
-                        inputStream.close()
-                    }
-                    inputStream = requireContext().contentResolver.openInputStream(uri)
-                    if (inputStream != null) {
-                        val exif = ExifInterface(inputStream)
-                        val exifRotation = exif.getAttributeInt(
-                            ExifInterface.TAG_ORIENTATION,
-                            ExifInterface.ORIENTATION_NORMAL
-                        )
-                        rotation = exifToDegrees(exifRotation)
-                        inputStream.close()
-                    }
-                } catch (e: IOException) {
-                    CrashesHelper.logError(
-                        e,
-                        "AccountEditFragment.processPictureIntent.from-stream"
-                    )
-                    rotation = 0
+    private fun processPictureIntent(uri: Uri?) {
+        if (uri != null) {
+            var bitmap: Bitmap? = null
+            var rotation = 0
+            try {
+                var inputStream = requireContext().contentResolver.openInputStream(uri)
+                if (inputStream != null) {
+                    bitmap = BitmapFactory.decodeStream(inputStream)
+                    inputStream.close()
                 }
-                bitmap?.let { setAccountBitmap(it, rotation) }
+                inputStream = requireContext().contentResolver.openInputStream(uri)
+                if (inputStream != null) {
+                    val exif = ExifInterface(inputStream)
+                    val exifRotation = exif.getAttributeInt(
+                        ExifInterface.TAG_ORIENTATION,
+                        ExifInterface.ORIENTATION_NORMAL
+                    )
+                    rotation = exifToDegrees(exifRotation)
+                    inputStream.close()
+                }
+            } catch (e: IOException) {
+                CrashesHelper.logError(
+                    e,
+                    "AccountEditFragment.processPictureIntent.from-stream"
+                )
+                rotation = 0
             }
+            bitmap?.let { setAccountBitmap(it, rotation) }
         }
     }
 
@@ -531,70 +438,6 @@ class AccountEditFragment : FragmentBase() {
                 )
                 CrashesHelper.logError(e, properties)
             }
-        }
-    }
-
-    // Using standard picker
-    internal class PictureContract : ActivityResultContract<Void?, Intent?>() {
-        override fun createIntent(context: Context, input: Void?): Intent {
-            val hasCamera = ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.CAMERA
-            ) == PackageManager.PERMISSION_GRANTED
-            val hasStorage = ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.READ_EXTERNAL_STORAGE
-            ) == PackageManager.PERMISSION_GRANTED
-            val intentList: MutableList<Intent> = ArrayList()
-            val pickIntent = Intent(
-                Intent.ACTION_PICK,
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-            )
-            val takePhotoIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-            return if (hasStorage && hasCamera) {
-                addIntentsToList(context, intentList, pickIntent)
-                addIntentsToList(context, intentList, takePhotoIntent)
-                val chooserIntent = Intent.createChooser(
-                    takePhotoIntent,
-                    context.getString(R.string.account_edit_pick_image)
-                )
-                chooserIntent.putExtra(
-                    Intent.EXTRA_INITIAL_INTENTS,
-                    intentList.toTypedArray<Parcelable>()
-                )
-                chooserIntent
-            } else if (hasStorage) {
-                pickIntent
-            } else {
-                takePhotoIntent
-            }
-        }
-
-        override fun parseResult(resultCode: Int, intent: Intent?): Intent? {
-            return if (resultCode == Activity.RESULT_OK) intent else null
-        }
-
-        private fun addIntentsToList(context: Context, list: MutableList<Intent>, intent: Intent) {
-            val resInfo = context.packageManager.queryIntentActivities(intent, 0)
-            for (resolveInfo in resInfo) {
-                val packageName = resolveInfo.activityInfo.packageName
-                val targetedIntent = Intent(intent)
-                targetedIntent.setPackage(packageName)
-                list.add(targetedIntent)
-            }
-        }
-    }
-
-    // Using Android 13 Photo Picker
-    internal class PicturePickerContract : ActivityResultContract<Void?, Intent?>() {
-        @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-        override fun createIntent(context: Context, input: Void?): Intent =
-            Intent(MediaStore.ACTION_PICK_IMAGES).apply {
-                type = "image/*"
-            }
-
-        override fun parseResult(resultCode: Int, intent: Intent?): Intent? {
-            return if (resultCode == Activity.RESULT_OK) intent else null
         }
     }
 
