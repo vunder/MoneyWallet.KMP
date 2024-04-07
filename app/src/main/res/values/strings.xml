@@ -213,10 +213,6 @@
 Location data within payment information help app to detect closest receiver and show where use made the payment</string>
     <string name="dialog_permissions_contacts_request_title">Contacts permissions required</string>
     <string name="dialog_permissions_contacts_request_message">To select contact from existing items in address book app needs grant CONTACTS PERMISSION</string>
-    <string name="dialog_permissions_image_select_request_title">Camera and Images permissions required</string>
-    <string name="dialog_permissions_image_select_request_message">To select image from gallery or camera app needs grant CAMERA and FILES PERMISSIONS</string>
-    <string name="dialog_permissions_image_select_force_request_message">To select image from gallery or camera app needs grant CAMERA and FILES PERMISSIONS\n
-Open app settings, follow the Permissions section and grand to app at least one of the CAMERA or STORAGE permission</string>
     <string name="dialog_permissions_request">Request</string>
     <string name="dialog_permissions_open_settings">Open settings</string>
     <string name="dialog_permissions_deny">Deny</string>
