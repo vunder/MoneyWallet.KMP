@@ -46,6 +46,28 @@ import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsList
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import java.util.UUID
 
+@Composable
+fun ListBackHandler(
+    viewModel: TransactionsListViewModel,
+    onSelectionReset: () -> Unit,
+    onSearchReset: () -> Unit
+) {
+    val hasFilter by viewModel.hasFilterFlow.collectAsState(initial = false)
+    val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
+    val searchMode by viewModel.searchModeFlow.collectAsState(initial = false)
+    BackHandler(selectionMode || hasFilter || searchMode) {
+        if (selectionMode) {
+            onSelectionReset()
+            viewModel.clearSelectedIds()
+        } else if (viewModel.hasFilter) {
+            viewModel.clearFilter()
+        } else if (searchMode) {
+            onSearchReset()
+            viewModel.setSearchPattern("")
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionsListScreen(
@@ -54,13 +76,16 @@ fun TransactionsListScreen(
     onActionOverSelection: (ActionOverSelection) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
-    val selectedState = remember { mutableStateListOf<UUID>()}
-    val hasFilter by viewModel.hasFilter.collectAsState(initial = false)
+    val selectedState = remember { mutableStateListOf<UUID>() }
     val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
-    val searchText by viewModel.searchText.collectAsState()
-    var searchMode by remember { mutableStateOf(searchText.isNotEmpty()) }
+    var searchMode by remember { mutableStateOf(viewModel.hasSearchText) }
     val searchFocusRequester = remember { FocusRequester() }
+
+    ListBackHandler(
+        viewModel = viewModel,
+        onSelectionReset = { selectedState.clear() },
+        onSearchReset = { searchMode = false }
+    )
 
     if (filterPanelData.first.isNotBlank() || filterPanelData.second > 0) {
         val message = stringResource(
@@ -104,6 +129,7 @@ fun TransactionsListScreen(
                         ReviewType.YearExpense -> R.string.review_title_year_expenses
                         ReviewType.Total -> R.string.review_title_all_transactions
                     }
+                    val searchText by viewModel.searchText.collectAsState()
 
                     AnimatedVisibility(visible = searchMode) {
                         TextField(
@@ -133,6 +159,7 @@ fun TransactionsListScreen(
                         }
                     }
                     if (!searchMode) {
+                        val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
                         if (selectionMode) {
                             val selectedAmount by viewModel.selectedAmountText.collectAsState(
                                 initial = ""
@@ -152,11 +179,12 @@ fun TransactionsListScreen(
                     }
                 },
                 navigationIcon = {
+                    val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
                     IconButton(onClick = {
                         if (selectionMode) {
                             selectedState.clear()
                             viewModel.clearSelectedIds()
-                        } else if (hasFilter) {
+                        } else if (viewModel.hasFilter) {
                             viewModel.clearFilter()
                         } else if (searchMode) {
                             searchMode = false
@@ -174,6 +202,7 @@ fun TransactionsListScreen(
                 actions = {
                     val transactionOperations by viewModel.transactionOperations.collectAsState()
                     val selectedItems by viewModel.selectedIds.collectAsState()
+                    val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
 
                     if (!selectionMode) {
                         // No selection
@@ -191,7 +220,11 @@ fun TransactionsListScreen(
                         }
                     } else {
                         // When has selection
-                        SelectedToolbarIcons(transactionOperations, selectedItems.size == 1, onActionOverSelection)
+                        SelectedToolbarIcons(
+                            transactionOperations,
+                            selectedItems.size == 1,
+                            onActionOverSelection
+                        )
                         // Group operations menu
                         SelectedMoreMenu(transactionOperations, onActionOverSelection)
                     }
@@ -201,18 +234,6 @@ fun TransactionsListScreen(
     ) { innerPaddings ->
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
         val localContext = LocalContext.current
-
-        BackHandler(selectionMode || hasFilter || searchMode) {
-            if (selectionMode) {
-                selectedState.clear()
-                viewModel.clearSelectedIds()
-            } else if (hasFilter) {
-                viewModel.clearFilter()
-            } else if (searchMode) {
-                searchMode = false
-                viewModel.setSearchPattern("")
-            }
-        }
 
         TransactionsListContent(
             modifier = Modifier

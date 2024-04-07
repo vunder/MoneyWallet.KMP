@@ -60,6 +60,8 @@ class TransactionsListViewModel @Inject constructor(
 
     val reviewType = _reviewTypeFlow.asSharedFlow()
     val searchText = _searchPattern
+    val hasSearchText get()= _searchPattern.value.isNotEmpty()
+    val searchModeFlow = _searchPattern.map { it.isNotEmpty() }
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
 
     private val commonParameters = combine(
@@ -238,7 +240,9 @@ class TransactionsListViewModel @Inject constructor(
         }
     }
 
-    val hasFilter = filter.map { it.isNotNone }
+    val hasFilter
+        get() = filter.value.isNotNone
+    val hasFilterFlow = filter.map { it.isNotNone }
 
     fun maskSelectedAsConfirmed() {
         useCasesFactory.getConfirmTransactionsUseCase()(selectedIds.value)
