@@ -410,7 +410,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             .build()
             .apply {
                 addOnPositiveButtonClickListener { dateInMillis ->
-                    val newCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+                    val newCalendar = Calendar.getInstance(Locale.getDefault())
                     newCalendar.timeInMillis = dateInMillis
                     calendar[Calendar.YEAR] = newCalendar[Calendar.YEAR]
                     calendar[Calendar.MONTH] = newCalendar[Calendar.MONTH]
