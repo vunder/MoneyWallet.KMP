@@ -17,10 +17,12 @@ import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
 import ru.rustore.sdk.billingclient.model.purchase.Purchase
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
+import ru.rustore.sdk.billingclient.utils.pub.checkPurchasesAvailability
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
+import ru.rustore.sdk.core.feature.model.FeatureAvailabilityResult
 import java.io.Closeable
 import java.util.Calendar
 import java.util.Date
@@ -63,6 +65,38 @@ class SubscriptionHelper(
         activity: Activity,
         onError: (String) -> Unit
     ) {
+        RuStoreBillingClient.checkPurchasesAvailability(activity)
+            .addOnSuccessListener { result ->
+                when (result) {
+                    FeatureAvailabilityResult.Available -> {
+                        // Process purchases available
+                        doCreateClient(activity, onError)
+                    }
+
+                    is FeatureAvailabilityResult.Unavailable -> {
+                        CrashesHelper.logError(
+                            result.cause,
+                            "SubscriptionHelper.checkPurchasesAvailability.addOnSuccessListener"
+                        )
+                        onError("RuStore is not available")
+                        errorHandler?.invoke()
+                    }
+                }
+            }
+            .addOnFailureListener { throwable ->
+                CrashesHelper.logError(
+                    throwable,
+                    "SubscriptionHelper.checkPurchasesAvailability"
+                )
+                onError("Exception while checking RuStore from SubscriptionHelper")
+                errorHandler?.invoke()
+            }
+    }
+
+    private fun doCreateClient(
+        activity: Activity,
+        onError: (String) -> Unit
+    ) {
         _client = RuStoreBillingClientFactory.create(
             context = activity,
             consoleApplicationId = "278490047",
@@ -74,8 +108,10 @@ class SubscriptionHelper(
         _client?.purchases?.getPurchases()
             ?.addOnSuccessListener { purchases: List<Purchase> ->
                 val purchase = purchases
-                    .filter { (it.purchaseState == PurchaseState.CONFIRMED || it.purchaseState == PurchaseState.PAID)
-                            && it.productId == SyncInfo.SUBSCRIPTION_ID }
+                    .filter {
+                        (it.purchaseState == PurchaseState.CONFIRMED || it.purchaseState == PurchaseState.PAID)
+                                && it.productId == SyncInfo.SUBSCRIPTION_ID
+                    }
                     .sortedByDescending { it.purchaseTime }
                     .firstOrNull()
                 val monthAgo = Calendar.getInstance(Locale.getDefault()).apply {
@@ -162,13 +198,13 @@ class SubscriptionHelper(
                                     developerPayload = "{anyAppInnerId: '123'}",
                                     subscriptionToken = paymentResult.subscriptionToken
                                 )
-                                onResult( "Payment complete")
+                                onResult("Payment complete")
                             }
                     }
 
                     is PaymentResult.Cancelled ->
                         // оплата завершилась без указания счета на оплату товаров или услуг
-                        onResult( "Purchase cancelled id=${paymentResult.purchaseId}")
+                        onResult("Purchase cancelled id=${paymentResult.purchaseId}")
 
                     is PaymentResult.Failure -> {
                         when (paymentResult.errorCode) {
@@ -194,7 +230,7 @@ class SubscriptionHelper(
 
                     is PaymentResult.InvalidPaymentState ->
                         // при завершении оплаты отсутствует состояние
-                        onResult( "Unknown payment state")
+                        onResult("Unknown payment state")
                 }
                 _client = null
             }
