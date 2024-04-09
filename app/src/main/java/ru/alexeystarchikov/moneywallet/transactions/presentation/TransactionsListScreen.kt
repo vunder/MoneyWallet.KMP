@@ -87,6 +87,13 @@ fun TransactionsListScreen(
         onSearchReset = { searchMode = false }
     )
 
+    LaunchedEffect(Unit) {
+        viewModel.selectedIds.collect {
+            if (it.isEmpty())
+                selectedState.clear()
+        }
+    }
+
     if (filterPanelData.first.isNotBlank() || filterPanelData.second > 0) {
         val message = stringResource(
             id = R.string.transactions_filter_total_sum,
