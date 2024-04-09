@@ -19,4 +19,14 @@ sealed class Screen(val route: String) {
             append(budgetId.asString())
         }
     }
+
+    data object BudgetDelete : Screen("budget-delete") {
+        fun delete(budgetId: UUID, budgetName: String) = buildString {
+            append(route)
+            append("/")
+            append(budgetId.asString())
+            append("/")
+            append(budgetName)
+        }
+    }
 }
