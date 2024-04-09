@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.presentation
+package ru.alexeystarchikov.moneywallet.budgets.presentation.edit
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column

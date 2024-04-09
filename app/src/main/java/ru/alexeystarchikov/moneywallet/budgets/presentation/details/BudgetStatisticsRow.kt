@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.presentation
+package ru.alexeystarchikov.moneywallet.budgets.presentation.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

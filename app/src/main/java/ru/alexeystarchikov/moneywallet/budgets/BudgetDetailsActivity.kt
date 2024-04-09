@@ -32,9 +32,9 @@ import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
-import ru.alexeystarchikov.moneywallet.budgets.presentation.BudgetInfo
-import ru.alexeystarchikov.moneywallet.budgets.presentation.BudgetStatisticsRow
-import ru.alexeystarchikov.moneywallet.budgets.presentation.NameValueRow
+import ru.alexeystarchikov.moneywallet.budgets.presentation.details.BudgetInfo
+import ru.alexeystarchikov.moneywallet.budgets.presentation.details.BudgetStatisticsRow
+import ru.alexeystarchikov.moneywallet.budgets.presentation.details.NameValueRow
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
