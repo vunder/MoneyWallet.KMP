@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts_balance_widget
+package ru.alexeystarchikov.moneywallet.accounts_list_widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
@@ -39,7 +39,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.UUID
 import javax.inject.Inject
 
-class AccountsBalanceConfigureActivity: AppCompatActivity(), ColorPickerDialogListener, MenuProvider {
+class AccountsListConfigureActivity: AppCompatActivity(), ColorPickerDialogListener, MenuProvider {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -93,7 +93,7 @@ class AccountsBalanceConfigureActivity: AppCompatActivity(), ColorPickerDialogLi
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         if (menuItem.itemId == R.id.save) {
-            val context: Context = this@AccountsBalanceConfigureActivity
+            val context: Context = this@AccountsListConfigureActivity
             val ids: MutableList<UUID> = ArrayList()
             for (i in 0 until myItemsListAdapter!!.count) {
                 if (myItemsListAdapter!![i].isChecked) {
@@ -138,13 +138,13 @@ class AccountsBalanceConfigureActivity: AppCompatActivity(), ColorPickerDialogLi
                     val accounts = list.toMutableList()
                     PreferencesHelper.reorderAccountList(
                         accounts,
-                        this@AccountsBalanceConfigureActivity,
+                        this@AccountsListConfigureActivity,
                         filterHidden = false
                     )
                     val showClosed = preferenceAccessor.showClosedAccounts
                     val items: MutableList<Item> = ArrayList()
                     val ids =
-                        loadAccounts(this@AccountsBalanceConfigureActivity, mAppWidgetId)
+                        loadAccounts(this@AccountsListConfigureActivity, mAppWidgetId)
                     mAccounts =
                         accounts.filter { showClosed || it.account.isOpen || ids.contains(it.account.id) }
                     var count = 0
@@ -165,7 +165,7 @@ class AccountsBalanceConfigureActivity: AppCompatActivity(), ColorPickerDialogLi
                         )
                     }
                     myItemsListAdapter =
-                        ItemsListAdapter(this@AccountsBalanceConfigureActivity, items)
+                        ItemsListAdapter(this@AccountsListConfigureActivity, items)
                     binding.appwidgetList.adapter = myItemsListAdapter
                 }
         }

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts_balance_widget
+package ru.alexeystarchikov.moneywallet.accounts_list_widget
 
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.models.AccountType

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts_balance_widget
+package ru.alexeystarchikov.moneywallet.accounts_list_widget
 
 import android.content.Context
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -11,7 +11,7 @@ import androidx.glance.currentState
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 
-class AccountsBalanceWidget : GlanceAppWidget() {
+class AccountsListWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
             val json = currentState(key = ACCOUNT_LIST_KEY)

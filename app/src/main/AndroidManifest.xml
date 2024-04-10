@@ -91,7 +91,7 @@
             android:label="@string/catalogs_activity_title"
             android:exported="false"/>
 
-        <activity android:name=".accounts_balance_widget.AccountsBalanceConfigureActivity"
+        <activity android:name=".accounts_list_widget.AccountsListConfigureActivity"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
@@ -156,7 +156,7 @@
             android:excludeFromRecents="true"/>
 
         <receiver
-            android:name=".accounts_balance_widget.AccountsBalanceWidgetReceiver"
+            android:name=".accounts_list_widget.AccountsListWidgetReceiver"
             android:label="@string/widget_accounts_label"
             android:exported="false">
             <intent-filter>
