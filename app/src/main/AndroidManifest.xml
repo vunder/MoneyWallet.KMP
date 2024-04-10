@@ -164,7 +164,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/accounts_balance_widget_info" />
+                android:resource="@xml/accounts_list_widget_info" />
         </receiver>
         <receiver
             android:name=".Reports.widget.ReportWidget"
