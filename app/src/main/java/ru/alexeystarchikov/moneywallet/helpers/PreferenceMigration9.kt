@@ -7,7 +7,6 @@ import android.os.Build
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.sqlite.db.SupportSQLiteDatabase
-import ru.alexeystarchikov.moneywallet.accountsWidget.AccountsBalanceWidget
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
@@ -284,7 +283,7 @@ object PreferenceMigration9 {
 
     private fun migrateAccountsBalanceWidgets(database: MoneyWalletDatabase, context: Context) {
         val prefs = context.getSharedPreferences(
-            AccountsBalanceWidget::class.java.canonicalName,
+            "ru.alexeystarchikov.moneywallet.accountsWidget.AccountsBalanceWidget",
             AppCompatActivity.MODE_PRIVATE
         )
         prefs.all.map { it.key }.forEach { key -> patchXmlList(database, prefs, key, "Account") }
