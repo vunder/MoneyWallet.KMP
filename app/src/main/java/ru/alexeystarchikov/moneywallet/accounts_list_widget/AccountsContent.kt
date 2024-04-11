@@ -38,7 +38,7 @@ fun AccountsContent(
             Row(
                 modifier = GlanceModifier
                     .fillMaxWidth()
-                    .padding(vertical = 4.dp)
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
                     .clickable(
                         actionStartActivity<AccountDetailsActivity>(
                             actionParametersOf(
@@ -69,7 +69,7 @@ fun AccountsContent(
                         ColorFilter.tint(GlanceTheme.colors.onBackground)
                 )
 
-                Spacer(GlanceModifier.size(8.dp))
+                Spacer(GlanceModifier.size(4.dp))
 
                 Column {
                     Text(
