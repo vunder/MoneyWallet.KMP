@@ -73,6 +73,7 @@ fun TransactionsNavigation(
 
                         ActionOverSelection.Duplicate -> {
 //                            navController.navigate(TransactionsScreen.Duplicate.route)
+                            viewModel.clearSelectedIds()
                             val transactionIntent =
                                 TransactionActivity.newIntent(
                                     localContext,
@@ -84,6 +85,7 @@ fun TransactionsNavigation(
 
                         ActionOverSelection.Schedule -> {
 //                            navController.navigate(TransactionsScreen.Schedule.route)
+                            viewModel.clearSelectedIds()
                             val transactionIntent =
                                 TransactionActivity.newIntent(
                                     localContext,
