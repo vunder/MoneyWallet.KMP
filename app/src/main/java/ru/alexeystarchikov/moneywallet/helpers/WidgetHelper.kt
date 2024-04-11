@@ -3,13 +3,14 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidget
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
+import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListWidget
 
 object WidgetHelper {
@@ -18,18 +19,10 @@ object WidgetHelper {
         if (context == null) return
 
         //AccountBalance widgets
-        var ids = AppWidgetManager.getInstance(context)
-            .getAppWidgetIds(ComponentName(context, AccountsListWidget::class.java))
-        if (ids.isNotEmpty()) {
-//            val intent = Intent(context, AccountsBalanceWidget::class.java).apply {
-//                action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-//                putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
-//            }
-//            context.sendBroadcast(intent)
-        }
+        AccountsListUpdateWorker.launchOnce(context)
 
         //Report widgets
-        ids = AppWidgetManager.getInstance(context)
+        val ids = AppWidgetManager.getInstance(context)
             .getAppWidgetIds(ComponentName(context, ReportWidget::class.java))
         for (id in ids) {
             ReportWidgetConfigureActivity.launchReportUpdater(context, id)
