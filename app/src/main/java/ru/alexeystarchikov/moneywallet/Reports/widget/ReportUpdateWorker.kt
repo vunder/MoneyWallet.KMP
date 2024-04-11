@@ -5,8 +5,9 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -42,13 +43,13 @@ class ReportUpdateWorker @AssistedInject constructor(
         val manager = GlanceAppWidgetManager(applicationContext)
         val glanceId = manager.getGlanceIdBy(widgetId)
 
-        var name = ""
-        var className = ""
-        var config = ""
-        var mode = -1
-        var backgroundColor = android.graphics.Color.TRANSPARENT
+        var name: String
+        var className: String
+        var config: String
+        var mode: Int
+        var backgroundColor: Int
 
-        updateAppWidgetState(applicationContext, glanceId) {
+        ReportWidget().getAppWidgetState<Preferences>(applicationContext, glanceId).let {
             name = it[ReportWidget.NAME_KEY] ?: ""
             className = it[ReportWidget.CLASS_KEY] ?: ""
             config = it[ReportWidget.CONFIG_KEY] ?: ""
@@ -79,7 +80,7 @@ class ReportUpdateWorker @AssistedInject constructor(
         } catch (e: NoSuchMethodException) {
             return Result.failure()
         }
-        if (chartItems.isNullOrEmpty()) return Result.failure()
+        if (chartItems.isEmpty()) return Result.failure()
         val renderClassName =
             className.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
         val renderClazz: Class<*>? = try {

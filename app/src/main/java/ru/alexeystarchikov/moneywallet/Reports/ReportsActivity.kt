@@ -43,8 +43,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -126,7 +127,7 @@ class ReportsActivity : ComposableActivityBase() {
                 var className: String? = null
                 var config: String? = null
                 val reports = _viewModel.reports.first()
-                updateAppWidgetState(this@ReportsActivity, glanceId) {
+                ReportWidget().getAppWidgetState<Preferences>(this@ReportsActivity, glanceId)?.let {
                     className = it[ReportWidget.CLASS_KEY]
                     config = it[ReportWidget.CONFIG_KEY]
                 }

@@ -3,79 +3,83 @@ package ru.alexeystarchikov.moneywallet.Reports.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
-import android.view.View
-import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.MenuProvider
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Colorize
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.RecyclerView
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
-import com.brandongogetap.stickyheaders.StickyLayoutManager
-import com.brandongogetap.stickyheaders.exposed.StickyHeader
-import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
-import com.jaredrummler.android.colorpicker.ColorPickerDialog
-import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
+import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
+import com.maxkeppeler.sheets.color.ColorDialog
+import com.maxkeppeler.sheets.color.models.ColorConfig
+import com.maxkeppeler.sheets.color.models.ColorSelection
+import com.maxkeppeler.sheets.color.models.ColorSelectionMode
+import com.maxkeppeler.sheets.color.models.SingleColor
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
-import ru.alexeystarchikov.moneywallet.databinding.ReportWidgetConfigureBinding
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
-import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
+import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListWidget
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogListener, MenuProvider {
+class ReportWidgetConfigureActivity : ComposableActivityBase() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
-    private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var glanceId: GlanceId
-    private var _color = Color.TRANSPARENT
-    private var _mode = -1
-    private var _config: String? = null
-    private var _class: String? = null
-    private var adapter: ReportAdapter? = null
-    private lateinit var binding: ReportWidgetConfigureBinding
 
-    override fun attachBaseContext(newBase: Context?) {
-        super.attachBaseContext(
-            AppLanguageHelper.changeLanguage(
-                newBase ?: this.applicationContext
-            )
-        )
-    }
+    override fun onSettingContent(savedInstanceState: Bundle?) {
+        super.onSettingContent(savedInstanceState)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        AppThemeHelper.changeTheme(this)
+        // Set the result to CANCELED.  This will cause the widget host to cancel
+        // out of the widget placement if the user presses the back button.
         setResult(RESULT_CANCELED)
-        binding = ReportWidgetConfigureBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        setTitle(R.string.widget_report_title)
-
-        addMenuProvider(this)
 
         // Find the widget id from the intent.
         appWidgetId = intent?.extras?.getInt(
@@ -87,320 +91,226 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         // If this activity was started with an intent without an app widget ID, finish with an error.
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             finish()
+            return
         }
-
-        glanceId = GlanceAppWidgetManager(this).getGlanceIdBy(appWidgetId)
+        val manager = GlanceAppWidgetManager(this)
+        glanceId = manager.getGlanceIdBy(appWidgetId)
     }
 
-    override fun onStart() {
-        super.onStart()
-        updateView()
-    }
-
-    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-        menuInflater.inflate(R.menu.menu_report_widget, menu)
-        //        menu.findItem(R.id.save).setEnabled(false);
-    }
-
-    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        if (menuItem.itemId == R.id.save) {
-            val reportItem = adapter!!.currentReportItem
-            if (reportItem != null) {
-                CoroutineScope(Dispatchers.IO).launch {
-                    val glanceId =
-                        GlanceAppWidgetManager(this@ReportWidgetConfigureActivity).getGlanceIdBy(
-                            appWidgetId
-                        )
-                    updateAppWidgetState(this@ReportWidgetConfigureActivity, glanceId) {
-                        it[ReportWidget.NAME_KEY] = reportItem.Presenter.name
-                        if (reportItem.Presenter.configName.isNullOrBlank())
-                            it.remove(ReportWidget.CONFIG_KEY)
-                        else
-                            it[ReportWidget.CONFIG_KEY] = reportItem.Presenter.configName
-                        it[ReportWidget.CLASS_KEY] = reportItem.Presenter.reportType.name
-                        it[ReportWidget.VIEW_TYPE_KEY] = reportItem.mode
-                        it[ReportWidget.BACKGROUND_COLOR_KEY] = _color
-                    }
-
-                    launchReportUpdater(this@ReportWidgetConfigureActivity, appWidgetId)
-
-                    val resultValue = Intent()
-                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                    setResult(RESULT_OK, resultValue)
-                    finish()
-                }
-            }
-            return true
-        } else if (menuItem.itemId == R.id.color) {
-            ColorPickerDialog.newBuilder()
-                .setShowAlphaSlider(true)
-                .setColor(_color)
-                .show(this)
-            return true
-        }
-        return false
-    }
-
-    override fun onColorSelected(dialogId: Int, color: Int) {
-        binding.reportsRecyclerView.setBackgroundColor(color)
-        _color = color
-    }
-
-    override fun onDialogDismissed(dialogId: Int) {}
-
-    private fun updateView() {
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+    @Composable
+    override fun ScreenContent() {
         val viewModel = ViewModelProvider(this, viewModelFactory)[ReportsViewModel::class.java]
         viewModel.initialize(this)
-        adapter = ReportAdapter(null)
-        lifecycleScope.launch {
-            updateAppWidgetState(this@ReportWidgetConfigureActivity, glanceId) {
-                _class = it[ReportWidget.CLASS_KEY]
-                _config = it[ReportWidget.CONFIG_KEY]
-                _mode = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
-                _color = it[ReportWidget.BACKGROUND_COLOR_KEY] ?: Color.TRANSPARENT
-            }
-            binding.reportsRecyclerView.setBackgroundColor(_color)
 
-            viewModel.reports.collect { reports ->
-                adapter!!.setItems(reports)
-                if (!_class.isNullOrBlank() || !_config.isNullOrBlank()) {
-                    for (i in adapter!!.mItems.indices) {
-                        if (adapter!!.mItems[i] is ReportItem) {
-                            val reportItem = adapter!!.mItems[i] as ReportItem
-                            if (reportItem.Presenter.configName == _config
-                                && reportItem.Presenter.reportType.name == _class
-                            ) {
-                                reportItem.selected = true
-                                reportItem.mode = _mode
-                                adapter!!.notifyItemChanged(i)
-                                break
+        var className by remember { mutableStateOf("") }
+        var config by remember { mutableStateOf<String?>(null) }
+        var viewMode by remember { mutableIntStateOf(-1) }
+        var backgroundColor by remember { mutableStateOf(Color.Transparent) }
+
+        val reportsList by viewModel.reports.collectAsState()
+        val reports = remember(reportsList) {
+            reportsList
+                .map {
+                    val rendererClassName =
+                        it.reportType.name.replace(".ViewModels.", ".widget.renders.")
+                            .replace("ViewModel", "Render")
+                    val clazz: Class<*>? = try {
+                        Class.forName(rendererClassName)
+                    } catch (e: ClassNotFoundException) {
+                        null
+                    }
+                    it to clazz
+                }
+                .filter { it.second != null }
+                .map { (presenter, clazz) -> presenter to clazz!! }
+                .map { (presenter, clazz) ->
+                    ReportItem(
+                        presenter = presenter,
+                        hasLine = LineChartRenderInterface::class.java.isAssignableFrom(clazz),
+                        hasBar = BarChartRenderInterface::class.java.isAssignableFrom(clazz),
+                        hasPie = PieChartRenderInterface::class.java.isAssignableFrom(clazz)
+                    )
+                }
+        }
+        var selectedReportItem by remember { mutableStateOf<ReportItem?>(null) }
+
+        LaunchedEffect(reports) {
+            val preferences = ReportWidget().getAppWidgetState<Preferences>(
+                this@ReportWidgetConfigureActivity,
+                glanceId
+            )
+            className = preferences[ReportWidget.CLASS_KEY] ?: ""
+            config = preferences[ReportWidget.CONFIG_KEY]
+            viewMode = preferences[ReportWidget.VIEW_TYPE_KEY] ?: 0
+            preferences[AccountsListWidget.BACKGROUND_COLOR_KEY]?.let { color ->
+                backgroundColor = Color(color)
+            }
+            selectedReportItem =
+                reports.firstOrNull { it.presenter.reportType.name == className && it.presenter.configName == config }
+                    ?.apply {
+                        viewMode = this.verifyMode(viewMode)
+                    }
+        }
+
+        val colorState = rememberUseCaseState(visible = false)
+        ColorDialog(
+            state = colorState,
+            selection = ColorSelection(
+                selectedColor = SingleColor(backgroundColor.toArgb()),
+                onSelectColor = { backgroundColor = Color(it) },
+                onSelectNone = { backgroundColor = Color.Transparent }
+            ),
+            config = ColorConfig(displayMode = ColorSelectionMode.CUSTOM)
+        )
+
+        Scaffold(
+            topBar = {
+                val coroutineScope = rememberCoroutineScope()
+                TopAppBar(
+                    colors = topAppBarColorsDefault(),
+                    title = { Text(stringResource(id = R.string.widget_report_title)) },
+                    actions = {
+                        IconButton(onClick = { colorState.show() }) {
+                            Icon(
+                                Icons.Default.Colorize,
+                                stringResource(id = R.string.widget_accounts_change_background_color)
+                            )
+                        }
+                        IconButton(
+                            enabled = selectedReportItem != null,
+                            onClick = {
+                                coroutineScope.launch {
+                                    val glanceId =
+                                        GlanceAppWidgetManager(this@ReportWidgetConfigureActivity).getGlanceIdBy(
+                                            appWidgetId
+                                        )
+                                    updateAppWidgetState(
+                                        this@ReportWidgetConfigureActivity,
+                                        glanceId
+                                    ) {
+                                        it[ReportWidget.NAME_KEY] =
+                                            selectedReportItem!!.presenter.name
+                                        if (selectedReportItem!!.presenter.configName.isNullOrBlank())
+                                            it.remove(ReportWidget.CONFIG_KEY)
+                                        else
+                                            it[ReportWidget.CONFIG_KEY] =
+                                                selectedReportItem!!.presenter.configName!!
+                                        it[ReportWidget.CLASS_KEY] =
+                                            selectedReportItem!!.presenter.reportType.name
+                                        it[ReportWidget.VIEW_TYPE_KEY] = viewMode
+                                        if (backgroundColor != Color.Transparent) {
+                                            it[AccountsListWidget.BACKGROUND_COLOR_KEY] =
+                                                backgroundColor.toArgb()
+                                        } else {
+                                            it.remove(AccountsListWidget.BACKGROUND_COLOR_KEY)
+                                        }
+                                    }
+
+                                    launchReportUpdater(
+                                        this@ReportWidgetConfigureActivity,
+                                        appWidgetId
+                                    )
+
+                                    val resultValue = Intent()
+                                        .putExtra(
+                                            AppWidgetManager.EXTRA_APPWIDGET_ID,
+                                            appWidgetId
+                                        )
+                                    setResult(RESULT_OK, resultValue)
+                                    finish()
+                                }
                             }
+                        ) {
+                            Icon(Icons.Default.Save, stringResource(id = R.string.dialog_save))
                         }
                     }
-                }
+                )
             }
-        }
-        val layoutManager = StickyLayoutManager(this, adapter)
-        layoutManager.elevateHeaders(true)
-        binding.reportsRecyclerView.layoutManager = layoutManager
-        binding.reportsRecyclerView.adapter = adapter
-    }
+        ) { contentPadding ->
+            val customReports =
+                remember(reports) { reports.filter { !it.presenter.configName.isNullOrBlank() } }
+            val standardReports =
+                remember(reports) { reports.filter { it.presenter.configName.isNullOrBlank() } }
 
-    open class CustomReportItem {
-        var isHeader = false
-    }
-
-    private class ReportGroup(val IsCustom: Boolean) : CustomReportItem(), StickyHeader {
-        init {
-            isHeader = true
-        }
-    }
-
-    class ReportItem(
-        val Presenter: ReportPresenter,
-        var hasLine: Boolean,
-        var hasBar: Boolean,
-        var hasPie: Boolean
-    ) : CustomReportItem() {
-        var selected = false
-        var mode = 0
-    }
-
-    private class ReportItemHolder(
-        inflater: LayoutInflater,
-        parent: ViewGroup,
-        listener: ((Int) -> Unit)
-    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report, parent, false)) {
-        private val mName: TextView = itemView.findViewById(R.id.report_name)
-        private val mDescription: TextView = itemView.findViewById(R.id.report_description)
-        private val selectionImageView: ImageView = itemView.findViewById(R.id.selection_icon)
-        private val viewTypeImageView: ImageView = itemView.findViewById(R.id.report_view_type)
-        var ri: ReportItem? = null
-
-        fun bind(reportItem: ReportItem) {
-            ri = reportItem
-            mName.text = ri!!.Presenter.name
-            mDescription.text = ri!!.Presenter.description
-            selectionImageView.visibility = if (ri!!.selected) View.VISIBLE else View.GONE
-            viewTypeImageView.visibility = if (ri!!.selected) View.VISIBLE else View.GONE
-            if (ri!!.selected) {
-                viewTypeImageView.setOnClickListener {
-                    do {
-                        ri!!.mode = (ri!!.mode + 1) % 3
-                    } while (ri!!.mode == 0 && !ri!!.hasLine
-                        || ri!!.mode == 1 && !ri!!.hasBar
-                        || ri!!.mode == 2 && !ri!!.hasPie
-                    )
-                    refreshViewTypeImage(ri!!.mode)
-                }
-                refreshViewTypeImage(ri!!.mode)
-            } else {
-                viewTypeImageView.setOnClickListener(null)
-            }
-        }
-
-        private fun refreshViewTypeImage(mode: Int) {
-            when (mode) {
-                0 -> viewTypeImageView.setImageResource(R.drawable.ic_show_chart_black_24dp)
-                1 -> viewTypeImageView.setImageResource(R.drawable.ic_equalizer_black_24dp)
-                2 -> viewTypeImageView.setImageResource(R.drawable.ic_pie_chart_black_24dp)
-            }
-        }
-
-        init {
-            itemView.setOnClickListener { listener.invoke(bindingAdapterPosition) }
-        }
-    }
-
-    private inner class ReportGroupHolder(inflater: LayoutInflater, parent: ViewGroup) :
-        RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_report_group, parent, false)) {
-        private val mTitle: TextView = itemView.findViewById(R.id.report_group_title)
-
-        fun bind(isCustomReport: Boolean) {
-            mTitle.text = getString(
-                if (isCustomReport) R.string.reports_group_custom else R.string.reports_group_standard
-            )
-        }
-
-    }
-
-    inner class ReportAdapter(reports: List<ReportPresenter>?) :
-        RecyclerView.Adapter<RecyclerView.ViewHolder>(), StickyHeaderHandler {
-        val mItems: MutableList<CustomReportItem> = ArrayList()
-
-        override fun getItemCount(): Int {
-            return mItems.size
-        }
-
-        override fun getItemId(position: Int): Long {
-            return position.toLong()
-        }
-
-        override fun getItemViewType(position: Int): Int {
-            val item = mItems[position]
-            return if (item.isHeader) 0 else 1
-        }
-
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            val item = mItems[position]
-            if (item.isHeader) {
-                (holder as ReportGroupHolder).bind((item as ReportGroup).IsCustom)
-            } else {
-                val reportItem = item as ReportItem
-                (holder as ReportItemHolder).bind(reportItem)
-            }
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val layoutInflater = LayoutInflater.from(this@ReportWidgetConfigureActivity)
-            return if (viewType == 0) ReportGroupHolder(
-                layoutInflater,
-                parent
-            ) else ReportItemHolder(
-                layoutInflater,
-                parent
-            ) label@
-            { position: Int ->
-                var oldPosition = -1
-                for (item in mItems) {
-                    if (item is ReportItem && item.selected) {
-                        oldPosition = mItems.indexOf(item)
-                        break
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(contentPadding)
+                    .background(color = backgroundColor)
+            ) {
+                if (customReports.isNotEmpty()) {
+                    stickyHeader {
+                        GroupHeader(stringResource(id = R.string.reports_group_custom))
+                    }
+                    items(customReports, key = { it.presenter.configName ?: "" }) {
+                        ReportsListWidgetItem(
+                            name = it.presenter.name,
+                            description = it.presenter.description ?: "",
+                            mode = viewMode,
+                            selected = selectedReportItem == it,
+                            onClick = {
+                                selectedReportItem = it
+                                viewMode = it.verifyMode(0)
+                            },
+                            onChangeMode = {
+                                viewMode = it.verifyMode((viewMode + 1) % 3)
+                            }
+                        )
                     }
                 }
-                if (oldPosition == position) return@label
-                if (oldPosition >= 0) {
-                    val reportItem = mItems[oldPosition] as ReportItem
-                    reportItem.selected = false
-                    notifyItemChanged(oldPosition)
+                stickyHeader {
+                    GroupHeader(stringResource(id = R.string.reports_group_standard))
                 }
-                val reportItem = mItems[position] as ReportItem
-                reportItem.selected = true
-                reportItem.mode = 0
-                while (reportItem.mode == 0 && !reportItem.hasLine
-                    || reportItem.mode == 1 && !reportItem.hasBar
-                    || reportItem.mode == 2 && !reportItem.hasPie
-                ) {
-                    reportItem.mode = (reportItem.mode + 1) % 3
-                }
-                notifyItemChanged(position)
-            }
-        }
-
-        override fun getAdapterData(): List<*> {
-            return mItems
-        }
-
-        fun setItems(reports: List<ReportPresenter>) {
-            mItems.clear()
-            //Adding custom reports
-            for (presenter in reports) {
-                val className =
-                    presenter.reportType.name.replace(".ViewModels.", ".widget.renders.")
-                        .replace("ViewModel", "Render")
-                val clazz: Class<*>? = try {
-                    Class.forName(className)
-                } catch (e: ClassNotFoundException) {
-                    null
-                }
-                if (!presenter.configName.isNullOrBlank() && clazz != null) {
-                    mItems.add(
-                        ReportItem(
-                            presenter,
-                            LineChartRenderInterface::class.java.isAssignableFrom(clazz),
-                            BarChartRenderInterface::class.java.isAssignableFrom(clazz),
-                            PieChartRenderInterface::class.java.isAssignableFrom(clazz)
-                        )
+                items(standardReports, key = { it.presenter.reportType.name + it.presenter.configName }) {
+                    ReportsListWidgetItem(
+                        name = it.presenter.name,
+                        description = it.presenter.description ?: "",
+                        mode = viewMode,
+                        selected = selectedReportItem == it,
+                        onClick = {
+                            selectedReportItem = it
+                            viewMode = it.verifyMode(0)
+                        },
+                        onChangeMode = {
+                            viewMode = it.verifyMode((viewMode + 1) % 3)
+                        }
                     )
                 }
             }
-            //Inserting custom header
-            var customReportsCount = mItems.size
-            if (customReportsCount > 0) {
-                mItems.add(0, ReportGroup(true))
-                ++customReportsCount
-            }
-            val pos = mItems.size
-            //Adding standard reports
-            for (presenter in reports) {
-                val className =
-                    presenter.reportType.name.replace(".ViewModels.", ".widget.renders.")
-                        .replace("ViewModel", "Render")
-                val clazz: Class<*>? = try {
-                    Class.forName(className)
-                } catch (e: ClassNotFoundException) {
-                    null
-                }
-                if (presenter.configName.isNullOrBlank() && clazz != null) {
-                    mItems.add(
-                        ReportItem(
-                            presenter,
-                            LineChartRenderInterface::class.java.isAssignableFrom(clazz),
-                            BarChartRenderInterface::class.java.isAssignableFrom(clazz),
-                            PieChartRenderInterface::class.java.isAssignableFrom(clazz)
-                        )
-                    )
-                }
-            }
-            //Adding header for standard reports
-            if (mItems.size > customReportsCount) {
-                mItems.add(pos, ReportGroup(false))
-            }
-            notifyDataSetChanged()
         }
+    }
 
-        val currentReportItem: ReportItem?
-            get() {
-                for (item in mItems) {
-                    if (item is ReportItem && item.selected) {
-                        return item
-                    }
-                }
-                return null
+    @Composable
+    fun GroupHeader(text: String) {
+        Text(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(color = MaterialTheme.colorScheme.primary)
+                .padding(horizontal = 4.dp, vertical = 8.dp),
+            text = text,
+            fontSize = 26.sp,
+            color = MaterialTheme.colorScheme.inverseOnSurface,
+            textAlign = TextAlign.Center
+        )
+    }
+
+    @Immutable
+    data class ReportItem(
+        val presenter: ReportPresenter,
+        val hasLine: Boolean,
+        val hasBar: Boolean,
+        val hasPie: Boolean
+    ) {
+        fun verifyMode(mode: Int): Int {
+            var result = mode
+            while (result == 0 && !hasLine
+                || result == 1 && !hasBar
+                || result == 2 && !hasPie
+            ) {
+                result = (result + 1) % 3
             }
-
-        init {
-            reports?.let { setItems(it) }
+            return result
         }
     }
 
