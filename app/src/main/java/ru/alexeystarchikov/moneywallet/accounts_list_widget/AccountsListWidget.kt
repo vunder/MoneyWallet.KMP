@@ -65,15 +65,15 @@ class AccountsListWidget : GlanceAppWidget() {
 
                         Image(
                             modifier = GlanceModifier
-                                .padding(4.dp)
-                                .size(25.dp)
+                                .size((25+8).dp)
                                 .clickable(
-                                actionStartActivity<AccountsListConfigureActivity>(
-                                    actionParametersOf(
-                                        ActionParameters.Key<Int>(AppWidgetManager.EXTRA_APPWIDGET_ID) to widgetId,
+                                    actionStartActivity<AccountsListConfigureActivity>(
+                                        actionParametersOf(
+                                            ActionParameters.Key<Int>(AppWidgetManager.EXTRA_APPWIDGET_ID) to widgetId,
+                                        )
                                     )
                                 )
-                            ),
+                                .padding(top = 4.dp, end = 4.dp),
                             provider = ImageProvider(R.drawable.ic_settings_black_24dp),
                             contentDescription = null
                         )
