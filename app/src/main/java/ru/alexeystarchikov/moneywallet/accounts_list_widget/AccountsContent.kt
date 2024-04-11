@@ -14,6 +14,7 @@ import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
+import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
@@ -45,7 +46,8 @@ fun AccountsContent(
                                 ActionParameters.Key<Int>(AccountDetailsActivity.EXTRA_ACCOUNT_TYPE) to account.type.value
                             )
                         )
-                    )
+                    ),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
                     modifier = GlanceModifier.size(40.dp),
@@ -73,7 +75,7 @@ fun AccountsContent(
                     Text(
                         text = account.name,
                         style = TextStyle(
-                            fontSize = 13.sp,
+                            fontSize = 14.sp,
                             color = GlanceTheme.colors.onBackground
                         ),
                         maxLines = 1
@@ -81,7 +83,7 @@ fun AccountsContent(
                     Text(
                         text = account.balance,
                         style = TextStyle(
-                            fontSize = 12.sp,
+                            fontSize = 14.sp,
                             color = GlanceTheme.colors.onBackground
                         ),
                         maxLines = 1

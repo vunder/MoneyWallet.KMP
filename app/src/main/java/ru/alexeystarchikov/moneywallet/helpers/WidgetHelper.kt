@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import androidx.glance.appwidget.GlanceAppWidgetManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -11,7 +10,6 @@ import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidget
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
-import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListWidget
 
 object WidgetHelper {
     @JvmStatic

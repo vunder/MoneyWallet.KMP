@@ -16,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
@@ -141,11 +142,13 @@ fun TransactionsNavigation(
                 remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route) }
             val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
             val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val localContext = LocalContext.current
 
             DeleteSelectedDialogContent(
                 count = selectedItems.size,
                 onConfirm = {
                     transactionsViewModel.deleteSelected()
+                    WidgetHelper.updateAllWidgets(localContext)
                     navController.popBackStack()
                 },
                 onDismiss = { navController.popBackStack() }
