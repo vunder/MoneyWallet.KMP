@@ -75,7 +75,7 @@ fun AccountsContent(
                     Text(
                         text = account.name,
                         style = TextStyle(
-                            fontSize = 14.sp,
+                            fontSize = 12.sp,
                             color = GlanceTheme.colors.onBackground
                         ),
                         maxLines = 1
@@ -83,7 +83,7 @@ fun AccountsContent(
                     Text(
                         text = account.balance,
                         style = TextStyle(
-                            fontSize = 14.sp,
+                            fontSize = 13.sp,
                             color = GlanceTheme.colors.onBackground
                         ),
                         maxLines = 1
