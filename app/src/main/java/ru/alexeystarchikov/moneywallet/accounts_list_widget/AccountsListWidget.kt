@@ -27,6 +27,7 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
@@ -63,13 +64,16 @@ class AccountsListWidget : GlanceAppWidget() {
                         AccountsContent(accounts = accounts)
 
                         Image(
-                            modifier = GlanceModifier.size(25.dp).clickable(
-                                actionStartActivity<AccountsListConfigureActivity>(
-                                    actionParametersOf(
-                                        ActionParameters.Key<Int>(AppWidgetManager.EXTRA_APPWIDGET_ID) to widgetId,
+                            modifier = GlanceModifier
+                                .size((25+8).dp)
+                                .clickable(
+                                    actionStartActivity<AccountsListConfigureActivity>(
+                                        actionParametersOf(
+                                            ActionParameters.Key<Int>(AppWidgetManager.EXTRA_APPWIDGET_ID) to widgetId,
+                                        )
                                     )
                                 )
-                            ),
+                                .padding(top = 4.dp, end = 4.dp),
                             provider = ImageProvider(R.drawable.ic_settings_black_24dp),
                             contentDescription = null
                         )
