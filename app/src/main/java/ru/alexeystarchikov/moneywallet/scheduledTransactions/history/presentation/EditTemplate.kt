@@ -20,7 +20,6 @@ import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
 import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
@@ -74,7 +73,7 @@ fun EditTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) {
                 )
             }
 
-            val changeLog = buildChangelog(item = item, prevItem = prevItem)
+            val changeLog = buildChangelog(item = item, prevItem = prevItem, includeScheduleFor = true)
             if (changeLog.isNotBlank())
                 Text(
                     modifier = Modifier.padding(top = 4.dp),
@@ -206,7 +205,7 @@ fun EditTemplatePreview() {
             repeatPeriod = null,
             repeatCount = null,
             nextPayDate = Date(),
-            nextPayDateText = "23.11.2023",
+            nextPayDateText = "24.11.2023",
             payedCount = 0
         )
     )
