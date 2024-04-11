@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -16,6 +15,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.MenuProvider
+import androidx.glance.GlanceId
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -28,9 +30,10 @@ import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
 import com.jaredrummler.android.colorpicker.ColorPickerDialog
 import com.jaredrummler.android.colorpicker.ColorPickerDialogListener
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
@@ -39,8 +42,6 @@ import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInte
 import ru.alexeystarchikov.moneywallet.databinding.ReportWidgetConfigureBinding
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import java.io.File
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -49,6 +50,11 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private lateinit var glanceId: GlanceId
+    private var _color = Color.TRANSPARENT
+    private var _mode = -1
+    private var _config: String? = null
+    private var _class: String? = null
     private var adapter: ReportAdapter? = null
     private lateinit var binding: ReportWidgetConfigureBinding
 
@@ -82,6 +88,8 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             finish()
         }
+
+        glanceId = GlanceAppWidgetManager(this).getGlanceIdBy(appWidgetId)
     }
 
     override fun onStart() {
@@ -98,26 +106,35 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         if (menuItem.itemId == R.id.save) {
             val reportItem = adapter!!.currentReportItem
             if (reportItem != null) {
-                save(
-                    this,
-                    appWidgetId,
-                    reportItem.Presenter.configName,
-                    reportItem.Presenter.reportType.name,
-                    reportItem.Presenter.name,
-                    reportItem.mode
-                )
-                launchReportUpdater(this, appWidgetId)
-                val resultValue = Intent()
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                setResult(RESULT_OK, resultValue)
-                finish()
+                CoroutineScope(Dispatchers.IO).launch {
+                    val glanceId =
+                        GlanceAppWidgetManager(this@ReportWidgetConfigureActivity).getGlanceIdBy(
+                            appWidgetId
+                        )
+                    updateAppWidgetState(this@ReportWidgetConfigureActivity, glanceId) {
+                        it[ReportWidget.NAME_KEY] = reportItem.Presenter.name
+                        if (reportItem.Presenter.configName.isNullOrBlank())
+                            it.remove(ReportWidget.CONFIG_KEY)
+                        else
+                            it[ReportWidget.CONFIG_KEY] = reportItem.Presenter.configName
+                        it[ReportWidget.CLASS_KEY] = reportItem.Presenter.reportType.name
+                        it[ReportWidget.VIEW_TYPE_KEY] = reportItem.mode
+                        it[ReportWidget.BACKGROUND_COLOR_KEY] = _color
+                    }
+
+                    launchReportUpdater(this@ReportWidgetConfigureActivity, appWidgetId)
+
+                    val resultValue = Intent()
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    setResult(RESULT_OK, resultValue)
+                    finish()
+                }
             }
             return true
         } else if (menuItem.itemId == R.id.color) {
-            val color = loadBackgroundColor(this, appWidgetId)
             ColorPickerDialog.newBuilder()
                 .setShowAlphaSlider(true)
-                .setColor(color)
+                .setColor(_color)
                 .show(this)
             return true
         }
@@ -126,7 +143,7 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
 
     override fun onColorSelected(dialogId: Int, color: Int) {
         binding.reportsRecyclerView.setBackgroundColor(color)
-        saveBackgroundColor(this, appWidgetId, color)
+        _color = color
     }
 
     override fun onDialogDismissed(dialogId: Int) {}
@@ -136,18 +153,25 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         viewModel.initialize(this)
         adapter = ReportAdapter(null)
         lifecycleScope.launch {
+            updateAppWidgetState(this@ReportWidgetConfigureActivity, glanceId) {
+                _class = it[ReportWidget.CLASS_KEY]
+                _config = it[ReportWidget.CONFIG_KEY]
+                _mode = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
+                _color = it[ReportWidget.BACKGROUND_COLOR_KEY] ?: Color.TRANSPARENT
+            }
+            binding.reportsRecyclerView.setBackgroundColor(_color)
+
             viewModel.reports.collect { reports ->
                 adapter!!.setItems(reports)
-                val presenter = load(this@ReportWidgetConfigureActivity, appWidgetId)
-                if (presenter != null) {
+                if (!_class.isNullOrBlank() || !_config.isNullOrBlank()) {
                     for (i in adapter!!.mItems.indices) {
                         if (adapter!!.mItems[i] is ReportItem) {
                             val reportItem = adapter!!.mItems[i] as ReportItem
-                            if (reportItem.Presenter.configName == presenter.configName &&
-                                reportItem.Presenter.reportType == presenter.reportType
+                            if (reportItem.Presenter.configName == _config
+                                && reportItem.Presenter.reportType.name == _class
                             ) {
                                 reportItem.selected = true
-                                reportItem.mode = getMode(this@ReportWidgetConfigureActivity, appWidgetId)
+                                reportItem.mode = _mode
                                 adapter!!.notifyItemChanged(i)
                                 break
                             }
@@ -160,8 +184,6 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
         layoutManager.elevateHeaders(true)
         binding.reportsRecyclerView.layoutManager = layoutManager
         binding.reportsRecyclerView.adapter = adapter
-        val color = loadBackgroundColor(this, appWidgetId)
-        binding.reportsRecyclerView.setBackgroundColor(color)
     }
 
     open class CustomReportItem {
@@ -383,130 +405,9 @@ class ReportWidgetConfigureActivity : AppCompatActivity(), ColorPickerDialogList
     }
 
     companion object {
-        private val PREFS_NAME = ReportWidget::class.java.canonicalName
-        private const val CONFIG_PREFIX_KEY = "config_"
-        private const val CLASS_PREFIX_KEY = "class_"
-        private const val NAME_PREFIX_KEY = "name_"
-        private const val VIEW_TYPE_PREFIX_KEY = "view_type_"
-        private const val WIDTH_PREFIX_KEY = "width_"
-        private const val HEIGHT_PREFIX_KEY = "height_"
-        private const val BACKGROUND_COLOR_PREFIX_KEY = "background_"
-
-        fun save(
-            context: Context,
-            appWidgetId: Int,
-            config: String?,
-            className: String?,
-            name: String?,
-            viewType: Int
-        ) {
-            context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                .edit()
-                .putString(CONFIG_PREFIX_KEY + appWidgetId, config)
-                .putString(CLASS_PREFIX_KEY + appWidgetId, className)
-                .putString(NAME_PREFIX_KEY + appWidgetId, name)
-                .putInt(VIEW_TYPE_PREFIX_KEY + appWidgetId, viewType)
-                .apply()
-        }
-
-        fun save(context: Context, appWidgetId: Int, width: Int, height: Int) {
-            context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                .edit()
-                .putInt(WIDTH_PREFIX_KEY + appWidgetId, width)
-                .putInt(HEIGHT_PREFIX_KEY + appWidgetId, height)
-                .apply()
-        }
-
-        fun saveBackgroundColor(context: Context, appWidgetId: Int, color: Int) {
-            context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                .edit()
-                .putInt(BACKGROUND_COLOR_PREFIX_KEY + appWidgetId, color)
-                .apply()
-        }
-
-        fun load(context: Context, appWidgetId: Int): ReportPresenter? {
-            val preferences = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-            val config = preferences.getString(CONFIG_PREFIX_KEY + appWidgetId, null)
-            val className = preferences.getString(CLASS_PREFIX_KEY + appWidgetId, null)
-            val name = preferences.getString(NAME_PREFIX_KEY + appWidgetId, "")!!
-            return if (className.isNullOrBlank()) null else try {
-                ReportPresenter(
-                    Class.forName(className).asSubclass(CustomReportViewModel::class.java),
-                    name,
-                    "",
-                    config
-                )
-            } catch (e: ClassNotFoundException) {
-                val properties = mutableMapOf(
-                    "Source" to "load report widget config",
-                    "appWidgetId" to appWidgetId.toString(),
-                    "config" to (config ?: ""),
-                    "class" to className,
-                    "name" to name
-                )
-                CrashesHelper.logError(e, properties)
-                null
-            }
-        }
-
-        fun getMode(context: Context, appWidgetId: Int): Int {
-            val preferences = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-            return preferences.getInt(VIEW_TYPE_PREFIX_KEY + appWidgetId, -1)
-        }
-
-        fun loadBackgroundColor(context: Context, appWidgetId: Int): Int {
-            val prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-            return prefs.getInt(BACKGROUND_COLOR_PREFIX_KEY + appWidgetId, Color.TRANSPARENT)
-        }
-
-        fun remove(context: Context, appWidgetId: Int) {
-            val preferences = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-            preferences
-                .edit()
-                .remove(CONFIG_PREFIX_KEY + appWidgetId)
-                .remove(CLASS_PREFIX_KEY + appWidgetId)
-                .remove(NAME_PREFIX_KEY + appWidgetId)
-                .remove(VIEW_TYPE_PREFIX_KEY + appWidgetId)
-                .remove(WIDTH_PREFIX_KEY + appWidgetId)
-                .remove(HEIGHT_PREFIX_KEY + appWidgetId)
-                .apply()
-            val file = File(context.filesDir, "$appWidgetId.png")
-            if (file.exists() && !file.delete()) Log.e(
-                ReportWidgetConfigureActivity::class.java.simpleName,
-                "Cannot delete file " + file.path
-            )
-        }
-
-        fun removePreferences(context: Context) {
-            context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                .edit()
-                .clear()
-                .apply()
-        }
-
         fun launchReportUpdater(context: Context, widgetId: Int) {
-            val sharedPreferences = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-            if (!sharedPreferences.contains(WIDTH_PREFIX_KEY + widgetId) || !sharedPreferences.contains(
-                    HEIGHT_PREFIX_KEY + widgetId
-                )
-            ) {
-                val appWidgetManager = AppWidgetManager.getInstance(context)
-                val options = appWidgetManager.getAppWidgetOptions(widgetId)
-                save(
-                    context,
-                    widgetId,
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 100),
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 100)
-                )
-            }
             val inputData = Data.Builder()
                 .putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-                .putString("name", sharedPreferences.getString(NAME_PREFIX_KEY + widgetId, ""))
-                .putString("config", sharedPreferences.getString(CONFIG_PREFIX_KEY + widgetId, ""))
-                .putString("class", sharedPreferences.getString(CLASS_PREFIX_KEY + widgetId, ""))
-                .putInt("mode", sharedPreferences.getInt(VIEW_TYPE_PREFIX_KEY + widgetId, -1))
-                .putInt("width", sharedPreferences.getInt(WIDTH_PREFIX_KEY + widgetId, 100))
-                .putInt("height", sharedPreferences.getInt(HEIGHT_PREFIX_KEY + widgetId, 100))
                 .build()
             val workRequest = OneTimeWorkRequest.Builder(ReportUpdateWorker::class.java)
                 .addTag(ReportUpdateWorker.JOB_UNIQUE_NAME)

@@ -2,24 +2,25 @@ package ru.alexeystarchikov.moneywallet.Reports.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
-import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity.Companion.loadBackgroundColor
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import java.io.File
@@ -32,16 +33,30 @@ import java.lang.reflect.InvocationTargetException
 class ReportUpdateWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
-    private val mDatabase: MoneyWalletDatabase
+    private val mDatabase: MoneyWalletDatabase,
+    private val preferenceAccessor: TransactionPreferenceAccessor
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
         val inputData = inputData
         val widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
-        val name = inputData.getString("name")!!
-        val className = inputData.getString("class")
-        val config = inputData.getString("config")
-        val mode = inputData.getInt("mode", -1)
-        if (className.isNullOrBlank() || mode < 0) return Result.failure()
+        val manager = GlanceAppWidgetManager(applicationContext)
+        val glanceId = manager.getGlanceIdBy(widgetId)
+
+        var name = ""
+        var className = ""
+        var config = ""
+        var mode = -1
+        var backgroundColor = android.graphics.Color.TRANSPARENT
+
+        updateAppWidgetState(applicationContext, glanceId) {
+            name = it[ReportWidget.NAME_KEY] ?: ""
+            className = it[ReportWidget.CLASS_KEY] ?: ""
+            config = it[ReportWidget.CONFIG_KEY] ?: ""
+            mode = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
+            backgroundColor = it[ReportWidget.BACKGROUND_COLOR_KEY] ?: android.graphics.Color.TRANSPARENT
+        }
+
+        if (className.isBlank() || mode < 0) return Result.failure()
         val chartItems: List<ChartItem>?
         val clazz: Class<out CustomReportViewModel> = try {
             Class.forName(className).asSubclass(CustomReportViewModel::class.java)
@@ -49,8 +64,8 @@ class ReportUpdateWorker @AssistedInject constructor(
             return Result.failure()
         }
         try {
-            val ctor = clazz.getConstructor(MoneyWalletDatabase::class.java)
-            val vm = ctor.newInstance(mDatabase)
+            val ctor = clazz.getConstructor(MoneyWalletDatabase::class.java, TransactionPreferenceAccessor::class.java)
+            val vm = ctor.newInstance(mDatabase, preferenceAccessor)
             val reportPresenter = ReportPresenter(clazz, name, "", config)
             vm.setPresenter(reportPresenter, applicationContext)
             vm.updateInternal(mDatabase.currencyRepo.mainCurrency.first())
@@ -79,7 +94,6 @@ class ReportUpdateWorker @AssistedInject constructor(
             val imageHeight = inputData.getInt("height", 100) * 2
             bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            val backgroundColor = loadBackgroundColor(applicationContext, widgetId)
             if (backgroundColor != 0) {
                 val fill = Paint()
                 fill.style = Paint.Style.FILL
@@ -121,10 +135,9 @@ class ReportUpdateWorker @AssistedInject constructor(
         } finally {
             bitmap?.recycle()
         }
-        val intent = Intent(applicationContext, ReportWidget::class.java)
-        intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
-        applicationContext.sendBroadcast(intent)
+
+        ReportWidget().update(applicationContext, glanceId)
+
         return Result.success()
     }
 
