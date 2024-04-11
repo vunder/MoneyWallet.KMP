@@ -14,7 +14,6 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel

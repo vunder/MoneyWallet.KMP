@@ -78,7 +78,7 @@ room = "2.6.1"
 runner = "1.5.2"
 rustore-appupdate = "2.0.0"
 rustore-billingclient = "5.0.0"
-rustore-pushclient = "1.3.0"
+rustore-pushclient = "2.0.0"
 rustore-review = "2.0.0"
 serialization = "1.6.0"
 startup-runtime = "1.1.1"
@@ -123,6 +123,7 @@ colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpic
 composabletimelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }
 compose = { module = "com.kizitonwose.calendar:compose", version.ref = "compose-calendar" }
 compose-dialogs-calendar = { module = "com.maxkeppeler.sheets-compose-dialogs:calendar", version.ref = "compose-dialogs" }
+compose-dialogs-color = { module = "com.maxkeppeler.sheets-compose-dialogs:color", version.ref = "compose-dialogs" }
 compose-dialogs-core = { module = "com.maxkeppeler.sheets-compose-dialogs:core", version.ref = "compose-dialogs" }
 constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
 constraintlayout-solver = { module = "androidx.constraintlayout:constraintlayout-solver", version.ref = "constraintlayout-solver" }

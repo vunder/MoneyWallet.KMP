@@ -6,7 +6,11 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 
 @Composable
-fun buildChangelog(item: HistoryItemModel, prevItem: HistoryItemModel?): String =
+fun buildChangelog(
+    item: HistoryItemModel,
+    prevItem: HistoryItemModel?,
+    includeScheduleFor: Boolean = false
+): String =
     buildString {
         if (item.dateText != prevItem?.dateText)
             append(stringResource(R.string.DateText)).append(": ")
@@ -98,7 +102,7 @@ fun buildChangelog(item: HistoryItemModel, prevItem: HistoryItemModel?): String 
                 .append(prevItem?.isGenerateNumber)
                 .append("->")
                 .append(item.isGenerateNumber).appendLine()
-        if (item.nextPayDateText != prevItem?.nextPayDateText)
+        if (includeScheduleFor && item.nextPayDateText != prevItem?.nextPayDateText)
             append(stringResource(R.string.schedule_history_planned_date)).append(" ")
                 .append(prevItem?.nextPayDateText)
                 .append("->")

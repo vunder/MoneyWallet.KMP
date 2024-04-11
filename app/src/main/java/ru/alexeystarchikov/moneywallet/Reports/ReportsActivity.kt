@@ -43,6 +43,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.datastore.preferences.core.Preferences
+import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -53,6 +56,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.paging.compose.collectAsLazyPagingItems
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
@@ -64,7 +71,7 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSimpleSelector
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen
-import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
+import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidget
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -114,13 +121,20 @@ class ReportsActivity : ComposableActivityBase() {
         )
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
         if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-            ReportWidgetConfigureActivity.load(this, widgetId)
-                ?.let { presenter ->
-                    val reports = _viewModel.reports.value
-                    reports
-                        .firstOrNull { p -> p.reportType == presenter.reportType && p.configName == presenter.configName }
-                        ?.let { p -> _viewModel.selectReport(p) }
+            val manager = GlanceAppWidgetManager(applicationContext)
+            val glanceId = manager.getGlanceIdBy(widgetId)
+            CoroutineScope(Dispatchers.IO).launch {
+                var className: String? = null
+                var config: String? = null
+                val reports = _viewModel.reports.first()
+                ReportWidget().getAppWidgetState<Preferences>(this@ReportsActivity, glanceId)?.let {
+                    className = it[ReportWidget.CLASS_KEY]
+                    config = it[ReportWidget.CONFIG_KEY]
                 }
+                reports
+                    .firstOrNull { p -> p.reportType.name == className && p.configName == config }
+                    ?.let { p -> _viewModel.selectReport(p) }
+            }
         }
     }
 
@@ -264,7 +278,10 @@ class ReportsActivity : ComposableActivityBase() {
                                 if (isReportList)
                                     stringResource(id = R.string.title_activity_reports)
                                 else if (isReportTransactions)
-                                    stringResource(id = R.string.report_transactions, selectedReport.name)
+                                    stringResource(
+                                        id = R.string.report_transactions,
+                                        selectedReport.name
+                                    )
                                 else
                                     selectedReport.name,
                                 maxLines = 1,

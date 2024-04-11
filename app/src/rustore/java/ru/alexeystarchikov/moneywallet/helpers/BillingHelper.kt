@@ -9,10 +9,12 @@ import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
 import ru.rustore.sdk.billingclient.model.purchase.Purchase
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
+import ru.rustore.sdk.billingclient.utils.pub.checkPurchasesAvailability
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
+import ru.rustore.sdk.core.feature.model.FeatureAvailabilityResult
 import java.util.UUID
 
 class BillingHelper(
@@ -38,6 +40,35 @@ class BillingHelper(
     fun onNewIntent(intent: Intent?) = _client?.onNewIntent(intent)
 
     private fun createRuStoreBilling(startPurchase: Boolean = true) {
+        RuStoreBillingClient.checkPurchasesAvailability(activity)
+            .addOnSuccessListener { result ->
+                when (result) {
+                    FeatureAvailabilityResult.Available -> {
+                        // Process purchases available
+                        doCreateClient(startPurchase)
+                    }
+
+                    is FeatureAvailabilityResult.Unavailable -> {
+                        CrashesHelper.logError(
+                            result.cause,
+                            "BillingHelper.checkPurchasesAvailability.addOnSuccessListener"
+                        )
+                        error("RuStore is not available")
+                        raiseListener(false)
+                    }
+                }
+            }
+            .addOnFailureListener { throwable ->
+                CrashesHelper.logError(
+                    throwable,
+                    "BillingHelper.checkPurchasesAvailability"
+                )
+                error("Exception while checking RuStore from BillingHelper")
+                raiseListener(false)
+            }
+    }
+
+    private fun doCreateClient(startPurchase: Boolean) {
         _client = RuStoreBillingClientFactory.create(
             context = activity,
             consoleApplicationId = "278490047",

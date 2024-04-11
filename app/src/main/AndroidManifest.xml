@@ -13,7 +13,6 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <uses-permission
@@ -92,7 +91,7 @@
             android:label="@string/catalogs_activity_title"
             android:exported="false"/>
 
-        <activity android:name=".accountsWidget.AccountsBalanceWidgetConfigureActivity"
+        <activity android:name=".accounts_list_widget.AccountsListConfigureActivity"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
@@ -157,20 +156,20 @@
             android:excludeFromRecents="true"/>
 
         <receiver
-            android:name=".accountsWidget.AccountsBalanceWidget"
+            android:name=".accounts_list_widget.AccountsListWidgetReceiver"
             android:label="@string/widget_accounts_label"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/accounts_balance_widget_info" />
+                android:resource="@xml/accounts_list_widget_info" />
         </receiver>
         <receiver
-            android:name=".Reports.widget.ReportWidget"
+            android:name=".Reports.widget.ReportWidgetReceiver"
             android:label="@string/widget_report_label"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -181,7 +180,7 @@
         <receiver
             android:name=".accounts.accountWidget.AccountWidgetReceiver"
             android:label="@string/widget_account_label"
-            android:exported="false">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

@@ -484,6 +484,7 @@ dependencies {
     // Compose helpers
     implementation(libs.compose.dialogs.core)
     implementation(libs.compose.dialogs.calendar)
+    implementation(libs.compose.dialogs.color)
     // Compose reorder
     implementation(libs.reorderable)
 
