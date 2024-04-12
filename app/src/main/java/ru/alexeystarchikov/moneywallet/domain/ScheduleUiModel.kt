@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.domain
 
+import net.jcip.annotations.Immutable
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -9,6 +10,7 @@ import java.time.LocalDate
 import java.util.Date
 import java.util.UUID
 
+@Immutable
 data class ScheduleUiModel(
     val id: UUID = emptyGuid(),
     val date: TransactionDate = TransactionDate.Unknown,
