@@ -58,7 +58,7 @@ import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
@@ -154,7 +154,7 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
     @Composable
     fun BudgetsList(
         modifier: Modifier,
-        budgets: PersistentList<BudgetUiModel>?,
+        budgets: ImmutableList<BudgetUiModel>?,
         onItemClick: (BudgetUiModel) -> Unit,
         onItemLongClick: (BudgetUiModel) -> Unit,
         isReordering: Boolean,
