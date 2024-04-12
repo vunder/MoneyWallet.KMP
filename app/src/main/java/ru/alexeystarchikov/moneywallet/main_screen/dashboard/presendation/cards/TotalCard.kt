@@ -21,10 +21,11 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun TotalCard(
     value: String,
-    onClick:()->Unit
+    onClick:()->Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = Modifier.height(70.dp),
+        modifier = modifier.height(60.dp),
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
 //        border = BorderStroke(1.dp, customColors.amountPositive1Color),
@@ -34,7 +35,7 @@ fun TotalCard(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(id = R.string.review_total_balance),
             textAlign = TextAlign.Center,
-            fontSize = 16.sp
+            fontSize = 18.sp
         )
         ValueText(text = value)
     }

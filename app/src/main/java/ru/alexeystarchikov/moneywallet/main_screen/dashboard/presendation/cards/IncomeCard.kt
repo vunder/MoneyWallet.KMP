@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
@@ -22,21 +23,19 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 fun IncomeCard(
     title: String,
     value: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = Modifier.height(70.dp),
+        modifier = modifier.height(60.dp),
         onClick = onClick,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
         border = BorderStroke(1.dp, customColors.amountPositive1Color),
         elevation = CardDefaults.cardElevation(defaultElevation = 5.dp)
     ) {
-        Text(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(customColors.amountPositive1Color),
-            text = title,
-            textAlign = TextAlign.Center
+        TitleText(
+            modifier = Modifier.background(customColors.amountPositive1Color),
+            text = title
         )
         ValueText(text = value, color = customColors.amountPositiveColor)
     }
