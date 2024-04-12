@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -53,13 +54,16 @@ fun ScheduleItem(
     onLingClick: () -> Unit
 ) {
     val calendar = remember(item.date.value) {
-        java.util.Calendar.getInstance(Locale.getDefault()).apply {
+        Calendar.getInstance(Locale.getDefault()).apply {
             time = item.date.value
             resetTime()
         }
     }
     val highLightCalendar = remember {
-        java.util.Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+        Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+    }
+    val todayCalendar = remember {
+        Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
     }
 
     val highlightColor = remember(calendar, highLightCalendar) {
@@ -68,16 +72,16 @@ fun ScheduleItem(
         else if (calendar == highLightCalendar) {
             customColors.todayColor
         } else {
-            highLightCalendar.add(java.util.Calendar.DATE, 2)
+            highLightCalendar.add(Calendar.DATE, 2)
             if (calendar <= highLightCalendar)
                 customColors.amountPositiveColor
             else
                 Color.Transparent
         }
     }
-    val days = remember(calendar, highLightCalendar) {
+    val days = remember(calendar, todayCalendar) {
         TimeUnit.DAYS.convert(
-            calendar.timeInMillis - highLightCalendar.timeInMillis + 1,
+            calendar.timeInMillis - todayCalendar.timeInMillis + 1,
             TimeUnit.MILLISECONDS
         ).toInt()
     }
