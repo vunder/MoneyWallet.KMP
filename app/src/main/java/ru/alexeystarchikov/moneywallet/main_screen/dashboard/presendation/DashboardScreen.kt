@@ -1,56 +1,133 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.ExpenseCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.IncomeCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.TotalCard
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.util.UUID
 
 @Composable
-fun DashboardScreen() {
-    val scrollState = rememberScrollState()
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(scrollState)
+fun DashboardScreen(
+    schedules: ImmutableList<ScheduleUiModel>,
+    budgets: ImmutableList<BudgetUiModel>
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(16.dp)
     ) {
-        val cardModifier = Modifier
-            .weight(.5f)
-            .padding(8.dp)
-        Row(Modifier.fillMaxWidth()) {
-            IncomeCard(modifier = cardModifier, title = "Dec 1", value = "$100.12", onClick = {})
-            ExpenseCard(modifier = cardModifier, title = "Dec 1", value = "$-34.95", onClick = {})
+        item {
+            Row(Modifier.fillMaxWidth()) {
+                val cardModifier = Modifier
+                    .weight(.5f)
+                    .padding(8.dp)
+                IncomeCard(
+                    modifier = cardModifier,
+                    title = "Dec 1",
+                    value = "$100.12",
+                    onClick = {})
+                ExpenseCard(
+                    modifier = cardModifier,
+                    title = "Dec 1",
+                    value = "$-34.95",
+                    onClick = {})
+            }
         }
-        Row {
-            IncomeCard(modifier = cardModifier, title = "Week 15", value = "$100.12", onClick = {})
-            ExpenseCard(
-                modifier = cardModifier,
-                title = "Week 15",
-                value = "$-184.84",
-                onClick = {}
-            )
+        item {
+            Row {
+                val cardModifier = Modifier
+                    .weight(.5f)
+                    .padding(8.dp)
+                IncomeCard(
+                    modifier = cardModifier,
+                    title = "Week 15",
+                    value = "$100.12",
+                    onClick = {})
+                ExpenseCard(
+                    modifier = cardModifier,
+                    title = "Week 15",
+                    value = "$-184.84",
+                    onClick = {}
+                )
+            }
         }
-        Row {
-            IncomeCard(modifier = cardModifier, title = "Dec 2023", value = "$230.12", onClick = {})
-            ExpenseCard(
-                modifier = cardModifier,
-                title = "Dec 2023",
-                value = "$-784.17",
-                onClick = {}
-            )
+        item {
+            Row {
+                val cardModifier = Modifier
+                    .weight(.5f)
+                    .padding(8.dp)
+                IncomeCard(
+                    modifier = cardModifier,
+                    title = "Dec 2023",
+                    value = "$230.12",
+                    onClick = {})
+                ExpenseCard(
+                    modifier = cardModifier,
+                    title = "Dec 2023",
+                    value = "$-784.17",
+                    onClick = {}
+                )
+            }
         }
-        TotalCard(modifier = Modifier.padding(8.dp), value = "$11873.66", onClick = {})
+        item {
+            TotalCard(modifier = Modifier.padding(8.dp), value = "$11873.66", onClick = {})
+        }
+
+        if (schedules.isNotEmpty()) {
+            item {
+                Spacer(Modifier.size(8.dp))
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(id = R.string.title_schedule),
+                    textAlign = TextAlign.Center,
+                    fontSize = 24.sp,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+            items(items = schedules, key = { it.id }) {
+                ScheduleItem(item = it, onClick = {}, onLingClick = {})
+            }
+        }
+
+        if (budgets.isNotEmpty()) {
+            item {
+                Spacer(Modifier.size(8.dp))
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(id = R.string.title_budgets),
+                    textAlign = TextAlign.Center,
+                    fontSize = 24.sp,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+            items(items = budgets, key = { it.id }) {
+                BudgetItem(
+                    name = it.name,
+                    balance = it.balanceText,
+                    percent = it.percent
+                )
+            }
+        }
     }
 }
 
@@ -58,6 +135,24 @@ fun DashboardScreen() {
 @Composable
 private fun PreviewDashboardScreen() {
     AppTheme {
-        DashboardScreen()
+        DashboardScreen(
+            schedules = persistentListOf(
+                ScheduleUiModel()
+            ),
+            budgets = persistentListOf(
+                BudgetUiModel.Empty.copy(
+                    id = UUID.randomUUID(),
+                    name = "Launch",
+                    percent = .7f,
+                    balanceText = "$-142.55"
+                ),
+                BudgetUiModel.Empty.copy(
+                    id = UUID.randomUUID(),
+                    name = "Fun",
+                    percent = .12f,
+                    balanceText = "$-10.55"
+                )
+            )
+        )
     }
 }

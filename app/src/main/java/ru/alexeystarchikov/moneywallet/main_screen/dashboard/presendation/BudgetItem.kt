@@ -46,13 +46,13 @@ fun BudgetItem(
                 Spacer(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .weight(animatedPercent)
+                        .weight(percent)
                         .background(customColors.amountNegativeColor)
                 )
                 Spacer(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .weight(1 - animatedPercent)
+                        .weight(1 - percent)
                         .background(customColors.amountPositiveColor)
                 )
             }
