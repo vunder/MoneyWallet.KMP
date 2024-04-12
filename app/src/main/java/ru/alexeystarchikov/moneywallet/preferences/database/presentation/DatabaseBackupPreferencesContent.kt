@@ -90,13 +90,11 @@ fun DatabaseBackupPreferencesContent() {
         name = stringResource(id = R.string.prefs_database_section_backup),
         icon = { Icon(Icons.Default.CloudUpload, null) }
     ) {
-        if (viewModel.isRussian) {
-            val authProvider = viewModel.authProvider.collectAsState()
-            AutoBackupProviderComponent(
-                value = authProvider,
-                onChange = viewModel::setAuthProvider
-            )
-        }
+        val authProvider = viewModel.authProvider.collectAsState()
+        AutoBackupProviderComponent(
+            value = authProvider,
+            onChange = viewModel::setAuthProvider
+        )
 
         BackupComponent {
             isDialogShown = true
