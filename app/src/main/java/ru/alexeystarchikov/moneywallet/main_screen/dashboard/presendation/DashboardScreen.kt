@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -20,12 +21,14 @@ import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.ExpenseCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.IncomeCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.TotalCard
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import java.util.UUID
 
 @Composable
@@ -33,6 +36,8 @@ fun DashboardScreen(
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>
 ) {
+    val localContext = LocalContext.current
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -114,7 +119,11 @@ fun DashboardScreen(
                 ScheduleItem(
                     modifier = Modifier.padding(bottom = 8.dp),
                     item = it,
-                    onClick = {},
+                    onClick = {
+                        localContext.startActivity(
+                            ScheduledTransactionHistoryActivity.newIntent(localContext, it.id)
+                        )
+                    },
                     onLingClick = {}
                 )
             }
@@ -140,7 +149,32 @@ fun DashboardScreen(
                     name = it.name,
                     balance = it.balanceText,
                     percent = it.percent,
-                    onClick = {}
+                    onClick = {
+                        val intent = BudgetDetailsActivity.newIntent(localContext, it.id)
+//                            // defining transition animation
+//                            val activityOptions =
+//                                ActivityOptionsCompat.makeSceneTransitionAnimation(
+//                                    requireActivity(),
+//                                    androidx.core.util.Pair(
+//                                        view.findViewById(R.id.budget_name),
+//                                        "name"
+//                                    ),
+//                                    androidx.core.util.Pair(
+//                                        view.findViewById(R.id.budget_balance),
+//                                        "balance"
+//                                    ),
+//                                    androidx.core.util.Pair(
+//                                        view.findViewById(R.id.budget_percent),
+//                                        "percent"
+//                                    ),
+//                                    androidx.core.util.Pair(
+//                                        view.findViewById(R.id.budget_progress),
+//                                        "progress"
+//                                    ),
+//                                )
+//                            startActivity(intent, activityOptions.toBundle())
+                        localContext.startActivity(intent)
+                    }
                 )
             }
         }
