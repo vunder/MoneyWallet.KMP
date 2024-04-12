@@ -44,6 +44,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import kotlin.math.floor
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -80,10 +81,10 @@ fun ScheduleItem(
         }
     }
     val days = remember(calendar, todayCalendar) {
-        TimeUnit.DAYS.convert(
+        floor(TimeUnit.HOURS.convert(
             calendar.timeInMillis - todayCalendar.timeInMillis + 1,
             TimeUnit.MILLISECONDS
-        ).toInt()
+        ) / 24.0 ).toInt()
     }
     val title = when {
         days < -2 ->
