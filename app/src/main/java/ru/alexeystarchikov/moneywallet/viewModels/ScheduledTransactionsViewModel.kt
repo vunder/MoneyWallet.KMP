@@ -88,10 +88,6 @@ class ScheduledTransactionsViewModel @Inject constructor(
                 transactionPrefsAccessor.dateFormat,
                 Locale.getDefault()
             )
-            val timeFormat = SimpleDateFormat(
-                transactionPrefsAccessor.timeFormat,
-                Locale.getDefault()
-            )
             val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
             val currentYear = YearMonth.now().year
             val yearProvider: ((LocalDate) -> Int?) = {

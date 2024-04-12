@@ -47,6 +47,7 @@ import kotlin.math.abs
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ScheduleItem(
+    modifier: Modifier = Modifier,
     item: ScheduleUiModel,
     onClick: () -> Unit,
     onLingClick: () -> Unit
@@ -108,6 +109,7 @@ fun ScheduleItem(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(onClick = onClick, onLongClick = onLingClick)
+            .then(modifier)
     ) {
         Text(
             modifier = Modifier

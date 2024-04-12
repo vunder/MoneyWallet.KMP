@@ -97,7 +97,7 @@ fun DashboardScreen(
             item {
                 Spacer(Modifier.size(8.dp))
                 Text(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     text = stringResource(id = R.string.title_schedule),
                     textAlign = TextAlign.Center,
                     fontSize = 24.sp,
@@ -105,15 +105,14 @@ fun DashboardScreen(
                 )
             }
             items(items = schedules, key = { it.id }) {
-                ScheduleItem(item = it, onClick = {}, onLingClick = {})
+                ScheduleItem(modifier = Modifier.padding(bottom = 8.dp), item = it, onClick = {}, onLingClick = {})
             }
         }
 
         if (budgets.isNotEmpty()) {
             item {
-                Spacer(Modifier.size(8.dp))
                 Text(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                     text = stringResource(id = R.string.title_budgets),
                     textAlign = TextAlign.Center,
                     fontSize = 24.sp,
@@ -122,9 +121,11 @@ fun DashboardScreen(
             }
             items(items = budgets, key = { it.id }) {
                 BudgetItem(
+                    modifier = Modifier.padding(4.dp),
                     name = it.name,
                     balance = it.balanceText,
-                    percent = it.percent
+                    percent = it.percent,
+                    onClick = {}
                 )
             }
         }
@@ -137,6 +138,8 @@ private fun PreviewDashboardScreen() {
     AppTheme {
         DashboardScreen(
             schedules = persistentListOf(
+                ScheduleUiModel(),
+                ScheduleUiModel(),
                 ScheduleUiModel()
             ),
             budgets = persistentListOf(

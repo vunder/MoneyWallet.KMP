@@ -35,7 +35,10 @@ data class ScheduleUiModel(
             dayMonthProvider: (Date) -> LocalDate,
             yearProvider: (LocalDate) -> Int?,
             dateProvider: (Date) -> String,
-            memoProcessor: MemoProcessor
+            memoProcessor: MemoProcessor,
+            hasReceiver: Boolean = true,
+            hasProject: Boolean = true,
+            hasMemo: Boolean = true
         ): ScheduleUiModel {
             val amountText = details.currency.amountToText(details.transaction.amount)
 
@@ -63,14 +66,14 @@ data class ScheduleUiModel(
                 },
                 isConfirmed = details.transaction.isConfirmed,
                 number = details.transaction.number,
-                memo = memoProcessor.processTemplates(details.transaction.memo, details.transaction.nextPayDate),
+                memo = if (hasMemo) memoProcessor.processTemplates(details.transaction.memo, details.transaction.nextPayDate) else null,
                 contact = details.transaction.contact,
                 hasSplits = details.hasSplits,
                 accountName = details.accountName,
                 accountType = details.accountType,
-                receiverName = details.receiverName,
+                receiverName = if (hasReceiver) details.receiverName else null,
                 categoryName = details.categoryName,
-                projectName = details.projectName,
+                projectName = if (hasProject) details.projectName else null,
                 otherAccountName = details.otherAccountName,
                 otherAccountType = details.otherAccountType,
                 type = details.transaction.type,
