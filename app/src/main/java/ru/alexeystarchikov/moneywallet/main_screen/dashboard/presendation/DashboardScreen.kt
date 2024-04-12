@@ -34,7 +34,9 @@ fun DashboardScreen(
     budgets: ImmutableList<BudgetUiModel>
 ) {
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(16.dp)
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
     ) {
         item {
             Row(Modifier.fillMaxWidth()) {
@@ -97,26 +99,39 @@ fun DashboardScreen(
             item {
                 Spacer(Modifier.size(8.dp))
                 Text(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
                     text = stringResource(id = R.string.title_schedule),
                     textAlign = TextAlign.Center,
-                    fontSize = 24.sp,
-                    color = MaterialTheme.colorScheme.onBackground
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 24.sp,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
                 )
             }
             items(items = schedules, key = { it.id }) {
-                ScheduleItem(modifier = Modifier.padding(bottom = 8.dp), item = it, onClick = {}, onLingClick = {})
+                ScheduleItem(
+                    modifier = Modifier.padding(bottom = 8.dp),
+                    item = it,
+                    onClick = {},
+                    onLingClick = {}
+                )
             }
         }
 
         if (budgets.isNotEmpty()) {
             item {
                 Text(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
                     text = stringResource(id = R.string.title_budgets),
                     textAlign = TextAlign.Center,
-                    fontSize = 24.sp,
-                    color = MaterialTheme.colorScheme.onBackground
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 24.sp,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
                 )
             }
             items(items = budgets, key = { it.id }) {

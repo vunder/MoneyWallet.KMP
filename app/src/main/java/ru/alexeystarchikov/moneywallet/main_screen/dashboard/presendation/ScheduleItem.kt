@@ -115,11 +115,13 @@ fun ScheduleItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(color = highlightColor)
-                .padding(2.dp),
+                .padding(horizontal = 4.dp, vertical = 1.dp),
             text = title,
             fontWeight = FontWeight.Bold,
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurface
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 14.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         )
         Row(
             modifier = Modifier
