@@ -9,16 +9,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.runningFold
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
@@ -287,6 +289,9 @@ class DashboardViewModel @Inject constructor(
         Log.d("dashboard", "raiseChanges")
         mChangesFlow.emit(++mInternalCounter)
     }
+
+    val showAnnualValues = appPreferenceAccessor.yearlyDashboardValuesFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, appPreferenceAccessor.yearlyDashboardValues)
 
     private fun MutableSharedFlow<BigDecimal>.resetFlow() {
         this.asSharedFlow().replayCache.let {

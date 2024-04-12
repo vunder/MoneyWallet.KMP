@@ -144,8 +144,13 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
                 .filter { it.date.value < calendar.time }
                 .toImmutableList()
         }
+        val showAnnualValues by mViewModel.showAnnualValues.collectAsState()
 
-        DashboardScreen(schedules = filteredSchedules, budgets = filteredBudgets)
+        DashboardScreen(
+            showAnnualValues = showAnnualValues,
+            schedules = filteredSchedules,
+            budgets = filteredBudgets
+        )
     }
 
 //    override fun onCreateView(
