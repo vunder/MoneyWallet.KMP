@@ -149,7 +149,8 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
         DashboardScreen(
             showAnnualValues = showAnnualValues,
             schedules = filteredSchedules,
-            budgets = filteredBudgets
+            budgets = filteredBudgets,
+            hasAccounts = mViewModel::noAccounts
         )
     }
 
@@ -160,83 +161,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
 //        // Inflate the layout for this fragment
 //        _binding = FragmentDashboardBinding.inflate(inflater, container, false)
 //
-//        updateYearlyCardsVisibility()
-//
-//        binding.cards.dailyIncomeCard.setOnClickListener {
-//            startActivity(TransactionListActivity.newIntent(requireContext(), ReviewType.DayIncome))
-//        }
-//        binding.cards.dailyExpenseCard.setOnClickListener {
-//            startActivity(
-//                TransactionListActivity.newIntent(
-//                    requireContext(),
-//                    ReviewType.DayExpense
-//                )
-//            )
-//        }
-//        binding.cards.weeklyIncomeCard.setOnClickListener {
-//            startActivity(
-//                TransactionListActivity.newIntent(
-//                    requireContext(),
-//                    ReviewType.WeekIncome
-//                )
-//            )
-//        }
-//        binding.cards.weeklyExpenseCard.setOnClickListener {
-//            startActivity(
-//                TransactionListActivity.newIntent(
-//                    requireContext(),
-//                    ReviewType.WeekExpense
-//                )
-//            )
-//        }
-//        binding.cards.monthlyIncomeCard.setOnClickListener {
-//            startActivity(
-//                TransactionListActivity.newIntent(
-//                    requireContext(),
-//                    ReviewType.MonthIncome
-//                )
-//            )
-//        }
-//        binding.cards.monthlyExpenseCard.setOnClickListener {
-//            startActivity(
-//                TransactionListActivity.newIntent(
-//                    requireContext(),
-//                    ReviewType.MonthExpense
-//                )
-//            )
-//        }
-//        binding.cards.yearlyIncomeCard.setOnClickListener {
-//            startActivity(
-//                TransactionListActivity.newIntent(
-//                    requireContext(),
-//                    ReviewType.YearIncome
-//                )
-//            )
-//        }
-//        binding.cards.yearlyExpenseCard.setOnClickListener {
-//            startActivity(
-//                TransactionListActivity.newIntent(
-//                    requireContext(),
-//                    ReviewType.YearExpense
-//                )
-//            )
-//        }
-//        binding.cards.totalBalanceCard.setOnClickListener {
-//            startActivity(TransactionListActivity.newIntent(requireContext(), ReviewType.Total))
-//        }
-//        binding.buttonReviewAddTransaction.setOnClickListener {
-//            if (mViewModel.noAccounts()) {
-//                AlertDialog.Builder(requireContext())
-//                    .setTitle(R.string.transaction_create_title)
-//                    .setMessage(R.string.transaction_cannot_create_without_accounts)
-//                    .setPositiveButton(R.string.dialog_ok, null)
-//                    .show()
-//                return@setOnClickListener
-//            }
-//
-//            val transactionIntent = TransactionActivity.newIntent(requireContext())
-//            startActivity(transactionIntent)
-//        }
 //        binding.buttonReviewAddTransaction.setOnLongClickListener {
 //            return@setOnLongClickListener if (Locale.getDefault().language.lowercase()
 //                    .startsWith("ru")
@@ -248,14 +172,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
 //
 //        return binding.root
 //    }
-
-    private fun updateYearlyCardsVisibility() {
-        _binding?.cards?.yearlyLayout?.visibility =
-            if (appPreferenceAccessor.yearlyDashboardValues)
-                View.VISIBLE
-            else
-                View.GONE
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -537,8 +453,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
             ))
         ) {
             lifecycleScope.launch { mPreferencesChannel.send(key) }
-        } else if (key == PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD) {
-            updateYearlyCardsVisibility()
         }
     }
 
