@@ -723,7 +723,6 @@ object PreferencesHelper {
             .remove("review_year_income")
             .remove("review_year_expense")
             .remove("review_total_balance")
-            .remove("review_last_update_date")
     }
 
     fun fulfillProVersion(context: Context, fulfilled: Boolean) {

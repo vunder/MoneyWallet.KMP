@@ -108,12 +108,6 @@ class DashboardViewModel @Inject constructor(
 
     fun updateValues(preferences: SharedPreferences) {
         val calendar = Calendar.getInstance(Locale.getDefault())
-        if (preferences.contains("review_last_update_date")) {
-            calendar.timeInMillis = preferences.getLong("review_last_update_date", 0)
-        } else {
-            calendar.timeInMillis = preferences.getLong("review_last_update_date", 0)
-            calendar[1900, 0] = 0
-        }
         val reviewHelper = DashboardHelper(appPreferenceAccessor.yearlyDashboardValuesMonth)
         if (calendar.time.before(reviewHelper.dayStart)
             || calendar.time.after(reviewHelper.dayEnd)
