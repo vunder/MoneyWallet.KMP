@@ -14,5 +14,5 @@ interface DashboardTotalsStorage {
     fun MutablePreferences.updateYearlyExpense(transform: (BigDecimal) -> BigDecimal)
     fun MutablePreferences.updateTotal(transform: (BigDecimal) -> BigDecimal)
     suspend fun reset()
-    suspend fun update(updater: (MutablePreferences) -> Unit)
+    suspend fun updateIfNeeded(updater: (MutablePreferences) -> Unit)
 }

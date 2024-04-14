@@ -55,8 +55,11 @@ class DashboardTotalsStorageImpl(
         }
     }
 
-    override suspend fun update(updater: (MutablePreferences) -> Unit) {
-        storage.edit { updater(it) }
+    override suspend fun updateIfNeeded(updater: (MutablePreferences) -> Unit) {
+        storage.edit {
+            if (it.contains(TOTAL_KEY))
+                updater(it)
+        }
     }
 
     private fun updateWithTransformation(
@@ -64,7 +67,11 @@ class DashboardTotalsStorageImpl(
         key: Preferences.Key<String>,
         transform: (BigDecimal) -> BigDecimal
     ) {
-        val value: BigDecimal = Json.decodeFromString(preferences[key] ?: "")
+        val json = preferences[key]
+        val value = if (json.isNullOrEmpty())
+            BigDecimal.ZERO
+        else
+            Json.decodeFromString(json)
         val newValue = transform(value)
         preferences[key] = Json.encodeToString(newValue)
     }
