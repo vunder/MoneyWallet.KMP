@@ -225,7 +225,9 @@ fun TransactionListItem(
             val memoText = item.memo ?: ""
             if (memoText.isNotBlank())
                 Text(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp),
                     text = memoText,
                     style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                     fontSize = 10.sp,
@@ -239,7 +241,10 @@ fun TransactionListItem(
                         Text(
                             modifier = Modifier
                                 .padding(end = 4.dp)
-                                .background(MaterialTheme.colorScheme.inverseOnSurface, RoundedCornerShape(35))
+                                .background(
+                                    MaterialTheme.colorScheme.inverseOnSurface,
+                                    RoundedCornerShape(35)
+                                )
                                 .padding(horizontal = 4.dp),
                             text = it,
                             style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)

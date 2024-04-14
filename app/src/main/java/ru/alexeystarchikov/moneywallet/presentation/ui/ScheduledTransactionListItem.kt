@@ -148,6 +148,9 @@ fun ScheduledTransactionListItem(
             //Memo
             if (!item.memo.isNullOrBlank())
                 Text(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp),
                     text = item.memo,
                     fontSize = 10.sp,
                     style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
