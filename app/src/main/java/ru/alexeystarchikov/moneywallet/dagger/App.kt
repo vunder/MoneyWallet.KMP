@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
+import ru.alexeystarchikov.moneywallet.application.DashboardTotalsStorageImpl
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -201,7 +202,8 @@ open class App : Application(),
             }
         }
         if (mTransactionsWatcherService == null) {
-            mTransactionsWatcherService = TransactionsWatcherService(this, mDatabase, appPreferenceAccessor)
+            mTransactionsWatcherService =
+                TransactionsWatcherService(mDatabase, appPreferenceAccessor, DashboardTotalsStorageImpl(this))
         }
         if (sharedDataService == null) {
             sharedDataService = SharedDataService(this, mDatabase, mWrapper)

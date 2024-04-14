@@ -1,0 +1,28 @@
+package ru.alexeystarchikov.moneywallet.domain
+
+import androidx.datastore.preferences.core.stringPreferencesKey
+import java.math.BigDecimal
+
+interface DashboardTotalsAccessor {
+    fun updateDailyIncome(transform: (BigDecimal) -> BigDecimal)
+    fun updateDailyExpense(transform: (BigDecimal) -> BigDecimal)
+    fun updateWeeklyIncome(transform: (BigDecimal) -> BigDecimal)
+    fun updateWeeklyExpense(transform: (BigDecimal) -> BigDecimal)
+    fun updateMonthlyIncome(transform: (BigDecimal) -> BigDecimal)
+    fun updateMonthlyExpense(transform: (BigDecimal) -> BigDecimal)
+    fun updateYearlyIncome(transform: (BigDecimal) -> BigDecimal)
+    fun updateYearlyExpense(transform: (BigDecimal) -> BigDecimal)
+    fun updateTotal(transform: (BigDecimal) -> BigDecimal)
+
+    companion object {
+        val DAILY_INCOME_KEY = stringPreferencesKey("daily_income")
+        val DAILY_EXPENSE_KEY = stringPreferencesKey("daily_expense")
+        val WEEKLY_INCOME_KEY = stringPreferencesKey("weekly_income")
+        val WEEKLY_EXPENSE_KEY = stringPreferencesKey("weekly_expense")
+        val MONTHLY_INCOME_KEY = stringPreferencesKey("monthly_income")
+        val MONTHLY_EXPENSE_KEY = stringPreferencesKey("monthly_expense")
+        val YEARLY_INCOME_KEY = stringPreferencesKey("yearly_income")
+        val YEARLY_EXPENSE_KEY = stringPreferencesKey("yearly_expense")
+        val TOTAL_KEY = stringPreferencesKey("total")
+    }
+}
