@@ -28,6 +28,8 @@ import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImp
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
@@ -106,4 +108,9 @@ class InternalInfrastructureModule {
     @Provides
     fun providePlatformAppTracerConfigurator(@ApplicationContext context: Context): PlatformAppTracerConfigurator =
         PlatformAppTracerConfiguratorImpl(context)
+
+    @Provides
+    @Singleton
+    fun provideDashboardTotalsStorage(@ApplicationContext context: Context): DashboardTotalsStorage =
+        DashboardTotalsStorageImpl(context)
 }

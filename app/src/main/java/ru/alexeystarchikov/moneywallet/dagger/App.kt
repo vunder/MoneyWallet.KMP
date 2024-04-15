@@ -36,17 +36,17 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
-import ru.alexeystarchikov.moneywallet.application.DashboardTotalsStorageImpl
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
@@ -94,6 +94,9 @@ open class App : Application(),
 
     @Inject
     lateinit var appPreferenceAccessor: ApplicationPreferenceAccessor
+
+    @Inject
+    lateinit var dashboardTotalsStorage: DashboardTotalsStorage
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -203,7 +206,7 @@ open class App : Application(),
         }
         if (mTransactionsWatcherService == null) {
             mTransactionsWatcherService =
-                TransactionsWatcherService(mDatabase, appPreferenceAccessor, DashboardTotalsStorageImpl(this))
+                TransactionsWatcherService(mDatabase, appPreferenceAccessor, dashboardTotalsStorage)
         }
         if (sharedDataService == null) {
             sharedDataService = SharedDataService(this, mDatabase, mWrapper)
