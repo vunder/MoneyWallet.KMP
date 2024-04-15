@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.IncomeCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.TotalCard
 import ru.alexeystarchikov.moneywallet.models.ReviewType
-import java.math.BigDecimal
 
 @Composable
 fun CardsContent(state: DashboardValuesState) {
@@ -27,10 +25,11 @@ fun CardsContent(state: DashboardValuesState) {
             val cardModifier = Modifier
                 .weight(.5f)
                 .padding(8.dp)
+            val di by animateBigDecimal(state.dailyIncome)
             IncomeCard(
                 modifier = cardModifier,
                 title = "Dec 1",
-                value = state.currency.amountToText(state.dailyIncome.current),
+                value = state.currency.amountToText(di),
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -40,11 +39,11 @@ fun CardsContent(state: DashboardValuesState) {
                     )
                 }
             )
-            val de: Float by animateFloatAsState(state.dailyExpense.current.toFloat())
+            val de by animateBigDecimal(state.dailyExpense)
             ExpenseCard(
                 modifier = cardModifier,
                 title = "Dec 1",
-                value = state.currency.amountToText(BigDecimal(de.toDouble())),
+                value = state.currency.amountToText(de),
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -60,10 +59,11 @@ fun CardsContent(state: DashboardValuesState) {
             val cardModifier = Modifier
                 .weight(.5f)
                 .padding(8.dp)
+            val wi by animateBigDecimal(state.weeklyIncome)
             IncomeCard(
                 modifier = cardModifier,
                 title = "Week 15",
-                value = state.currency.amountToText(state.weeklyIncome.current),
+                value = state.currency.amountToText(wi),
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -73,10 +73,11 @@ fun CardsContent(state: DashboardValuesState) {
                     )
                 }
             )
+            val we by animateBigDecimal(state.weeklyExpense)
             ExpenseCard(
                 modifier = cardModifier,
                 title = "Week 15",
-                value = state.currency.amountToText(state.weeklyExpense.current),
+                value = state.currency.amountToText(we),
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -92,10 +93,11 @@ fun CardsContent(state: DashboardValuesState) {
             val cardModifier = Modifier
                 .weight(.5f)
                 .padding(8.dp)
+            val mi by animateBigDecimal(state.monthlyIncome)
             IncomeCard(
                 modifier = cardModifier,
                 title = "Dec 2023",
-                value = state.currency.amountToText(state.monthlyIncome.current),
+                value = state.currency.amountToText(mi),
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -105,10 +107,11 @@ fun CardsContent(state: DashboardValuesState) {
                     )
                 }
             )
+            val me by animateBigDecimal(state.monthlyExpense)
             ExpenseCard(
                 modifier = cardModifier,
                 title = "Dec 2023",
-                value = state.currency.amountToText(state.monthlyExpense.current),
+                value = state.currency.amountToText(me),
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -125,10 +128,11 @@ fun CardsContent(state: DashboardValuesState) {
                 val cardModifier = Modifier
                     .weight(.5f)
                     .padding(8.dp)
+                val yi by animateBigDecimal(state.yearlyIncome)
                 IncomeCard(
                     modifier = cardModifier,
                     title = "2023",
-                    value = state.currency.amountToText(state.yearlyIncome.current),
+                    value = state.currency.amountToText(yi),
                     onClick = {
                         localContext.startActivity(
                             TransactionListActivity.newIntent(
@@ -138,10 +142,11 @@ fun CardsContent(state: DashboardValuesState) {
                         )
                     }
                 )
+                val ye by animateBigDecimal(state.yearlyExpense)
                 ExpenseCard(
                     modifier = cardModifier,
                     title = "2023",
-                    value = state.currency.amountToText(state.yearlyExpense.current),
+                    value = state.currency.amountToText(ye),
                     onClick = {
                         localContext.startActivity(
                             TransactionListActivity.newIntent(
@@ -154,9 +159,10 @@ fun CardsContent(state: DashboardValuesState) {
             }
         }
 
+        val t by animateBigDecimal(state.total)
         TotalCard(
             modifier = Modifier.padding(8.dp),
-            value = state.currency.amountToText(state.total.current),
+            value = state.currency.amountToText(t),
             onClick = {
                 localContext.startActivity(
                     TransactionListActivity.newIntent(localContext, ReviewType.Total)
