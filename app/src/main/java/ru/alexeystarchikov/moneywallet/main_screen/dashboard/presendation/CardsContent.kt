@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionListActivity
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.ExpenseCard
@@ -28,7 +30,7 @@ fun CardsContent(state: DashboardValuesState) {
             val di by animateBigDecimal(state.dailyIncome)
             IncomeCard(
                 modifier = cardModifier,
-                title = "Dec 1",
+                title = state.dailyTitle,
                 value = state.currency.amountToText(di),
                 onClick = {
                     localContext.startActivity(
@@ -42,7 +44,7 @@ fun CardsContent(state: DashboardValuesState) {
             val de by animateBigDecimal(state.dailyExpense)
             ExpenseCard(
                 modifier = cardModifier,
-                title = "Dec 1",
+                title = state.dailyTitle,
                 value = state.currency.amountToText(de),
                 onClick = {
                     localContext.startActivity(
@@ -62,7 +64,7 @@ fun CardsContent(state: DashboardValuesState) {
             val wi by animateBigDecimal(state.weeklyIncome)
             IncomeCard(
                 modifier = cardModifier,
-                title = "Week 15",
+                title = stringResource(id = R.string.review_week_text, state.weekNumber),
                 value = state.currency.amountToText(wi),
                 onClick = {
                     localContext.startActivity(
@@ -76,7 +78,7 @@ fun CardsContent(state: DashboardValuesState) {
             val we by animateBigDecimal(state.weeklyExpense)
             ExpenseCard(
                 modifier = cardModifier,
-                title = "Week 15",
+                title = stringResource(id = R.string.review_week_text, state.weekNumber),
                 value = state.currency.amountToText(we),
                 onClick = {
                     localContext.startActivity(
@@ -96,7 +98,7 @@ fun CardsContent(state: DashboardValuesState) {
             val mi by animateBigDecimal(state.monthlyIncome)
             IncomeCard(
                 modifier = cardModifier,
-                title = "Dec 2023",
+                title = state.monthTitle,
                 value = state.currency.amountToText(mi),
                 onClick = {
                     localContext.startActivity(
@@ -110,7 +112,7 @@ fun CardsContent(state: DashboardValuesState) {
             val me by animateBigDecimal(state.monthlyExpense)
             ExpenseCard(
                 modifier = cardModifier,
-                title = "Dec 2023",
+                title = state.monthTitle,
                 value = state.currency.amountToText(me),
                 onClick = {
                     localContext.startActivity(
@@ -131,7 +133,7 @@ fun CardsContent(state: DashboardValuesState) {
                 val yi by animateBigDecimal(state.yearlyIncome)
                 IncomeCard(
                     modifier = cardModifier,
-                    title = "2023",
+                    title = state.yearlyTitle,
                     value = state.currency.amountToText(yi),
                     onClick = {
                         localContext.startActivity(
@@ -145,7 +147,7 @@ fun CardsContent(state: DashboardValuesState) {
                 val ye by animateBigDecimal(state.yearlyExpense)
                 ExpenseCard(
                     modifier = cardModifier,
-                    title = "2023",
+                    title = state.yearlyTitle,
                     value = state.currency.amountToText(ye),
                     onClick = {
                         localContext.startActivity(

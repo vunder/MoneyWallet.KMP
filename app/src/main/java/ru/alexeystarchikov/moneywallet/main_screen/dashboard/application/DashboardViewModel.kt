@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -13,9 +14,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
@@ -23,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardVal
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
+import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Calendar
 import java.util.Locale
@@ -33,25 +36,52 @@ import javax.inject.Inject
 class DashboardViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
     private val mSavedStateHandle: SavedStateHandle,
-    private val preferenceAccessor: PreferenceAccessor,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
+    private val _valuesState = MutableStateFlow(DashboardValuesState.Empty)
     private val _currentDate = mSavedStateHandle.getStateFlow(
         "Date",
         LocalDate.now()
     )
 
-    val changes
-        get() = combine(
-            mDatabase.currencyRepo.mainCurrency,
-            _currentDate.onEach { updateValues(forceUpdate = false) }
-        ) { currency, _ -> currency }
-            .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
+    private val _valuesResetFlow =
+        combine(_currentDate, appPreferenceAccessor.yearlyDashboardValuesMonthFlow)
+        { _, _ -> updateValues(forceUpdate = false) }
 
-    val totalValues = changes
-        .flatMapLatest { currency ->
-            dashboardStorage.data//.debounce(800)
+    private val _initialDashboardState = combine(
+        mDatabase.currencyRepo.mainCurrency,
+        transactionPreferenceAccessor.preserveDecimalsFlow,
+        appPreferenceAccessor.yearlyDashboardValuesFlow
+    ) { currency, preserveDecimals, showYearlyValues ->
+        currency.setPreserveDecimals(preserveDecimals)
+        _valuesState.value.copy(
+            currency = currency,
+            showAnnualValue = showYearlyValues
+        )
+    }
+        .flatMapLatest { state -> _valuesResetFlow.map { state } }
+        .map { state ->
+            val calendar = Calendar.getInstance(Locale.getDefault())
+            val dailyText =
+                SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
+            val monthlyText =
+                SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
+            val yearlyText =
+                SimpleDateFormat("yyyy", Locale.getDefault()).format(calendar.time)
+
+            state.copy(
+                dailyTitle = dailyText,
+                weekNumber = calendar[Calendar.WEEK_OF_YEAR],
+                monthTitle = monthlyText,
+                yearlyTitle = yearlyText
+            )
+        }
+
+    val totalValues = _initialDashboardState
+        .flatMapLatest { state ->
+            dashboardStorage.data
                 .map {
                     if (it == null) {
                         updateValues(forceUpdate = true)
@@ -60,28 +90,47 @@ class DashboardViewModel @Inject constructor(
                 }
                 .filterNotNull()
                 .runningFold(
-                    initial = DashboardValuesState.Empty.copy(
-                        currency = currency,
-                        showAnnualValue = appPreferenceAccessor.yearlyDashboardValues
-                    ),
+                    initial = state,
                     operation = { accumulator, new ->
-                        DashboardValuesState(
-                            dailyIncome = accumulator.dailyIncome.mutateWith(new.dailyIncome, new.isNew),
-                            dailyExpense = accumulator.dailyExpense.mutateWith(new.dailyExpense, new.isNew),
-                            weeklyIncome = accumulator.weeklyIncome.mutateWith(new.weeklyIncome, new.isNew),
-                            weeklyExpense = accumulator.weeklyExpense.mutateWith(new.weeklyExpense, new.isNew),
-                            monthlyIncome = accumulator.monthlyIncome.mutateWith(new.monthlyIncome, new.isNew),
-                            monthlyExpense = accumulator.monthlyExpense.mutateWith(new.monthlyExpense, new.isNew),
-                            yearlyIncome = accumulator.yearlyIncome.mutateWith(new.yearlyIncome, new.isNew),
-                            yearlyExpense = accumulator.yearlyExpense.mutateWith(new.yearlyExpense, new.isNew),
-                            total = accumulator.total.mutateWith(new.total, new.isNew),
-                            currency = currency,
-                            showAnnualValue = appPreferenceAccessor.yearlyDashboardValues
+                        accumulator.copy(
+                            dailyIncome = accumulator.dailyIncome.mutateWith(
+                                new.dailyIncome,
+                                new.isNew
+                            ),
+                            dailyExpense = accumulator.dailyExpense.mutateWith(
+                                new.dailyExpense,
+                                new.isNew
+                            ),
+                            weeklyIncome = accumulator.weeklyIncome.mutateWith(
+                                new.weeklyIncome,
+                                new.isNew
+                            ),
+                            weeklyExpense = accumulator.weeklyExpense.mutateWith(
+                                new.weeklyExpense,
+                                new.isNew
+                            ),
+                            monthlyIncome = accumulator.monthlyIncome.mutateWith(
+                                new.monthlyIncome,
+                                new.isNew
+                            ),
+                            monthlyExpense = accumulator.monthlyExpense.mutateWith(
+                                new.monthlyExpense,
+                                new.isNew
+                            ),
+                            yearlyIncome = accumulator.yearlyIncome.mutateWith(
+                                new.yearlyIncome,
+                                new.isNew
+                            ),
+                            yearlyExpense = accumulator.yearlyExpense.mutateWith(
+                                new.yearlyExpense,
+                                new.isNew
+                            ),
+                            total = accumulator.total.mutateWith(new.total, new.isNew)
                         )
                     }
                 )
+                .onEach { _valuesState.update { it } }
         }
-        //.debounce(800)
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,

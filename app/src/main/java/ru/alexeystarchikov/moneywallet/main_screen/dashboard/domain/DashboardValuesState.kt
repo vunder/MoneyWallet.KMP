@@ -16,7 +16,11 @@ data class DashboardValuesState(
     val yearlyExpense: History,
     val total: History,
     val currency: Currency,
-    val showAnnualValue: Boolean
+    val showAnnualValue: Boolean,
+    val dailyTitle: String,
+    val weekNumber: Int,
+    val monthTitle: String,
+    val yearlyTitle: String
 ) {
     companion object {
         val Empty = DashboardValuesState(
@@ -30,7 +34,11 @@ data class DashboardValuesState(
             History(BigDecimal.ZERO, BigDecimal.ZERO, true),
             History(BigDecimal.ZERO, BigDecimal.ZERO, true),
             Currency.UNKNOWN,
-            false
+            showAnnualValue = false,
+            dailyTitle = "",
+            weekNumber = 0,
+            monthTitle = "",
+            yearlyTitle = ""
         )
     }
 }
