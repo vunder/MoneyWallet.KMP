@@ -8,7 +8,7 @@ data class History(val previous: BigDecimal, val current: BigDecimal, val init: 
             History(
                 current,
                 newValue,
-                init && previous == BigDecimal.ZERO && current == BigDecimal.ZERO
+                false
             )
     }
 }
