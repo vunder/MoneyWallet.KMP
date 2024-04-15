@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain
 
 import androidx.compose.runtime.Immutable
-import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 
 @Immutable

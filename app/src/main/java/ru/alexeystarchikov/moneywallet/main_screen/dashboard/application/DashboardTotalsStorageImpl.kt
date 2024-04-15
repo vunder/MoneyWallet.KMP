@@ -25,26 +25,35 @@ class DashboardTotalsStorageImpl(
         }
     }
 
+    override suspend fun update(updater: (DashboardTotalsAccessor) -> Unit) {
+        storage.edit {
+            updater(DashboardTotalsAccessorImpl(it))
+        }
+    }
+
     override suspend fun updateIfNeeded(updater: (DashboardTotalsAccessor) -> Unit) {
         storage.edit {
-//            if (it.contains(DashboardTotalsAccessor.TOTAL_KEY))
+            if (it.contains(DashboardTotalsAccessor.TOTAL_KEY))
                 updater(DashboardTotalsAccessorImpl(it))
         }
     }
 
-    override val data: Flow<DashboardValues>
+    override val data: Flow<DashboardValues?>
         get() = storage.data.map {
-            DashboardValues(
-                it.valueOrZero(DashboardTotalsAccessor.DAILY_INCOME_KEY),
-                it.valueOrZero(DashboardTotalsAccessor.DAILY_EXPENSE_KEY),
-                it.valueOrZero(DashboardTotalsAccessor.WEEKLY_INCOME_KEY),
-                it.valueOrZero(DashboardTotalsAccessor.WEEKLY_EXPENSE_KEY),
-                it.valueOrZero(DashboardTotalsAccessor.MONTHLY_INCOME_KEY),
-                it.valueOrZero(DashboardTotalsAccessor.MONTHLY_EXPENSE_KEY),
-                it.valueOrZero(DashboardTotalsAccessor.YEARLY_INCOME_KEY),
-                it.valueOrZero(DashboardTotalsAccessor.YEARLY_EXPENSE_KEY),
-                it.valueOrZero(DashboardTotalsAccessor.TOTAL_KEY)
-            )
+            if (!it.contains(DashboardTotalsAccessor.TOTAL_KEY))
+                null
+            else
+                DashboardValues(
+                    it.valueOrZero(DashboardTotalsAccessor.DAILY_INCOME_KEY),
+                    it.valueOrZero(DashboardTotalsAccessor.DAILY_EXPENSE_KEY),
+                    it.valueOrZero(DashboardTotalsAccessor.WEEKLY_INCOME_KEY),
+                    it.valueOrZero(DashboardTotalsAccessor.WEEKLY_EXPENSE_KEY),
+                    it.valueOrZero(DashboardTotalsAccessor.MONTHLY_INCOME_KEY),
+                    it.valueOrZero(DashboardTotalsAccessor.MONTHLY_EXPENSE_KEY),
+                    it.valueOrZero(DashboardTotalsAccessor.YEARLY_INCOME_KEY),
+                    it.valueOrZero(DashboardTotalsAccessor.YEARLY_EXPENSE_KEY),
+                    it.valueOrZero(DashboardTotalsAccessor.TOTAL_KEY)
+                )
         }
 
     private fun Preferences.valueOrZero(key: Preferences.Key<String>): BigDecimal {
