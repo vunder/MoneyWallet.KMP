@@ -42,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardScreen
 import ru.alexeystarchikov.moneywallet.models.Currency

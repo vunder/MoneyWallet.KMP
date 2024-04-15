@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -14,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.IncomeCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.TotalCard
 import ru.alexeystarchikov.moneywallet.models.ReviewType
+import java.math.BigDecimal
 
 @Composable
 fun CardsContent(state: DashboardValuesState) {
@@ -37,10 +40,11 @@ fun CardsContent(state: DashboardValuesState) {
                     )
                 }
             )
+            val de: Float by animateFloatAsState(state.dailyExpense.current.toFloat())
             ExpenseCard(
                 modifier = cardModifier,
                 title = "Dec 1",
-                value = state.currency.amountToText(state.dailyExpense.current),
+                value = state.currency.amountToText(BigDecimal(de.toDouble())),
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(

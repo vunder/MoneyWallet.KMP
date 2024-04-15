@@ -1,16 +1,18 @@
-package ru.alexeystarchikov.moneywallet.dashboard
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
 
 import android.content.SharedPreferences
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
@@ -30,7 +32,7 @@ import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.pow
 
-@OptIn(FlowPreview::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
@@ -65,44 +67,42 @@ class DashboardViewModel @Inject constructor(
         ) { currency, _ -> currency }
             .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
 
-    val totalValues = combine(dashboardStorage.data, changes) { a, b -> a to b }
-        .debounce(150)
-        .runningFold(
-            initial = DashboardValuesState.Empty,
-            operation = { accumulator, new ->
-                DashboardValuesState(
-                    dailyIncome = accumulator.dailyIncome.mutateWith(new.first.dailyIncome),
-                    dailyExpense = accumulator.dailyExpense.mutateWith(new.first.dailyExpense),
-                    weeklyIncome = accumulator.weeklyIncome.mutateWith(new.first.weeklyIncome),
-                    weeklyExpense = accumulator.weeklyExpense.mutateWith(new.first.weeklyExpense),
-                    monthlyIncome = accumulator.monthlyIncome.mutateWith(new.first.monthlyIncome),
-                    monthlyExpense = accumulator.monthlyExpense.mutateWith(new.first.monthlyExpense),
-                    yearlyIncome = accumulator.yearlyIncome.mutateWith(new.first.yearlyIncome),
-                    yearlyExpense = accumulator.yearlyExpense.mutateWith(new.first.yearlyExpense),
-                    total = accumulator.total.mutateWith(new.first.total),
-                    currency = new.second,
-                    appPreferenceAccessor.yearlyDashboardValues
+    val totalValues = changes
+        .flatMapLatest { currency ->
+            dashboardStorage.data//.debounce(800)
+                .runningFold(
+                    initial = DashboardValuesState.Empty.copy(
+                        currency = currency,
+                        showAnnualValue = appPreferenceAccessor.yearlyDashboardValues
+                    ),
+                    operation = { accumulator, new ->
+                        DashboardValuesState(
+                            dailyIncome = accumulator.dailyIncome.mutateWith(new.dailyIncome),
+                            dailyExpense = accumulator.dailyExpense.mutateWith(new.dailyExpense),
+                            weeklyIncome = accumulator.weeklyIncome.mutateWith(new.weeklyIncome),
+                            weeklyExpense = accumulator.weeklyExpense.mutateWith(new.weeklyExpense),
+                            monthlyIncome = accumulator.monthlyIncome.mutateWith(new.monthlyIncome),
+                            monthlyExpense = accumulator.monthlyExpense.mutateWith(new.monthlyExpense),
+                            yearlyIncome = accumulator.yearlyIncome.mutateWith(new.yearlyIncome),
+                            yearlyExpense = accumulator.yearlyExpense.mutateWith(new.yearlyExpense),
+                            total = accumulator.total.mutateWith(new.total),
+                            currency = currency,
+                            showAnnualValue = appPreferenceAccessor.yearlyDashboardValues
+                        )
+                    }
                 )
-            }
+        }
+        //.debounce(800)
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            DashboardValuesState.Empty.copy(showAnnualValue = appPreferenceAccessor.yearlyDashboardValues)
         )
-        .stateIn(viewModelScope, SharingStarted.Lazily, DashboardValuesState.Empty.copy(showAnnualValue = appPreferenceAccessor.yearlyDashboardValues))
 
     fun noAccounts() = !mDatabase.accountDao.hasItems()
 
     fun triggerDate() {
         mSavedStateHandle["Date"] = LocalDate.now()
-    }
-
-    fun readValues(preferences: SharedPreferences) {
-        dailyIncomeFlow.tryEmit(BigDecimal(preferences.getString("review_day_income", "0")))
-        dailyExpenseFlow.tryEmit(BigDecimal(preferences.getString("review_day_expense", "0")))
-        weeklyIncomeFlow.tryEmit(BigDecimal(preferences.getString("review_week_income", "0")))
-        weeklyExpenseFlow.tryEmit(BigDecimal(preferences.getString("review_week_expense", "0")))
-        monthlyIncomeFlow.tryEmit(BigDecimal(preferences.getString("review_month_income", "0")))
-        monthlyExpenseFlow.tryEmit(BigDecimal(preferences.getString("review_month_expense", "0")))
-        yearlyIncomeFlow.tryEmit(BigDecimal(preferences.getString("review_year_income", "0")))
-        yearlyExpenseFlow.tryEmit(BigDecimal(preferences.getString("review_year_expense", "0")))
-        totalBalanceFlow.tryEmit(BigDecimal(preferences.getString("review_total_balance", "0")))
     }
 
     fun updateValues(preferences: SharedPreferences) {
@@ -263,25 +263,6 @@ class DashboardViewModel @Inject constructor(
                 .apply()
 
 //            raiseChanges()
-        }
-    }
-
-    fun resetChanges() {
-        dailyIncomeFlow.resetFlow()
-        dailyExpenseFlow.resetFlow()
-        weeklyIncomeFlow.resetFlow()
-        weeklyExpenseFlow.resetFlow()
-        monthlyIncomeFlow.resetFlow()
-        monthlyExpenseFlow.resetFlow()
-        yearlyIncomeFlow.resetFlow()
-        yearlyExpenseFlow.resetFlow()
-        totalBalanceFlow.resetFlow()
-    }
-
-    private fun MutableSharedFlow<BigDecimal>.resetFlow() {
-        this.asSharedFlow().replayCache.let {
-            if (it.isNotEmpty())
-                this.tryEmit(it.last())
         }
     }
 }
