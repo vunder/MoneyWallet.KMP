@@ -1,48 +1,44 @@
 package ru.alexeystarchikov.moneywallet.dashboard
 
 import android.content.SharedPreferences
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.pow
-import kotlin.time.Duration.Companion.milliseconds
 
-data class History(val previous: BigDecimal, val current: BigDecimal, val init: Boolean = false)
-
+@OptIn(FlowPreview::class)
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
     private val mSavedStateHandle: SavedStateHandle,
     private val preferenceAccessor: PreferenceAccessor,
-    private val appPreferenceAccessor: ApplicationPreferenceAccessor
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
-    private var mInternalCounter = 0
-    private val mChangesFlow = MutableStateFlow(mInternalCounter)
     private val dailyIncomeFlow = MutableSharedFlow<BigDecimal>(1)
     private val dailyExpenseFlow = MutableSharedFlow<BigDecimal>(1)
     private val weeklyIncomeFlow = MutableSharedFlow<BigDecimal>(1)
@@ -56,8 +52,8 @@ class DashboardViewModel @Inject constructor(
 
     private val _currentDate = mSavedStateHandle.getStateFlow(
         "Date",
-        Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
-    ).distinctUntilChangedBy { it.timeInMillis }
+        LocalDate.now()
+    )
 
     val mainCurrency
         get() = mDatabase.currencyRepo.mainCurrency
@@ -65,33 +61,36 @@ class DashboardViewModel @Inject constructor(
     val changes
         get() = combine(
             mainCurrency,
-            mChangesFlow,
             _currentDate
-        ) { currency, _, _ -> currency }
+        ) { currency, _ -> currency }
             .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
-    val dailyIncome = dailyIncomeFlow.asSharedFlow().runningHistory()
-        .onEach { Log.d("dashboard", "onEach dailyIncome ${it.previous} - ${it.current}") }
-    val dailyExpense = dailyExpenseFlow.asSharedFlow().runningHistory()
-        .onEach { Log.d("dashboard", "onEach dailyExpense ${it.previous} - ${it.current}") }
-    val weeklyIncome = weeklyIncomeFlow.asSharedFlow().runningHistory()
-        .onEach { Log.d("dashboard", "onEach weeklyIncome ${it.previous} - ${it.current}") }
-    val weeklyExpense = weeklyExpenseFlow.asSharedFlow().runningHistory()
-        .onEach { Log.d("dashboard", "onEach weeklyExpense ${it.previous} - ${it.current}") }
-    val monthlyIncome = monthlyIncomeFlow.asSharedFlow().runningHistory()
-        .onEach { Log.d("dashboard", "onEach monthlyIncome ${it.previous} - ${it.current}") }
-    val monthlyExpense = monthlyExpenseFlow.asSharedFlow().runningHistory()
-        .onEach { Log.d("dashboard", "onEach monthlyExpense ${it.previous} - ${it.current}") }
-    val yearlyIncome = yearlyIncomeFlow.asSharedFlow().runningHistory()
-        .onEach { Log.d("dashboard", "onEach yearIncome ${it.previous} - ${it.current}") }
-    val yearlyExpense = yearlyExpenseFlow.asSharedFlow().runningHistory()
-        .onEach { Log.d("dashboard", "onEach yearExpense ${it.previous} - ${it.current}") }
-    val totalBalance = totalBalanceFlow.asSharedFlow().runningHistory()
-        .onEach { Log.d("dashboard", "onEach totalBalance ${it.previous} - ${it.current}") }
+
+    val totalValues = combine(dashboardStorage.data, changes) { a, b -> a to b }
+        .debounce(150)
+        .runningFold(
+            initial = DashboardValuesState.Empty,
+            operation = { accumulator, new ->
+                DashboardValuesState(
+                    dailyIncome = accumulator.dailyIncome.mutateWith(new.first.dailyIncome),
+                    dailyExpense = accumulator.dailyExpense.mutateWith(new.first.dailyExpense),
+                    weeklyIncome = accumulator.weeklyIncome.mutateWith(new.first.weeklyIncome),
+                    weeklyExpense = accumulator.weeklyExpense.mutateWith(new.first.weeklyExpense),
+                    monthlyIncome = accumulator.monthlyIncome.mutateWith(new.first.monthlyIncome),
+                    monthlyExpense = accumulator.monthlyExpense.mutateWith(new.first.monthlyExpense),
+                    yearlyIncome = accumulator.yearlyIncome.mutateWith(new.first.yearlyIncome),
+                    yearlyExpense = accumulator.yearlyExpense.mutateWith(new.first.yearlyExpense),
+                    total = accumulator.total.mutateWith(new.first.total),
+                    currency = new.second,
+                    appPreferenceAccessor.yearlyDashboardValues
+                )
+            }
+        )
+        .stateIn(viewModelScope, SharingStarted.Lazily, DashboardValuesState.Empty.copy(showAnnualValue = appPreferenceAccessor.yearlyDashboardValues))
 
     fun noAccounts() = !mDatabase.accountDao.hasItems()
 
     fun triggerDate() {
-        mSavedStateHandle["Date"] = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+        mSavedStateHandle["Date"] = LocalDate.now()
     }
 
     fun readValues(preferences: SharedPreferences) {
@@ -279,32 +278,10 @@ class DashboardViewModel @Inject constructor(
         totalBalanceFlow.resetFlow()
     }
 
-    fun raiseChanges() = viewModelScope.launch {
-        Log.d("dashboard", "raiseChanges")
-        mChangesFlow.emit(++mInternalCounter)
-    }
-
-    val showAnnualValues = appPreferenceAccessor.yearlyDashboardValuesFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, appPreferenceAccessor.yearlyDashboardValues)
-
     private fun MutableSharedFlow<BigDecimal>.resetFlow() {
         this.asSharedFlow().replayCache.let {
             if (it.isNotEmpty())
                 this.tryEmit(it.last())
         }
     }
-
-    private fun Flow<BigDecimal>.runningHistory(): Flow<History> =
-        runningFold(
-            initial = History(BigDecimal.ZERO, BigDecimal.ZERO, true),
-            operation = { accumulator, new ->
-                History(
-                    accumulator.current,
-                    new,
-                    accumulator.init && accumulator.previous == BigDecimal.ZERO && accumulator.current == BigDecimal.ZERO
-                )
-            }
-        )
-            .debounce(150.milliseconds)
-//            .filter { it.previous.subtract(it.current).abs().toDouble() > amountDifference }
 }
