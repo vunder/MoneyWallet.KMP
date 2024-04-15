@@ -1,10 +1,9 @@
-package ru.alexeystarchikov.moneywallet.application
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.domain.DashboardTotalsAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessor
 import java.math.BigDecimal
 
 class DashboardTotalsAccessorImpl(
@@ -46,8 +45,8 @@ class DashboardTotalsAccessorImpl(
         val value = if (json.isNullOrEmpty())
             BigDecimal.ZERO
         else
-            Json.decodeFromString(json)
+            Json.decodeFromString(BigDecimalSerializer, json)
         val newValue = transform(value)
-        preferences[key] = Json.encodeToString(newValue)
+        preferences[key] = Json.encodeToString(BigDecimalSerializer, newValue)
     }
 }

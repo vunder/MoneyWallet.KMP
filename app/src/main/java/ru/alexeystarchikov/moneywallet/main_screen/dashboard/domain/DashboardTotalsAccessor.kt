@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.domain
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain
 
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.math.BigDecimal
