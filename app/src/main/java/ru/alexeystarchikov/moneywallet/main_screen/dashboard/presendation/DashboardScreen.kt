@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,21 +31,17 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.TransactionListActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.ExpenseCard
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.IncomeCard
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.TotalCard
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import java.util.UUID
 
 @Composable
 fun DashboardScreen(
-    showAnnualValues: Boolean,
+    valuesState: DashboardValuesState,
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>,
     hasAccounts: () -> Boolean
@@ -82,150 +77,9 @@ fun DashboardScreen(
             state = lazyListState
         ) {
             item {
-                Row(Modifier.fillMaxWidth()) {
-                    val cardModifier = Modifier
-                        .weight(.5f)
-                        .padding(8.dp)
-                    IncomeCard(
-                        modifier = cardModifier,
-                        title = "Dec 1",
-                        value = "$100.12",
-                        onClick = {
-                            localContext.startActivity(
-                                TransactionListActivity.newIntent(
-                                    localContext,
-                                    ReviewType.DayIncome
-                                )
-                            )
-                        }
-                    )
-                    ExpenseCard(
-                        modifier = cardModifier,
-                        title = "Dec 1",
-                        value = "$-34.95",
-                        onClick = {
-                            localContext.startActivity(
-                                TransactionListActivity.newIntent(
-                                    localContext,
-                                    ReviewType.DayExpense
-                                )
-                            )
-                        }
-                    )
-                }
+                CardsContent(valuesState)
             }
-            item {
-                Row {
-                    val cardModifier = Modifier
-                        .weight(.5f)
-                        .padding(8.dp)
-                    IncomeCard(
-                        modifier = cardModifier,
-                        title = "Week 15",
-                        value = "$100.12",
-                        onClick = {
-                            localContext.startActivity(
-                                TransactionListActivity.newIntent(
-                                    localContext,
-                                    ReviewType.WeekIncome
-                                )
-                            )
-                        }
-                    )
-                    ExpenseCard(
-                        modifier = cardModifier,
-                        title = "Week 15",
-                        value = "$-184.84",
-                        onClick = {
-                            localContext.startActivity(
-                                TransactionListActivity.newIntent(
-                                    localContext,
-                                    ReviewType.WeekExpense
-                                )
-                            )
-                        }
-                    )
-                }
-            }
-            item {
-                Row {
-                    val cardModifier = Modifier
-                        .weight(.5f)
-                        .padding(8.dp)
-                    IncomeCard(
-                        modifier = cardModifier,
-                        title = "Dec 2023",
-                        value = "$230.12",
-                        onClick = {
-                            localContext.startActivity(
-                                TransactionListActivity.newIntent(
-                                    localContext,
-                                    ReviewType.MonthIncome
-                                )
-                            )
-                        }
-                    )
-                    ExpenseCard(
-                        modifier = cardModifier,
-                        title = "Dec 2023",
-                        value = "$-784.17",
-                        onClick = {
-                            localContext.startActivity(
-                                TransactionListActivity.newIntent(
-                                    localContext,
-                                    ReviewType.MonthExpense
-                                )
-                            )
-                        }
-                    )
-                }
-            }
-            if (showAnnualValues) {
-                item {
-                    Row {
-                        val cardModifier = Modifier
-                            .weight(.5f)
-                            .padding(8.dp)
-                        IncomeCard(
-                            modifier = cardModifier,
-                            title = "2023",
-                            value = "$230.12",
-                            onClick = {
-                                localContext.startActivity(
-                                    TransactionListActivity.newIntent(
-                                        localContext,
-                                        ReviewType.YearIncome
-                                    )
-                                )
-                            }
-                        )
-                        ExpenseCard(
-                            modifier = cardModifier,
-                            title = "2023",
-                            value = "$-784.17",
-                            onClick = {
-                                localContext.startActivity(
-                                    TransactionListActivity.newIntent(
-                                        localContext,
-                                        ReviewType.YearExpense
-                                    )
-                                )
-                            }
-                        )
-                    }
-                }
-            }
-            item {
-                TotalCard(
-                    modifier = Modifier.padding(8.dp),
-                    value = "$11873.66",
-                    onClick = {
-                        localContext.startActivity(
-                            TransactionListActivity.newIntent(localContext, ReviewType.Total)
-                        )
-                    }
-                )
-            }
+
 
             if (schedules.isNotEmpty()) {
                 item {
@@ -314,7 +168,7 @@ fun DashboardScreen(
 private fun PreviewDashboardScreen() {
     AppTheme {
         DashboardScreen(
-            showAnnualValues = true,
+            valuesState = DashboardValuesState.Empty,
             schedules = persistentListOf(
                 ScheduleUiModel(id = UUID.randomUUID()),
                 ScheduleUiModel(id = UUID.randomUUID()),

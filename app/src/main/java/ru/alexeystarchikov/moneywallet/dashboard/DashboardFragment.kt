@@ -20,19 +20,12 @@ import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.preference.PreferenceManager
 import com.google.android.material.textview.MaterialTextView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flowOn
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
@@ -49,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardScreen
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
@@ -81,30 +75,30 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
     private lateinit var mBudgetsAdapter: DashboardBudgetsAdapter
     private lateinit var sdf: SimpleDateFormat
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        PreferenceManager.getDefaultSharedPreferences(requireContext())
-            .registerOnSharedPreferenceChangeListener(this)
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                mPreferencesChannel.receiveAsFlow()
-                    .debounce(800)
-                    .flowOn(Dispatchers.Main)
-                    .filter { context != null }
-                    .collect {
-                        val preferences =
-                            PreferenceManager.getDefaultSharedPreferences(requireContext())
-                        if (preferences.contains("review_total_balance")) {
-                            mViewModel.readValues(preferences)
-                        } else {
-                            mViewModel.updateValues(preferences)
-                            mViewModel.raiseChanges()
-                        }
-                    }
-            }
-        }
-    }
+//    override fun onCreate(savedInstanceState: Bundle?) {
+//        super.onCreate(savedInstanceState)
+//
+//        PreferenceManager.getDefaultSharedPreferences(requireContext())
+//            .registerOnSharedPreferenceChangeListener(this)
+//        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED) {
+//                mPreferencesChannel.receiveAsFlow()
+//                    .debounce(800)
+//                    .flowOn(Dispatchers.Main)
+//                    .filter { context != null }
+//                    .collect {
+//                        val preferences =
+//                            PreferenceManager.getDefaultSharedPreferences(requireContext())
+//                        if (preferences.contains("review_total_balance")) {
+//                            mViewModel.readValues(preferences)
+//                        } else {
+//                            mViewModel.updateValues(preferences)
+//                            mViewModel.raiseChanges()
+//                        }
+//                    }
+//            }
+//        }
+//    }
 
     fun onNewIntent(intent: Intent?) = mBillingHelper?.onNewIntent(intent)
 
@@ -144,34 +138,15 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
                 .filter { it.date.value < calendar.time }
                 .toImmutableList()
         }
-        val showAnnualValues by mViewModel.showAnnualValues.collectAsState()
+        val dashboardValues by mViewModel.totalValues.collectAsState()
 
         DashboardScreen(
-            showAnnualValues = showAnnualValues,
+            valuesState = dashboardValues,
             schedules = filteredSchedules,
             budgets = filteredBudgets,
             hasAccounts = mViewModel::noAccounts
         )
     }
-
-//    override fun onCreateView(
-//        inflater: LayoutInflater, container: ViewGroup?,
-//        savedInstanceState: Bundle?
-//    ): View {
-//        // Inflate the layout for this fragment
-//        _binding = FragmentDashboardBinding.inflate(inflater, container, false)
-//
-//        binding.buttonReviewAddTransaction.setOnLongClickListener {
-//            return@setOnLongClickListener if (Locale.getDefault().language.lowercase()
-//                    .startsWith("ru")
-//            )
-//                startQrScanFlow()
-//            else
-//                false
-//        }
-//
-//        return binding.root
-//    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -197,12 +172,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
 //        }
 //
 //        viewLifecycleOwner.lifecycleScope.launch {
-//            launch {
-//                mViewModel.changes.take(1).collect {
-//                    _notificationsFlow.tryEmit("ScheduledTransaction")
-//                }
-//            }
-//
 //            repeatOnLifecycle(Lifecycle.State.CREATED) {
 //                launch {
 //                    scrollFlow.collect { _binding?.buttonReviewAddTransaction?.hide() }
@@ -210,18 +179,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
 //                launch {
 //                    scrollFlow.debounce(500.milliseconds)
 //                        .collect { _binding?.buttonReviewAddTransaction?.show() }
-//                }
-//
-//                launch {
-//                    mViewModel.changes.collect {
-//                        val preferences =
-//                            PreferenceManager.getDefaultSharedPreferences(requireContext())
-//                        mViewModel.updateValues(preferences)
-//                        mViewModel.readValues(preferences)
-//                        //Reassigning values to avoid animation at startup
-//                        mViewModel.resetChanges()
-//                        _notificationsFlow.tryEmit("ScheduledTransaction")
-//                    }
 //                }
 //
 //                launch {
@@ -248,69 +205,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
 //                        binding.cards.yearlyIncomeTitle.text = yearlyText
 //                        binding.cards.yearlyExpenseTitle.text = yearlyText
 //                    }
-//                }
-//
-//                launch {
-//                    combine(mViewModel.changes, mViewModel.dailyIncome) { p1, p2 -> p1 to p2 }
-//                        .collect { (currency, value) ->
-//                            animateValueChange(value, currency, binding.cards.dailyIncomeValue)
-//                        }
-//                }
-//
-//                launch {
-//                    combine(mViewModel.changes, mViewModel.dailyExpense) { p1, p2 -> p1 to p2 }
-//                        .collect { (currency, value) ->
-//                            animateValueChange(value, currency, binding.cards.dailyExpenseValue)
-//                        }
-//                }
-//
-//                launch {
-//                    combine(mViewModel.changes, mViewModel.weeklyIncome) { p1, p2 -> p1 to p2 }
-//                        .collect { (currency, value) ->
-//                            animateValueChange(value, currency, binding.cards.weeklyIncomeValue)
-//                        }
-//                }
-//
-//                launch {
-//                    combine(mViewModel.changes, mViewModel.weeklyExpense) { p1, p2 -> p1 to p2 }
-//                        .collect { (currency, value) ->
-//                            animateValueChange(value, currency, binding.cards.weeklyExpenseValue)
-//                        }
-//                }
-//
-//                launch {
-//                    combine(mViewModel.changes, mViewModel.monthlyIncome) { p1, p2 -> p1 to p2 }
-//                        .collect { (currency, value) ->
-//                            animateValueChange(value, currency, binding.cards.monthlyIncomeValue)
-//                        }
-//                }
-//
-//                launch {
-//                    combine(mViewModel.changes, mViewModel.monthlyExpense) { p1, p2 -> p1 to p2 }
-//                        .collect { (currency, value) ->
-//                            animateValueChange(value, currency, binding.cards.monthlyExpenseValue)
-//                        }
-//                }
-//
-//                launch {
-//                    combine(mViewModel.changes, mViewModel.yearlyIncome) { p1, p2 -> p1 to p2 }
-//                        .collect { (currency, value) ->
-//                            animateValueChange(value, currency, binding.cards.yearlyIncomeValue)
-//                        }
-//                }
-//
-//                launch {
-//                    combine(mViewModel.changes, mViewModel.yearlyExpense) { p1, p2 -> p1 to p2 }
-//                        .collect { (currency, value) ->
-//                            animateValueChange(value, currency, binding.cards.yearlyExpenseValue)
-//                        }
-//                }
-//
-//                launch {
-//                    combine(mViewModel.changes, mViewModel.totalBalance) { p1, p2 -> p1 to p2 }
-//                        .collect { (currency, value) ->
-//                            animateValueChange(value, currency, binding.cards.totalBalanceValue)
-//                        }
 //                }
 //
 //                launch {
