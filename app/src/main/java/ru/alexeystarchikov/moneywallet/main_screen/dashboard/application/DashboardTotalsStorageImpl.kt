@@ -17,29 +17,31 @@ class DashboardTotalsStorageImpl(
     context: Context
 ) : DashboardTotalsStorage {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "dashboard_totals")
-    private val storage = context.dataStore
+    private val _storage = context.dataStore
 
     override suspend fun reset() {
-        storage.edit {
+        _storage.edit {
             it.clear()
         }
     }
 
     override suspend fun update(updater: (DashboardTotalsAccessor) -> Unit) {
-        storage.edit {
+        _storage.edit {
             updater(DashboardTotalsAccessorImpl(it))
         }
     }
 
     override suspend fun updateIfNeeded(updater: (DashboardTotalsAccessor) -> Unit) {
-        storage.edit {
-            if (it.contains(DashboardTotalsAccessor.TOTAL_KEY))
+        _storage.edit {
+            if (it.contains(DashboardTotalsAccessor.TOTAL_KEY)) {
                 updater(DashboardTotalsAccessorImpl(it))
+                it[DashboardTotalsAccessor.CHANGES_KEY] = true
+            }
         }
     }
 
     override val data: Flow<DashboardValues?>
-        get() = storage.data.map {
+        get() = _storage.data.map {
             if (!it.contains(DashboardTotalsAccessor.TOTAL_KEY))
                 null
             else
@@ -52,7 +54,8 @@ class DashboardTotalsStorageImpl(
                     it.valueOrZero(DashboardTotalsAccessor.MONTHLY_EXPENSE_KEY),
                     it.valueOrZero(DashboardTotalsAccessor.YEARLY_INCOME_KEY),
                     it.valueOrZero(DashboardTotalsAccessor.YEARLY_EXPENSE_KEY),
-                    it.valueOrZero(DashboardTotalsAccessor.TOTAL_KEY)
+                    it.valueOrZero(DashboardTotalsAccessor.TOTAL_KEY),
+                    isNew =!it.contains(DashboardTotalsAccessor.CHANGES_KEY)
                 )
         }
 

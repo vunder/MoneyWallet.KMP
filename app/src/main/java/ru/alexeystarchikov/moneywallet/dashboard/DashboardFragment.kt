@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dashboard
 
-import android.animation.ValueAnimator
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.SharedPreferences
@@ -10,7 +9,6 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
-import android.view.animation.DecelerateInterpolator
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -21,7 +19,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
-import com.google.android.material.textview.MaterialTextView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.channels.Channel
@@ -43,9 +40,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardScreen
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.math.BigDecimal
@@ -444,22 +439,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
             }
         }
         dialog.show(requireActivity().supportFragmentManager, "SchedulePostponeDialog")
-    }
-
-    private fun animateValueChange(value: History, currency: Currency, textView: MaterialTextView) {
-        if (!value.init) {
-            val interpolator = DecelerateInterpolator()
-            val animator = ValueAnimator.ofFloat(value.previous.toFloat(), value.current.toFloat())
-            animator.duration = 500
-            animator.interpolator = interpolator
-            animator.addUpdateListener { valueAnimator: ValueAnimator ->
-                val f = valueAnimator.animatedValue as Float
-                if (!java.lang.Float.isInfinite(f) && !java.lang.Float.isNaN(f))
-                    textView.text = currency.amountToText(BigDecimal.valueOf(f.toDouble()))
-            }
-            animator.start()
-        } else
-            textView.text = currency.amountToText(value.current)
     }
 
     companion object {

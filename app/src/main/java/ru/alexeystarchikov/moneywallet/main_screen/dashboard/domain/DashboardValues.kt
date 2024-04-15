@@ -13,5 +13,11 @@ data class DashboardValues(
     val monthlyExpense: BigDecimal,
     val yearlyIncome: BigDecimal,
     val yearlyExpense: BigDecimal,
-    val total: BigDecimal
+    val total: BigDecimal,
+    /**
+     * Defines if the values are "new": reading first time after app startup or after data reset
+     * (e.g. after database restore)
+     * "New" values are not animating
+     */
+    val isNew: Boolean
 )

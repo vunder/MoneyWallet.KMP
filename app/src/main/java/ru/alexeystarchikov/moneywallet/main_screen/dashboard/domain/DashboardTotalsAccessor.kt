@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain
 
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.math.BigDecimal
 
@@ -24,5 +25,6 @@ interface DashboardTotalsAccessor {
         val YEARLY_INCOME_KEY = stringPreferencesKey("yearly_income")
         val YEARLY_EXPENSE_KEY = stringPreferencesKey("yearly_expense")
         val TOTAL_KEY = stringPreferencesKey("total")
+        val CHANGES_KEY = booleanPreferencesKey("changes")
     }
 }

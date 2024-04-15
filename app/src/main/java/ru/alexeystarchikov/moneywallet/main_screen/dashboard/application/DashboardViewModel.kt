@@ -66,15 +66,15 @@ class DashboardViewModel @Inject constructor(
                     ),
                     operation = { accumulator, new ->
                         DashboardValuesState(
-                            dailyIncome = accumulator.dailyIncome.mutateWith(new.dailyIncome),
-                            dailyExpense = accumulator.dailyExpense.mutateWith(new.dailyExpense),
-                            weeklyIncome = accumulator.weeklyIncome.mutateWith(new.weeklyIncome),
-                            weeklyExpense = accumulator.weeklyExpense.mutateWith(new.weeklyExpense),
-                            monthlyIncome = accumulator.monthlyIncome.mutateWith(new.monthlyIncome),
-                            monthlyExpense = accumulator.monthlyExpense.mutateWith(new.monthlyExpense),
-                            yearlyIncome = accumulator.yearlyIncome.mutateWith(new.yearlyIncome),
-                            yearlyExpense = accumulator.yearlyExpense.mutateWith(new.yearlyExpense),
-                            total = accumulator.total.mutateWith(new.total),
+                            dailyIncome = accumulator.dailyIncome.mutateWith(new.dailyIncome, new.isNew),
+                            dailyExpense = accumulator.dailyExpense.mutateWith(new.dailyExpense, new.isNew),
+                            weeklyIncome = accumulator.weeklyIncome.mutateWith(new.weeklyIncome, new.isNew),
+                            weeklyExpense = accumulator.weeklyExpense.mutateWith(new.weeklyExpense, new.isNew),
+                            monthlyIncome = accumulator.monthlyIncome.mutateWith(new.monthlyIncome, new.isNew),
+                            monthlyExpense = accumulator.monthlyExpense.mutateWith(new.monthlyExpense, new.isNew),
+                            yearlyIncome = accumulator.yearlyIncome.mutateWith(new.yearlyIncome, new.isNew),
+                            yearlyExpense = accumulator.yearlyExpense.mutateWith(new.yearlyExpense, new.isNew),
+                            total = accumulator.total.mutateWith(new.total, new.isNew),
                             currency = currency,
                             showAnnualValue = appPreferenceAccessor.yearlyDashboardValues
                         )
