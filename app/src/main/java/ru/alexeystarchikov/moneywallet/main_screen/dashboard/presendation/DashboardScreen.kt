@@ -10,15 +10,23 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,16 +37,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import java.util.UUID
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(
     valuesState: DashboardValuesState,
@@ -68,6 +80,60 @@ fun DashboardScreen(
             }
         }
     ) { innerPaddings ->
+
+        var contextMenuScheduleId by remember { mutableStateOf(emptyGuid()) }
+        val c = rememberCoroutineScope()
+        if (contextMenuScheduleId.isNotEmpty()) {
+            val modalBottomSheetState = rememberModalBottomSheetState()
+            ModalBottomSheet(
+                modifier = Modifier.padding(innerPaddings),
+                onDismissRequest = {
+                    contextMenuScheduleId = emptyGuid()
+                },
+                sheetState = modalBottomSheetState,
+                dragHandle = { }
+            ) {
+                // execute
+                ContextMenuItem(
+                    icon = Icons.Default.PlayArrow,
+                    text = stringResource(id = R.string.schedule_execute),
+                    onClick = {
+                        contextMenuScheduleId = emptyGuid()
+                    }
+                )
+                // edit & execute
+                ContextMenuItem(
+                    icon = Icons.Default.Edit,
+                    text = stringResource(id = R.string.schedule_edit_and_execute),
+                    onClick = {
+                        val transactionIntent = TransactionActivity.newScheduleExecuteIntent(
+                            localContext,
+                            contextMenuScheduleId
+                        )
+                        localContext.startActivity(transactionIntent)
+                        contextMenuScheduleId = emptyGuid()
+                    }
+                )
+                // skip
+                ContextMenuItem(
+                    icon = Icons.Default.ChevronRight,
+                    text = stringResource(id = R.string.schedule_skip),
+                    onClick = {
+                        contextMenuScheduleId = emptyGuid()
+                    }
+                )
+                // postpone
+                ContextMenuItem(
+                    icon = Icons.Default.SkipNext,
+                    text = stringResource(id = R.string.schedule_postpone),
+                    onClick = {
+                        contextMenuScheduleId = emptyGuid()
+                    }
+                )
+
+                Spacer(Modifier.size(12.dp))
+            }
+        }
 
         LazyColumn(
             modifier = Modifier
@@ -105,7 +171,7 @@ fun DashboardScreen(
                                 ScheduledTransactionHistoryActivity.newIntent(localContext, it.id)
                             )
                         },
-                        onLingClick = {}
+                        onLingClick = { contextMenuScheduleId = it.id }
                     )
                 }
             }
