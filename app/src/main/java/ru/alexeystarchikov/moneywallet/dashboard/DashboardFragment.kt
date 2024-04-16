@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
-import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -45,9 +44,6 @@ import javax.inject.Inject
 class DashboardFragment : ComposableFragmentBase(), MenuProvider {
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
-
-    @Inject
-    lateinit var appPreferenceAccessor: ApplicationPreferenceAccessor
 
     private val mViewModel: DashboardViewModel by activityViewModels()
     private val mScheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
@@ -131,56 +127,7 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
 //                    scrollFlow.debounce(500.milliseconds)
 //                        .collect { _binding?.buttonReviewAddTransaction?.show() }
 //                }
-//
-//                launch {
-//                    _notificationsFlow.filter { it == "ScheduledTransaction" }
-//                        .flatMapLatest { mScheduleViewModel.schedule }
-//                        .map {
-//                            val calendar =
-//                                Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
-//                            calendar.add(Calendar.DATE, 3)
-//                            it.filter { i -> i.transaction.nextPayDate < calendar.time }
-//                        }
-//                        .filter { ::mScheduleAdapter.isInitialized }
-//                        .collect {
-//                            binding.scheduleTitle.visibility =
-//                                if (it.isNotEmpty()) View.VISIBLE else View.GONE
-//                            mScheduleAdapter.submitList(it)
-//                            if (it.isEmpty()) {
-//                                Log.d("dashboard", "_scheduleInitFlow with empty list")
-//                            }
-//                            _notificationsFlow.emit("Budget")
-//                        }
-//                }
-//
-//                launch {
-//                    _notificationsFlow.filter { it == "Budget" }
-//                        .flatMapLatest {
-//                            mBudgetsViewModel.allBudgets.onEach {
-//                                Log.d(
-//                                    "dashboard",
-//                                    "mBudgetsViewModel.budgets"
-//                                )
-//                            }
-//                        }
-//                        .map {
-//                            it.filter { b ->
-//                                (b.balance
-//                                    ?: BigDecimal.ZERO).abs() > b.limit.abs() * BigDecimal.valueOf(
-//                                    0.7
-//                                )
-//                            }
-//                        }
-//                        .filter { ::mBudgetsAdapter.isInitialized }
-//                        .collect {
-//                            binding.budgetsTitle.visibility =
-//                                if (it.isNotEmpty()) View.VISIBLE else View.GONE
-//                            mBudgetsAdapter.submitList(it)
-//                            if (it.isEmpty()) {
-//                                Log.d("dashboard", "_budgetsInitFlow with empty list")
-//                            }
-//                        }
-//                }
+
 //            }
 //        }
 
