@@ -5,19 +5,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.domain.Amount
-import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
-import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.time.LocalDate
-import java.util.Date
 
 @Composable
 fun ScheduleExecutionDialog(
-    data: ScheduleUiModel,
+    date: String,
+    amount: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -28,8 +23,8 @@ fun ScheduleExecutionDialog(
             Text(
                 stringResource(
                     id = R.string.schedule_execute_message,
-                    data.date.dateText,
-                    data.amount.text
+                    date,
+                    amount
                 )
             )
         },
@@ -51,13 +46,10 @@ fun ScheduleExecutionDialog(
 private fun PreviewScheduleExecutionDialog() {
     AppTheme {
         ScheduleExecutionDialog(
-            data = ScheduleUiModel.EMPTY.copy(
-                date = TransactionDate(null, LocalDate.now(), "01.02", "", Date()),
-                amount = Amount.IncomeAmount("$123.45")
-            ),
+            date = "01.02",
+            amount = "$123.45",
             onDismiss = {},
             onConfirm = {}
         )
     }
 }
-

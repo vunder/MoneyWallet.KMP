@@ -55,7 +55,8 @@ fun DashboardScreen(
     budgets: ImmutableList<BudgetUiModel>,
     hasAccounts: () -> Boolean,
     needAskScheduleExecution: () -> Boolean,
-    executeSchedule: (UUID) -> Unit
+    executeSchedule: (UUID) -> Unit,
+    skipSchedule: (UUID) -> Unit,
 ) {
     val localContext = LocalContext.current
     val lazyListState = rememberLazyListState()
@@ -67,12 +68,26 @@ fun DashboardScreen(
     var scheduleExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
     if (scheduleExecuteConfirmation != ScheduleUiModel.EMPTY) {
         ScheduleExecutionDialog(
-            data = scheduleExecuteConfirmation,
+            date = scheduleExecuteConfirmation.date.dateText,
+            amount = scheduleExecuteConfirmation.amount.text,
             onConfirm = {
                 executeSchedule(scheduleExecuteConfirmation.id)
                 scheduleExecuteConfirmation = ScheduleUiModel.EMPTY
             },
             onDismiss = { scheduleExecuteConfirmation = ScheduleUiModel.EMPTY }
+        )
+    }
+
+    var scheduleSkipConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
+    if (scheduleSkipConfirmation != ScheduleUiModel.EMPTY) {
+        ScheduleSkipDialog(
+            date = scheduleSkipConfirmation.date.dateText,
+            amount = scheduleSkipConfirmation.amount.text,
+            onConfirm = {
+                skipSchedule(scheduleSkipConfirmation.id)
+                scheduleSkipConfirmation = ScheduleUiModel.EMPTY
+            },
+            onDismiss = { scheduleSkipConfirmation = ScheduleUiModel.EMPTY }
         )
     }
 
@@ -134,7 +149,7 @@ fun DashboardScreen(
                     icon = Icons.Default.ChevronRight,
                     text = stringResource(id = R.string.schedule_skip),
                     onClick = {
-//                        scheduleSkipConfirmation = contextMenuSchedule
+                        scheduleSkipConfirmation = contextMenuSchedule
                         contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
@@ -278,7 +293,8 @@ private fun PreviewDashboardScreen() {
             ),
             hasAccounts = { false },
             needAskScheduleExecution = { false },
-            executeSchedule = {}
+            executeSchedule = {},
+            skipSchedule = {}
         )
     }
 }

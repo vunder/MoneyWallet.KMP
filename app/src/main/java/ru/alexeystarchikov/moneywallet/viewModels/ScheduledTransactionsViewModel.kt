@@ -151,6 +151,10 @@ class ScheduledTransactionsViewModel @Inject constructor(
         }
     }
 
+    fun skip(scheduleId: UUID) {
+        database.scheduledTransactionDao.getDetails(scheduleId)?.let { skip(it) }
+    }
+
     fun skip(transaction: ScheduledTransactionDetails) {
         viewModelScope.launch {
             //Skipping item

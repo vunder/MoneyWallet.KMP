@@ -72,6 +72,10 @@ abstract class ScheduledTransactionDao {
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
     abstract operator fun get(id: UUID): ScheduledTransaction?
 
+    @Transaction
+    @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
+    abstract fun getDetails(id: UUID): ScheduledTransactionDetails?
+
     @Query("SELECT * FROM ScheduledTransaction WHERE OtherTransactionScheduleID=:id LIMIT 1")
     abstract fun getOther(id: UUID): ScheduledTransaction?
 

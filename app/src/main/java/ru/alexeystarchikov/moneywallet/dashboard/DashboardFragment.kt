@@ -93,7 +93,8 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
             budgets = filteredBudgets,
             hasAccounts = mViewModel::noAccounts,
             needAskScheduleExecution = mViewModel::needAskScheduleExecution,
-            executeSchedule = { mScheduleViewModel.execute(it) }
+            executeSchedule = mScheduleViewModel::execute,
+            skipSchedule = mScheduleViewModel::skip
         )
     }
 
@@ -184,23 +185,6 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
         startScanQrCode(requireActivity())
 
         return true
-    }
-
-    private fun skip(transaction: ScheduledTransactionDetails) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.schedule_skip_title)
-            .setMessage(
-                String.format(
-                    getString(R.string.schedule_skip_message),
-                    sdf.format(transaction.transaction.nextPayDate),
-                    transaction.currency?.amountToText(transaction.transaction.amount)
-                )
-            )
-            .setNegativeButton(R.string.dialog_no, null)
-            .setPositiveButton(R.string.schedule_skip) { _: DialogInterface?, _: Int ->
-                mScheduleViewModel.skip(transaction)
-            }
-            .show()
     }
 
     private fun postpone(transaction: ScheduledTransactionDetails) {
