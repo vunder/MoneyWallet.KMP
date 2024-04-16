@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -47,7 +48,7 @@ fun TransactionsListContent(
                         .padding(top = 55.dp)
                         .animateItemPlacement(),
                     text = stringResource(id = R.string.account_details_no_transactions),
-                    style = MaterialTheme.typography.displaySmall,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 30.sp),
                     textAlign = TextAlign.Center
                 )
             }
