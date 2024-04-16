@@ -1,15 +1,23 @@
 package ru.alexeystarchikov.moneywallet.transactions.presentation
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
@@ -24,7 +32,27 @@ fun TransactionsListContent(
     onItemLongClick: (UUID) -> Unit,
     modifier: Modifier
 ) {
-    LazyColumn(modifier = modifier) {
+    val listState = rememberLazyListState()
+//    remember { derivedStateOf {  }}
+    LazyColumn(modifier = modifier, state = listState) {
+        item {
+            AnimatedVisibility(
+                visible = transactions.itemCount == 0,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Text(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 55.dp)
+                        .animateItemPlacement(),
+                    text = stringResource(id = R.string.account_details_no_transactions),
+                    style = MaterialTheme.typography.displaySmall,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+
         items(
             count = transactions.itemCount,
             key = {
