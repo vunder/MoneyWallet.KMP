@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.dashboard
 
 import android.content.DialogInterface
 import android.content.Intent
-import android.content.SharedPreferences
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuInflater
@@ -17,21 +15,15 @@ import androidx.compose.runtime.remember
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.preference.PreferenceManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
-import ru.alexeystarchikov.moneywallet.databinding.FragmentDashboardBinding
 import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
@@ -50,7 +42,7 @@ import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeListener, MenuProvider {
+class DashboardFragment : ComposableFragmentBase(), MenuProvider {
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
 
@@ -63,38 +55,8 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
     private val _eventsReceiver = EventsReceiver()
     private val _notificationsFlow = MutableSharedFlow<String>(2)
 
-    private val mPreferencesChannel = Channel<String>()
-    private var _binding: FragmentDashboardBinding? = null
-    private val binding get() = _binding!!
     private var mBillingHelper: BillingHelper? = null
-    private lateinit var mScheduleAdapter: DashboardScheduleAdapter
-    private lateinit var mBudgetsAdapter: DashboardBudgetsAdapter
     private lateinit var sdf: SimpleDateFormat
-
-//    override fun onCreate(savedInstanceState: Bundle?) {
-//        super.onCreate(savedInstanceState)
-//
-//        PreferenceManager.getDefaultSharedPreferences(requireContext())
-//            .registerOnSharedPreferenceChangeListener(this)
-//        lifecycleScope.launch {
-//            repeatOnLifecycle(Lifecycle.State.STARTED) {
-//                mPreferencesChannel.receiveAsFlow()
-//                    .debounce(800)
-//                    .flowOn(Dispatchers.Main)
-//                    .filter { context != null }
-//                    .collect {
-//                        val preferences =
-//                            PreferenceManager.getDefaultSharedPreferences(requireContext())
-//                        if (preferences.contains("review_total_balance")) {
-//                            mViewModel.readValues(preferences)
-//                        } else {
-//                            mViewModel.updateValues(preferences)
-//                            mViewModel.raiseChanges()
-//                        }
-//                    }
-//            }
-//        }
-//    }
 
     fun onNewIntent(intent: Intent?) = mBillingHelper?.onNewIntent(intent)
 
@@ -107,13 +69,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
     override fun onResume() {
         super.onResume()
         sdf = SimpleDateFormat(preferenceAccessor.dateFormat, Locale.getDefault())
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        mPreferencesChannel.close()
-        PreferenceManager.getDefaultSharedPreferences(requireContext())
-            .unregisterOnSharedPreferenceChangeListener(this)
     }
 
     @Composable
@@ -175,91 +130,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
 //                launch {
 //                    scrollFlow.debounce(500.milliseconds)
 //                        .collect { _binding?.buttonReviewAddTransaction?.show() }
-//                }
-//
-//                launch {
-//                    mViewModel.changes.collect {
-//                        val calendar = Calendar.getInstance(Locale.getDefault())
-//                        val dailyText =
-//                            SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
-//                        val weeklyText = String.format(
-//                            Locale.getDefault(),
-//                            getString(R.string.review_week_text),
-//                            calendar[Calendar.WEEK_OF_YEAR]
-//                        )
-//                        val monthlyText =
-//                            SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
-//                        val yearlyText =
-//                            SimpleDateFormat("yyyy", Locale.getDefault()).format(calendar.time)
-//
-//                        binding.cards.dailyIncomeTitle.text = dailyText
-//                        binding.cards.dailyExpenseTitle.text = dailyText
-//                        binding.cards.weeklyIncomeTitle.text = weeklyText
-//                        binding.cards.weeklyExpenseTitle.text = weeklyText
-//                        binding.cards.monthlyIncomeTitle.text = monthlyText
-//                        binding.cards.monthlyExpenseTitle.text = monthlyText
-//                        binding.cards.yearlyIncomeTitle.text = yearlyText
-//                        binding.cards.yearlyExpenseTitle.text = yearlyText
-//                    }
-//                }
-//
-//                launch {
-//                    mViewModel.mainCurrency.collect {
-//                        // Schedule
-//                        mScheduleAdapter = DashboardScheduleAdapter(
-//                            preferenceAccessor.dateFormat,
-//                            { details ->
-//                                requireActivity().supportFragmentManager.let {
-//                                    ScheduledTransactionMenuBottomSheetFragment.newInstance(details)
-//                                        .apply {
-//                                            onExecute = ::execute
-//                                            onEditAndExecute = ::editAndExecute
-//                                            onSkip = ::skip
-//                                            onPostpone = ::postpone
-//                                            show(it, tag)
-//                                        }
-//                                }
-//                            },
-//                            { id ->
-//                                startActivity(
-//                                    ScheduledTransactionHistoryActivity.newIntent(
-//                                        requireContext(),
-//                                        id
-//                                    )
-//                                )
-//                            }
-//                        )
-//                        binding.schedule.adapter = mScheduleAdapter
-//
-//                        // Budgets
-//                        mBudgetsAdapter = DashboardBudgetsAdapter(it) { view, budget ->
-//                            val intent =
-//                                BudgetDetailsActivity.newIntent(requireContext(), budget.id)
-//                            // defining transition animation
-//                            val activityOptions =
-//                                ActivityOptionsCompat.makeSceneTransitionAnimation(
-//                                    requireActivity(),
-//                                    androidx.core.util.Pair(
-//                                        view.findViewById(R.id.budget_name),
-//                                        "name"
-//                                    ),
-//                                    androidx.core.util.Pair(
-//                                        view.findViewById(R.id.budget_balance),
-//                                        "balance"
-//                                    ),
-//                                    androidx.core.util.Pair(
-//                                        view.findViewById(R.id.budget_percent),
-//                                        "percent"
-//                                    ),
-//                                    androidx.core.util.Pair(
-//                                        view.findViewById(R.id.budget_progress),
-//                                        "progress"
-//                                    ),
-//                                )
-//                            startActivity(intent, activityOptions.toBundle())
-//                        }
-//                        binding.budgets.adapter = mBudgetsAdapter
-//                    }
 //                }
 //
 //                launch {
@@ -334,18 +204,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
         return true
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
-        if (key.isNullOrBlank())
-            return
-
-        if (key.startsWith("review_") && (key.endsWith("_income") || key.endsWith("_expense") || key.endsWith(
-                "_balance"
-            ))
-        ) {
-            lifecycleScope.launch { mPreferencesChannel.send(key) }
-        }
-    }
-
     private fun startQrScanFlow(): Boolean {
         if (!preferenceAccessor.isProVersion) {
             AlertDialog.Builder(requireContext())
@@ -398,15 +256,6 @@ class DashboardFragment : ComposableFragmentBase(), OnSharedPreferenceChangeList
         } else {
             mScheduleViewModel.execute(requireContext(), transaction)
         }
-    }
-
-    private fun editAndExecute(transaction: ScheduledTransactionDetails) {
-        val transactionIntent =
-            TransactionActivity.newScheduleExecuteIntent(
-                requireContext(),
-                transaction.transaction.id
-            )
-        startActivity(transactionIntent)
     }
 
     private fun skip(transaction: ScheduledTransactionDetails) {
