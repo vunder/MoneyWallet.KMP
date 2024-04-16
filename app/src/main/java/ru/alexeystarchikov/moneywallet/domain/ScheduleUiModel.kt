@@ -30,6 +30,8 @@ data class ScheduleUiModel(
     val type: ScheduleType = ScheduleType.None
 ) {
     companion object {
+        val EMPTY = ScheduleUiModel()
+
         fun from(
             details: ScheduleDetails,
             dayMonthProvider: (Date) -> LocalDate,

@@ -30,6 +30,7 @@ import java.time.YearMonth
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -134,6 +135,16 @@ class ScheduledTransactionsViewModel @Inject constructor(
     fun execute(context: Context, transaction: ScheduledTransactionDetails) {
         viewModelScope.launch {
             transaction.transaction.execute(
+                context,
+                database,
+                sync = true
+            )
+        }
+    }
+
+    fun execute(context: Context, transactionId: UUID) {
+        viewModelScope.launch {
+            database.scheduledTransactionDao[transactionId]?.execute(
                 context,
                 database,
                 sync = true

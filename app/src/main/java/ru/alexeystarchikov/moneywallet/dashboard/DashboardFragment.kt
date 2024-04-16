@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -86,12 +87,15 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
                 .toImmutableList()
         }
         val dashboardValues by mViewModel.totalValues.collectAsState()
+        val localContext = LocalContext.current
 
         DashboardScreen(
             valuesState = dashboardValues,
             schedules = filteredSchedules,
             budgets = filteredBudgets,
-            hasAccounts = mViewModel::noAccounts
+            hasAccounts = mViewModel::noAccounts,
+            needAskScheduleExecution = mViewModel::needAskScheduleExecution,
+            executeSchedule = { mScheduleViewModel.execute(localContext, it) }
         )
     }
 

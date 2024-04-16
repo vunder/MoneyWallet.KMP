@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,32 +37,43 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun DashboardScreen(
     valuesState: DashboardValuesState,
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>,
-    hasAccounts: () -> Boolean
+    hasAccounts: () -> Boolean,
+    needAskScheduleExecution: () -> Boolean,
+    executeSchedule: (UUID) -> Unit
 ) {
     val localContext = LocalContext.current
     val lazyListState = rememberLazyListState()
     var noAccountsDialog by remember { mutableStateOf(false) }
     if (noAccountsDialog) {
         NoAccountsDialog { noAccountsDialog = false }
+    }
+
+    var scheduleExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
+    if (scheduleExecuteConfirmation != ScheduleUiModel.EMPTY) {
+        ScheduleExecutionDialog(
+            data = scheduleExecuteConfirmation,
+            onConfirm = {
+                executeSchedule(scheduleExecuteConfirmation.id)
+                scheduleExecuteConfirmation = ScheduleUiModel.EMPTY
+            },
+            onDismiss = { scheduleExecuteConfirmation = ScheduleUiModel.EMPTY }
+        )
     }
 
     Scaffold(
@@ -81,14 +92,13 @@ fun DashboardScreen(
         }
     ) { innerPaddings ->
 
-        var contextMenuScheduleId by remember { mutableStateOf(emptyGuid()) }
-        val c = rememberCoroutineScope()
-        if (contextMenuScheduleId.isNotEmpty()) {
+        var contextMenuSchedule by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
+        if (contextMenuSchedule != ScheduleUiModel.EMPTY) {
             val modalBottomSheetState = rememberModalBottomSheetState()
             ModalBottomSheet(
                 modifier = Modifier.padding(innerPaddings),
                 onDismissRequest = {
-                    contextMenuScheduleId = emptyGuid()
+                    contextMenuSchedule = ScheduleUiModel.EMPTY
                 },
                 sheetState = modalBottomSheetState,
                 dragHandle = { }
@@ -98,7 +108,12 @@ fun DashboardScreen(
                     icon = Icons.Default.PlayArrow,
                     text = stringResource(id = R.string.schedule_execute),
                     onClick = {
-                        contextMenuScheduleId = emptyGuid()
+                        if (needAskScheduleExecution()) {
+                            scheduleExecuteConfirmation = contextMenuSchedule
+                        } else {
+                            executeSchedule(contextMenuSchedule.id)
+                        }
+                        contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
                 // edit & execute
@@ -108,10 +123,10 @@ fun DashboardScreen(
                     onClick = {
                         val transactionIntent = TransactionActivity.newScheduleExecuteIntent(
                             localContext,
-                            contextMenuScheduleId
+                            contextMenuSchedule.id
                         )
                         localContext.startActivity(transactionIntent)
-                        contextMenuScheduleId = emptyGuid()
+                        contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
                 // skip
@@ -119,7 +134,8 @@ fun DashboardScreen(
                     icon = Icons.Default.ChevronRight,
                     text = stringResource(id = R.string.schedule_skip),
                     onClick = {
-                        contextMenuScheduleId = emptyGuid()
+//                        scheduleSkipConfirmation = contextMenuSchedule
+                        contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
                 // postpone
@@ -127,7 +143,8 @@ fun DashboardScreen(
                     icon = Icons.Default.SkipNext,
                     text = stringResource(id = R.string.schedule_postpone),
                     onClick = {
-                        contextMenuScheduleId = emptyGuid()
+//                        schedulePostponeConfirmation = contextMenuSchedule
+                        contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
 
@@ -146,14 +163,14 @@ fun DashboardScreen(
                 CardsContent(valuesState)
             }
 
-
             if (schedules.isNotEmpty()) {
                 item {
                     Spacer(Modifier.size(8.dp))
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = 8.dp)
+                            .animateItemPlacement(),
                         text = stringResource(id = R.string.title_schedule),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -164,14 +181,16 @@ fun DashboardScreen(
                 }
                 items(items = schedules, key = { it.id }) {
                     ScheduleItem(
-                        modifier = Modifier.padding(bottom = 8.dp),
+                        modifier = Modifier
+                            .padding(bottom = 8.dp)
+                            .animateItemPlacement(),
                         item = it,
                         onClick = {
                             localContext.startActivity(
                                 ScheduledTransactionHistoryActivity.newIntent(localContext, it.id)
                             )
                         },
-                        onLingClick = { contextMenuScheduleId = it.id }
+                        onLingClick = { contextMenuSchedule = it }
                     )
                 }
             }
@@ -181,7 +200,8 @@ fun DashboardScreen(
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = 8.dp)
+                            .animateItemPlacement(),
                         text = stringResource(id = R.string.title_budgets),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -192,7 +212,9 @@ fun DashboardScreen(
                 }
                 items(items = budgets, key = { it.id }) {
                     BudgetItem(
-                        modifier = Modifier.padding(4.dp),
+                        modifier = Modifier
+                            .padding(4.dp)
+                            .animateItemPlacement(),
                         name = it.name,
                         balance = it.balanceText,
                         percent = it.percent,
@@ -254,7 +276,9 @@ private fun PreviewDashboardScreen() {
                     balanceText = "$-10.55"
                 )
             ),
-            hasAccounts = { false }
+            hasAccounts = { false },
+            needAskScheduleExecution = { false },
+            executeSchedule = {}
         )
     }
 }

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
@@ -36,6 +37,7 @@ import javax.inject.Inject
 class DashboardViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
     private val mSavedStateHandle: SavedStateHandle,
+    private val preferenceAccessor: PreferenceAccessor,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage
@@ -142,6 +144,8 @@ class DashboardViewModel @Inject constructor(
     fun triggerDate() {
         mSavedStateHandle["Date"] = LocalDate.now()
     }
+
+    fun needAskScheduleExecution() = preferenceAccessor.scheduledTransactionExecution
 
     private suspend fun updateValues(forceUpdate: Boolean) {
         dashboardStorage.update { accessor ->
