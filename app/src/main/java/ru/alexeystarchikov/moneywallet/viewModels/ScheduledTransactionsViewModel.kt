@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -132,21 +131,21 @@ class ScheduledTransactionsViewModel @Inject constructor(
 
     fun hasNoAccounts() = !database.accountDao.hasItems()
 
-    fun execute(context: Context, transaction: ScheduledTransactionDetails) {
+    fun execute(transaction: ScheduledTransactionDetails) {
         viewModelScope.launch {
             transaction.transaction.execute(
-                context,
                 database,
+                memoProcessor,
                 sync = true
             )
         }
     }
 
-    fun execute(context: Context, transactionId: UUID) {
+    fun execute(transactionId: UUID) {
         viewModelScope.launch {
             database.scheduledTransactionDao[transactionId]?.execute(
-                context,
                 database,
+                memoProcessor,
                 sync = true
             )
         }

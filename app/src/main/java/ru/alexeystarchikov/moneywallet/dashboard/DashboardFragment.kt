@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -87,7 +86,6 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
                 .toImmutableList()
         }
         val dashboardValues by mViewModel.totalValues.collectAsState()
-        val localContext = LocalContext.current
 
         DashboardScreen(
             valuesState = dashboardValues,
@@ -95,7 +93,7 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
             budgets = filteredBudgets,
             hasAccounts = mViewModel::noAccounts,
             needAskScheduleExecution = mViewModel::needAskScheduleExecution,
-            executeSchedule = { mScheduleViewModel.execute(localContext, it) }
+            executeSchedule = { mScheduleViewModel.execute(it) }
         )
     }
 
@@ -186,27 +184,6 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
         startScanQrCode(requireActivity())
 
         return true
-    }
-
-    private fun execute(transaction: ScheduledTransactionDetails) {
-        if (preferenceAccessor.scheduledTransactionExecution) {
-            AlertDialog.Builder(requireContext())
-                .setTitle(R.string.schedule_execute_title)
-                .setMessage(
-                    String.format(
-                        getString(R.string.schedule_execute_message),
-                        sdf.format(transaction.transaction.nextPayDate),
-                        transaction.currency?.amountToText(transaction.transaction.amount)
-                    )
-                )
-                .setNegativeButton(R.string.dialog_no, null)
-                .setPositiveButton(R.string.schedule_execute) { _: DialogInterface?, _: Int ->
-                    mScheduleViewModel.execute(requireContext(), transaction)
-                }
-                .show()
-        } else {
-            mScheduleViewModel.execute(requireContext(), transaction)
-        }
     }
 
     private fun skip(transaction: ScheduledTransactionDetails) {

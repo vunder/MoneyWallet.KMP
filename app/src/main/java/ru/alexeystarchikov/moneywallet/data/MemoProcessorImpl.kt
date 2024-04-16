@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.data
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ActivityContext
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
