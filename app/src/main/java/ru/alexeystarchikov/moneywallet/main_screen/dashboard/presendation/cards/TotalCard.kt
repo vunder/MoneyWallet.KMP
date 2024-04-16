@@ -20,8 +20,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun TotalCard(
-    value: String,
-    onClick:()->Unit,
+    value: () -> String,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -37,7 +37,7 @@ fun TotalCard(
             textAlign = TextAlign.Center,
             fontSize = 18.sp
         )
-        ValueText(text = value)
+        ValueText(text = value())
     }
 }
 
@@ -48,7 +48,7 @@ fun TotalCard(
 private fun PreviewTotalCard() {
     AppTheme {
         TotalCard(
-            value = "$15044.31",
+            value = { "$15044.31" },
             onClick = {}
         )
     }

@@ -31,7 +31,7 @@ fun CardsContent(state: DashboardValuesState) {
             IncomeCard(
                 modifier = cardModifier,
                 title = state.dailyTitle,
-                value = state.currency.amountToText(di),
+                value = { state.currency.amountToText(di) },
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -45,7 +45,7 @@ fun CardsContent(state: DashboardValuesState) {
             ExpenseCard(
                 modifier = cardModifier,
                 title = state.dailyTitle,
-                value = state.currency.amountToText(de),
+                value = { state.currency.amountToText(de) },
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -65,7 +65,7 @@ fun CardsContent(state: DashboardValuesState) {
             IncomeCard(
                 modifier = cardModifier,
                 title = stringResource(id = R.string.review_week_text, state.weekNumber),
-                value = state.currency.amountToText(wi),
+                value = { state.currency.amountToText(wi) },
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -79,7 +79,7 @@ fun CardsContent(state: DashboardValuesState) {
             ExpenseCard(
                 modifier = cardModifier,
                 title = stringResource(id = R.string.review_week_text, state.weekNumber),
-                value = state.currency.amountToText(we),
+                value = { state.currency.amountToText(we) },
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -99,7 +99,7 @@ fun CardsContent(state: DashboardValuesState) {
             IncomeCard(
                 modifier = cardModifier,
                 title = state.monthTitle,
-                value = state.currency.amountToText(mi),
+                value = { state.currency.amountToText(mi) },
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -113,7 +113,7 @@ fun CardsContent(state: DashboardValuesState) {
             ExpenseCard(
                 modifier = cardModifier,
                 title = state.monthTitle,
-                value = state.currency.amountToText(me),
+                value = { state.currency.amountToText(me) },
                 onClick = {
                     localContext.startActivity(
                         TransactionListActivity.newIntent(
@@ -134,7 +134,7 @@ fun CardsContent(state: DashboardValuesState) {
                 IncomeCard(
                     modifier = cardModifier,
                     title = state.yearlyTitle,
-                    value = state.currency.amountToText(yi),
+                    value = { state.currency.amountToText(yi) },
                     onClick = {
                         localContext.startActivity(
                             TransactionListActivity.newIntent(
@@ -148,7 +148,7 @@ fun CardsContent(state: DashboardValuesState) {
                 ExpenseCard(
                     modifier = cardModifier,
                     title = state.yearlyTitle,
-                    value = state.currency.amountToText(ye),
+                    value = { state.currency.amountToText(ye) },
                     onClick = {
                         localContext.startActivity(
                             TransactionListActivity.newIntent(
@@ -164,7 +164,7 @@ fun CardsContent(state: DashboardValuesState) {
         val t by animateBigDecimal(state.total)
         TotalCard(
             modifier = Modifier.padding(8.dp),
-            value = state.currency.amountToText(t),
+            value = { state.currency.amountToText(t) },
             onClick = {
                 localContext.startActivity(
                     TransactionListActivity.newIntent(localContext, ReviewType.Total)
