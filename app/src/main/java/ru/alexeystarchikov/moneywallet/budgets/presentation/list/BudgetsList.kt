@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import org.burnoutcrew.reorderable.ReorderableItem
 import org.burnoutcrew.reorderable.rememberReorderableLazyListState
@@ -27,7 +27,7 @@ import java.util.UUID
 @Composable
 fun BudgetsList(
     modifier: Modifier,
-    budgets: PersistentList<BudgetUiModel>?,
+    budgets: ImmutableList<BudgetUiModel>?,
     onItemClick: (BudgetUiModel) -> Unit,
     onItemLongClick: (BudgetUiModel) -> Unit,
     isReordering: Boolean,
