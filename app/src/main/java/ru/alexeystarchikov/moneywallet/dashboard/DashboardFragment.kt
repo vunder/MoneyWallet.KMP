@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dashboard
 
-import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
@@ -35,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.Dashbo
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.math.BigDecimal
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
@@ -52,7 +50,6 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
     private val _notificationsFlow = MutableSharedFlow<String>(2)
 
     private var mBillingHelper: BillingHelper? = null
-    private lateinit var sdf: SimpleDateFormat
 
     fun onNewIntent(intent: Intent?) = mBillingHelper?.onNewIntent(intent)
 
@@ -60,11 +57,6 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
         super.onActivityResult(requestCode, resultCode, data)
 
         mBillingHelper?.onActivityResult(requestCode, data)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        sdf = SimpleDateFormat(preferenceAccessor.dateFormat, Locale.getDefault())
     }
 
     @Composable

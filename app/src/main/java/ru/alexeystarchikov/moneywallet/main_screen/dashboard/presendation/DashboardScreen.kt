@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,10 +25,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -37,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
@@ -47,7 +53,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, FlowPreview::class)
 @Composable
 fun DashboardScreen(
     valuesState: DashboardValuesState,
@@ -59,7 +65,6 @@ fun DashboardScreen(
     skipSchedule: (UUID) -> Unit,
 ) {
     val localContext = LocalContext.current
-    val lazyListState = rememberLazyListState()
     var noAccountsDialog by remember { mutableStateOf(false) }
     if (noAccountsDialog) {
         NoAccountsDialog { noAccountsDialog = false }
@@ -91,18 +96,31 @@ fun DashboardScreen(
         )
     }
 
+    val lazyListState = rememberLazyListState()
+
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(onClick = {
-                if (hasAccounts()) {
-                    noAccountsDialog = true
-                } else {
+            var fabVisibility by remember { mutableStateOf(true) }
+            LaunchedEffect(Unit) {
+                snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
+                    .onEach { fabVisibility = false }
+                    .debounce(500)
+                    .onEach { fabVisibility = true }
+                    .collect {}
+            }
 
-                    val transactionIntent = TransactionActivity.newIntent(localContext)
-                    localContext.startActivity(transactionIntent)
+            AnimatedVisibility(visible = fabVisibility) {
+                FloatingActionButton(onClick = {
+                    if (hasAccounts()) {
+                        noAccountsDialog = true
+                    } else {
+
+                        val transactionIntent = TransactionActivity.newIntent(localContext)
+                        localContext.startActivity(transactionIntent)
+                    }
+                }) {
+                    Icon(Icons.Default.Add, null)
                 }
-            }) {
-                Icon(Icons.Default.Add, null)
             }
         }
     ) { innerPaddings ->
