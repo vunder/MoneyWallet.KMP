@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -49,8 +50,10 @@ import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
+import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
+import java.util.Date
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, FlowPreview::class)
@@ -63,6 +66,7 @@ fun DashboardScreen(
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
+    postponeSchedule: (UUID, Date) -> Unit,
 ) {
     val localContext = LocalContext.current
     var noAccountsDialog by remember { mutableStateOf(false) }
@@ -93,6 +97,35 @@ fun DashboardScreen(
                 scheduleSkipConfirmation = ScheduleUiModel.EMPTY
             },
             onDismiss = { scheduleSkipConfirmation = ScheduleUiModel.EMPTY }
+        )
+    }
+
+    var schedulePostponeConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
+    var schedulePostponeError by remember { mutableStateOf(false) }
+    if (schedulePostponeConfirmation != ScheduleUiModel.EMPTY && !schedulePostponeError) {
+        SchedulePostponeDialog(
+            date = schedulePostponeConfirmation.date.value,
+            onDismiss = { schedulePostponeConfirmation = ScheduleUiModel.EMPTY },
+            onConfirm = {
+                if (it.before(schedulePostponeConfirmation.date.value)) {
+                    schedulePostponeError = true
+                } else {
+                    postponeSchedule(schedulePostponeConfirmation.id, it)
+                }
+                schedulePostponeConfirmation = ScheduleUiModel.EMPTY
+            }
+        )
+    }
+    if (schedulePostponeError) {
+        AlertDialog(
+            onDismissRequest = {
+                schedulePostponeError = false
+            },
+            title = { Text(stringResource(id = R.string.schedule_postpone_wrong_date_title)) },
+            text = { Text(stringResource(id = R.string.schedule_postpone_wrong_date_message)) },
+            confirmButton = {
+                schedulePostponeError = false
+            }
         )
     }
 
@@ -176,7 +209,7 @@ fun DashboardScreen(
                     icon = Icons.Default.SkipNext,
                     text = stringResource(id = R.string.schedule_postpone),
                     onClick = {
-//                        schedulePostponeConfirmation = contextMenuSchedule
+                        schedulePostponeConfirmation = contextMenuSchedule
                         contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
@@ -312,7 +345,8 @@ private fun PreviewDashboardScreen() {
             hasAccounts = { false },
             needAskScheduleExecution = { false },
             executeSchedule = {},
-            skipSchedule = {}
+            skipSchedule = {},
+            postponeSchedule = { _, _ -> }
         )
     }
 }

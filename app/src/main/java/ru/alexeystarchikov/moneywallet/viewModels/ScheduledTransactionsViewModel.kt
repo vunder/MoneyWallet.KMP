@@ -187,6 +187,10 @@ class ScheduledTransactionsViewModel @Inject constructor(
         }
     }
 
+    fun postpone(id: UUID, date: Date) {
+        database.scheduledTransactionDao.getDetails(id)?.let { postpone(it, date) }
+    }
+
     fun postpone(transaction: ScheduledTransactionDetails, date: Date) {
         //Postponing item
         val scheduledSplits =

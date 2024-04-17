@@ -22,8 +22,6 @@ import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
-import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
-import ru.alexeystarchikov.moneywallet.dialogs.SchedulePostponeDialogFragment
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -43,9 +41,9 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
 
-    private val mViewModel: DashboardViewModel by activityViewModels()
-    private val mScheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
-    private val mBudgetsViewModel: BudgetsViewModel by activityViewModels()
+    private val viewModel: DashboardViewModel by activityViewModels()
+    private val scheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
+    private val budgetsViewModel: BudgetsViewModel by activityViewModels()
     private val _eventsReceiver = EventsReceiver()
     private val _notificationsFlow = MutableSharedFlow<String>(2)
 
@@ -61,14 +59,14 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
 
     @Composable
     override fun ComposableContent() {
-        val budgets by mBudgetsViewModel.budgets.collectAsState()
+        val budgets by budgetsViewModel.budgets.collectAsState()
         val filteredBudgets = remember(budgets) {
             val factor = BigDecimal.valueOf(0.7)
             budgets
                 .filter { it.balance.abs() > it.limit.abs() * factor }
                 .toImmutableList()
         }
-        val schedules by mScheduleViewModel.schedules.collectAsState(initial = emptyList())
+        val schedules by scheduleViewModel.schedules.collectAsState(initial = emptyList())
         val filteredSchedules = remember(schedules) {
             val calendar =
                 Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
@@ -77,54 +75,26 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
                 .filter { it.date.value < calendar.time }
                 .toImmutableList()
         }
-        val dashboardValues by mViewModel.totalValues.collectAsState()
+        val dashboardValues by viewModel.totalValues.collectAsState()
 
         DashboardScreen(
             valuesState = dashboardValues,
             schedules = filteredSchedules,
             budgets = filteredBudgets,
-            hasAccounts = mViewModel::noAccounts,
-            needAskScheduleExecution = mViewModel::needAskScheduleExecution,
-            executeSchedule = mScheduleViewModel::execute,
-            skipSchedule = mScheduleViewModel::skip
+            hasAccounts = viewModel::noAccounts,
+            needAskScheduleExecution = viewModel::needAskScheduleExecution,
+            executeSchedule = scheduleViewModel::execute,
+            skipSchedule = scheduleViewModel::skip,
+            postponeSchedule = scheduleViewModel::postpone
         )
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        mViewModel.triggerDate()
+        viewModel.triggerDate()
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
-
-//        binding.tilesView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-//            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-//                if (newState == RecyclerView.SCROLL_STATE_IDLE) binding.buttonReviewAddTransaction.show()
-//                super.onScrollStateChanged(recyclerView, newState)
-//            }
-//
-//            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-//                if (dy > 0 || dy < 0 && _binding?.buttonReviewAddTransaction?.isShown == true) _binding?.buttonReviewAddTransaction?.hide()
-//            }
-//        })
-
-//        val scrollFlow = MutableStateFlow(binding.scroll.scrollY)
-//        binding.scroll.setOnScrollChangeListener { _, _, scrollY, _, _ ->
-//            scrollFlow.tryEmit(scrollY)
-//        }
-//
-//        viewLifecycleOwner.lifecycleScope.launch {
-//            repeatOnLifecycle(Lifecycle.State.CREATED) {
-//                launch {
-//                    scrollFlow.collect { _binding?.buttonReviewAddTransaction?.hide() }
-//                }
-//                launch {
-//                    scrollFlow.debounce(500.milliseconds)
-//                        .collect { _binding?.buttonReviewAddTransaction?.show() }
-//                }
-
-//            }
-//        }
 
         _eventsReceiver
 //            .bindLifecycle(this)
@@ -165,7 +135,7 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
             return false
         }
 
-        if (mViewModel.noAccounts()) {
+        if (viewModel.noAccounts()) {
             AlertDialog.Builder(requireContext())
                 .setTitle(R.string.transaction_create_title)
                 .setMessage(R.string.transaction_cannot_create_without_accounts)
@@ -177,21 +147,6 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
         startScanQrCode(requireActivity())
 
         return true
-    }
-
-    private fun postpone(transaction: ScheduledTransactionDetails) {
-        val dialog = SchedulePostponeDialogFragment.newInstance(transaction.transaction.nextPayDate)
-        dialog.setListener { date ->
-            if (date.before(transaction.transaction.nextPayDate)) {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.schedule_postpone_wrong_date_title)
-                    .setMessage(R.string.schedule_postpone_wrong_date_message)
-                    .show()
-            } else {
-                mScheduleViewModel.postpone(transaction, date)
-            }
-        }
-        dialog.show(requireActivity().supportFragmentManager, "SchedulePostponeDialog")
     }
 
     companion object {
