@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.dashboard
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard
 
 import android.content.Intent
 import android.os.Bundle
