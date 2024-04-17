@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.domain
 
+import net.jcip.annotations.Immutable
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -9,6 +10,7 @@ import java.time.LocalDate
 import java.util.Date
 import java.util.UUID
 
+@Immutable
 data class ScheduleUiModel(
     val id: UUID = emptyGuid(),
     val date: TransactionDate = TransactionDate.Unknown,
@@ -28,12 +30,17 @@ data class ScheduleUiModel(
     val type: ScheduleType = ScheduleType.None
 ) {
     companion object {
+        val EMPTY = ScheduleUiModel()
+
         fun from(
             details: ScheduleDetails,
             dayMonthProvider: (Date) -> LocalDate,
             yearProvider: (LocalDate) -> Int?,
             dateProvider: (Date) -> String,
-            memoProcessor: MemoProcessor
+            memoProcessor: MemoProcessor,
+            hasReceiver: Boolean = true,
+            hasProject: Boolean = true,
+            hasMemo: Boolean = true
         ): ScheduleUiModel {
             val amountText = details.currency.amountToText(details.transaction.amount)
 
@@ -61,14 +68,14 @@ data class ScheduleUiModel(
                 },
                 isConfirmed = details.transaction.isConfirmed,
                 number = details.transaction.number,
-                memo = memoProcessor.processTemplates(details.transaction.memo, details.transaction.nextPayDate),
+                memo = if (hasMemo) memoProcessor.processTemplates(details.transaction.memo, details.transaction.nextPayDate) else null,
                 contact = details.transaction.contact,
                 hasSplits = details.hasSplits,
                 accountName = details.accountName,
                 accountType = details.accountType,
-                receiverName = details.receiverName,
+                receiverName = if (hasReceiver) details.receiverName else null,
                 categoryName = details.categoryName,
-                projectName = details.projectName,
+                projectName = if (hasProject) details.projectName else null,
                 otherAccountName = details.otherAccountName,
                 otherAccountType = details.otherAccountType,
                 type = details.transaction.type,

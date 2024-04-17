@@ -72,6 +72,10 @@ abstract class ScheduledTransactionDao {
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
     abstract operator fun get(id: UUID): ScheduledTransaction?
 
+    @Transaction
+    @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
+    abstract fun getDetails(id: UUID): ScheduledTransactionDetails?
+
     @Query("SELECT * FROM ScheduledTransaction WHERE OtherTransactionScheduleID=:id LIMIT 1")
     abstract fun getOther(id: UUID): ScheduledTransaction?
 
@@ -115,4 +119,31 @@ WHERE
 ORDER BY t.NextPayDate
 """)
     abstract fun getScheduleOnDate(date: Date): Flow<List<ScheduleDetails>>
+
+    @Transaction
+    @TypeConverters(DateTypeConverter::class)
+    @Query("""
+SELECT
+    t.*,
+    EXISTS(SELECT 1 FROM ScheduledSplit WHERE ParentTransactionScheduleID=t.ScheduleID) as HasSplits,
+    Account.Name AS AccountName,
+    Account.Type AS AccountType,
+    Account.CurrencyCurrencyID AS AccountCurrencyID,
+    Receiver.Name AS ReceiverName,
+    Category.FullName AS CategoryName,
+    Project.FullName AS ProjectName,
+    OtherAccount.Name AS OtherAccountName,
+    OtherAccount.Type AS OtherAccountType
+FROM ScheduledTransaction t
+JOIN Account ON Account.AccountID=t.AccountAccountID
+LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID
+LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID
+LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
+LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
+LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
+WHERE
+    t.Type<>0
+ORDER BY t.NextPayDate
+""")
+    abstract fun getScheduleDetails(): Flow<List<ScheduleDetails>>
 }

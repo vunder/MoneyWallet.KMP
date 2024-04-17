@@ -1,23 +1,32 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.content.Context
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledSplit
 import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import java.util.*
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 
-fun ScheduledTransaction.execute(context: Context, database: MoneyWalletDatabase): UUID {
-    return this.execute(context, database, false)
+fun ScheduledTransaction.execute(
+    database: MoneyWalletDatabase,
+    memoProcessor: MemoProcessor
+): UUID {
+    return this.execute(database, memoProcessor, false)
 }
 
 fun ScheduledTransaction.execute(
-    context: Context,
     database: MoneyWalletDatabase,
+    memoProcessor: MemoProcessor,
     sync: Boolean = false,
     automatically: Boolean = false
 ): UUID {
@@ -25,8 +34,8 @@ fun ScheduledTransaction.execute(
     val otherTransaction =
         if (this.otherTransactionId != null) database.scheduledTransactionDao[this.otherTransactionId!!] else null
     val id = doExecuteScheduledTransaction(
-        context,
         database,
+        memoProcessor,
         this,
         scheduledSplits,
         otherTransaction,
@@ -67,7 +76,8 @@ fun ScheduledTransaction.updateHistory(
     if (historyScheduledTransaction != null) {
         dao.add(historyScheduledTransaction)
         if (otherModel != null) {
-            val otherHistoryScheduledTransaction = fromScheduledTransaction(otherModel, editMode, increaseTime)
+            val otherHistoryScheduledTransaction =
+                fromScheduledTransaction(otherModel, editMode, increaseTime)
             if (otherHistoryScheduledTransaction != null) {
                 otherHistoryScheduledTransaction.type = ScheduleType.None
                 otherHistoryScheduledTransaction.otherId = historyScheduledTransaction.id
@@ -120,8 +130,8 @@ fun ScheduledTransaction.delete(database: MoneyWalletDatabase, otherModel: Sched
 }
 
 private fun doExecuteScheduledTransaction(
-    context: Context,
     database: MoneyWalletDatabase,
+    memoProcessor:MemoProcessor,
     model: ScheduledTransaction,
     scheduledSplits: List<ScheduledSplit>,
     otherModel: ScheduledTransaction?,
@@ -144,10 +154,10 @@ private fun doExecuteScheduledTransaction(
         otherAccount.balance = otherAccount.balance!!.add(model.amount.negate())
         database.accountDao.update(otherAccount)
     }
-    val transaction = fromScheduledTransaction(model, database, context)
+    val transaction = fromScheduledTransaction(model, database, memoProcessor)
     database.transactionDao.add(transaction)
     if (otherModel != null) {
-        val otherTransaction = fromScheduledTransaction(otherModel, database, context)
+        val otherTransaction = fromScheduledTransaction(otherModel, database, memoProcessor)
         otherTransaction.otherTransactionId = transaction.id
         database.transactionDao.add(otherTransaction)
         transaction.otherTransactionId = otherTransaction.id
@@ -158,7 +168,7 @@ private fun doExecuteScheduledTransaction(
                 categoryId = it.categoryId
                 projectId = it.projectId
                 amount = it.amount
-                memo = MemoTemplatesHelper.processTemplates(context, it.memo, transaction.date)
+                memo = memoProcessor.processTemplates(it.memo, transaction.date)
                 transactionId = transaction.id
             }
             database.transactionDao.add(split)

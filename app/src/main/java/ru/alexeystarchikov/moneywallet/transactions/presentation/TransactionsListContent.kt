@@ -4,10 +4,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,76 +33,76 @@ fun TransactionsListContent(
     selectedItems: SnapshotStateList<UUID>,
     onItemClick: (UUID) -> Unit,
     onItemLongClick: (UUID) -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
+    listState: LazyListState
 ) {
-    val listState = rememberLazyListState()
-//    remember { derivedStateOf {  }}
-    LazyColumn(modifier = modifier, state = listState) {
-        item {
-            AnimatedVisibility(
-                visible = transactions.itemCount == 0,
-                enter = fadeIn(),
-                exit = fadeOut()
-            ) {
-                Text(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 55.dp)
-                        .animateItemPlacement(),
-                    text = stringResource(id = R.string.account_details_no_transactions),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 30.sp),
-                    textAlign = TextAlign.Center
-                )
-            }
+    Box(Modifier.fillMaxSize()) {
+        AnimatedVisibility(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 55.dp),
+            visible = transactions.itemCount == 0,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            Text(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 55.dp),
+                text = stringResource(id = R.string.account_details_no_transactions),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 30.sp),
+                textAlign = TextAlign.Center
+            )
         }
 
-        items(
-            count = transactions.itemCount,
-            key = {
-                when (val item = transactions[it]) {
-                    is TransactionUiModel.SeparatorUiModel -> item.text
-                    is TransactionUiModel.DataUiModel -> item.id
-                    else -> it
+        LazyColumn(modifier = modifier, state = listState) {
+            items(
+                count = transactions.itemCount,
+                key = {
+                    when (val item = transactions[it]) {
+                        is TransactionUiModel.SeparatorUiModel -> item.text
+                        is TransactionUiModel.DataUiModel -> item.id
+                        else -> it
+                    }
+                },
+                contentType = {
+                    when (transactions[it]) {
+                        is TransactionUiModel.SeparatorUiModel -> 0
+                        is TransactionUiModel.DataUiModel -> 1
+                        else -> 2
+                    }
                 }
-            },
-            contentType = {
-                when (transactions[it]) {
-                    is TransactionUiModel.SeparatorUiModel -> 0
-                    is TransactionUiModel.DataUiModel -> 1
-                    else -> 2
+            ) { index ->
+                when (val item = transactions[index]) {
+                    is TransactionUiModel.SeparatorUiModel ->
+                        TransactionsGroupDayHeader(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animateItemPlacement(),
+                            text = item.text
+                        )
+
+                    is TransactionUiModel.DataUiModel ->
+                        TransactionListItem(
+                            item = item,
+                            onClick = { onItemClick(item.id) },
+                            onLongClick = { onItemLongClick(item.id) },
+                            modifier = Modifier
+                                .animateItemPlacement()
+                                .padding(horizontal = 10.dp),
+                            isSelected = selectedItems.contains(item.id)
+                        )
+
+                    else ->
+                        Text(
+                            modifier = Modifier.animateItemPlacement(),
+                            text = "TRANSACTION PLACEHOLDER"
+                        )
                 }
             }
-        ) { index ->
-            when (val item = transactions[index]) {
-                is TransactionUiModel.SeparatorUiModel ->
-                    TransactionsGroupDayHeader(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .animateItemPlacement(),
-                        text = item.text
-                    )
 
-                is TransactionUiModel.DataUiModel ->
-                    TransactionListItem(
-                        item = item,
-                        onClick = { onItemClick(item.id) },
-                        onLongClick = { onItemLongClick(item.id) },
-                        modifier = Modifier
-                            .animateItemPlacement()
-                            .padding(horizontal = 10.dp),
-                        isSelected = selectedItems.contains(item.id)
-                    )
-
-                else ->
-                    Text(
-                        modifier = Modifier.animateItemPlacement(),
-                        text = "TRANSACTION PLACEHOLDER"
-                    )
-            }
-        }
-
-        // transactions.loadState.refresh - FIRST LOAD
-        // transactions.loadState.append - Pagination
+            // transactions.loadState.refresh - FIRST LOAD
+            // transactions.loadState.append - Pagination
 //            if (transactions.loadState.refresh is LoadState.Loading) {
 //                item {
 //                    Column(
@@ -119,5 +121,6 @@ fun TransactionsListContent(
 //                    }
 //                }
 //            }
+        }
     }
 }

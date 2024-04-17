@@ -135,6 +135,7 @@ class TransactionsListViewModel @Inject constructor(
 
             return@map if (transactionPrefsAccessor.groupTransactions)
                 pagingData.map {
+                    it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
                     TransactionUiModel.DataUiModel.from(
                         it,
                         dayMonthProvider,

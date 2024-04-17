@@ -1,11 +1,10 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import androidx.preference.PreferenceManager
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
@@ -26,9 +25,9 @@ import java.util.Calendar
 import java.util.Locale
 
 class TransactionsWatcherService(
-    private val mApp: App,
     private val mDatabase: MoneyWalletDatabase,
-    private val preferenceAccessor: ApplicationPreferenceAccessor
+    private val preferenceAccessor: ApplicationPreferenceAccessor,
+    private val dashboardStorage: DashboardTotalsStorage
 ) {
     private var mEventsReceiver = EventsReceiver()
 
@@ -36,7 +35,7 @@ class TransactionsWatcherService(
         mEventsReceiver.unsubscribe()
     }
 
-    private fun onTransactionNotification(pair: TransactionNotificationPair) {
+    private suspend fun onTransactionNotification(pair: TransactionNotificationPair) {
         if (pair.first != null) {
             processTransactionForReview(pair.first, true)
             processTransactionForBudgets(pair.first, true)
@@ -47,7 +46,7 @@ class TransactionsWatcherService(
         }
     }
 
-    private fun processTransactionForReview(
+    private suspend fun processTransactionForReview(
         transactionNotification: TransactionNotification?,
         negative: Boolean
     ) {
@@ -65,7 +64,7 @@ class TransactionsWatcherService(
         }
     }
 
-    private fun doProcessTransactionForReview(
+    private suspend fun doProcessTransactionForReview(
         transaction: TransactionNotificationModel?,
         isTransfer: Boolean,
         negative: Boolean
@@ -91,48 +90,36 @@ class TransactionsWatcherService(
             }
             cursor.close()
         }
-        val preferences = PreferenceManager.getDefaultSharedPreferences(mApp)
-        if (preferences.contains("review_total_balance")) {
+        dashboardStorage.updateIfNeeded { accessor ->
             val positiveAmount = amount!! > BigDecimal.ZERO
             val reviewHelper = DashboardHelper(preferenceAccessor.yearlyDashboardValuesMonth)
-            val editor = preferences.edit()
             if (!isTransfer) {
-                var dayIncome = BigDecimal(preferences.getString("review_day_income", "0"))
-                var dayExpense = BigDecimal(preferences.getString("review_day_expense", "0"))
-                var weekIncome = BigDecimal(preferences.getString("review_week_income", "0"))
-                var weekExpense = BigDecimal(preferences.getString("review_week_expense", "0"))
-                var monthIncome = BigDecimal(preferences.getString("review_month_income", "0"))
-                var monthExpense = BigDecimal(preferences.getString("review_month_expense", "0"))
-                var yearIncome = BigDecimal(preferences.getString("review_year_income", "0"))
-                var yearExpense = BigDecimal(preferences.getString("review_year_expense", "0"))
                 //Day
-                if (transaction.Date!!.after(reviewHelper.dayStart) && transaction.Date!!.before(
-                        reviewHelper.dayEnd
-                    )
+                if (transaction.Date!!.after(reviewHelper.dayStart)
+                    && transaction.Date!!.before(reviewHelper.dayEnd)
                 ) {
                     if (positiveAmount) {
-                        dayIncome =
-                            if (negative) dayIncome.subtract(amount) else dayIncome.add(amount)
-                        editor.putString("review_day_income", dayIncome.toString())
+                        accessor.updateDailyIncome {
+                            if (negative) it.subtract(amount) else it.add(amount)
+                        }
                     } else {
-                        dayExpense =
-                            if (negative) dayExpense.subtract(amount) else dayExpense.add(amount)
-                        editor.putString("review_day_expense", dayExpense.toString())
+                        accessor.updateDailyExpense {
+                            if (negative) it.subtract(amount) else it.add(amount)
+                        }
                     }
                 }
                 //Week
-                if (transaction.Date!!.after(reviewHelper.weekStart) && transaction.Date!!.before(
-                        reviewHelper.weekEnd
-                    )
+                if (transaction.Date!!.after(reviewHelper.weekStart)
+                    && transaction.Date!!.before(reviewHelper.weekEnd)
                 ) {
                     if (positiveAmount) {
-                        weekIncome =
-                            if (negative) weekIncome.subtract(amount) else weekIncome.add(amount)
-                        editor.putString("review_week_income", weekIncome.toString())
+                        accessor.updateWeeklyIncome {
+                            if (negative) it.subtract(amount) else it.add(amount)
+                        }
                     } else {
-                        weekExpense =
-                            if (negative) weekExpense.subtract(amount) else weekExpense.add(amount)
-                        editor.putString("review_week_expense", weekExpense.toString())
+                        accessor.updateWeeklyExpense {
+                            if (negative) it.subtract(amount) else it.add(amount)
+                        }
                     }
                 }
                 //Month
@@ -141,13 +128,13 @@ class TransactionsWatcherService(
                     )
                 ) {
                     if (positiveAmount) {
-                        monthIncome =
-                            if (negative) monthIncome.subtract(amount) else monthIncome.add(amount)
-                        editor.putString("review_month_income", monthIncome.toString())
+                        accessor.updateMonthlyIncome {
+                            if (negative) it.subtract(amount) else it.add(amount)
+                        }
                     } else {
-                        monthExpense =
-                            if (negative) monthExpense.subtract(amount) else monthExpense.add(amount)
-                        editor.putString("review_month_expense", monthExpense.toString())
+                        accessor.updateMonthlyExpense {
+                            if (negative) it.subtract(amount) else it.add(amount)
+                        }
                     }
                 }
                 //Year
@@ -155,21 +142,20 @@ class TransactionsWatcherService(
                     && transaction.Date!!.before(reviewHelper.yearEnd)
                 ) {
                     if (positiveAmount) {
-                        yearIncome =
-                            if (negative) yearIncome.subtract(amount) else yearIncome.add(amount)
-                        editor.putString("review_year_income", yearIncome.toString())
+                        accessor.updateYearlyIncome {
+                            if (negative) it.subtract(amount) else it.add(amount)
+                        }
                     } else {
-                        yearExpense =
-                            if (negative) yearExpense.subtract(amount) else yearExpense.add(amount)
-                        editor.putString("review_year_expense", yearExpense.toString())
+                        accessor.updateYearlyExpense {
+                            if (negative) it.subtract(amount) else it.add(amount)
+                        }
                     }
                 }
             }
             //Total balance
-            var totalBalance = BigDecimal(preferences.getString("review_total_balance", "0"))
-            totalBalance = if (negative) totalBalance.subtract(amount) else totalBalance.add(amount)
-            editor.putString("review_total_balance", totalBalance.toString())
-            editor.apply()
+            accessor.updateTotal {
+                if (negative) it.subtract(amount) else it.add(amount)
+            }
         }
     }
 

@@ -11,7 +11,12 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.work.HiltWorker
-import androidx.work.*
+import androidx.work.BackoffPolicy
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequest
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import me.kosert.flowbus.GlobalBus
@@ -22,7 +27,10 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.TransactionModel.Companion.toTransactionModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.execute
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -30,7 +38,10 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
@@ -44,6 +55,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
     wdb: WorkDatabase,
     private val database: MoneyWalletDatabase
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
+
+    private val memoProcessor = MemoProcessorImpl(applicationContext)
 
     enum class State {
         Execute,
@@ -80,7 +93,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         return Result.success(resultData)
     }
 
-    private suspend fun processAutoExecution(database: MoneyWalletDatabase) {
+    private fun processAutoExecution(database: MoneyWalletDatabase) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.resetTime()
         calendar.add(
@@ -91,7 +104,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         val schedules = database.scheduledTransactionDao.schedule
         for (scheduledTransaction in schedules) {
             if (tomorrow.before(scheduledTransaction.nextPayDate) || !scheduledTransaction.isExecuteAutomatically) continue
-            val id = scheduledTransaction.execute(applicationContext, database, automatically = true)
+            val id = scheduledTransaction.execute(database, memoProcessor, automatically = true)
             val transactionNotification = toNotification(database, database.transactionDao[id])!!
             if (PreferencesHelper.getSharedDataEnabled(applicationContext)) {
                 val newTransaction = toTransactionModel(transactionNotification)
@@ -142,7 +155,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
      */
     private fun processScheduleNotifications(
         database: MoneyWalletDatabase,
-        lastRun1: Date
+        lastRun: Date
     ): Boolean {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
@@ -153,7 +166,6 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
 
         val calendar = Calendar.getInstance(Locale.getDefault())
         // Do not process when time is not good
-        val lastRun = Date(2020, 1, 1)
         if (!isTimeForScheduledNotification(1, 0, 0, calendar.time, lastRun))
             return false
 
@@ -285,7 +297,10 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
             stackBuilder.addNextIntentWithParentStack(resultIntent)
             // Get the PendingIntent containing the entire back stack
             val resultPendingIntent =
-                stackBuilder.getPendingIntent(0, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                stackBuilder.getPendingIntent(
+                    0,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
 
             val summary = titles.joinToString("; ") { "$it ${messages[it]!!.joinToString(", ")}" }
             val builder = createNotificationBuilder(CHANNEL_ID)

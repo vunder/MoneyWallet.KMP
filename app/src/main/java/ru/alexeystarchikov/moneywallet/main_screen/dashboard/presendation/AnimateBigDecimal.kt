@@ -1,0 +1,28 @@
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
+
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.TwoWayConverter
+import androidx.compose.animation.core.animateValueAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History
+import java.math.BigDecimal
+
+@Composable
+fun animateBigDecimal(value: History): State<BigDecimal> =
+    if (value.init || value.previous == value.current)
+        object : State<BigDecimal> {
+            override val value: BigDecimal = value.current
+        }
+    else
+        animateValueAsState(
+            targetValue = value.current,
+            typeConverter = object : TwoWayConverter<BigDecimal, AnimationVector1D> {
+                override val convertFromVector: (AnimationVector1D) -> BigDecimal
+                    get() = { v -> BigDecimal(v.value.toDouble()) }
+                override val convertToVector: (BigDecimal) -> AnimationVector1D
+                    get() = { v -> AnimationVector1D(v.toFloat()) }
+            },
+            animationSpec = tween(durationMillis = 700, delayMillis = 800)
+        )
