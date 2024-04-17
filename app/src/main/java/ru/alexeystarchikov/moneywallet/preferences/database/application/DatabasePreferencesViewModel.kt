@@ -74,8 +74,6 @@ class DatabasePreferencesViewModel @Inject constructor(
         preferenceAccessor.autoBackup = value
     }
 
-    val isRussian get() = preferenceAccessor.isRussian
-
     val authProvider
         get() = preferenceAccessor.autoBackupAuthProviderFlow
             .stateIn(
