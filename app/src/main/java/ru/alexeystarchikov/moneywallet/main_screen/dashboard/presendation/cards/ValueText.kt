@@ -20,7 +20,7 @@ fun ValueText(text: String, color: Color = MaterialTheme.colorScheme.onBackgroun
         Text(
             text = text,
             textAlign = TextAlign.Center,
-            fontSize = 20.sp,
+            fontSize = 18.sp,
             color = color
         )
     }
