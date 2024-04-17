@@ -30,7 +30,7 @@ object TransactionFactory {
             }
             transaction.number = number.toString()
         }
-        if (scheduledTransaction.memo.isNullOrBlank()) {
+        if (!scheduledTransaction.memo.isNullOrBlank()) {
             transaction.memo = memoProcessor.processTemplates(
                 scheduledTransaction.memo,
                 transaction.date
