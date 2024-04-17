@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -41,7 +42,7 @@ fun TransactionsListContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 55.dp),
-            visible = transactions.itemCount == 0,
+            visible = transactions.itemCount == 0 && transactions.loadState.refresh != LoadState.Loading,
             enter = fadeIn(),
             exit = fadeOut()
         ) {
