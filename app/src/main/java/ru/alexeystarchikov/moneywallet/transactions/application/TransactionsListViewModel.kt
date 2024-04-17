@@ -11,12 +11,15 @@ import androidx.paging.insertSeparators
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -43,7 +46,7 @@ import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 class TransactionsListViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
@@ -55,18 +58,19 @@ class TransactionsListViewModel @Inject constructor(
 ) : ViewModel() {
     private val _reviewTypeFlow = MutableSharedFlow<ReviewType>(1)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
+    private val _interpolatedSearchPattern = _searchPattern.debounce(400).distinctUntilChanged()
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
     private val _forceUpdate = MutableStateFlow(0)
 
     val reviewType = _reviewTypeFlow.asSharedFlow()
     val searchText = _searchPattern
-    val hasSearchText get()= _searchPattern.value.isNotEmpty()
-    val searchModeFlow = _searchPattern.map { it.isNotEmpty() }
+    val hasSearchText get() = _searchPattern.value.isNotEmpty()
+    val searchModeFlow = _interpolatedSearchPattern.map { it.isNotEmpty() }
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
 
     private val commonParameters = combine(
         _reviewTypeFlow,
-        _searchPattern,
+        _interpolatedSearchPattern,
         filter
     ) { reviewType, pattern, filter -> Triple(reviewType, pattern, filter) }
 
@@ -131,6 +135,7 @@ class TransactionsListViewModel @Inject constructor(
 
             return@map if (transactionPrefsAccessor.groupTransactions)
                 pagingData.map {
+                    it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
                     TransactionUiModel.DataUiModel.from(
                         it,
                         dayMonthProvider,

@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.budgets
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -130,8 +132,8 @@ class BudgetsViewModel @Inject constructor(
     val budgets
         get() = _triggerFlow
             .flatMapLatest { _budgetsFlow }
-            .map { it.toPersistentList() }
-            .stateIn(viewModelScope, SharingStarted.Lazily, null)
+            .map { it.toImmutableList() }
+            .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     fun delete(budgetId: UUID) {
         val budget = database.budgetDao[budgetId]!!

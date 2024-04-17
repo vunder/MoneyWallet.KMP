@@ -1,15 +1,19 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import android.content.Context
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.MemoTemplatesHelper
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 
 object TransactionFactory {
     @JvmStatic
-    fun fromScheduledTransaction(scheduledTransaction: ScheduledTransaction, db: MoneyWalletDatabase?, context: Context?): Transaction {
+    fun fromScheduledTransaction(
+        scheduledTransaction: ScheduledTransaction,
+        db: MoneyWalletDatabase?,
+        memoProcessor: MemoProcessor
+    ): Transaction {
         val transaction = Transaction()
         transaction.receiverId = scheduledTransaction.receiverId
         transaction.date = Calendar.getInstance(Locale.getDefault()).time
@@ -26,14 +30,11 @@ object TransactionFactory {
             }
             transaction.number = number.toString()
         }
-        if (scheduledTransaction.memo != null) {
-            if (context != null) {
-                val memo = MemoTemplatesHelper.processTemplates(context, scheduledTransaction.memo,
-                        transaction.date)
-                transaction.memo = memo
-            } else {
-                transaction.memo = scheduledTransaction.memo
-            }
+        if (!scheduledTransaction.memo.isNullOrBlank()) {
+            transaction.memo = memoProcessor.processTemplates(
+                scheduledTransaction.memo,
+                transaction.date
+            )
         }
         transaction.contact = scheduledTransaction.contact
         return transaction

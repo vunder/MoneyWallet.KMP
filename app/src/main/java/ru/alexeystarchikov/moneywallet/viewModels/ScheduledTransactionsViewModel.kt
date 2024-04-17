@@ -1,34 +1,49 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.helpers.delete
+import ru.alexeystarchikov.moneywallet.helpers.execute
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
+import ru.alexeystarchikov.moneywallet.helpers.skip
+import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import java.util.*
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
 class ScheduledTransactionsViewModel @Inject constructor(
-    private val mDatabase: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val database: MoneyWalletDatabase,
+    private val transactionPrefsAccessor: TransactionPreferenceAccessor,
+    private val memoProcessor: MemoProcessor
 ) : ViewModel() {
-    val mainCurrency = mDatabase.currencyRepo.mainCurrency
+    val mainCurrency = database.currencyRepo.mainCurrency
     val schedule = combine(
-        mDatabase.scheduledTransactionDao.liveScheduleDetails(),
-        mDatabase.scheduledTransactionDao.liveScheduleTransferDetails(),
-        mDatabase.currencyRepo.observeAll,
-        mDatabase.currencyRateDao.latestRates()
+        database.scheduledTransactionDao.liveScheduleDetails(),
+        database.scheduledTransactionDao.liveScheduleTransferDetails(),
+        database.currencyRepo.observeAll,
+        database.currencyRateDao.latestRates()
     ) { details, otherDetails, currencies, rates ->
         details.filter { it.otherTransaction != null }
             .forEach { item ->
@@ -40,7 +55,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
                         item.otherProject = otherItem.project
                     }
             }
-        val preserveDecimals = preferenceAccessor.preserveDecimals
+        val preserveDecimals = transactionPrefsAccessor.preserveDecimals
         currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
         val mainCurrency = currencies.first { it.isMain }
         details.forEach { item ->
@@ -55,7 +70,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         details
     }
         .onEach {
-            mDatabase.query(
+            database.query(
                 "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
                 null
             ).use { cursor ->
@@ -67,27 +82,88 @@ class ScheduledTransactionsViewModel @Inject constructor(
             }
         }
 
-    fun hasNoAccounts() = !mDatabase.accountDao.hasItems()
+    val schedules = database.scheduledTransactionDao.getScheduleDetails()
+        .map { data ->
+            val dateFormat = SimpleDateFormat(
+                transactionPrefsAccessor.dateFormat,
+                Locale.getDefault()
+            )
+            val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
+            val currentYear = YearMonth.now().year
+            val yearProvider: ((LocalDate) -> Int?) = {
+                val yearValue = it.year
+                if (yearValue != currentYear)
+                    yearValue
+                else
+                    null
+            }
+            val dayMonthProvider: ((Date) -> LocalDate) = {
+                val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                    time = it
+                }
 
-    fun execute(context: Context, transaction: ScheduledTransactionDetails) {
+                LocalDate.of(
+                    calendar[Calendar.YEAR],
+                    calendar[Calendar.MONTH] + 1,
+                    calendar[Calendar.DAY_OF_MONTH]
+                )
+            }
+
+            val fields = transactionPrefsAccessor.transactionTemplateFields
+            val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+            val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+            val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+
+            data.map {
+                it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
+                ScheduleUiModel.from(
+                    it,
+                    dayMonthProvider,
+                    yearProvider,
+                    dateProvider,
+                    memoProcessor,
+                    hasReceiver = hasReceiverField,
+                    hasProject = hasProjectField,
+                    hasMemo = hasMemoField
+                )
+            }
+        }
+
+    fun hasNoAccounts() = !database.accountDao.hasItems()
+
+    fun execute(transaction: ScheduledTransactionDetails) {
         viewModelScope.launch {
             transaction.transaction.execute(
-                context,
-                mDatabase,
+                database,
+                memoProcessor,
                 sync = true
             )
         }
+    }
+
+    fun execute(transactionId: UUID) {
+        viewModelScope.launch {
+            database.scheduledTransactionDao[transactionId]?.execute(
+                database,
+                memoProcessor,
+                sync = true
+            )
+        }
+    }
+
+    fun skip(scheduleId: UUID) {
+        database.scheduledTransactionDao.getDetails(scheduleId)?.let { skip(it) }
     }
 
     fun skip(transaction: ScheduledTransactionDetails) {
         viewModelScope.launch {
             //Skipping item
             val scheduledSplits =
-                mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
-            transaction.transaction.skip(mDatabase, transaction.otherTransaction)
+                database.scheduledTransactionDao.getSplits(transaction.transaction.id)
+            transaction.transaction.skip(database, transaction.otherTransaction)
             //Updating history
             transaction.transaction.updateHistory(
-                mDatabase,
+                database,
                 transaction.otherTransaction,
                 scheduledSplits,
                 ScheduleEditHistory.Skip,
@@ -95,7 +171,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
             )
             if (transaction.transaction.isNothingToExecute()) {
                 transaction.transaction.updateHistory(
-                    mDatabase,
+                    database,
                     transaction.otherTransaction,
                     scheduledSplits,
                     ScheduleEditHistory.NothingToExecute,
@@ -111,10 +187,14 @@ class ScheduledTransactionsViewModel @Inject constructor(
         }
     }
 
+    fun postpone(id: UUID, date: Date) {
+        database.scheduledTransactionDao.getDetails(id)?.let { postpone(it, date) }
+    }
+
     fun postpone(transaction: ScheduledTransactionDetails, date: Date) {
         //Postponing item
         val scheduledSplits =
-            mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
+            database.scheduledTransactionDao.getSplits(transaction.transaction.id)
         postponeScheduledTransaction(
             transaction.transaction,
             transaction.otherTransaction,
@@ -122,7 +202,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         )
         //Updating history
         transaction.transaction.updateHistory(
-            mDatabase,
+            database,
             transaction.otherTransaction,
             scheduledSplits,
             ScheduleEditHistory.Postpone,
@@ -139,11 +219,11 @@ class ScheduledTransactionsViewModel @Inject constructor(
     fun delete(transaction: ScheduledTransactionDetails) {
         //Removing items
         val scheduledSplits =
-            mDatabase.scheduledTransactionDao.getSplits(transaction.transaction.id)
-        transaction.transaction.delete(mDatabase, transaction.otherTransaction)
+            database.scheduledTransactionDao.getSplits(transaction.transaction.id)
+        transaction.transaction.delete(database, transaction.otherTransaction)
         //Updating history
         transaction.transaction.updateHistory(
-            mDatabase,
+            database,
             transaction.otherTransaction,
             scheduledSplits,
             ScheduleEditHistory.Delete,
@@ -161,7 +241,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         model: ScheduledTransaction,
         otherModel: ScheduledTransaction?, nextPayDate: Date
     ) {
-        val dao = mDatabase.scheduledTransactionDao
+        val dao = database.scheduledTransactionDao
         model.nextPayDate = nextPayDate
         dao.update(model)
         if (otherModel != null) {
