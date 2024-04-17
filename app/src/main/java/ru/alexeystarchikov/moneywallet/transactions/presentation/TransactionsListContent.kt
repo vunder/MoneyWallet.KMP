@@ -7,7 +7,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,10 +31,9 @@ fun TransactionsListContent(
     selectedItems: SnapshotStateList<UUID>,
     onItemClick: (UUID) -> Unit,
     onItemLongClick: (UUID) -> Unit,
-    modifier: Modifier
+    modifier: Modifier,
+    listState: LazyListState
 ) {
-    val listState = rememberLazyListState()
-//    remember { derivedStateOf {  }}
     LazyColumn(modifier = modifier, state = listState) {
         item {
             AnimatedVisibility(

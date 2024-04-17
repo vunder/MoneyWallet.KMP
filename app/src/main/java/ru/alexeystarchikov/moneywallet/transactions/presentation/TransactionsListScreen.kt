@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -33,6 +34,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -42,6 +44,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import androidx.paging.compose.collectAsLazyPagingItems
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -72,7 +77,7 @@ fun ListBackHandler(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
 fun TransactionsListScreen(
     viewModel: TransactionsListViewModel,
@@ -119,6 +124,8 @@ fun TransactionsListScreen(
     } else if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite) {
         snackbarHostState.currentSnackbarData?.dismiss()
     }
+
+    val transactionsListState = rememberLazyListState()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -243,11 +250,22 @@ fun TransactionsListScreen(
         },
         floatingActionButton = {
             val localContext = LocalContext.current
-            FloatingActionButton(onClick = {
-                val transactionIntent = TransactionActivity.newIntent(localContext)
-                localContext.startActivity(transactionIntent)
-            }) {
-                Icon(Icons.Default.Add, null)
+            var fabVisibility by remember { mutableStateOf(true) }
+            LaunchedEffect(Unit) {
+                snapshotFlow { transactionsListState.firstVisibleItemScrollOffset }
+                    .onEach { fabVisibility = false }
+                    .debounce(500)
+                    .onEach { fabVisibility = true }
+                    .collect {}
+            }
+
+            AnimatedVisibility(visible = fabVisibility) {
+                FloatingActionButton(onClick = {
+                    val transactionIntent = TransactionActivity.newIntent(localContext)
+                    localContext.startActivity(transactionIntent)
+                }) {
+                    Icon(Icons.Default.Add, null)
+                }
             }
         }
     ) { innerPaddings ->
@@ -280,7 +298,8 @@ fun TransactionsListScreen(
                     selectedState.add((id))
 
                 viewModel.triggerSelected(id)
-            }
+            },
+            listState = transactionsListState
         )
     }
 }
