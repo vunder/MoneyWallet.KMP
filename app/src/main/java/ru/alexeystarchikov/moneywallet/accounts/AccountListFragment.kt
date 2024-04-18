@@ -412,7 +412,7 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
                     DatabaseMaintenanceWorker.runManually(requireContext())
                 }
                 //Clearing "Review" data
-                PreferencesHelper.resetDashboard(requireContext())
+                viewModel.resetDashboard()
                 updateAllWidgets(requireContext())
             }
             .setNegativeButton(R.string.dialog_cancel, null)

@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.UUID
 import javax.inject.Inject
@@ -30,7 +31,8 @@ import kotlin.math.min
 class AccountListViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
     private val _triggerFlow = merge(flowOf("Account"), _notificationsFlow)
@@ -103,5 +105,9 @@ class AccountListViewModel @Inject constructor(
 
     fun setShowClosedAccounts(value: Boolean) {
         preferenceAccessor.showClosedAccounts = value
+    }
+
+    fun resetDashboard() = viewModelScope.launch {
+        dashboardStorage.reset()
     }
 }
