@@ -12,18 +12,32 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
 import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.work.*
+import androidx.work.BackoffPolicy
+import androidx.work.Data
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequest
+import androidx.work.PeriodicWorkRequest
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
@@ -35,7 +49,9 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
@@ -46,7 +62,8 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
     wdb: WorkDatabase,
-    private val mwdb: MoneyWalletDatabase
+    private val mwdb: MoneyWalletDatabase,
+    private val dashboardStorage: DashboardTotalsStorage
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private val notificationId = Random.nextInt()
 
@@ -405,7 +422,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
      * Main currency must have only rate with value "1.0"
      * Main currency must have only one value with "1.0"
      */
-    private fun checkMainCurrencyRate(database: SupportSQLiteDatabase) {
+    private suspend fun checkMainCurrencyRate(database: SupportSQLiteDatabase) {
         val currencyId = database.query("SELECT CurrencyID FROM Currency WHERE IsMain=1")
             .use { cursor ->
                 if (cursor.moveToNext())
@@ -433,7 +450,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 "DELETE FROM CurrencyRate WHERE RateID IN (${ratesToRemove.joinToString(", ")})"
             )
             if (ratesToRemove.isNotEmpty()) {
-                PreferencesHelper.resetDashboard(applicationContext)
+                dashboardStorage.reset()
                 WidgetHelper.updateAllWidgets(applicationContext)
             }
         }

@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
@@ -26,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewMo
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.util.UUID
 
 @Composable
@@ -76,8 +74,6 @@ fun CurrenciesListContent(
     }
 
     if (primaryCurrencyCandidate != null) {
-        val localContext = LocalContext.current
-
         AlertDialog(
             onDismissRequest = { primaryCurrencyCandidate = null },
             title = { Text(text = stringResource(id = R.string.title_activity_currencies)) },
@@ -93,7 +89,7 @@ fun CurrenciesListContent(
                 TextButton(onClick = {
                     viewModel.setAsPrimary(primaryCurrencyCandidate!!.id)
                     // Clearing "Review" data
-                    PreferencesHelper.resetDashboard(localContext)
+                    viewModel.resetDashboard()
 
                     primaryCurrencyCandidate = null
                 }) {
@@ -131,7 +127,6 @@ fun CurrenciesListContent(
         is CurrencyDeleteEvent.CurrencyDeleteConfirmation -> {
             val currencyEvent =
                 currencyDeleteEvent as CurrencyDeleteEvent.CurrencyDeleteConfirmation
-            val localContext = LocalContext.current
             CurrencyDeleteConfirmationDialog(
                 currencyName = currencyEvent.currency.name,
                 isoCode = currencyEvent.currency.isoCode,
@@ -139,7 +134,7 @@ fun CurrenciesListContent(
                 onConfirm = {
                     viewModel.deleteCurrency(currencyEvent.currency.id)
                     // Clearing "Review" data
-                    PreferencesHelper.resetDashboard(localContext)
+                    viewModel.resetDashboard()
 
                     currencyDeleteEvent = CurrencyDeleteEvent.None
                 }
@@ -175,7 +170,7 @@ fun CurrenciesListContent(
                 "Rate for ${(rateUpdateEvent as RateUpdateEvent.NotFound).isoCode} not found"
             )
 
-        is RateUpdateEvent.Updated -> PreferencesHelper.resetDashboard(LocalContext.current)
+        is RateUpdateEvent.Updated -> viewModel.resetDashboard()
 
         else -> snackbarHostState.currentSnackbarData?.dismiss()
     }
@@ -193,7 +188,7 @@ fun CurrenciesListContent(
 
         is RateUpdateEvent.Updated -> {
             if ((currenciesUpdateEvent as RateUpdateEvent.Updated).updatedCount > 0)
-                PreferencesHelper.resetDashboard(LocalContext.current)
+                viewModel.resetDashboard()
             if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite)
                 snackbarHostState.currentSnackbarData?.dismiss()
         }

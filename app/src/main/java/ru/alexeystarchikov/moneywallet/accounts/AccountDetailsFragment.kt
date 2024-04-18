@@ -59,7 +59,6 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dagger.modules.DetailsFragmentQualifier
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
@@ -68,7 +67,7 @@ import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
@@ -81,6 +80,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getPixels
 import ru.alexeystarchikov.moneywallet.helpers.getPosition
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -112,7 +112,10 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     lateinit var factory: AbstractSavedStateViewModelFactory
 
     @Inject
-    lateinit var preferenceAccessor: PreferenceAccessor
+    lateinit var preferenceAccessor: TransactionPreferenceAccessor
+
+    @Inject
+    lateinit var dashboardStorage: DashboardTotalsStorage
 
     private var _binding: FragmentAccountDetailsBinding? = null
     private val binding get() = _binding!!
@@ -716,7 +719,9 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                                 GlobalBus.post(DataChangeNotification("Account", null))
                                 //Clearing "Review" data
                                 requireActivity().apply {
-                                    PreferencesHelper.resetDashboard(this)
+                                    CoroutineScope(Dispatchers.IO).launch {
+                                        dashboardStorage.reset()
+                                    }
                                     forceGoBack = true
                                     this.onBackPressedDispatcher.onBackPressed()
                                 }

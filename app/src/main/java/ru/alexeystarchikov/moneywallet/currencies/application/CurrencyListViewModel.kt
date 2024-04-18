@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -44,7 +45,8 @@ import kotlin.math.max
 @HiltViewModel
 class CurrencyListViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
-    private val currencyInfoRepository: CurrencyInfoRepository
+    private val currencyInfoRepository: CurrencyInfoRepository,
+    private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
     private val _localChangesFlow = MutableStateFlow(0)
 
@@ -229,5 +231,9 @@ class CurrencyListViewModel @Inject constructor(
                     }
                 }
         }
+    }
+
+    fun resetDashboard() = viewModelScope.launch {
+        dashboardStorage.reset()
     }
 }

@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -55,7 +56,8 @@ class DatabasePreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
     @Named("GenericCloudStorageAuthenticator") private val authenticator: AuthLayerWrapper,
     val database: MoneyWalletDatabase,
-    workDb: WorkDatabase
+    workDb: WorkDatabase,
+    private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
@@ -158,7 +160,9 @@ class DatabasePreferencesViewModel @Inject constructor(
             R.string.prefs_restore_restore_success,
             Toast.LENGTH_LONG
         ).show()
-        PreferencesHelper.resetDashboard(context)
+        CoroutineScope(Dispatchers.IO).launch {
+            dashboardStorage.reset()
+        }
         AppHelper.triggerRebirth(context, MainActivity::class.java)
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("temp.sqlite"))
     }

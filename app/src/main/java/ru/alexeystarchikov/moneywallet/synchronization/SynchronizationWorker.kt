@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -77,7 +78,8 @@ class SynchronizationWorker @AssistedInject constructor(
     @Named("GenericSync") private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
     wdb: WorkDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val dashboardStorage: DashboardTotalsStorage
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
@@ -738,7 +740,7 @@ class SynchronizationWorker @AssistedInject constructor(
 
             // Resetting dashboard data
             if (s1.totalChangesApplied > 0 || clearCurrentData || currencyUpdated) {
-                PreferencesHelper.resetDashboard(applicationContext)
+                dashboardStorage.reset()
                 WidgetHelper.updateAllWidgets(applicationContext)
             }
 

@@ -4,17 +4,24 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.Locale
 
-class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenceAccessor,
+class ApplicationPreferenceAccessorImpl(
+    context: Context,
+    private val dashboardStorage: DashboardTotalsStorage
+) : ApplicationPreferenceAccessor,
     SharedPreferences.OnSharedPreferenceChangeListener {
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
 
@@ -105,21 +112,10 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
     override val transactionOperationsFlow: Flow<TransactionOperations>
         get() = _transactionOperationsFlow.map { transactionOperations }
 
-    override fun resetDashboard() {
-        _preferences.edit { resetDashboard() }
-    }
-
-    private fun SharedPreferences.Editor.resetDashboard() {
-        remove("review_day_income")
-        remove("review_day_expense")
-        remove("review_week_income")
-        remove("review_week_expense")
-        remove("review_month_income")
-        remove("review_month_expense")
-        remove("review_year_income")
-        remove("review_year_expense")
-        remove("review_total_balance")
-        remove("review_last_update_date")
+    private fun resetDashboard() {
+        CoroutineScope(Dispatchers.IO).launch {
+            dashboardStorage.reset()
+        }
     }
 
     init {
