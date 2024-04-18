@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.math.BigDecimal
+import java.util.Date
 
 interface DashboardTotalsAccessor {
+    var lastUpdateDate: Long
     fun updateDailyIncome(transform: (BigDecimal) -> BigDecimal)
     fun updateDailyExpense(transform: (BigDecimal) -> BigDecimal)
     fun updateWeeklyIncome(transform: (BigDecimal) -> BigDecimal)
@@ -26,5 +29,6 @@ interface DashboardTotalsAccessor {
         val YEARLY_EXPENSE_KEY = stringPreferencesKey("yearly_expense")
         val TOTAL_KEY = stringPreferencesKey("total")
         val CHANGES_KEY = booleanPreferencesKey("changes")
+        val LAST_CHANGED_DATE_KEY = longPreferencesKey("last_changed_date")
     }
 }

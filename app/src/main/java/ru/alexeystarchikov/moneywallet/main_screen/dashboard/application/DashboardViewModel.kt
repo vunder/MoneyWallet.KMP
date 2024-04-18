@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -46,7 +47,7 @@ class DashboardViewModel @Inject constructor(
     private val _currentDate = mSavedStateHandle.getStateFlow(
         "Date",
         LocalDate.now()
-    )
+    ).onEach { Log.d("ViewModel", "DashboardViewModel _currentDate=$it") }
 
     private val _valuesResetFlow =
         combine(_currentDate, appPreferenceAccessor.yearlyDashboardValuesMonthFlow)
@@ -150,6 +151,7 @@ class DashboardViewModel @Inject constructor(
     private suspend fun updateValues(forceUpdate: Boolean) {
         dashboardStorage.update { accessor ->
             val calendar = Calendar.getInstance(Locale.getDefault())
+            calendar.timeInMillis = 0//accessor.lastUpdateDate
             val reviewHelper = DashboardHelper(appPreferenceAccessor.yearlyDashboardValuesMonth)
             if (forceUpdate
                 || calendar.time.before(reviewHelper.dayStart)
