@@ -24,39 +24,6 @@ interface PreferenceAccessor {
     // Transactions
     var preserveDecimals: Boolean
     val preserveDecimalsFlow: Flow<Boolean>
-    var showTime: Boolean
-    val showTimeFlow: Flow<Boolean>
-    var dateFormat: String
-    val dateFormatFlow: Flow<String>
-    val timeFormat: String
-    var transactionAutoFill: Boolean
-    val transactionAutoFillFlow: Flow<Boolean>
-    var autoFillingFields: String?
-    val autoFillingFieldsFlow: Flow<String?>
-    var autoCorrectAmount: Boolean
-    val autoCorrectAmountFlow: Flow<Boolean>
-    var useLocationByDefault: Boolean
-    val useLocationByDefaultFlow: Flow<Boolean>
-    var activateReceiverSearch: Boolean
-    val activateReceiverSearchFlow: Flow<Boolean>
-    var activateCategorySearch: Boolean
-    val activateCategorySearchFlow: Flow<Boolean>
-    var activateProjectSearch: Boolean
-    val activateProjectSearchFlow: Flow<Boolean>
-    var useContacts: Boolean
-    val useContactsFlow: Flow<Boolean>
-    var generateTransactionNumber: Boolean
-    val generateTransactionNumberFlow: Flow<Boolean>
-
-    // QR
-    var showQrScanIcon: Boolean
-    val showQrScanIconFlow: Flow<Boolean>
-    var fillSplitsFromReceipt: Boolean
-    val fillSplitsFromReceiptFlow: Flow<Boolean>
-    var fnsLogin: String?
-    val fnsLoginFlow: Flow<String?>
-    var fnsPassword: String?
-    val fnsPasswordFlow: Flow<String?>
 
     // Confirmations
     var exitConfirmation: Boolean

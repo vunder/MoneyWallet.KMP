@@ -5,7 +5,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -14,26 +13,26 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.jupiter.api.Assertions
 import org.mockito.Mockito
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 @ExperimentalCoroutinesApi
 class LoanCalculatorViewModelUnitTest {
     private lateinit var viewModel: LoanCalculatorViewModel
-    private lateinit var preferenceAccessor: PreferenceAccessor
+    private lateinit var preferenceAccessor: TransactionPreferenceAccessor
     private val mainCurrency = Currency()
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
 
     private val testDispatcher = UnconfinedTestDispatcher()
-    private val testScope = TestScope(testDispatcher)
+//    private val testScope = TestScope(testDispatcher)
 
     @Before
     fun setup() {
@@ -48,7 +47,7 @@ class LoanCalculatorViewModelUnitTest {
         Mockito.`when`(internalMock.projectDao).thenReturn(Mockito.mock(ProjectDao::class.java))
         val databaseMock = MoneyWalletDatabase(internalMock)
 
-        preferenceAccessor = Mockito.mock(PreferenceAccessor::class.java)
+        preferenceAccessor = Mockito.mock(TransactionPreferenceAccessor::class.java)
 
         viewModel = LoanCalculatorViewModel(databaseMock, preferenceAccessor)
     }
