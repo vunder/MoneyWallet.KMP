@@ -92,7 +92,7 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
 //            .bindLifecycle(this)
                 .subscribe<SyncNotification> {
                     if (it.tableName == "Budget")
-                        mViewModel.triggerUpdate(it.tableName)
+                        mViewModel.notify(it.tableName)
                 }
         }
 

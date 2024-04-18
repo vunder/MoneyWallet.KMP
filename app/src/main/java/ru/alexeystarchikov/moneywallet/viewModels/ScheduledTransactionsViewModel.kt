@@ -3,8 +3,14 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -32,12 +38,21 @@ import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ScheduledTransactionsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
+    private val _notificationsFlow = MutableSharedFlow<String>(0)
+    private val _triggerFlow = merge(flowOf("ScheduledTransaction"), _notificationsFlow)
+        .filter { it == "ScheduledTransaction" }
+
+    fun notify(name: String) = viewModelScope.launch {
+        _notificationsFlow.emit(name)
+    }
+
     val mainCurrency = database.currencyRepo.mainCurrency
     val schedule = combine(
         database.scheduledTransactionDao.liveScheduleDetails(),
@@ -82,7 +97,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
             }
         }
 
-    val schedules = database.scheduledTransactionDao.getScheduleDetails()
+    val schedules = _triggerFlow
+        .flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() }
         .map { data ->
             val dateFormat = SimpleDateFormat(
                 transactionPrefsAccessor.dateFormat,

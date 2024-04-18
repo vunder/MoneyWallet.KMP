@@ -100,6 +100,8 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
 //            .bindLifecycle(this)
             .subscribe<SyncNotification> { notification ->
                 _notificationsFlow.emit(notification.tableName)
+                scheduleViewModel.notify(notification.tableName)
+                budgetsViewModel.notify(notification.tableName)
             }
     }
 

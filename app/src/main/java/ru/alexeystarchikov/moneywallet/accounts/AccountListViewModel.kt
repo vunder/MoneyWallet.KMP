@@ -3,31 +3,51 @@ package ru.alexeystarchikov.moneywallet.accounts
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
-import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AccountListViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
+    private val _notificationsFlow = MutableSharedFlow<String>()
+    private val _triggerFlow = merge(flowOf("Account"), _notificationsFlow)
+        .filter { it == "Account" }
+
+    fun notify(name: String) {
+        viewModelScope.launch {
+            _notificationsFlow.emit(name)
+        }
+    }
+
     private val accountsFlow
         get() = combine(
-            database.accountRepo.allWithCurrency.map { it.toMutableList() },
+            _triggerFlow
+                .flatMapLatest {
+                    database.accountRepo.allWithCurrencyAndBalance.map { it.toMutableList() }
+                },
 //            database.accountDao.allWithCurrency().map { it.toMutableList() },
             preferenceAccessor.accountsOrderFlow,
             preferenceAccessor.showClosedAccountsFlow
@@ -44,26 +64,12 @@ class AccountListViewModel @Inject constructor(
             }
             accounts.filter { showClosed || it.account.isOpen }
         }
-    private val groupDetailsFlow
-        get() = database.accountRepo.groupsWithDetails
-            .onEach { items ->
-                items
-                    .flatMap { it.accounts }
-                    .filter { it.balance == null }
-//                .distinctBy { it.id }
-                    .forEach(::updateAccountBalance)
-            }
-            .filter { it.all { item -> item.accounts.all { a -> a.balance != null } } }
+    private val groupDetailsFlow = database.accountRepo.groupsWithDetails
 
     val accounts
         get() = preferenceAccessor.showAccountGroupsFlow
             .filter { !it }
-            .flatMapLatest { accountsFlow }
-            .onEach { items ->
-                items.filter { it.account.balance == null }
-                    .forEach { updateAccountBalance(it.account) }
-            }
-            .filter { it.all { item -> item.account.balance != null } }
+            .flatMapLatest { accountsFlow.map { it.toImmutableList() } }
             .onEach {
                 it
                     .filter { account -> account.hasNoCurrency() }
@@ -97,20 +103,5 @@ class AccountListViewModel @Inject constructor(
 
     fun setShowClosedAccounts(value: Boolean) {
         preferenceAccessor.showClosedAccounts = value
-    }
-
-    private fun updateAccountBalance(account: Account) {
-        val balance = database.accountDao.getBalance(account.id)
-        if (account.balance == null || account.balance!!.subtract(balance).abs()
-                .toDouble() > 1e-6
-        ) {
-            Log.d(
-                "accounts list",
-                "viewmodel: [${account.name}] Updating balance from ${account.balance} to $balance"
-            )
-            account.balance = balance
-            database.accountDao.update(account)
-            account.balance = null
-        }
     }
 }

@@ -11,6 +11,9 @@ import android.view.*
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.edit
 import androidx.core.view.MenuProvider
@@ -24,12 +27,14 @@ import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import com.brandongogetap.stickyheaders.StickyLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
@@ -39,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsListScreen
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
@@ -48,7 +54,7 @@ import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @AndroidEntryPoint
-class AccountListFragment : FragmentBase(), MenuProvider {
+class AccountListFragment : ComposableFragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
@@ -66,53 +72,60 @@ class AccountListFragment : FragmentBase(), MenuProvider {
     )
     private var mOptionsMenu: Menu? = null
 
-    private var _binding: FragmentAccountListBinding? = null
-    private val binding get() = _binding!!
+//    private var _binding: FragmentAccountListBinding? = null
+//    private val binding get() = _binding!!
 
     private val mEventsReceiver = EventsReceiver()
     private val mNotificationsFlow = MutableSharedFlow<String>(1)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+//    override fun onCreate(savedInstanceState: Bundle?) {
+//        super.onCreate(savedInstanceState)
+//
+//        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+//    }
 
-        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
+//    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
+//        override fun handleOnBackPressed() {
+//            if (binding.accountListReorderApply.visibility == View.VISIBLE) {
+//                reorderAccount(false)
+//            } else {
+//                this.remove()
+//                activity?.onBackPressedDispatcher?.onBackPressed()
+//            }
+//        }
+//    }
+
+    @Composable
+    override fun ComposableContent() {
+        val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
+
+        AccountsListScreen(accounts = accounts)
     }
 
-    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
-        override fun handleOnBackPressed() {
-            if (binding.accountListReorderApply.visibility == View.VISIBLE) {
-                reorderAccount(false)
-            } else {
-                this.remove()
-                activity?.onBackPressedDispatcher?.onBackPressed()
-            }
-        }
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        // Inflate the layout for this fragment
-        _binding = FragmentAccountListBinding.inflate(inflater, container, false)
-
-        val helper = TouchHelper(mAdapter)
-        mAdapter.touchHelper = ItemTouchHelper(helper).apply {
-            attachToRecyclerView(binding.accountRecyclerView)
-        }
-
-        binding.buttonAdd.setOnClickListener {
-            if (preferenceAccessor.showAccountGroups) {
-                val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
-                startActivity(accountGroupEditIntent)
-            } else {
-                val accountEditIntent = AccountEditActivity.newIntent(context)
-                startActivity(accountEditIntent)
-            }
-        }
-
-        return binding.root
-    }
+//    override fun onCreateView(
+//        inflater: LayoutInflater, container: ViewGroup?,
+//        savedInstanceState: Bundle?
+//    ): View {
+//        // Inflate the layout for this fragment
+//        _binding = FragmentAccountListBinding.inflate(inflater, container, false)
+//
+//        val helper = TouchHelper(mAdapter)
+//        mAdapter.touchHelper = ItemTouchHelper(helper).apply {
+//            attachToRecyclerView(binding.accountRecyclerView)
+//        }
+//
+//        binding.buttonAdd.setOnClickListener {
+//            if (preferenceAccessor.showAccountGroups) {
+//                val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
+//                startActivity(accountGroupEditIntent)
+//            } else {
+//                val accountEditIntent = AccountEditActivity.newIntent(context)
+//                startActivity(accountEditIntent)
+//            }
+//        }
+//
+//        return binding.root
+//    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -124,26 +137,27 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 Log.d("accounts", "SyncNotification for '${it.tableName}'")
                 if (it.tableName == "Account")
                     mNotificationsFlow.emit(it.tableName)
+                viewModel.notify(it.tableName)
                 mDatabase.notifyTableChange(it.tableName)
             }
 
-        lifecycleScope.launch {
-            preferenceAccessor.showAccountGroupsFlow.collect {
-                if (it) {
-                    binding.accountRecyclerView.layoutManager =
-                        StickyLayoutManager(context, mGroupsAdapter).apply {
-                            elevateHeaders(true)
-                        }
-                    binding.accountRecyclerView.adapter = mGroupsAdapter
-                    binding.noAccountGroups.visibility =
-                        if (mGroupsAdapter.itemCount == 0) View.VISIBLE else View.GONE
-                } else {
-                    binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
-                    binding.accountRecyclerView.adapter = mAdapter
-                    binding.noAccountGroups.visibility = View.GONE
-                }
-            }
-        }
+//        lifecycleScope.launch {
+//            preferenceAccessor.showAccountGroupsFlow.collect {
+//                if (it) {
+//                    binding.accountRecyclerView.layoutManager =
+//                        StickyLayoutManager(context, mGroupsAdapter).apply {
+//                            elevateHeaders(true)
+//                        }
+//                    binding.accountRecyclerView.adapter = mGroupsAdapter
+//                    binding.noAccountGroups.visibility =
+//                        if (mGroupsAdapter.itemCount == 0) View.VISIBLE else View.GONE
+//                } else {
+//                    binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
+//                    binding.accountRecyclerView.adapter = mAdapter
+//                    binding.noAccountGroups.visibility = View.GONE
+//                }
+//            }
+//        }
 
         lifecycleScope.launch {
             preferenceAccessor.showClosedAccountsFlow.collect {
@@ -178,8 +192,8 @@ class AccountListFragment : FragmentBase(), MenuProvider {
                 }
                 .collect { (accounts, currencies) ->
                     mGroupsAdapter.setItems(accounts, currencies)
-                    binding.noAccountGroups.visibility =
-                        if (accounts.isEmpty()) View.VISIBLE else View.GONE
+//                    binding.noAccountGroups.visibility =
+//                        if (accounts.isEmpty()) View.VISIBLE else View.GONE
                 }
         }
 
@@ -279,9 +293,9 @@ class AccountListFragment : FragmentBase(), MenuProvider {
             R.id.menu_account_list_reorder -> {
                 mAdapter.reorderMode = true
                 menuItem.isEnabled = false
-                binding.buttonAdd.visibility = View.GONE
-                binding.accountListReorderApply.visibility = View.VISIBLE
-                binding.accountListReorderApply.setOnClickListener { reorderAccount(true) }
+//                binding.buttonAdd.visibility = View.GONE
+//                binding.accountListReorderApply.visibility = View.VISIBLE
+//                binding.accountListReorderApply.setOnClickListener { reorderAccount(true) }
                 mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.isEnabled = false
                 return true
             }
@@ -289,10 +303,10 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         return false
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
+//    override fun onDestroyView() {
+//        super.onDestroyView()
+//        _binding = null
+//    }
 
     private fun switchToGroups() {
         PreferencesHelper.setShowGroupOfAccounts(requireContext(), true)
@@ -335,9 +349,9 @@ class AccountListFragment : FragmentBase(), MenuProvider {
         }
         mAdapter.reorderMode = false
         mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true
-        binding.accountListReorderApply.setOnClickListener(null)
-        binding.accountListReorderApply.visibility = View.GONE
-        binding.buttonAdd.visibility = View.VISIBLE
+//        binding.accountListReorderApply.setOnClickListener(null)
+//        binding.accountListReorderApply.visibility = View.GONE
+//        binding.buttonAdd.visibility = View.VISIBLE
     }
 
     private fun accountClick(view: View, account: AccountWithCurrency) {
