@@ -57,7 +57,7 @@ class TransactionSplitsFragment : TransactionFragmentBase(), MenuProvider {
         super.onViewCreated(view, savedInstanceState)
 
         val accountCurrency = viewModel.currencyFlow.onEach {
-            it.setPreserveDecimals(preferenceAccessor.preserveDecimals)
+            it.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals)
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {

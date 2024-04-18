@@ -14,28 +14,29 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
-import java.util.*
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
 class AccountEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: TransactionPreferenceAccessor,
+    private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
     private var accountId = emptyGuid()
     var currency: Currency? = null
@@ -242,7 +243,10 @@ class AccountEditViewModel @Inject constructor(
             val needResetDashboard =
                 database.accountDao[accountId]!!.isConsiderBalance != account.isConsiderBalance
             database.accountDao.update(account)
-            if (needResetDashboard) PreferencesHelper.resetDashboard(context)
+            if (needResetDashboard)
+                viewModelScope.launch {
+                    dashboardStorage.reset()
+                }
         } else {
             database.accountDao.add(account)
             if (initialBalance!!.compareTo(BigDecimal.ZERO) != 0) {

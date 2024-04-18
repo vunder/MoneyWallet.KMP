@@ -58,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
@@ -89,6 +90,9 @@ class MainActivity : AppCompatActivity(), MenuProvider {
 
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
+
+    @Inject
+    lateinit var dashboardStorage: DashboardTotalsStorage
 
     private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
@@ -209,7 +213,8 @@ class MainActivity : AppCompatActivity(), MenuProvider {
                 PreferencesHelper.restoreValues(
                     this,
                     database.optionDao.all,
-                    database.openHelper.writableDatabase
+                    database.openHelper.writableDatabase,
+                    dashboardStorage
                 )
             } catch (exception: java.lang.IllegalStateException) {
                 CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")

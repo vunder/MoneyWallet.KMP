@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
@@ -40,6 +41,9 @@ import javax.inject.Inject
 class DashboardFragment : ComposableFragmentBase(), MenuProvider {
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
+
+    @Inject
+    lateinit var transactionPreferenceAccessor: TransactionPreferenceAccessor
 
     private val viewModel: DashboardViewModel by activityViewModels()
     private val scheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
@@ -107,7 +111,7 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_dashboard, menu)
-        menu.findItem(R.id.dashboard_scan_qr_code)?.isVisible = preferenceAccessor.showQrScanIcon
+        menu.findItem(R.id.dashboard_scan_qr_code)?.isVisible = transactionPreferenceAccessor.showQrScanIcon
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {

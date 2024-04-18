@@ -34,10 +34,11 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
@@ -65,6 +66,9 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
     @Inject
     lateinit var locationObserver: LocationObserver
+
+    @Inject
+    lateinit var transactionPreferenceAccessor: TransactionPreferenceAccessor
 
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
@@ -105,7 +109,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                     scheduleMode,
                     editAndExecute,
                     requireArguments(),
-                    preferenceAccessor.generateTransactionNumber
+                    transactionPreferenceAccessor.generateTransactionNumber
                 )
             } catch (_: NoAccountsException) {
                 AlertDialog.Builder(requireContext())
@@ -221,7 +225,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_transaction, menu)
-        menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible = preferenceAccessor.showQrScanIcon
+        menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible = transactionPreferenceAccessor.showQrScanIcon
         optionsMenu = menu
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -453,10 +457,10 @@ class TransactionFragment : FragmentBase(), MenuProvider {
     }
 
     private fun scanSplits(receiptInfo: ReceiptInfo) {
-        if (!preferenceAccessor.fillSplitsFromReceipt)
+        if (!transactionPreferenceAccessor.fillSplitsFromReceipt)
             return
-        val login = preferenceAccessor.fnsLogin
-        val password = preferenceAccessor.fnsPassword
+        val login = transactionPreferenceAccessor.fnsLogin
+        val password = transactionPreferenceAccessor.fnsPassword
 
         if (login.isNullOrEmpty() || password.isNullOrEmpty()) {
             AlertDialog.Builder(requireContext())

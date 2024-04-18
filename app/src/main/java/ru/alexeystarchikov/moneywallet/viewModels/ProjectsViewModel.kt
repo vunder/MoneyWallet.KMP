@@ -12,6 +12,7 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.UUID
@@ -20,7 +21,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ProjectsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val transactionPreferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
@@ -111,5 +113,5 @@ class ProjectsViewModel @Inject constructor(
     }
 
     val activateProjectSearch
-        get() = preferenceAccessor.activateProjectSearch
+        get() = transactionPreferenceAccessor.activateProjectSearch
 }
