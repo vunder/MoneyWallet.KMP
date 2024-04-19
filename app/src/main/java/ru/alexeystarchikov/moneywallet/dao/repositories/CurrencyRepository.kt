@@ -50,7 +50,7 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
 
     val mainCurrency by lazy {
         observeAll
-            .map { it.first { i -> i.isMain } }
+            .map { it.firstOrNull { i -> i.isMain } ?: Currency.UNKNOWN }
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
     }
 
