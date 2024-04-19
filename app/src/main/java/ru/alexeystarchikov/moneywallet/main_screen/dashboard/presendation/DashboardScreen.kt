@@ -279,7 +279,7 @@ fun DashboardScreen(
                 items(items = budgets, key = { it.id }) {
                     BudgetItem(
                         modifier = Modifier
-                            .padding(4.dp)
+                            .padding(vertical = 8.dp)
                             .animateItemPlacement(),
                         name = it.name,
                         balance = it.balanceText,
