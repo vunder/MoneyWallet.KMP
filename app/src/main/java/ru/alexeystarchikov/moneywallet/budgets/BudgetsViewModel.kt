@@ -42,7 +42,7 @@ class BudgetsViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
-    private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
+    private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow.filter { it == "Budget" })
     private val _order = mutableListOf<UUID>()
     private val _orderChangedFlow = MutableStateFlow(0)
 
@@ -129,11 +129,10 @@ class BudgetsViewModel @Inject constructor(
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val budgets
-        get() = _triggerFlow
-            .flatMapLatest { _budgetsFlow }
-            .map { it.toImmutableList() }
-            .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+    val budgets = _triggerFlow
+        .flatMapLatest { _budgetsFlow }
+        .map { it.toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     fun delete(budgetId: UUID) {
         val budget = database.budgetDao[budgetId]!!
