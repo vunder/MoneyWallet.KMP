@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -26,15 +27,14 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountEditActivity
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(FlowPreview::class)
 @Composable
 fun AccountsListScreen(
-    accounts: ImmutableList<AccountWithCurrency>
+    accounts: ImmutableList<AccountUiModel>
 ) {
     val lazyListState = rememberLazyListState()
 
@@ -68,6 +68,9 @@ fun AccountsListScreen(
                 .padding(16.dp),
             state = lazyListState
         ) {
+            items(items = accounts, key = { it.id }) {
+                //
+            }
         }
     }
 }

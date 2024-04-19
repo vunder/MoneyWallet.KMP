@@ -8,7 +8,6 @@ import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.Log
 import android.view.*
-import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
 import androidx.compose.runtime.Composable
@@ -21,11 +20,8 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.PreferenceManager
-import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
-import com.brandongogetap.stickyheaders.StickyLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,15 +31,14 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
-import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountListBinding
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsListScreen
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
@@ -158,44 +153,44 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
 //                }
 //            }
 //        }
-
-        lifecycleScope.launch {
-            preferenceAccessor.showClosedAccountsFlow.collect {
-                mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = !it
-                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = it
-            }
-        }
-
-        lifecycleScope.launch {
-            Log.d("accounts", "Subscribing to list of accounts")
-            merge(
-                flowOf("Account"),
-                mNotificationsFlow.onEach {
-                    Log.d("accounts", "New item in mNotificationsFlow: '${it}'")
-                }
-            )
-                .flatMapLatest { viewModel.accounts }
-                .collect {
-                    Log.d("accounts", "Setting accounts")
-                    mAdapter.setItems(it)
-                }
-        }
-
-        lifecycleScope.launch {
-            val preserveDecimals = preferenceAccessor.preserveDecimals
-            merge(flowOf("Account"), mNotificationsFlow)
-                .flatMapLatest { viewModel.accountGroups }
-                .onEach {
-                    it.second.forEach { c ->
-                        c.currency.setPreserveDecimals(preserveDecimals)
-                    }
-                }
-                .collect { (accounts, currencies) ->
-                    mGroupsAdapter.setItems(accounts, currencies)
+//
+//        lifecycleScope.launch {
+//            preferenceAccessor.showClosedAccountsFlow.collect {
+//                mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = !it
+//                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = it
+//            }
+//        }
+//
+//        lifecycleScope.launch {
+//            Log.d("accounts", "Subscribing to list of accounts")
+//            merge(
+//                flowOf("Account"),
+//                mNotificationsFlow.onEach {
+//                    Log.d("accounts", "New item in mNotificationsFlow: '${it}'")
+//                }
+//            )
+//                .flatMapLatest { viewModel.accounts }
+//                .collect {
+//                    Log.d("accounts", "Setting accounts")
+//                    mAdapter.setItems(it)
+//                }
+//        }
+//
+//        lifecycleScope.launch {
+//            val preserveDecimals = preferenceAccessor.preserveDecimals
+//            merge(flowOf("Account"), mNotificationsFlow)
+//                .flatMapLatest { viewModel.accountGroups }
+//                .onEach {
+//                    it.second.forEach { c ->
+//                        c.currency.setPreserveDecimals(preserveDecimals)
+//                    }
+//                }
+//                .collect { (accounts, currencies) ->
+//                    mGroupsAdapter.setItems(accounts, currencies)
 //                    binding.noAccountGroups.visibility =
 //                        if (accounts.isEmpty()) View.VISIBLE else View.GONE
-                }
-        }
+//                }
+//        }
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }

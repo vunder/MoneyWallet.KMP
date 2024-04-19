@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts
+package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
@@ -19,8 +19,11 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
@@ -68,15 +71,28 @@ class AccountListViewModel @Inject constructor(
         }
     private val groupDetailsFlow = database.accountRepo.groupsWithDetails
 
-    val accounts
-        get() = preferenceAccessor.showAccountGroupsFlow
-            .filter { !it }
-            .flatMapLatest { accountsFlow.map { it.toImmutableList() } }
-            .onEach {
-                it
-                    .filter { account -> account.hasNoCurrency() }
-                    .forEach { account -> account.currency = Currency.UNKNOWN }
-            }
+    val accounts = accountsFlow
+        .onEach {
+            it
+                .filter { account -> account.hasNoCurrency() }
+                .forEach { account -> account.currency = Currency.UNKNOWN }
+        }
+        .map { accounts ->
+            accounts
+                .map {
+                    AccountUiModel(
+                        id = it.account.id,
+                        name = it.account.name,
+                        type = it.account.type,
+                        image = it.account.image,
+                        balance = AccountBalance(
+                            it.account.balance ?: BigDecimal.ZERO,
+                            it.currency.amountToText(it.account.balance)
+                        )
+                    )
+                }
+                .toImmutableList()
+        }
 
     val accountGroups
         get() = combine(
