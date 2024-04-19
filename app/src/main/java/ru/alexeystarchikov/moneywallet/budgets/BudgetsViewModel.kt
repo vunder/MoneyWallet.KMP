@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,9 +19,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -33,7 +32,9 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.math.BigDecimal
 import java.math.MathContext
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -50,10 +51,8 @@ class BudgetsViewModel @Inject constructor(
         _notificationsFlow.emit(name)
     }
 
-    val allBudgets = database.budgetDao.allObservable
-
     private val _budgetsFlow = combine(
-        allBudgets,
+        database.budgetDao.allObservable,
         database.currencyRepo.mainCurrency
     ) { budgets, currency ->
         val today = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }.time
