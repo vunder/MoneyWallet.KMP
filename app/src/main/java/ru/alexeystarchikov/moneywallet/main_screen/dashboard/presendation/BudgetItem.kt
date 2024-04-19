@@ -1,12 +1,14 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
 import android.content.res.Configuration
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -30,8 +32,7 @@ fun BudgetItem(
 ) {
     val percentText =
         remember(percent) { String.format(Locale.getDefault(), "%.2f%%", percent * 100) }
-    val animatedPercent =
-        min(percent, 1f)// by animateFloatAsState(targetValue = percent, label = "percent")
+    val animatedPercent by animateFloatAsState(targetValue = min(percent, 1f), label = "percent")
 
     Row(
         modifier = Modifier
