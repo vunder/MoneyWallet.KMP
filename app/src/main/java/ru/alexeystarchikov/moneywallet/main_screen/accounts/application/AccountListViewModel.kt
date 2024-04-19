@@ -80,7 +80,7 @@ class AccountListViewModel @Inject constructor(
         .map { accounts ->
             accounts
                 .map {
-                    AccountUiModel(
+                    AccountUiModel.GenericAccountUiModel(
                         id = it.account.id,
                         name = it.account.name,
                         type = it.account.type,

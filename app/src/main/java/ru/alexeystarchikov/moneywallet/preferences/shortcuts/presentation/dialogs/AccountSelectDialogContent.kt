@@ -105,19 +105,19 @@ private fun PreviewAccountSelectDialogContent() {
     AppTheme {
         AccountSelectDialogContent(
             accounts = listOf(
-                AccountUiModel(
+                AccountUiModel.GenericAccountUiModel(
                     id = UUID.randomUUID(),
                     name = "Bank account",
                     type = AccountType.BankAccount,
                     balance = AccountBalance(BigDecimal(144.2), "$144.2")
                 ),
-                AccountUiModel(
+                AccountUiModel.GenericAccountUiModel(
                     id = UUID.randomUUID(),
                     name = "Cash",
                     type = AccountType.Cash,
                     balance = AccountBalance(BigDecimal.ZERO, "0p.")
                 ),
-                AccountUiModel(
+                AccountUiModel.GenericAccountUiModel(
                     id = UUID.randomUUID(),
                     name = "Credit Card",
                     type = AccountType.CreditCard,

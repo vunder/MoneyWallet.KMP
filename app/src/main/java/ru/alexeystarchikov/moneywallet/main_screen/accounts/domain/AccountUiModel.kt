@@ -5,10 +5,50 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.util.UUID
 
 @Immutable
-data class AccountUiModel(
-    val id: UUID,
-    val name: String,
-    val type: AccountType,
-    val image: ByteArray? = null,
+sealed interface AccountUiModel {
+    val id: UUID
+    val name: String
+    val type: AccountType
+    val image: ByteArray?
     val balance: AccountBalance
-)
+    val isOpen: Boolean
+
+    class GenericAccountUiModel(
+        override val id: UUID,
+        override val name: String,
+        override val type: AccountType,
+        override val image: ByteArray? = null,
+        override val balance: AccountBalance,
+        override val isOpen: Boolean = true
+    ) : AccountUiModel
+
+    class CreditCardAccountUiModel(
+        override val id: UUID,
+        override val name: String,
+        override val image: ByteArray? = null,
+        override val balance: AccountBalance,
+        override val isOpen: Boolean = true
+    ) : AccountUiModel {
+        override val type = AccountType.CreditCard
+    }
+
+    class DebitCardAccountUiModel(
+        override val id: UUID,
+        override val name: String,
+        override val image: ByteArray? = null,
+        override val balance: AccountBalance,
+        override val isOpen: Boolean = true
+    ) : AccountUiModel {
+        override val type = AccountType.DebitCard
+    }
+
+    data class LoanAccountUiModel(
+        override val id: UUID,
+        override val name: String,
+        override val image: ByteArray? = null,
+        override val balance: AccountBalance,
+        override val isOpen: Boolean = true
+    ) : AccountUiModel {
+        override val type = AccountType.Loan
+    }
+}
