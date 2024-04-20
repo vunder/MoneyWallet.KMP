@@ -29,19 +29,22 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.accounts.AccountEditActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.util.UUID
 
 @OptIn(FlowPreview::class)
 @Composable
 fun AccountsListScreen(
-    accounts: ImmutableList<AccountUiModel>
+    accounts: ImmutableList<AccountUiModel>,
+    onClick: (UUID, AccountType) -> Unit
 ) {
     val lazyListState = rememberLazyListState()
+    val localContext = LocalContext.current
 
     Scaffold(
         floatingActionButton = {
             var fabVisibility by remember { mutableStateOf(true) }
-            val localContext = LocalContext.current
 
             LaunchedEffect(Unit) {
                 snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
@@ -73,21 +76,21 @@ fun AccountsListScreen(
                         CreditCardListItem(
                             modifier = Modifier.padding(16.dp),
                             item = it,
-                            onClick = {}
+                            onClick = { onClick(it.id, it.type) }
                         )
 
                     is AccountUiModel.LoanAccountUiModel ->
                         LoanListItem(
                             modifier = Modifier.padding(16.dp),
                             item = it,
-                            onClick = {}
+                            onClick = { onClick(it.id, it.type) }
                         )
 
                     else ->
                         AccountListItem(
                             modifier = Modifier.padding(16.dp),
                             item = it,
-                            onClick = {}
+                            onClick = { onClick(it.id, it.type) }
                         )
                 }
             }
@@ -99,6 +102,6 @@ fun AccountsListScreen(
 @Composable
 private fun PreviewAccountsListScreen() {
     AppTheme {
-        AccountsListScreen(accounts = persistentListOf())
+        AccountsListScreen(accounts = persistentListOf(), onClick = { _, _ -> })
     }
 }

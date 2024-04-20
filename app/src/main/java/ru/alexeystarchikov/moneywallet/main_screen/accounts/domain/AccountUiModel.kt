@@ -45,7 +45,7 @@ sealed interface AccountUiModel {
         override val type = AccountType.DebitCard
     }
 
-    data class LoanAccountUiModel(
+    class LoanAccountUiModel(
         override val id: UUID,
         override val name: String,
         override val image: ByteArray? = null,

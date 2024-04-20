@@ -6,8 +6,10 @@ import android.graphics.drawable.Animatable2
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.graphics.drawable.Drawable
 import android.os.Bundle
-import android.util.Log
-import android.view.*
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
 import androidx.compose.runtime.Composable
@@ -25,26 +27,24 @@ import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
-import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsListScreen
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -71,7 +71,6 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
 //    private val binding get() = _binding!!
 
     private val mEventsReceiver = EventsReceiver()
-    private val mNotificationsFlow = MutableSharedFlow<String>(1)
 
 //    override fun onCreate(savedInstanceState: Bundle?) {
 //        super.onCreate(savedInstanceState)
@@ -94,7 +93,14 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
     override fun ComposableContent() {
         val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
 
-        AccountsListScreen(accounts = accounts)
+        AccountsListScreen(
+            accounts = accounts,
+            onClick = { id, type ->
+                viewModel.setAccountId(id)
+                val intent = AccountDetailsActivity.newIntent(requireContext(), id, type)
+                requireContext().startActivity(intent)
+            }
+        )
     }
 
 //    override fun onCreateView(
@@ -125,17 +131,6 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        Log.d("accounts", "Subscribing to bus events")
-        mEventsReceiver
-//            .bindLifecycle(this)
-            .subscribe<SyncNotification> {
-                Log.d("accounts", "SyncNotification for '${it.tableName}'")
-                if (it.tableName == "Account")
-                    mNotificationsFlow.emit(it.tableName)
-                viewModel.notify(it.tableName)
-                mDatabase.notifyTableChange(it.tableName)
-            }
-
 //        lifecycleScope.launch {
 //            preferenceAccessor.showAccountGroupsFlow.collect {
 //                if (it) {
@@ -159,21 +154,6 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
 //                mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = !it
 //                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = it
 //            }
-//        }
-//
-//        lifecycleScope.launch {
-//            Log.d("accounts", "Subscribing to list of accounts")
-//            merge(
-//                flowOf("Account"),
-//                mNotificationsFlow.onEach {
-//                    Log.d("accounts", "New item in mNotificationsFlow: '${it}'")
-//                }
-//            )
-//                .flatMapLatest { viewModel.accounts }
-//                .collect {
-//                    Log.d("accounts", "Setting accounts")
-//                    mAdapter.setItems(it)
-//                }
 //        }
 //
 //        lifecycleScope.launch {

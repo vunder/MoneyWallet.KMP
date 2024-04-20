@@ -80,7 +80,7 @@ class AccountListViewModelUnitTest {
         dashboardStorage = Mockito.mock(DashboardTotalsStorage::class.java)
 
         sut = AccountListViewModel(
-            SavedStateHandle(),
+//            SavedStateHandle(),
             MoneyWalletDatabase(dbMock),
             preferenceAccessor,
             dashboardStorage

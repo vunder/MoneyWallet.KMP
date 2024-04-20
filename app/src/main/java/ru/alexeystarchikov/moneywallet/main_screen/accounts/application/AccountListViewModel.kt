@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
@@ -26,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
@@ -35,7 +38,6 @@ import kotlin.math.min
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AccountListViewModel @Inject constructor(
-    private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage
@@ -173,6 +175,10 @@ class AccountListViewModel @Inject constructor(
             Pair(groups, currenciesWithDetails)
         }
 
+    fun setAccountId(value: UUID) {
+        preferenceAccessor.lastUsedAccountId = value
+    }
+
     fun setViewGroups(value: Boolean) {
         preferenceAccessor.showAccountGroups = value
     }
@@ -187,5 +193,13 @@ class AccountListViewModel @Inject constructor(
 
     fun resetDashboard() = viewModelScope.launch {
         dashboardStorage.reset()
+    }
+
+    init {
+        EventsReceiver()
+            .subscribe<SyncNotification> {
+                notify(it.tableName)
+                database.notifyTableChange(it.tableName)
+            }
     }
 }
