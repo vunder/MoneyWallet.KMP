@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,15 +24,17 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.util.UUID
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AccountListItem(
     item: AccountUiModel,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .then(modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -102,7 +105,8 @@ private fun PreviewAccountListItem() {
                 type = AccountType.Loan,
                 balance = AccountBalance.ZERO
             ),
-            onClick = {}
+            onClick = {},
+            onLongClick = {}
         )
     }
 }
@@ -119,7 +123,8 @@ private fun PreviewClosedAccountListItem() {
                 balance = AccountBalance.ZERO,
                 isOpen = false
             ),
-            onClick = {}
+            onClick = {},
+            onLongClick = {}
         )
     }
 }

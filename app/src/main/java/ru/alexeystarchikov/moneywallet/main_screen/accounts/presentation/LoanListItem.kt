@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,15 +24,17 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
 import java.util.UUID
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LoanListItem(
     item: AccountUiModel.LoanAccountUiModel,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
 ) {
     Row(
         modifier = Modifier
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .then(modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -97,7 +100,8 @@ private fun PreviewLoanListItem() {
                 name = "Some account",
                 balance = AccountBalance.ZERO
             ),
-            onClick = {}
+            onClick = {},
+            onLongClick = {}
         )
     }
 }
@@ -113,7 +117,8 @@ private fun PreviewLoanYouOweListItem() {
                 balance = AccountBalance(BigDecimal(10), "$10"),
                 owe = false
             ),
-            onClick = {}
+            onClick = {},
+            onLongClick = {}
         )
     }
 }
@@ -129,7 +134,8 @@ private fun PreviewLoanOwesYouListItem() {
                 balance = AccountBalance(BigDecimal(10), "$10"),
                 owe = true
             ),
-            onClick = {}
+            onClick = {},
+            onLongClick = {}
         )
     }
 }
@@ -145,7 +151,8 @@ private fun PreviewClosedLoanListItem() {
                 balance = AccountBalance.ZERO,
                 isOpen = false
             ),
-            onClick = {}
+            onClick = {},
+            onLongClick = {}
         )
     }
 }

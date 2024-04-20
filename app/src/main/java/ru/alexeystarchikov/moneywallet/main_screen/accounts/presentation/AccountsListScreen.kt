@@ -77,21 +77,24 @@ fun AccountsListScreen(
                         CreditCardListItem(
                             modifier = Modifier.padding(16.dp).animateItemPlacement(),
                             item = it,
-                            onClick = { onClick(it.id, it.type) }
+                            onClick = { onClick(it.id, it.type) },
+                            onLongClick = {}
                         )
 
                     is AccountUiModel.LoanAccountUiModel ->
                         LoanListItem(
                             modifier = Modifier.padding(16.dp).animateItemPlacement(),
                             item = it,
-                            onClick = { onClick(it.id, it.type) }
+                            onClick = { onClick(it.id, it.type) },
+                            onLongClick = {}
                         )
 
                     else ->
                         AccountListItem(
                             modifier = Modifier.padding(16.dp).animateItemPlacement(),
                             item = it,
-                            onClick = { onClick(it.id, it.type) }
+                            onClick = { onClick(it.id, it.type) },
+                            onLongClick = {}
                         )
                 }
             }
