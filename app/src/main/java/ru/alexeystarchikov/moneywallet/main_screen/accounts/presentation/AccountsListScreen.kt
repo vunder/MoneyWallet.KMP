@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,7 +11,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,11 +68,21 @@ fun AccountsListScreen(
             state = lazyListState
         ) {
             items(items = accounts, key = { it.id }) {
-                AccountListItem(
-                    modifier = Modifier.padding(16.dp),
-                    item = it,
-                    onClick = {}
-                )
+                when (it) {
+                    is AccountUiModel.CreditCardAccountUiModel ->
+                        CreditCardListItem(
+                            modifier = Modifier.padding(16.dp),
+                            item = it,
+                            onClick = {}
+                        )
+
+                    else ->
+                        AccountListItem(
+                            modifier = Modifier.padding(16.dp),
+                            item = it,
+                            onClick = {}
+                        )
+                }
             }
         }
     }

@@ -125,3 +125,20 @@ private fun PreviewAccountListItem() {
         )
     }
 }
+
+@PreviewLightDark
+@Composable
+private fun PreviewClosedAccountListItem() {
+    AppTheme {
+        AccountListItem(
+            item = AccountUiModel.GenericAccountUiModel(
+                id = UUID.randomUUID(),
+                name = "Some account",
+                type = AccountType.Loan,
+                balance = AccountBalance.ZERO,
+                isOpen = false
+            ),
+            onClick = {}
+        )
+    }
+}
