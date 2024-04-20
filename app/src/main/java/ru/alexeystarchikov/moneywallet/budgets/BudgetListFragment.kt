@@ -101,22 +101,17 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
 
         Scaffold(
             floatingActionButton = {
-                if (_isReordering) {
-                    FloatingActionButton(onClick = {
+                FloatingActionButton(onClick = {
+                    if (_isReordering) {
                         mViewModel.applyOrder()
                         _isReordering = false
                         _optionsMenu?.findItem(R.id.menu_budget_list_reorder)?.isEnabled = true
-                    }) {
-                        Icon(Icons.Default.Done, "")
-                    }
-
-                } else {
-                    FloatingActionButton(onClick = {
+                    } else {
                         val budgetIntent = BudgetActivity.newIntent(context, emptyGuid())
                         startActivity(budgetIntent)
-                    }) {
-                        Icon(Icons.Default.Add, "")
                     }
+                }) {
+                    Icon(if (_isReordering) Icons.Default.Done else Icons.Default.Add, "")
                 }
             }
         ) { innerPaddings ->
