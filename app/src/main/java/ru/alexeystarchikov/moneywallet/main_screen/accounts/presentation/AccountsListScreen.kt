@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,7 +34,7 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.UUID
 
-@OptIn(FlowPreview::class)
+@OptIn(FlowPreview::class, ExperimentalFoundationApi::class)
 @Composable
 fun AccountsListScreen(
     accounts: ImmutableList<AccountUiModel>,
@@ -74,21 +75,21 @@ fun AccountsListScreen(
                 when (it) {
                     is AccountUiModel.CreditCardAccountUiModel ->
                         CreditCardListItem(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(16.dp).animateItemPlacement(),
                             item = it,
                             onClick = { onClick(it.id, it.type) }
                         )
 
                     is AccountUiModel.LoanAccountUiModel ->
                         LoanListItem(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(16.dp).animateItemPlacement(),
                             item = it,
                             onClick = { onClick(it.id, it.type) }
                         )
 
                     else ->
                         AccountListItem(
-                            modifier = Modifier.padding(16.dp),
+                            modifier = Modifier.padding(16.dp).animateItemPlacement(),
                             item = it,
                             onClick = { onClick(it.id, it.type) }
                         )
