@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
@@ -37,6 +38,7 @@ class AccountListViewModelUnitTest {
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var currencyRateDaoMock: CurrencyRateDao
     private lateinit var preferenceAccessor: PreferenceAccessor
+    private lateinit var dashboardStorage: DashboardTotalsStorage
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
@@ -70,7 +72,14 @@ class AccountListViewModelUnitTest {
         Mockito.`when`(preferenceAccessor.showClosedAccountsFlow)
             .thenReturn(flowOf(true))
 
-        sut = AccountListViewModel(SavedStateHandle(), MoneyWalletDatabase(dbMock), preferenceAccessor)
+        dashboardStorage = Mockito.mock(DashboardTotalsStorage::class.java)
+
+        sut = AccountListViewModel(
+            SavedStateHandle(),
+            MoneyWalletDatabase(dbMock),
+            preferenceAccessor,
+            dashboardStorage
+        )
     }
 
     @Test
@@ -124,12 +133,12 @@ class AccountListViewModelUnitTest {
         Assert.assertEquals(
             "First account has wrong balance",
             BigDecimal(1),
-            accounts[0].account.balance
+            accounts[0].balance.value
         )
         Assert.assertEquals(
             "Second account has wrong balance",
             BigDecimal(2),
-            accounts[1].account.balance
+            accounts[1].balance.value
         )
         Mockito.verify(accountDaoMock, Mockito.never()).getBalance(any(UUID::class.java))
         Mockito.verify(accountDaoMock, Mockito.never()).update(any(Account::class.java))
@@ -237,7 +246,7 @@ class AccountListViewModelUnitTest {
         Assert.assertArrayEquals(
             "Should have open accounts",
             arrayOf("a1", "a3"),
-            accounts.map { it.account.name }.toTypedArray()
+            accounts.map { it.name }.toTypedArray()
         )
     }
 
