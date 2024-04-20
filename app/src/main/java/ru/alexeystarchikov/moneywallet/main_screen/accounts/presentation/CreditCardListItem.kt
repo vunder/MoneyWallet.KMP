@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,17 +13,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -44,22 +38,7 @@ fun CreditCardListItem(
             .then(modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (item.image != null) {
-            val bitmap = decodeSampledBitmapFromResource(item.image, 100, 100).asImageBitmap()
-            Image(
-                modifier = Modifier.size(64.dp),
-                bitmap = bitmap,
-                contentScale = ContentScale.Crop,
-                contentDescription = null
-            )
-        } else {
-            Image(
-                modifier = Modifier.size(64.dp),
-                painter = painterResource(id = item.type.getImageResource()),
-                contentScale = ContentScale.Crop,
-                contentDescription = null
-            )
-        }
+        AccountImage(item)
 
         Spacer(Modifier.size(8.dp))
 
