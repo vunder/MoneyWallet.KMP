@@ -44,7 +44,6 @@ class BudgetsViewModel @Inject constructor(
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
     private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow.filter { it == "Budget" })
-    private val _order = mutableListOf<UUID>()
     private val _orderChangedFlow = MutableStateFlow(0)
 
     fun notify(name: String) = viewModelScope.launch {
@@ -143,17 +142,11 @@ class BudgetsViewModel @Inject constructor(
         GlobalBus.post(DataChangeNotification("Budget", budget))
     }
 
-    fun updateOrder(order: List<UUID>) {
-        _order.clear()
-        _order.addAll(order)
-    }
-
-    fun applyOrder() {
-        if (_order.isEmpty())
+    fun applyOrder(order: List<UUID>) {
+        if (order.isEmpty())
             return
 
-        preferenceAccessor.budgetsOrder = _order
-        _order.clear()
+        preferenceAccessor.budgetsOrder = order
         _orderChangedFlow.update { it + 1 }
     }
 

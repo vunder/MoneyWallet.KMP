@@ -12,6 +12,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
@@ -48,6 +50,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import org.burnoutcrew.reorderable.ReorderableItem
 import org.burnoutcrew.reorderable.detectReorder
 import org.burnoutcrew.reorderable.rememberReorderableLazyListState
 import org.burnoutcrew.reorderable.reorderable
@@ -130,20 +133,27 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
                         modifier = Modifier.reorderable(reorderState)
                     ) {
                         items(items = accountsList, key = { it.id }) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp)
-                                    .animateItemPlacement()
-                            ) {
-                                Text(modifier = Modifier.weight(1f), text = it.name)
-                                Icon(
+                            ReorderableItem(reorderState, key = it.id) { isDragging ->
+                                val elevation =
+                                    animateDpAsState(
+                                        if (isDragging) 16.dp else 0.dp,
+                                        label = "reorder"
+                                    )
+                                Row(
                                     modifier = Modifier
-                                        .padding(start = 16.dp)
-                                        .detectReorder(reorderState),
-                                    imageVector = Icons.Default.Menu,
-                                    contentDescription = null
-                                )
+                                        .fillMaxWidth()
+                                        .padding(vertical = 8.dp)
+                                        .shadow(elevation.value)
+                                ) {
+                                    Text(modifier = Modifier.weight(1f), text = it.name)
+                                    Icon(
+                                        modifier = Modifier
+                                            .padding(start = 16.dp)
+                                            .detectReorder(reorderState),
+                                        imageVector = Icons.Default.Menu,
+                                        contentDescription = null
+                                    )
+                                }
                             }
                         }
                     }
@@ -159,7 +169,7 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
                         _reorder = false
                         viewModel.setAccountsOrder(accountsList.map { it.id })
                     }) {
-                        Text(stringResource(id = R.string.dialog_no))
+                        Text(stringResource(id = R.string.dialog_ok))
                     }
                 }
             )
