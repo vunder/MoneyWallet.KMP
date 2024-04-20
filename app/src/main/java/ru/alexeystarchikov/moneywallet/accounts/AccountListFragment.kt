@@ -12,30 +12,11 @@ import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityOptionsCompat
 import androidx.core.content.edit
 import androidx.core.view.MenuProvider
@@ -50,10 +31,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
-import org.burnoutcrew.reorderable.ReorderableItem
-import org.burnoutcrew.reorderable.detectReorder
-import org.burnoutcrew.reorderable.rememberReorderableLazyListState
-import org.burnoutcrew.reorderable.reorderable
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
@@ -67,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountL
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsListScreen
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import javax.inject.Inject
@@ -113,64 +91,17 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
 //        }
 //    }
 
-    @OptIn(ExperimentalFoundationApi::class)
     @Composable
     override fun ComposableContent() {
         val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
 
         if (_reorder) {
-            val accountsList = remember { mutableStateListOf(*accounts.toTypedArray()) }
-            AlertDialog(
-                onDismissRequest = { _reorder = false },
-                title = { Text(stringResource(id = R.string.account_list_reorder)) },
-                text = {
-                    val reorderState = rememberReorderableLazyListState({ from, to ->
-                        accountsList.add(to.index, accountsList.removeAt(from.index))
-                    })
-
-                    LazyColumn(
-                        state = reorderState.listState,
-                        modifier = Modifier.reorderable(reorderState)
-                    ) {
-                        items(items = accountsList, key = { it.id }) {
-                            ReorderableItem(reorderState, key = it.id) { isDragging ->
-                                val elevation =
-                                    animateDpAsState(
-                                        if (isDragging) 16.dp else 0.dp,
-                                        label = "reorder"
-                                    )
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 8.dp)
-                                        .shadow(elevation.value)
-                                ) {
-                                    Text(modifier = Modifier.weight(1f), text = it.name)
-                                    Icon(
-                                        modifier = Modifier
-                                            .padding(start = 16.dp)
-                                            .detectReorder(reorderState),
-                                        imageVector = Icons.Default.Menu,
-                                        contentDescription = null
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                },
-                dismissButton = {
-                    TextButton(onClick = { _reorder = false }) {
-                        Text(stringResource(id = R.string.dialog_cancel))
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        _reorder = false
-                        viewModel.setAccountsOrder(accountsList.map { it.id })
-                    }) {
-                        Text(stringResource(id = R.string.dialog_ok))
-                    }
+            ReorderItemsDialog(
+                items = accounts.map { it.id to it.name },
+                onDismiss = { _reorder = false },
+                onConfirm = {
+                    _reorder = false
+                    viewModel.setAccountsOrder(it)
                 }
             )
         }

@@ -6,7 +6,6 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AlertDialog
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,8 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -34,20 +31,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -65,14 +59,11 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
-import org.burnoutcrew.reorderable.ReorderableItem
-import org.burnoutcrew.reorderable.detectReorder
-import org.burnoutcrew.reorderable.rememberReorderableLazyListState
-import org.burnoutcrew.reorderable.reorderable
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.math.BigDecimal
@@ -85,7 +76,6 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
     private var _isReordering by mutableStateOf(false)
     private var _optionsMenu: Menu? = null
 
-    @OptIn(ExperimentalFoundationApi::class)
     @Composable
     override fun ComposableContent() {
         LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
@@ -102,58 +92,12 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
         var contextMenuBudget by remember { mutableStateOf<BudgetUiModel?>(null) }
 
         if (_isReordering) {
-            val budgetsList = remember { mutableStateListOf(*budgets.toTypedArray()) }
-            AlertDialog(
-                onDismissRequest = { _isReordering = false },
-                title = { Text(stringResource(id = R.string.account_list_reorder)) },
-                text = {
-                    val reorderState = rememberReorderableLazyListState({ from, to ->
-                        budgetsList.add(to.index, budgetsList.removeAt(from.index))
-                    })
-
-                    LazyColumn(
-                        state = reorderState.listState,
-                        modifier = Modifier.reorderable(reorderState)
-                    ) {
-                        items(items = budgetsList, key = { it.id }) {
-                            ReorderableItem(reorderState, key = it.id) { isDragging ->
-                                val elevation =
-                                    animateDpAsState(
-                                        if (isDragging) 16.dp else 0.dp,
-                                        label = "reorder"
-                                    )
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 8.dp)
-                                        .shadow(elevation.value)
-                                ) {
-                                    Text(modifier = Modifier.weight(1f), text = it.name)
-                                    Icon(
-                                        modifier = Modifier
-                                            .padding(start = 16.dp)
-                                            .detectReorder(reorderState),
-                                        imageVector = Icons.Default.Menu,
-                                        contentDescription = null
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                },
-                dismissButton = {
-                    TextButton(onClick = { _isReordering = false }) {
-                        Text(stringResource(id = R.string.dialog_cancel))
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = {
-                        _isReordering = false
-                        mViewModel.applyOrder(budgetsList.map { it.id })
-                    }) {
-                        Text(stringResource(id = R.string.dialog_ok))
-                    }
+            ReorderItemsDialog(
+                items = budgets.map { it.id to it.name },
+                onDismiss = { _isReordering = false },
+                onConfirm = {
+                    _isReordering = false
+                    mViewModel.applyOrder(it)
                 }
             )
         }
