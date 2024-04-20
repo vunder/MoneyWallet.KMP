@@ -38,7 +38,8 @@ sealed interface AccountUiModel {
         override val name: String,
         override val image: ByteArray? = null,
         override val balance: AccountBalance,
-        override val isOpen: Boolean = true
+        override val isOpen: Boolean = true,
+        val overdraft: AccountBalance = AccountBalance.ZERO
     ) : AccountUiModel {
         override val type = AccountType.DebitCard
     }

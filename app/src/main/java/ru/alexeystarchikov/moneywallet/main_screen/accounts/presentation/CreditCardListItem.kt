@@ -27,9 +27,9 @@ import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import java.math.BigDecimal
 import java.util.UUID
 
 @Composable
@@ -109,7 +109,7 @@ fun CreditCardListItem(
                     )
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        text = item.balance.text,
+                        text = item.creditLimit.text,
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
                     )
                 }
@@ -136,7 +136,8 @@ private fun PreviewCreditCardListItem() {
             item = AccountUiModel.CreditCardAccountUiModel(
                 id = UUID.randomUUID(),
                 name = "Some account",
-                balance = AccountBalance.ZERO
+                balance = AccountBalance(BigDecimal(-90), "$10"),
+                creditLimit = AccountBalance(BigDecimal(-100), "$115.45")
             ),
             onClick = {}
         )
