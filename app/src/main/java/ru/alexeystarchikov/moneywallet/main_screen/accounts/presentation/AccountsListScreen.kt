@@ -76,6 +76,13 @@ fun AccountsListScreen(
                             onClick = {}
                         )
 
+                    is AccountUiModel.LoanAccountUiModel ->
+                        LoanListItem(
+                            modifier = Modifier.padding(16.dp),
+                            item = it,
+                            onClick = {}
+                        )
+
                     else ->
                         AccountListItem(
                             modifier = Modifier.padding(16.dp),
