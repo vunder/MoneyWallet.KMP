@@ -50,29 +50,23 @@ class AccountListViewModel @Inject constructor(
         }
     }
 
-    private val accountsFlow
-        get() = combine(
-            _triggerFlow
-                .flatMapLatest {
-                    database.accountRepo.allWithCurrencyAndBalance.map { it.toMutableList() }
-                },
-//            database.accountDao.allWithCurrency().map { it.toMutableList() },
-            preferenceAccessor.accountsOrderFlow,
-            preferenceAccessor.showClosedAccountsFlow
-        ) { accounts, order, showClosed ->
-            Log.d("accounts list", "viewmodel: New list of accounts from repo")
-            if (order.isNotEmpty()) {
-                for ((index, id) in order.withIndex()) {
-                    accounts.find { it.account.id == id }?.let {
-                        val newIndex = max(0, min(index, accounts.size - 1))
-                        accounts.remove(it)
-                        accounts.add(newIndex, it)
-                    }
+    private val accountsFlow = combine(
+        _triggerFlow.flatMapLatest { database.accountRepo.allWithCurrencyAndBalance.map { it.toMutableList() } },
+        preferenceAccessor.accountsOrderFlow,
+        preferenceAccessor.showClosedAccountsFlow
+    ) { accounts, order, showClosed ->
+        Log.d("accounts list", "viewmodel: New list of accounts from repo")
+        if (order.isNotEmpty()) {
+            for ((index, id) in order.withIndex()) {
+                accounts.find { it.account.id == id }?.let {
+                    val newIndex = max(0, min(index, accounts.size - 1))
+                    accounts.remove(it)
+                    accounts.add(newIndex, it)
                 }
             }
-            accounts.filter { showClosed || it.account.isOpen }
         }
-    private val groupDetailsFlow = database.accountRepo.groupsWithDetails
+        accounts.filter { showClosed || it.account.isOpen }
+    }
 
     val accounts = accountsFlow
         .onEach {
@@ -165,7 +159,7 @@ class AccountListViewModel @Inject constructor(
     val accountGroups
         get() = combine(
             preferenceAccessor.showAccountGroupsFlow.filter { it }
-                .flatMapLatest { groupDetailsFlow },
+                .flatMapLatest { database.accountRepo.groupsWithDetails },
             database.currencyDao.observeAll(),
             database.currencyRateDao.latestRates()
         ) { groups, currencies, rates ->
