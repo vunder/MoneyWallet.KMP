@@ -266,7 +266,7 @@ fun DashboardScreen(
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp)
+                            .padding(top = 8.dp)
                             .animateItemPlacement(),
                         text = stringResource(id = R.string.title_budgets),
                         textAlign = TextAlign.Center,
