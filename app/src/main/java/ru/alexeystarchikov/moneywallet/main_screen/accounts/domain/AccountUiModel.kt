@@ -28,7 +28,8 @@ sealed interface AccountUiModel {
         override val image: ByteArray? = null,
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
-        val creditLimit: AccountBalance = AccountBalance.ZERO
+        val available: AccountBalance = AccountBalance.ZERO,
+        val creditUsage: Float? = null
     ) : AccountUiModel {
         override val type = AccountType.CreditCard
     }
@@ -39,7 +40,7 @@ sealed interface AccountUiModel {
         override val image: ByteArray? = null,
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
-        val overdraft: AccountBalance = AccountBalance.ZERO
+        val available: AccountBalance = AccountBalance.ZERO
     ) : AccountUiModel {
         override val type = AccountType.DebitCard
     }
@@ -49,7 +50,13 @@ sealed interface AccountUiModel {
         override val name: String,
         override val image: ByteArray? = null,
         override val balance: AccountBalance,
-        override val isOpen: Boolean = true
+        override val isOpen: Boolean = true,
+        /**
+         * false - you owe
+         * true - owes you
+         * null - OK
+         */
+        val owe: Boolean? = null
     ) : AccountUiModel {
         override val type = AccountType.Loan
     }

@@ -19,9 +19,12 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.UUID
@@ -80,16 +83,81 @@ class AccountListViewModel @Inject constructor(
         .map { accounts ->
             accounts
                 .map {
-                    AccountUiModel.GenericAccountUiModel(
-                        id = it.account.id,
-                        name = it.account.name,
-                        type = it.account.type,
-                        image = it.account.image,
-                        balance = AccountBalance(
-                            it.account.balance ?: BigDecimal.ZERO,
-                            it.currency.amountToText(it.account.balance)
+                    when (it.account.type) {
+                        AccountType.CreditCard -> {
+                            val creditLimit = AccountHelper.getValue(
+                                it.account.additionalInfo,
+                                Account.CREDIT_LIMIT_INFO,
+                                BigDecimal.ZERO
+                            )
+                            val available =
+                                (it.account.balance ?: BigDecimal.ZERO).subtract(creditLimit)
+
+                            AccountUiModel.CreditCardAccountUiModel(
+                                id = it.account.id,
+                                name = it.account.name,
+                                image = it.account.image,
+                                balance = AccountBalance(
+                                    it.account.balance ?: BigDecimal.ZERO,
+                                    it.currency.amountToText(it.account.balance)
+                                ),
+                                available = if (creditLimit != BigDecimal.ZERO)
+                                    AccountBalance(creditLimit, it.currency.amountToText(available))
+                                else
+                                    AccountBalance.ZERO,
+                                creditUsage = if (creditLimit != BigDecimal.ZERO)
+                                    available.divide(creditLimit).abs().toFloat()
+                                else
+                                    null
+                            )
+                        }
+
+                        AccountType.DebitCard -> {
+                            val overdraft = AccountHelper.getValue(
+                                it.account.additionalInfo,
+                                Account.OVERDRAFT_INFO,
+                                BigDecimal.ZERO
+                            )
+                            val balance = it.account.balance ?: BigDecimal.ZERO
+                            AccountUiModel.DebitCardAccountUiModel(
+                                id = it.account.id,
+                                name = it.account.name,
+                                image = it.account.image,
+                                balance = AccountBalance(
+                                    balance,
+                                    it.currency.amountToText(it.account.balance)
+                                ),
+                                available = if (overdraft != BigDecimal.ZERO)
+                                    AccountBalance(
+                                        balance.add(overdraft),
+                                        it.currency.amountToText(balance)
+                                    )
+                                else
+                                    AccountBalance.ZERO
+                            )
+                        }
+
+                        AccountType.Loan -> AccountUiModel.LoanAccountUiModel(
+                            id = it.account.id,
+                            name = it.account.name,
+                            image = it.account.image,
+                            balance = AccountBalance(
+                                it.account.balance ?: BigDecimal.ZERO,
+                                it.currency.amountToText(it.account.balance)
+                            )
                         )
-                    )
+
+                        else -> AccountUiModel.GenericAccountUiModel(
+                            id = it.account.id,
+                            name = it.account.name,
+                            type = it.account.type,
+                            image = it.account.image,
+                            balance = AccountBalance(
+                                it.account.balance ?: BigDecimal.ZERO,
+                                it.currency.amountToText(it.account.balance)
+                            )
+                        )
+                    }
                 }
                 .toImmutableList()
         }

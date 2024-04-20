@@ -68,19 +68,14 @@ fun CreditCardListItem(
                 text = item.name,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp)
             )
-            if (item.creditLimit != AccountBalance.ZERO)
+            item.creditUsage?.let {
                 LinearProgressIndicator(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(end = 8.dp),
-                    progress = {
-                        item.balance.value
-                            .subtract(item.creditLimit.value)
-                            .divide(item.creditLimit.value)
-                            .abs()
-                            .toFloat()
-                    }
+                    progress = { it }
                 )
+            }
             Row {
                 Text(
                     text = stringResource(R.string.account_type_creditcard),
@@ -101,7 +96,7 @@ fun CreditCardListItem(
                     )
                 }
             }
-            if (item.creditLimit != AccountBalance.ZERO)
+            if (item.available != AccountBalance.ZERO)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(id = R.string.account_debit_card_available),
@@ -109,7 +104,7 @@ fun CreditCardListItem(
                     )
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        text = item.creditLimit.text,
+                        text = item.available.text,
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
                     )
                 }
@@ -136,8 +131,9 @@ private fun PreviewCreditCardListItem() {
             item = AccountUiModel.CreditCardAccountUiModel(
                 id = UUID.randomUUID(),
                 name = "Some account",
-                balance = AccountBalance(BigDecimal(-90), "$10"),
-                creditLimit = AccountBalance(BigDecimal(-100), "$115.45")
+                balance = AccountBalance(BigDecimal(-90), "$-90"),
+                available = AccountBalance(BigDecimal(10), "$10"),
+                creditUsage = .9f
             ),
             onClick = {}
         )

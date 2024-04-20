@@ -85,7 +85,7 @@ fun DebitCardListItem(
                     )
                 }
             }
-            if (item.overdraft != AccountBalance.ZERO)
+            if (item.available != AccountBalance.ZERO)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = stringResource(id = R.string.account_debit_card_available),
@@ -93,7 +93,7 @@ fun DebitCardListItem(
                     )
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        text = item.overdraft.text,
+                        text = item.available.text,
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
                     )
                 }
@@ -120,8 +120,8 @@ private fun PreviewDebitCardListItem() {
             item = AccountUiModel.DebitCardAccountUiModel(
                 id = UUID.randomUUID(),
                 name = "Some account",
-                balance = AccountBalance.ZERO,
-                overdraft = AccountBalance(BigDecimal.TEN, "$500")
+                balance = AccountBalance(BigDecimal.ONE, "$5"),
+                available = AccountBalance(BigDecimal.TEN, "$500")
             ),
             onClick = {}
         )

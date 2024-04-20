@@ -88,15 +88,15 @@ fun LoanListItem(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(
-                        id = when {
-                            item.balance.value > BigDecimal.ZERO -> R.string.account_loan_owes_you
-                            item.balance.value < BigDecimal.ZERO -> R.string.account_loan_you_owe
+                        id = when (item.owe) {
+                            true -> R.string.account_loan_owes_you
+                            false -> R.string.account_loan_you_owe
                             else -> R.string.dialog_ok
                         }
                     ),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
                 )
-                if (item.balance.value != BigDecimal.ZERO) {
+                if (item.owe != null) {
                     Spacer(Modifier.size(8.dp))
                     Text(
                         text = item.balance.text,
@@ -131,7 +131,8 @@ private fun PreviewLoanYouOweListItem() {
             item = AccountUiModel.LoanAccountUiModel(
                 id = UUID.randomUUID(),
                 name = "Some account",
-                balance = AccountBalance(BigDecimal(-10), "$10")
+                balance = AccountBalance(BigDecimal(10), "$10"),
+                owe = false
             ),
             onClick = {}
         )
@@ -146,7 +147,8 @@ private fun PreviewLoanOwesYouListItem() {
             item = AccountUiModel.LoanAccountUiModel(
                 id = UUID.randomUUID(),
                 name = "Some account",
-                balance = AccountBalance(BigDecimal(10), "$10")
+                balance = AccountBalance(BigDecimal(10), "$10"),
+                owe = true
             ),
             onClick = {}
         )
