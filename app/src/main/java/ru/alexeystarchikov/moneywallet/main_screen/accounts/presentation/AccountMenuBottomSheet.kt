@@ -52,25 +52,26 @@ fun AccountMenuBottomSheet(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AccountImage(item = item, dbSize = 40)
+            AccountImage(item = item, dbSize = 50)
             Text(
                 modifier = Modifier
                     .padding(10.dp)
                     .padding(start = 4.dp),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                fontSize = 18.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 text = "${item.name} []"
             )
         }
         HorizontalDivider(
-            modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp),
             thickness = 2.dp
         )
+        Spacer(Modifier.size(6.dp))
         if (item.hasProjection)
             BottomSheetItem(
                 text = stringResource(id = R.string.account_details_projection),
@@ -101,8 +102,9 @@ fun BottomSheetItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable { onClick() }
             .padding(12.dp)
-            .clickable { onClick() },
+        ,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, null)

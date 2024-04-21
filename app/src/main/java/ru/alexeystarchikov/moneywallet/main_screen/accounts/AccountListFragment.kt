@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts
+package ru.alexeystarchikov.moneywallet.main_screen.accounts
 
 import android.annotation.SuppressLint
 import android.graphics.drawable.Animatable2
@@ -32,6 +32,9 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
+import ru.alexeystarchikov.moneywallet.accounts.AccountEditActivity
+import ru.alexeystarchikov.moneywallet.accounts.AccountProjectionActivity
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
