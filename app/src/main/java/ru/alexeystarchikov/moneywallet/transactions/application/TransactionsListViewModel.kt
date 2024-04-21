@@ -86,10 +86,6 @@ class TransactionsListViewModel @Inject constructor(
             val config = PagingConfig(
                 enablePlaceholders = true,
                 pageSize = 100
-//                prefetchDistance = 50,
-//                pageSize = 25,
-//                initialLoadSize = 50,
-//                maxSize = 200 // Must be at least pageSize + 2*prefetchDist
             )
             Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
         }
