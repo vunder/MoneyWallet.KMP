@@ -71,11 +71,12 @@ fun AccountMenuBottomSheet(
             modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
             thickness = 2.dp
         )
-        BottomSheetItem(
-            text = stringResource(id = R.string.account_details_projection),
-            icon = Icons.Default.Timelapse,
-            onClick = onProjectionClick
-        )
+        if (item.hasProjection)
+            BottomSheetItem(
+                text = stringResource(id = R.string.account_details_projection),
+                icon = Icons.Default.Timelapse,
+                onClick = onProjectionClick
+            )
         BottomSheetItem(
             text = stringResource(id = R.string.budget_edit),
             icon = Icons.Default.Edit,

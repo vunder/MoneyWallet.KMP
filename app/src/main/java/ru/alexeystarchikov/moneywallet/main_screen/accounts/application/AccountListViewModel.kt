@@ -10,6 +10,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -84,6 +85,7 @@ class AccountListViewModel @Inject constructor(
         .map { accounts ->
             accounts
                 .map {
+                    val hasProjection = database.accountDao.hasProjection(it.account.id).first()
                     when (it.account.type) {
                         AccountType.CreditCard -> {
                             val creditLimit = AccountHelper.getValue(
@@ -109,7 +111,9 @@ class AccountListViewModel @Inject constructor(
                                 creditUsage = if (creditLimit != BigDecimal.ZERO)
                                     available.divide(creditLimit).abs().toFloat()
                                 else
-                                    null
+                                    null,
+                                isOpen = it.account.isOpen,
+                                hasProjection = hasProjection
                             )
                         }
 
@@ -134,7 +138,9 @@ class AccountListViewModel @Inject constructor(
                                         it.currency.amountToText(balance)
                                     )
                                 else
-                                    AccountBalance.ZERO
+                                    AccountBalance.ZERO,
+                                isOpen = it.account.isOpen,
+                                hasProjection = hasProjection
                             )
                         }
 
@@ -145,7 +151,9 @@ class AccountListViewModel @Inject constructor(
                             balance = AccountBalance(
                                 it.account.balance ?: BigDecimal.ZERO,
                                 it.currency.amountToText(it.account.balance)
-                            )
+                            ),
+                            isOpen = it.account.isOpen,
+                            hasProjection = hasProjection
                         )
 
                         else -> AccountUiModel.GenericAccountUiModel(
@@ -156,7 +164,9 @@ class AccountListViewModel @Inject constructor(
                             balance = AccountBalance(
                                 it.account.balance ?: BigDecimal.ZERO,
                                 it.currency.amountToText(it.account.balance)
-                            )
+                            ),
+                            isOpen = it.account.isOpen,
+                            hasProjection = hasProjection
                         )
                     }
                 }

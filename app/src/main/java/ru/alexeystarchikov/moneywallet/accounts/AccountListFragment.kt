@@ -107,6 +107,7 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
                             selectedAccount!!.id
                         )
                     )
+                    selectedAccount = null
                 },
                 onEditClick = {
                     localContext.startActivity(
@@ -116,6 +117,7 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
                             selectedAccount!!.type
                         )
                     )
+                    selectedAccount = null
                 },
                 onDeleteClick = {
                     account2Delete = selectedAccount
