@@ -84,6 +84,16 @@ fun AccountsListScreen(
                             onLongClick = { onLongClick(it) }
                         )
 
+                    is AccountUiModel.DebitCardAccountUiModel ->
+                        DebitCardListItem(
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .animateItemPlacement(),
+                            item = it,
+                            onClick = { onClick(it.id, it.type) },
+                            onLongClick = { onLongClick(it) }
+                        )
+
                     is AccountUiModel.LoanAccountUiModel ->
                         LoanListItem(
                             modifier = Modifier

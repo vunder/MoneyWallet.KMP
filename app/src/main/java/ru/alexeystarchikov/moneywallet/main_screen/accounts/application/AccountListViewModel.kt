@@ -136,7 +136,7 @@ class AccountListViewModel @Inject constructor(
                                 available = if (overdraft != BigDecimal.ZERO)
                                     AccountBalance(
                                         balance.add(overdraft),
-                                        it.currency.amountToText(balance)
+                                        it.currency.amountToText(balance.add(overdraft))
                                     )
                                 else
                                     AccountBalance.ZERO,
