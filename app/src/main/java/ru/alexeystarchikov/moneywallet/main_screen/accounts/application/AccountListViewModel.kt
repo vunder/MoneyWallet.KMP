@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import android.content.Context
 import android.util.Log
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -10,6 +10,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -17,17 +18,21 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.math.BigDecimal
 import java.util.UUID
@@ -191,9 +196,17 @@ class AccountListViewModel @Inject constructor(
         preferenceAccessor.showClosedAccounts = value
     }
 
-    fun resetDashboard() = viewModelScope.launch {
-        dashboardStorage.reset()
-    }
+    fun deleteAccount(accountId: UUID, context: Context) =
+        viewModelScope.launch {
+            database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
+                database.accountDao.remove(account)
+                GlobalBus.post(DataChangeNotification("Account", account))
+                DatabaseMaintenanceWorker.runManually(context)
+                //Clearing "Review" data
+                dashboardStorage.reset()
+                WidgetHelper.updateAllWidgets(context)
+            }
+        }
 
     init {
         EventsReceiver()

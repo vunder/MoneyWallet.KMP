@@ -38,7 +38,8 @@ import java.util.UUID
 @Composable
 fun AccountsListScreen(
     accounts: ImmutableList<AccountUiModel>,
-    onClick: (UUID, AccountType) -> Unit
+    onClick: (UUID, AccountType) -> Unit,
+    onLongClick: (AccountUiModel) -> Unit
 ) {
     val lazyListState = rememberLazyListState()
     val localContext = LocalContext.current
@@ -75,26 +76,32 @@ fun AccountsListScreen(
                 when (it) {
                     is AccountUiModel.CreditCardAccountUiModel ->
                         CreditCardListItem(
-                            modifier = Modifier.padding(16.dp).animateItemPlacement(),
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .animateItemPlacement(),
                             item = it,
                             onClick = { onClick(it.id, it.type) },
-                            onLongClick = {}
+                            onLongClick = { onLongClick(it) }
                         )
 
                     is AccountUiModel.LoanAccountUiModel ->
                         LoanListItem(
-                            modifier = Modifier.padding(16.dp).animateItemPlacement(),
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .animateItemPlacement(),
                             item = it,
                             onClick = { onClick(it.id, it.type) },
-                            onLongClick = {}
+                            onLongClick = { onLongClick(it) }
                         )
 
                     else ->
                         AccountListItem(
-                            modifier = Modifier.padding(16.dp).animateItemPlacement(),
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .animateItemPlacement(),
                             item = it,
                             onClick = { onClick(it.id, it.type) },
-                            onLongClick = {}
+                            onLongClick = { onLongClick(it) }
                         )
                 }
             }
@@ -106,6 +113,10 @@ fun AccountsListScreen(
 @Composable
 private fun PreviewAccountsListScreen() {
     AppTheme {
-        AccountsListScreen(accounts = persistentListOf(), onClick = { _, _ -> })
+        AccountsListScreen(
+            accounts = persistentListOf(),
+            onClick = { _, _ -> },
+            onLongClick = { }
+        )
     }
 }

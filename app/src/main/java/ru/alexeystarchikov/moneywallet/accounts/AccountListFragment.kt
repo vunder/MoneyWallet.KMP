@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import android.annotation.SuppressLint
-import android.content.DialogInterface
 import android.graphics.drawable.Animatable2
 import android.graphics.drawable.AnimatedVectorDrawable
 import android.graphics.drawable.Drawable
@@ -16,14 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityOptionsCompat
-import androidx.core.content.edit
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.preference.PreferenceManager
 import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import dagger.hilt.android.AndroidEntryPoint
@@ -35,17 +34,15 @@ import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
-import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountMenuBottomSheet
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsListScreen
-import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
-import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import javax.inject.Inject
 
@@ -60,19 +57,9 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
 
     private val viewModel: AccountListViewModel by activityViewModels()
 
-    private var mAdapter = AccountAdapter(::accountClick, ::callAccountMenu)
-    private var mGroupsAdapter = AccountsGroupsAdapter(
-        ::accountClick,
-        ::callAccountMenu,
-        ::editGroup,
-        ::deleteGroup
-    )
     private var mOptionsMenu: Menu? = null
 
     private var _reorder by mutableStateOf(false)
-
-//    private var _binding: FragmentAccountListBinding? = null
-//    private val binding get() = _binding!!
 
 //    override fun onCreate(savedInstanceState: Bundle?) {
 //        super.onCreate(savedInstanceState)
@@ -106,13 +93,55 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
             )
         }
 
+        val localContext = LocalContext.current
+        var selectedAccount by remember { mutableStateOf<AccountUiModel?>(null) }
+        var account2Delete by remember { mutableStateOf<AccountUiModel?>(null) }
+        if (selectedAccount != null) {
+            AccountMenuBottomSheet(
+                item = selectedAccount!!,
+                onDismiss = { selectedAccount = null },
+                onProjectionClick = {
+                    localContext.startActivity(
+                        AccountProjectionActivity.newIntent(
+                            localContext,
+                            selectedAccount!!.id
+                        )
+                    )
+                },
+                onEditClick = {
+                    localContext.startActivity(
+                        AccountEditActivity.newIntent(
+                            localContext,
+                            selectedAccount!!.id,
+                            selectedAccount!!.type
+                        )
+                    )
+                },
+                onDeleteClick = {
+                    account2Delete = selectedAccount
+                    selectedAccount = null
+                }
+            )
+        }
+        if (account2Delete != null) {
+            DeleteAccountDialog(
+                accountName = account2Delete!!.name,
+                onDismiss = { account2Delete = null },
+                onConfirm = {
+                    viewModel.deleteAccount(account2Delete!!.id, localContext)
+                    account2Delete = null
+                }
+            )
+        }
+
         AccountsListScreen(
             accounts = accounts,
             onClick = { id, type ->
                 viewModel.setAccountId(id)
                 val intent = AccountDetailsActivity.newIntent(requireContext(), id, type)
                 requireContext().startActivity(intent)
-            }
+            },
+            onLongClick = { selectedAccount = it }
         )
     }
 
@@ -324,89 +353,6 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
             setTitle(R.string.account_group_view_accounts)
         }
     }
-
-    private fun reorderAccount(apply: Boolean) {
-        mOptionsMenu?.findItem(R.id.menu_account_view_mode)?.isEnabled = true
-        if (apply) {
-            viewModel.setAccountsOrder(mAdapter.mAccounts.map { it.account.id })
-        }
-        mAdapter.reorderMode = false
-        mOptionsMenu?.findItem(R.id.menu_account_list_reorder)?.isEnabled = true
-//        binding.accountListReorderApply.setOnClickListener(null)
-//        binding.accountListReorderApply.visibility = View.GONE
-//        binding.buttonAdd.visibility = View.VISIBLE
-    }
-
-    private fun accountClick(view: View, account: AccountWithCurrency) {
-        //updating last used account
-        PreferenceManager.getDefaultSharedPreferences(requireContext())
-            .edit { putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, account.account.id) }
-        //launching account details
-        val intent = AccountDetailsActivity.newIntent(
-            requireContext(),
-            account.account.id,
-            account.account.type
-        )
-        // defining transition animation
-//        val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
-//            requireActivity(),
-//            androidx.core.util.Pair(view.findViewById(R.id.account_image), "image"),
-//            androidx.core.util.Pair(view.findViewById(R.id.account_name), "name"),
-//            androidx.core.util.Pair(view.findViewById(R.id.account_balance), "balance"),
-//        )
-        requireContext().startActivity(intent)//, activityOptions.toBundle())
-    }
-
-    private fun callAccountMenu(account: AccountWithCurrency) {
-        requireActivity().supportFragmentManager.let { fm ->
-            AccountMenuBottomSheetFragment.newInstance(account).apply {
-                onProjection = { accountProjection(it) }
-                onEditAccount = { editAccount(it) }
-                onDeleteAccount = { deleteAccount(it) }
-                show(fm, tag)
-            }
-        }
-    }
-
-    private fun accountProjection(account: Account) =
-        startActivity(AccountProjectionActivity.newIntent(requireContext(), account.id))
-
-    private fun editAccount(account: Account) =
-        startActivity(AccountEditActivity.newIntent(context, account.id, account.type))
-
-    private fun deleteAccount(account: Account) =
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.account_delete_title)
-            .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
-                val ids = mDatabase.accountDao.getRelatedAccounts(account.id)
-                mDatabase.accountDao.remove(account)
-                GlobalBus.post(DataChangeNotification("Account", account))
-                val invalidAccounts = ids
-                    .map {
-                        mDatabase.accountDao[it]?.let { otherAccount ->
-                            otherAccount.balance =
-                                mDatabase.accountDao.getBalance(otherAccount.id)
-                            mDatabase.accountDao.update(otherAccount)
-                            return@map otherAccount
-                        }
-                    }
-                    .filterNotNull()
-                if (invalidAccounts.isNotEmpty()) {
-                    DatabaseMaintenanceWorker.runManually(requireContext())
-                }
-                //Clearing "Review" data
-                viewModel.resetDashboard()
-                updateAllWidgets(requireContext())
-            }
-            .setNegativeButton(R.string.dialog_cancel, null)
-            .setCancelable(true)
-            .setMessage(
-                String.format(
-                    getString(R.string.account_delete_message),
-                    account.name
-                )
-            )
-            .show()
 
     private fun editGroup(view: View, group: AccountsGroup) {
         val accountGroupEditIntent =
