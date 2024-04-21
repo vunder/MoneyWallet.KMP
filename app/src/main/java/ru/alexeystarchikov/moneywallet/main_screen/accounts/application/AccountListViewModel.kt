@@ -113,7 +113,8 @@ class AccountListViewModel @Inject constructor(
                                 else
                                     null,
                                 isOpen = it.account.isOpen,
-                                hasProjection = hasProjection
+                                hasProjection = hasProjection,
+                                currencyCode = it.currency.isoCode
                             )
                         }
 
@@ -140,7 +141,8 @@ class AccountListViewModel @Inject constructor(
                                 else
                                     AccountBalance.ZERO,
                                 isOpen = it.account.isOpen,
-                                hasProjection = hasProjection
+                                hasProjection = hasProjection,
+                                currencyCode = it.currency.isoCode
                             )
                         }
 
@@ -153,7 +155,8 @@ class AccountListViewModel @Inject constructor(
                                 it.currency.amountToText(it.account.balance)
                             ),
                             isOpen = it.account.isOpen,
-                            hasProjection = hasProjection
+                            hasProjection = hasProjection,
+                            currencyCode = it.currency.isoCode
                         )
 
                         else -> AccountUiModel.GenericAccountUiModel(
@@ -166,7 +169,8 @@ class AccountListViewModel @Inject constructor(
                                 it.currency.amountToText(it.account.balance)
                             ),
                             isOpen = it.account.isOpen,
-                            hasProjection = hasProjection
+                            hasProjection = hasProjection,
+                            currencyCode = it.currency.isoCode
                         )
                     }
                 }

@@ -64,7 +64,7 @@ fun AccountMenuBottomSheet(
                 overflow = TextOverflow.Ellipsis,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
-                text = "${item.name} []"
+                text = "${item.name} [${item.currencyCode}]"
             )
         }
         HorizontalDivider(
@@ -125,7 +125,8 @@ private fun PreviewAccountMenuBottomSheet() {
                 id = UUID.randomUUID(),
                 name = "Some account",
                 type = AccountType.Loan,
-                balance = AccountBalance.ZERO
+                balance = AccountBalance.ZERO,
+                currencyCode = "USD"
             ),
             onDismiss = {},
             onProjectionClick = {},

@@ -103,7 +103,8 @@ private fun PreviewAccountListItem() {
                 id = UUID.randomUUID(),
                 name = "Some account",
                 type = AccountType.Loan,
-                balance = AccountBalance.ZERO
+                balance = AccountBalance.ZERO,
+                currencyCode = "USD"
             ),
             onClick = {},
             onLongClick = {}
@@ -121,7 +122,8 @@ private fun PreviewClosedAccountListItem() {
                 name = "Some account",
                 type = AccountType.Loan,
                 balance = AccountBalance.ZERO,
-                isOpen = false
+                isOpen = false,
+                currencyCode = "USD"
             ),
             onClick = {},
             onLongClick = {}

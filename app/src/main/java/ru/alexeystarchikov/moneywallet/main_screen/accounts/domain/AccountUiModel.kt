@@ -13,6 +13,7 @@ sealed interface AccountUiModel {
     val balance: AccountBalance
     val isOpen: Boolean
     val hasProjection: Boolean
+    val currencyCode: String
 
     class GenericAccountUiModel(
         override val id: UUID,
@@ -21,7 +22,8 @@ sealed interface AccountUiModel {
         override val image: ByteArray? = null,
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
-        override val hasProjection: Boolean = false
+        override val hasProjection: Boolean = false,
+        override val currencyCode: String
     ) : AccountUiModel
 
     class CreditCardAccountUiModel(
@@ -31,6 +33,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val currencyCode: String,
         val available: AccountBalance = AccountBalance.ZERO,
         val creditUsage: Float? = null
     ) : AccountUiModel {
@@ -44,6 +47,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val currencyCode: String,
         val available: AccountBalance = AccountBalance.ZERO
     ) : AccountUiModel {
         override val type = AccountType.DebitCard
@@ -56,6 +60,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val currencyCode: String,
         /**
          * false - you owe
          * true - owes you
