@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import androidx.lifecycle.SavedStateHandle
+import io.mockk.coEvery
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -18,7 +18,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.any
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
@@ -26,9 +25,13 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import java.math.BigDecimal
@@ -42,8 +45,10 @@ class AccountListViewModelUnitTest {
     private lateinit var currencyRateDaoMock: CurrencyRateDao
     private lateinit var preferenceAccessor: PreferenceAccessor
     private lateinit var dashboardStorage: DashboardTotalsStorage
+    private lateinit var accountDetailsUseCase: AccountDetailsUseCase
     private val _showAccountGroupsFlow = MutableStateFlow(false)
     private val _showClosedAccountsFlow = MutableStateFlow(true)
+    private val _allWithCurrency = MutableStateFlow<List<AccountWithCurrency>>(emptyList())
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
@@ -55,6 +60,10 @@ class AccountListViewModelUnitTest {
         Dispatchers.setMain(testDispatcher)
 
         accountDaoMock = Mockito.mock(AccountDao::class.java)
+        Mockito.`when`(accountDaoMock.allWithCurrency())
+            .thenReturn(_allWithCurrency)
+        Mockito.`when`(accountDaoMock.hasProjection(any(UUID::class.java)))
+            .thenReturn(flowOf(false))
 
         currencyDaoMock = Mockito.mock(CurrencyDao::class.java)
         Mockito.`when`(currencyDaoMock.observeAll())
@@ -68,6 +77,8 @@ class AccountListViewModelUnitTest {
         Mockito.`when`(dbMock.accountDao).thenReturn(accountDaoMock)
         Mockito.`when`(dbMock.currencyDao).thenReturn(currencyDaoMock)
         Mockito.`when`(dbMock.currencyRateDao).thenReturn(currencyRateDaoMock)
+        val databaseMock = MoneyWalletDatabase(dbMock)
+
 
         preferenceAccessor = Mockito.mock(PreferenceAccessor::class.java)
         Mockito.`when`(preferenceAccessor.showAccountGroupsFlow)
@@ -79,33 +90,34 @@ class AccountListViewModelUnitTest {
 
         dashboardStorage = Mockito.mock(DashboardTotalsStorage::class.java)
 
+        accountDetailsUseCase = mockk<AccountDetailsUseCase>()
+        coEvery { accountDetailsUseCase.invoke(any(Account::class.java), any(Currency::class.java)) } returns emptyList()
+        val useCaseFactory = mockk<AccountDetailsUseCaseFactory>()
+        coEvery { useCaseFactory.get(any(AccountType::class.java)) } returns accountDetailsUseCase
+
         sut = AccountListViewModel(
 //            SavedStateHandle(),
-            MoneyWalletDatabase(dbMock),
+            databaseMock,
             preferenceAccessor,
-            dashboardStorage
+            dashboardStorage,
+            useCaseFactory
         )
     }
 
     @Test
     fun accountsFetch_shouldUpdateNullBalance() = runTest {
-        Mockito.`when`(accountDaoMock.allWithCurrency())
-            .thenReturn(
-                flowOf(
-                    listOf(
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a1", balance = null)
-                            currency = Currency()
-                        },
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a2", balance = BigDecimal(15))
-                            currency = Currency()
-                        }
-                    ),
-                    // Pushing empty list to avoid staled coroutine
-                    emptyList()
-                )
+        _allWithCurrency.update {
+            listOf(
+                AccountWithCurrency().apply {
+                    account = Account(name = "a1", balance = null)
+                    currency = Currency()
+                },
+                AccountWithCurrency().apply {
+                    account = Account(name = "a2", balance = BigDecimal(15))
+                    currency = Currency()
+                }
             )
+        }
         Mockito.`when`(accountDaoMock.getBalance(any(UUID::class.java)))
             .thenReturn(BigDecimal(1))
 
@@ -117,21 +129,18 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun accountsFetch_shouldReturnAccounts_whenAllBalanceNotNull() = runTest {
-        Mockito.`when`(accountDaoMock.allWithCurrency())
-            .thenReturn(
-                flowOf(
-                    listOf(
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a1", balance = BigDecimal(1))
-                            currency = Currency()
-                        },
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a2", balance = BigDecimal(2))
-                            currency = Currency()
-                        }
-                    )
-                )
+        _allWithCurrency.update {
+            listOf(
+                AccountWithCurrency().apply {
+                    account = Account(name = "a1", balance = BigDecimal(1))
+                    currency = Currency()
+                },
+                AccountWithCurrency().apply {
+                    account = Account(name = "a2", balance = BigDecimal(2))
+                    currency = Currency()
+                }
             )
+        }
 
         val accounts = sut.accounts.first()
 
@@ -151,25 +160,22 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun accountsFetch_shouldReturnAllAccounts_byDefault() = runTest {
-        Mockito.`when`(accountDaoMock.allWithCurrency())
-            .thenReturn(
-                flowOf(
-                    listOf(
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
-                            currency = Currency()
-                        },
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
-                            currency = Currency()
-                        },
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
-                            currency = Currency()
-                        }
-                    )
-                )
+        _allWithCurrency.update {
+            listOf(
+                AccountWithCurrency().apply {
+                    account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
+                    currency = Currency()
+                },
+                AccountWithCurrency().apply {
+                    account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
+                    currency = Currency()
+                },
+                AccountWithCurrency().apply {
+                    account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
+                    currency = Currency()
+                }
             )
+        }
 
         val accounts = sut.accounts.first()
 
@@ -183,25 +189,22 @@ class AccountListViewModelUnitTest {
     @Test
     fun accountsFetch_shouldReturnAllAccounts_whenShowClosed() = runTest {
         _showClosedAccountsFlow.update { true }
-        Mockito.`when`(accountDaoMock.allWithCurrency())
-            .thenReturn(
-                flowOf(
-                    listOf(
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
-                            currency = Currency()
-                        },
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
-                            currency = Currency()
-                        },
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
-                            currency = Currency()
-                        }
-                    )
-                )
+        _allWithCurrency.update {
+            listOf(
+                AccountWithCurrency().apply {
+                    account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
+                    currency = Currency()
+                },
+                AccountWithCurrency().apply {
+                    account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
+                    currency = Currency()
+                },
+                AccountWithCurrency().apply {
+                    account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
+                    currency = Currency()
+                }
             )
+        }
         _showClosedAccountsFlow.update { true }
 
         val accounts = sut.accounts.first()
@@ -215,26 +218,23 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun accountsFetch_shouldReturnOnlyOpenAccounts_whenNotShowClosed() = runTest {
-        _showClosedAccountsFlow.update { false}
-        Mockito.`when`(accountDaoMock.allWithCurrency())
-            .thenReturn(
-                flowOf(
-                    listOf(
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
-                            currency = Currency()
-                        },
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
-                            currency = Currency()
-                        },
-                        AccountWithCurrency().apply {
-                            account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
-                            currency = Currency()
-                        }
-                    )
-                )
+        _showClosedAccountsFlow.update { false }
+        _allWithCurrency.update {
+            listOf(
+                AccountWithCurrency().apply {
+                    account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
+                    currency = Currency()
+                },
+                AccountWithCurrency().apply {
+                    account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
+                    currency = Currency()
+                },
+                AccountWithCurrency().apply {
+                    account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
+                    currency = Currency()
+                }
             )
+        }
         _showClosedAccountsFlow.update { false }
 
         val accounts = sut.accounts.first()

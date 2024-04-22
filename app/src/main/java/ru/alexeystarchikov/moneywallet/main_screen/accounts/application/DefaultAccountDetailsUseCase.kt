@@ -2,14 +2,15 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import kotlinx.coroutines.flow.take
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 
-open class AccountDetailsUseCase(
+open class DefaultAccountDetailsUseCase(
     protected val database: MoneyWalletDatabase
-) {
-    suspend operator fun invoke(account: Account, currency: Currency): List<Pair<String, String>> {
+): AccountDetailsUseCase {
+    final override suspend fun invoke(account: Account, currency: Currency): List<Pair<String, String>> {
         val result = mutableListOf<Pair<String, String>>()
         mapAdditionalDetails(result, account, currency)
         if (!account.description.isNullOrBlank())
