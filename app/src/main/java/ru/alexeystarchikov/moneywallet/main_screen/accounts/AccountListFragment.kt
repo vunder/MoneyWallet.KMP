@@ -63,23 +63,6 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
 
     private var _reorder by mutableStateOf(false)
 
-//    override fun onCreate(savedInstanceState: Bundle?) {
-//        super.onCreate(savedInstanceState)
-//
-//        requireActivity().onBackPressedDispatcher.addCallback(this, onBackPressedCallback)
-//    }
-
-//    private val onBackPressedCallback = object : OnBackPressedCallback(true) {
-//        override fun handleOnBackPressed() {
-//            if (binding.accountListReorderApply.visibility == View.VISIBLE) {
-//                reorderAccount(false)
-//            } else {
-//                this.remove()
-//                activity?.onBackPressedDispatcher?.onBackPressed()
-//            }
-//        }
-//    }
-
     @Composable
     override fun ComposableContent() {
         val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
@@ -167,11 +150,6 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
 //        // Inflate the layout for this fragment
 //        _binding = FragmentAccountListBinding.inflate(inflater, container, false)
 //
-//        val helper = TouchHelper(mAdapter)
-//        mAdapter.touchHelper = ItemTouchHelper(helper).apply {
-//            attachToRecyclerView(binding.accountRecyclerView)
-//        }
-//
 //        binding.buttonAdd.setOnClickListener {
 //            if (preferenceAccessor.showAccountGroups) {
 //                val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
@@ -203,13 +181,6 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
 //                    binding.accountRecyclerView.adapter = mAdapter
 //                    binding.noAccountGroups.visibility = View.GONE
 //                }
-//            }
-//        }
-//
-//        lifecycleScope.launch {
-//            preferenceAccessor.showClosedAccountsFlow.collect {
-//                mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible = !it
-//                mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible = it
 //            }
 //        }
 //
@@ -329,11 +300,6 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
         }
         return false
     }
-
-//    override fun onDestroyView() {
-//        super.onDestroyView()
-//        _binding = null
-//    }
 
     private fun switchToGroups() {
         PreferencesHelper.setShowGroupOfAccounts(requireContext(), true)
