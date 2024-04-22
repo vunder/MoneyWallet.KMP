@@ -27,7 +27,6 @@ import androidx.vectordrawable.graphics.drawable.Animatable2Compat
 import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
@@ -41,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountMenuBottomSheet
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsListScreen
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
@@ -49,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @AndroidEntryPoint
 class AccountListFragment : ComposableFragmentBase(), MenuProvider {
     @Inject
@@ -99,6 +98,7 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
         val localContext = LocalContext.current
         var selectedAccount by remember { mutableStateOf<AccountUiModel?>(null) }
         var account2Delete by remember { mutableStateOf<AccountUiModel?>(null) }
+        var accountDetails by remember { mutableStateOf<AccountUiModel?>(null) }
         if (selectedAccount != null) {
             AccountMenuBottomSheet(
                 item = selectedAccount!!,
@@ -125,6 +125,10 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
                 onDeleteClick = {
                     account2Delete = selectedAccount
                     selectedAccount = null
+                },
+                onDetailsClick = {
+                    accountDetails = selectedAccount
+                    selectedAccount = null
                 }
             )
         }
@@ -136,6 +140,12 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
                     viewModel.deleteAccount(account2Delete!!.id, localContext)
                     account2Delete = null
                 }
+            )
+        }
+        if (accountDetails != null) {
+            AccountDetailsBottomSheet(
+                item = accountDetails!!,
+                onDismiss = { accountDetails = null }
             )
         }
 

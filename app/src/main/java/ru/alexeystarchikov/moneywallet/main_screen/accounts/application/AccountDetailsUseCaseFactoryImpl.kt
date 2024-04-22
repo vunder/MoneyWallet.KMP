@@ -1,0 +1,19 @@
+package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
+
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.services.TimeService
+
+class AccountDetailsUseCaseFactoryImpl(
+    private val database: MoneyWalletDatabase,
+    private val timeService: TimeService
+) : AccountDetailsUseCaseFactory {
+    override fun get(accountType: AccountType): AccountDetailsUseCase = when (accountType) {
+        AccountType.BankAccount -> BankAccountDetailsUseCase(database)
+        AccountType.CreditCard -> CreditCardDetailsUseCase(database, timeService)
+        AccountType.DebitCard -> DebitCardDetailsUseCase(database)
+        AccountType.Deposit -> DepositDetailsUseCase(database, timeService)
+        else -> AccountDetailsUseCase(database)
+    }
+}

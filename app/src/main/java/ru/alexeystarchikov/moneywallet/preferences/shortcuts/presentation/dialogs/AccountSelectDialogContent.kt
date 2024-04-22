@@ -110,21 +110,24 @@ private fun PreviewAccountSelectDialogContent() {
                     name = "Bank account",
                     type = AccountType.BankAccount,
                     balance = AccountBalance(BigDecimal(144.2), "$144.2"),
-                    currencyCode = "USD"
+                    currencyCode = "USD",
+                    details = emptyList()
                 ),
                 AccountUiModel.GenericAccountUiModel(
                     id = UUID.randomUUID(),
                     name = "Cash",
                     type = AccountType.Cash,
                     balance = AccountBalance(BigDecimal.ZERO, "0p."),
-                    currencyCode = "USD"
+                    currencyCode = "USD",
+                    details = emptyList()
                 ),
                 AccountUiModel.GenericAccountUiModel(
                     id = UUID.randomUUID(),
                     name = "Credit Card",
                     type = AccountType.CreditCard,
                     balance = AccountBalance(BigDecimal(-29654.34), "-$29654.34"),
-                    currencyCode = "USD"
+                    currencyCode = "USD",
+                    details = emptyList()
                 ),
             ).toImmutableList()
         ) {}

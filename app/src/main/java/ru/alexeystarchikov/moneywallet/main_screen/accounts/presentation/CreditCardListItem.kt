@@ -117,7 +117,8 @@ private fun PreviewCreditCardListItem() {
                 balance = AccountBalance(BigDecimal(-90), "$-90"),
                 available = AccountBalance(BigDecimal(10), "$10"),
                 creditUsage = .9f,
-                currencyCode = "USD"
+                currencyCode = "USD",
+                details = emptyList()
             ),
             onClick = {},
             onLongClick = {}
@@ -135,7 +136,8 @@ private fun PreviewClosedCreditCardListItem() {
                 name = "Some account",
                 balance = AccountBalance.ZERO,
                 isOpen = false,
-                currencyCode = "USD"
+                currencyCode = "USD",
+                details = emptyList()
             ),
             onClick = {},
             onLongClick = {}

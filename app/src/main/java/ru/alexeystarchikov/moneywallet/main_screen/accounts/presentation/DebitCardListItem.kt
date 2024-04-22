@@ -104,7 +104,8 @@ private fun PreviewDebitCardListItem() {
                 name = "Some account",
                 balance = AccountBalance(BigDecimal.ONE, "$5"),
                 available = AccountBalance(BigDecimal.TEN, "$500"),
-                currencyCode = "USD"
+                currencyCode = "USD",
+                details = emptyList()
             ),
             onClick = {},
             onLongClick = {}
@@ -122,7 +123,8 @@ private fun PreviewClosedDebitCardListItem() {
                 name = "Some account",
                 balance = AccountBalance.ZERO,
                 isOpen = false,
-                currencyCode = "USD"
+                currencyCode = "USD",
+                details = emptyList()
             ),
             onClick = {},
             onLongClick = {}

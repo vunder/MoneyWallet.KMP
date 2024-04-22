@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -46,7 +47,8 @@ import kotlin.math.min
 class AccountListViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor,
-    private val dashboardStorage: DashboardTotalsStorage
+    private val dashboardStorage: DashboardTotalsStorage,
+    private val accountDetailsFactory: AccountDetailsUseCaseFactory
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
     private val _triggerFlow = merge(flowOf("Account"), _notificationsFlow)
@@ -86,6 +88,8 @@ class AccountListViewModel @Inject constructor(
             accounts
                 .map {
                     val hasProjection = database.accountDao.hasProjection(it.account.id).first()
+                    val useCase = accountDetailsFactory.get(it.account.type)
+                    val details = useCase(it.account, it.currency)
                     when (it.account.type) {
                         AccountType.CreditCard -> {
                             val creditLimit = AccountHelper.getValue(
@@ -114,7 +118,8 @@ class AccountListViewModel @Inject constructor(
                                     null,
                                 isOpen = it.account.isOpen,
                                 hasProjection = hasProjection,
-                                currencyCode = it.currency.isoCode
+                                currencyCode = it.currency.isoCode,
+                                details = details
                             )
                         }
 
@@ -142,7 +147,8 @@ class AccountListViewModel @Inject constructor(
                                     AccountBalance.ZERO,
                                 isOpen = it.account.isOpen,
                                 hasProjection = hasProjection,
-                                currencyCode = it.currency.isoCode
+                                currencyCode = it.currency.isoCode,
+                                details = details
                             )
                         }
 
@@ -156,7 +162,8 @@ class AccountListViewModel @Inject constructor(
                             ),
                             isOpen = it.account.isOpen,
                             hasProjection = hasProjection,
-                            currencyCode = it.currency.isoCode
+                            currencyCode = it.currency.isoCode,
+                            details = details
                         )
 
                         else -> AccountUiModel.GenericAccountUiModel(
@@ -170,7 +177,8 @@ class AccountListViewModel @Inject constructor(
                             ),
                             isOpen = it.account.isOpen,
                             hasProjection = hasProjection,
-                            currencyCode = it.currency.isoCode
+                            currencyCode = it.currency.isoCode,
+                            details = details
                         )
                     }
                 }

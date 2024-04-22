@@ -104,7 +104,8 @@ private fun PreviewAccountListItem() {
                 name = "Some account",
                 type = AccountType.Loan,
                 balance = AccountBalance.ZERO,
-                currencyCode = "USD"
+                currencyCode = "USD",
+                details = emptyList()
             ),
             onClick = {},
             onLongClick = {}
@@ -123,7 +124,8 @@ private fun PreviewClosedAccountListItem() {
                 type = AccountType.Loan,
                 balance = AccountBalance.ZERO,
                 isOpen = false,
-                currencyCode = "USD"
+                currencyCode = "USD",
+                details = emptyList()
             ),
             onClick = {},
             onLongClick = {}

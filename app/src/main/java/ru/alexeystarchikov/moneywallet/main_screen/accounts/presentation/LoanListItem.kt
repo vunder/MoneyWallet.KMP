@@ -99,7 +99,8 @@ private fun PreviewLoanListItem() {
                 id = UUID.randomUUID(),
                 name = "Some account",
                 balance = AccountBalance.ZERO,
-                currencyCode = "USD"
+                currencyCode = "USD",
+                details = emptyList()
             ),
             onClick = {},
             onLongClick = {}
@@ -117,7 +118,8 @@ private fun PreviewLoanYouOweListItem() {
                 name = "Some account",
                 balance = AccountBalance(BigDecimal(10), "$10"),
                 owe = false,
-                currencyCode = "USD"
+                currencyCode = "USD",
+                details = emptyList()
             ),
             onClick = {},
             onLongClick = {}
@@ -135,7 +137,8 @@ private fun PreviewLoanOwesYouListItem() {
                 name = "Some account",
                 balance = AccountBalance(BigDecimal(10), "$10"),
                 owe = true,
-                currencyCode = "USD"
+                currencyCode = "USD",
+                details = emptyList()
             ),
             onClick = {},
             onLongClick = {}
@@ -153,7 +156,8 @@ private fun PreviewClosedLoanListItem() {
                 name = "Some account",
                 balance = AccountBalance.ZERO,
                 isOpen = false,
-                currencyCode = "USD"
+                currencyCode = "USD",
+                details = emptyList()
             ),
             onClick = {},
             onLongClick = {}
