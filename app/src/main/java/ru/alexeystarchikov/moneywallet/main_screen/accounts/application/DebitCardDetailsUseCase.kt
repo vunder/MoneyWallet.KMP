@@ -9,7 +9,7 @@ import java.math.BigDecimal
 
 class DebitCardDetailsUseCase(
     database: MoneyWalletDatabase
-):AccountDetailsUseCase(database) {
+) : DefaultAccountDetailsUseCase(database) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
         account: Account,
@@ -26,7 +26,7 @@ class DebitCardDetailsUseCase(
             result.add("debit_card_overdraft" to currency.amountToText(overdraft))
             result.add(
                 "debit_card_available_balance" to currency.amountToText(
-                    database.accountDao.getBalance(account.id) + overdraft
+                    (account.balance ?: BigDecimal.ZERO) + overdraft
                 )
             )
         }
