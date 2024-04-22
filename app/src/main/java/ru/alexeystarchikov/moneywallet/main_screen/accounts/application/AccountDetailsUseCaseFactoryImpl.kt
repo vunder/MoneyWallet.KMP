@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -14,6 +15,6 @@ class AccountDetailsUseCaseFactoryImpl(
         AccountType.CreditCard -> CreditCardDetailsUseCase(database, timeService)
         AccountType.DebitCard -> DebitCardDetailsUseCase(database)
         AccountType.Deposit -> DepositDetailsUseCase(database, timeService)
-        else -> AccountDetailsUseCase(database)
+        else -> DefaultAccountDetailsUseCase(database)
     }
 }

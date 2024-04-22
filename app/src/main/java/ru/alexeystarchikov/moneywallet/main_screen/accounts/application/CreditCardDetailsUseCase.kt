@@ -14,7 +14,7 @@ import java.util.Calendar
 class CreditCardDetailsUseCase(
     database: MoneyWalletDatabase,
     private val timeService: TimeService
-) : AccountDetailsUseCase(database) {
+) : DefaultAccountDetailsUseCase(database) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
         account: Account,
