@@ -36,7 +36,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +45,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -61,8 +59,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.subscribe
 import org.burnoutcrew.reorderable.ReorderableItem
 import org.burnoutcrew.reorderable.ReorderableLazyListState
 import org.burnoutcrew.reorderable.detectReorder
@@ -73,29 +69,17 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.math.BigDecimal
 import java.util.UUID
 
 @AndroidEntryPoint
 class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
     private val mViewModel: BudgetsViewModel by activityViewModels()
-    private val mEventsReceiver = EventsReceiver()
     private var _isReordering by mutableStateOf(false)
     private var _optionsMenu: Menu? = null
 
     @Composable
     override fun ComposableContent() {
-        LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
-            mEventsReceiver.unsubscribe()
-            mEventsReceiver
-//            .bindLifecycle(this)
-                .subscribe<SyncNotification> {
-                    if (it.tableName == "Budget")
-                        mViewModel.triggerUpdate(it.tableName)
-                }
-        }
-
         val budgets by mViewModel.budgets.collectAsState()
         var contextMenuBudget by remember { mutableStateOf<BudgetUiModel?>(null) }
 
