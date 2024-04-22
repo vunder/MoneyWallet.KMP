@@ -57,6 +57,7 @@ kotlin-ksp = "1.9.23-1.0.19"
 kotlinx-collections-immutable = "0.3.7"
 lifecycle = "2.7.0"
 material = "1.10.0"
+mockk = "1.13.10"
 mp-android-chart = "3.1.0"
 msal = "5.1.0"
 navigation-compose = "2.7.7"
@@ -175,6 +176,7 @@ lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel
 lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp-android-chart" }
 msal = { module = "com.microsoft.identity.client:msal", version.ref = "msal" }
 notification-hubs-android-sdk-fcm = { module = "com.microsoft.azure:notification-hubs-android-sdk-fcm", version.ref = "notification-hubs-android-sdk-fcm" }
