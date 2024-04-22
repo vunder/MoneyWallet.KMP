@@ -31,7 +31,7 @@ open class DefaultAccountDetailsUseCase(
                     result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
                     result.add(
                         "exchange_rate_balance" to mainCurrency.amountToText(
-                            account.balance!!.multiply(BigDecimal.valueOf(rate))
+                            (account.balance ?: BigDecimal.ZERO).multiply(BigDecimal.valueOf(rate))
                         )
                     )
                 }

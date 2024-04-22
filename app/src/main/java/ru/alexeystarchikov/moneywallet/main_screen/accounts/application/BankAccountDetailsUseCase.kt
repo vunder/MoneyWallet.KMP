@@ -17,7 +17,7 @@ import kotlin.math.pow
 
 class BankAccountDetailsUseCase(
     database: MoneyWalletDatabase
-):AccountDetailsUseCase(database) {
+) : DefaultAccountDetailsUseCase(database) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
         account: Account,
