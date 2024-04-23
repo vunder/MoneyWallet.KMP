@@ -23,13 +23,13 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import java.math.BigDecimal
@@ -41,7 +41,7 @@ class AccountGroupListViewModelUnitTest {
     private lateinit var sut: AccountGroupListViewModel
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var currencyRateDaoMock: CurrencyRateDao
-    private lateinit var preferenceAccessor: TransactionPreferenceAccessor
+    private lateinit var accountUiModelFactory: AccountUiModelFactory
     private lateinit var dashboardStorage: DashboardTotalsStorage
     private lateinit var accountDetailsUseCase: AccountDetailsUseCase
     private val _groupsWithDetails = MutableSharedFlow<List<AccountGroupDetails>>(replay = 2)
@@ -74,27 +74,15 @@ class AccountGroupListViewModelUnitTest {
         }
         val databaseMock = MoneyWalletDatabase(dbMock)
 
-        preferenceAccessor = mockk<TransactionPreferenceAccessor> {
-            every { preserveDecimals } returns false
+        accountUiModelFactory = mockk<AccountUiModelFactory> {
+            coEvery { create(any<AccountWithCurrency>())} returns mockk<AccountUiModel>()
         }
 
         dashboardStorage = mockk<DashboardTotalsStorage>()
 
-        accountDetailsUseCase = mockk<AccountDetailsUseCase>()
-        coEvery {
-            accountDetailsUseCase.invoke(
-                any<Account>(),
-                any<Currency>()
-            )
-        } returns emptyList()
-        val useCaseFactory = mockk<AccountDetailsUseCaseFactory> {
-            every { get(any<AccountType>()) } returns accountDetailsUseCase
-        }
-
         sut = AccountGroupListViewModel(
             databaseMock,
-            preferenceAccessor
-//            useCaseFactory
+            accountUiModelFactory
         )
     }
 

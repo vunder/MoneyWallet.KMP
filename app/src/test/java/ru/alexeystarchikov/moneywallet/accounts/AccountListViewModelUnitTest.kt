@@ -24,15 +24,14 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import java.math.BigDecimal
@@ -46,7 +45,7 @@ class AccountListViewModelUnitTest {
     private lateinit var currencyRateDaoMock: CurrencyRateDao
     private lateinit var preferenceAccessor: PreferenceAccessor
     private lateinit var dashboardStorage: DashboardTotalsStorage
-    private lateinit var accountDetailsUseCase: AccountDetailsUseCase
+    private lateinit var accountUiModelFactory: AccountUiModelFactory
     private val _showAccountGroupsFlow = MutableStateFlow(false)
     private val _showClosedAccountsFlow = MutableStateFlow(true)
     private val _allWithCurrency = MutableSharedFlow<List<AccountWithCurrency>>(replay = 2)
@@ -62,7 +61,6 @@ class AccountListViewModelUnitTest {
 
         accountDaoMock = mockk<AccountDao> {
             every { allWithCurrency() } returns _allWithCurrency
-            every { hasProjection(any<UUID>()) } returns flowOf(false)
             every { update(any<Account>()) } returns Unit
         }
 
@@ -85,23 +83,23 @@ class AccountListViewModelUnitTest {
 
         dashboardStorage = mockk<DashboardTotalsStorage>()
 
-        accountDetailsUseCase = mockk<AccountDetailsUseCase>()
-        coEvery {
-            accountDetailsUseCase.invoke(
-                any<Account>(),
-                any<Currency>()
-            )
-        } returns emptyList()
-        val useCaseFactory = mockk<AccountDetailsUseCaseFactory> {
-            every { get(any<AccountType>()) } returns accountDetailsUseCase
+        accountUiModelFactory = mockk<AccountUiModelFactory> {
+            coEvery { create(any<AccountWithCurrency>()) } answers {
+                val arg = firstArg<AccountWithCurrency>()
+                val balance = arg.account.balance ?: BigDecimal.ZERO
+                val balanceText = balance.toString()
+                mockk<AccountUiModel> {
+                    every { this@mockk.name } returns arg.account.name
+                    every { this@mockk.balance } returns AccountBalance(balance, balanceText)
+                }
+            }
         }
 
         sut = AccountListViewModel(
-//            SavedStateHandle(),
             databaseMock,
             preferenceAccessor,
             dashboardStorage,
-            useCaseFactory
+            accountUiModelFactory
         )
     }
 

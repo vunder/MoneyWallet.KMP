@@ -7,21 +7,20 @@ import kotlinx.coroutines.flow.combine
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import javax.inject.Inject
 
 @HiltViewModel
 class AccountGroupListViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor
+    private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     val accountGroups = combine(
         database.accountRepo.groupsWithDetails,
         database.currencyDao.observeAll(),
         database.currencyRateDao.latestRates()
     ) { groups, currencies, rates ->
-        val preserveDecimals = preferenceAccessor.preserveDecimals
         val currenciesWithDetails = currencies
-            .onEach { it.setPreserveDecimals(preserveDecimals) }
             .map {
                 CurrencyWithRate().apply {
                     currency = it
