@@ -11,6 +11,9 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
@@ -30,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
@@ -448,7 +452,7 @@ object PreferencesHelper {
     private const val APPLICATION_PREFIX = "application."
     private val TAG = PreferencesHelper::class.java.simpleName
 
-    fun restoreValues(activity: Activity, options: List<Option>, database: SupportSQLiteDatabase) {
+    fun restoreValues(activity: Activity, options: List<Option>, database: SupportSQLiteDatabase, dashboardStorage: DashboardTotalsStorage) {
         //Removing custom reports
         activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
             .edit { clear() }
@@ -700,29 +704,11 @@ object PreferencesHelper {
                 )
             }
         }
+        editor.apply()
         //Removing review data
-        resetDashboard(editor)
-        editor.apply()
-    }
-
-    fun resetDashboard(context: Context) {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val editor = preferences.edit()
-        resetDashboard(editor)
-        editor.apply()
-    }
-
-    fun resetDashboard(editor: SharedPreferences.Editor) {
-        editor
-            .remove("review_day_income")
-            .remove("review_day_expense")
-            .remove("review_week_income")
-            .remove("review_week_expense")
-            .remove("review_month_income")
-            .remove("review_month_expense")
-            .remove("review_year_income")
-            .remove("review_year_expense")
-            .remove("review_total_balance")
+        CoroutineScope(Dispatchers.IO).launch {
+            dashboardStorage.reset()
+        }
     }
 
     fun fulfillProVersion(context: Context, fulfilled: Boolean) {

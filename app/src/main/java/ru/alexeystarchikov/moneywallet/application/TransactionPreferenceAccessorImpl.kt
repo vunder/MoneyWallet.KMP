@@ -248,6 +248,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
 
         when (key) {
             PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimalsFlow.update { it + 1 }
+            PreferencesHelper.SHOW_TRANSACTION_TIME -> _showTimeFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormatFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFillFlow.update { it + 1 }
             PreferencesHelper.AUTO_FILLING_FIELDS -> _autoFillingFieldsFlow.update { it + 1 }

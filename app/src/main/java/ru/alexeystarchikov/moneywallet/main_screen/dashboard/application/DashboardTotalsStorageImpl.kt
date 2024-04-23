@@ -55,7 +55,7 @@ class DashboardTotalsStorageImpl(
                     it.valueOrZero(DashboardTotalsAccessor.YEARLY_INCOME_KEY),
                     it.valueOrZero(DashboardTotalsAccessor.YEARLY_EXPENSE_KEY),
                     it.valueOrZero(DashboardTotalsAccessor.TOTAL_KEY),
-                    isNew =!it.contains(DashboardTotalsAccessor.CHANGES_KEY)
+                    isNew = !it.contains(DashboardTotalsAccessor.CHANGES_KEY)
                 )
         }
 

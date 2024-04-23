@@ -30,10 +30,11 @@ import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_ACCOUNT
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_AMOUNT
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_DATE
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_RECEIPT_INFO
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -76,6 +77,7 @@ import kotlin.math.min
 @HiltViewModel
 class TransactionEditViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
+    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val preferenceAccessor: PreferenceAccessor,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
@@ -165,7 +167,7 @@ class TransactionEditViewModel @Inject constructor(
     val accountFlow = mAccountFlow.filterNotNull()
     val currencyFlow = accountFlow.flatMapLatest {
         mDatabase.currencyDao.getForAccountFlow(it.id)
-    }.onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
+    }.onEach { it.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals) }
     val receiverFlow = mReceiverFlow.asStateFlow()
     val categoryFlow = mCategoryDataFlow.asStateFlow()
     val projectFlow = mProjectDataFlow.asStateFlow()
@@ -403,7 +405,7 @@ class TransactionEditViewModel @Inject constructor(
             if (mTransactionId.isEmpty())
                 updateNextPayDate()
         }
-        val useLocationByDefault = preferenceAccessor.useLocationByDefault
+        val useLocationByDefault = transactionPreferenceAccessor.useLocationByDefault
         _canTrackLocationFlow.update { useLocationByDefault && !isEditMode && !isScheduledMode }
         _transactionLocationFlow.update { useLocationByDefault }
         val hasLocation = mTransactionLocation?.id?.isNotEmpty() == true
@@ -517,7 +519,7 @@ class TransactionEditViewModel @Inject constructor(
             raiseCategory()
             raiseChanged()
             if (value != null) {
-                if (preferenceAccessor.autoCorrectAmount) {
+                if (transactionPreferenceAccessor.autoCorrectAmount) {
                     amount = if (value.isIncome) {
                         mAmount!!.abs()
                     } else {
@@ -1255,7 +1257,7 @@ class TransactionEditViewModel @Inject constructor(
             val useLocation =
                 mEditAndExecute && flag || !mIsScheduledTransaction && (flag || _editModeFlow.value)
             if (mCategory != null) {
-                if (preferenceAccessor.autoCorrectAmount) {
+                if (transactionPreferenceAccessor.autoCorrectAmount) {
                     amount = if (mCategory!!.isIncome) {
                         mAmount!!.abs()
                     } else {
@@ -1543,13 +1545,13 @@ class TransactionEditViewModel @Inject constructor(
     }
 
     private fun fillDataFromReceiver(receiver: Receiver?) {
-        if (preferenceAccessor.transactionAutoFill
+        if (transactionPreferenceAccessor.transactionAutoFill
             && mReceiver == null && mTransactionId.isEmpty() && !mIsScheduledTransaction
         ) {
             val transaction =
                 mDatabase.transactionDao.getLatestTransactionForReceiver(receiver!!.id)
             if (transaction != null) {
-                val helper = AutoFillingFieldsHelper(preferenceAccessor.autoFillingFields)
+                val helper = AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFields)
                 //Account
                 if (!mAccountChanged && (helper.allFields() || helper.account())) {
                     val account = mDatabase.accountDao[transaction.accountId]
@@ -1574,7 +1576,7 @@ class TransactionEditViewModel @Inject constructor(
                             if (transaction.categoryId != null && mCategory == null) {
                                 val category = mDatabase.categoryDao[transaction.categoryId]
                                 setCategory(category)
-                                if (preferenceAccessor.autoCorrectAmount) {
+                                if (transactionPreferenceAccessor.autoCorrectAmount) {
                                     amount = if (category!!.isIncome) {
                                         mAmount!!.abs()
                                     } else {

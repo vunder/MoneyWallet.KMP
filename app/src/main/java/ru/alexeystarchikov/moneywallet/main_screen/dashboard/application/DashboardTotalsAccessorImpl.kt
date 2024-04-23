@@ -5,10 +5,17 @@ import androidx.datastore.preferences.core.Preferences
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessor
 import java.math.BigDecimal
+import java.util.Date
 
 class DashboardTotalsAccessorImpl(
     private val preferences: MutablePreferences
-): DashboardTotalsAccessor {
+) : DashboardTotalsAccessor {
+    override var lastUpdateDate: Long
+        get() = preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] ?: 0
+        set(value) {
+            preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] = value
+        }
+
     override fun updateDailyIncome(transform: (BigDecimal) -> BigDecimal) =
         updateWithTransformation(preferences, DashboardTotalsAccessor.DAILY_INCOME_KEY, transform)
 
@@ -25,7 +32,11 @@ class DashboardTotalsAccessorImpl(
         updateWithTransformation(preferences, DashboardTotalsAccessor.MONTHLY_INCOME_KEY, transform)
 
     override fun updateMonthlyExpense(transform: (BigDecimal) -> BigDecimal) =
-        updateWithTransformation(preferences, DashboardTotalsAccessor.MONTHLY_EXPENSE_KEY, transform)
+        updateWithTransformation(
+            preferences,
+            DashboardTotalsAccessor.MONTHLY_EXPENSE_KEY,
+            transform
+        )
 
     override fun updateYearlyIncome(transform: (BigDecimal) -> BigDecimal) =
         updateWithTransformation(preferences, DashboardTotalsAccessor.YEARLY_INCOME_KEY, transform)
@@ -48,5 +59,6 @@ class DashboardTotalsAccessorImpl(
             Json.decodeFromString(BigDecimalSerializer, json)
         val newValue = transform(value)
         preferences[key] = Json.encodeToString(BigDecimalSerializer, newValue)
+        preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] = Date().time
     }
 }

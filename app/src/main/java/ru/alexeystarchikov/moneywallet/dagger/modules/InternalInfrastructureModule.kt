@@ -84,8 +84,11 @@ class InternalInfrastructureModule {
 
     @Provides
     @Singleton
-    fun provideApplicationPreferenceAccessor(@ApplicationContext context: Context): ApplicationPreferenceAccessor =
-        ApplicationPreferenceAccessorImpl(context)
+    fun provideApplicationPreferenceAccessor(
+        @ApplicationContext context: Context,
+        dashboardStorage: DashboardTotalsStorage
+    ): ApplicationPreferenceAccessor =
+        ApplicationPreferenceAccessorImpl(context, dashboardStorage)
 
     @Provides
     @Singleton

@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,11 +17,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -30,10 +30,13 @@ import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.math.BigDecimal
 import java.math.MathContext
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -42,14 +45,12 @@ class BudgetsViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
-    private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
+    private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow.filter { it == "Budget" })
     private val _order = mutableListOf<UUID>()
     private val _orderChangedFlow = MutableStateFlow(0)
 
-    val allBudgets = database.budgetDao.allObservable
-
     private val _budgetsFlow = combine(
-        allBudgets,
+        database.budgetDao.allObservable,
         database.currencyRepo.mainCurrency
     ) { budgets, currency ->
         val today = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }.time
@@ -129,20 +130,15 @@ class BudgetsViewModel @Inject constructor(
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val budgets
-        get() = _triggerFlow
-            .flatMapLatest { _budgetsFlow }
-            .map { it.toImmutableList() }
-            .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+    val budgets = _triggerFlow
+        .flatMapLatest { _budgetsFlow }
+        .map { it.toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     fun delete(budgetId: UUID) {
         val budget = database.budgetDao[budgetId]!!
         database.budgetDao.remove(budget)
         GlobalBus.post(DataChangeNotification("Budget", budget))
-    }
-
-    fun triggerUpdate(value: String) = viewModelScope.launch {
-        _notificationsFlow.emit(value)
     }
 
     fun updateOrder(order: List<UUID>) {
@@ -170,5 +166,13 @@ class BudgetsViewModel @Inject constructor(
             return true
         }
         return false
+    }
+
+    init {
+        EventsReceiver()
+//            .bindLifecycle(this)
+            .subscribe<SyncNotification> {
+                _notificationsFlow.emit(it.tableName)
+            }
     }
 }

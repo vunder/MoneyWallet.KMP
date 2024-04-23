@@ -248,7 +248,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         }
 
         val accountCurrency = viewModel.currencyFlow.onEach {
-            it.setPreserveDecimals(preferenceAccessor.preserveDecimals)
+            it.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals)
         }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -471,7 +471,7 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
             viewModel.currencyFlow
                 .take(1)
                 .onEach {
-                    it.setPreserveDecimals(preferenceAccessor.preserveDecimals)
+                    it.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals)
                 }
                 .flatMapLatest { currency ->
                     AmountDialogFragment.compute(

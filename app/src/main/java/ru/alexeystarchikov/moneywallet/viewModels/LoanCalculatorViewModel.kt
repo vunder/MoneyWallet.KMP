@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
@@ -25,7 +25,7 @@ import kotlin.math.pow
 @HiltViewModel
 class LoanCalculatorViewModel @Inject constructor(
     database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val transactionPreferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private var amount = 0.0
     private var percent = 0.0
@@ -36,7 +36,7 @@ class LoanCalculatorViewModel @Inject constructor(
     private val _chartFlow = MutableStateFlow<PersistentList<LoanData>>(persistentListOf())
 
     val mainCurrency = database.currencyRepo.mainCurrency
-        .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
+        .onEach { it.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Currency.UNKNOWN)
     val payment = _paymentFlow.asStateFlow()
     val price = _priceFlow.asStateFlow()
