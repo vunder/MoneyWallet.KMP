@@ -7,6 +7,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -18,7 +19,6 @@ import org.junit.Rule
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import ru.alexeystarchikov.moneywallet.any
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
@@ -49,7 +49,7 @@ class AccountListViewModelUnitTest {
     private lateinit var accountDetailsUseCase: AccountDetailsUseCase
     private val _showAccountGroupsFlow = MutableStateFlow(false)
     private val _showClosedAccountsFlow = MutableStateFlow(true)
-    private val _allWithCurrency = MutableStateFlow<List<AccountWithCurrency>>(emptyList())
+    private val _allWithCurrency = MutableSharedFlow<List<AccountWithCurrency>>(replay = 2)
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
@@ -60,9 +60,11 @@ class AccountListViewModelUnitTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
 
-        accountDaoMock = mockk<AccountDao>()
-        every { accountDaoMock.allWithCurrency() } returns _allWithCurrency
-        every { accountDaoMock.hasProjection(any<UUID>()) } returns flowOf(false)
+        accountDaoMock = mockk<AccountDao> {
+            every { allWithCurrency() } returns _allWithCurrency
+            every { hasProjection(any<UUID>()) } returns flowOf(false)
+            every { update(any<Account>()) } returns Unit
+        }
 
         currencyDaoMock = mockk<CurrencyDao>()
         every { currencyDaoMock.observeAll() } returns flowOf(listOf(Currency(isMain = true)))
@@ -86,12 +88,13 @@ class AccountListViewModelUnitTest {
         accountDetailsUseCase = mockk<AccountDetailsUseCase>()
         coEvery {
             accountDetailsUseCase.invoke(
-                any(Account::class.java),
-                any(Currency::class.java)
+                any<Account>(),
+                any<Currency>()
             )
         } returns emptyList()
-        val useCaseFactory = mockk<AccountDetailsUseCaseFactory>()
-        coEvery { useCaseFactory.get(any(AccountType::class.java)) } returns accountDetailsUseCase
+        val useCaseFactory = mockk<AccountDetailsUseCaseFactory> {
+            every { get(any<AccountType>()) } returns accountDetailsUseCase
+        }
 
         sut = AccountListViewModel(
 //            SavedStateHandle(),
@@ -104,7 +107,8 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun accountsFetch_shouldUpdateNullBalance() = runTest {
-        _allWithCurrency.update {
+        every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(1)
+        _allWithCurrency.emit(
             listOf(
                 AccountWithCurrency().apply {
                     account = Account(name = "a1", balance = null)
@@ -115,8 +119,8 @@ class AccountListViewModelUnitTest {
                     currency = Currency()
                 }
             )
-        }
-        every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(1)
+        )
+        _allWithCurrency.emit(emptyList())
 
         sut.accounts.first()
 
@@ -128,7 +132,7 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun accountsFetch_shouldReturnAccounts_whenAllBalanceNotNull() = runTest {
-        _allWithCurrency.update {
+        _allWithCurrency.emit(
             listOf(
                 AccountWithCurrency().apply {
                     account = Account(name = "a1", balance = BigDecimal(1))
@@ -139,7 +143,7 @@ class AccountListViewModelUnitTest {
                     currency = Currency()
                 }
             )
-        }
+        )
 
         val accounts = sut.accounts.first()
 
@@ -153,15 +157,15 @@ class AccountListViewModelUnitTest {
             accounts[1].balance.value,
             "Second account has wrong balance"
         )
-//        verify {
-//            accountDaoMock.getBalance(any(UUID::class.java))
-//            accountDaoMock.update(any(Account::class.java))
-//        }
+        verify(exactly = 0) {
+            accountDaoMock.getBalance(any<UUID>())
+            accountDaoMock.update(any<Account>())
+        }
     }
 
     @Test
     fun accountsFetch_shouldReturnAllAccounts_byDefault() = runTest {
-        _allWithCurrency.update {
+        _allWithCurrency.emit(
             listOf(
                 AccountWithCurrency().apply {
                     account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
@@ -176,7 +180,7 @@ class AccountListViewModelUnitTest {
                     currency = Currency()
                 }
             )
-        }
+        )
 
         val accounts = sut.accounts.first()
 
@@ -190,7 +194,7 @@ class AccountListViewModelUnitTest {
     @Test
     fun accountsFetch_shouldReturnAllAccounts_whenShowClosed() = runTest {
         _showClosedAccountsFlow.update { true }
-        _allWithCurrency.update {
+        _allWithCurrency.emit(
             listOf(
                 AccountWithCurrency().apply {
                     account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
@@ -205,7 +209,7 @@ class AccountListViewModelUnitTest {
                     currency = Currency()
                 }
             )
-        }
+        )
         _showClosedAccountsFlow.update { true }
 
         val accounts = sut.accounts.first()
@@ -220,7 +224,7 @@ class AccountListViewModelUnitTest {
     @Test
     fun accountsFetch_shouldReturnOnlyOpenAccounts_whenNotShowClosed() = runTest {
         _showClosedAccountsFlow.update { false }
-        _allWithCurrency.update {
+        _allWithCurrency.emit(
             listOf(
                 AccountWithCurrency().apply {
                     account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
@@ -235,7 +239,7 @@ class AccountListViewModelUnitTest {
                     currency = Currency()
                 }
             )
-        }
+        )
         _showClosedAccountsFlow.update { false }
 
         val accounts = sut.accounts.first()
@@ -265,7 +269,8 @@ class AccountListViewModelUnitTest {
                             accounts = listOf(Account(name = "a2", balance = BigDecimal(15)))
                             pairs = emptyList()
                         }
-                    )
+                    ),
+                    emptyList()
                 )
         every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(1)
         _showAccountGroupsFlow.update { true }
