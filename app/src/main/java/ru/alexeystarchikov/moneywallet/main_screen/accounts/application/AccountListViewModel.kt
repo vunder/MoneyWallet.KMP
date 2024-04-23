@@ -22,7 +22,6 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
@@ -185,23 +184,6 @@ class AccountListViewModel @Inject constructor(
                 .toImmutableList()
         }
 
-    val accountGroups
-        get() = combine(
-            preferenceAccessor.showAccountGroupsFlow.filter { it }
-                .flatMapLatest { database.accountRepo.groupsWithDetails },
-            database.currencyDao.observeAll(),
-            database.currencyRateDao.latestRates()
-        ) { groups, currencies, rates ->
-            val currenciesWithDetails = currencies.map {
-                CurrencyWithRate().apply {
-                    currency = it
-                    rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
-                }
-            }
-
-            Pair(groups, currenciesWithDetails)
-        }
-
     fun setAccountId(value: UUID) {
         preferenceAccessor.lastUsedAccountId = value
     }
@@ -234,7 +216,6 @@ class AccountListViewModel @Inject constructor(
         EventsReceiver()
             .subscribe<SyncNotification> {
                 notify(it.tableName)
-                database.notifyTableChange(it.tableName)
             }
     }
 }

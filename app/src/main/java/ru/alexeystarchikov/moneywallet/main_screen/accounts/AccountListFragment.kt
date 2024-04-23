@@ -38,9 +38,11 @@ import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountGroupsContentScreen
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountMenuBottomSheet
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsListScreen
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
@@ -58,10 +60,10 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
     lateinit var preferenceAccessor: PreferenceAccessor
 
     private val viewModel: AccountListViewModel by activityViewModels()
-
+    private val groupsViewModel: AccountGroupListViewModel by activityViewModels()
     private var mOptionsMenu: Menu? = null
-
     private var _reorder by mutableStateOf(false)
+    private var _viewAccounts by mutableStateOf(true)
 
     @Composable
     override fun ComposableContent() {
@@ -132,73 +134,24 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
             )
         }
 
-        AccountsListScreen(
-            accounts = accounts,
-            onClick = { id, type ->
-                viewModel.setAccountId(id)
-                val intent = AccountDetailsActivity.newIntent(requireContext(), id, type)
-                requireContext().startActivity(intent)
-            },
-            onLongClick = { selectedAccount = it }
-        )
+        if (_viewAccounts) {
+            AccountsListScreen(
+                accounts = accounts,
+                onClick = { id, type ->
+                    viewModel.setAccountId(id)
+                    val intent = AccountDetailsActivity.newIntent(requireContext(), id, type)
+                    requireContext().startActivity(intent)
+                },
+                onLongClick = { selectedAccount = it }
+            )
+        } else {
+            val groups by groupsViewModel.accountGroups.collectAsState(initial = Pair(persistentListOf(), persistentListOf()))
+            AccountGroupsContentScreen(groups.first, groups.second)
+        }
     }
-
-//    override fun onCreateView(
-//        inflater: LayoutInflater, container: ViewGroup?,
-//        savedInstanceState: Bundle?
-//    ): View {
-//        // Inflate the layout for this fragment
-//        _binding = FragmentAccountListBinding.inflate(inflater, container, false)
-//
-//        binding.buttonAdd.setOnClickListener {
-//            if (preferenceAccessor.showAccountGroups) {
-//                val accountGroupEditIntent = AccountGroupEditActivity.newIntent(context)
-//                startActivity(accountGroupEditIntent)
-//            } else {
-//                val accountEditIntent = AccountEditActivity.newIntent(context)
-//                startActivity(accountEditIntent)
-//            }
-//        }
-//
-//        return binding.root
-//    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-//        lifecycleScope.launch {
-//            preferenceAccessor.showAccountGroupsFlow.collect {
-//                if (it) {
-//                    binding.accountRecyclerView.layoutManager =
-//                        StickyLayoutManager(context, mGroupsAdapter).apply {
-//                            elevateHeaders(true)
-//                        }
-//                    binding.accountRecyclerView.adapter = mGroupsAdapter
-//                    binding.noAccountGroups.visibility =
-//                        if (mGroupsAdapter.itemCount == 0) View.VISIBLE else View.GONE
-//                } else {
-//                    binding.accountRecyclerView.layoutManager = LinearLayoutManager(context)
-//                    binding.accountRecyclerView.adapter = mAdapter
-//                    binding.noAccountGroups.visibility = View.GONE
-//                }
-//            }
-//        }
-//
-//        lifecycleScope.launch {
-//            val preserveDecimals = preferenceAccessor.preserveDecimals
-//            merge(flowOf("Account"), mNotificationsFlow)
-//                .flatMapLatest { viewModel.accountGroups }
-//                .onEach {
-//                    it.second.forEach { c ->
-//                        c.currency.setPreserveDecimals(preserveDecimals)
-//                    }
-//                }
-//                .collect { (accounts, currencies) ->
-//                    mGroupsAdapter.setItems(accounts, currencies)
-//                    binding.noAccountGroups.visibility =
-//                        if (accounts.isEmpty()) View.VISIBLE else View.GONE
-//                }
-//        }
 
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
@@ -302,16 +255,16 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
     }
 
     private fun switchToGroups() {
-        PreferencesHelper.setShowGroupOfAccounts(requireContext(), true)
         viewModel.setViewGroups(true)
+        _viewAccounts=false
 
         //Options
         switchOptionsToGroups()
     }
 
     private fun switchToAccounts() {
-        PreferencesHelper.setShowGroupOfAccounts(requireContext(), false)
         viewModel.setViewGroups(false)
+        _viewAccounts = true
 
         //Options
         switchOptionsToAccounts()

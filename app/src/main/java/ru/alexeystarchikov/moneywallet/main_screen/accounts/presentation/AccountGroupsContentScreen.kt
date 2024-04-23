@@ -1,0 +1,113 @@
+package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.onEach
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
+import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+
+@OptIn(FlowPreview::class, ExperimentalFoundationApi::class)
+@Composable
+fun AccountGroupsContentScreen(
+    groups: ImmutableList<AccountGroupDetails>,
+    currencies: ImmutableList<CurrencyWithRate>
+) {
+    val lazyListState = rememberLazyListState()
+    val localContext = LocalContext.current
+
+    Scaffold(
+        floatingActionButton = {
+            var fabVisibility by remember { mutableStateOf(true) }
+
+            LaunchedEffect(Unit) {
+                snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
+                    .onEach { fabVisibility = false }
+                    .debounce(500)
+                    .onEach { fabVisibility = true }
+                    .collect {}
+            }
+
+            AnimatedVisibility(visible = fabVisibility) {
+                FloatingActionButton(onClick = {
+                    val accountGroupEditIntent = AccountGroupEditActivity.newIntent(localContext)
+                    localContext.startActivity(accountGroupEditIntent)
+                }) {
+                    Icon(Icons.Default.Add, null)
+                }
+            }
+        }
+    ) { innerPaddings ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPaddings),
+            state = lazyListState
+        ) {
+            if (groups.isEmpty())
+                item {
+                    Text(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 55.dp)
+                            .animateItemPlacement(),
+                        text = stringResource(id = R.string.account_details_no_transactions),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 30.sp),
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+            items(items = groups, key = { it.accountsGroup.id }) {
+                Text(text = it.accountsGroup.name)
+                it.accounts.forEach {i->
+                    Text(text = "\t ->${i.name}")
+                }
+            }
+        }
+    }
+}
+
+
+@PreviewLightDark
+@Composable
+private fun PreviewAccountGroupsContentScreen() {
+    AppTheme {
+        AccountGroupsContentScreen(
+            groups = persistentListOf(),
+            currencies = persistentListOf()
+        )
+    }
+}
