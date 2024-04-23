@@ -4,37 +4,21 @@ import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
-import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.presentation.BudgetsNavigation
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.util.UUID
 
 @AndroidEntryPoint
 class BudgetListFragment : ComposableFragmentBase() {
     private val mViewModel: BudgetsViewModel by activityViewModels()
-    private val mEventsReceiver = EventsReceiver()
 
     @Composable
     override fun ComposableContent() {
-        LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
-            mEventsReceiver.unsubscribe()
-            mEventsReceiver
-//            .bindLifecycle(this)
-                .subscribe<SyncNotification> {
-                    if (it.tableName == "Budget")
-                        mViewModel.triggerUpdate(it.tableName)
-                }
-        }
-
         val navController = rememberNavController()
         BudgetsNavigation(
             modifier = Modifier.fillMaxSize(),
