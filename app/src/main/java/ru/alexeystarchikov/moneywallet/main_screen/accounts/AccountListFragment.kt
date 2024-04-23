@@ -145,8 +145,8 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
                 onLongClick = { selectedAccount = it }
             )
         } else {
-            val groups by groupsViewModel.accountGroups.collectAsState(initial = Pair(persistentListOf(), persistentListOf()))
-            AccountGroupsContentScreen(groups.first, groups.second)
+            val groups by groupsViewModel.accountGroups.collectAsState(initial = persistentListOf())
+            AccountGroupsContentScreen(groups)
         }
     }
 

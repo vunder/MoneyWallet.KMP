@@ -77,8 +77,12 @@ class AccountListViewModel @Inject constructor(
                 .forEach { account -> account.currency = Currency.UNKNOWN }
         }
         .map { accounts ->
+            val preserveDecimals = preferenceAccessor.preserveDecimals
             accounts
-                .map { accountUiModelFactory.create(it) }
+                .map {
+                    it.currency.setPreserveDecimals(preserveDecimals)
+                    accountUiModelFactory.create(it.account, it.currency)
+                }
                 .toImmutableList()
         }
 

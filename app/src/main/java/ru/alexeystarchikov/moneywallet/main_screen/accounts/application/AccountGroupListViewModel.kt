@@ -5,14 +5,18 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.combine
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
 import javax.inject.Inject
 
 @HiltViewModel
 class AccountGroupListViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: TransactionPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     val accountGroups = combine(
@@ -20,14 +24,29 @@ class AccountGroupListViewModel @Inject constructor(
         database.currencyDao.observeAll(),
         database.currencyRateDao.latestRates()
     ) { groups, currencies, rates ->
-        val currenciesWithDetails = currencies
-            .map {
-                CurrencyWithRate().apply {
-                    currency = it
-                    rate = rates.firstOrNull { rate -> rate.parentCurrencyId == it.id }
-                }
-            }
+        val preserveDecimals = preferenceAccessor.preserveDecimals
+        currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
 
-        Pair(groups.toImmutableList(), currenciesWithDetails.toImmutableList())
+        val currencySet = currencies.associateBy { it.id }
+        val mainCurrency = currencies.firstOrNull { it.isMain } ?: Currency.UNKNOWN
+        val ratesSet = rates.associateBy { it.parentCurrencyId }
+
+        groups.map { g ->
+            var groupBalance = BigDecimal.ZERO
+            g.accounts.forEach { a ->
+                val rate = ratesSet[a.id]?.rate ?: 1.0
+                groupBalance = groupBalance.add(a.balance!!.multiply(BigDecimal(rate)))
+            }
+            AccountGroupUiModel(
+                id = g.accountsGroup.id,
+                name = g.accountsGroup.name,
+                balance = AccountBalance(groupBalance, mainCurrency.amountToText(groupBalance)),
+                accounts = g.accounts
+                    .map { a ->
+                        accountUiModelFactory.create(a, currencySet[a.currencyId] ?: mainCurrency)
+                    }
+                    .toImmutableList()
+            )
+        }.toImmutableList()
     }
 }

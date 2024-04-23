@@ -76,20 +76,22 @@ class AccountListViewModelUnitTest {
         every { dbMock.currencyRateDao } returns currencyRateDaoMock
         val databaseMock = MoneyWalletDatabase(dbMock)
 
-        preferenceAccessor = mockk<PreferenceAccessor>()
-        every { preferenceAccessor.showAccountGroupsFlow } returns _showAccountGroupsFlow
-        every { preferenceAccessor.accountsOrderFlow } returns flowOf(emptyList())
-        every { preferenceAccessor.showClosedAccountsFlow } returns _showClosedAccountsFlow
+        preferenceAccessor = mockk<PreferenceAccessor> {
+            every { showAccountGroupsFlow } returns _showAccountGroupsFlow
+            every { accountsOrderFlow } returns flowOf(emptyList())
+            every { showClosedAccountsFlow } returns _showClosedAccountsFlow
+            every { preserveDecimals } returns false
+        }
 
         dashboardStorage = mockk<DashboardTotalsStorage>()
 
         accountUiModelFactory = mockk<AccountUiModelFactory> {
-            coEvery { create(any<AccountWithCurrency>()) } answers {
-                val arg = firstArg<AccountWithCurrency>()
-                val balance = arg.account.balance ?: BigDecimal.ZERO
+            coEvery { create(any<Account>(), any<Currency>()) } answers {
+                val arg = firstArg<Account>()
+                val balance = arg.balance ?: BigDecimal.ZERO
                 val balanceText = balance.toString()
                 mockk<AccountUiModel> {
-                    every { this@mockk.name } returns arg.account.name
+                    every { this@mockk.name } returns arg.name
                     every { this@mockk.balance } returns AccountBalance(balance, balanceText)
                 }
             }

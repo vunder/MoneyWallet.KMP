@@ -17,8 +17,6 @@ import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
@@ -31,7 +29,6 @@ import java.util.UUID
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountUiModelFactoryImplUnitTest {
     private lateinit var accountDao: AccountDao
-    private lateinit var preferenceAccessor: TransactionPreferenceAccessor
     private lateinit var accountDetailsFactory: AccountDetailsUseCaseFactory
     private lateinit var sut: AccountUiModelFactoryImpl
 
@@ -54,10 +51,6 @@ class AccountUiModelFactoryImplUnitTest {
 //            every { dbMock.currencyRateDao } returns currencyRateDaoMock
         }
 
-        preferenceAccessor = mockk<TransactionPreferenceAccessor> {
-            every { preserveDecimals } returns false
-        }
-
         accountDetailsFactory = mockk<AccountDetailsUseCaseFactory> {
             every { get(any<AccountType>()) } returns mockk<AccountDetailsUseCase> {
                 coEvery { this@mockk.invoke(any<Account>(), any<Currency>()) } returns emptyList()
@@ -66,97 +59,69 @@ class AccountUiModelFactoryImplUnitTest {
 
         sut = AccountUiModelFactoryImpl(
             MoneyWalletDatabase(dbMock),
-            preferenceAccessor,
             accountDetailsFactory
         )
     }
 
     @Test
     fun should_create_credit_card() = runTest {
-        val result = sut.create(AccountWithCurrency().apply {
-            account = Account(type = AccountType.CreditCard)
-            currency = Currency.UNKNOWN
-        })
+        val result = sut.create(Account(type = AccountType.CreditCard), Currency.UNKNOWN)
 
         Assertions.assertInstanceOf(AccountUiModel.CreditCardAccountUiModel::class.java, result)
     }
 
     @Test
     fun should_create_debit_card() = runTest {
-        val result = sut.create(AccountWithCurrency().apply {
-            account = Account(type = AccountType.DebitCard)
-            currency = Currency.UNKNOWN
-        })
+        val result = sut.create(Account(type = AccountType.DebitCard), Currency.UNKNOWN)
 
         Assertions.assertInstanceOf(AccountUiModel.DebitCardAccountUiModel::class.java, result)
     }
 
     @Test
     fun should_create_loan() = runTest {
-        val result = sut.create(AccountWithCurrency().apply {
-            account = Account(type = AccountType.Loan)
-            currency = Currency.UNKNOWN
-        })
+        val result = sut.create(Account(type = AccountType.Loan), Currency.UNKNOWN)
 
         Assertions.assertInstanceOf(AccountUiModel.LoanAccountUiModel::class.java, result)
     }
 
     @Test
     fun should_create_generic_for_bank_account() = runTest {
-        val result = sut.create(AccountWithCurrency().apply {
-            account = Account(type = AccountType.BankAccount)
-            currency = Currency.UNKNOWN
-        })
+        val result = sut.create(Account(type = AccountType.BankAccount), Currency.UNKNOWN)
 
         Assertions.assertInstanceOf(AccountUiModel.GenericAccountUiModel::class.java, result)
     }
 
     @Test
     fun should_create_generic_for_cash() = runTest {
-        val result = sut.create(AccountWithCurrency().apply {
-            account = Account(type = AccountType.Cash)
-            currency = Currency.UNKNOWN
-        })
+        val result = sut.create(Account(type = AccountType.Cash), Currency.UNKNOWN)
 
         Assertions.assertInstanceOf(AccountUiModel.GenericAccountUiModel::class.java, result)
     }
 
     @Test
     fun should_create_generic_for_credit() = runTest {
-        val result = sut.create(AccountWithCurrency().apply {
-            account = Account(type = AccountType.Credit)
-            currency = Currency.UNKNOWN
-        })
+        val result = sut.create(Account(type = AccountType.Credit), Currency.UNKNOWN)
 
         Assertions.assertInstanceOf(AccountUiModel.GenericAccountUiModel::class.java, result)
     }
 
     @Test
     fun should_create_generic_for_deposit() = runTest {
-        val result = sut.create(AccountWithCurrency().apply {
-            account = Account(type = AccountType.Deposit)
-            currency = Currency.UNKNOWN
-        })
+        val result = sut.create(Account(type = AccountType.Deposit), Currency.UNKNOWN)
 
         Assertions.assertInstanceOf(AccountUiModel.GenericAccountUiModel::class.java, result)
     }
 
     @Test
     fun should_create_generic_for_other() = runTest {
-        val result = sut.create(AccountWithCurrency().apply {
-            account = Account(type = AccountType.Other)
-            currency = Currency.UNKNOWN
-        })
+        val result = sut.create(Account(type = AccountType.Other), Currency.UNKNOWN)
 
         Assertions.assertInstanceOf(AccountUiModel.GenericAccountUiModel::class.java, result)
     }
 
     @Test
     fun should_create_generic_for_investments() = runTest {
-        val result = sut.create(AccountWithCurrency().apply {
-            account = Account(type = AccountType.Investments)
-            currency = Currency.UNKNOWN
-        })
+        val result = sut.create(Account(type = AccountType.Investments), Currency.UNKNOWN)
 
         Assertions.assertInstanceOf(AccountUiModel.GenericAccountUiModel::class.java, result)
     }

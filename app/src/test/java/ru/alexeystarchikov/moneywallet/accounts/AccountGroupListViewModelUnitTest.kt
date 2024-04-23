@@ -23,13 +23,13 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import java.math.BigDecimal
@@ -41,9 +41,8 @@ class AccountGroupListViewModelUnitTest {
     private lateinit var sut: AccountGroupListViewModel
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var currencyRateDaoMock: CurrencyRateDao
+    private lateinit var preferenceAccessor: TransactionPreferenceAccessor
     private lateinit var accountUiModelFactory: AccountUiModelFactory
-    private lateinit var dashboardStorage: DashboardTotalsStorage
-    private lateinit var accountDetailsUseCase: AccountDetailsUseCase
     private val _groupsWithDetails = MutableSharedFlow<List<AccountGroupDetails>>(replay = 2)
 
     @get:Rule
@@ -74,14 +73,22 @@ class AccountGroupListViewModelUnitTest {
         }
         val databaseMock = MoneyWalletDatabase(dbMock)
 
-        accountUiModelFactory = mockk<AccountUiModelFactory> {
-            coEvery { create(any<AccountWithCurrency>())} returns mockk<AccountUiModel>()
+        preferenceAccessor = mockk<TransactionPreferenceAccessor> {
+            every { preserveDecimals } returns false
         }
 
-        dashboardStorage = mockk<DashboardTotalsStorage>()
+        accountUiModelFactory = mockk<AccountUiModelFactory> {
+            coEvery { create(any<Account>(), any<Currency>()) } answers {
+                val account = firstArg<Account>()
+                mockk<AccountUiModel> {
+                    every { balance } returns AccountBalance(account.balance ?: BigDecimal.ZERO, "")
+                }
+            }
+        }
 
         sut = AccountGroupListViewModel(
             databaseMock,
+            preferenceAccessor,
             accountUiModelFactory
         )
     }
@@ -89,16 +96,16 @@ class AccountGroupListViewModelUnitTest {
     @Test
     fun accountGroupsFetch_shouldUpdateNullBalance() = runTest {
         _groupsWithDetails.emit(
-                    listOf(
-                        AccountGroupDetails().apply {
-                            accounts = listOf(Account(name = "a1", balance = null))
-                            pairs = emptyList()
-                        },
-                        AccountGroupDetails().apply {
-                            accounts = listOf(Account(name = "a2", balance = BigDecimal(15)))
-                            pairs = emptyList()
-                        }
-                    ))
+            listOf(
+                AccountGroupDetails().apply {
+                    accounts = listOf(Account(name = "a1", balance = null))
+                    pairs = emptyList()
+                },
+                AccountGroupDetails().apply {
+                    accounts = listOf(Account(name = "a2", balance = BigDecimal(15)))
+                    pairs = emptyList()
+                }
+            ))
         _groupsWithDetails.emit(emptyList())
         every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(1)
 
@@ -115,26 +122,28 @@ class AccountGroupListViewModelUnitTest {
         _groupsWithDetails.emit(
             listOf(
                 AccountGroupDetails().apply {
+                    accountsGroup = AccountsGroup()
                     accounts = listOf(Account(name = "a1", balance = BigDecimal(1)))
                     pairs = emptyList()
                 },
                 AccountGroupDetails().apply {
+                    accountsGroup = AccountsGroup()
                     accounts = listOf(Account(name = "a2", balance = BigDecimal(2)))
                     pairs = emptyList()
                 }
             )
         )
 
-        val (groups, _) = sut.accountGroups.first()
+        val groups = sut.accountGroups.first()
 
         Assertions.assertEquals(
             BigDecimal(1),
-            groups[0].accounts[0].balance,
+            groups[0].accounts[0].balance.value,
             "First account has wrong balance"
         )
         Assertions.assertEquals(
             BigDecimal(2),
-            groups[1].accounts[0].balance,
+            groups[1].accounts[0].balance.value,
             "Second account has wrong balance"
         )
         verify(exactly = 0) {

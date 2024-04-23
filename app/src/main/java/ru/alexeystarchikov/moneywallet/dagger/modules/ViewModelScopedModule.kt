@@ -10,7 +10,6 @@ import dagger.hilt.android.scopes.ViewModelScoped
 import ru.alexeystarchikov.moneywallet.application.SharedDataPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.SharedDataPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
@@ -37,8 +36,7 @@ class ViewModelScopedModule {
     @ViewModelScoped
     fun provideAccountUiModelFactoryImpl(
         database: MoneyWalletDatabase,
-        accountDetailsUseCaseFactory: AccountDetailsUseCaseFactory,
-        preferenceAccessor: TransactionPreferenceAccessor
+        accountDetailsUseCaseFactory: AccountDetailsUseCaseFactory
     ): AccountUiModelFactory =
-        AccountUiModelFactoryImpl(database, preferenceAccessor, accountDetailsUseCaseFactory)
+        AccountUiModelFactoryImpl(database, accountDetailsUseCaseFactory)
 }

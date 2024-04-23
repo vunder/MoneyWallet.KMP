@@ -1,7 +1,8 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.domain
 
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
 
 interface AccountUiModelFactory {
-    suspend fun create(item: AccountWithCurrency): AccountUiModel
+    suspend fun create(account: Account, currency: Currency): AccountUiModel
 }

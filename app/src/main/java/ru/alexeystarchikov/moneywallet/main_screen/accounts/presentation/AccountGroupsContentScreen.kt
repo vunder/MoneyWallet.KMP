@@ -36,15 +36,13 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
-import ru.alexeystarchikov.moneywallet.dao.pojo.CurrencyWithRate
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(FlowPreview::class, ExperimentalFoundationApi::class)
 @Composable
 fun AccountGroupsContentScreen(
-    groups: ImmutableList<AccountGroupDetails>,
-    currencies: ImmutableList<CurrencyWithRate>
+    groups: ImmutableList<AccountGroupUiModel>
 ) {
     val lazyListState = rememberLazyListState()
     val localContext = LocalContext.current
@@ -90,9 +88,9 @@ fun AccountGroupsContentScreen(
                     )
                 }
 
-            items(items = groups, key = { it.accountsGroup.id }) {
-                Text(text = it.accountsGroup.name)
-                it.accounts.forEach {i->
+            items(items = groups, key = { it.id }) {
+                Text(text = it.name)
+                it.accounts.forEach { i ->
                     Text(text = "\t ->${i.name}")
                 }
             }
@@ -106,8 +104,7 @@ fun AccountGroupsContentScreen(
 private fun PreviewAccountGroupsContentScreen() {
     AppTheme {
         AccountGroupsContentScreen(
-            groups = persistentListOf(),
-            currencies = persistentListOf()
+            groups = persistentListOf()
         )
     }
 }
