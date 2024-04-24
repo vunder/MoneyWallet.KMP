@@ -82,7 +82,7 @@ fun AccountGroupsContentScreen(
                             .fillMaxWidth()
                             .padding(top = 55.dp)
                             .animateItemPlacement(),
-                        text = stringResource(id = R.string.account_details_no_transactions),
+                        text = stringResource(id = R.string.account_group_no_items),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 30.sp),
                         textAlign = TextAlign.Center
                     )

@@ -65,6 +65,11 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
     private var _reorder by mutableStateOf(false)
     private var _viewAccounts by mutableStateOf(true)
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        _viewAccounts = !preferenceAccessor.showAccountGroups
+    }
+
     @Composable
     override fun ComposableContent() {
         val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
@@ -145,7 +150,7 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
                 onLongClick = { selectedAccount = it }
             )
         } else {
-            val groups by groupsViewModel.accountGroups.collectAsState(initial = persistentListOf())
+            val groups by groupsViewModel.accountGroups.collectAsState()
             AccountGroupsContentScreen(groups)
         }
     }
@@ -159,6 +164,16 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_account_list, menu)
         mOptionsMenu = menu
+
+        if (preferenceAccessor.showAccountGroups) {
+            switchOptionsToGroups()
+        } else {
+            switchOptionsToAccounts()
+        }
+        mOptionsMenu?.findItem(R.id.menu_account_list_show_all)?.isVisible =
+            !preferenceAccessor.showClosedAccounts
+        mOptionsMenu?.findItem(R.id.menu_account_list_show_only_open)?.isVisible =
+            preferenceAccessor.showClosedAccounts
 
         lifecycleScope.launch {
             preferenceAccessor.showAccountGroupsFlow.collect {
@@ -256,7 +271,7 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
 
     private fun switchToGroups() {
         viewModel.setViewGroups(true)
-        _viewAccounts=false
+        _viewAccounts = false
 
         //Options
         switchOptionsToGroups()
