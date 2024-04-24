@@ -7,14 +7,19 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -53,4 +58,11 @@ class AccountGroupListViewModel @Inject constructor(
             )
         }.toImmutableList()
     }.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+
+    fun deleteGroup(id: UUID) = viewModelScope.launch {
+        database.accountDao.getGroup(id).first()?.let { group ->
+            database.accountDao.remove(group)
+            GlobalBus.post(DataChangeNotification("AccountsGroup", group))
+        }
+    }
 }

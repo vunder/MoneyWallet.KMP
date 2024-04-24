@@ -9,8 +9,10 @@ import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.view.menu.MenuItemImpl
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -18,7 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.app.ActivityOptionsCompat
+import androidx.compose.ui.res.stringResource
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -28,7 +30,6 @@ import androidx.vectordrawable.graphics.drawable.AnimatedVectorDrawableCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
@@ -40,15 +41,14 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountGroupsContentScreen
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountMenuBottomSheet
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsListScreen
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
-import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
-import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -151,7 +151,54 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
             )
         } else {
             val groups by groupsViewModel.accountGroups.collectAsState()
-            AccountGroupsContentScreen(groups)
+
+            var group2Delete by remember { mutableStateOf<AccountGroupUiModel?>(null) }
+            if (group2Delete != null) {
+                AlertDialog(
+                    title = { Text(stringResource(id = R.string.account_group_delete_title)) },
+                    text = {
+                        Text(
+                            stringResource(
+                                id = R.string.account_group_delete_message,
+                                group2Delete!!.name
+                            )
+                        )
+                    },
+                    onDismissRequest = { group2Delete = null },
+                    dismissButton = {
+                        TextButton(onClick = { group2Delete = null }) {
+                            Text(stringResource(id = R.string.dialog_cancel))
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            groupsViewModel.deleteGroup(group2Delete!!.id)
+                            group2Delete = null
+                        }) {
+                            Text(stringResource(id = R.string.account_group_delete_button_yes))
+                        }
+                    }
+                )
+            }
+
+            AccountGroupsContentScreen(
+                groups = groups,
+                onEditClick = {
+                    val accountGroupEditIntent =
+                        AccountGroupEditActivity.newIntent(localContext, it)
+                    localContext.startActivity(accountGroupEditIntent)
+//                        val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
+//                            requireActivity(),
+//                            androidx.core.util.Pair(
+//                                view.findViewById(R.id.accounts_group_title),
+//                                "group_name"
+//                            ),
+////            androidx.core.util.Pair(view.findViewById(R.id.accounts_group_title), "accounts"),
+//                        )
+//                        requireContext().startActivity(accountGroupEditIntent, activityOptions.toBundle())
+                },
+                onDeleteClick = { group2Delete = it }
+            )
         }
     }
 
@@ -301,38 +348,6 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
             setIcon(R.drawable.ic_anim_list_folder)
             setTitle(R.string.account_group_view_accounts)
         }
-    }
-
-    private fun editGroup(view: View, group: AccountsGroup) {
-        val accountGroupEditIntent =
-            AccountGroupEditActivity.newIntent(requireContext(), group.id)
-        val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
-            requireActivity(),
-            androidx.core.util.Pair(
-                view.findViewById(R.id.accounts_group_title),
-                "group_name"
-            ),
-//            androidx.core.util.Pair(view.findViewById(R.id.accounts_group_title), "accounts"),
-        )
-        requireContext().startActivity(accountGroupEditIntent, activityOptions.toBundle())
-    }
-
-    private fun deleteGroup(group: AccountsGroup) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.account_group_delete_title)
-            .setMessage(
-                requireContext().getString(
-                    R.string.account_group_delete_message,
-                    group.name
-                )
-            )
-            .setCancelable(true)
-            .setNegativeButton(R.string.dialog_cancel, null)
-            .setPositiveButton(R.string.account_group_delete_button_yes) { _, _ ->
-                mDatabase.accountDao.remove(group)
-                GlobalBus.post(DataChangeNotification("AccountsGroup", group))
-            }
-            .show()
     }
 
     companion object {

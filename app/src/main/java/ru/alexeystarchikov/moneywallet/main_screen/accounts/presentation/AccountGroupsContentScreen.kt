@@ -38,11 +38,14 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.util.UUID
 
 @OptIn(FlowPreview::class, ExperimentalFoundationApi::class)
 @Composable
 fun AccountGroupsContentScreen(
-    groups: ImmutableList<AccountGroupUiModel>
+    groups: ImmutableList<AccountGroupUiModel>,
+    onEditClick: (UUID) -> Unit,
+    onDeleteClick: (AccountGroupUiModel) -> Unit
 ) {
     val lazyListState = rememberLazyListState()
     val localContext = LocalContext.current
@@ -89,7 +92,12 @@ fun AccountGroupsContentScreen(
                 }
 
             items(items = groups, key = { it.id }) {
-                Text(text = it.name)
+                GroupHeader(
+                    name = it.name,
+                    balance = it.balance.text,
+                    onEditClick = { onEditClick(it.id) },
+                    onDeleteClick = { onDeleteClick(it) }
+                )
                 it.accounts.forEach { i ->
                     Text(text = "\t ->${i.name}")
                 }
@@ -104,7 +112,9 @@ fun AccountGroupsContentScreen(
 private fun PreviewAccountGroupsContentScreen() {
     AppTheme {
         AccountGroupsContentScreen(
-            groups = persistentListOf()
+            groups = persistentListOf(),
+            onEditClick = {},
+            onDeleteClick = {}
         )
     }
 }
