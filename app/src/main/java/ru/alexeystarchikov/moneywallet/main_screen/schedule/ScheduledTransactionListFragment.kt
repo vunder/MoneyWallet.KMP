@@ -29,15 +29,12 @@ import java.util.UUID
 
 @AndroidEntryPoint
 class ScheduledTransactionListFragment : ComposableFragmentBase() {
-    private var mAdapter: ScheduledTransactionAdapter? = null
-    private val contract =
-        registerForActivityResult<UUID, String>(ScheduleEditActivityContract()) { }
     private lateinit var sdf: SimpleDateFormat
     private val mViewModel: ScheduledTransactionsViewModel by activityViewModels()
 
     @Composable
     override fun ComposableContent() {
-        val schedules by mViewModel.schedules.collectAsState(initial = persistentListOf())
+        val schedules by mViewModel.scheduleGroups.collectAsState()
 
         ScheduleContentScreen(
             schedules = schedules,

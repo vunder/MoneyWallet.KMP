@@ -111,10 +111,6 @@ class ScheduledTransactionAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = mItems[position]) {
-            is ScheduleHeader -> (holder as ScheduledTransactionGroupHolder).bind(
-                item,
-                mainCurrency
-            )
             is ScheduleTransactionItem -> {
                 val transaction = item.transaction
                 if (transaction.otherTransaction == null) {
@@ -129,7 +125,6 @@ class ScheduledTransactionAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val layoutInflater = LayoutInflater.from(parent.context)
         val viewHolder: RecyclerView.ViewHolder = when (viewType) {
-            0 -> ScheduledTransactionGroupHolder(layoutInflater, parent)
             2 -> ScheduledTransferHolder(
                 layoutInflater,
                 parent,

@@ -3,15 +3,17 @@ package ru.alexeystarchikov.moneywallet.main_screen.schedule.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
@@ -25,10 +27,11 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.delete
 import ru.alexeystarchikov.moneywallet.helpers.execute
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
+import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.skip
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
+import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -39,6 +42,7 @@ import java.time.YearMonth
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 import java.util.UUID
 import javax.inject.Inject
 
@@ -53,98 +57,103 @@ class ScheduledTransactionsViewModel @Inject constructor(
     private val _notificationsFlow = MutableSharedFlow<Int>(0)
     private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
 
-    val mainCurrency = database.currencyRepo.mainCurrency
-    val schedule = combine(
-        database.scheduledTransactionDao.liveScheduleDetails(),
-        database.scheduledTransactionDao.liveScheduleTransferDetails(),
-        database.currencyRepo.observeAll,
-        database.currencyRateDao.latestRates()
-    ) { details, otherDetails, currencies, rates ->
-        details.filter { it.otherTransaction != null }
-            .forEach { item ->
-                otherDetails.firstOrNull { o -> o.transaction.otherTransactionId == item.transaction.id }
-                    ?.let { otherItem ->
-                        item.otherAccount = otherItem.account
-                        item.otherReceiver = otherItem.receiver
-                        item.otherCategory = otherItem.category
-                        item.otherProject = otherItem.project
-                    }
-            }
-        val preserveDecimals = transactionPrefsAccessor.preserveDecimals
-        currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
-        val mainCurrency = currencies.first { it.isMain }
-        details.forEach { item ->
-            item.currency =
-                currencies.firstOrNull { it.id == item.account?.currencyId }
-                    ?: mainCurrency
-            item.rate =
-                rates.firstOrNull { rate -> rate.parentCurrencyId == item.currency?.id }?.rate
-                    ?: 1.0
-        }
-
-        details
-    }
-        .onEach {
-            database.query(
-                "SELECT ScheduleID, EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=ScheduleID) FROM ScheduledTransaction WHERE Type<>0",
+    val schedules = combine(
+        _triggerFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
+        database.currencyRateDao.latestRates().map { it.associateBy { i -> i.parentCurrencyId } },
+    ) { data, rates ->
+        val dateFormat = SimpleDateFormat(
+            transactionPrefsAccessor.dateFormat,
+            Locale.getDefault()
+        )
+        val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
+        val currentYear = YearMonth.now().year
+        val yearProvider: ((LocalDate) -> Int?) = {
+            val yearValue = it.year
+            if (yearValue != currentYear)
+                yearValue
+            else
                 null
-            ).use { cursor ->
-                while (cursor.moveToNext()) {
-                    val id = cursor.getUUID(0)
-                    it.firstOrNull { item -> item.transaction.id == id }?.hasSplits =
-                        cursor.getInt(1) > 0
-                }
-            }
         }
+        val dayMonthProvider: ((Date) -> LocalDate) = {
+            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                time = it
+            }
 
-    val schedules = _triggerFlow
-        .flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() }
-        .map { data ->
-            val dateFormat = SimpleDateFormat(
-                transactionPrefsAccessor.dateFormat,
-                Locale.getDefault()
+            LocalDate.of(
+                calendar[Calendar.YEAR],
+                calendar[Calendar.MONTH] + 1,
+                calendar[Calendar.DAY_OF_MONTH]
             )
-            val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-            val currentYear = YearMonth.now().year
-            val yearProvider: ((LocalDate) -> Int?) = {
-                val yearValue = it.year
-                if (yearValue != currentYear)
-                    yearValue
-                else
-                    null
-            }
-            val dayMonthProvider: ((Date) -> LocalDate) = {
-                val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                    time = it
-                }
-
-                LocalDate.of(
-                    calendar[Calendar.YEAR],
-                    calendar[Calendar.MONTH] + 1,
-                    calendar[Calendar.DAY_OF_MONTH]
-                )
-            }
-
-            val fields = transactionPrefsAccessor.transactionTemplateFields
-            val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
-            val hasProjectField = fields.contains(TransactionTemplateFields.Project)
-            val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
-
-            data.map {
-                it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
-                ScheduleUiModel.from(
-                    it,
-                    dayMonthProvider,
-                    yearProvider,
-                    dateProvider,
-                    memoProcessor,
-                    hasReceiver = hasReceiverField,
-                    hasProject = hasProjectField,
-                    hasMemo = hasMemoField
-                )
-            }
         }
+
+        val fields = transactionPrefsAccessor.transactionTemplateFields
+        val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+        val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+        val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+
+        data.map {
+            it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
+            val rate = rates[it.currency.id]?.rate ?: 1.0
+
+            ScheduleUiModel.from(
+                it,
+                currencyMultiplier = rate,
+                dayMonthProvider,
+                yearProvider,
+                dateProvider,
+                memoProcessor,
+                hasReceiver = hasReceiverField,
+                hasProject = hasProjectField,
+                hasMemo = hasMemoField
+            )
+        }
+    }
         .map { it.toImmutableList() }
+
+    val scheduleGroups = combine(schedules, database.currencyRepo.mainCurrency)
+    { scheduledTransactions, mainCurrency ->
+        mainCurrency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.resetTime()
+        val now = calendar.time
+        val dayOfWeek = calendar[Calendar.DAY_OF_WEEK]
+        val firstDayOfWeek = calendar.getActualMinimum(Calendar.DAY_OF_WEEK)
+        var shift = 7 + (firstDayOfWeek - dayOfWeek)
+        shift += 1 //!!! because of weeks numbers
+        while (shift > 7) {
+            shift -= 7
+        }
+        calendar.add(Calendar.DATE, shift)
+        val week = calendar.time
+        calendar.add(Calendar.DATE, -shift)
+        calendar.add(Calendar.MONTH, 1)
+        val monthCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+        calendar.resetTime()
+        monthCalendar[Calendar.YEAR] = calendar[Calendar.YEAR]
+        monthCalendar[Calendar.MONTH] = calendar[Calendar.MONTH]
+        monthCalendar[Calendar.DAY_OF_MONTH] = 1
+        val month = monthCalendar.time
+
+        scheduledTransactions
+            .groupBy {
+                if (it.date.value.before(now)) 1
+                else if (it.date.value.before(week)) 2
+                else if (it.date.value.before(month)) 3
+                else 4
+            }
+            .map {
+                val balanceValue = it.value.sumOf { i -> i.amount.value }
+                val balanceText = mainCurrency.amountToText(balanceValue)
+                when (it.key) {
+                    1 -> ScheduleGroup.ExpiredGroup(balanceText, it.value.toImmutableList())
+                    2 -> ScheduleGroup.ThisWeekGroup(balanceText, it.value.toImmutableList())
+                    3 -> ScheduleGroup.ThisMonthGroup(balanceText, it.value.toImmutableList())
+                    else -> ScheduleGroup.LaterGroup(balanceText, it.value.toImmutableList())
+                }
+            }
+            .toImmutableList()
+    }
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     fun hasNoAccounts() = !database.accountDao.hasItems()
 

@@ -64,13 +64,14 @@ sealed interface TransactionUiModel {
                         details.transaction.otherTransactionId != null ->
                             Amount.TransferAmount(
                                 amountText,
+                                details.transaction.amount,
                                 details.transaction.amount >= BigDecimal.ZERO
                             )
 
                         details.transaction.amount >= BigDecimal.ZERO ->
-                            Amount.IncomeAmount(amountText)
+                            Amount.IncomeAmount(amountText, details.transaction.amount)
 
-                        else -> Amount.ExpenseAmount(amountText)
+                        else -> Amount.ExpenseAmount(amountText, details.transaction.amount)
                     },
                     isConfirmed = details.transaction.isConfirmed,
                     number = details.transaction.number,

@@ -95,7 +95,7 @@ fun ScheduledTransactionListItem(
         Row(
             modifier = Modifier
                 .fillMaxHeight()
-                .padding(start = 10.dp)
+                .padding(start = if (highlightColor != Color.Transparent) 10.dp else 0.dp)
         ) {
             val once = item.type === ScheduleType.Once
             Icon(if (once) Icons.Default.Today else Icons.Default.Repeat, null)

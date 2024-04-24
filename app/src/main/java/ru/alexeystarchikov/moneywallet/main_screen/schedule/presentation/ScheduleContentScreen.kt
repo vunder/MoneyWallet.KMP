@@ -53,6 +53,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.NoAcco
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleExecutionDialog
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleSkipDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
+import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
+import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.Date
 import java.util.UUID
@@ -60,7 +62,7 @@ import java.util.UUID
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, FlowPreview::class)
 @Composable
 fun ScheduleContentScreen(
-    schedules: ImmutableList<ScheduleUiModel>,
+    schedules: ImmutableList<ScheduleGroup>,
     hasNoAccounts: () -> Boolean,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
@@ -220,8 +222,7 @@ fun ScheduleContentScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPaddings)
-                .padding(16.dp),
+                .padding(innerPaddings),
             state = lazyListState
         ) {
             if (schedules.isEmpty()) {
@@ -238,8 +239,24 @@ fun ScheduleContentScreen(
                 }
             }
 
-            items(items = schedules) {
-                //
+            schedules.forEach { group ->
+                stickyHeader {
+                    val name = when (group) {
+                        is ScheduleGroup.ExpiredGroup -> stringResource(id = R.string.schedule_group_expired)
+                        is ScheduleGroup.ThisWeekGroup -> stringResource(id = R.string.schedule_group_week)
+                        is ScheduleGroup.ThisMonthGroup -> stringResource(id = R.string.schedule_group_month)
+                        is ScheduleGroup.LaterGroup -> stringResource(id = R.string.schedule_group_later)
+                    }
+                    ScheduleHeaderItem(name, group.balance)
+                }
+
+                items(items = group.items, key = { it.id }) {
+                    ScheduledTransactionListItem(
+                        modifier = Modifier.padding(horizontal =  8.dp) ,
+                        item = it,
+                        onClick = {}
+                    )
+                }
             }
         }
     }

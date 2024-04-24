@@ -46,13 +46,14 @@ class ShortcutsViewModel @Inject constructor(
                         item.transaction.otherTransactionId != null ->
                             Amount.TransferAmount(
                                 amountText,
+                                item.transaction.amount,
                                 item.transaction.amount >= BigDecimal.ZERO
                             )
 
                         item.transaction.amount > BigDecimal.ZERO ->
-                            Amount.IncomeAmount(amountText)
+                            Amount.IncomeAmount(amountText, item.transaction.amount)
 
-                        else -> Amount.ExpenseAmount(amountText)
+                        else -> Amount.ExpenseAmount(amountText, item.transaction.amount)
                     },
                     isConfirmed = item.transaction.isConfirmed,
                     number = item.transaction.number,

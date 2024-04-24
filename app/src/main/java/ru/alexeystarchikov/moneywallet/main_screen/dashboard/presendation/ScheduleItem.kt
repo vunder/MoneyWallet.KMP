@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -290,7 +291,7 @@ fun PreviewScheduleItemIncome() {
     AppTheme {
         ScheduleItem(
             item = ScheduleUiModel(
-                amount = Amount.IncomeAmount("$900.00"),
+                amount = Amount.IncomeAmount("$900.00", BigDecimal.ZERO),
                 memo = "Weekly check",
                 date = TransactionDate(
                     year = null,
@@ -322,7 +323,7 @@ fun PreviewScheduleItemExpense() {
     AppTheme {
         ScheduleItem(
             item = ScheduleUiModel(
-                amount = Amount.ExpenseAmount("$-80.99"),
+                amount = Amount.ExpenseAmount("$-80.99", BigDecimal.ZERO),
                 memo = "Some new clothes",
                 date = TransactionDate(
                     year = null,
@@ -349,7 +350,7 @@ fun PreviewScheduleItemTransfer() {
     AppTheme {
         ScheduleItem(
             item = ScheduleUiModel(
-                amount = Amount.TransferAmount("$100.4", true),
+                amount = Amount.TransferAmount("$100.4", BigDecimal.ZERO, true),
                 memo = "Money flow",
                 date = TransactionDate(
                     year = null,
