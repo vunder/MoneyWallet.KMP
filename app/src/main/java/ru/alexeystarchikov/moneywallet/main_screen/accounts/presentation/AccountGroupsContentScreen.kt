@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.UUID
 
@@ -45,7 +46,9 @@ import java.util.UUID
 fun AccountGroupsContentScreen(
     groups: ImmutableList<AccountGroupUiModel>,
     onEditClick: (UUID) -> Unit,
-    onDeleteClick: (AccountGroupUiModel) -> Unit
+    onDeleteClick: (AccountGroupUiModel) -> Unit,
+    onAccountClick: (AccountUiModel) -> Unit,
+    onAccountLongClick: (AccountUiModel) -> Unit
 ) {
     val lazyListState = rememberLazyListState()
     val localContext = LocalContext.current
@@ -91,15 +94,57 @@ fun AccountGroupsContentScreen(
                     )
                 }
 
-            items(items = groups, key = { it.id }) {
-                GroupHeader(
-                    name = it.name,
-                    balance = it.balance.text,
-                    onEditClick = { onEditClick(it.id) },
-                    onDeleteClick = { onDeleteClick(it) }
-                )
-                it.accounts.forEach { i ->
-                    Text(text = "\t ->${i.name}")
+            groups.forEach { group ->
+                stickyHeader {
+                    GroupHeader(
+                        name = group.name,
+                        balance = group.balance.text,
+                        onEditClick = { onEditClick(group.id) },
+                        onDeleteClick = { onDeleteClick(group) }
+                    )
+                }
+                items(items = group.accounts, key = { "${group.id}_${it.id}" }) {
+                    when (it) {
+                        is AccountUiModel.CreditCardAccountUiModel ->
+                            CreditCardListItem(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .animateItemPlacement(),
+                                item = it,
+                                onClick = { onAccountClick(it) },
+                                onLongClick = { onAccountLongClick(it) }
+                            )
+
+                        is AccountUiModel.DebitCardAccountUiModel ->
+                            DebitCardListItem(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .animateItemPlacement(),
+                                item = it,
+                                onClick = { onAccountClick(it) },
+                                onLongClick = { onAccountLongClick(it) }
+                            )
+
+                        is AccountUiModel.LoanAccountUiModel ->
+                            LoanListItem(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .animateItemPlacement(),
+                                item = it,
+                                onClick = { onAccountClick(it) },
+                                onLongClick = { onAccountLongClick(it) }
+                            )
+
+                        else ->
+                            AccountListItem(
+                                modifier = Modifier
+                                    .padding(16.dp)
+                                    .animateItemPlacement(),
+                                item = it,
+                                onClick = { onAccountClick(it) },
+                                onLongClick = { onAccountLongClick(it) }
+                            )
+                    }
                 }
             }
         }
@@ -114,7 +159,9 @@ private fun PreviewAccountGroupsContentScreen() {
         AccountGroupsContentScreen(
             groups = persistentListOf(),
             onEditClick = {},
-            onDeleteClick = {}
+            onDeleteClick = {},
+            onAccountClick = {},
+            onAccountLongClick = {}
         )
     }
 }

@@ -142,10 +142,10 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
         if (_viewAccounts) {
             AccountsListScreen(
                 accounts = accounts,
-                onClick = { id, type ->
-                    viewModel.setAccountId(id)
-                    val intent = AccountDetailsActivity.newIntent(requireContext(), id, type)
-                    requireContext().startActivity(intent)
+                onClick = {
+                    viewModel.setAccountId(it.id)
+                    val intent = AccountDetailsActivity.newIntent(localContext, it.id, it.type)
+                    localContext.startActivity(intent)
                 },
                 onLongClick = { selectedAccount = it }
             )
@@ -197,7 +197,13 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
 //                        )
 //                        requireContext().startActivity(accountGroupEditIntent, activityOptions.toBundle())
                 },
-                onDeleteClick = { group2Delete = it }
+                onDeleteClick = { group2Delete = it },
+                onAccountClick = {
+                    viewModel.setAccountId(it.id)
+                    val intent = AccountDetailsActivity.newIntent(localContext, it.id, it.type)
+                    localContext.startActivity(intent)
+                },
+                onAccountLongClick = { selectedAccount = it }
             )
         }
     }
