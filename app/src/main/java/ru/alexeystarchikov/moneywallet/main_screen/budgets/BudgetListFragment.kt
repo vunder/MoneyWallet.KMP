@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets
+package ru.alexeystarchikov.moneywallet.main_screen.budgets
 
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
@@ -10,7 +10,8 @@ import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.budgets.presentation.BudgetsNavigation
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.BudgetsNavigation
 import java.util.UUID
 
 @AndroidEntryPoint

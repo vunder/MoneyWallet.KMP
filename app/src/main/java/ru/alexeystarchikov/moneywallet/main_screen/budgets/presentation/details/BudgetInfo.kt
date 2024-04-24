@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.presentation.details
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,9 +14,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
-import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
-import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable

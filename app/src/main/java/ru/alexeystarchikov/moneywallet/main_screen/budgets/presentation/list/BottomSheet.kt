@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.presentation.list
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
 import java.util.UUID

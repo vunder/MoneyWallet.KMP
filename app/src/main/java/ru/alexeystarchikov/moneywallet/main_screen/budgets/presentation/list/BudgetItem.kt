@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.presentation.list
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import org.burnoutcrew.reorderable.ReorderableLazyListState
 import org.burnoutcrew.reorderable.detectReorder
 import org.burnoutcrew.reorderable.rememberReorderableLazyListState
-import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
 import java.util.UUID

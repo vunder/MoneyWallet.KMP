@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets
+package ru.alexeystarchikov.moneywallet.main_screen.budgets
 
 import android.content.Context
 import android.content.Intent
@@ -31,14 +31,14 @@ import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
-import ru.alexeystarchikov.moneywallet.budgets.presentation.details.BudgetInfo
-import ru.alexeystarchikov.moneywallet.budgets.presentation.details.BudgetStatisticsRow
-import ru.alexeystarchikov.moneywallet.budgets.presentation.details.NameValueRow
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details.BudgetInfo
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details.BudgetStatisticsRow
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details.NameValueRow
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault

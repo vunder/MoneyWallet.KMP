@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.presentation
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -8,12 +8,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
-import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
-import ru.alexeystarchikov.moneywallet.budgets.domain.Screen
-import ru.alexeystarchikov.moneywallet.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 
 @Composable
 fun BudgetsNavigation(

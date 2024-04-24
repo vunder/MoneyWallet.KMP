@@ -21,10 +21,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
-import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
-import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
-import ru.alexeystarchikov.moneywallet.budgets.domain.StatisticsModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor

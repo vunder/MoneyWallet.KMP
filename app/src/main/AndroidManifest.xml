@@ -74,8 +74,8 @@
             android:parentActivityName=".MainActivity"/>
         <activity android:name=".TransactionActivity" android:exported="false" />
         <activity android:name=".accounts.AccountEditActivity" android:exported="false" />
-        <activity android:name=".budgets.BudgetActivity" android:exported="false" />
-        <activity android:name=".budgets.BudgetDetailsActivity" android:exported="false" />
+        <activity android:name=".main_screen.budgets.BudgetActivity" android:exported="false" />
+        <activity android:name=".main_screen.budgets.BudgetDetailsActivity" android:exported="false" />
 
         <activity android:name=".appAbout.AppAboutActivity" android:exported="false" />
         <activity

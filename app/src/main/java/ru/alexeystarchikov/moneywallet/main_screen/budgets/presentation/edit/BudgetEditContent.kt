@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.presentation.edit
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer

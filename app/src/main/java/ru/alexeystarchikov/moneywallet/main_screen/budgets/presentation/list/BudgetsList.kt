@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.presentation.list
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -19,7 +19,7 @@ import kotlinx.collections.immutable.toPersistentList
 import org.burnoutcrew.reorderable.ReorderableItem
 import org.burnoutcrew.reorderable.rememberReorderableLazyListState
 import org.burnoutcrew.reorderable.reorderable
-import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
 import java.util.UUID

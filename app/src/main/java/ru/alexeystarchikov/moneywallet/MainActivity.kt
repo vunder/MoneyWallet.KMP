@@ -39,7 +39,7 @@ import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION

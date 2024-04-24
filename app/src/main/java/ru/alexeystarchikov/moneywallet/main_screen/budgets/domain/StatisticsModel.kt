@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.domain
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 
 data class StatisticsModel(
     val period: String,

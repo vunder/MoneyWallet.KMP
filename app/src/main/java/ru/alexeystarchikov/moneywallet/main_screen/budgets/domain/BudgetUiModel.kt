@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.domain
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 
 import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid

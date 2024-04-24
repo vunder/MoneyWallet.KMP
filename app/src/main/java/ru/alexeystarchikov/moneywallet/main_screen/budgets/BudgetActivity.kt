@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets
+package ru.alexeystarchikov.moneywallet.main_screen.budgets
 
 import android.content.Context
 import android.content.Intent
