@@ -34,6 +34,7 @@ data class ScheduleUiModel(
 
         fun from(
             details: ScheduleDetails,
+            currencyMultiplier: Double,
             dayMonthProvider: (Date) -> LocalDate,
             yearProvider: (LocalDate) -> Int?,
             dateProvider: (Date) -> String,
@@ -58,17 +59,27 @@ data class ScheduleUiModel(
                     details.transaction.otherTransactionId != null ->
                         Amount.TransferAmount(
                             amountText,
+                            details.transaction.amount.multiply(BigDecimal(currencyMultiplier)),
                             details.transaction.amount >= BigDecimal.ZERO
                         )
 
                     details.transaction.amount >= BigDecimal.ZERO ->
-                        Amount.IncomeAmount(amountText)
+                        Amount.IncomeAmount(
+                            amountText,
+                            details.transaction.amount.multiply(BigDecimal(currencyMultiplier))
+                        )
 
-                    else -> Amount.ExpenseAmount(amountText)
+                    else -> Amount.ExpenseAmount(
+                        amountText,
+                        details.transaction.amount.multiply(BigDecimal(currencyMultiplier))
+                    )
                 },
                 isConfirmed = details.transaction.isConfirmed,
                 number = details.transaction.number,
-                memo = if (hasMemo) memoProcessor.processTemplates(details.transaction.memo, details.transaction.nextPayDate) else null,
+                memo = if (hasMemo) memoProcessor.processTemplates(
+                    details.transaction.memo,
+                    details.transaction.nextPayDate
+                ) else null,
                 contact = details.transaction.contact,
                 hasSplits = details.hasSplits,
                 accountName = details.accountName,
@@ -81,5 +92,26 @@ data class ScheduleUiModel(
                 type = details.transaction.type,
             )
         }
+
+        fun from(
+            details: ScheduleDetails,
+            dayMonthProvider: (Date) -> LocalDate,
+            yearProvider: (LocalDate) -> Int?,
+            dateProvider: (Date) -> String,
+            memoProcessor: MemoProcessor,
+            hasReceiver: Boolean = true,
+            hasProject: Boolean = true,
+            hasMemo: Boolean = true
+        ): ScheduleUiModel = from(
+            details,
+            1.0,
+            dayMonthProvider,
+            yearProvider,
+            dateProvider,
+            memoProcessor,
+            hasReceiver,
+            hasProject,
+            hasMemo
+        )
     }
 }

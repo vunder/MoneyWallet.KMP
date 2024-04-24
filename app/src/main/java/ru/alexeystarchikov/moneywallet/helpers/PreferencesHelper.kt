@@ -1120,10 +1120,6 @@ object PreferencesHelper {
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
 
-    fun setShowGroupOfAccounts(context: Context, value: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putBoolean(VIEW_GROUPS_OF_ACCOUNTS, value) }
-
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         preferences.edit {
             if (uuid == null || uuid.isEmpty())

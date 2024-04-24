@@ -69,24 +69,9 @@ open class AccountDetailsViewModel @Inject constructor(
             )
             val config = PagingConfig(
                 enablePlaceholders = false,
-                prefetchDistance = 50,
-                pageSize = 25,
-                initialLoadSize = 50,
-                maxSize = 200 // Must be at least pageSize + 2*prefetchDist
+                pageSize = 25
             )
-            Pager(
-                config,
-                pagingSourceFactory = factory.asPagingSourceFactory(),
-//                remoteMediator = object : RemoteMediator<Int, Transaction>() {
-//                    override suspend fun load(
-//                        loadType: LoadType,
-//                        state: PagingState<Int, Transaction>
-//                    ): MediatorResult {
-//                        Log.d("details", "mediator $loadType $state")
-//                        return MediatorResult.Success(state.isEmpty())
-//                    }
-//                }
-            ).flow
+            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
         }
 
     fun getFilterPanelText() = getCommonParameters()

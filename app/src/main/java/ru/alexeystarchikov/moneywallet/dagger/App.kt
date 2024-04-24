@@ -390,6 +390,7 @@ open class App : Application(),
             }
         mEventsReceiver
             .subscribe<DataChangeNotification> {
+                mDatabase.notifyTableChange(it.dataTable)
                 mSyncFlow.emit(Date().time)
                 if (it.dataTable == "AccountWithCurrency") {
                     val data = it.model as AccountWithCurrency

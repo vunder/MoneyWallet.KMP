@@ -37,7 +37,7 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
-import ru.alexeystarchikov.moneywallet.accounts.AccountListFragment
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.AccountListFragment
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity.Companion.newIntent
 import ru.alexeystarchikov.moneywallet.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
@@ -59,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.main_screen.schedule.ScheduledTransactionListFragment
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker

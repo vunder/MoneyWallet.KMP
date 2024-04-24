@@ -58,8 +58,8 @@ class DepositAccountDetailsViewModel @Inject constructor(
             }
 
             val balance = account.balance ?: database.accountDao.getBalance(account.id)
-            val multiplicator = BigDecimal.valueOf(1 + rate / 12.0 / 100.0).pow(months)
-            val interest = balance.multiply(multiplicator).subtract(balance)
+            val factor = BigDecimal.valueOf(1 + rate / 12.0 / 100.0).pow(months)
+            val interest = balance.multiply(factor).subtract(balance)
 
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2)) {
                 result.add("possible_interest" to currency.amountToText(interest))

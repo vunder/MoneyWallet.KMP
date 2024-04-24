@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.math.BigDecimal
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -207,7 +208,7 @@ private fun PreviewShortcutListItem() {
             "Short title",
             "Long shortcut title",
             TransactionUiModel.DataUiModel(
-                amount = Amount.ExpenseAmount("$-532.12"),
+                amount = Amount.ExpenseAmount("$-532.12", BigDecimal.ZERO),
                 memo = "Some notes for transaction",
                 date = TransactionDate.Unknown,
                 hasLocation = true,

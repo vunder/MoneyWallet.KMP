@@ -30,11 +30,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.accounts.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.preferences.LocalBillingHelper
@@ -346,10 +347,10 @@ fun PreferencesNavigation(
             })
         ) {
             val accountListViewModel = hiltViewModel<AccountListViewModel>()
-            val accounts by accountListViewModel.accounts.collectAsState(initial = emptyList())
+            val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
-            AccountSelectDialogContent(accounts = accounts.toImmutableList()) { accountId ->
+            AccountSelectDialogContent(accounts = accounts) { accountId ->
                 shortcutEditViewModel.setAccountId(accountId)
                 navController.popBackStack()
             }
