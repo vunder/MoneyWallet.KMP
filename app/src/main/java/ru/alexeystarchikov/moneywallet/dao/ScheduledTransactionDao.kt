@@ -46,28 +46,11 @@ abstract class ScheduledTransactionDao {
     @Query("DELETE FROM ScheduledSplit WHERE SplitID=:scheduledSplitId")
     abstract fun removeSplit(scheduledSplitId: UUID)
 
-    @get:Query("SELECT * FROM ScheduledTransaction")
-    abstract val all: List<ScheduledTransaction>
-
     @get:Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
     abstract val schedule: List<ScheduledTransaction>
 
     @RawQuery(observedEntities = [ScheduledTransaction::class])
     abstract fun getScheduleFlow(query: SupportSQLiteQuery): Flow<List<ScheduledTransaction>>
-
-    /**
-     * Returns list of actual recurrences with details
-     */
-    @Transaction
-    @Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
-    abstract fun liveScheduleDetails(): Flow<List<ScheduledTransactionDetails>>
-
-    /**
-     * Returns list of actual transfer recurrences with details
-     */
-    @Transaction
-    @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID IN (SELECT OtherTransactionScheduleID FROM ScheduledTransaction WHERE Type<>0 AND OtherTransactionScheduleID IS NOT NULL) ORDER BY NextPayDate")
-    abstract fun liveScheduleTransferDetails(): Flow<List<ScheduledTransactionDetails>>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
     abstract operator fun get(id: UUID): ScheduledTransaction?

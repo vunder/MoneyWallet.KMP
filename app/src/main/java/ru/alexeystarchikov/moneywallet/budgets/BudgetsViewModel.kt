@@ -44,8 +44,8 @@ class BudgetsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
-    private val _notificationsFlow = MutableSharedFlow<String>()
-    private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow.filter { it == "Budget" })
+    private val _notificationsFlow = MutableSharedFlow<Int>(0)
+    private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
     private val _order = mutableListOf<UUID>()
     private val _orderChangedFlow = MutableStateFlow(0)
 
@@ -172,7 +172,8 @@ class BudgetsViewModel @Inject constructor(
         EventsReceiver()
 //            .bindLifecycle(this)
             .subscribe<SyncNotification> {
-                _notificationsFlow.emit(it.tableName)
+                if (it.tableName == "Budget")
+                    _notificationsFlow.emit(1)
             }
     }
 }

@@ -389,9 +389,10 @@ class CalendarViewFragment : ComposableFragmentBase() {
                 items = scheduledTransactions,
                 key = { it.id }
             ) {
-                ScheduledTransactionListItem(item = it) {
-                    editScheduledTransactionObserver.launch(it.id)
-                }
+                ScheduledTransactionListItem(
+                    item = it,
+                    onClick = { editScheduledTransactionObserver.launch(it.id) }
+                )
             }
             items(
                 items = transactions,
@@ -399,9 +400,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
             ) {
                 TransactionListItem(
                     item = it,
-                    onClick = {
-                        editTransactionObserver.launch(it.id)
-                    }
+                    onClick = { editTransactionObserver.launch(it.id) }
                 )
             }
         }

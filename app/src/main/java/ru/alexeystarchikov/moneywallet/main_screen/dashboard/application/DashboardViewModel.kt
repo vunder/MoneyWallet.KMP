@@ -146,8 +146,6 @@ class DashboardViewModel @Inject constructor(
         mSavedStateHandle["Date"] = LocalDate.now()
     }
 
-    fun needAskScheduleExecution() = preferenceAccessor.scheduledTransactionExecution
-
     private suspend fun updateValues(forceUpdate: Boolean) {
         dashboardStorage.update { accessor ->
             val calendar = Calendar.getInstance(Locale.getDefault())

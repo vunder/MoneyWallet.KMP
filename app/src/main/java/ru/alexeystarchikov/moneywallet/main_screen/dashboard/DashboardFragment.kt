@@ -29,7 +29,7 @@ import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardScreen
-import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import java.math.BigDecimal
 import java.util.Calendar
 import java.util.Locale
@@ -81,8 +81,8 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
             valuesState = dashboardValues,
             schedules = filteredSchedules,
             budgets = filteredBudgets,
-            hasAccounts = viewModel::noAccounts,
-            needAskScheduleExecution = viewModel::needAskScheduleExecution,
+            hasNoAccounts = viewModel::noAccounts,
+            needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,
             executeSchedule = scheduleViewModel::execute,
             skipSchedule = scheduleViewModel::skip,
             postponeSchedule = scheduleViewModel::postpone
