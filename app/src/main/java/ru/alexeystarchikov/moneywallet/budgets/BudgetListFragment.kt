@@ -6,6 +6,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +21,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -33,7 +36,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +44,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -57,58 +59,48 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.subscribe
+import org.burnoutcrew.reorderable.ReorderableItem
+import org.burnoutcrew.reorderable.ReorderableLazyListState
+import org.burnoutcrew.reorderable.detectReorder
+import org.burnoutcrew.reorderable.rememberReorderableLazyListState
+import org.burnoutcrew.reorderable.reorderable
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.math.BigDecimal
 import java.util.UUID
 
 @AndroidEntryPoint
 class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
     private val mViewModel: BudgetsViewModel by activityViewModels()
-    private val mEventsReceiver = EventsReceiver()
     private var _isReordering by mutableStateOf(false)
     private var _optionsMenu: Menu? = null
 
     @Composable
     override fun ComposableContent() {
-        LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
-            mEventsReceiver.unsubscribe()
-            mEventsReceiver
-//            .bindLifecycle(this)
-                .subscribe<SyncNotification> {
-                    if (it.tableName == "Budget")
-                        mViewModel.notify(it.tableName)
-                }
-        }
-
         val budgets by mViewModel.budgets.collectAsState()
         var contextMenuBudget by remember { mutableStateOf<BudgetUiModel?>(null) }
 
-        if (_isReordering) {
-            ReorderItemsDialog(
-                items = budgets.map { it.id to it.name },
-                onDismiss = { _isReordering = false },
-                onConfirm = {
-                    _isReordering = false
-                    mViewModel.applyOrder(it)
-                }
-            )
-        }
-
         Scaffold(
             floatingActionButton = {
-                FloatingActionButton(onClick = {
-                    val budgetIntent = BudgetActivity.newIntent(context, emptyGuid())
-                    startActivity(budgetIntent)
-                }) {
-                    Icon(Icons.Default.Add, "")
+                if (_isReordering) {
+                    FloatingActionButton(onClick = {
+                        mViewModel.applyOrder()
+                        _isReordering = false
+                        _optionsMenu?.findItem(R.id.menu_budget_list_reorder)?.isEnabled = true
+                    }) {
+                        Icon(Icons.Default.Done, "")
+                    }
+
+                } else {
+                    FloatingActionButton(onClick = {
+                        val budgetIntent = BudgetActivity.newIntent(context, emptyGuid())
+                        startActivity(budgetIntent)
+                    }) {
+                        Icon(Icons.Default.Add, "")
+                    }
                 }
             }
         ) { innerPaddings ->
@@ -121,7 +113,9 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
                     val intent = BudgetDetailsActivity.newIntent(requireContext(), it.id)
                     startActivity(intent)
                 },
-                onItemLongClick = { contextMenuBudget = it }
+                onItemLongClick = { contextMenuBudget = it },
+                isReordering = _isReordering,
+                onOrderChange = { mViewModel.updateOrder(it) }
             )
 
             if (contextMenuBudget != null) {
@@ -141,27 +135,46 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
         }
     }
 
-    @OptIn(ExperimentalFoundationApi::class)
     @Composable
     fun BudgetsList(
         modifier: Modifier,
-        budgets: ImmutableList<BudgetUiModel>,
+        budgets: ImmutableList<BudgetUiModel>?,
         onItemClick: (BudgetUiModel) -> Unit,
-        onItemLongClick: (BudgetUiModel) -> Unit
+        onItemLongClick: (BudgetUiModel) -> Unit,
+        isReordering: Boolean,
+        onOrderChange: (List<UUID>) -> Unit
     ) {
-        LazyColumn(modifier = modifier) {
-            if (budgets.isEmpty())
+        var data by remember { mutableStateOf(budgets?.toList() ?: emptyList()) }
+        budgets?.let { data = it.toList() }
+        val state = rememberReorderableLazyListState({ from, to ->
+            data = data.toMutableList().apply {
+                add(to.index, removeAt(from.index))
+                onOrderChange(this.map { it.id })
+            }
+        })
+
+        LazyColumn(
+            state = state.listState,
+            modifier = modifier.reorderable(state)
+        ) {
+            if (budgets?.isEmpty() == true)
                 item { NoBudgetsText() }
 
-            items(items = budgets, key = { it.id }) { item ->
-                BudgetItem(
-                    budget = item,
-                    onClick = onItemClick,
-                    onLongClick = onItemLongClick,
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.surface)
-                        .animateItemPlacement()
-                )
+            items(items = data, key = { it.id }) { item ->
+                ReorderableItem(state, key = item.id) { isDragging ->
+                    val elevation =
+                        animateDpAsState(if (isDragging) 16.dp else 0.dp, label = "reorder")
+                    BudgetItem(
+                        budget = item,
+                        onClick = onItemClick,
+                        onLongClick = onItemLongClick,
+                        modifier = Modifier
+                            .shadow(elevation.value)
+                            .background(MaterialTheme.colorScheme.surface),
+                        useReorder = isReordering,
+                        reorderState = state
+                    )
+                }
             }
         }
     }
@@ -184,52 +197,67 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
         budget: BudgetUiModel,
         onClick: (BudgetUiModel) -> Unit,
         onLongClick: (BudgetUiModel) -> Unit,
-        modifier: Modifier = Modifier
+        modifier: Modifier = Modifier,
+        useReorder: Boolean,
+        reorderState: ReorderableLazyListState
     ) {
-        Column(
+        Row(
             modifier = modifier
                 .fillMaxWidth()
                 .combinedClickable(
+                    enabled = !useReorder,
                     onClick = { onClick(budget) },
                     onLongClick = { onLongClick(budget) }
                 )
-                .padding(16.dp)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = budget.period,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Text(
-                        text = budget.name,
-                        style = MaterialTheme.typography.headlineMedium
-                    )
+            Column(modifier = Modifier.weight(1f)) {
+                Row {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = budget.period,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(
+                            text = budget.name,
+                            style = MaterialTheme.typography.headlineMedium
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = budget.limitText,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            modifier = Modifier.padding(top = 5.dp),
+                            text = budget.balanceText,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                 }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = budget.limitText,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        modifier = Modifier.padding(top = 5.dp),
-                        text = budget.balanceText,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+
+                LinearProgressIndicator(
+                    progress = { budget.percent },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                )
+                Text(
+                    modifier = Modifier.padding(top = 5.dp),
+                    text = budget.percentText,
+                    style = MaterialTheme.typography.bodyLarge
+                )
             }
 
-            LinearProgressIndicator(
-                progress = { budget.percent },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-            )
-            Text(
-                modifier = Modifier.padding(top = 5.dp),
-                text = budget.percentText,
-                style = MaterialTheme.typography.bodyLarge
-            )
+            if (useReorder)
+                Icon(
+                    modifier = Modifier
+                        .padding(start = 16.dp)
+                        .detectReorder(reorderState),
+                    imageVector = Icons.Default.Menu,
+                    contentDescription = null
+                )
         }
     }
 
@@ -250,7 +278,9 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
                     balanceText = "$495.5"
                 ),
                 onClick = {},
-                onLongClick = {}
+                onLongClick = {},
+                useReorder = false,
+                reorderState = rememberReorderableLazyListState({ _, _ -> })
             )
         }
     }
@@ -272,7 +302,9 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
                     balanceText = "$495.5"
                 ),
                 onClick = {},
-                onLongClick = {}
+                onLongClick = {},
+                useReorder = true,
+                reorderState = rememberReorderableLazyListState({ _, _ -> })
             )
         }
     }
@@ -297,7 +329,9 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
                     )
                 }.toPersistentList(),
                 onItemClick = {},
-                onItemLongClick = {}
+                onItemLongClick = {},
+                isReordering = false,
+                onOrderChange = {}
             )
         }
     }
@@ -405,6 +439,7 @@ class BudgetListFragment : ComposableFragmentBase(), MenuProvider {
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         if (menuItem.itemId == R.id.menu_budget_list_reorder) {
             _isReordering = true
+            _optionsMenu?.findItem(R.id.menu_budget_list_reorder)?.isEnabled = false
             return true
         }
         return false

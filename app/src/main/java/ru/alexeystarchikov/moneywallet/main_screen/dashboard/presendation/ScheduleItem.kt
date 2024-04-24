@@ -63,6 +63,12 @@ fun ScheduleItem(
     val highLightCalendar = remember {
         Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
     }
+    val highLightCalendar2 = remember(highLightCalendar) {
+        Calendar.getInstance(Locale.getDefault()).apply {
+            resetTime()
+            add(Calendar.DATE, 2)
+        }
+    }
     val todayCalendar = remember {
         Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
     }
@@ -70,21 +76,33 @@ fun ScheduleItem(
     val highlightColor = remember(calendar, highLightCalendar) {
         if (calendar < highLightCalendar)
             customColors.amountNegativeColor
-        else if (calendar == highLightCalendar) {
+        else if (calendar == highLightCalendar)
             customColors.todayColor
-        } else {
-            highLightCalendar.add(Calendar.DATE, 2)
-            if (calendar <= highLightCalendar)
-                customColors.amountPositiveColor
-            else
-                Color.Transparent
-        }
+        else if (calendar <= highLightCalendar2)
+            customColors.amountPositiveColor
+        else
+            Color.Transparent
     }
+//    val highlightColor = remember(calendar, highLightCalendar) {
+//        if (calendar < highLightCalendar)
+//            customColors.amountNegativeColor
+//        else if (calendar == highLightCalendar) {
+//            customColors.todayColor
+//        } else {
+//            highLightCalendar.add(Calendar.DATE, 2)
+//            if (calendar <= highLightCalendar)
+//                customColors.amountPositiveColor
+//            else
+//                Color.Transparent
+//        }
+//    }
     val days = remember(calendar, todayCalendar) {
-        floor(TimeUnit.HOURS.convert(
-            calendar.timeInMillis - todayCalendar.timeInMillis + 1,
-            TimeUnit.MILLISECONDS
-        ) / 24.0 ).toInt()
+        floor(
+            TimeUnit.HOURS.convert(
+                calendar.timeInMillis - todayCalendar.timeInMillis + 1,
+                TimeUnit.MILLISECONDS
+            ) / 24.0
+        ).toInt()
     }
     val title = when {
         days < -2 ->
