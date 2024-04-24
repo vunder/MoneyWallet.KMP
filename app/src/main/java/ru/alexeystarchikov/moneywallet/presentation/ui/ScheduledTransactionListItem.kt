@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -13,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -33,29 +35,44 @@ import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ScheduledTransactionListItem(
     item: ScheduleUiModel,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier:Modifier = Modifier,
+    onLongClick: () -> Unit = {}
 ) {
-    val calendar = java.util.Calendar.getInstance(Locale.getDefault())
-    calendar.time = item.date.value
-    calendar.resetTime()
-    val highLightCalendar = java.util.Calendar.getInstance(Locale.getDefault())
-    highLightCalendar.resetTime()
-    val highlightColor = if (calendar < highLightCalendar)
-        customColors.amountNegativeColor
-    else if (calendar == highLightCalendar) {
-        customColors.todayColor
-    } else {
-        highLightCalendar.add(java.util.Calendar.DATE, 2)
-        if (calendar <= highLightCalendar)
+    val calendar = remember(item.date.value) {
+        Calendar.getInstance(Locale.getDefault()).apply {
+            time = item.date.value
+            resetTime()
+        }
+    }
+    val highLightCalendar = remember {
+        Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+    }
+    val highLightCalendar2 = remember(highLightCalendar) {
+        Calendar.getInstance(Locale.getDefault()).apply {
+            resetTime()
+            add(Calendar.DATE, 2)
+        }
+    }
+
+    val highlightColor = remember(calendar, highLightCalendar) {
+        if (calendar < highLightCalendar)
+            customColors.amountNegativeColor
+        else if (calendar == highLightCalendar)
+            customColors.todayColor
+        else if (calendar <= highLightCalendar2)
             customColors.amountPositiveColor
         else
             Color.Transparent
@@ -65,8 +82,9 @@ fun ScheduledTransactionListItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(vertical = 10.dp)
+            .then(modifier)
             .drawBehind {
                 drawRect(
                     color = highlightColor,
@@ -85,7 +103,6 @@ fun ScheduledTransactionListItem(
                 //Year
                 item.date.year?.let {
                     Text(
-                        modifier = Modifier.fillMaxWidth(),
                         text = it.toString(),
                         textAlign = TextAlign.End,
                         style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
@@ -217,7 +234,7 @@ private fun getScheduleReceiverString(item: ScheduleUiModel): String {
 fun PreviewScheduledIncome() {
     ScheduledTransactionListItem(
         item = ScheduleUiModel(
-            amount = Amount.IncomeAmount("$900.00"),
+            amount = Amount.IncomeAmount("$900.00", BigDecimal.ZERO),
             memo = "Weekly check",
             date = TransactionDate(
                 year = null,
@@ -236,7 +253,8 @@ fun PreviewScheduledIncome() {
             categoryName = "Salary",
             projectName = "Work"
         ),
-        onClick = {}
+        onClick = {},
+        onLongClick = {}
     )
 }
 
@@ -245,7 +263,7 @@ fun PreviewScheduledIncome() {
 fun PreviewScheduledExpense() {
     ScheduledTransactionListItem(
         item = ScheduleUiModel(
-            amount = Amount.ExpenseAmount("$-80.99"),
+            amount = Amount.ExpenseAmount("$-80.99", BigDecimal.ZERO),
             memo = "Some new clothes",
             date = TransactionDate(
                 year = null,
@@ -268,10 +286,10 @@ fun PreviewScheduledExpense() {
 fun PreviewScheduledTransfer() {
     ScheduledTransactionListItem(
         item = ScheduleUiModel(
-            amount = Amount.TransferAmount("$100.4", true),
+            amount = Amount.TransferAmount("$100.4", BigDecimal.ZERO, true),
             memo = "Money flow",
             date = TransactionDate(
-                year = null,
+                year = 2025,
                 dayMonth = LocalDate.now().plusDays(1),
                 dateText = "20.11",
                 timeText = "",
