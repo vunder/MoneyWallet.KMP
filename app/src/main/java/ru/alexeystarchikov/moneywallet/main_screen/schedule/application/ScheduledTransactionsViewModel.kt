@@ -244,25 +244,26 @@ class ScheduledTransactionsViewModel @Inject constructor(
         )
     }
 
-    fun delete(transaction: ScheduledTransactionDetails) {
-        //Removing items
-        val scheduledSplits =
-            database.scheduledTransactionDao.getSplits(transaction.transaction.id)
-        transaction.transaction.delete(database, transaction.otherTransaction)
-        //Updating history
-        transaction.transaction.updateHistory(
-            database,
-            transaction.otherTransaction,
-            scheduledSplits,
-            ScheduleEditHistory.Delete,
-            increaseTime = false
-        )
-        GlobalBus.post(
-            DataChangeNotification(
-                "ScheduledTransaction",
-                transaction.transaction
+    fun delete(id: UUID) {
+        database.scheduledTransactionDao.getDetails(id)?.let { transaction ->
+            //Removing items
+            val scheduledSplits = database.scheduledTransactionDao.getSplits(id)
+            transaction.transaction.delete(database, transaction.otherTransaction)
+            //Updating history
+            transaction.transaction.updateHistory(
+                database,
+                transaction.otherTransaction,
+                scheduledSplits,
+                ScheduleEditHistory.Delete,
+                increaseTime = false
             )
-        )
+            GlobalBus.post(
+                DataChangeNotification(
+                    "ScheduledTransaction",
+                    transaction.transaction
+                )
+            )
+        }
     }
 
     private fun postponeScheduledTransaction(

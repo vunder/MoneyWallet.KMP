@@ -11,8 +11,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -56,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostpone
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import java.util.Date
 import java.util.UUID
 
@@ -68,6 +72,7 @@ fun ScheduleContentScreen(
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
     postponeSchedule: (UUID, Date) -> Unit,
+    deleteSchedule:(UUID)->Unit
 ) {
     val localContext = LocalContext.current
     var noAccountsDialog by remember { mutableStateOf(false) }
@@ -130,6 +135,19 @@ fun ScheduleContentScreen(
         )
     }
 
+    var schedule2Delete by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
+    if (schedule2Delete != ScheduleUiModel.EMPTY) {
+        ScheduleDeleteDialog(
+            date = schedule2Delete.date.dateText,
+            amount = schedule2Delete.amount.text,
+            onDismiss = { schedule2Delete = ScheduleUiModel.EMPTY },
+            onConfirm = {
+                deleteSchedule(schedule2Delete.id)
+                schedule2Delete = ScheduleUiModel.EMPTY
+            }
+        )
+    }
+
     val lazyListState = rememberLazyListState()
 
     Scaffold(
@@ -158,18 +176,29 @@ fun ScheduleContentScreen(
             }
         }
     ) { innerPaddings ->
-
         var contextMenuSchedule by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
         if (contextMenuSchedule != ScheduleUiModel.EMPTY) {
             val modalBottomSheetState = rememberModalBottomSheetState()
             ModalBottomSheet(
                 modifier = Modifier.padding(innerPaddings),
-                onDismissRequest = {
-                    contextMenuSchedule = ScheduleUiModel.EMPTY
-                },
+                onDismissRequest = { contextMenuSchedule = ScheduleUiModel.EMPTY },
                 sheetState = modalBottomSheetState,
                 dragHandle = { }
             ) {
+                // edit
+                ContextMenuItem(
+                    icon = Icons.Default.Edit,
+                    text = stringResource(id = R.string.budget_edit),
+                    onClick = {
+                        val scheduledTransactionIntent =
+                            TransactionActivity.newScheduledIntent(
+                                localContext,
+                                contextMenuSchedule.id
+                            )
+                        localContext.startActivity(scheduledTransactionIntent)
+                        contextMenuSchedule = ScheduleUiModel.EMPTY
+                    }
+                )
                 // execute
                 ContextMenuItem(
                     icon = Icons.Default.PlayArrow,
@@ -214,6 +243,44 @@ fun ScheduleContentScreen(
                         contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
+                // delete
+                ContextMenuItem(
+                    icon = Icons.Default.Delete,
+                    text = stringResource(id = R.string.budget_delete),
+                    onClick = {
+                        schedule2Delete = contextMenuSchedule
+                        contextMenuSchedule = ScheduleUiModel.EMPTY
+                    }
+                )
+                // duplicate
+                ContextMenuItem(
+                    icon = Icons.Default.ContentCopy,
+                    text = stringResource(id = R.string.transaction_duplicate),
+                    onClick = {
+                        val scheduledTransactionIntent =
+                            TransactionActivity.newScheduledIntent(
+                                localContext,
+                                contextMenuSchedule.id,
+                                true
+                            )
+                        localContext.startActivity(scheduledTransactionIntent)
+                        contextMenuSchedule = ScheduleUiModel.EMPTY
+                    }
+                )
+                // history
+                ContextMenuItem(
+                    icon = Icons.AutoMirrored.Default.List,
+                    text = stringResource(id = R.string.schedule_show_history),
+                    onClick = {
+                        localContext.startActivity(
+                            ScheduledTransactionHistoryActivity.newIntent(
+                                localContext,
+                                contextMenuSchedule.id
+                            )
+                        )
+                        contextMenuSchedule = ScheduleUiModel.EMPTY
+                    }
+                )
 
                 Spacer(Modifier.size(12.dp))
             }
@@ -252,9 +319,17 @@ fun ScheduleContentScreen(
 
                 items(items = group.items, key = { it.id }) {
                     ScheduledTransactionListItem(
-                        modifier = Modifier.padding(horizontal =  8.dp) ,
+                        modifier = Modifier.padding(horizontal = 8.dp),
                         item = it,
-                        onClick = {}
+                        onClick = {
+                            val scheduledTransactionIntent =
+                                TransactionActivity.newScheduledIntent(
+                                    localContext,
+                                    it.id
+                                )
+                            localContext.startActivity(scheduledTransactionIntent)
+                        },
+                        onLongClick = { contextMenuSchedule = it}
                     )
                 }
             }
@@ -272,7 +347,8 @@ private fun PreviewScheduleContentScreen() {
             needAskScheduleExecution = { false },
             executeSchedule = {},
             skipSchedule = {},
-            postponeSchedule = { _, _ -> }
+            postponeSchedule = { _, _ -> },
+            deleteSchedule = {}
         )
     }
 }
