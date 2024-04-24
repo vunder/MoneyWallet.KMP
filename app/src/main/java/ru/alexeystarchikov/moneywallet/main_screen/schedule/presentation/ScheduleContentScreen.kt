@@ -300,7 +300,7 @@ fun ScheduleContentScreen(
                             .padding(top = 55.dp)
                             .animateItemPlacement(),
                         text = stringResource(id = R.string.recurring_no_items),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 30.sp),
+                        style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp),
                         textAlign = TextAlign.Center
                     )
                 }
