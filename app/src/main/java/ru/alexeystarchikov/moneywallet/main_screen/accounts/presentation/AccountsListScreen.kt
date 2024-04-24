@@ -30,15 +30,13 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.accounts.AccountEditActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.UUID
 
 @OptIn(FlowPreview::class, ExperimentalFoundationApi::class)
 @Composable
 fun AccountsListScreen(
     accounts: ImmutableList<AccountUiModel>,
-    onClick: (UUID, AccountType) -> Unit,
+    onClick: (AccountUiModel) -> Unit,
     onLongClick: (AccountUiModel) -> Unit
 ) {
     val lazyListState = rememberLazyListState()
@@ -80,7 +78,7 @@ fun AccountsListScreen(
                                 .padding(16.dp)
                                 .animateItemPlacement(),
                             item = it,
-                            onClick = { onClick(it.id, it.type) },
+                            onClick = { onClick(it) },
                             onLongClick = { onLongClick(it) }
                         )
 
@@ -90,7 +88,7 @@ fun AccountsListScreen(
                                 .padding(16.dp)
                                 .animateItemPlacement(),
                             item = it,
-                            onClick = { onClick(it.id, it.type) },
+                            onClick = { onClick(it) },
                             onLongClick = { onLongClick(it) }
                         )
 
@@ -100,7 +98,7 @@ fun AccountsListScreen(
                                 .padding(16.dp)
                                 .animateItemPlacement(),
                             item = it,
-                            onClick = { onClick(it.id, it.type) },
+                            onClick = { onClick(it) },
                             onLongClick = { onLongClick(it) }
                         )
 
@@ -110,7 +108,7 @@ fun AccountsListScreen(
                                 .padding(16.dp)
                                 .animateItemPlacement(),
                             item = it,
-                            onClick = { onClick(it.id, it.type) },
+                            onClick = { onClick(it) },
                             onLongClick = { onLongClick(it) }
                         )
                 }
@@ -125,7 +123,7 @@ private fun PreviewAccountsListScreen() {
     AppTheme {
         AccountsListScreen(
             accounts = persistentListOf(),
-            onClick = { _, _ -> },
+            onClick = { },
             onLongClick = { }
         )
     }

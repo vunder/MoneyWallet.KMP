@@ -1,0 +1,115 @@
+package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
+
+import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
+
+class AccountUiModelFactoryImpl(
+    private val database: MoneyWalletDatabase,
+    private val accountDetailsFactory: AccountDetailsUseCaseFactory
+) : AccountUiModelFactory {
+    override suspend fun create(account: Account, currency: Currency): AccountUiModel {
+        val hasProjection = database.accountDao.hasProjection(account.id).first()
+        val useCase = accountDetailsFactory.get(account.type)
+        val details = useCase(account, currency)
+        return when (account.type) {
+            AccountType.CreditCard -> {
+                val creditLimit = AccountHelper.getValue(
+                    account.additionalInfo,
+                    Account.CREDIT_LIMIT_INFO,
+                    BigDecimal.ZERO
+                )
+                val available =
+                    (account.balance ?: BigDecimal.ZERO).subtract(creditLimit)
+
+                AccountUiModel.CreditCardAccountUiModel(
+                    id = account.id,
+                    name = account.name,
+                    image = account.image,
+                    balance = AccountBalance(
+                        account.balance ?: BigDecimal.ZERO,
+                        currency.amountToText(account.balance)
+                    ),
+                    available = if (creditLimit != BigDecimal.ZERO)
+                        AccountBalance(creditLimit, currency.amountToText(available))
+                    else
+                        AccountBalance.ZERO,
+                    creditUsage = if (creditLimit != BigDecimal.ZERO)
+                        available.divide(creditLimit).abs().toFloat()
+                    else
+                        null,
+                    isOpen = account.isOpen,
+                    hasProjection = hasProjection,
+                    currencyCode = currency.isoCode,
+                    details = details
+                )
+            }
+
+            AccountType.DebitCard -> {
+                val overdraft = AccountHelper.getValue(
+                    account.additionalInfo,
+                    Account.OVERDRAFT_INFO,
+                    BigDecimal.ZERO
+                )
+                val balance = account.balance ?: BigDecimal.ZERO
+                AccountUiModel.DebitCardAccountUiModel(
+                    id = account.id,
+                    name = account.name,
+                    image = account.image,
+                    balance = AccountBalance(
+                        balance,
+                        currency.amountToText(account.balance)
+                    ),
+                    available = if (overdraft != BigDecimal.ZERO)
+                        AccountBalance(
+                            balance.add(overdraft),
+                            currency.amountToText(balance.add(overdraft))
+                        )
+                    else
+                        AccountBalance.ZERO,
+                    isOpen = account.isOpen,
+                    hasProjection = hasProjection,
+                    currencyCode = currency.isoCode,
+                    details = details
+                )
+            }
+
+            AccountType.Loan -> AccountUiModel.LoanAccountUiModel(
+                id = account.id,
+                name = account.name,
+                image = account.image,
+                balance = AccountBalance(
+                    account.balance ?: BigDecimal.ZERO,
+                    currency.amountToText(account.balance)
+                ),
+                isOpen = account.isOpen,
+                hasProjection = hasProjection,
+                currencyCode = currency.isoCode,
+                details = details
+            )
+
+            else -> AccountUiModel.GenericAccountUiModel(
+                id = account.id,
+                name = account.name,
+                type = account.type,
+                image = account.image,
+                balance = AccountBalance(
+                    account.balance ?: BigDecimal.ZERO,
+                    currency.amountToText(account.balance)
+                ),
+                isOpen = account.isOpen,
+                hasProjection = hasProjection,
+                currencyCode = currency.isoCode,
+                details = details
+            )
+        }
+    }
+}

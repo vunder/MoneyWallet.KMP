@@ -24,15 +24,14 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import java.math.BigDecimal
@@ -46,7 +45,7 @@ class AccountListViewModelUnitTest {
     private lateinit var currencyRateDaoMock: CurrencyRateDao
     private lateinit var preferenceAccessor: PreferenceAccessor
     private lateinit var dashboardStorage: DashboardTotalsStorage
-    private lateinit var accountDetailsUseCase: AccountDetailsUseCase
+    private lateinit var accountUiModelFactory: AccountUiModelFactory
     private val _showAccountGroupsFlow = MutableStateFlow(false)
     private val _showClosedAccountsFlow = MutableStateFlow(true)
     private val _allWithCurrency = MutableSharedFlow<List<AccountWithCurrency>>(replay = 2)
@@ -62,7 +61,6 @@ class AccountListViewModelUnitTest {
 
         accountDaoMock = mockk<AccountDao> {
             every { allWithCurrency() } returns _allWithCurrency
-            every { hasProjection(any<UUID>()) } returns flowOf(false)
             every { update(any<Account>()) } returns Unit
         }
 
@@ -78,30 +76,32 @@ class AccountListViewModelUnitTest {
         every { dbMock.currencyRateDao } returns currencyRateDaoMock
         val databaseMock = MoneyWalletDatabase(dbMock)
 
-        preferenceAccessor = mockk<PreferenceAccessor>()
-        every { preferenceAccessor.showAccountGroupsFlow } returns _showAccountGroupsFlow
-        every { preferenceAccessor.accountsOrderFlow } returns flowOf(emptyList())
-        every { preferenceAccessor.showClosedAccountsFlow } returns _showClosedAccountsFlow
+        preferenceAccessor = mockk<PreferenceAccessor> {
+            every { showAccountGroupsFlow } returns _showAccountGroupsFlow
+            every { accountsOrderFlow } returns flowOf(emptyList())
+            every { showClosedAccountsFlow } returns _showClosedAccountsFlow
+            every { preserveDecimals } returns false
+        }
 
         dashboardStorage = mockk<DashboardTotalsStorage>()
 
-        accountDetailsUseCase = mockk<AccountDetailsUseCase>()
-        coEvery {
-            accountDetailsUseCase.invoke(
-                any<Account>(),
-                any<Currency>()
-            )
-        } returns emptyList()
-        val useCaseFactory = mockk<AccountDetailsUseCaseFactory> {
-            every { get(any<AccountType>()) } returns accountDetailsUseCase
+        accountUiModelFactory = mockk<AccountUiModelFactory> {
+            coEvery { create(any<Account>(), any<Currency>()) } answers {
+                val arg = firstArg<Account>()
+                val balance = arg.balance ?: BigDecimal.ZERO
+                val balanceText = balance.toString()
+                mockk<AccountUiModel> {
+                    every { this@mockk.name } returns arg.name
+                    every { this@mockk.balance } returns AccountBalance(balance, balanceText)
+                }
+            }
         }
 
         sut = AccountListViewModel(
-//            SavedStateHandle(),
             databaseMock,
             preferenceAccessor,
             dashboardStorage,
-            useCaseFactory
+            accountUiModelFactory
         )
     }
 
@@ -254,64 +254,5 @@ class AccountListViewModelUnitTest {
             accounts.map { it.name }.toTypedArray(),
             "Should have open accounts"
         )
-    }
-
-    @Test
-    fun accountGroupsFetch_shouldUpdateNullBalance() = runTest {
-        every { accountDaoMock.groupsWithDetails() } returns
-                flowOf(
-                    listOf(
-                        AccountGroupDetails().apply {
-                            accounts = listOf(Account(name = "a1", balance = null))
-                            pairs = emptyList()
-                        },
-                        AccountGroupDetails().apply {
-                            accounts = listOf(Account(name = "a2", balance = BigDecimal(15)))
-                            pairs = emptyList()
-                        }
-                    ),
-                    emptyList()
-                )
-        every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(1)
-        _showAccountGroupsFlow.update { true }
-
-        sut.accountGroups.first()
-
-        verify {
-            accountDaoMock.getBalance(any<UUID>())
-            accountDaoMock.update(any<Account>())
-        }
-    }
-
-    @Test
-    fun accountGroupsFetch_shouldReturnAccounts_whenAllBalanceNotNull() = runTest {
-        every { accountDaoMock.groupsWithDetails() } returns flowOf(
-            listOf(
-                AccountGroupDetails().apply {
-                    accounts = listOf(Account(name = "a1", balance = BigDecimal(1)))
-                    pairs = emptyList()
-                },
-                AccountGroupDetails().apply {
-                    accounts = listOf(Account(name = "a2", balance = BigDecimal(2)))
-                    pairs = emptyList()
-                }
-            )
-        )
-        every { preferenceAccessor.showAccountGroupsFlow } returns flowOf(true)
-
-        val (groups, _) = sut.accountGroups.first()
-
-        Assertions.assertEquals(
-            BigDecimal(1),
-            groups[0].accounts[0].balance,
-            "First account has wrong balance"
-        )
-        Assertions.assertEquals(
-            BigDecimal(2),
-            groups[1].accounts[0].balance,
-            "Second account has wrong balance"
-        )
-//        Mockito.verify(accountDaoMock, Mockito.never()).getBalance(any(UUID::class.java))
-//        Mockito.verify(accountDaoMock, Mockito.never()).update(any(Account::class.java))
     }
 }
