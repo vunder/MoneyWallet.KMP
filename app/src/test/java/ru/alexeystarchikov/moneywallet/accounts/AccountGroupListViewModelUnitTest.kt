@@ -8,7 +8,6 @@ import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -107,6 +106,7 @@ class AccountGroupListViewModelUnitTest {
                     pairs = emptyList()
                 }
             ))
+        _groupsWithDetails.emit(emptyList())
         every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(1)
 
         sut.accountGroups.first()
@@ -134,8 +134,7 @@ class AccountGroupListViewModelUnitTest {
             )
         )
 
-        // Drop first default result from VM cache
-        val groups = sut.accountGroups.drop(1).first()
+        val groups = sut.accountGroups.first()
 
         Assertions.assertEquals(
             BigDecimal(1),

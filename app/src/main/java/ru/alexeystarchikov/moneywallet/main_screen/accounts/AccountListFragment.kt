@@ -150,7 +150,7 @@ class AccountListFragment : ComposableFragmentBase(), MenuProvider {
                 onLongClick = { selectedAccount = it }
             )
         } else {
-            val groups by groupsViewModel.accountGroups.collectAsState()
+            val groups by groupsViewModel.accountGroupsCached.collectAsState()
 
             var group2Delete by remember { mutableStateOf<AccountGroupUiModel?>(null) }
             if (group2Delete != null) {

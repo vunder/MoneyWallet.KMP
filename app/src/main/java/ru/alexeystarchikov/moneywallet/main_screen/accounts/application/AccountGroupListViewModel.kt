@@ -57,7 +57,10 @@ class AccountGroupListViewModel @Inject constructor(
                     .toImmutableList()
             )
         }.toImmutableList()
-    }.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+    }
+
+    val accountGroupsCached =
+        accountGroups.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     fun deleteGroup(id: UUID) = viewModelScope.launch {
         database.accountDao.getGroup(id).first()?.let { group ->
