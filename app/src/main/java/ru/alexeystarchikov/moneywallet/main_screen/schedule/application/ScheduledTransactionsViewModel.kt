@@ -1,22 +1,25 @@
-package ru.alexeystarchikov.moneywallet.viewModels
+package ru.alexeystarchikov.moneywallet.main_screen.schedule.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
@@ -29,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -42,16 +46,12 @@ import javax.inject.Inject
 @HiltViewModel
 class ScheduledTransactionsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: PreferenceAccessor,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
-    private val _notificationsFlow = MutableSharedFlow<String>(0)
-    private val _triggerFlow = merge(flowOf("ScheduledTransaction"), _notificationsFlow)
-        .filter { it == "ScheduledTransaction" }
-
-    fun notify(name: String) = viewModelScope.launch {
-        _notificationsFlow.emit(name)
-    }
+    private val _notificationsFlow = MutableSharedFlow<Int>(0)
+    private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
 
     val mainCurrency = database.currencyRepo.mainCurrency
     val schedule = combine(
@@ -144,8 +144,11 @@ class ScheduledTransactionsViewModel @Inject constructor(
                 )
             }
         }
+        .map { it.toImmutableList() }
 
     fun hasNoAccounts() = !database.accountDao.hasItems()
+
+    fun needAskScheduleExecution() = preferenceAccessor.scheduledTransactionExecution
 
     fun execute(transaction: ScheduledTransactionDetails) {
         viewModelScope.launch {
@@ -264,5 +267,14 @@ class ScheduledTransactionsViewModel @Inject constructor(
             otherModel.nextPayDate = nextPayDate
             dao.update(otherModel)
         }
+    }
+
+    init {
+        EventsReceiver()
+//            .bindLifecycle(this)
+            .subscribe<SyncNotification> {
+                if (it.tableName == "ScheduledTransaction")
+                    _notificationsFlow.emit(1)
+            }
     }
 }

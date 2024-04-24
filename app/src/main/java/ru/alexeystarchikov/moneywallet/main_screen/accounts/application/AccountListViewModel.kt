@@ -9,7 +9,6 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -42,15 +41,8 @@ class AccountListViewModel @Inject constructor(
     private val dashboardStorage: DashboardTotalsStorage,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
-    private val _notificationsFlow = MutableSharedFlow<String>()
-    private val _triggerFlow = merge(flowOf("Account"), _notificationsFlow)
-        .filter { it == "Account" }
-
-    fun notify(name: String) {
-        viewModelScope.launch {
-            _notificationsFlow.emit(name)
-        }
-    }
+    private val _notificationsFlow = MutableSharedFlow<Int>()
+    private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
 
     private val accountsFlow = combine(
         _triggerFlow.flatMapLatest { database.accountRepo.allWithCurrencyAndBalance.map { it.toMutableList() } },
@@ -117,7 +109,8 @@ class AccountListViewModel @Inject constructor(
     init {
         EventsReceiver()
             .subscribe<SyncNotification> {
-                notify(it.tableName)
+                if (it.tableName == "Account")
+                    _notificationsFlow.emit(1)
             }
     }
 }

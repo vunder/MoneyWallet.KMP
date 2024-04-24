@@ -62,7 +62,7 @@ fun DashboardScreen(
     valuesState: DashboardValuesState,
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>,
-    hasAccounts: () -> Boolean,
+    hasNoAccounts: () -> Boolean,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
@@ -144,7 +144,7 @@ fun DashboardScreen(
 
             AnimatedVisibility(visible = fabVisibility) {
                 FloatingActionButton(onClick = {
-                    if (hasAccounts()) {
+                    if (hasNoAccounts()) {
                         noAccountsDialog = true
                     } else {
 
@@ -342,7 +342,7 @@ private fun PreviewDashboardScreen() {
                     balanceText = "$-10.55"
                 )
             ),
-            hasAccounts = { false },
+            hasNoAccounts = { false },
             needAskScheduleExecution = { false },
             executeSchedule = {},
             skipSchedule = {},
