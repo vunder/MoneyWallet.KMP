@@ -388,6 +388,7 @@ dependencies {
 //    testImplementation("org.mockito:mockito-inline:4.11.0")
 //    testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
 
     //Material
     implementation(libs.material)

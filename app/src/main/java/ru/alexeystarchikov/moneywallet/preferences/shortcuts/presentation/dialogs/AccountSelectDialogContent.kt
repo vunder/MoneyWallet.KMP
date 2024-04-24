@@ -28,9 +28,9 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
@@ -39,7 +39,7 @@ import java.util.UUID
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSelectDialogContent(
-    accounts: ImmutableList<AccountWithCurrency>,
+    accounts: ImmutableList<AccountUiModel>,
     onAccountSelected: (UUID) -> Unit
 ) {
     Column(
@@ -62,7 +62,7 @@ fun AccountSelectDialogContent(
 
         val filteredAccounts = remember(searchQuery, accounts) {
             accounts.filter {
-                searchQuery.isBlank() or it.account.name.contains(
+                searchQuery.isBlank() or it.name.contains(
                     searchQuery.trim(),
                     true
                 )
@@ -71,26 +71,25 @@ fun AccountSelectDialogContent(
         LazyColumn {
             items(
                 items = filteredAccounts,
-                key = { it.account.id }
+                key = { it.id }
             ) { item ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onAccountSelected(item.account.id) }
+                        .clickable { onAccountSelected(item.id) }
                         .padding(vertical = 16.dp)
                 ) {
                     Text(
                         modifier = Modifier.weight(1f),
-                        text = item.account.name,
+                        text = item.name,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = item.currency.amountToText(item.account.balance ?: BigDecimal.ZERO),
+                        text = item.balance.text,
                         textAlign = TextAlign.End,
                         color = when {
-                            item.account.balance == null -> customColors.accountNegativeBalanceColor
-                            item.account.balance!! > BigDecimal.ZERO -> customColors.accountPositiveBalanceColor
+                            item.balance.value >= BigDecimal.ZERO -> customColors.accountPositiveBalanceColor
                             else -> customColors.accountNegativeBalanceColor
                         }
                     )
@@ -106,26 +105,30 @@ private fun PreviewAccountSelectDialogContent() {
     AppTheme {
         AccountSelectDialogContent(
             accounts = listOf(
-                AccountWithCurrency().apply {
-                    account = Account(
-                        id = UUID.randomUUID(),
-                        name = "Bank account",
-                        balance = BigDecimal(144.2)
-                    )
-                    currency = Currency(suffix = "$", isPrefix = true)
-                },
-                AccountWithCurrency().apply {
-                    account = Account(id = UUID.randomUUID(), name = "Cash")
-                    currency = Currency(suffix = "p.", isPrefix = false)
-                },
-                AccountWithCurrency().apply {
-                    account = Account(
-                        id = UUID.randomUUID(),
-                        name = "Credit Card",
-                        balance = BigDecimal(-29654.34)
-                    )
-                    currency = Currency(suffix = "$", isPrefix = true)
-                },
+                AccountUiModel.GenericAccountUiModel(
+                    id = UUID.randomUUID(),
+                    name = "Bank account",
+                    type = AccountType.BankAccount,
+                    balance = AccountBalance(BigDecimal(144.2), "$144.2"),
+                    currencyCode = "USD",
+                    details = emptyList()
+                ),
+                AccountUiModel.GenericAccountUiModel(
+                    id = UUID.randomUUID(),
+                    name = "Cash",
+                    type = AccountType.Cash,
+                    balance = AccountBalance(BigDecimal.ZERO, "0p."),
+                    currencyCode = "USD",
+                    details = emptyList()
+                ),
+                AccountUiModel.GenericAccountUiModel(
+                    id = UUID.randomUUID(),
+                    name = "Credit Card",
+                    type = AccountType.CreditCard,
+                    balance = AccountBalance(BigDecimal(-29654.34), "-$29654.34"),
+                    currencyCode = "USD",
+                    details = emptyList()
+                ),
             ).toImmutableList()
         ) {}
     }

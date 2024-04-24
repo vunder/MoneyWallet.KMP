@@ -42,6 +42,13 @@ class AccountRepository(private val dao: AccountDao) {
     val groupsWithDetails by lazy {
         dao.groupsWithDetails()
             .onEach { Log.d("dao", "AccountRepository.groupsWithDetails before sharing") }
+            .onEach { items ->
+                items
+                    .flatMap { it.accounts }
+                    .filter { it.balance == null }
+                    .forEach(::updateAccountBalance)
+            }
+            .filter { it.all { item -> item.accounts.all { a -> a.balance != null } } }
             .onEach { groups ->
                 groups.forEach { group ->
                     val pairs = group.pairs.associateBy { it.accountId }
