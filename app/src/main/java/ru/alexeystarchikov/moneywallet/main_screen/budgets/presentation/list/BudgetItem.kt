@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,9 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import org.burnoutcrew.reorderable.ReorderableLazyListState
-import org.burnoutcrew.reorderable.detectReorder
-import org.burnoutcrew.reorderable.rememberReorderableLazyListState
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
@@ -31,67 +25,52 @@ fun BudgetItem(
     budget: BudgetUiModel,
     onClick: (BudgetUiModel) -> Unit,
     onLongClick: (BudgetUiModel) -> Unit,
-    modifier: Modifier = Modifier,
-    useReorder: Boolean,
-    reorderState: ReorderableLazyListState
+    modifier: Modifier = Modifier
 ) {
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .combinedClickable(
-                enabled = !useReorder,
                 onClick = { onClick(budget) },
                 onLongClick = { onLongClick(budget) }
             )
             .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = budget.period,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Text(
-                        text = budget.name,
-                        style = MaterialTheme.typography.headlineMedium
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = budget.limitText,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Text(
-                        modifier = Modifier.padding(top = 5.dp),
-                        text = budget.balanceText,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
+        Row {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = budget.period,
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    text = budget.name,
+                    style = MaterialTheme.typography.headlineMedium
+                )
             }
-
-            LinearProgressIndicator(
-                progress = { budget.percent },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-            )
-            Text(
-                modifier = Modifier.padding(top = 5.dp),
-                text = budget.percentText,
-                style = MaterialTheme.typography.bodyLarge
-            )
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = budget.limitText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    modifier = Modifier.padding(top = 5.dp),
+                    text = budget.balanceText,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
         }
 
-        if (useReorder)
-            Icon(
-                modifier = Modifier
-                    .padding(start = 16.dp)
-                    .detectReorder(reorderState),
-                imageVector = Icons.Default.Menu,
-                contentDescription = null
-            )
+        LinearProgressIndicator(
+            progress = { budget.percent },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+        )
+        Text(
+            modifier = Modifier.padding(top = 5.dp),
+            text = budget.percentText,
+            style = MaterialTheme.typography.bodyLarge
+        )
     }
 }
 
@@ -112,9 +91,7 @@ fun PreviewBudgetItem() {
                 balanceText = "$495.5"
             ),
             onClick = {},
-            onLongClick = {},
-            useReorder = false,
-            reorderState = rememberReorderableLazyListState({ _, _ -> })
+            onLongClick = {}
         )
     }
 }
@@ -136,9 +113,7 @@ fun PreviewBudgetItemReorder() {
                 balanceText = "$495.5"
             ),
             onClick = {},
-            onLongClick = {},
-            useReorder = true,
-            reorderState = rememberReorderableLazyListState({ _, _ -> })
+            onLongClick = {}
         )
     }
 }

@@ -7,7 +7,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
@@ -16,17 +15,16 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -46,8 +44,6 @@ class BudgetsViewModel @Inject constructor(
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<Int>(0)
     private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
-    private val _order = mutableListOf<UUID>()
-    private val _orderChangedFlow = MutableStateFlow(0)
 
     private val _budgetsFlow = combine(
         database.budgetDao.allObservable,
@@ -106,7 +102,7 @@ class BudgetsViewModel @Inject constructor(
         }
     }
         .filter { list -> list.all { it.id.isNotEmpty() } }
-        .combine(_orderChangedFlow) { list, _ ->
+        .combine(preferenceAccessor.budgetsOrderFlow) { list, _ ->
             val order = preferenceAccessor.budgetsOrder
             if (order.isEmpty())
                 return@combine list
@@ -141,18 +137,8 @@ class BudgetsViewModel @Inject constructor(
         GlobalBus.post(DataChangeNotification("Budget", budget))
     }
 
-    fun updateOrder(order: List<UUID>) {
-        _order.clear()
-        _order.addAll(order)
-    }
-
-    fun applyOrder() {
-        if (_order.isEmpty())
-            return
-
-        preferenceAccessor.budgetsOrder = _order
-        _order.clear()
-        _orderChangedFlow.update { it + 1 }
+    fun applyOrder(order: List<UUID>) {
+        preferenceAccessor.budgetsOrder = order
     }
 
     private fun updateBalance(budget: Budget): Boolean {

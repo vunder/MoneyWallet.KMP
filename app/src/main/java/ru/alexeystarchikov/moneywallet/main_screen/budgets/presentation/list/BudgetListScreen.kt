@@ -1,12 +1,10 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -28,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.util.UUID
 
@@ -45,8 +44,15 @@ fun BudgetListScreen(
     var contextMenuBudget by remember { mutableStateOf<BudgetUiModel?>(null) }
     var isReordering by remember { mutableStateOf(false) }
 
-    BackHandler(isReordering) {
-        isReordering = false
+    if (isReordering) {
+        ReorderItemsDialog(
+            items = budgets.map { it.id to it.name },
+            onDismiss = { isReordering = false },
+            onConfirm = {
+                isReordering = false
+                viewModel.applyOrder(it)
+            }
+        )
     }
 
     Scaffold(
@@ -55,12 +61,7 @@ fun BudgetListScreen(
                 colors = topAppBarColorsDefault(),
                 title = { Text("Budgets") },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        if (isReordering)
-                            isReordering = false
-                        else
-                            onNavigateBack()
-                    }) {
+                    IconButton(onClick = { onNavigateBack() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
                 },
@@ -83,18 +84,8 @@ fun BudgetListScreen(
             )
         },
         floatingActionButton = {
-            if (isReordering) {
-                FloatingActionButton(onClick = {
-                    viewModel.applyOrder()
-                    isReordering = false
-                }) {
-                    Icon(Icons.Default.Done, "")
-                }
-
-            } else {
-                FloatingActionButton(onClick = onAdd) {
-                    Icon(Icons.Default.Add, "")
-                }
+            FloatingActionButton(onClick = onAdd) {
+                Icon(Icons.Default.Add, "")
             }
         }
     ) { innerPaddings ->
@@ -104,9 +95,7 @@ fun BudgetListScreen(
                 .fillMaxSize(),
             budgets,
             onItemClick = { onDetails(it.id) },
-            onItemLongClick = { contextMenuBudget = it },
-            isReordering = isReordering,
-            onOrderChange = { viewModel.updateOrder(it) }
+            onItemLongClick = { contextMenuBudget = it }
         )
 
         if (contextMenuBudget != null) {
