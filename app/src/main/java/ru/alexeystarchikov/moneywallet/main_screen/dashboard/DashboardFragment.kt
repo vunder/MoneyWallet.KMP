@@ -1,13 +1,15 @@
-package ru.alexeystarchikov.moneywallet.main_screen.dashboard
+package ru.alexeystarchikov.moneywallet.dashboard
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -16,9 +18,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.flow.MutableSharedFlow
-import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.budgets.BudgetsViewModel
@@ -30,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardScreen
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.viewModels.ScheduledTransactionsViewModel
 import java.math.BigDecimal
 import java.util.Calendar
@@ -48,8 +46,6 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
     private val viewModel: DashboardViewModel by activityViewModels()
     private val scheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
     private val budgetsViewModel: BudgetsViewModel by activityViewModels()
-    private val _eventsReceiver = EventsReceiver()
-    private val _notificationsFlow = MutableSharedFlow<String>(2)
 
     private var mBillingHelper: BillingHelper? = null
 
@@ -91,22 +87,17 @@ class DashboardFragment : ComposableFragmentBase(), MenuProvider {
             skipSchedule = scheduleViewModel::skip,
             postponeSchedule = scheduleViewModel::postpone
         )
+
+        LaunchedEffect(Unit) {
+            Log.d("Fragment", "DashboardFragment LaunchedEffect->triggerDate")
+            viewModel.triggerDate()
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewModel.triggerDate()
-
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
-
-        _eventsReceiver
-//            .bindLifecycle(this)
-            .subscribe<SyncNotification> { notification ->
-                _notificationsFlow.emit(notification.tableName)
-                scheduleViewModel.notify(notification.tableName)
-                budgetsViewModel.notify(notification.tableName)
-            }
     }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {

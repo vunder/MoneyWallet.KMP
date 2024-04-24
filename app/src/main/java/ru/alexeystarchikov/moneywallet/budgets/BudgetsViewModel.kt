@@ -17,8 +17,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
@@ -29,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.math.BigDecimal
 import java.math.MathContext
 import java.text.SimpleDateFormat
@@ -44,11 +46,8 @@ class BudgetsViewModel @Inject constructor(
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
     private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow.filter { it == "Budget" })
+    private val _order = mutableListOf<UUID>()
     private val _orderChangedFlow = MutableStateFlow(0)
-
-    fun notify(name: String) = viewModelScope.launch {
-        _notificationsFlow.emit(name)
-    }
 
     private val _budgetsFlow = combine(
         database.budgetDao.allObservable,
@@ -132,9 +131,9 @@ class BudgetsViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val budgets = _triggerFlow
-            .flatMapLatest { _budgetsFlow }
-            .map { it.toImmutableList() }
-            .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+        .flatMapLatest { _budgetsFlow }
+        .map { it.toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     fun delete(budgetId: UUID) {
         val budget = database.budgetDao[budgetId]!!
@@ -142,11 +141,17 @@ class BudgetsViewModel @Inject constructor(
         GlobalBus.post(DataChangeNotification("Budget", budget))
     }
 
-    fun applyOrder(order: List<UUID>) {
-        if (order.isEmpty())
+    fun updateOrder(order: List<UUID>) {
+        _order.clear()
+        _order.addAll(order)
+    }
+
+    fun applyOrder() {
+        if (_order.isEmpty())
             return
 
-        preferenceAccessor.budgetsOrder = order
+        preferenceAccessor.budgetsOrder = _order
+        _order.clear()
         _orderChangedFlow.update { it + 1 }
     }
 
@@ -161,5 +166,13 @@ class BudgetsViewModel @Inject constructor(
             return true
         }
         return false
+    }
+
+    init {
+        EventsReceiver()
+//            .bindLifecycle(this)
+            .subscribe<SyncNotification> {
+                _notificationsFlow.emit(it.tableName)
+            }
     }
 }
