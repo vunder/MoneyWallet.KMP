@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun BudgetEditContent(
+    modifier: Modifier = Modifier,
     name: String,
     onNameChanged: (String) -> Unit,
     type: BudgetType,
@@ -48,7 +49,7 @@ fun BudgetEditContent(
 ) {
     val scrollState = rememberScrollState()
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .verticalScroll(scrollState)
     ) {
@@ -77,7 +78,7 @@ fun BudgetEditContent(
             text = stringResource(id = R.string.budget_limit),
             color = MaterialTheme.colorScheme.onSurface
         )
-        Button(onClick = onLimitClick) {
+        ElevatedButton(onClick = onLimitClick) {
             Text(
                 text = limit,
                 textAlign = TextAlign.Start,
@@ -91,7 +92,7 @@ fun BudgetEditContent(
             text = stringResource(id = R.string.budget_categories),
             color = MaterialTheme.colorScheme.onSurface
         )
-        Button(onClick = onCategoriesClick) {
+        ElevatedButton(onClick = onCategoriesClick) {
             Text(
                 text = if (categories.isEmpty()) {
                     stringResource(id = R.string.budget_categories_empty_title)
@@ -109,7 +110,7 @@ fun BudgetEditContent(
             text = stringResource(id = R.string.budget_date_range),
             color = MaterialTheme.colorScheme.onSurface
         )
-        Button(onClick = onDateRangeClick) {
+        ElevatedButton(onClick = onDateRangeClick) {
             Text(
                 text = dateRange,
                 textAlign = TextAlign.Start,
@@ -124,7 +125,7 @@ fun BudgetEditContent(
             text = stringResource(id = R.string.budget_projects),
             color = MaterialTheme.colorScheme.onSurface
         )
-        Button(onClick = onProjectsClick) {
+        ElevatedButton(onClick = onProjectsClick) {
             Text(
                 text = if (projects.isEmpty()) {
                     stringResource(id = R.string.budget_projects_any)
@@ -147,7 +148,7 @@ fun BudgetEditContent(
             text = stringResource(id = R.string.budget_accounts),
             color = MaterialTheme.colorScheme.onSurface
         )
-        Button(onClick = onAccountsClick) {
+        ElevatedButton(onClick = onAccountsClick) {
             Text(
                 text = if (accounts.isEmpty()) {
                     stringResource(id = R.string.budget_accounts_any)
@@ -165,7 +166,7 @@ fun BudgetEditContent(
             text = stringResource(id = R.string.budget_receivers),
             color = MaterialTheme.colorScheme.onSurface
         )
-        Button(onClick = onReceiversClick) {
+        ElevatedButton(onClick = onReceiversClick) {
             Text(
                 text = if (receivers.isEmpty()) {
                     stringResource(id = R.string.budget_receivers_any)

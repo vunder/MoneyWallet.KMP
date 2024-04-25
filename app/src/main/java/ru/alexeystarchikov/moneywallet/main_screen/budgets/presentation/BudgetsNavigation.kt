@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.window.DialogProperties
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -10,10 +10,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.BudgetEditScreen
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 
 @Composable
@@ -50,10 +53,17 @@ fun BudgetsNavigation(
         }
 
         composable(route = Screen.BudgetEdit.route + "?budgetId={budgetId}") { backStackEntry ->
-//            val budgetId =
-//                backStackEntry.arguments?.getString("budgetId")?.toUUID() ?: emptyGuid()
-        }
+            val budgetId =
+                backStackEntry.arguments?.getString("budgetId")?.toUUID() ?: emptyGuid()
+            val editViewModel = hiltViewModel<BudgetEditViewModel>(backStackEntry)
+            editViewModel.setId(budgetId)
 
+            BudgetEditScreen(
+                viewModel = editViewModel,
+                onLimitRequest = {},
+                onGoBack = { navController.popBackStack() }
+            )
+        }
 
         dialog(
             route = Screen.BudgetDelete.route + "/{budgetId}/{budgetName}",

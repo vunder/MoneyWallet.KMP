@@ -1,0 +1,64 @@
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.BudgetType
+import java.math.BigDecimal
+import java.util.UUID
+import javax.inject.Inject
+
+@OptIn(ExperimentalCoroutinesApi::class, SavedStateHandleSaveableApi::class)
+@HiltViewModel
+class BudgetEditViewModel @Inject constructor(
+    private val savedStateHandle: SavedStateHandle,
+    private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: TransactionPreferenceAccessor
+) : ViewModel() {
+    private val _budgetId = MutableStateFlow<UUID?>(null)
+
+    private val _budget = _budgetId.filterNotNull()
+        .flatMapLatest {
+            if (it.isEmpty())
+                flowOf(Budget())
+            else
+                database.budgetDao.getLive(it)
+        }
+        .map { it ?: Budget() }
+
+    fun setId(value: UUID) = _budgetId.update { value }
+
+    val budget = _budget.stateIn(viewModelScope, SharingStarted.Lazily, Budget())
+
+    var name = savedStateHandle.saveable("name") { "" }
+    var type = savedStateHandle.saveable("type") { BudgetType.Monthly }
+    var limit = savedStateHandle.saveable("limit") { BigDecimal.ZERO }
+    val limitText = combine(
+        database.currencyRepo.mainCurrency.onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) },
+        savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
+    ) { currency, amount ->
+        currency.amountToText(amount)
+    }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+
+    fun save() {
+        //
+    }
+}
