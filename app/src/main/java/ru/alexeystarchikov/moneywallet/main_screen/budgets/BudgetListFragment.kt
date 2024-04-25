@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets
 
 import android.os.Bundle
-import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -9,10 +8,8 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.BudgetsNavigation
-import java.util.UUID
 
 @AndroidEntryPoint
 class BudgetListFragment : ComposableFragmentBase() {
@@ -31,18 +28,6 @@ class BudgetListFragment : ComposableFragmentBase() {
                 }
             }
         )
-    }
-
-    private fun delete(id: UUID, name: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.budget_delete_title)
-            .setMessage(getString(R.string.budget_delete_message, name))
-            .setCancelable(true)
-            .setNegativeButton(R.string.dialog_cancel, null)
-            .setPositiveButton(R.string.budget_delete_button_yes) { _, _ ->
-                mViewModel.delete(id)
-            }
-            .show()
     }
 
     companion object {
