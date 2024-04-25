@@ -82,7 +82,7 @@ fun BudgetsNavigation(
                 navController.popBackStack()
             }
 
-            BudgetDeleteDialogContent(
+            BudgetDeleteDialog(
                 name = budgetName ?: "",
                 onConfirm = {
                     viewModel.delete(budgetId!!)
