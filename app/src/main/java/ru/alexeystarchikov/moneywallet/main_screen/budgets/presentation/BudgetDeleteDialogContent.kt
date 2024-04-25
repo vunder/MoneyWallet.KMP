@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,7 +25,9 @@ fun BudgetDeleteDialogContent(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Column {
+    Column(modifier = Modifier
+        .background(MaterialTheme.colorScheme.surface)
+        .padding(16.dp)) {
         Text(
             text = stringResource(id = R.string.budget_delete_title),
             style = MaterialTheme.typography.displaySmall.copy(color = MaterialTheme.colorScheme.onSurface)

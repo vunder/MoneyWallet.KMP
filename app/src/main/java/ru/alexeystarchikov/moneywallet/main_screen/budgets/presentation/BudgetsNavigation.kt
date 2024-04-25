@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -55,7 +56,7 @@ fun BudgetsNavigation(
 
 
         dialog(
-            route = Screen.BudgetDetails.route + "/{budgetId}/{budgetName}",
+            route = Screen.BudgetDelete.route + "/{budgetId}/{budgetName}",
             arguments = listOf(
                 navArgument("budgetId") { type = NavType.StringType },
                 navArgument("budgetName") { type = NavType.StringType },

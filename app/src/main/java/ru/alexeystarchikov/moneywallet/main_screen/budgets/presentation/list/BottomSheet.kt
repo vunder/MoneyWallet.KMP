@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -44,15 +46,15 @@ fun BottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = modalBottomSheetState,
-        dragHandle = { BottomSheetDefaults.DragHandle() }
+        dragHandle = { }
     ) {
         Text(
             modifier = Modifier
                 .padding(10.dp)
-                .padding(start = 4.dp),
+                .padding(start = 4.dp, top = 4.dp),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            fontSize = 18.sp,
+            fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             text = budget.name
         )
@@ -101,6 +103,7 @@ fun BottomSheet(
                 text = stringResource(id = R.string.budget_delete)
             )
         }
+        Spacer(Modifier.size(12.dp))
     }
 }
 

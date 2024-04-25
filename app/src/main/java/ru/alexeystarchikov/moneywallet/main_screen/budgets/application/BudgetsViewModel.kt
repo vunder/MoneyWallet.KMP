@@ -132,9 +132,10 @@ class BudgetsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     fun delete(budgetId: UUID) {
-        val budget = database.budgetDao[budgetId]!!
-        database.budgetDao.remove(budget)
-        GlobalBus.post(DataChangeNotification("Budget", budget))
+        database.budgetDao[budgetId]?.let { budget ->
+            database.budgetDao.remove(budget)
+            GlobalBus.post(DataChangeNotification("Budget", budget))
+        }
     }
 
     fun applyOrder(order: List<UUID>) {
