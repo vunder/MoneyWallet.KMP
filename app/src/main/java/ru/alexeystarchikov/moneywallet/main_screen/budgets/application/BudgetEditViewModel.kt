@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,12 +12,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -44,19 +47,32 @@ class BudgetEditViewModel @Inject constructor(
         }
         .map { it ?: Budget() }
 
-    fun setId(value: UUID) = _budgetId.update { value }
+    fun setId(value: UUID) {
+        _budgetId.update { value }
+        viewModelScope.launch {
+            database.budgetDao.getLive(value).firstOrNull()?.let { budget ->
+                name = budget.name
+                type = budget.type
+                setLimit(budget.limit)
+            }
+        }
+    }
 
     val budget = _budget.stateIn(viewModelScope, SharingStarted.Lazily, Budget())
 
-    var name = savedStateHandle.saveable("name") { "" }
-    var type = savedStateHandle.saveable("type") { BudgetType.Monthly }
-    var limit = savedStateHandle.saveable("limit") { BigDecimal.ZERO }
+    var name by savedStateHandle.saveable { mutableStateOf("") }
+    var type by savedStateHandle.saveable { mutableStateOf(BudgetType.Monthly) }
+    val limit = savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
+    fun getLimit(): BigDecimal = savedStateHandle.get<BigDecimal>("limit") ?: BigDecimal.ZERO
+    fun setLimit(value: BigDecimal) = savedStateHandle.set("limit",  value)
     val limitText = combine(
         database.currencyRepo.mainCurrency.onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) },
         savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
     ) { currency, amount ->
         currency.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+
+    fun getMainCurrency() = database.currencyRepo.mainCurrency.map { it.id }
 
     fun save() {
         //

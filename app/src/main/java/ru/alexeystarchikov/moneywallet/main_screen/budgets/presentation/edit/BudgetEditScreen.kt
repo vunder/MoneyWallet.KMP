@@ -41,7 +41,7 @@ fun BudgetEditScreen(
             type = type,
             onTypeChanged = { type = it },
             limit = limit,
-            onLimitClick = { onLimitRequest(viewModel.limit) },
+            onLimitClick = { onLimitRequest(viewModel.getLimit()) },
             categories = persistentListOf(),
             onCategoriesClick = { /*TODO*/ },
             dateRange = "",

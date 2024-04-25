@@ -18,6 +18,10 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsVi
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.BudgetEditScreen
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
+import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
+import java.math.BigDecimal
 
 @Composable
 fun BudgetsNavigation(
@@ -60,7 +64,7 @@ fun BudgetsNavigation(
 
             BudgetEditScreen(
                 viewModel = editViewModel,
-                onLimitRequest = {},
+                onLimitRequest = { navController.navigate(Screen.BudgetEditAmount.route) },
                 onGoBack = { navController.popBackStack() }
             )
         }
@@ -89,6 +93,30 @@ fun BudgetsNavigation(
                     navController.popBackStack()
                 },
                 onDismiss = { navController.popBackStack() }
+            )
+        }
+
+        dialog(
+            route = Screen.BudgetEditAmount.route
+        ) { backStackEntry ->
+            val amountViewModel = hiltViewModel<AmountViewModel>()
+            val budgetEditViewModel =
+                hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            amountViewModel.setup(
+                budgetEditViewModel.getLimit(),
+                emptyGuid(),
+                budgetEditViewModel.getLimit() <= BigDecimal.ZERO,
+                NegativeSignUsage.DontCare
+            )
+
+            AmountSelectDialogContent(
+                viewModel = amountViewModel,
+                onDismiss = { navController.popBackStack() },
+                onAmountSelected = {
+                    amountViewModel.equals()
+                    budgetEditViewModel.setLimit(amountViewModel.currentNumber)
+                    navController.popBackStack()
+                }
             )
         }
     }
