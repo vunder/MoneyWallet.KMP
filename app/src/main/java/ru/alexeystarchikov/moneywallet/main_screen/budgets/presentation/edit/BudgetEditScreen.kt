@@ -12,12 +12,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
-import java.math.BigDecimal
 
 @Composable
 fun BudgetEditScreen(
     viewModel: BudgetEditViewModel,
-    onLimitRequest: (BigDecimal) -> Unit,
+    onLimitRequest: () -> Unit,
+    onCategoriesClick: () -> Unit,
+    onDateRangeClick: () -> Unit,
+    onProjectsClick: () -> Unit,
+    onAccountsClick: () -> Unit,
+    onReceiversClick: () -> Unit,
     onGoBack: () -> Unit
 ) {
     Scaffold(
@@ -33,6 +37,7 @@ fun BudgetEditScreen(
         var name = viewModel.name
         var type = viewModel.type
         val limit by viewModel.limitText.collectAsState()
+        val categories by viewModel.categoriesText.collectAsState()
 
         BudgetEditContent(
             modifier = Modifier.padding(contentPadding),
@@ -41,17 +46,17 @@ fun BudgetEditScreen(
             type = type,
             onTypeChanged = { type = it },
             limit = limit,
-            onLimitClick = { onLimitRequest(viewModel.getLimit()) },
-            categories = persistentListOf(),
-            onCategoriesClick = { /*TODO*/ },
+            onLimitClick = onLimitRequest,
+            categories = categories,
+            onCategoriesClick = onCategoriesClick,
             dateRange = "",
-            onDateRangeClick = { /*TODO*/ },
+            onDateRangeClick = onDateRangeClick,
             projects = persistentListOf(),
-            onProjectsClick = { /*TODO*/ },
+            onProjectsClick = onProjectsClick,
             accounts = persistentListOf(),
-            onAccountsClick = { /*TODO*/ },
+            onAccountsClick = onAccountsClick,
             receivers = persistentListOf(),
-            onReceiversClick = {}
+            onReceiversClick = onReceiversClick
         )
     }
 }

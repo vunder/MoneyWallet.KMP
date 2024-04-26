@@ -12,6 +12,7 @@ sealed class Screen(val route: String) {
             append(budgetId.asString())
         }
     }
+
     data object BudgetEdit : Screen("budget-edit") {
         fun edit(budgetId: UUID) = buildString {
             append(route)
@@ -21,6 +22,11 @@ sealed class Screen(val route: String) {
     }
 
     data object BudgetEditAmount : Screen("budget-edit-amount")
+    data object BudgetEditCategories : Screen("budget-edit-categories")
+    data object BudgetEditDateRange : Screen("budget-edit-date-range")
+    data object BudgetEditProjects : Screen("budget-edit-projects")
+    data object BudgetEditAccounts : Screen("budget-edit-accounts")
+    data object BudgetEditReceivers : Screen("budget-edit-receivers")
 
     data object BudgetDelete : Screen("budget-delete") {
         fun delete(budgetId: UUID, budgetName: String) = buildString {

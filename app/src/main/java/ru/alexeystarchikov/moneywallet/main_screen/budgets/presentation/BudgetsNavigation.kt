@@ -65,6 +65,11 @@ fun BudgetsNavigation(
             BudgetEditScreen(
                 viewModel = editViewModel,
                 onLimitRequest = { navController.navigate(Screen.BudgetEditAmount.route) },
+                onCategoriesClick = { navController.navigate(Screen.BudgetEditCategories.route) },
+                onDateRangeClick = { navController.navigate(Screen.BudgetEditDateRange.route) },
+                onProjectsClick = { navController.navigate(Screen.BudgetEditProjects.route) },
+                onAccountsClick = { navController.navigate(Screen.BudgetEditAccounts.route) },
+                onReceiversClick = { navController.navigate(Screen.BudgetEditReceivers.route) },
                 onGoBack = { navController.popBackStack() }
             )
         }
@@ -96,9 +101,7 @@ fun BudgetsNavigation(
             )
         }
 
-        dialog(
-            route = Screen.BudgetEditAmount.route
-        ) { backStackEntry ->
+        dialog(route = Screen.BudgetEditAmount.route) { backStackEntry ->
             val amountViewModel = hiltViewModel<AmountViewModel>()
             val budgetEditViewModel =
                 hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
@@ -118,6 +121,11 @@ fun BudgetsNavigation(
                     navController.popBackStack()
                 }
             )
+        }
+
+        dialog(route = Screen.BudgetEditCategories.route) { backStackEntry ->
+            val budgetEditViewModel =
+                hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
         }
     }
 }

@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
@@ -36,7 +37,7 @@ class BudgetEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
-    private val _budgetId = MutableStateFlow<UUID?>(null)
+    private val _budgetId = MutableStateFlow(emptyGuid())
 
     private val _budget = _budgetId.filterNotNull()
         .flatMapLatest {
@@ -64,7 +65,7 @@ class BudgetEditViewModel @Inject constructor(
     var type by savedStateHandle.saveable { mutableStateOf(BudgetType.Monthly) }
     val limit = savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
     fun getLimit(): BigDecimal = savedStateHandle.get<BigDecimal>("limit") ?: BigDecimal.ZERO
-    fun setLimit(value: BigDecimal) = savedStateHandle.set("limit",  value)
+    fun setLimit(value: BigDecimal) = savedStateHandle.set("limit", value)
     val limitText = combine(
         database.currencyRepo.mainCurrency.onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) },
         savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
@@ -72,7 +73,10 @@ class BudgetEditViewModel @Inject constructor(
         currency.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
-    fun getMainCurrency() = database.currencyRepo.mainCurrency.map { it.id }
+    val categoriesText = _budgetId
+        .map { if (it.isEmpty()) emptyList() else database.budgetDao.getCategories(it) }
+        .map { list -> list.map { it.fullName }.joinToString(", ") }
+        .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     fun save() {
         //

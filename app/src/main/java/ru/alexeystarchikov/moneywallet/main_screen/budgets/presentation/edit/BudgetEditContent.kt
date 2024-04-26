@@ -36,7 +36,7 @@ fun BudgetEditContent(
     onTypeChanged: (BudgetType) -> Unit,
     limit: String,
     onLimitClick: () -> Unit,
-    categories: ImmutableList<Category>,
+    categories: String,
     onCategoriesClick: () -> Unit,
     dateRange: String,
     onDateRangeClick: () -> Unit,
@@ -97,7 +97,7 @@ fun BudgetEditContent(
                 text = if (categories.isEmpty()) {
                     stringResource(id = R.string.budget_categories_empty_title)
                 } else {
-                    categories.mapNotNull { it.fullName }.joinToString(", ")
+                    categories
                 },
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth()
@@ -196,7 +196,7 @@ private fun PreviewBudgetEditContent() {
             onTypeChanged = {},
             limit = "$1,234.567.89",
             onLimitClick = {},
-            categories = persistentListOf(),
+            categories = "",
             onCategoriesClick = {},
             dateRange = "1 - 31",
             onDateRangeClick = {},
