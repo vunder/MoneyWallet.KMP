@@ -19,10 +19,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -154,7 +155,6 @@ fun SplitProjectsSelectDialog(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProjectsSelectDialog(
     title: String,
@@ -170,8 +170,8 @@ fun ProjectsSelectDialog(
     }
     var includeEmptyProjectState by remember { mutableStateOf(includeEmptyProject) }
 
-    var searchText by rememberSaveable { mutableStateOf("") }
-    val filteredProjects = rememberSaveable(projects, searchText) {
+    var searchText by remember { mutableStateOf("") }
+    val filteredProjects = remember(projects, searchText) {
         if (searchText.isBlank())
             projects
         else {
@@ -193,10 +193,9 @@ fun ProjectsSelectDialog(
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
-        title = {
+        title = { Text(title) },
+        text = {
             Column {
-                Text(title)
-
                 Row {
                     Button(onClick = { selectedItems.addAll(projects.map { it.id }) }) {
                         Text(stringResource(id = R.string.report_settings_check_all))
@@ -208,19 +207,22 @@ fun ProjectsSelectDialog(
                     }
                 }
 
-                SearchBar(
-                    query = searchText,
-                    onQueryChange = { searchText = it },
-                    onSearch = {},
-                    active = false,
-                    onActiveChange = { searchActive = it },
+                TextField(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    value = searchText,
+                    onValueChange = { searchText = it },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
-                        IconButton(onClick = { searchText = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = null)
+                        val hasClear by remember(searchText) {
+                            derivedStateOf { searchText.isNotEmpty() }
+                        }
+                        if (hasClear) {
+                            IconButton(onClick = { searchText = "" }) {
+                                Icon(Icons.Default.Clear, contentDescription = null)
+                            }
                         }
                     }
-                ) { }
+                )
 
                 if (canHasEmptyProject)
                     Row(
@@ -244,42 +246,40 @@ fun ProjectsSelectDialog(
                             text = stringResource(id = R.string.report_settings_projects_include_empty_project)
                         )
                     }
-            }
-        },
-        text = {
-            LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                items(
-                    items = filteredProjects,
-                    key = { it.id }) { item ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = selectedItems.contains(item.id),
-                                onClick = {
-                                    val children = getChildrenIds(projects, item.id)
-                                    if (selectedItems.contains(item.id))
-                                        selectedItems.removeAll(children)
-                                    else
-                                        selectedItems.addAll(children - selectedItems)
-                                },
-                                role = Role.Checkbox
+                LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                    items(
+                        items = filteredProjects,
+                        key = { it.id }) { item ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = selectedItems.contains(item.id),
+                                    onClick = {
+                                        val children = getChildrenIds(projects, item.id)
+                                        if (selectedItems.contains(item.id))
+                                            selectedItems.removeAll(children)
+                                        else
+                                            selectedItems.addAll(children - selectedItems)
+                                    },
+                                    role = Role.Checkbox
+                                )
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = selectedItems.contains(item.id),
+                                onCheckedChange = null
                             )
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = selectedItems.contains(item.id),
-                            onCheckedChange = null
-                        )
-                        Text(
-                            modifier = Modifier.padding(start = 16.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            text = String(CharArray(item.level * 5)).replace(
-                                '\u0000',
-                                ' '
-                            ) + item.name
-                        )
+                            Text(
+                                modifier = Modifier.padding(start = 16.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                text = String(CharArray(item.level * 5)).replace(
+                                    '\u0000',
+                                    ' '
+                                ) + item.name
+                            )
+                        }
                     }
                 }
             }

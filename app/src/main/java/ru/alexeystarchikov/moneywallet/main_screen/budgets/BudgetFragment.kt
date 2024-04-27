@@ -328,15 +328,6 @@ class BudgetFragment : FragmentBase() {
         }
     }
 
-    private fun updateCategories() {
-        if (mBudgetCategories.isEmpty()) {
-            binding.budgetCategories.setText(R.string.budget_categories_empty_title)
-        } else {
-            binding.budgetCategories.text =
-                mBudgetCategories.mapNotNull { it.fullName }.joinToString(", ")
-        }
-    }
-
     private fun updateProjects() {
         if (mBudgetProjects.isEmpty()) {
             binding.budgetProjects.setText(R.string.budget_projects_any)

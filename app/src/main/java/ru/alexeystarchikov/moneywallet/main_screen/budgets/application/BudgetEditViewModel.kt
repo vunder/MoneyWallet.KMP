@@ -50,6 +50,7 @@ class BudgetEditViewModel @Inject constructor(
         currency.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
+    // Categories
     val categoriesText = savedStateHandle.getStateFlow<List<UUID>>("categories", emptyList())
         .map { it.toSet() }
         .flatMapLatest {
@@ -64,6 +65,31 @@ class BudgetEditViewModel @Inject constructor(
     fun setSelectedCategories(value: List<UUID>) =
         savedStateHandle.set("categories", value)
 
+    // Projects
+    val projectsText = combine(
+        savedStateHandle.getStateFlow("null_project", false),
+        savedStateHandle.getStateFlow<List<UUID>>("projects", emptyList())
+            .map { it.toSet() }
+            .flatMapLatest {
+                database.projectRepo.all.map { list -> list.filter { i -> it.contains(i.id) } }
+            }
+            .map { list -> list.map { it.fullName } }
+    ) { nullProject, projects ->
+        (if (nullProject) listOf("<NULL_PROJECT>") else emptyList()) + projects
+    }
+        .map { it.joinToString(", ") }
+        .stateIn(viewModelScope, SharingStarted.Lazily, "")
+
+    val sourceProjects = database.projectDao.getStructured().map { it.toImmutableList() }
+    fun getNullProjects() = savedStateHandle.get<Boolean>("null_project") ?: false
+    fun getSelectedProjects() = savedStateHandle.get<List<UUID>>("projects") ?: emptyList()
+
+    fun setSelectedProjects(value: List<UUID>) =
+        savedStateHandle.set("projects", value)
+
+    fun setNullProject(value: Boolean) =
+        savedStateHandle.set("null_project", value)
+
     fun save() {
         //
     }
@@ -77,6 +103,8 @@ class BudgetEditViewModel @Inject constructor(
                     setLimit(budget.limit)
                 }
                 setSelectedCategories(database.budgetDao.getCategories(it).map { i -> i.id })
+                val projectIds = database.budgetDao.getProjects(it).map { i -> i?.id }
+                setSelectedProjects(projectIds.filterNotNull())
             }
         }
     }

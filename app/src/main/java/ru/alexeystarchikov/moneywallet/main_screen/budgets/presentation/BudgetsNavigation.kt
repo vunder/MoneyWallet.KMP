@@ -15,6 +15,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.CategoriesSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ProjectsSelectDialog
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -27,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.Bud
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import java.math.BigDecimal
 
 @Composable
@@ -143,6 +145,28 @@ fun BudgetsNavigation(
                 onDismiss = { navController.popBackStack() },
                 onConfirm = {
                     budgetEditViewModel.setSelectedCategories(it.first?.toList() ?: emptyList())
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        dialog(route = Screen.BudgetEditProjects.route) {
+            val budgetEditViewModel =
+                hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            val projects by budgetEditViewModel.sourceProjects.collectAsState(initial = emptyList())
+            val nullProject = remember { budgetEditViewModel.getNullProjects() }
+            val selectedProjects = remember { budgetEditViewModel.getSelectedProjects() }
+
+            ProjectsSelectDialog(
+                title = stringResource(id = R.string.budget_projects),
+                projects = projects,
+                selected = selectedProjects,
+                canHasEmptyProject = true,
+                includeEmptyProject = nullProject,
+                onDismiss = { navController.popBackStack()},
+                onConfirm = {
+                    budgetEditViewModel.setNullProject(it.second)
+                    budgetEditViewModel.setSelectedProjects(it.first?.toList() ?: emptyList())
                     navController.popBackStack()
                 }
             )

@@ -9,8 +9,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.collections.immutable.persistentListOf
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 
 @Composable
@@ -38,6 +41,14 @@ fun BudgetEditScreen(
         var type = viewModel.type
         val limit by viewModel.limitText.collectAsState()
         val categories by viewModel.categoriesText.collectAsState()
+        val projects by viewModel.projectsText.collectAsState()
+        val localContext = LocalContext.current
+        val projectsText = remember(projects) {
+            projects.replace(
+                "<NULL_PROJECT>",
+                localContext.getString(R.string.budget_projects_empty)
+            )
+        }
 
         BudgetEditContent(
             modifier = Modifier.padding(contentPadding),
@@ -51,11 +62,11 @@ fun BudgetEditScreen(
             onCategoriesClick = onCategoriesClick,
             dateRange = "",
             onDateRangeClick = onDateRangeClick,
-            projects = persistentListOf(),
+            projects = projectsText,
             onProjectsClick = onProjectsClick,
-            accounts = persistentListOf(),
+            accounts = "",
             onAccountsClick = onAccountsClick,
-            receivers = persistentListOf(),
+            receivers = "",
             onReceiversClick = onReceiversClick
         )
     }
