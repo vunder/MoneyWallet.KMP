@@ -7,14 +7,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
@@ -23,43 +22,21 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isEmpty
-import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class, SavedStateHandleSaveableApi::class)
+@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class BudgetEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
-    private val _budgetId = MutableStateFlow(emptyGuid())
+    private val _budgetIdFlow = MutableStateFlow(emptyGuid())
 
-    private val _budget = _budgetId.filterNotNull()
-        .flatMapLatest {
-            if (it.isEmpty())
-                flowOf(Budget())
-            else
-                database.budgetDao.getLive(it)
-        }
-        .map { it ?: Budget() }
-
-    fun setId(value: UUID) {
-        _budgetId.update { value }
-        viewModelScope.launch {
-            database.budgetDao.getLive(value).firstOrNull()?.let { budget ->
-                name = budget.name
-                type = budget.type
-                setLimit(budget.limit)
-            }
-        }
-    }
-
-    val budget = _budget.stateIn(viewModelScope, SharingStarted.Lazily, Budget())
+    fun setId(value: UUID) = _budgetIdFlow.update { value }
 
     var name by savedStateHandle.saveable { mutableStateOf("") }
     var type by savedStateHandle.saveable { mutableStateOf(BudgetType.Monthly) }
@@ -73,12 +50,34 @@ class BudgetEditViewModel @Inject constructor(
         currency.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
-    val categoriesText = _budgetId
-        .map { if (it.isEmpty()) emptyList() else database.budgetDao.getCategories(it) }
+    val categoriesText = savedStateHandle.getStateFlow<List<UUID>>("categories", emptyList())
+        .map { it.toSet() }
+        .flatMapLatest {
+            database.categoryRepo.all.map { list -> list.filter { i -> it.contains(i.id) } }
+        }
         .map { list -> list.map { it.fullName }.joinToString(", ") }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
+    val sourceCategories = database.categoryDao.getStructured().map { it.toImmutableList() }
+    fun getSelectedCategories() = savedStateHandle.get<List<UUID>>("categories") ?: emptyList()
+
+    fun setSelectedCategories(value: List<UUID>) =
+        savedStateHandle.set("categories", value)
+
     fun save() {
         //
+    }
+
+    init {
+        viewModelScope.launch {
+            _budgetIdFlow.collect {
+                database.budgetDao.getLive(it).firstOrNull()?.let { budget ->
+                    name = budget.name
+                    type = budget.type
+                    setLimit(budget.limit)
+                }
+                setSelectedCategories(database.budgetDao.getCategories(it).map { i -> i.id })
+            }
+        }
     }
 }

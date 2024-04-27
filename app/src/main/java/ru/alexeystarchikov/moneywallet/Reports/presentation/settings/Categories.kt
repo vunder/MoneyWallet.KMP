@@ -27,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -280,8 +279,8 @@ fun CategoriesSelectDialog(
     }
     var includeEmptyCategoryState by remember { mutableStateOf(includeEmptyCategory) }
 
-    var searchText by rememberSaveable { mutableStateOf("") }
-    val filteredCategories = rememberSaveable(categories, searchText) {
+    var searchText by remember { mutableStateOf("") }
+    val filteredCategories = remember(categories, searchText) {
         if (searchText.isBlank())
             categories
         else {
@@ -299,7 +298,7 @@ fun CategoriesSelectDialog(
             result.distinctBy { it.id }.sortedBy { it.fullName }
         }
     }
-    var searchActive by rememberSaveable { mutableStateOf(false) }
+    var searchActive by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = { onDismiss() },

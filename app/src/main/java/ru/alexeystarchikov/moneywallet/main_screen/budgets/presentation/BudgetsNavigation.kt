@@ -1,7 +1,11 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -9,6 +13,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.CategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -57,8 +63,7 @@ fun BudgetsNavigation(
         }
 
         composable(route = Screen.BudgetEdit.route + "?budgetId={budgetId}") { backStackEntry ->
-            val budgetId =
-                backStackEntry.arguments?.getString("budgetId")?.toUUID() ?: emptyGuid()
+            val budgetId = backStackEntry.arguments?.getString("budgetId")?.toUUID() ?: emptyGuid()
             val editViewModel = hiltViewModel<BudgetEditViewModel>(backStackEntry)
             editViewModel.setId(budgetId)
 
@@ -123,9 +128,24 @@ fun BudgetsNavigation(
             )
         }
 
-        dialog(route = Screen.BudgetEditCategories.route) { backStackEntry ->
+        dialog(route = Screen.BudgetEditCategories.route) {
             val budgetEditViewModel =
                 hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            val categories by budgetEditViewModel.sourceCategories.collectAsState(initial = emptyList())
+            val selectedCategories = remember { budgetEditViewModel.getSelectedCategories() }
+
+            CategoriesSelectDialog(
+                title = stringResource(id = R.string.budget_categories),
+                categories = categories,
+                selected = selectedCategories,
+                canHasEmptyCategory = false,
+                includeEmptyCategory = false,
+                onDismiss = { navController.popBackStack() },
+                onConfirm = {
+                    budgetEditViewModel.setSelectedCategories(it.first?.toList() ?: emptyList())
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }

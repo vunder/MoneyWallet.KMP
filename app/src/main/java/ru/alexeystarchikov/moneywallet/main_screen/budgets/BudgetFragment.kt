@@ -23,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.BudgetAccountSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.BudgetCategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.BudgetDateRangeDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.BudgetProjectSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.BudgetReceiverSelectionDialogFragment
@@ -213,20 +212,6 @@ class BudgetFragment : FragmentBase() {
             }
         }
 
-        //Categories
-        updateCategories()
-        binding.budgetCategories.setOnClickListener {
-            lifecycleScope.launch {
-                BudgetCategorySelectionDialogFragment.select(
-                    requireActivity().supportFragmentManager,
-                    mBudgetCategories
-                ).collect {
-                    mBudgetCategories.clear()
-                    mBudgetCategories.addAll(it)
-                    updateCategories()
-                }
-            }
-        }
         //Projects
         updateProjects()
         binding.budgetProjects.setOnClickListener {
