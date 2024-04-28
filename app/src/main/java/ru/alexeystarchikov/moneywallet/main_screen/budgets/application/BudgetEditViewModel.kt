@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
+import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -24,8 +25,13 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import java.math.BigDecimal
+import java.text.DateFormatSymbols
+import java.util.Calendar
+import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.math.max
+import kotlin.math.min
 
 @OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -39,7 +45,8 @@ class BudgetEditViewModel @Inject constructor(
     fun setId(value: UUID) = _budgetIdFlow.update { value }
 
     var name by savedStateHandle.saveable { mutableStateOf("") }
-    var type by savedStateHandle.saveable { mutableStateOf(BudgetType.Monthly) }
+    val type = savedStateHandle.getStateFlow("type", BudgetType.Monthly)
+    fun setType(value: BudgetType) = savedStateHandle.set("type", value)
     val limit = savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
     fun getLimit(): BigDecimal = savedStateHandle.get<BigDecimal>("limit") ?: BigDecimal.ZERO
     fun setLimit(value: BigDecimal) = savedStateHandle.set("limit", value)
@@ -58,12 +65,58 @@ class BudgetEditViewModel @Inject constructor(
         }
         .map { list -> list.map { it.fullName }.joinToString(", ") }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
-
     val sourceCategories = database.categoryDao.getStructured().map { it.toImmutableList() }
     fun getSelectedCategories() = savedStateHandle.get<List<UUID>>("categories") ?: emptyList()
-
     fun setSelectedCategories(value: List<UUID>) =
         savedStateHandle.set("categories", value)
+
+    // Date range
+    val dateRangeText = combine(
+        type,
+        savedStateHandle.getStateFlow("date-start", 1),
+        savedStateHandle.getStateFlow("date-end", 31)
+    ) {t, s,e->
+        var dateStart = s
+        var dateEnd = e
+        val dfs = DateFormatSymbols.getInstance(Locale.getDefault())
+        when(t) {
+            BudgetType.Weekly -> {
+                dateStart = min(max(1, dateStart), 7)
+                dateEnd = min(max(1, dateEnd), 7)
+                val firstDayOfWeek = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek
+                val startWeekDayIndex = (dateStart - 1 + firstDayOfWeek - 1) % 7 + 1
+                val endWeekDayIndex = (dateEnd - 1 + firstDayOfWeek - 1) % 7 + 1
+                Log.d("budget", "weekdays=[${dfs.weekdays.joinToString(", ") { "\"$it\"" }}]")
+                Log.d(
+                    "budget",
+                    "dateStart=$dateStart to $startWeekDayIndex; dateEnd=$dateEnd to $endWeekDayIndex"
+                )
+                String.format(
+                    Locale.getDefault(),
+                    "%s - %s",
+                    dfs.weekdays[startWeekDayIndex],
+                    dfs.weekdays[endWeekDayIndex]
+                )
+            }
+
+            BudgetType.Monthly -> {
+                dateStart = min(max(1, dateStart), 31)
+                dateEnd = min(max(1, dateEnd), 31)
+                String.format("%s - %s", dateStart.toString(), dateEnd.toString())
+            }
+
+            else -> { //if (mBudget.getType() == BudgetType.Yearly) {
+                dateStart = min(max(1, dateStart), 12)
+                dateEnd = min(max(1, dateEnd), 12)
+                String.format(
+                    Locale.getDefault(),
+                    "%s - %s",
+                    dfs.months[dateStart - 1],
+                    dfs.months[dateEnd - 1]
+                )
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     // Projects
     val projectsText = combine(
@@ -169,7 +222,7 @@ class BudgetEditViewModel @Inject constructor(
             _budgetIdFlow.collect {
                 database.budgetDao.getLive(it).firstOrNull()?.let { budget ->
                     name = budget.name
-                    type = budget.type
+                    setType(budget.type)
                     setLimit(budget.limit)
                 }
                 setSelectedCategories(database.budgetDao.getCategories(it).map { i -> i.id })

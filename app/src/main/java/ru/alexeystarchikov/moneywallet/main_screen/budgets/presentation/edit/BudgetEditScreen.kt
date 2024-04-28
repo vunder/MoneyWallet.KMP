@@ -37,9 +37,10 @@ fun BudgetEditScreen(
         }
     ) { contentPadding ->
         var name = viewModel.name
-        var type = viewModel.type
+        val type by viewModel.type.collectAsState()
         val limit by viewModel.limitText.collectAsState()
         val categories by viewModel.categoriesText.collectAsState()
+        val dateRange by viewModel.dateRangeText.collectAsState()
         val projects by viewModel.projectsText.collectAsState()
         val localContext = LocalContext.current
         val projectsText = remember(projects) {
@@ -62,12 +63,12 @@ fun BudgetEditScreen(
             name = name,
             onNameChanged = { name = it },
             type = type,
-            onTypeChanged = { type = it },
+            onTypeChanged =  viewModel::setType,
             limit = limit,
             onLimitClick = onLimitRequest,
             categories = categories,
             onCategoriesClick = onCategoriesClick,
-            dateRange = "",
+            dateRange = dateRange,
             onDateRangeClick = onDateRangeClick,
             projects = projectsText,
             onProjectsClick = onProjectsClick,
