@@ -167,8 +167,7 @@ fun BudgetsNavigation(
                 includeEmptyProject = nullProject,
                 onDismiss = { navController.popBackStack() },
                 onConfirm = {
-                    budgetEditViewModel.setNullProject(it.second)
-                    budgetEditViewModel.setSelectedProjects(it.first?.toList() ?: emptyList())
+                    budgetEditViewModel.setSelectedProjects(it.second, it.first)
                     navController.popBackStack()
                 }
             )
@@ -207,8 +206,7 @@ fun BudgetsNavigation(
                 includeEmptyReceiver = nullReceiver,
                 onDismiss = { navController.popBackStack() },
                 onConfirm = {
-                    budgetEditViewModel.setNullProject(it.second)
-                    budgetEditViewModel.setSelectedProjects(it.first?.toList() ?: emptyList())
+                    budgetEditViewModel.setSelectedReceivers(it.second, it.first)
                     navController.popBackStack()
                 }
             )
