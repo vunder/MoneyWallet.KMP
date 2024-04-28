@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.budgets.presentation
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,15 +9,14 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.budgets.domain.AmountLeft
-import ru.alexeystarchikov.moneywallet.budgets.domain.AmountSpend
-import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetInfoModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -76,36 +75,6 @@ fun BudgetInfo(info: BudgetInfoModel) {
                 .padding(top = 8.dp),
         )
     }
-}
-
-@Composable
-fun NameValueRow(name: String, value: String) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Bottom
-    ) {
-        NameText(name)
-        ValueText(value)
-    }
-}
-
-@Composable
-private fun NameText(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface)
-    )
-}
-
-@Composable
-private fun ValueText(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface)
-    )
 }
 
 @PreviewLightDark

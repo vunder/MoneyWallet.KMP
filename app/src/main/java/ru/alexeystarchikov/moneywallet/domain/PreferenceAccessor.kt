@@ -77,6 +77,7 @@ interface PreferenceAccessor {
     var accountsOrder: List<UUID>
     val accountsOrderFlow: Flow<List<UUID>>
     var budgetsOrder: List<UUID>
+    val budgetsOrderFlow: Flow<List<UUID>>
     var showClosedAccounts: Boolean
     val showClosedAccountsFlow: Flow<Boolean>
     var showAccountGroups: Boolean

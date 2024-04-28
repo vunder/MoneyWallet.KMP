@@ -34,6 +34,9 @@ abstract class ProjectDao {
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
     abstract fun getAll(query: String): Flow<List<Project>>
 
+    @Query("SELECT * FROM Project ORDER BY FullName")
+    abstract fun all(): List<Project>
+
     @Query(
         "WITH RECURSIVE\n" +
                 "  project_levels(n, Level) AS (\n" +

@@ -46,8 +46,8 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.budgets.BudgetDetailsActivity
-import ru.alexeystarchikov.moneywallet.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.BudgetDetailsActivity
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog

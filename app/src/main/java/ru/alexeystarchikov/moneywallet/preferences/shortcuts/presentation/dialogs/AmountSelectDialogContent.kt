@@ -192,9 +192,8 @@ private fun AmountSelectDialogContentInternal(
         item(span = { GridItemSpan(4) }) {
             Spacer(modifier = Modifier.size(16.dp))
         }
+        item {}
         item(span = { GridItemSpan(2) }) {
-        }
-        item {
             TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.dialog_cancel)) }
         }
         item {

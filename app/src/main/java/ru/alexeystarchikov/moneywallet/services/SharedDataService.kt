@@ -996,7 +996,7 @@ class SharedDataService(
                     )
                         ?: continue
                     val filename =
-                        Calendar.getInstance(TimeZone.getTimeZone("UTC")).time.time.toString() + "_" + sender + "_" + subscriber + ".xml"
+                        Calendar.getInstance(Locale.getDefault()).time.time.toString() + "_" + sender + "_" + subscriber + ".xml"
                     val folder = File(context.filesDir.path + "/SyncSend")
                     if (!folder.exists()) {
                         if (!folder.mkdir()) break

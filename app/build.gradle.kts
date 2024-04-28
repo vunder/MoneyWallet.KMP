@@ -488,6 +488,7 @@ dependencies {
     implementation(libs.compose.dialogs.calendar)
     // Compose reorder
     implementation(libs.reorderable)
+    implementation(libs.compose.numberpicker)
 
     implementation(libs.dotmimsync)
 

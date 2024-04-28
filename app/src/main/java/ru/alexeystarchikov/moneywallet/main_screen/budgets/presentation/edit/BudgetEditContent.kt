@@ -1,0 +1,190 @@
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.models.BudgetType
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+
+@Composable
+fun BudgetEditContent(
+    modifier: Modifier = Modifier,
+    name: String,
+    onNameChanged: (String) -> Unit,
+    type: BudgetType,
+    onTypeChanged: (BudgetType) -> Unit,
+    limit: String,
+    onLimitClick: () -> Unit,
+    categories: String,
+    onCategoriesClick: () -> Unit,
+    dateRange: String,
+    onDateRangeClick: () -> Unit,
+    projects: String,
+    onProjectsClick: () -> Unit,
+    accounts: String,
+    onAccountsClick: () -> Unit,
+    receivers: String,
+    onReceiversClick: () -> Unit
+) {
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(scrollState)
+    ) {
+        TextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = name,
+            onValueChange = onNameChanged,
+            label = { Text(stringResource(id = R.string.budget_name)) }
+        )
+
+        Spacer(Modifier.size(8.dp))
+
+        BudgetTypeSelector(
+            type,
+            mapOf(
+                BudgetType.Weekly to stringResource(id = R.string.budget_type_weekly),
+                BudgetType.Monthly to stringResource(id = R.string.budget_type_monthly),
+                BudgetType.Yearly to stringResource(id = R.string.budget_type_yearly)
+            ),
+            onTypeChanged
+        )
+
+        Spacer(Modifier.size(8.dp))
+
+        Text(
+            text = stringResource(id = R.string.budget_limit),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        ElevatedButton(onClick = onLimitClick) {
+            Text(
+                text = limit,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        Spacer(Modifier.size(8.dp))
+
+        Text(
+            text = stringResource(id = R.string.budget_categories),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        ElevatedButton(onClick = onCategoriesClick) {
+            Text(
+                text = categories.ifEmpty { stringResource(id = R.string.budget_categories_empty_title) },
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        Spacer(Modifier.size(8.dp))
+
+        Text(
+            text = stringResource(id = R.string.budget_date_range),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        ElevatedButton(onClick = onDateRangeClick) {
+            Text(
+                text = dateRange,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        Spacer(Modifier.size(8.dp))
+
+        Text(
+            text = stringResource(id = R.string.budget_projects),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        ElevatedButton(onClick = onProjectsClick) {
+            Text(
+                text = projects.ifEmpty { stringResource(id = R.string.budget_projects_any) },
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        Spacer(Modifier.size(8.dp))
+
+        Text(
+            text = stringResource(id = R.string.budget_accounts),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        ElevatedButton(onClick = onAccountsClick) {
+            Text(
+                text = accounts.ifEmpty { stringResource(id = R.string.budget_accounts_any) },
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        Spacer(Modifier.size(8.dp))
+
+        Text(
+            text = stringResource(id = R.string.budget_receivers),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        ElevatedButton(onClick = onReceiversClick) {
+            Text(
+                text = receivers.ifEmpty { stringResource(id = R.string.budget_receivers_any) },
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewBudgetEditContent() {
+    AppTheme {
+        BudgetEditContent(
+            name = "Weekly lunch",
+            onNameChanged = {},
+            type = BudgetType.Weekly,
+            onTypeChanged = {},
+            limit = "$1,234.567.89",
+            onLimitClick = {},
+            categories = "",
+            onCategoriesClick = {},
+            dateRange = "1 - 31",
+            onDateRangeClick = {},
+            projects = "",
+            onProjectsClick = {},
+            accounts = "",
+            onAccountsClick = {},
+            receivers = "",
+            onReceiversClick = {}
+        )
+    }
+}

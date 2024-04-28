@@ -72,6 +72,7 @@ class PreferenceAccessorImpl(
 
     // Runtime - Accounts
     private val _accountsOrderFlow = MutableStateFlow(0)
+    private val _budgetsOrderFlow = MutableStateFlow(0)
     private val _showClosedAccountsFlow = MutableStateFlow(0)
     private val _showAccountGroupsFlow = MutableStateFlow(0)
 
@@ -465,6 +466,8 @@ class PreferenceAccessorImpl(
                     remove(PreferencesHelper.BUDGETS_ORDER)
             }
         }
+    override val budgetsOrderFlow: Flow<List<UUID>>
+        get() = _budgetsOrderFlow.map { budgetsOrder }
 
     override var showClosedAccounts: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
@@ -566,6 +569,7 @@ class PreferenceAccessorImpl(
             PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }
             PreferencesHelper.SHOW_CLOSED_ACCOUNTS -> _showClosedAccountsFlow.update { it + 1 }
             PreferencesHelper.ACCOUNTS_ORDER -> _accountsOrderFlow.update { it + 1 }
+            PreferencesHelper.BUDGETS_ORDER -> _budgetsOrderFlow.update { it + 1 }
             PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS -> _showAccountGroupsFlow.update { it + 1 }
             PreferencesHelper.PRO_VERSION_AVAILABILITY, PreferencesHelper.PRO_VERSION_LAST_CHECK -> _proVersionStatusFlow.update { it + 1 }
         }

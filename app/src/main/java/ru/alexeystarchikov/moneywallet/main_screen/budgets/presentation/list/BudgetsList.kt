@@ -1,0 +1,65 @@
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toPersistentList
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.math.BigDecimal
+import java.util.UUID
+
+@Composable
+fun BudgetsList(
+    modifier: Modifier,
+    budgets: ImmutableList<BudgetUiModel>,
+    onItemClick: (BudgetUiModel) -> Unit,
+    onItemLongClick: (BudgetUiModel) -> Unit
+) {
+    LazyColumn(
+        modifier = modifier
+    ) {
+        if (budgets.isEmpty())
+            item { NoBudgetsText() }
+
+        items(items = budgets, key = { it.id }) { item ->
+            BudgetItem(
+                budget = item,
+                onClick = onItemClick,
+                onLongClick = onItemLongClick,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.surface)
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+fun PreviewBudgetList() {
+    AppTheme {
+        BudgetsList(
+            modifier = Modifier,
+            budgets = (1..5).map {
+                BudgetUiModel(
+                    id = UUID.randomUUID(),
+                    period = "november 2023",
+                    name = "Fun",
+                    percent = 0.48f,
+                    percentText = "48.5%",
+                    limit = BigDecimal.valueOf(1000),
+                    limitText = "$1,000.00",
+                    balance = BigDecimal.valueOf(485),
+                    balanceText = "$495.5"
+                )
+            }.toPersistentList(),
+            onItemClick = {},
+            onItemLongClick = {}
+        )
+    }
+}
