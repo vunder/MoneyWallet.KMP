@@ -26,14 +26,12 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
-import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetAccount
 import ru.alexeystarchikov.moneywallet.models.BudgetCategory
 import ru.alexeystarchikov.moneywallet.models.BudgetProject
 import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
 import ru.alexeystarchikov.moneywallet.models.BudgetType
-import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
 import java.text.DateFormatSymbols
@@ -80,6 +78,7 @@ class BudgetEditViewModel @Inject constructor(
     fun getSelectedCategories() = savedStateHandle.get<List<UUID>>("categories") ?: emptyList()
     fun setSelectedCategories(value: List<UUID>) =
         savedStateHandle.set("categories", value)
+
     fun isCategoriesEmpty() = savedStateHandle.get<List<UUID>>("categories")?.isEmpty() != false
 
     // Date range
@@ -127,9 +126,10 @@ class BudgetEditViewModel @Inject constructor(
             }
         }
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+
     fun setDateRange(start: Int, end: Int) {
-        savedStateHandle.set("date-start", start)
-        savedStateHandle.set("date-end", end)
+        savedStateHandle["date-start"] = start
+        savedStateHandle["date-end"] = end
     }
 
     // Projects
@@ -232,7 +232,7 @@ class BudgetEditViewModel @Inject constructor(
         val budget = if (_budgetIdFlow.value.isEmpty())
             Budget()
         else
-            database.budgetDao.get(_budgetIdFlow.value)!!
+            database.budgetDao[_budgetIdFlow.value]!!
 
         budget.name = name
         budget.type = savedStateHandle["type"]!!
@@ -242,133 +242,126 @@ class BudgetEditViewModel @Inject constructor(
 
         if (budget.id.isEmpty()) {
             database.budgetDao.add(budget)
-            for (category in savedStateHandle.get<List<UUID>>("categories")!!) {
+            for (category in getSelectedCategories()) {
                 val budgetCategory =
                     BudgetCategory(categoryId = category, budgetId = budget.id)
                 database.budgetDao.add(budgetCategory)
             }
-            for (account in savedStateHandle.get<List<UUID>>("accounts")!!) {
-                val budgetAccount = BudgetAccount(accountId = account.id, budgetId = budget.id)
+            for (account in savedStateHandle.get<List<UUID>>("accounts") ?: emptyList()) {
+                val budgetAccount = BudgetAccount(accountId = account, budgetId = budget.id)
                 database.budgetDao.add(budgetAccount)
             }
-            for (project in mBudgetProjects) {
+            for (project in savedStateHandle.get<List<UUID>?>("projects") ?: emptyList()) {
                 val budgetProject = BudgetProject()
                 budgetProject.budgetId = budget.id
-                if (project != null) {
-                    budgetProject.projectId = project.id
-                }
+                budgetProject.projectId = project
                 database.budgetDao.add(budgetProject)
             }
-            for (receiver in mBudgetReceivers) {
+            if (this.getNullProject()) {
+                database.budgetDao.add(BudgetProject(budgetId = budget.id, projectId = null))
+            }
+            for (receiver in savedStateHandle.get<List<UUID>?>("projects") ?: emptyList()) {
                 val budgetReceiver = BudgetReceiver()
                 budgetReceiver.budgetId = budget.id
-                if (receiver != null) {
-                    budgetReceiver.receiverId = receiver.id
-                }
+                budgetReceiver.receiverId = receiver
                 database.budgetDao.add(budgetReceiver)
+            }
+            if (this.getNullReceiver()) {
+                database.budgetDao.add(BudgetReceiver(budgetId = budget.id, receiverId = null))
             }
             needsUpdate = true
         } else {
-            val budget = database.budgetDao[budget.id]
-            needsUpdate = budget!!.type !== budget.type
+            needsUpdate = database.budgetDao[budget.id]!!.type !== budget.type
             database.budgetDao.update(budget)
 
             //Checking categoriesTree to remove
-            var currentBudgetCategories: List<Category?> =
-                database.budgetDao.getCategories(budget.id)
+            var currentBudgetCategories = database.budgetDao.getCategories(budget.id)
             for (category in currentBudgetCategories) {
-                if (!mBudgetCategories.contains(category)) {
-                    database.budgetDao.removeCategory(budget.id, category!!.id)
+                if (!getSelectedCategories().contains(category.id)) {
+                    database.budgetDao.removeCategory(budget.id, category.id)
                     needsUpdate = true
                 }
             }
             //Checking categoriesTree to add
             currentBudgetCategories = database.budgetDao.getCategories(budget.id)
-            for (category in mBudgetCategories) {
-                if (!currentBudgetCategories.contains(category)) {
+            for (category in getSelectedCategories()) {
+                if (currentBudgetCategories.find { it.id == category } == null) {
                     val budgetCategory =
-                        BudgetCategory(categoryId = category.id, budgetId = budget.id)
+                        BudgetCategory(categoryId = category, budgetId = budget.id)
                     database.budgetDao.add(budgetCategory)
                     needsUpdate = true
                 }
             }
 
             //Checking accounts to remove
-            val currentBudgetAccounts: List<Account?> =
-                database.budgetDao.getAccounts(budget.id)
+            val currentBudgetAccounts = database.budgetDao.getAccounts(budget.id)
             for (account in currentBudgetAccounts) {
-                if (!mBudgetAccounts.contains(account)) {
-                    database.budgetDao.removeAccount(budget.id, account!!.id)
+                if (!getSelectedAccounts().contains(account.id)) {
+                    database.budgetDao.removeAccount(budget.id, account.id)
                     needsUpdate = true
                 }
             }
             //Checking accounts to add
-            for (account in mBudgetAccounts) {
-                if (!currentBudgetAccounts.contains(account)) {
-                    val budgetAccount =
-                        BudgetAccount(accountId = account.id, budgetId = budget.id)
+            for (account in getSelectedAccounts()) {
+                if (currentBudgetAccounts.find { it.id == account } == null) {
+                    val budgetAccount = BudgetAccount(accountId = account, budgetId = budget.id)
                     database.budgetDao.add(budgetAccount)
                     needsUpdate = true
                 }
             }
 
             //Checking projects to remove
-            val currentBudgetProjects =
-                database.budgetDao.getProjects(budget.id).toMutableList()
+            val currentBudgetProjects = database.budgetDao.getProjects(budget.id).toMutableList()
             if (database.budgetDao.hasNullProject(budget.id)) {
                 currentBudgetProjects.add(null)
             }
-            for (project in currentBudgetProjects) {
-                if (!mBudgetProjects.contains(project)) {
-                    if (project != null) {
-                        database.budgetDao.removeProject(budget.id, project.id)
-                    } else {
-                        database.budgetDao.removeEmptyProject(budget.id)
-                    }
+            for (project in currentBudgetProjects.filterNotNull()) {
+                if (!getSelectedProjects().contains(project.id)) {
+                    database.budgetDao.removeProject(budget.id, project.id)
                     needsUpdate = true
                 }
             }
+            if (currentBudgetProjects.contains(null) && !getNullProject()) {
+                database.budgetDao.removeEmptyProject(budget.id)
+                needsUpdate = true
+            }
             //Checking projects to add
-            for (project in mBudgetProjects) {
-                if (!currentBudgetProjects.contains(project)) {
-                    if (project != null) {
-                        val budgetProject =
-                            BudgetProject(projectId = project.id, budgetId = budget.id)
-                        database.budgetDao.add(budgetProject)
-                    } else {
-                        database.budgetDao.add(BudgetProject(budgetId = budget.id))
-                    }
+            for (project in getSelectedProjects()) {
+                if (currentBudgetProjects.find { it?.id == project } == null) {
+                    val budgetProject = BudgetProject(projectId = project, budgetId = budget.id)
+                    database.budgetDao.add(budgetProject)
                     needsUpdate = true
                 }
+            }
+            if (!currentBudgetProjects.contains(null) && getNullProject()) {
+                database.budgetDao.add(BudgetProject(budgetId = budget.id, projectId = null))
             }
 
             //Checking receivers to remove
-            val currentBudgetReceivers =
-                database.budgetDao.getReceivers(budget.id).toMutableList()
+            val currentBudgetReceivers = database.budgetDao.getReceivers(budget.id).toMutableList()
             if (database.budgetDao.hasNullReceiver(budget.id)) {
                 currentBudgetReceivers.add(null)
             }
-            for (receiver in currentBudgetReceivers) {
-                if (!mBudgetReceivers.contains(receiver)) {
-                    if (receiver != null) {
-                        database.budgetDao.removeReceiver(budget.id, receiver.id)
-                    } else {
-                        database.budgetDao.removeEmptyReceiver(budget.id)
-                    }
+            for (receiver in currentBudgetReceivers.filterNotNull()) {
+                if (!getSelectedReceivers().contains(receiver.id)) {
+                    database.budgetDao.removeReceiver(budget.id, receiver.id)
                     needsUpdate = true
                 }
             }
+            if (currentBudgetReceivers.contains(null) && !getNullReceiver()) {
+                database.budgetDao.removeEmptyReceiver(budget.id)
+                needsUpdate = true
+            }
             //Checking receivers to add
-            for (receiver in mBudgetReceivers) {
-                if (!currentBudgetReceivers.contains(receiver)) {
-                    if (receiver != null) {
-                        val budgetReceiver = BudgetReceiver(receiver.id, budget.id)
-                        database.budgetDao.add(budgetReceiver)
-                    } else {
-                        database.budgetDao.add(BudgetReceiver(budgetId = budget.id))
-                    }
+            for (receiver in getSelectedReceivers()) {
+                if (currentBudgetReceivers.find { it?.id == receiver } == null) {
+                    val budgetReceiver = BudgetReceiver(receiverId = receiver, budgetId = budget.id)
+                    database.budgetDao.add(budgetReceiver)
                     needsUpdate = true
                 }
+            }
+            if (!currentBudgetReceivers.contains(null) && getNullReceiver()) {
+                database.budgetDao.add(BudgetReceiver(budgetId = budget.id, receiverId = null))
             }
         }
         if (needsUpdate) {
