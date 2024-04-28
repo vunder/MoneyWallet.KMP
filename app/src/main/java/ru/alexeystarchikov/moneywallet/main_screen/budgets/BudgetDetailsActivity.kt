@@ -84,8 +84,9 @@ class BudgetDetailsActivity : ComposableActivityBase() {
             },
             floatingActionButton = {
                 FloatingActionButton(onClick = {
-                    val budgetIntent = BudgetActivity.newIntent(this, budgetId)
-                    startActivity(budgetIntent)
+                    TODO("Not implemented")
+//                    val budgetIntent = BudgetActivity.newIntent(this, budgetId)
+//                    startActivity(budgetIntent)
                 }) {
                     Icon(Icons.Default.Edit, "")
                 }
