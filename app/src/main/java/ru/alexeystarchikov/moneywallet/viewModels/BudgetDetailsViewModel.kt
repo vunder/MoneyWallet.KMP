@@ -7,6 +7,7 @@ import androidx.paging.insertSeparators
 import androidx.paging.map
 import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -107,6 +108,7 @@ class BudgetDetailsViewModel @Inject constructor(
             ) { budget, currency ->
                 getStatistics(budget, currency)
             }
+            .map { it.toImmutableList() }
 
     private val _infoWithPeriodsFlow = MutableStateFlow<Pair<AmountLeft, String>?>(null)
     val infoWithPeriods
@@ -114,8 +116,7 @@ class BudgetDetailsViewModel @Inject constructor(
 
     fun setBudgetId(value: UUID) = _budgetIdFlow.update { value }
 
-    val transactions
-        get() = _budgetFlow
+    val transactions = _budgetFlow
             .map { (id, _, type, _, _, _, startDate, endDate) ->
                 val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
                 database.transactionDao.getTransactionsDetails(
