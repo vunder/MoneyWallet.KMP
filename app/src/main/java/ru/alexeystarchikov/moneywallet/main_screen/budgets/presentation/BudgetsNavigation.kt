@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.CategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ProjectsSelectDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -44,7 +45,7 @@ fun BudgetsNavigation(
         modifier = modifier,
         startDestination = Screen.BudgetsList.route
     ) {
-        composable(route = Screen.BudgetsList.route) { backStackEntry ->
+        composable(route = Screen.BudgetsList.route) {
             BudgetListScreen(
                 viewModel = viewModel,
                 onDetails = { navController.navigate(Screen.BudgetDetails.details(it)) },
@@ -109,7 +110,7 @@ fun BudgetsNavigation(
             )
         }
 
-        dialog(route = Screen.BudgetEditAmount.route) { backStackEntry ->
+        dialog(route = Screen.BudgetEditAmount.route) {
             val amountViewModel = hiltViewModel<AmountViewModel>()
             val budgetEditViewModel =
                 hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
@@ -155,7 +156,7 @@ fun BudgetsNavigation(
             val budgetEditViewModel =
                 hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
             val projects by budgetEditViewModel.sourceProjects.collectAsState(initial = emptyList())
-            val nullProject = remember { budgetEditViewModel.getNullProjects() }
+            val nullProject = remember { budgetEditViewModel.getNullProject() }
             val selectedProjects = remember { budgetEditViewModel.getSelectedProjects() }
 
             ProjectsSelectDialog(
@@ -186,6 +187,28 @@ fun BudgetsNavigation(
                 onDismiss = { navController.popBackStack() },
                 onConfirm = {
                     budgetEditViewModel.setSelectedAccounts(it ?: emptyList())
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        dialog(route = Screen.BudgetEditReceivers.route) {
+            val budgetEditViewModel =
+                hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            val receivers by budgetEditViewModel.sourceReceivers.collectAsState(initial = emptyList())
+            val nullReceiver = remember { budgetEditViewModel.getNullReceiver() }
+            val selectedReceivers = remember { budgetEditViewModel.getSelectedReceivers() }
+
+            ReceiversSelectDialog(
+                title = stringResource(id = R.string.budget_projects),
+                receivers = receivers,
+                selected = selectedReceivers,
+                canHasEmptyReceiver = true,
+                includeEmptyReceiver = nullReceiver,
+                onDismiss = { navController.popBackStack() },
+                onConfirm = {
+                    budgetEditViewModel.setNullProject(it.second)
+                    budgetEditViewModel.setSelectedProjects(it.first?.toList() ?: emptyList())
                     navController.popBackStack()
                 }
             )

@@ -75,14 +75,17 @@ class BudgetEditViewModel @Inject constructor(
             }
             .map { list -> list.map { it.fullName } }
     ) { nullProject, projects ->
-        (if (nullProject) listOf("<NULL_PROJECT>") else emptyList()) + projects
+        if (nullProject && projects.isEmpty())
+            emptyList()
+        else
+            (if (nullProject) listOf("<NULL_PROJECT>") else emptyList()) + projects
     }
         .map { it.joinToString(", ") }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val sourceProjects = database.projectDao.getStructured().map { it.toImmutableList() }
-    fun getNullProjects() = savedStateHandle.get<Boolean>("null_project") ?: false
-    fun getSelectedProjects():List<UUID> {
+    fun getNullProject() = savedStateHandle.get<Boolean>("null_project") ?: false
+    fun getSelectedProjects(): List<UUID> {
         val list = savedStateHandle.get<List<UUID>>("projects") ?: emptyList()
         return list.ifEmpty { database.projectDao.all().map { it.id } }
     }
@@ -99,11 +102,11 @@ class BudgetEditViewModel @Inject constructor(
         .flatMapLatest {
             database.accountRepo.all.map { list -> list.filter { i -> it.contains(i.id) } }
         }
-        .map { list -> list.map { it.name }.joinToString(", ") }
+        .map { list -> list.joinToString(", ") { it.name } }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val sourceAccounts = database.accountRepo.all.map { it.toImmutableList() }
-    fun getSelectedAccounts():List<UUID> {
+    fun getSelectedAccounts(): List<UUID> {
         val list = savedStateHandle.get<List<UUID>>("accounts") ?: emptyList()
         return list.ifEmpty { database.accountDao.all().map { it.id } }
     }
@@ -115,6 +118,37 @@ class BudgetEditViewModel @Inject constructor(
             else
                 value
     }
+
+    // Receivers
+    val receiversText = combine(
+        savedStateHandle.getStateFlow("null_receiver", true),
+        savedStateHandle.getStateFlow<List<UUID>>("receivers", emptyList())
+            .map { it.toSet() }
+            .flatMapLatest {
+                database.receiverDao.all.map { list -> list.filter { i -> it.contains(i.id) } }
+            }
+            .map { list -> list.map { it.name } }
+    ) { nullReceiver, receivers ->
+        if (nullReceiver && receivers.isEmpty())
+            emptyList()
+        else
+            (if (nullReceiver) listOf("<NULL_RECEIVER>") else emptyList()) + receivers
+    }
+        .map { it.joinToString(", ") }
+        .stateIn(viewModelScope, SharingStarted.Lazily, "")
+
+    val sourceReceivers = database.receiverDao.all.map { it.toImmutableList() }
+    fun getNullReceiver() = savedStateHandle.get<Boolean>("null_receiver") ?: false
+    fun getSelectedReceivers(): List<UUID> {
+        val list = savedStateHandle.get<List<UUID>>("receivers") ?: emptyList()
+        return list.ifEmpty { database.receiverDao.all().map { it.id } }
+    }
+
+    fun setSelectedReceivers(value: List<UUID>) =
+        savedStateHandle.set("receivers", value)
+
+    fun setNullReceiver(value: Boolean) =
+        savedStateHandle.set("null_receiver", value)
 
     fun save() {
         //

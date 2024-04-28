@@ -49,6 +49,13 @@ fun BudgetEditScreen(
             )
         }
         val accounts by viewModel.accountsText.collectAsState()
+        val receivers by viewModel.receiversText.collectAsState()
+        val receiversText = remember(receivers) {
+            receivers.replace(
+                "<NULL_RECEIVER>",
+                localContext.getString(R.string.budget_receivers_empty)
+            )
+        }
 
         BudgetEditContent(
             modifier = Modifier.padding(contentPadding),
@@ -66,7 +73,7 @@ fun BudgetEditScreen(
             onProjectsClick = onProjectsClick,
             accounts = accounts,
             onAccountsClick = onAccountsClick,
-            receivers = "",
+            receivers = receiversText,
             onReceiversClick = onReceiversClick
         )
     }

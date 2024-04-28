@@ -38,6 +38,9 @@ abstract class ReceiverDao {
     @get:Query("SELECT * FROM Receiver ORDER BY Name")
     abstract val all: Flow<List<Receiver>>
 
+    @Query("SELECT * FROM Receiver ORDER BY Name")
+    abstract fun all(): List<Receiver>
+
     @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
     abstract fun getAll(query: String): Flow<List<Receiver>>
 
