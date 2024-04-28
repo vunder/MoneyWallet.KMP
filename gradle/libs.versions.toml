@@ -123,6 +123,7 @@ biometric = { module = "androidx.biometric:biometric", version.ref = "biometric"
 colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpicker" }
 composabletimelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }
 compose-calendar = { module = "com.kizitonwose.calendar:compose", version.ref = "compose-calendar" }
+compose-dialogs-calendar = { module = "com.maxkeppeler.sheets-compose-dialogs:calendar", version.ref = "compose-dialogs" }
 compose-dialogs-color = { module = "com.maxkeppeler.sheets-compose-dialogs:color", version.ref = "compose-dialogs" }
 compose-dialogs-core = { module = "com.maxkeppeler.sheets-compose-dialogs:core", version.ref = "compose-dialogs" }
 constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }

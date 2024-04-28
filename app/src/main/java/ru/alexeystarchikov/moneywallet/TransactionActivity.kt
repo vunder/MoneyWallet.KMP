@@ -32,6 +32,13 @@ class TransactionActivity : SingleFragmentActivity() {
                 getSystemService(ShortcutManager::class.java)?.reportShortcutUsed(shortcutId)
             }
         }
+        addOnNewIntentListener { intent ->
+            (supportFragmentManager.findFragmentById(R.id.fragment_container) as? TransactionFragment)
+                ?.let {
+                    it.onNewIntent(intent)
+                    it.processQRCodeScanResult(intent.extras?.getString(EXTRA_RECEIPT_INFO) ?: "")
+                }
+        }
     }
 
     override fun createFragment(): Fragment {
@@ -91,16 +98,6 @@ class TransactionActivity : SingleFragmentActivity() {
 
         // HMS Scan Kit result for QR-code scan
         onScanActivityResult(this, requestCode, resultCode, data, preferenceAccessor.isProVersion)
-    }
-
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-
-        (supportFragmentManager.findFragmentById(R.id.fragment_container) as? TransactionFragment)
-            ?.let {
-                it.onNewIntent(intent)
-                it.processQRCodeScanResult(intent?.extras?.getString(EXTRA_RECEIPT_INFO) ?: "")
-            }
     }
 
     companion object {

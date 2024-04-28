@@ -39,11 +39,7 @@ class AppAboutActivity : ComposableActivityBase() {
                 preferenceAccessor.fulfillProVersion(it)
             }
         }
-    }
-
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        _billingHelper?.onNewIntent(intent)
+        addOnNewIntentListener { _billingHelper?.onNewIntent(it) }
     }
 
     @Deprecated("Deprecated in Java")

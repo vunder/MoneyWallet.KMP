@@ -76,6 +76,11 @@ class SettingsActivity :
             authWrapper = authWrapper,
             scope = lifecycleScope
         )
+
+        addOnNewIntentListener {
+            billingHelper?.onNewIntent(it)
+            subscriptionHelper?.onNewIntent(it)
+        }
     }
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
@@ -83,13 +88,6 @@ class SettingsActivity :
             this.remove()
             onBackPressedDispatcher.onBackPressed()
         }
-    }
-
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-
-        billingHelper?.onNewIntent(intent)
-        subscriptionHelper?.onNewIntent(intent)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
