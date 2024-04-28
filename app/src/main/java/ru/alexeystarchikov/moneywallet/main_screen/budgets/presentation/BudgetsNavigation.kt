@@ -132,6 +132,11 @@ fun BudgetsNavigation(
             )
         }
 
+        dialog(route = Screen.BudgetEditDateRange.route) {
+            val budgetEditViewModel =
+                hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+        }
+
         dialog(route = Screen.BudgetEditCategories.route) {
             val budgetEditViewModel =
                 hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)

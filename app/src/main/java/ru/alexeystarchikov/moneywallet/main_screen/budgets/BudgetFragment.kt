@@ -134,88 +134,8 @@ class BudgetFragment : FragmentBase() {
                 }
             }
         }
-        binding.budgetType.setSelection(BudgetTypeTypeConverter.toInt(mBudget!!.type))
-        binding.budgetType.onItemSelectedListener = object : OnItemSelectedListener {
-            override fun onItemSelected(
-                adapterView: AdapterView<*>?,
-                view: View?,
-                position: Int,
-                id: Long
-            ) {
-                val type = BudgetTypeTypeConverter.toEnum(position)
-                if (mBudget!!.type !== type) {
-                    mBudget!!.type = BudgetTypeTypeConverter.toEnum(position)
-                    updateDateRange()
-                }
-            }
-
-            override fun onNothingSelected(adapterView: AdapterView<*>?) {
-            }
-        }
-
-        //Date range
-        binding.budgetDateRange.setOnClickListener {
-            val fragment = BudgetDateRangeDialogFragment.newInstance(
-                mBudget!!.type,
-                mBudget!!.startDate, mBudget!!.endDate
-            )
-            fragment.setOnSelectListener { dateStart: Int, dateEnd: Int ->
-                mBudget!!.startDate = dateStart
-                mBudget!!.endDate = dateEnd
-                updateDateRange()
-            }
-            fragment.show(
-                requireActivity().supportFragmentManager,
-                "BudgetDateRangeSelectionDialog"
-            )
-        }
-        updateDateRange()
         binding.budgetSave.setOnClickListener { saveBudget() }
         return binding.root
-    }
-
-    private fun updateDateRange() {
-        val dfs = DateFormatSymbols.getInstance(Locale.getDefault())
-        var dateStart = mBudget?.startDate ?: 1
-        var dateEnd = mBudget?.endDate ?: 31
-        when {
-            mBudget!!.type === BudgetType.Weekly -> {
-                dateStart = min(max(1, dateStart), 7)
-                dateEnd = min(max(1, dateEnd), 7)
-                val firstDayOfWeek = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek
-                val startWeekDayIndex = (dateStart - 1 + firstDayOfWeek - 1) % 7 + 1
-                val endWeekDayIndex = (dateEnd - 1 + firstDayOfWeek - 1) % 7 + 1
-                Log.d("budget", "weekdays=[${dfs.weekdays.joinToString(", ") { "\"$it\"" }}]")
-                Log.d(
-                    "budget",
-                    "dateStart=$dateStart to $startWeekDayIndex; dateEnd=$dateEnd to $endWeekDayIndex"
-                )
-                binding.budgetDateRange.text = String.format(
-                    Locale.getDefault(),
-                    "%s - %s",
-                    dfs.weekdays[startWeekDayIndex],
-                    dfs.weekdays[endWeekDayIndex]
-                )
-            }
-
-            mBudget!!.type === BudgetType.Monthly -> {
-                dateStart = min(max(1, dateStart), 31)
-                dateEnd = min(max(1, dateEnd), 31)
-                binding.budgetDateRange.text =
-                    String.format("%s - %s", dateStart.toString(), dateEnd.toString())
-            }
-
-            else -> { //if (mBudget.getType() == BudgetType.Yearly) {
-                dateStart = min(max(1, dateStart), 12)
-                dateEnd = min(max(1, dateEnd), 12)
-                binding.budgetDateRange.text = String.format(
-                    Locale.getDefault(),
-                    "%s - %s",
-                    dfs.months[dateStart - 1],
-                    dfs.months[dateEnd - 1]
-                )
-            }
-        }
     }
 
     private fun saveBudget() {
