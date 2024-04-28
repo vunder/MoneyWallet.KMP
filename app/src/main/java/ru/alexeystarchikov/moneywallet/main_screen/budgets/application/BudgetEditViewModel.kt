@@ -69,22 +69,18 @@ class BudgetEditViewModel @Inject constructor(
     val projectsText = combine(
         savedStateHandle.getStateFlow("null_project", true),
         savedStateHandle.getStateFlow<List<UUID>?>("projects", null)
-            .map { it?.toSet() }
-            .flatMapLatest {
-                database.projectRepo.all.map { list ->
-                    list.filter { i ->
-                        it == null || it.contains(
-                            i.id
-                        )
-                    }
-                }
-            }
-            .map { list -> list.map { it.fullName } }
     ) { nullProject, projects ->
-        if (nullProject && projects.isEmpty())
+        if (nullProject && projects == null)
             emptyList()
-        else
-            (if (nullProject) listOf("<NULL_PROJECT>") else emptyList()) + projects
+        else {
+            val list = if (projects == null)
+                database.projectDao.all()
+            else {
+                val set = projects.toSet()
+                database.projectDao.all().filter { set.contains(it.id) }
+            }
+            (if (nullProject) listOf("<NULL_PROJECT>") else emptyList()) + list.map { it.fullName }
+        }
     }
         .map { it.joinToString(", ") }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
@@ -132,22 +128,18 @@ class BudgetEditViewModel @Inject constructor(
     val receiversText = combine(
         savedStateHandle.getStateFlow("null_receiver", true),
         savedStateHandle.getStateFlow<List<UUID>?>("receivers", null)
-            .map { it?.toSet() }
-            .flatMapLatest {
-                database.receiverDao.all.map { list ->
-                    list.filter { i ->
-                        it == null || it.contains(
-                            i.id
-                        )
-                    }
-                }
-            }
-            .map { list -> list.map { it.name } }
     ) { nullReceiver, receivers ->
-        if (nullReceiver && receivers.isEmpty())
+        if (nullReceiver && receivers == null)
             emptyList()
-        else
-            (if (nullReceiver) listOf("<NULL_RECEIVER>") else emptyList()) + receivers
+        else {
+            val list = if (receivers == null)
+                database.receiverDao.all()
+            else {
+                val set = receivers.toSet()
+                database.receiverDao.all().filter { set.contains(it.id) }
+            }
+            (if (nullReceiver) listOf("<NULL_RECEIVER>") else emptyList()) + list.map { it.name }
+        }
     }
         .map { it.joinToString(", ") }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")

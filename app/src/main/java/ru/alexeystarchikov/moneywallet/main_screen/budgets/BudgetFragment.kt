@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.AdapterView.OnItemSelectedListener
-import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -21,14 +20,9 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentBudgetBinding
-import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.BudgetAccountSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.BudgetDateRangeDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.BudgetProjectSelectionDialogFragment
-import ru.alexeystarchikov.moneywallet.dialogs.BudgetReceiverSelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -109,35 +103,6 @@ class BudgetFragment : FragmentBase() {
                     savedInstanceState.getSerializable(FIELD_LIMIT, BigDecimal::class.java)!!
                 else
                     savedInstanceState.getSerializable(FIELD_LIMIT) as BigDecimal
-            //Categories
-            mBudgetCategories.clear()
-            savedInstanceState.getStringArray(FIELD_CATEGORIES)?.let { ids ->
-                for (stringId in ids) {
-                    val id = UUIDTypeConverter.toUUID(stringId)
-                    mDatabase.categoryDao[id]?.let { mBudgetCategories.add(it) }
-                }
-            }
-            //Projects
-            mBudgetProjects.clear()
-            savedInstanceState.getStringArray(FIELD_PROJECTS)?.let { ids ->
-                for (stringId in ids) {
-                    if (stringId != "null") {
-                        val id = UUIDTypeConverter.toUUID(stringId)
-                        mDatabase.projectDao[id]?.let { mBudgetProjects.add(it) }
-                    } else {
-                        mBudgetProjects.add(null)
-                    }
-                }
-            }
-            //Accounts
-            mBudgetAccounts.clear()
-            savedInstanceState.getStringArray(FIELD_ACCOUNTS)?.let { ids ->
-                for (stringId in ids) {
-                    val id = UUIDTypeConverter.toUUID(stringId)
-                    if (id != null)
-                        mDatabase.accountDao[id]?.let { mBudgetAccounts.add(it) }
-                }
-            }
             //Receivers
             mBudgetReceivers.clear()
             savedInstanceState.getStringArray(FIELD_RECEIVERS)?.let { ids ->
@@ -169,16 +134,6 @@ class BudgetFragment : FragmentBase() {
                 }
             }
         }
-        if (context != null) {
-            val adapter = ArrayAdapter(
-                requireContext(), android.R.layout.simple_list_item_1, arrayOf(
-                    getString(R.string.budget_type_weekly),
-                    getString(R.string.budget_type_monthly),
-                    getString(R.string.budget_type_yearly)
-                )
-            )
-            binding.budgetType.adapter = adapter
-        }
         binding.budgetType.setSelection(BudgetTypeTypeConverter.toInt(mBudget!!.type))
         binding.budgetType.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(
@@ -195,65 +150,6 @@ class BudgetFragment : FragmentBase() {
             }
 
             override fun onNothingSelected(adapterView: AdapterView<*>?) {
-            }
-        }
-        binding.budgetLimit.setOnClickListener {
-            lifecycleScope.launch {
-                AmountDialogFragment.compute(
-                    requireActivity().supportFragmentManager,
-                    mBudget!!.limit,
-                    mCurrency!!,
-                    true
-                )
-                    .collect {
-                        mBudget!!.limit = it
-                        updateLimitText()
-                    }
-            }
-        }
-
-        //Projects
-        updateProjects()
-        binding.budgetProjects.setOnClickListener {
-            lifecycleScope.launch {
-                BudgetProjectSelectionDialogFragment.select(
-                    requireActivity().supportFragmentManager,
-                    mBudgetProjects,
-                    true
-                ).collect { projects ->
-                    mBudgetProjects.clear()
-                    mBudgetProjects.addAll(projects)
-                    updateProjects()
-                }
-            }
-        }
-        //Accounts
-        updateAccounts()
-        binding.budgetAccounts.setOnClickListener {
-            lifecycleScope.launch {
-                BudgetAccountSelectionDialogFragment.select(
-                    requireActivity().supportFragmentManager,
-                    mBudgetAccounts
-                ).collect { accounts ->
-                    mBudgetAccounts.clear()
-                    mBudgetAccounts.addAll(accounts)
-                    updateAccounts()
-                }
-            }
-        }
-        //Receivers
-        updateReceivers()
-        binding.budgetReceivers.setOnClickListener {
-            lifecycleScope.launch {
-                BudgetReceiverSelectionDialogFragment.select(
-                    requireActivity().supportFragmentManager,
-                    mBudgetReceivers,
-                    true
-                ).collect { receivers ->
-                    mBudgetReceivers.clear()
-                    mBudgetReceivers.addAll(receivers)
-                    updateReceivers()
-                }
             }
         }
 
@@ -276,90 +172,6 @@ class BudgetFragment : FragmentBase() {
         updateDateRange()
         binding.budgetSave.setOnClickListener { saveBudget() }
         return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        lifecycleScope.launch {
-            mDatabase.currencyRepo.mainCurrency.collect {
-                mCurrency = it
-                mCurrency?.setPreserveDecimals(preferenceAccessor.preserveDecimals)
-                updateLimitText()
-            }
-        }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putString(FIELD_NAME, mBudget!!.name)
-        outState.putInt(FIELD_TYPE, BudgetTypeTypeConverter.toInt(mBudget!!.type))
-        outState.putSerializable(FIELD_LIMIT, mBudget!!.limit)
-        //Categories
-        outState.putStringArray(
-            FIELD_CATEGORIES,
-            mBudgetCategories.map { it.id.asString() }.toTypedArray()
-        )
-        //Projects
-        outState.putStringArray(
-            FIELD_PROJECTS,
-            mBudgetProjects.map { it?.id?.asString() ?: "null" }.toTypedArray()
-        )
-        //Accounts
-        outState.putStringArray(
-            FIELD_ACCOUNTS,
-            mBudgetAccounts.map { it.id.asString() }.toTypedArray()
-        )
-        //Receivers
-        outState.putStringArray(
-            FIELD_RECEIVERS,
-            mBudgetReceivers.map { it?.id?.asString() ?: "null" }.toTypedArray()
-        )
-    }
-
-    private fun updateLimitText() {
-        if (mCurrency != null) {
-            binding.budgetLimit.text = mCurrency?.amountToText(mBudget!!.limit)
-        }
-    }
-
-    private fun updateProjects() {
-        if (mBudgetProjects.isEmpty()) {
-            binding.budgetProjects.setText(R.string.budget_projects_any)
-        } else {
-            val projectNames = ArrayList<String>()
-            if (mBudgetProjects.contains(null)) {
-                projectNames.add(getString(R.string.budget_projects_empty))
-            }
-            projectNames.addAll(mBudgetProjects.mapNotNull { it?.name })
-            binding.budgetProjects.text = projectNames.joinToString(", ")
-        }
-    }
-
-    private fun updateAccounts() {
-        if (mBudgetAccounts.isEmpty()) {
-            binding.budgetAccounts.setText(R.string.budget_accounts_any)
-        } else {
-            binding.budgetAccounts.text = mBudgetAccounts.joinToString(", ") { it.name }
-        }
-    }
-
-    private fun updateReceivers() {
-        if (mBudgetReceivers.isEmpty()) {
-            binding.budgetReceivers.setText(R.string.budget_receivers_any)
-        } else {
-            val receiverNames = arrayListOf<String>()
-            if (mBudgetReceivers.contains(null)) {
-                receiverNames.add(getString(R.string.budget_receivers_empty))
-            }
-            receiverNames.addAll(mBudgetReceivers.mapNotNull { it?.name })
-            binding.budgetReceivers.text = receiverNames.joinToString(", ")
-        }
     }
 
     private fun updateDateRange() {
