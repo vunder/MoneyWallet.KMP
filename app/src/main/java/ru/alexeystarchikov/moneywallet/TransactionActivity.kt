@@ -32,8 +32,7 @@ class TransactionActivity : SingleFragmentActivity() {
                 getSystemService(ShortcutManager::class.java)?.reportShortcutUsed(shortcutId)
             }
         }
-
-        this.addOnNewIntentListener { intent ->
+        addOnNewIntentListener { intent ->
             (supportFragmentManager.findFragmentById(R.id.fragment_container) as? TransactionFragment)
                 ?.let {
                     it.onNewIntent(intent)
