@@ -20,7 +20,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,10 +53,9 @@ fun MultipleSelectionDialog(
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
-        title = {
+        title = { Text(title) },
+        text = {
             Column {
-                Text(title)
-
                 Row {
                     Button(onClick = { selectedItems.addAll(allItems.map { it.first }) }) {
                         Text(stringResource(id = R.string.report_settings_check_all))
@@ -66,51 +67,53 @@ fun MultipleSelectionDialog(
                     }
                 }
 
-                SearchBar(
-                    query = searchText,
-                    onQueryChange = { searchText = it },
-                    onSearch = {},
-                    active = false,
-                    onActiveChange = { searchActive = it },
+                TextField(
+                    modifier = Modifier.padding(vertical = 8.dp),
+                    value = searchText,
+                    onValueChange = { searchText = it },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     trailingIcon = {
-                        IconButton(onClick = { searchText = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = null)
+                        val hasClear by remember(searchText) {
+                            derivedStateOf { searchText.isNotEmpty() }
+                        }
+                        if (hasClear) {
+                            IconButton(onClick = { searchText = "" }) {
+                                Icon(Icons.Default.Clear, contentDescription = null)
+                            }
                         }
                     }
-                ) { }
-            }
-        },
-        text = {
-            LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                items(
-                    items = allItems.filter { it.second.contains(searchText, true) },
-                    key = { it.first }) { item ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = selectedItems.contains(item.first),
-                                onClick = {
-                                    if (selectedItems.contains(item.first))
-                                        selectedItems.remove(item.first)
-                                    else
-                                        selectedItems.add(item.first)
-                                },
-                                role = Role.Checkbox
+                )
+
+                LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                    items(
+                        items = allItems.filter { it.second.contains(searchText, true) },
+                        key = { it.first }) { item ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .selectable(
+                                    selected = selectedItems.contains(item.first),
+                                    onClick = {
+                                        if (selectedItems.contains(item.first))
+                                            selectedItems.remove(item.first)
+                                        else
+                                            selectedItems.add(item.first)
+                                    },
+                                    role = Role.Checkbox
+                                )
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(
+                                checked = selectedItems.contains(item.first),
+                                onCheckedChange = null
                             )
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = selectedItems.contains(item.first),
-                            onCheckedChange = null
-                        )
-                        Text(
-                            modifier = Modifier.padding(start = 16.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            text = item.second
-                        )
+                            Text(
+                                modifier = Modifier.padding(start = 16.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                                text = item.second
+                            )
+                        }
                     }
                 }
             }

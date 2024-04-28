@@ -121,7 +121,10 @@ fun BudgetEditContent(
             Text(
                 text = projects.ifEmpty { stringResource(id = R.string.budget_projects_any) },
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
@@ -135,7 +138,10 @@ fun BudgetEditContent(
             Text(
                 text = accounts.ifEmpty { stringResource(id = R.string.budget_accounts_any) },
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
@@ -149,7 +155,10 @@ fun BudgetEditContent(
             Text(
                 text = receivers.ifEmpty { stringResource(id = R.string.budget_receivers_any) },
                 textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

@@ -67,7 +67,7 @@ class BudgetEditViewModel @Inject constructor(
 
     // Projects
     val projectsText = combine(
-        savedStateHandle.getStateFlow("null_project", false),
+        savedStateHandle.getStateFlow("null_project", true),
         savedStateHandle.getStateFlow<List<UUID>>("projects", emptyList())
             .map { it.toSet() }
             .flatMapLatest {
@@ -82,13 +82,39 @@ class BudgetEditViewModel @Inject constructor(
 
     val sourceProjects = database.projectDao.getStructured().map { it.toImmutableList() }
     fun getNullProjects() = savedStateHandle.get<Boolean>("null_project") ?: false
-    fun getSelectedProjects() = savedStateHandle.get<List<UUID>>("projects") ?: emptyList()
+    fun getSelectedProjects():List<UUID> {
+        val list = savedStateHandle.get<List<UUID>>("projects") ?: emptyList()
+        return list.ifEmpty { database.projectDao.all().map { it.id } }
+    }
 
     fun setSelectedProjects(value: List<UUID>) =
         savedStateHandle.set("projects", value)
 
     fun setNullProject(value: Boolean) =
         savedStateHandle.set("null_project", value)
+
+    // Accounts
+    val accountsText = savedStateHandle.getStateFlow<List<UUID>>("accounts", emptyList())
+        .map { it.toSet() }
+        .flatMapLatest {
+            database.accountRepo.all.map { list -> list.filter { i -> it.contains(i.id) } }
+        }
+        .map { list -> list.map { it.name }.joinToString(", ") }
+        .stateIn(viewModelScope, SharingStarted.Lazily, "")
+
+    val sourceAccounts = database.accountRepo.all.map { it.toImmutableList() }
+    fun getSelectedAccounts():List<UUID> {
+        val list = savedStateHandle.get<List<UUID>>("accounts") ?: emptyList()
+        return list.ifEmpty { database.accountDao.all().map { it.id } }
+    }
+
+    fun setSelectedAccounts(value: List<UUID>) {
+        savedStateHandle["accounts"] =
+            if (database.accountDao.all().size == value.size)
+                emptyList()
+            else
+                value
+    }
 
     fun save() {
         //

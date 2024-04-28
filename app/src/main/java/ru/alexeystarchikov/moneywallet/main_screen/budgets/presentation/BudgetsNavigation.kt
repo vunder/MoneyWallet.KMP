@@ -14,6 +14,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.CategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ProjectsSelectDialog
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -28,7 +30,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.Bud
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import java.math.BigDecimal
 
 @Composable
@@ -163,10 +164,28 @@ fun BudgetsNavigation(
                 selected = selectedProjects,
                 canHasEmptyProject = true,
                 includeEmptyProject = nullProject,
-                onDismiss = { navController.popBackStack()},
+                onDismiss = { navController.popBackStack() },
                 onConfirm = {
                     budgetEditViewModel.setNullProject(it.second)
                     budgetEditViewModel.setSelectedProjects(it.first?.toList() ?: emptyList())
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        dialog(route = Screen.BudgetEditAccounts.route) {
+            val budgetEditViewModel =
+                hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            val accounts by budgetEditViewModel.sourceAccounts.collectAsState(initial = emptyList())
+            val selectedAccounts = remember { budgetEditViewModel.getSelectedAccounts() }
+
+            AccountSelectDialog(
+                allAccounts = accounts,
+                selectedIds = selectedAccounts,
+                currentSettings = ReportSettings.Accounts,
+                onDismiss = { navController.popBackStack() },
+                onConfirm = {
+                    budgetEditViewModel.setSelectedAccounts(it ?: emptyList())
                     navController.popBackStack()
                 }
             )
