@@ -1,10 +1,10 @@
 [versions]
-activity-ktx = "1.8.2"
+activity-ktx = "1.9.0"
 agconnect-apms = "1.6.2.300"
 agconnect-crash = "1.9.1.301"
 agp = "8.1.4"
 amazon-appstore-sdk = "3.0.4"
-android-billing-ktx = "6.2.0"
+android-billing-ktx = "6.2.1"
 android-maps-utils = "3.8.2"
 appcenter = "5.0.4"
 appcompat = "1.6.1"
@@ -13,17 +13,17 @@ colorpicker = "1.1.0"
 com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.2.0"
 composable-timeline-view = "0.6"
-compose-bom = "2024.04.00"
+compose-bom = "2024.04.01"
 compose-calendar = "2.5.0"
 compose-dialogs = "1.3.0"
-compose-investigator = "1.5.10-0.2.0"
+compose-investigator = "1.5.11-0.2.1"
 constraintlayout = "2.1.4"
 constraintlayout-compose = "1.0.1"
 constraintlayout-solver = "2.0.4"
-core-ktx = "1.12.0"
+core-ktx = "1.13.0"
 core-testing = "2.2.0"
 coroutines = "1.8.0"
-datastore-preferences = "1.0.0"
+datastore-preferences = "1.1.0"
 desugar_jdk_libs = "2.0.3"
 dotmimsync = "1.0.5"
 exifinterface = "1.3.7"
@@ -66,7 +66,7 @@ okhttp = "5.0.0-alpha.2"
 okhttp-urlconnection = "5.0.0-alpha.2"
 paging-compose = "3.3.0-beta01"
 paging-runtime-ktx = "3.2.1"
-play-services-base = "18.3.0"
+play-services-base = "18.4.0"
 play-services-maps = "18.2.0"
 powermock = "2.0.9"
 preference-ktx = "1.2.1"
@@ -122,8 +122,7 @@ billingclient-billing-ktx = { module = "com.android.billingclient:billing-ktx", 
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpicker" }
 composabletimelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }
-compose = { module = "com.kizitonwose.calendar:compose", version.ref = "compose-calendar" }
-compose-dialogs-calendar = { module = "com.maxkeppeler.sheets-compose-dialogs:calendar", version.ref = "compose-dialogs" }
+compose-calendar = { module = "com.kizitonwose.calendar:compose", version.ref = "compose-calendar" }
 compose-dialogs-color = { module = "com.maxkeppeler.sheets-compose-dialogs:color", version.ref = "compose-dialogs" }
 compose-dialogs-core = { module = "com.maxkeppeler.sheets-compose-dialogs:core", version.ref = "compose-dialogs" }
 constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }

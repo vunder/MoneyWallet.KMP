@@ -476,7 +476,7 @@ dependencies {
     implementation(libs.mpandroidchart)
     implementation(libs.colorpicker)
     implementation(libs.kotlin.csv.jvm)
-    implementation(libs.compose)
+    implementation(libs.compose.calendar)
     implementation(libs.composabletimelineview)
     implementation(libs.kotlinx.collections.immutable)
     // FlowBus
@@ -484,7 +484,6 @@ dependencies {
     implementation(libs.flowbus.android)
     // Compose helpers
     implementation(libs.compose.dialogs.core)
-    implementation(libs.compose.dialogs.calendar)
     implementation(libs.compose.dialogs.color)
     // Compose reorder
     implementation(libs.reorderable)
