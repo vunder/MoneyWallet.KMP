@@ -1,4 +1,5 @@
 Updated dashboard UI
 Updated accounts/groups UI
 Updated scheduled transactions UI
+Updated budgets UI
 Improved app stability in some cases
