@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEdi
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.BudgetEditScreen
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.BudgetRangeSelector
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
@@ -135,6 +136,19 @@ fun BudgetsNavigation(
         dialog(route = Screen.BudgetEditDateRange.route) {
             val budgetEditViewModel =
                 hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            val type by budgetEditViewModel.type.collectAsState()
+            val start by budgetEditViewModel.dateStart.collectAsState()
+            val end by budgetEditViewModel.dateEnd.collectAsState()
+
+            BudgetRangeSelector(
+                type = type, start = start,
+                end = end,
+                onDismiss = { navController.popBackStack() },
+                onConfirm = { s, e ->
+                    budgetEditViewModel.setDateRange(s, e)
+                    navController.popBackStack()
+                }
+            )
         }
 
         dialog(route = Screen.BudgetEditCategories.route) {

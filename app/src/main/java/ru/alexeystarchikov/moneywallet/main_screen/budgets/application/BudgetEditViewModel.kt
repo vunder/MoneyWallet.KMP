@@ -71,15 +71,13 @@ class BudgetEditViewModel @Inject constructor(
         savedStateHandle.set("categories", value)
 
     // Date range
-    val dateRangeText = combine(
-        type,
-        savedStateHandle.getStateFlow("date-start", 1),
-        savedStateHandle.getStateFlow("date-end", 31)
-    ) {t, s,e->
+    val dateStart = savedStateHandle.getStateFlow("date-start", 1)
+    val dateEnd = savedStateHandle.getStateFlow("date-end", 31)
+    val dateRangeText = combine(type, dateStart, dateEnd) { t, s, e ->
         var dateStart = s
         var dateEnd = e
         val dfs = DateFormatSymbols.getInstance(Locale.getDefault())
-        when(t) {
+        when (t) {
             BudgetType.Weekly -> {
                 dateStart = min(max(1, dateStart), 7)
                 dateEnd = min(max(1, dateEnd), 7)
@@ -117,6 +115,10 @@ class BudgetEditViewModel @Inject constructor(
             }
         }
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+    fun setDateRange(start: Int, end: Int) {
+        savedStateHandle.set("date-start", start)
+        savedStateHandle.set("date-end", end)
+    }
 
     // Projects
     val projectsText = combine(

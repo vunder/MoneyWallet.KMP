@@ -63,7 +63,7 @@ fun BudgetEditScreen(
             name = name,
             onNameChanged = { name = it },
             type = type,
-            onTypeChanged =  viewModel::setType,
+            onTypeChanged = viewModel::setType,
             limit = limit,
             onLimitClick = onLimitRequest,
             categories = categories,
