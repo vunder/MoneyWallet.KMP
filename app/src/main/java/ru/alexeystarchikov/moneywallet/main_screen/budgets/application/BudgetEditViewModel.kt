@@ -69,6 +69,7 @@ class BudgetEditViewModel @Inject constructor(
     fun getSelectedCategories() = savedStateHandle.get<List<UUID>>("categories") ?: emptyList()
     fun setSelectedCategories(value: List<UUID>) =
         savedStateHandle.set("categories", value)
+    fun isCategoriesEmpty() = savedStateHandle.get<List<UUID>>("categories")?.isEmpty() != false
 
     // Date range
     val dateStart = savedStateHandle.getStateFlow("date-start", 1)

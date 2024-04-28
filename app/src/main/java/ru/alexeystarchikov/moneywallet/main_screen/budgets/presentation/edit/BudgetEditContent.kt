@@ -51,7 +51,7 @@ fun BudgetEditContent(
             modifier = Modifier.fillMaxWidth(),
             value = name,
             onValueChange = onNameChanged,
-            label = {Text(stringResource(id = R.string.budget_name))}
+            label = { Text(stringResource(id = R.string.budget_name)) }
         )
 
         Spacer(Modifier.size(8.dp))

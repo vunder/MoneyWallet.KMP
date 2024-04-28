@@ -6,12 +6,16 @@ import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 
@@ -26,17 +30,32 @@ fun BudgetEditScreen(
     onReceiversClick: () -> Unit,
     onGoBack: () -> Unit
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
+            val localContext = LocalContext.current
+            val coroutineScope = rememberCoroutineScope()
+
             FloatingActionButton(onClick = {
-                viewModel.save()
-                onGoBack()
+                if (viewModel.name.isEmpty())
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(localContext.getString(R.string.budget_name_empty))
+                    }
+                else if (viewModel.isCategoriesEmpty())
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(localContext.getString(R.string.budget_categories_empty_message))
+                    }
+                else {
+                    viewModel.save()
+                    onGoBack()
+                }
             }) {
-                Icon(imageVector = Icons.Default.Save, contentDescription = null)
+                Icon(Icons.Default.Save, null)
             }
         }
     ) { contentPadding ->
-        var name = viewModel.name
         val type by viewModel.type.collectAsState()
         val limit by viewModel.limitText.collectAsState()
         val categories by viewModel.categoriesText.collectAsState()
@@ -60,8 +79,8 @@ fun BudgetEditScreen(
 
         BudgetEditContent(
             modifier = Modifier.padding(contentPadding),
-            name = name,
-            onNameChanged = { name = it },
+            name = viewModel.name,
+            onNameChanged = { viewModel.name = it },
             type = type,
             onTypeChanged = viewModel::setType,
             limit = limit,
