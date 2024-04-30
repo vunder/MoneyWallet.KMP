@@ -1,17 +1,23 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
-import androidx.compose.foundation.gestures.Orientation
+import android.content.Intent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
+import androidx.compose.animation.graphics.res.animatedVectorResource
+import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
+import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.rememberSwipeableState
-import androidx.compose.material.swipeable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -22,28 +28,44 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavHostController
+import ru.alexeystarchikov.moneywallet.CatalogsActivity
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenNavigation
+import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
+import ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity
+import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
+import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
+import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
+import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardScreen
+import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
+import ru.alexeystarchikov.moneywallet.map.MapViewActivity
+import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationGraphicsApi::class)
 @Composable
 fun MainScreen(
-    navController: NavHostController,
-    builder: NavGraphBuilder,
-    onGoBack: () -> Unit
+    viewModel: MainViewModel,
+    dashboardViewModel: DashboardViewModel,
+    scheduleViewModel: ScheduledTransactionsViewModel,
+    budgetsViewModel: BudgetsViewModel
 ) {
-    var navigationSelectedItem by remember { mutableIntStateOf(0) }
+    var navigationSelectedItem by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -51,7 +73,113 @@ fun MainScreen(
         topBar = {
             TopAppBar(
                 colors = topAppBarColorsDefault(),
-                title = { Text(text = stringResource(id = R.string.app_name)) }
+                title = { Text(text = stringResource(id = R.string.app_name)) },
+                actions = {
+                    val localContext = LocalContext.current
+                    val showQr by viewModel.showQrScanIcon.collectAsState()
+
+                    // QR Code scan
+                    if (showQr && navigationSelectedItem == 0)
+                        IconButton(onClick = { /*TODO*/ }) {
+                            Icon(
+                                Icons.Default.QrCodeScanner,
+                                stringResource(id = R.string.qrcode_scan)
+                            )
+                        }
+                    // Sync
+                    IconButton(onClick = { /*TODO*/ }) {
+                        val image =
+                            AnimatedImageVector.animatedVectorResource(R.drawable.ic_sync_animated)
+                        Icon(
+                            painter = rememberAnimatedVectorPainter(
+                                image,
+                                false
+                            ),//isRunning),
+                            contentDescription = stringResource(id = R.string.prefs_sync_button)
+                        )
+                    }
+                    // List/Groups for accounts
+                    AnimatedVisibility(visible = navigationSelectedItem == 1) {
+                        IconButton(onClick = { /*TODO*/ }) {
+                            Icon(Icons.Default.Folder, null)
+                        }
+                    }
+                    // Menu
+                    var menuExpanded by remember { mutableStateOf(false) }
+                    IconButton(onClick = { menuExpanded = true }) {
+                        Icon(Icons.Default.MoreVert, null)
+                    }
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = { menuExpanded = false }) {
+                        DropdownMenuItem(
+                            text = { ContextMenuText(stringResource(id = R.string.title_activity_reports)) },
+                            onClick = {
+                                val reportsIntent =
+                                    Intent(localContext, ReportsActivity::class.java)
+                                localContext.startActivity(reportsIntent)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { ContextMenuText(stringResource(id = R.string.title_activity_currencies)) },
+                            onClick = {
+                                val currenciesIntent =
+                                    Intent(localContext, CurrencyListActivity::class.java)
+                                localContext.startActivity(currenciesIntent)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { ContextMenuText(stringResource(id = R.string.prefs_activity_title)) },
+                            onClick = {
+                                val settingsIntent =
+                                    Intent(localContext, SettingsActivity::class.java)
+                                localContext.startActivity(settingsIntent)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { ContextMenuText(stringResource(id = R.string.catalogs_activity_title)) },
+                            onClick = {
+                                val catalogsIntent =
+                                    Intent(localContext, CatalogsActivity::class.java)
+                                localContext.startActivity(catalogsIntent)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { ContextMenuText(stringResource(id = R.string.loan_calculator_title)) },
+                            onClick = {
+                                val loanCalculatorIntent =
+                                    LoanCalculatorActivity.newIntent(localContext)
+                                localContext.startActivity(loanCalculatorIntent)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { ContextMenuText(stringResource(id = R.string.calendar_view_title)) },
+                            onClick = {
+                                val calendarIntent =
+                                    Intent(localContext, CalendarViewActivity::class.java)
+                                localContext.startActivity(calendarIntent)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { ContextMenuText(stringResource(id = R.string.transactions_on_map)) },
+                            onClick = {
+                                localContext.startActivity(
+                                    Intent(
+                                        localContext,
+                                        MapViewActivity::class.java
+                                    )
+                                )
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { ContextMenuText(stringResource(id = R.string.prefs_about)) },
+                            onClick = {
+                                val appAboutActivity = AppAboutActivity.newIntent(localContext)
+                                localContext.startActivity(appAboutActivity)
+                            }
+                        )
+                    }
+                }
             )
         },
         bottomBar = {
@@ -107,15 +235,9 @@ fun MainScreen(
             }
         }
     ) { innerPaddings ->
-//        MainScreenNavigation(navController, builder)
-        val swipeableState = rememberSwipeableState(0)
-        Box(modifier = Modifier.padding(innerPaddings).swipeable(
-            state = swipeableState,
-            anchors = mapOf(0f to 0),
-            orientation = Orientation.Horizontal
-        )) {
+        Box(Modifier.padding(innerPaddings)) {
             when (navigationSelectedItem) {
-                0 -> Text("dashboard")
+                0 -> DashboardScreen(dashboardViewModel, scheduleViewModel, budgetsViewModel)
                 1 -> Text("accounts")
                 2 -> Text("schedule")
                 else -> Text("budgets")

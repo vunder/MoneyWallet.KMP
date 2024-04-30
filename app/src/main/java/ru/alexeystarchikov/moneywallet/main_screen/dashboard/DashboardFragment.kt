@@ -28,130 +28,55 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardScreen
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardContent
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import java.math.BigDecimal
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
 
-@AndroidEntryPoint
-class DashboardFragment : ComposableFragmentBase(), MenuProvider {
-    @Inject
-    lateinit var preferenceAccessor: PreferenceAccessor
-
-    @Inject
-    lateinit var transactionPreferenceAccessor: TransactionPreferenceAccessor
-
-    private val viewModel: DashboardViewModel by activityViewModels()
-    private val scheduleViewModel: ScheduledTransactionsViewModel by activityViewModels()
-    private val budgetsViewModel: BudgetsViewModel by activityViewModels()
-
-    private var mBillingHelper: BillingHelper? = null
-
-    fun onNewIntent(intent: Intent?) = mBillingHelper?.onNewIntent(intent)
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-
-        mBillingHelper?.onActivityResult(requestCode, data)
-    }
-
-    @Composable
-    override fun ComposableContent() {
-        val budgets by budgetsViewModel.budgets.collectAsState()
-        val filteredBudgets = remember(budgets) {
-            val factor = BigDecimal.valueOf(0.7)
-            budgets
-                .filter { it.balance.abs() > it.limit.abs() * factor }
-                .toImmutableList()
-        }
-        val schedules by scheduleViewModel.schedules.collectAsState(initial = emptyList())
-        val filteredSchedules = remember(schedules) {
-            val calendar =
-                Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
-            calendar.add(Calendar.DATE, 3)
-            schedules
-                .filter { it.date.value < calendar.time }
-                .toImmutableList()
-        }
-        val dashboardValues by viewModel.totalValues.collectAsState()
-
-        DashboardScreen(
-            valuesState = dashboardValues,
-            schedules = filteredSchedules,
-            budgets = filteredBudgets,
-            hasNoAccounts = viewModel::noAccounts,
-            needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,
-            executeSchedule = scheduleViewModel::execute,
-            skipSchedule = scheduleViewModel::skip,
-            postponeSchedule = scheduleViewModel::postpone
-        )
-
-        LaunchedEffect(Unit) {
-            Log.d("Fragment", "DashboardFragment LaunchedEffect->triggerDate")
-            viewModel.triggerDate()
-        }
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
-    }
-
-    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-        menuInflater.inflate(R.menu.menu_dashboard, menu)
-        menu.findItem(R.id.dashboard_scan_qr_code)?.isVisible = transactionPreferenceAccessor.showQrScanIcon
-    }
-
-    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        if (menuItem.itemId == R.id.dashboard_scan_qr_code) {
-            startQrScanFlow()
-        }
-
-        return true
-    }
-
-    private fun startQrScanFlow(): Boolean {
-        if (!preferenceAccessor.isProVersion) {
-            AlertDialog.Builder(requireContext())
-                .setTitle(R.string.prefs_purchase_unlock_title)
-                .setMessage(R.string.qrcode_not_available_in_free_version)
-                .setPositiveButton(R.string.dialog_purchase) { _, _ ->
-                    mBillingHelper = BillingHelper(requireActivity())
-                        .setOnPurchaseListener {
-                            PreferencesHelper.fulfillProVersion(requireContext(), it)
-                            if (it) startScanQrCode(requireActivity())
-                            mBillingHelper = null
-                        }
-                        .also { it.purchaseProVersion() }
-                }
-                .setNegativeButton(R.string.dialog_no, null)
-                .show()
-            return false
-        }
-
-        if (viewModel.noAccounts()) {
-            AlertDialog.Builder(requireContext())
-                .setTitle(R.string.transaction_create_title)
-                .setMessage(R.string.transaction_cannot_create_without_accounts)
-                .setPositiveButton(R.string.dialog_ok, null)
-                .show()
-            return false
-        }
-
-        startScanQrCode(requireActivity())
-
-        return true
-    }
-
-    companion object {
-        fun newInstance(): DashboardFragment {
-            val fragment = DashboardFragment()
-            val args = Bundle()
-            fragment.arguments = args
-            return fragment
-        }
-    }
-}
+//@AndroidEntryPoint
+//class DashboardFragment : ComposableFragmentBase() {
+//
+//    private fun startQrScanFlow(): Boolean {
+//        if (!preferenceAccessor.isProVersion) {
+//            AlertDialog.Builder(requireContext())
+//                .setTitle(R.string.prefs_purchase_unlock_title)
+//                .setMessage(R.string.qrcode_not_available_in_free_version)
+//                .setPositiveButton(R.string.dialog_purchase) { _, _ ->
+//                    mBillingHelper = BillingHelper(requireActivity())
+//                        .setOnPurchaseListener {
+//                            PreferencesHelper.fulfillProVersion(requireContext(), it)
+//                            if (it) startScanQrCode(requireActivity())
+//                            mBillingHelper = null
+//                        }
+//                        .also { it.purchaseProVersion() }
+//                }
+//                .setNegativeButton(R.string.dialog_no, null)
+//                .show()
+//            return false
+//        }
+//
+//        if (viewModel.noAccounts()) {
+//            AlertDialog.Builder(requireContext())
+//                .setTitle(R.string.transaction_create_title)
+//                .setMessage(R.string.transaction_cannot_create_without_accounts)
+//                .setPositiveButton(R.string.dialog_ok, null)
+//                .show()
+//            return false
+//        }
+//
+//        startScanQrCode(requireActivity())
+//
+//        return true
+//    }
+//
+//    companion object {
+//        fun newInstance(): DashboardFragment {
+//            val fragment = DashboardFragment()
+//            val args = Bundle()
+//            fragment.arguments = args
+//            return fragment
+//        }
+//    }
+//}

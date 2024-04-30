@@ -9,10 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.view.Menu
-import android.view.MenuInflater
 import android.view.MenuItem
-import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -22,28 +19,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.view.MenuProvider
-import androidx.fragment.app.Fragment
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
-import androidx.viewpager2.adapter.FragmentStateAdapter
-import androidx.viewpager2.widget.ViewPager2
-import androidx.work.WorkInfo
-import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
-import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
-import ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity.Companion.newIntent
-import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
-import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dashboard.DashboardFragment
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
@@ -54,24 +38,16 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
-import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.AccountListFragment
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.BudgetListFragment
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
-import ru.alexeystarchikov.moneywallet.main_screen.schedule.ScheduledTransactionListFragment
-import ru.alexeystarchikov.moneywallet.map.MapViewActivity
-import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
-import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.util.Date
-import java.util.concurrent.ExecutionException
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -81,7 +57,7 @@ val LocalSnackbarHostState =
     staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState provided") }
 
 @AndroidEntryPoint
-class MainActivity : ComposableActivityBase(), MenuProvider {
+class MainActivity : ComposableActivityBase() {
     @Inject
     lateinit var database: MoneyWalletDatabase
 
@@ -101,7 +77,7 @@ class MainActivity : ComposableActivityBase(), MenuProvider {
     @Inject
     lateinit var dashboardStorage: DashboardTotalsStorage
 
-    private lateinit var viewPager: ViewPager2
+//    private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
     private var syncMenuItem: MenuItem? = null
     private val mEventsReceiver = EventsReceiver()
@@ -282,9 +258,6 @@ class MainActivity : ComposableActivityBase(), MenuProvider {
 
         addOnNewIntentListener { intent ->
             billingHelper.onNewIntent(intent)
-            supportFragmentManager.fragments.firstOrNull { it is DashboardFragment }?.let {
-                (it as DashboardFragment).onNewIntent(intent)
-            }
         }
     }
 
@@ -309,117 +282,69 @@ class MainActivity : ComposableActivityBase(), MenuProvider {
         }
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        super.onSaveInstanceState(outState)
-        outState.putInt(SELECTED_TAB_ID, viewPager.currentItem)
-    }
+//    override fun onSaveInstanceState(outState: Bundle) {
+//        super.onSaveInstanceState(outState)
+//        outState.putInt(SELECTED_TAB_ID, viewPager.currentItem)
+//    }
 
-    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-        menuInflater.inflate(R.menu.main_top_menu, menu)
-        syncMenuItem = menu.findItem(R.id.synchronize)
-        syncMenuItem?.isVisible = preferenceAccessor.syncEnabled
+//    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+//        syncMenuItem = menu.findItem(R.id.synchronize)
+//        syncMenuItem?.isVisible = preferenceAccessor.syncEnabled
+//
+//        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+//                launch {
+//                    authWrapper.state.collect {
+//                        syncMenuItem?.isEnabled = it == AuthState.SignedIn
+//                    }
+//                }
+//                launch {
+//                    SynchronizationWorker.getWorkInfosFlow(this@MainActivity)
+//                        .collect {
+//                            val hasRunning =
+//                                it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
+//
+//                            (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
+//                                if (hasRunning && !iconDrawable.isRunning)
+//                                    iconDrawable.start()
+//                                else if (!hasRunning && iconDrawable.isRunning)
+//                                    iconDrawable.stop()
+//                            }
+//                            syncMenuItem?.isEnabled = !hasRunning
+//                        }
+//                }
+//            }
+//        }
+//    }
 
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                launch {
-                    authWrapper.state.collect {
-                        syncMenuItem?.isEnabled = it == AuthState.SignedIn
-                    }
-                }
-                launch {
-                    SynchronizationWorker.getWorkInfosFlow(this@MainActivity)
-                        .collect {
-                            val hasRunning =
-                                it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
-
-                            (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
-                                if (hasRunning && !iconDrawable.isRunning)
-                                    iconDrawable.start()
-                                else if (!hasRunning && iconDrawable.isRunning)
-                                    iconDrawable.stop()
-                            }
-                            syncMenuItem?.isEnabled = !hasRunning
-                        }
-                }
-            }
-        }
-    }
-
-    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+     fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         lastPress = 0
         backpressToast?.cancel()
         return when (menuItem.itemId) {
-            R.id.synchronize -> {
-                try {
-                    val info = SynchronizationWorker.getWorkInfos(this)
-                    if (info.any { it.state == WorkInfo.State.RUNNING }) {
-                        Snackbar.make(
-                            findViewById<View>(android.R.id.content).rootView,
-                            "Already running sync",
-                            Snackbar.LENGTH_LONG
-                        )
-                            .show()
-                        return true
-                    }
-                } catch (ignored: ExecutionException) {
-                }
-
-                SynchronizationWorker.launchOnce(
-                    this,
-                    userId = authWrapper.userId,
-                    authHeader = authWrapper.authHeader,
-                    wifiOnly = false
-                )
-
-                true
-            }
-
-            R.id.main_top_menu_calendar -> {
-                val calendarIntent = Intent(this, CalendarViewActivity::class.java)
-                startActivity(calendarIntent)
-                true
-            }
-
-            R.id.main_top_menu_catalogs -> {
-                val catalogsIntent = Intent(this, CatalogsActivity::class.java)
-                startActivity(catalogsIntent)
-                true
-            }
-
-            R.id.main_top_menu_reports -> {
-                val reportsIntent = Intent(this, ReportsActivity::class.java)
-                startActivity(reportsIntent)
-                true
-            }
-
-            R.id.main_top_menu_currencies -> {
-                val currenciesIntent = Intent(this, CurrencyListActivity::class.java)
-                startActivity(currenciesIntent)
-                true
-            }
-
-            R.id.main_top_menu_settings -> {
-                val settingsIntent = Intent(this, SettingsActivity::class.java)
-                startActivity(settingsIntent)
-                true
-            }
-
-            R.id.main_top_menu_loan_calculator -> {
-                val loanCalculatorIntent = LoanCalculatorActivity.newIntent(this)
-                startActivity(loanCalculatorIntent)
-                true
-            }
-
-            R.id.main_top_menu_map -> {
-                startActivity(Intent(this, MapViewActivity::class.java))
-                true
-            }
-
-            R.id.main_top_menu_about -> {
-                val appAboutActivity = newIntent(this)
-                startActivity(appAboutActivity)
-                true
-            }
+//            R.id.synchronize -> {
+//                try {
+//                    val info = SynchronizationWorker.getWorkInfos(this)
+//                    if (info.any { it.state == WorkInfo.State.RUNNING }) {
+//                        Snackbar.make(
+//                            findViewById<View>(android.R.id.content).rootView,
+//                            "Already running sync",
+//                            Snackbar.LENGTH_LONG
+//                        )
+//                            .show()
+//                        return true
+//                    }
+//                } catch (ignored: ExecutionException) {
+//                }
+//
+//                SynchronizationWorker.launchOnce(
+//                    this,
+//                    userId = authWrapper.userId,
+//                    authHeader = authWrapper.authHeader,
+//                    wifiOnly = false
+//                )
+//
+//                true
+//            }
 
             else -> false
         }
@@ -481,21 +406,6 @@ class MainActivity : ComposableActivityBase(), MenuProvider {
         } else {
 //            sharedDataToast?.cancel()
             sharedDataToast = null
-        }
-    }
-
-    private fun setupViewPager() {
-        viewPager.adapter = object : FragmentStateAdapter(this) {
-            override fun createFragment(position: Int): Fragment =
-                when (position) {
-                    0 -> DashboardFragment.newInstance()
-                    1 -> AccountListFragment.newInstance()
-                    2 -> ScheduledTransactionListFragment.newInstance()
-                    3 -> BudgetListFragment.newInstance()
-                    else -> DashboardFragment.newInstance()
-                }
-
-            override fun getItemCount(): Int = 4
         }
     }
 
