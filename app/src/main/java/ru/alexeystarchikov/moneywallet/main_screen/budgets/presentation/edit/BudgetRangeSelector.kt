@@ -13,13 +13,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import com.chargemap.compose.numberpicker.NumberPicker
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.text.DateFormatSymbols
-import java.time.LocalDate
 import java.util.Calendar
 import java.util.Locale
 
@@ -48,7 +46,11 @@ fun BudgetRangeSelector(
                 val dow = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek
                 (0..6)
                     .map {
-                        dfs.weekdays[(dow + it) % dfs.weekdays.size]
+                        val day = if ((dow + it) > Calendar.SATURDAY)
+                            Calendar.SUNDAY
+                        else
+                            dow + it
+                        dfs.weekdays[day]
                     }
             }
 
@@ -85,13 +87,13 @@ fun BudgetRangeSelector(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(pickerValue1, pickerValue2) }) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(id = R.string.dialog_ok))
             }
         }
     )
 }
 
-@Preview
+@PreviewLightDark
 @Composable
 private fun PreviewBudgetRangeSelector() {
     AppTheme {
