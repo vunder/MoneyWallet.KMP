@@ -55,7 +55,22 @@ class BudgetEditViewModel @Inject constructor(
 
     var name by savedStateHandle.saveable { mutableStateOf("") }
     val type = savedStateHandle.getStateFlow("type", BudgetType.Monthly)
-    fun setType(value: BudgetType) = savedStateHandle.set("type", value)
+    fun setType(value: BudgetType) {
+        savedStateHandle["type"] = value
+        if (savedStateHandle.contains("date-start") || savedStateHandle.contains("date-end")) {
+            val startValue = when(type.value) {
+                BudgetType.Weekly -> min(max(1, dateStart.value), 7)
+                BudgetType.Monthly -> min(max(1, dateStart.value), 31)
+                BudgetType.Yearly -> min(max(1, dateStart.value), 12)
+            }
+            val endValue = when(type.value) {
+                BudgetType.Weekly -> min(max(1, dateEnd.value), 7)
+                BudgetType.Monthly -> min(max(1, dateEnd.value), 31)
+                BudgetType.Yearly -> min(max(1, dateEnd.value), 12)
+            }
+            setDateRange(startValue, endValue)
+        }
+    }
     val limit = savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
     fun getLimit(): BigDecimal = savedStateHandle.get<BigDecimal>("limit") ?: BigDecimal.ZERO
     fun setLimit(value: BigDecimal) = savedStateHandle.set("limit", value)
