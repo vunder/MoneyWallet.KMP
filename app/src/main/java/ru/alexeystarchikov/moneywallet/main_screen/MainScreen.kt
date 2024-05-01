@@ -11,9 +11,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,10 +22,8 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,21 +34,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.fragment.app.FragmentActivity
 import ru.alexeystarchikov.moneywallet.CatalogsActivity
-import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
-import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardScreen
+import ru.alexeystarchikov.moneywallet.main_screen.presentation.ScanQrButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
@@ -70,48 +64,6 @@ fun MainScreen(
 ) {
     var navigationSelectedItem by rememberSaveable { mutableIntStateOf(0) }
 
-    var purchaseProForQrDialog by remember { mutableStateOf(false) }
-    if (purchaseProForQrDialog) {
-        AlertDialog(
-            title = { Text(stringResource(id = R.string.prefs_purchase_unlock_title)) },
-            text = { Text(stringResource(id = R.string.qrcode_not_available_in_free_version)) },
-            onDismissRequest = { purchaseProForQrDialog = false },
-            confirmButton = {
-                val billingHelper = LocalBillingHelper.current
-                val localContext = LocalContext.current
-                TextButton(onClick = {
-                    purchaseProForQrDialog = false
-                    billingHelper.setOnPurchaseListener {
-                        viewModel.fulfillProVersion(it)
-                        if (it)
-                            startScanQrCode(localContext as FragmentActivity)
-                    }
-                }) {
-                    Text(stringResource(id = R.string.dialog_ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { purchaseProForQrDialog = false }) {
-                    Text(stringResource(id = R.string.dialog_no))
-                }
-            }
-        )
-    }
-
-    var noAccountsDialog by remember { mutableStateOf(false) }
-    if (noAccountsDialog) {
-        AlertDialog(
-            title = { Text(stringResource(id = R.string.transaction_create_title)) },
-            text = { Text(stringResource(id = R.string.transaction_cannot_create_without_accounts)) },
-            onDismissRequest = { noAccountsDialog = false },
-            confirmButton = {
-                TextButton(onClick = { noAccountsDialog = false }) {
-                    Text(stringResource(id = R.string.dialog_ok))
-                }
-            }
-        )
-    }
-
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
@@ -121,23 +73,10 @@ fun MainScreen(
                 title = { Text(text = stringResource(id = R.string.app_name)) },
                 actions = {
                     val localContext = LocalContext.current
-                    val showQr by viewModel.showQrScanIcon.collectAsState()
 
                     // QR Code scan
-                    if (showQr && navigationSelectedItem == 0)
-                        IconButton(onClick = {
-                            if (viewModel.isNotProVersion())
-                                purchaseProForQrDialog = true
-                            else if (viewModel.hasNoAccounts())
-                                noAccountsDialog = true
-                            else
-                                startScanQrCode(localContext as FragmentActivity)
-                        }) {
-                            Icon(
-                                Icons.Default.QrCodeScanner,
-                                stringResource(id = R.string.qrcode_scan)
-                            )
-                        }
+                    if (navigationSelectedItem == 0)
+                        ScanQrButtonComponent(viewModel)
                     // Sync
                     SyncButtonComponent(viewModel)
                     // List/Groups for accounts
