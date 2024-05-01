@@ -53,6 +53,9 @@ class BudgetEditViewModel @Inject constructor(
 
     fun setId(value: UUID) = _budgetIdFlow.update { value }
 
+    val isNewBudget = _budgetIdFlow.map { it.isEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
+
     var name by savedStateHandle.saveable { mutableStateOf("") }
     val type = savedStateHandle.getStateFlow("type", BudgetType.Monthly)
     fun setType(value: BudgetType) {
