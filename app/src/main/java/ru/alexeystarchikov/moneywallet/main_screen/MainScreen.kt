@@ -2,10 +2,12 @@ package ru.alexeystarchikov.moneywallet.main_screen
 
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.automirrored.filled.List
@@ -31,6 +33,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -38,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.CatalogsActivity
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -63,7 +67,7 @@ import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun MainScreen(
     navController: NavHostController,
@@ -74,7 +78,7 @@ fun MainScreen(
     accountListViewModel: AccountListViewModel,
     accountGroupsViewModel: AccountGroupListViewModel
 ) {
-    var navigationSelectedItem by rememberSaveable { mutableIntStateOf(0) }
+    val pagerState = rememberPagerState(pageCount = { 4 })
     val additionalActions =
         remember { mutableStateMapOf<Int, @Composable ColumnScope.() -> Unit>() }
 
@@ -90,12 +94,12 @@ fun MainScreen(
                     val localContext = LocalContext.current
 
                     // QR Code scan
-                    if (navigationSelectedItem == 0)
+                    if (pagerState.currentPage == 0)
                         ScanQrButtonComponent(viewModel)
                     // Sync
                     SyncButtonComponent(viewModel)
                     // List/Groups for accounts
-                    AnimatedVisibility(visible = navigationSelectedItem == 1) {
+                    AnimatedVisibility(visible = pagerState.currentPage == 1) {
                         val showAccounts by accountListViewModel.showAccounts.collectAsState()
 
                         IconButton(onClick = {
@@ -188,42 +192,49 @@ fun MainScreen(
                             }
                         )
                         // Other actions
-                        additionalActions[navigationSelectedItem]?.invoke(this)
+                        additionalActions[pagerState.currentPage]?.invoke(this)
                     }
                 }
             )
         },
         bottomBar = {
+            val coroutineScope = rememberCoroutineScope()
             NavigationBar {
                 NavigationBarItem(
-                    selected = navigationSelectedItem == 0,
+                    selected = pagerState.currentPage == 0,
                     alwaysShowLabel = false,
                     icon = { Icon(Icons.Default.Dashboard, null) },
                     label = { Text(stringResource(id = R.string.title_review)) },
                     onClick = {
-                        navigationSelectedItem = 0
+                        coroutineScope.launch {
+                            pagerState.scrollToPage(0)
+                        }
                     }
                 )
                 NavigationBarItem(
-                    selected = navigationSelectedItem == 1,
+                    selected = pagerState.currentPage == 1,
                     alwaysShowLabel = false,
                     icon = { Icon(Icons.AutoMirrored.Default.List, null) },
                     label = { Text(stringResource(id = R.string.title_accounts)) },
                     onClick = {
-                        navigationSelectedItem = 1
+                        coroutineScope.launch {
+                            pagerState.scrollToPage(1)
+                        }
                     }
                 )
                 NavigationBarItem(
-                    selected = navigationSelectedItem == 2,
+                    selected = pagerState.currentPage == 2,
                     alwaysShowLabel = false,
                     icon = { Icon(Icons.Default.Schedule, null) },
                     label = { Text(stringResource(id = R.string.title_schedule)) },
                     onClick = {
-                        navigationSelectedItem = 2
+                        coroutineScope.launch {
+                            pagerState.scrollToPage(2)
+                        }
                     }
                 )
                 NavigationBarItem(
-                    selected = navigationSelectedItem == 3,
+                    selected = pagerState.currentPage == 3,
                     alwaysShowLabel = false,
                     icon = {
                         Icon(
@@ -233,21 +244,16 @@ fun MainScreen(
                     },
                     label = { Text(stringResource(id = R.string.title_budgets)) },
                     onClick = {
-                        navigationSelectedItem = 3
-//                        navController.navigate("main-budgets") {
-//                            popUpTo("main0") {
-//                                saveState = true
-//                            }
-//                            launchSingleTop = true
-//                            restoreState = true
-//                        }
+                        coroutineScope.launch {
+                            pagerState.scrollToPage(3)
+                        }
                     }
                 )
             }
         }
     ) { innerPaddings ->
-        Box(Modifier.padding(innerPaddings)) {
-            when (navigationSelectedItem) {
+        HorizontalPager(state = pagerState, modifier = Modifier.padding(innerPaddings)) { page ->
+            when (page) {
                 0 -> DashboardScreen(
                     dashboardViewModel = dashboardViewModel,
                     scheduleViewModel = scheduleViewModel,
