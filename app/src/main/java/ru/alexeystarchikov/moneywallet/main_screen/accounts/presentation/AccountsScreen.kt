@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -9,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kotlinx.collections.immutable.persistentListOf
@@ -22,15 +25,46 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountL
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
+import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
 @Composable
 fun AccountsScreen(
     viewModel: AccountListViewModel,
-    groupsViewModel: AccountGroupListViewModel
+    groupsViewModel: AccountGroupListViewModel,
+    additionalActions: SnapshotStateMap<Int, @Composable (ColumnScope.() -> Unit)>,
+    onCloseMenu:()->Unit
 ) {
     val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
     var reorder by remember { mutableStateOf(false) }
     val viewAccounts by viewModel.showAccounts.collectAsState()
+
+    additionalActions[1] = {
+        val showClosedAccounts by viewModel.showClosedAccounts.collectAsState()
+        if (showClosedAccounts)
+            DropdownMenuItem(
+                text = { ContextMenuText(stringResource(id = R.string.account_list_show_only_open)) },
+                onClick = {
+                    onCloseMenu()
+                    viewModel.setShowClosedAccounts(false)
+                }
+            )
+        else
+            DropdownMenuItem(
+                text = { ContextMenuText(stringResource(id = R.string.account_list_show_all)) },
+                onClick = {
+                    onCloseMenu()
+                    viewModel.setShowClosedAccounts(true)
+                }
+            )
+        DropdownMenuItem(
+            enabled = viewAccounts,
+            text = { ContextMenuText(stringResource(id = R.string.account_list_reorder)) },
+            onClick = {
+                onCloseMenu()
+                reorder = true
+            }
+        )
+    }
 
     if (reorder) {
         ReorderItemsDialog(

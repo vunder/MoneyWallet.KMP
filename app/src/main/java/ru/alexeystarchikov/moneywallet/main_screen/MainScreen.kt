@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.main_screen
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -27,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -69,7 +71,10 @@ fun MainScreen(
     accountGroupsViewModel: AccountGroupListViewModel
 ) {
     var navigationSelectedItem by rememberSaveable { mutableIntStateOf(0) }
+    val additionalActions =
+        remember { mutableStateMapOf<Int, @Composable ColumnScope.() -> Unit>() }
 
+    var menuExpanded by remember { mutableStateOf(false) }
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
@@ -99,7 +104,6 @@ fun MainScreen(
                         }
                     }
                     // Menu
-                    var menuExpanded by remember { mutableStateOf(false) }
                     IconButton(onClick = { menuExpanded = true }) {
                         Icon(Icons.Default.MoreVert, null)
                     }
@@ -180,33 +184,8 @@ fun MainScreen(
                                 localContext.startActivity(appAboutActivity)
                             }
                         )
-                        // Accounts
-                        if (navigationSelectedItem == 1) {
-                            val showClosedAccounts by accountListViewModel.showClosedAccounts.collectAsState()
-                            if (showClosedAccounts)
-                                DropdownMenuItem(
-                                    text = { ContextMenuText(stringResource(id = R.string.account_list_show_only_open)) },
-                                    onClick = {
-                                        menuExpanded = false
-                                        accountListViewModel.setShowClosedAccounts(false)
-                                    }
-                                )
-                            else
-                                DropdownMenuItem(
-                                    text = { ContextMenuText(stringResource(id = R.string.account_list_show_all)) },
-                                    onClick = {
-                                        menuExpanded = false
-                                        accountListViewModel.setShowClosedAccounts(true)
-                                    }
-                                )
-                            DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.account_list_reorder)) },
-                                onClick = {
-                                    menuExpanded = false
-                                    TODO("implement reordering")
-                                }
-                            )
-                        }
+                        // Other actions
+                        additionalActions[navigationSelectedItem]?.invoke(this)
                     }
                 }
             )
@@ -266,8 +245,19 @@ fun MainScreen(
     ) { innerPaddings ->
         Box(Modifier.padding(innerPaddings)) {
             when (navigationSelectedItem) {
-                0 -> DashboardScreen(dashboardViewModel, scheduleViewModel, budgetsViewModel)
-                1 -> AccountsScreen(accountListViewModel, accountGroupsViewModel)
+                0 -> DashboardScreen(
+                    dashboardViewModel = dashboardViewModel,
+                    scheduleViewModel = scheduleViewModel,
+                    budgetsViewModel = budgetsViewModel
+                )
+
+                1 -> AccountsScreen(
+                    viewModel = accountListViewModel,
+                    groupsViewModel = accountGroupsViewModel,
+                    additionalActions = additionalActions,
+                    onCloseMenu = { menuExpanded = false }
+                )
+
                 2 -> Text("schedule")
                 else -> Text("budgets")
             }
