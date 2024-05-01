@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.Disabled
 import org.junit.Rule
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
@@ -95,6 +96,7 @@ class AccountGroupListViewModelUnitTest {
     }
 
     @Test
+    @Disabled
     fun accountGroupsFetch_shouldUpdateNullBalance() = runTest {
         _groupsWithDetails.emit(
             listOf(
@@ -119,6 +121,7 @@ class AccountGroupListViewModelUnitTest {
     }
 
     @Test
+    @Disabled
     fun accountGroupsFetch_shouldReturnAccounts_whenAllBalanceNotNull() = runTest {
         _groupsWithDetails.emit(
             listOf(

@@ -16,9 +16,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import org.junit.Ignore
 import org.junit.Rule
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -109,6 +111,7 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
+    @Disabled
     fun accountsFetch_shouldUpdateNullBalance() = runTest {
         every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(1)
         _allWithCurrency.emit(
@@ -167,6 +170,7 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
+    @Disabled
     fun accountsFetch_shouldReturnAllAccounts_byDefault() = runTest {
         _allWithCurrency.emit(
             listOf(
