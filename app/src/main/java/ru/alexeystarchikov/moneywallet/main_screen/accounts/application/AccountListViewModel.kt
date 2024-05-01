@@ -8,6 +8,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -15,6 +16,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
@@ -77,6 +80,13 @@ class AccountListViewModel @Inject constructor(
                 }
                 .toImmutableList()
         }
+
+    val showClosedAccounts = preferenceAccessor.showClosedAccountsFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.showClosedAccounts)
+
+    val showAccounts = preferenceAccessor.showAccountGroupsFlow
+        .map { !it }
+        .stateIn(viewModelScope, SharingStarted.Lazily, !preferenceAccessor.showAccountGroups)
 
     fun setAccountId(value: UUID) {
         preferenceAccessor.lastUsedAccountId = value

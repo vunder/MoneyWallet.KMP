@@ -1,0 +1,67 @@
+package ru.alexeystarchikov.moneywallet.main_screen
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
+import ru.alexeystarchikov.moneywallet.LocalBillingHelper
+import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsNavigation
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
+
+@Composable
+fun MainNavigation(
+    navController: NavHostController,
+    onGoBack: () -> Unit
+) {
+    NavHost(navController = navController, startDestination = "main") {
+        composable(route = "main") {backStackEntry ->
+            val mainViewModel = hiltViewModel<MainViewModel>()
+            val dashboardVM = hiltViewModel<DashboardViewModel>()
+            val scheduleVM = hiltViewModel<ScheduledTransactionsViewModel>()
+            val budgetsVM = hiltViewModel<BudgetsViewModel>(backStackEntry)
+            val accountsVM = hiltViewModel<AccountListViewModel>()
+            val accountGroupsVM = hiltViewModel<AccountGroupListViewModel>()
+
+            MainScreen(
+                navController = navController,
+                viewModel = mainViewModel,
+                dashboardViewModel = dashboardVM,
+                scheduleViewModel = scheduleVM,
+                budgetsViewModel = budgetsVM,
+                accountListViewModel = accountsVM,
+                accountGroupsViewModel = accountGroupsVM
+            )
+        }
+
+        navigation(route = "budgets", startDestination = Screen.BudgetsList.route) {
+            budgetsNavigation(navController = navController)
+        }
+
+        composable(route = "about") {
+            val billingHelper = LocalBillingHelper.current
+            val mainViewModel = hiltViewModel<MainViewModel>()
+            val isProVersion by mainViewModel.isProVersion.collectAsState()
+            val proVersionStatus by mainViewModel.proVersionStatus.collectAsState()
+
+            AppAboutContent(
+                isProVersion = isProVersion,
+                purchaseStatus = proVersionStatus,
+                isRussian = mainViewModel.isRussian,
+                onRequestPurchase = { billingHelper.checkPurchase() },
+                onRestorePurchase = { billingHelper.purchaseProVersion() },
+                onGoBack = onGoBack
+            )
+        }
+    }
+}

@@ -78,8 +78,10 @@ class AccountListViewModelUnitTest {
 
         preferenceAccessor = mockk<PreferenceAccessor> {
             every { showAccountGroupsFlow } returns _showAccountGroupsFlow
+            every { showAccountGroups } returns false
             every { accountsOrderFlow } returns flowOf(emptyList())
             every { showClosedAccountsFlow } returns _showClosedAccountsFlow
+            every { showClosedAccounts } returns true
             every { preserveDecimals } returns false
         }
 
@@ -88,11 +90,11 @@ class AccountListViewModelUnitTest {
         accountUiModelFactory = mockk<AccountUiModelFactory> {
             coEvery { create(any<Account>(), any<Currency>()) } answers {
                 val arg = firstArg<Account>()
-                val balance = arg.balance ?: BigDecimal.ZERO
-                val balanceText = balance.toString()
+                val balanceValue = arg.balance ?: BigDecimal.ZERO
+                val balanceText = balanceValue.toString()
                 mockk<AccountUiModel> {
-                    every { this@mockk.name } returns arg.name
-                    every { this@mockk.balance } returns AccountBalance(balance, balanceText)
+                    every { name } returns arg.name
+                    every { balance } returns AccountBalance(balanceValue, balanceText)
                 }
             }
         }

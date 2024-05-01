@@ -109,6 +109,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         }
     }
         .map { it.toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val scheduleGroups = combine(schedules, database.currencyRepo.mainCurrency)
     { scheduledTransactions, mainCurrency ->

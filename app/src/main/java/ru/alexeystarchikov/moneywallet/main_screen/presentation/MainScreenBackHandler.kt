@@ -1,0 +1,43 @@
+package ru.alexeystarchikov.moneywallet.main_screen.presentation
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+
+@Composable
+fun MainScreenBackHandler(preferenceAccessor: PreferenceAccessor) {
+    val exitConfirmation by preferenceAccessor.exitConfirmationFlow.collectAsState(initial = preferenceAccessor.exitConfirmation)
+
+    var enabled by remember { mutableStateOf(exitConfirmation) }
+
+    val snackbarHostState = LocalSnackbarHostState.current
+    val coroutineScope = rememberCoroutineScope()
+    val localContext = LocalContext.current
+
+    BackHandler(enabled) {
+        enabled = false
+        coroutineScope.launch {
+            delay(3000)
+            enabled = true
+        }
+        coroutineScope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(
+                localContext.getString(R.string.prefs_confirmations_app_exit_toast),
+                duration = SnackbarDuration.Short
+            )
+        }
+    }
+}
