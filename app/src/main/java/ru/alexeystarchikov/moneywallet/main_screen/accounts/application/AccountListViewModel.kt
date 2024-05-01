@@ -81,6 +81,9 @@ class AccountListViewModel @Inject constructor(
                 .toImmutableList()
         }
 
+    val showClosedAccounts = preferenceAccessor.showClosedAccountsFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.showClosedAccounts)
+
     val showAccounts = preferenceAccessor.showAccountGroupsFlow
         .map { !it }
         .stateIn(viewModelScope, SharingStarted.Lazily, !preferenceAccessor.showAccountGroups)

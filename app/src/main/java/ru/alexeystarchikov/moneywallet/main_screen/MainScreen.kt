@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Folder
@@ -23,6 +24,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -85,8 +87,15 @@ fun MainScreen(
                     SyncButtonComponent(viewModel)
                     // List/Groups for accounts
                     AnimatedVisibility(visible = navigationSelectedItem == 1) {
-                        IconButton(onClick = { /*TODO*/ }) {
-                            Icon(Icons.Default.Folder, null)
+                        val showAccounts by accountListViewModel.showAccounts.collectAsState()
+
+                        IconButton(onClick = {
+                            accountListViewModel.setViewGroups(showAccounts)
+                        }) {
+                            Icon(
+                                if (showAccounts) Icons.Default.Folder else Icons.AutoMirrored.Filled.FormatListBulleted,
+                                stringResource(id = if (showAccounts) R.string.account_group_view_groups else R.string.account_group_view_accounts)
+                            )
                         }
                     }
                     // Menu
@@ -171,6 +180,33 @@ fun MainScreen(
                                 localContext.startActivity(appAboutActivity)
                             }
                         )
+                        // Accounts
+                        if (navigationSelectedItem == 1) {
+                            val showClosedAccounts by accountListViewModel.showClosedAccounts.collectAsState()
+                            if (showClosedAccounts)
+                                DropdownMenuItem(
+                                    text = { ContextMenuText(stringResource(id = R.string.account_list_show_only_open)) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        accountListViewModel.setShowClosedAccounts(false)
+                                    }
+                                )
+                            else
+                                DropdownMenuItem(
+                                    text = { ContextMenuText(stringResource(id = R.string.account_list_show_all)) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        accountListViewModel.setShowClosedAccounts(true)
+                                    }
+                                )
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.account_list_reorder)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    TODO("implement reordering")
+                                }
+                            )
+                        }
                     }
                 }
             )
