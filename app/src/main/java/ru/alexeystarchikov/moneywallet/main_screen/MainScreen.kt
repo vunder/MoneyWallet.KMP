@@ -42,7 +42,6 @@ import ru.alexeystarchikov.moneywallet.CatalogsActivity
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
-import ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
@@ -185,8 +184,7 @@ fun MainScreen(
                             text = { ContextMenuText(stringResource(id = R.string.prefs_about)) },
                             onClick = {
                                 menuExpanded = false
-                                val appAboutActivity = AppAboutActivity.newIntent(localContext)
-                                localContext.startActivity(appAboutActivity)
+                                navController.navigate("about")
                             }
                         )
                         // Other actions

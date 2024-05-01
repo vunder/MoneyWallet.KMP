@@ -44,4 +44,18 @@ class MainViewModel @Inject constructor(
     val authState get() = authWrapper.state
     val authUserId get() = authWrapper.userId
     val authHeader get() = authWrapper.authHeader
+
+    val proVersionStatus
+        get() = preferenceAccessor.proVersionStatusFlow.stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            preferenceAccessor.proVersionStatus
+        )
+    val isProVersion
+        get() = preferenceAccessor.isProVersionFlow.stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            preferenceAccessor.isProVersion
+        )
+    val isRussian get() = preferenceAccessor.isRussian
 }

@@ -11,13 +11,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +39,9 @@ import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.AppAboutHelpers
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppAboutContent(
     modifier: Modifier = Modifier,
@@ -43,7 +49,8 @@ fun AppAboutContent(
     purchaseStatus: PurchaseStatus,
     isRussian: Boolean,
     onRequestPurchase: () -> Unit,
-    onRestorePurchase: () -> Unit
+    onRestorePurchase: () -> Unit,
+    onGoBack: (() -> Unit)? = null
 ) {
     val localContext = LocalContext.current
 
@@ -55,7 +62,19 @@ fun AppAboutContent(
             }) {
                 Icon(Icons.Filled.Email, "")
             }
-        }
+        },
+        topBar = {
+            if (onGoBack != null)
+                TopAppBar(
+                    colors = topAppBarColorsDefault(),
+                    title = { Text(text = stringResource(id = R.string.prefs_about)) },
+                    navigationIcon = {
+                        IconButton(onClick = onGoBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        }
+                    }
+                )
+        },
     ) { innerPaddings ->
         Box(
             modifier = Modifier
@@ -183,7 +202,8 @@ private fun PreviewAppAbout() {
             purchaseStatus = PurchaseStatus.Purchased,
             isRussian = false,
             onRequestPurchase = {},
-            onRestorePurchase = {}
+            onRestorePurchase = {},
+            onGoBack = {}
         )
     }
 }

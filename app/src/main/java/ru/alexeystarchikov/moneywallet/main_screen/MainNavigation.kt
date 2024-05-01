@@ -1,11 +1,15 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import ru.alexeystarchikov.moneywallet.LocalBillingHelper
+import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
@@ -42,6 +46,22 @@ fun MainNavigation(
 
         navigation(route = "budgets", startDestination = Screen.BudgetsList.route) {
             budgetsNavigation(navController = navController)
+        }
+
+        composable(route = "about") {
+            val billingHelper = LocalBillingHelper.current
+            val mainViewModel = hiltViewModel<MainViewModel>()
+            val isProVersion by mainViewModel.isProVersion.collectAsState()
+            val proVersionStatus by mainViewModel.proVersionStatus.collectAsState()
+
+            AppAboutContent(
+                isProVersion = isProVersion,
+                purchaseStatus = proVersionStatus,
+                isRussian = mainViewModel.isRussian,
+                onRequestPurchase = { billingHelper.checkPurchase() },
+                onRestorePurchase = { billingHelper.purchaseProVersion() },
+                onGoBack = onGoBack
+            )
         }
     }
 }

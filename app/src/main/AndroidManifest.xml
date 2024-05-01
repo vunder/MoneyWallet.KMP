@@ -74,10 +74,8 @@
             android:parentActivityName=".MainActivity"/>
         <activity android:name=".TransactionActivity" android:exported="false" />
         <activity android:name=".accounts.AccountEditActivity" android:exported="false" />
-        <activity android:name=".main_screen.budgets.BudgetActivity" android:exported="false" />
         <activity android:name=".main_screen.budgets.BudgetDetailsActivity" android:exported="false" />
 
-        <activity android:name=".appAbout.AppAboutActivity" android:exported="false" />
         <activity
             android:name=".scheduledTransactions.history.ScheduledTransactionHistoryActivity"
             android:exported="false" />
@@ -117,8 +115,6 @@
             android:required="false" />
 
         <activity android:name=".accounts.groups.AccountGroupEditActivity" android:exported="false" />
-
-        <activity android:name=".preferences.csvImport.CsvImportActivity" android:exported="false" />
 
         <activity
             android:name=".calendar.CalendarViewActivity"
@@ -199,10 +195,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-
-        <service
-            android:name=".accountsWidget.AccountsWidgetService"
-            android:permission="android.permission.BIND_REMOTEVIEWS" />
 
         <!-- To remove default WorkManager initialized for Hilt -->
         <provider
