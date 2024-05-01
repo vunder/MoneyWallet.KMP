@@ -3,9 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
-import androidx.compose.animation.graphics.res.animatedVectorResource
-import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
-import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -30,11 +27,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -42,6 +41,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
+import androidx.work.WorkInfo
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.CatalogsActivity
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -56,11 +57,15 @@ import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardScreen
+import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButton
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+import java.util.concurrent.ExecutionException
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationGraphicsApi::class)
 @Composable
@@ -141,15 +146,40 @@ fun MainScreen(
                             )
                         }
                     // Sync
-                    IconButton(onClick = { /*TODO*/ }) {
-                        val image =
-                            AnimatedImageVector.animatedVectorResource(R.drawable.ic_sync_animated)
-                        Icon(
-                            painter = rememberAnimatedVectorPainter(
-                                image,
-                                false
-                            ),//isRunning),
-                            contentDescription = stringResource(id = R.string.prefs_sync_button)
+                    val syncEnabled by viewModel.syncEnabled.collectAsState()
+                    if (syncEnabled) {
+                        var running by remember { mutableStateOf(false) }
+                        LaunchedEffect(true) {
+                            SynchronizationWorker.getWorkInfosFlow(localContext).collect {
+                                running =
+                                    it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
+                            }
+                        }
+                        val snackbarHost = LocalSnackbarHostState.current
+                        val coroutineScope = rememberCoroutineScope()
+                        val authState by viewModel.authState.collectAsState(initial = AuthState.None)
+                        SyncButton(
+                            isRunning = running,
+                            enabled = authState == AuthState.SignedIn,
+                            onClick = {
+                                try {
+                                    val info = SynchronizationWorker.getWorkInfos(localContext)
+                                    if (info.any { it.state == WorkInfo.State.RUNNING }) {
+                                        snackbarHost.currentSnackbarData?.dismiss()
+                                        coroutineScope.launch {
+                                            snackbarHost.showSnackbar("Already running sync")
+                                        }
+                                    } else {
+                                        SynchronizationWorker.launchOnce(
+                                            localContext,
+                                            userId = viewModel.authUserId,
+                                            authHeader = viewModel.authHeader,
+                                            wifiOnly = false
+                                        )
+                                    }
+                                } catch (ignored: ExecutionException) {
+                                }
+                            }
                         )
                     }
                     // List/Groups for accounts

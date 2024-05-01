@@ -79,7 +79,6 @@ class MainActivity : ComposableActivityBase() {
 
 //    private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
-    private var syncMenuItem: MenuItem? = null
     private val mEventsReceiver = EventsReceiver()
     private lateinit var billingHelper: BillingHelper
     private var notificationPermission =
@@ -287,36 +286,6 @@ class MainActivity : ComposableActivityBase() {
 //        outState.putInt(SELECTED_TAB_ID, viewPager.currentItem)
 //    }
 
-//    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-//        syncMenuItem = menu.findItem(R.id.synchronize)
-//        syncMenuItem?.isVisible = preferenceAccessor.syncEnabled
-//
-//        lifecycleScope.launch {
-//            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-//                launch {
-//                    authWrapper.state.collect {
-//                        syncMenuItem?.isEnabled = it == AuthState.SignedIn
-//                    }
-//                }
-//                launch {
-//                    SynchronizationWorker.getWorkInfosFlow(this@MainActivity)
-//                        .collect {
-//                            val hasRunning =
-//                                it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
-//
-//                            (syncMenuItem?.icon as? AnimatedVectorDrawable)?.let { iconDrawable ->
-//                                if (hasRunning && !iconDrawable.isRunning)
-//                                    iconDrawable.start()
-//                                else if (!hasRunning && iconDrawable.isRunning)
-//                                    iconDrawable.stop()
-//                            }
-//                            syncMenuItem?.isEnabled = !hasRunning
-//                        }
-//                }
-//            }
-//        }
-//    }
-
      fun onMenuItemSelected(menuItem: MenuItem): Boolean {
         lastPress = 0
         backpressToast?.cancel()
@@ -358,10 +327,6 @@ class MainActivity : ComposableActivityBase() {
             getString(R.string.prefs_shared_data_sending_and_receiving_data)
         sharedDataSending = getString(R.string.prefs_shared_data_sending_data)
         sharedDataReceiving = getString(R.string.prefs_shared_data_receiving_data)
-
-        syncMenuItem?.isVisible = preferenceAccessor.syncEnabled
-        syncMenuItem?.isEnabled = authWrapper.currentState == AuthState.SignedIn
-        (syncMenuItem?.icon as? AnimatedVectorDrawable)?.stop()
     }
 
     private var lastPress: Long = 0

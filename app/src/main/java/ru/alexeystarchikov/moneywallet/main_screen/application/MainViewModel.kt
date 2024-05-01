@@ -11,14 +11,18 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import javax.inject.Inject
+import javax.inject.Named
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val applicationPreferenceAccessor: ApplicationPreferenceAccessor,
     private val preferenceAccessor: PreferenceAccessor,
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    @Named("GenericSync")
+    private val authWrapper: AuthLayerWrapper
 ) : ViewModel() {
     val showQrScanIcon = combine(
         transactionPreferenceAccessor.showQrScanIconFlow,
@@ -34,4 +38,10 @@ class MainViewModel @Inject constructor(
     fun hasNoAccounts() = !database.accountDao.hasItems()
 
     fun fulfillProVersion(purchased: Boolean) = preferenceAccessor.fulfillProVersion(purchased)
+
+    val syncEnabled = preferenceAccessor.syncEnabledFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.syncEnabled)
+    val authState get() = authWrapper.state
+    val authUserId get() = authWrapper.userId
+    val authHeader get() = authWrapper.authHeader
 }
