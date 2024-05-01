@@ -33,7 +33,7 @@ fun BudgetListScreen(
     onEdit: (UUID) -> Unit,
     onDelete: (UUID, String) -> Unit,
     additionalActions: SnapshotStateMap<Int, @Composable (ColumnScope.() -> Unit)>,
-    onCloseMenu:()->Unit
+    onCloseMenu: () -> Unit
 ) {
     val budgets by viewModel.budgets.collectAsState()
     var isReordering by remember { mutableStateOf(false) }

@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavHostController
 import ru.alexeystarchikov.moneywallet.CatalogsActivity
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -66,6 +67,7 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
+    navController: NavHostController,
     viewModel: MainViewModel,
     dashboardViewModel: DashboardViewModel,
     scheduleViewModel: ScheduledTransactionsViewModel,
@@ -264,17 +266,11 @@ fun MainScreen(
                 2 -> ScheduleScreen(scheduleViewModel)
                 else -> BudgetListScreen(
                     viewModel = budgetsViewModel,
-                    onDetails = {
-//                        navController.navigate(Screen.BudgetDetails.details(it))
-                    },
-                    onAdd = {
-//                        navController.navigate(Screen.BudgetEdit.route)
-                    },
-                    onEdit = {
-//                        navController.navigate(Screen.BudgetEdit.edit(it))
-                    },
+                    onDetails = { navController.navigate(Screen.BudgetDetails.details(it)) },
+                    onAdd = { navController.navigate(Screen.BudgetEdit.route) },
+                    onEdit = { navController.navigate(Screen.BudgetEdit.edit(it)) },
                     onDelete = { id, name ->
-//                        navController.navigate(Screen.BudgetDelete.delete(id, name))
+                        navController.navigate(Screen.BudgetDelete.delete(id, name))
                     },
                     additionalActions = additionalActions,
                     onCloseMenu = { menuExpanded = false }
