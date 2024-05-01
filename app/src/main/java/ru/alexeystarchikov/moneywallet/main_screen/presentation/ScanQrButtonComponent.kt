@@ -38,7 +38,7 @@ fun ScanQrButtonComponent(viewModel: MainViewModel) {
                         viewModel.fulfillProVersion(it)
                         if (it)
                             startScanQrCode(localContext as FragmentActivity)
-                    }
+                    }.also { it.purchaseProVersion() }
                 }) {
                     Text(stringResource(id = R.string.dialog_ok))
                 }

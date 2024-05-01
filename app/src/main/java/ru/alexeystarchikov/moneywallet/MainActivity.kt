@@ -77,7 +77,7 @@ class MainActivity : ComposableActivityBase() {
     @Inject
     lateinit var dashboardStorage: DashboardTotalsStorage
 
-//    private lateinit var viewPager: ViewPager2
+    //    private lateinit var viewPager: ViewPager2
     private lateinit var prevMenuItem: MenuItem
     private val mEventsReceiver = EventsReceiver()
     private lateinit var billingHelper: BillingHelper
@@ -222,13 +222,11 @@ class MainActivity : ComposableActivityBase() {
                     .setTitle(R.string.prefs_purchase_unlock_title)
                     .setMessage(R.string.qrcode_not_available_in_free_version)
                     .setPositiveButton(R.string.dialog_purchase) { _, _ ->
-//                        mBillingHelper = BillingHelper(this)
-//                            .setOnPurchaseListener {
-//                                PreferencesHelper.fulfillProVersion(this, it)
-//                                if (it) startScanQrCode(this)
-//                                mBillingHelper = null
-//                            }
-//                            .also { it.purchaseProVersion() }
+                        billingHelper.setOnPurchaseListener {
+                            preferenceAccessor.fulfillProVersion(it)
+                            if (it) startScanQrCode(this)
+                        }
+                            .also { it.purchaseProVersion() }
                     }
                     .setNegativeButton(R.string.dialog_no, null)
                     .show()
@@ -285,39 +283,6 @@ class MainActivity : ComposableActivityBase() {
 //        super.onSaveInstanceState(outState)
 //        outState.putInt(SELECTED_TAB_ID, viewPager.currentItem)
 //    }
-
-     fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        lastPress = 0
-        backpressToast?.cancel()
-        return when (menuItem.itemId) {
-//            R.id.synchronize -> {
-//                try {
-//                    val info = SynchronizationWorker.getWorkInfos(this)
-//                    if (info.any { it.state == WorkInfo.State.RUNNING }) {
-//                        Snackbar.make(
-//                            findViewById<View>(android.R.id.content).rootView,
-//                            "Already running sync",
-//                            Snackbar.LENGTH_LONG
-//                        )
-//                            .show()
-//                        return true
-//                    }
-//                } catch (ignored: ExecutionException) {
-//                }
-//
-//                SynchronizationWorker.launchOnce(
-//                    this,
-//                    userId = authWrapper.userId,
-//                    authHeader = authWrapper.authHeader,
-//                    wifiOnly = false
-//                )
-//
-//                true
-//            }
-
-            else -> false
-        }
-    }
 
     override fun onResume() {
         super.onResume()
