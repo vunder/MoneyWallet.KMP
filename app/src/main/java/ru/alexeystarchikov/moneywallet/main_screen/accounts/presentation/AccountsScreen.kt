@@ -32,7 +32,7 @@ fun AccountsScreen(
     viewModel: AccountListViewModel,
     groupsViewModel: AccountGroupListViewModel,
     additionalActions: SnapshotStateMap<Int, @Composable (ColumnScope.() -> Unit)>,
-    onCloseMenu:()->Unit
+    onCloseMenu: () -> Unit
 ) {
     val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
     var reorder by remember { mutableStateOf(false) }
