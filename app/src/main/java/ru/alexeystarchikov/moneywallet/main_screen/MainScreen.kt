@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.main_screen
 
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -42,6 +41,9 @@ import ru.alexeystarchikov.moneywallet.appAbout.AppAboutActivity
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsScreen
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
@@ -54,13 +56,15 @@ import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalAnimationGraphicsApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     viewModel: MainViewModel,
     dashboardViewModel: DashboardViewModel,
     scheduleViewModel: ScheduledTransactionsViewModel,
-    budgetsViewModel: BudgetsViewModel
+    budgetsViewModel: BudgetsViewModel,
+    accountListViewModel: AccountListViewModel,
+    accountGroupsViewModel: AccountGroupListViewModel
 ) {
     var navigationSelectedItem by rememberSaveable { mutableIntStateOf(0) }
 
@@ -227,7 +231,7 @@ fun MainScreen(
         Box(Modifier.padding(innerPaddings)) {
             when (navigationSelectedItem) {
                 0 -> DashboardScreen(dashboardViewModel, scheduleViewModel, budgetsViewModel)
-                1 -> Text("accounts")
+                1 -> AccountsScreen(accountListViewModel, accountGroupsViewModel)
                 2 -> Text("schedule")
                 else -> Text("budgets")
             }
