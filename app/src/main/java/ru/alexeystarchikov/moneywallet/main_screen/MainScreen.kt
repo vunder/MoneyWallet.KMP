@@ -169,6 +169,7 @@ fun MainScreen(
                         DropdownMenuItem(
                             text = { ContextMenuText(stringResource(id = R.string.title_activity_reports)) },
                             onClick = {
+                                menuExpanded = false
                                 val reportsIntent =
                                     Intent(localContext, ReportsActivity::class.java)
                                 localContext.startActivity(reportsIntent)
@@ -177,6 +178,7 @@ fun MainScreen(
                         DropdownMenuItem(
                             text = { ContextMenuText(stringResource(id = R.string.title_activity_currencies)) },
                             onClick = {
+                                menuExpanded = false
                                 val currenciesIntent =
                                     Intent(localContext, CurrencyListActivity::class.java)
                                 localContext.startActivity(currenciesIntent)
@@ -185,6 +187,7 @@ fun MainScreen(
                         DropdownMenuItem(
                             text = { ContextMenuText(stringResource(id = R.string.prefs_activity_title)) },
                             onClick = {
+                                menuExpanded = false
                                 val settingsIntent =
                                     Intent(localContext, SettingsActivity::class.java)
                                 localContext.startActivity(settingsIntent)
@@ -193,6 +196,7 @@ fun MainScreen(
                         DropdownMenuItem(
                             text = { ContextMenuText(stringResource(id = R.string.catalogs_activity_title)) },
                             onClick = {
+                                menuExpanded = false
                                 val catalogsIntent =
                                     Intent(localContext, CatalogsActivity::class.java)
                                 localContext.startActivity(catalogsIntent)
@@ -201,6 +205,7 @@ fun MainScreen(
                         DropdownMenuItem(
                             text = { ContextMenuText(stringResource(id = R.string.loan_calculator_title)) },
                             onClick = {
+                                menuExpanded = false
                                 val loanCalculatorIntent =
                                     LoanCalculatorActivity.newIntent(localContext)
                                 localContext.startActivity(loanCalculatorIntent)
@@ -209,6 +214,7 @@ fun MainScreen(
                         DropdownMenuItem(
                             text = { ContextMenuText(stringResource(id = R.string.calendar_view_title)) },
                             onClick = {
+                                menuExpanded = false
                                 val calendarIntent =
                                     Intent(localContext, CalendarViewActivity::class.java)
                                 localContext.startActivity(calendarIntent)
@@ -217,6 +223,7 @@ fun MainScreen(
                         DropdownMenuItem(
                             text = { ContextMenuText(stringResource(id = R.string.transactions_on_map)) },
                             onClick = {
+                                menuExpanded = false
                                 localContext.startActivity(
                                     Intent(
                                         localContext,
@@ -228,6 +235,7 @@ fun MainScreen(
                         DropdownMenuItem(
                             text = { ContextMenuText(stringResource(id = R.string.prefs_about)) },
                             onClick = {
+                                menuExpanded = false
                                 val appAboutActivity = AppAboutActivity.newIntent(localContext)
                                 localContext.startActivity(appAboutActivity)
                             }
