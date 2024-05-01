@@ -112,7 +112,7 @@ class AccountGroupListViewModelUnitTest {
 
         sut.accountGroups.first()
 
-        verify {
+        verify(exactly = 1) {
             accountDaoMock.getBalance(any<UUID>())
             accountDaoMock.update(any<Account>())
         }
