@@ -8,6 +8,7 @@ import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -134,7 +135,7 @@ class AccountGroupListViewModelUnitTest {
             )
         )
 
-        val groups = sut.accountGroups.first()
+        val groups = sut.accountGroups.drop(1).first()
 
         Assertions.assertEquals(
             BigDecimal(1),

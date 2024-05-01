@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
@@ -147,7 +148,7 @@ class AccountListViewModelUnitTest {
             )
         )
 
-        val accounts = sut.accounts.first()
+        val accounts = sut.accounts.drop(1).first()
 
         Assertions.assertEquals(
             BigDecimal(1),
@@ -184,7 +185,7 @@ class AccountListViewModelUnitTest {
             )
         )
 
-        val accounts = sut.accounts.first()
+        val accounts = sut.accounts.drop(1).first()
 
         Assertions.assertEquals(
             3,
@@ -214,7 +215,7 @@ class AccountListViewModelUnitTest {
         )
         _showClosedAccountsFlow.update { true }
 
-        val accounts = sut.accounts.first()
+        val accounts = sut.accounts.drop(1).first()
 
         Assertions.assertEquals(
             3,
@@ -244,7 +245,7 @@ class AccountListViewModelUnitTest {
         )
         _showClosedAccountsFlow.update { false }
 
-        val accounts = sut.accounts.first()
+        val accounts = sut.accounts.drop(1).first()
 
         Assertions.assertEquals(
             2,

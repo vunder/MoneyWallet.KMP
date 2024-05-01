@@ -142,7 +142,7 @@ fun AccountsScreen(
             onLongClick = { selectedAccount = it }
         )
     } else {
-        val groups by groupsViewModel.accountGroupsCached.collectAsState()
+        val groups by groupsViewModel.accountGroups.collectAsState()
 
         var group2Delete by remember { mutableStateOf<AccountGroupUiModel?>(null) }
         if (group2Delete != null) {
