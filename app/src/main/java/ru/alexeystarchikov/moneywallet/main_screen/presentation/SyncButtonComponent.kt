@@ -34,7 +34,7 @@ fun SyncButtonComponent(viewModel: MainViewModel) {
         val authState by viewModel.authState.collectAsState(initial = AuthState.None)
         SyncButton(
             isRunning = running,
-            enabled = authState == AuthState.SignedIn,
+            enabled = authState == AuthState.SignedIn && !running,
             onClick = {
                 try {
                     val info = SynchronizationWorker.getWorkInfos(localContext)
