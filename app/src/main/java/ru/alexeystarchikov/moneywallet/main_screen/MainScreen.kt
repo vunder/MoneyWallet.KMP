@@ -55,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.Dashbo
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.ScanQrButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.ScheduleScreen
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -258,7 +259,7 @@ fun MainScreen(
                     onCloseMenu = { menuExpanded = false }
                 )
 
-                2 -> Text("schedule")
+                2 -> ScheduleScreen(scheduleViewModel)
                 else -> Text("budgets")
             }
         }

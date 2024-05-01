@@ -65,7 +65,7 @@ import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, FlowPreview::class)
 @Composable
-fun ScheduleContentScreen(
+fun ScheduleContent(
     schedules: ImmutableList<ScheduleGroup>,
     hasNoAccounts: () -> Boolean,
     needAskScheduleExecution: () -> Boolean,
@@ -341,7 +341,7 @@ fun ScheduleContentScreen(
 @Composable
 private fun PreviewScheduleContentScreen() {
     AppTheme {
-        ScheduleContentScreen(
+        ScheduleContent(
             schedules = persistentListOf(),
             hasNoAccounts = { false },
             needAskScheduleExecution = { false },
