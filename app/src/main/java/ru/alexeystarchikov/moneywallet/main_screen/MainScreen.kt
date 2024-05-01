@@ -50,6 +50,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountL
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsScreen
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.DashboardScreen
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.ScanQrButtonComponent
@@ -260,7 +262,24 @@ fun MainScreen(
                 )
 
                 2 -> ScheduleScreen(scheduleViewModel)
-                else -> Text("budgets")
+                else -> BudgetListScreen(
+                    viewModel = budgetsViewModel,
+                    onDetails = {
+//                        navController.navigate(Screen.BudgetDetails.details(it))
+                    },
+                    onAdd = {
+//                        navController.navigate(Screen.BudgetEdit.route)
+                    },
+                    onEdit = {
+//                        navController.navigate(Screen.BudgetEdit.edit(it))
+                    },
+                    onDelete = { id, name ->
+//                        navController.navigate(Screen.BudgetDelete.delete(id, name))
+                    },
+                    additionalActions = additionalActions,
+                    onCloseMenu = { menuExpanded = false }
+                )
+
             }
         }
     }

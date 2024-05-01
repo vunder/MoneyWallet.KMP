@@ -50,18 +50,18 @@ fun BudgetsNavigation(
         modifier = modifier,
         startDestination = Screen.BudgetsList.route
     ) {
-        composable(route = Screen.BudgetsList.route) {
-            BudgetListScreen(
-                viewModel = viewModel,
-                onDetails = { navController.navigate(Screen.BudgetDetails.details(it)) },
-                onAdd = { navController.navigate(Screen.BudgetEdit.route) },
-                onEdit = { navController.navigate(Screen.BudgetEdit.edit(it)) },
-                onDelete = { id, name ->
-                    navController.navigate(Screen.BudgetDelete.delete(id, name))
-                },
-                onNavigateBack = onNavigateBack
-            )
-        }
+//        composable(route = Screen.BudgetsList.route) {
+//            BudgetListScreen(
+//                viewModel = viewModel,
+//                onDetails = { navController.navigate(Screen.BudgetDetails.details(it)) },
+//                onAdd = { navController.navigate(Screen.BudgetEdit.route) },
+//                onEdit = { navController.navigate(Screen.BudgetEdit.edit(it)) },
+//                onDelete = { id, name ->
+//                    navController.navigate(Screen.BudgetDelete.delete(id, name))
+//                },
+//                onNavigateBack = onNavigateBack
+//            )
+//        }
 
         composable(
             route = Screen.BudgetDetails.route + "/{budgetId}",
