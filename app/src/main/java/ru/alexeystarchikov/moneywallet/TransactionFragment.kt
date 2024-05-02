@@ -319,7 +319,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                         .setPositiveButton(R.string.dialog_purchase) { _, _ ->
                             mBillingHelper = BillingHelper(requireActivity())
                                 .setOnPurchaseListener {
-                                    PreferencesHelper.fulfillProVersion(requireContext(), it)
+                                    preferenceAccessor.fulfillProVersion(it)
                                     if (it) startScanQrCode(requireActivity())
                                     mBillingHelper = null
                                 }

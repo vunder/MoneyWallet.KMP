@@ -39,7 +39,6 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
 import java.io.StringReader
 import java.math.BigDecimal
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.xml.parsers.DocumentBuilderFactory
@@ -708,17 +707,6 @@ object PreferencesHelper {
         //Removing review data
         CoroutineScope(Dispatchers.IO).launch {
             dashboardStorage.reset()
-        }
-    }
-
-    fun fulfillProVersion(context: Context, fulfilled: Boolean) {
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        sharedPreferences.edit {
-            putBoolean(PRO_VERSION_AVAILABILITY, fulfilled)
-            if (fulfilled)
-                putLong(PRO_VERSION_LAST_CHECK, Date().time)
-            else
-                remove(PRO_VERSION_LAST_CHECK)
         }
     }
 
