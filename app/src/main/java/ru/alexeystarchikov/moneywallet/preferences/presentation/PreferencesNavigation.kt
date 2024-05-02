@@ -448,8 +448,8 @@ fun PreferencesNavigation(
                 isProVersion = isProVersion,
                 purchaseStatus = proVersionStatus,
                 isRussian = viewModel.isRussian,
-                onRequestPurchase = { billingHelper.checkPurchase() },
-                onRestorePurchase = { billingHelper.purchaseProVersion() }
+                onRequestPurchase = { billingHelper.purchaseProVersion() },
+                onRestorePurchase = { billingHelper.checkPurchase() }
             )
         }
 

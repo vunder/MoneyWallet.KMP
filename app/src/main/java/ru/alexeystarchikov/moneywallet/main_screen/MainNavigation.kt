@@ -58,8 +58,8 @@ fun MainNavigation(
                 isProVersion = isProVersion,
                 purchaseStatus = proVersionStatus,
                 isRussian = mainViewModel.isRussian,
-                onRequestPurchase = { billingHelper.checkPurchase() },
-                onRestorePurchase = { billingHelper.purchaseProVersion() },
+                onRequestPurchase = { billingHelper.purchaseProVersion() },
+                onRestorePurchase = { billingHelper.checkPurchase() },
                 onGoBack = onGoBack
             )
         }
