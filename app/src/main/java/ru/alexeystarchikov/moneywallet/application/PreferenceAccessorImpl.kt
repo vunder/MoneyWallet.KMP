@@ -351,7 +351,7 @@ class PreferenceAccessorImpl(
 
     override val proVersionStatus: PurchaseStatus
         get() {
-//            if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
+            if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
 
             val calendar = Calendar.getInstance(Locale.getDefault())
             calendar.add(Calendar.DATE, -7)
