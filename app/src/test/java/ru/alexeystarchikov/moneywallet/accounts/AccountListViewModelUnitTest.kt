@@ -111,67 +111,6 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
-    @Disabled
-    fun accountsFetch_shouldUpdateNullBalance() = runTest {
-        every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(1)
-        _allWithCurrency.emit(
-            listOf(
-                AccountWithCurrency().apply {
-                    account = Account(name = "a1", balance = null)
-                    currency = Currency()
-                },
-                AccountWithCurrency().apply {
-                    account = Account(name = "a2", balance = BigDecimal(15))
-                    currency = Currency()
-                }
-            )
-        )
-        _allWithCurrency.emit(emptyList())
-
-        sut.accounts.first()
-
-        verify {
-            accountDaoMock.getBalance(any<UUID>())
-            accountDaoMock.update(any<Account>())
-        }
-    }
-
-    @Test
-    @Disabled
-    fun accountsFetch_shouldReturnAccounts_whenAllBalanceNotNull() = runTest {
-        _allWithCurrency.emit(
-            listOf(
-                AccountWithCurrency().apply {
-                    account = Account(name = "a1", balance = BigDecimal(1))
-                    currency = Currency()
-                },
-                AccountWithCurrency().apply {
-                    account = Account(name = "a2", balance = BigDecimal(2))
-                    currency = Currency()
-                }
-            )
-        )
-
-        val accounts = sut.accounts.drop(1).first()
-
-        Assertions.assertEquals(
-            BigDecimal(1),
-            accounts[0].balance.value,
-            "First account has wrong balance"
-        )
-        Assertions.assertEquals(
-            BigDecimal(2),
-            accounts[1].balance.value,
-            "Second account has wrong balance"
-        )
-        verify(exactly = 0) {
-            accountDaoMock.getBalance(any<UUID>())
-            accountDaoMock.update(any<Account>())
-        }
-    }
-
-    @Test
-    @Disabled
     fun accountsFetch_shouldReturnAllAccounts_byDefault() = runTest {
         _allWithCurrency.emit(
             listOf(
