@@ -36,8 +36,6 @@ interface TransactionPreferenceAccessor {
     val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>
 
     // QR
-    var showQrScanIcon: Boolean
-    val showQrScanIconFlow: Flow<Boolean>
     var fillSplitsFromReceipt: Boolean
     val fillSplitsFromReceiptFlow: Flow<Boolean>
     var fnsLogin: String?

@@ -39,4 +39,6 @@ interface ApplicationPreferenceAccessor {
     // Runtime - Transactions
     var preserveDecimals: Boolean
     val preserveDecimalsFlow: Flow<Boolean>
+    var showQrScanIcon: Boolean
+    val showQrScanIconFlow: Flow<Boolean>
 }

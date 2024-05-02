@@ -43,6 +43,7 @@ class ApplicationPreferenceAccessorImpl(
     private val _showAccountGroupsFlow = MutableStateFlow(0)
     // Runtime - Transactions
     private val _preserveDecimalsFlow = MutableStateFlow(0)
+    private val _showQrScanIconFlow = MutableStateFlow(0)
 
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
@@ -239,6 +240,16 @@ class ApplicationPreferenceAccessorImpl(
     override val preserveDecimalsFlow: Flow<Boolean>
         get() = _preserveDecimalsFlow.map { preserveDecimals }
 
+    override var showQrScanIcon: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, true)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, value)
+            }
+        }
+    override val showQrScanIconFlow: Flow<Boolean>
+        get() = _showQrScanIconFlow.map { showQrScanIcon }
+
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
     }
@@ -259,6 +270,7 @@ class ApplicationPreferenceAccessorImpl(
             PreferencesHelper.BUDGETS_ORDER -> _budgetsOrderFlow.update { it + 1 }
             PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS -> _showAccountGroupsFlow.update { it + 1 }
             PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimalsFlow.update { it + 1 }
+            PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE -> _showQrScanIconFlow.update { it + 1 }
         }
     }
 }
