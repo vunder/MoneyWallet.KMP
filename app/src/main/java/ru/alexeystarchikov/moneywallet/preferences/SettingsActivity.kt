@@ -76,6 +76,10 @@ class SettingsActivity :
             authWrapper = authWrapper,
             scope = lifecycleScope
         )
+        if (savedInstanceState == null) {
+            billingHelper?.onNewIntent(intent)
+            subscriptionHelper?.onNewIntent(intent)
+        }
 
         addOnNewIntentListener {
             billingHelper?.onNewIntent(it)

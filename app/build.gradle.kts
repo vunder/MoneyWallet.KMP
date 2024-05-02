@@ -179,7 +179,7 @@ android {
         compose = true
     }
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.12"
+        kotlinCompilerExtensionVersion = "1.5.13"
     }
     // Configuring release uploads
     playConfigs {
@@ -341,7 +341,6 @@ dependencies {
     implementation(libs.exifinterface)
     implementation(libs.work.runtime.ktx)
     implementation(libs.biometric)
-    implementation(libs.viewpager2)
     implementation(libs.activity.ktx)
     implementation(libs.fragment.ktx)
     implementation(libs.paging.runtime.ktx)

@@ -173,6 +173,8 @@ class MainActivity : ComposableActivityBase() {
                 preferenceAccessor.fulfillProVersion(it)
             }
         }
+        if (savedInstanceState == null)
+            billingHelper.onNewIntent(intent)
 
 //        val navigation = findViewById<BottomNavigationView>(R.id.main_navigation)
 //        navigation.setOnItemSelectedListener { menuItem: MenuItem -> changeCurrentTab(menuItem.itemId) }
