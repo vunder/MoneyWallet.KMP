@@ -27,11 +27,11 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.AccountAdapter
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountGroupEditBinding
 import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -48,7 +48,7 @@ class AccountGroupEditFragment : FragmentBase() {
     lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
-    lateinit var preferenceAccessor: PreferenceAccessor
+    lateinit var preferenceAccessor: ApplicationPreferenceAccessor
 
     private lateinit var mAdapter: AccountAdapter
     private val mViewModel: AccountGroupEditViewModel by activityViewModels()

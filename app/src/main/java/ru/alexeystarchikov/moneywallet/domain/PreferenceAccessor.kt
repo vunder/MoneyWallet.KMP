@@ -21,10 +21,6 @@ interface PreferenceAccessor {
     var lockInBackground: Boolean
     val lockInBackgroundFlow: Flow<Boolean>
 
-    // Transactions
-    var preserveDecimals: Boolean
-    val preserveDecimalsFlow: Flow<Boolean>
-
     // Confirmations
     var exitConfirmation: Boolean
     val exitConfirmationFlow: Flow<Boolean>
@@ -66,22 +62,6 @@ interface PreferenceAccessor {
     val isProVersion: Boolean
     val isProVersionFlow: Flow<Boolean>
     fun fulfillProVersion(fulfilled: Boolean)
-
-    var lastUsedCategoryId: UUID
-    fun resetLastUsedCategory()
-    var lastUsedTransferAccountId: UUID
-    fun resetLastUsedTransferAccount()
-    var lastUsedAccountId: UUID
-    fun resetLastUsedAccount()
-    var lastUsedProjectId: UUID
-    var accountsOrder: List<UUID>
-    val accountsOrderFlow: Flow<List<UUID>>
-    var budgetsOrder: List<UUID>
-    val budgetsOrderFlow: Flow<List<UUID>>
-    var showClosedAccounts: Boolean
-    val showClosedAccountsFlow: Flow<Boolean>
-    var showAccountGroups: Boolean
-    val showAccountGroupsFlow: Flow<Boolean>
 
     var exportDateFormat: String
     var exportDecimalSeparator: String

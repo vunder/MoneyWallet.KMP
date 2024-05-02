@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -43,7 +44,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ExportToDataViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: PreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
     private val _selectedAccount = MutableStateFlow<AccountWithCurrency?>(null)
@@ -56,8 +58,8 @@ class ExportToDataViewModel @Inject constructor(
 
     val accounts = database.accountRepo.allWithCurrencyAndBalance
         .map { list ->
-            val showClosedAccounts = preferenceAccessor.showClosedAccounts
-            val preserveDecimals = preferenceAccessor.preserveDecimals
+            val showClosedAccounts = appPreferenceAccessor.showClosedAccounts
+            val preserveDecimals = appPreferenceAccessor.preserveDecimals
             list
                 .filter { showClosedAccounts || it.account.isOpen }
                 .onEach { it.currency.setPreserveDecimals(preserveDecimals) }

@@ -26,10 +26,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -54,6 +55,7 @@ enum class DaysEnum(val days: Int) {
 @HiltViewModel
 class DatabasePreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     @Named("GenericCloudStorageAuthenticator") private val authenticator: AuthLayerWrapper,
     val database: MoneyWalletDatabase,
     workDb: WorkDatabase,
@@ -228,7 +230,7 @@ class DatabasePreferencesViewModel @Inject constructor(
                 clearTable(db, "BudgetProject")
                 clearTable(db, "BudgetReceiver")
                 clearTable(db, "Budget")
-                preferenceAccessor.budgetsOrder = emptyList()
+                appPreferenceAccessor.budgetsOrder = emptyList()
             }
             if (helper.categoriesData || helper.projectsData || helper.receiversData) {
                 if (!helper.transactionsData) {
@@ -310,7 +312,7 @@ class DatabasePreferencesViewModel @Inject constructor(
             }
             if (helper.accountsData) {
                 clearTable(db, "Account")
-                preferenceAccessor.accountsOrder = emptyList()
+                appPreferenceAccessor.accountsOrder = emptyList()
             }
             if (helper.currenciesData) {
                 clearTable(db, "CurrencyRate")

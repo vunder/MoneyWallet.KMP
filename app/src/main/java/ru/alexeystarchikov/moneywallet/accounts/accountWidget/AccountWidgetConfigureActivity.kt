@@ -45,7 +45,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -62,7 +62,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     lateinit var database: MoneyWalletDatabase
 
     @Inject
-    lateinit var preferenceAccessor: PreferenceAccessor
+    lateinit var preferenceAccessor: ApplicationPreferenceAccessor
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
