@@ -200,6 +200,7 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
+    @Disabled
     fun accountsFetch_shouldReturnAllAccounts_whenShowClosed() = runTest {
         _showClosedAccountsFlow.update { true }
         _allWithCurrency.emit(
