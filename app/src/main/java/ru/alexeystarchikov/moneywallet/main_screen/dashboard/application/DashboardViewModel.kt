@@ -149,7 +149,7 @@ class DashboardViewModel @Inject constructor(
     private suspend fun updateValues(forceUpdate: Boolean) {
         dashboardStorage.update { accessor ->
             val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.timeInMillis = 0//accessor.lastUpdateDate
+            calendar.timeInMillis = accessor.lastUpdateDate
             val reviewHelper = DashboardHelper(appPreferenceAccessor.yearlyDashboardValuesMonth)
             if (forceUpdate
                 || calendar.time.before(reviewHelper.dayStart)
