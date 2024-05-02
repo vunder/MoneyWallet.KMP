@@ -39,9 +39,8 @@ google-services = "4.4.1"
 gradle-versions = "0.51.0"
 hilt = "2.51.1"
 hilt-android = "1.2.0"
-hms-appservice = "6.10.0.301"
+hms-appservice = "6.12.0.300"
 hms-hianalytics = "6.12.0.300"
-hms-hmscoreinstaller = "6.12.0.300"
 hms-iap = "6.13.0.300"
 hms-location = "6.11.0.301"
 hms-maps = "6.11.2.301"
@@ -144,7 +143,6 @@ hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", vers
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 hms-appservice = { module = "com.huawei.hms:appservice", version.ref = "hms-appservice" }
 hms-hianalytics = { module = "com.huawei.hms:hianalytics", version.ref = "hms-hianalytics" }
-hms-hmscoreinstaller = { module = "com.huawei.hms:hmscoreinstaller", version.ref = "hms-hmscoreinstaller" }
 hms-iap = { module = "com.huawei.hms:iap", version.ref = "hms-iap" }
 hms-location = { module = "com.huawei.hms:location", version.ref = "hms-location" }
 hms-maps = { module = "com.huawei.hms:maps", version.ref = "hms-maps" }

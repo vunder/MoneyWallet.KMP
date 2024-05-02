@@ -424,8 +424,6 @@ dependencies {
 
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
-    // to prompt to download HMS Core (https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/integrate-sdk-installer-0000001271165922)
-    huaweiImplementation(libs.hms.hmscoreinstaller)
     huaweiImplementation(libs.hms.location)
     huaweiImplementation(libs.hms.maps)
     huaweiImplementation(libs.hms.iap)
