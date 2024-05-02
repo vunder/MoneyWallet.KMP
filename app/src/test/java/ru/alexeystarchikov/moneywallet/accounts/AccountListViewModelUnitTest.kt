@@ -112,6 +112,7 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun accountsFetch_shouldReturnAllAccounts_byDefault() = runTest {
+        _allWithCurrency.emit(emptyList())
         _allWithCurrency.emit(
             listOf(
                 AccountWithCurrency().apply {
