@@ -65,32 +65,33 @@ class SubscriptionHelper(
         activity: Activity,
         onError: (String) -> Unit
     ) {
-        RuStoreBillingClient.checkPurchasesAvailability(activity)
-            .addOnSuccessListener { result ->
-                when (result) {
-                    FeatureAvailabilityResult.Available -> {
-                        // Process purchases available
-                        doCreateClient(activity, onError)
-                    }
-
-                    is FeatureAvailabilityResult.Unavailable -> {
-                        CrashesHelper.logError(
-                            result.cause,
-                            "SubscriptionHelper.checkPurchasesAvailability.addOnSuccessListener"
-                        )
-                        onError("RuStore is not available")
-                        errorHandler?.invoke()
-                    }
-                }
-            }
-            .addOnFailureListener { throwable ->
-                CrashesHelper.logError(
-                    throwable,
-                    "SubscriptionHelper.checkPurchasesAvailability"
-                )
-                onError("Exception while checking RuStore from SubscriptionHelper")
-                errorHandler?.invoke()
-            }
+        doCreateClient(activity, onError)
+//        RuStoreBillingClient.checkPurchasesAvailability(activity)
+//            .addOnSuccessListener { result ->
+//                when (result) {
+//                    FeatureAvailabilityResult.Available -> {
+//                        // Process purchases available
+//                        doCreateClient(activity, onError)
+//                    }
+//
+//                    is FeatureAvailabilityResult.Unavailable -> {
+//                        CrashesHelper.logError(
+//                            result.cause,
+//                            "SubscriptionHelper.checkPurchasesAvailability.addOnSuccessListener"
+//                        )
+//                        onError("RuStore is not available")
+//                        errorHandler?.invoke()
+//                    }
+//                }
+//            }
+//            .addOnFailureListener { throwable ->
+//                CrashesHelper.logError(
+//                    throwable,
+//                    "SubscriptionHelper.checkPurchasesAvailability"
+//                )
+//                onError("Exception while checking RuStore from SubscriptionHelper")
+//                errorHandler?.invoke()
+//            }
     }
 
     private fun doCreateClient(
