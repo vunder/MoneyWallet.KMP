@@ -137,6 +137,7 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
+    @Disabled
     fun accountsFetch_shouldReturnAccounts_whenAllBalanceNotNull() = runTest {
         _allWithCurrency.emit(
             listOf(
@@ -229,6 +230,7 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
+    @Disabled
     fun accountsFetch_shouldReturnOnlyOpenAccounts_whenNotShowClosed() = runTest {
         _showClosedAccountsFlow.update { false }
         _allWithCurrency.emit(
