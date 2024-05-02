@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
+import java.math.RoundingMode
 
 class AccountUiModelFactoryImpl(
     private val database: MoneyWalletDatabase,
@@ -43,7 +44,7 @@ class AccountUiModelFactoryImpl(
                     else
                         AccountBalance.ZERO,
                     creditUsage = if (creditLimit != BigDecimal.ZERO)
-                        available.divide(creditLimit).abs().toFloat()
+                        available.divide(creditLimit, currency.digits, RoundingMode.HALF_UP).abs().toFloat()
                     else
                         null,
                     isOpen = account.isOpen,
