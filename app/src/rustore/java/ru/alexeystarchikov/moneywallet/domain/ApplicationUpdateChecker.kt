@@ -4,6 +4,7 @@ import android.app.Activity
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.rustore.sdk.appupdate.manager.factory.RuStoreAppUpdateManagerFactory
 import ru.rustore.sdk.appupdate.model.AppUpdateOptions
+import ru.rustore.sdk.appupdate.model.AppUpdateType
 import ru.rustore.sdk.appupdate.model.InstallStatus
 import ru.rustore.sdk.appupdate.model.UpdateAvailability
 import ru.rustore.sdk.core.exception.RuStoreConnectionTimeout
@@ -20,7 +21,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                             updateManager.registerListener { state ->
                                 if (state.installStatus == InstallStatus.DOWNLOADED) {
                                     updateManager
-                                        .completeUpdate()
+                                        .completeUpdate(AppUpdateOptions.Builder().appUpdateType(AppUpdateType.IMMEDIATE).build())
                                         .addOnFailureListener { throwable ->
                                             CrashesHelper.logError(throwable, "RuStore.completeUpdate(PENDING)")
                                         }
@@ -29,7 +30,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                             updateManager
                                 .startUpdateFlow(
                                     info,
-                                    AppUpdateOptions.Builder().build()
+                                    AppUpdateOptions.Builder().appUpdateType(AppUpdateType.IMMEDIATE).build()
                                 )
                                 .addOnSuccessListener { resultCode ->
 
@@ -44,7 +45,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
 
                         InstallStatus.DOWNLOADED -> {
                             updateManager
-                                .completeUpdate()
+                                .completeUpdate(AppUpdateOptions.Builder().appUpdateType(AppUpdateType.IMMEDIATE).build())
                                 .addOnFailureListener { throwable ->
                                     CrashesHelper.logError(
                                         throwable,

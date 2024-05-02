@@ -330,7 +330,6 @@ dependencies {
 
     //AndroidX
     implementation(libs.core.ktx)
-    implementation(libs.vectordrawable)
     implementation(libs.constraintlayout)
     implementation(libs.constraintlayout.solver)
     implementation(libs.datastore.preferences)
