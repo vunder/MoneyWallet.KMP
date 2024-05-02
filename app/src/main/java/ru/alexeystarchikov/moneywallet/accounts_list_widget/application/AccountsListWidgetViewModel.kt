@@ -4,13 +4,13 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import javax.inject.Inject
 
 @HiltViewModel
 class AccountsListWidgetViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
     val accounts = database.accountRepo.allWithCurrencyAndBalance
         .map { list ->

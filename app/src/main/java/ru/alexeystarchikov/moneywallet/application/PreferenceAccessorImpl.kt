@@ -41,9 +41,6 @@ class PreferenceAccessorImpl(
     private val _protectQuickInputFlow = MutableStateFlow(0)
     private val _lockInBackgroundFlow = MutableStateFlow(0)
 
-    // Transactions
-    private val _preserveDecimalsFlow = MutableStateFlow(0)
-
     // Confirmations
     private val _exitConfirmationFlow = MutableStateFlow(0)
     private val _scheduledTransactionExecutionFlow = MutableStateFlow(0)
@@ -69,12 +66,6 @@ class PreferenceAccessorImpl(
     private val _crashReportsFlow = MutableStateFlow(0)
     private val _autoSendCrashReportsFlow = MutableStateFlow(0)
     private val _sendAnalyticsFlow = MutableStateFlow(0)
-
-    // Runtime - Accounts
-    private val _accountsOrderFlow = MutableStateFlow(0)
-    private val _budgetsOrderFlow = MutableStateFlow(0)
-    private val _showClosedAccountsFlow = MutableStateFlow(0)
-    private val _showAccountGroupsFlow = MutableStateFlow(0)
 
     private val _proVersionStatusFlow = MutableStateFlow(0)
 
@@ -135,16 +126,6 @@ class PreferenceAccessorImpl(
         }
     override val lockInBackgroundFlow: Flow<Boolean>
         get() = _lockInBackgroundFlow.map { lockInBackground }
-
-    override var preserveDecimals: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.PRESERVE_DECIMALS, value)
-            }
-        }
-    override val preserveDecimalsFlow: Flow<Boolean>
-        get() = _preserveDecimalsFlow.map { preserveDecimals }
 
     override var authProvider: AuthProvider
         get() = AuthProvider.valueOf(
@@ -390,106 +371,6 @@ class PreferenceAccessorImpl(
         }
     }
 
-    override var lastUsedCategoryId: UUID
-        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_CATEGORY_ID)
-        set(value) {
-            _preferences.edit {
-                putUUID(PreferencesHelper.LAST_USED_CATEGORY_ID, value)
-            }
-        }
-
-    override fun resetLastUsedCategory() =
-        _preferences.edit { remove(PreferencesHelper.LAST_USED_CATEGORY_ID) }
-
-    override var lastUsedTransferAccountId: UUID
-        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID)
-        set(value) {
-            _preferences.edit {
-                putUUID(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID, value)
-            }
-        }
-
-    override fun resetLastUsedTransferAccount() =
-        _preferences.edit { remove(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID) }
-
-    override var lastUsedAccountId: UUID
-        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
-        set(value) {
-            _preferences.edit {
-                putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, value)
-            }
-        }
-
-    override fun resetLastUsedAccount() =
-        _preferences.edit { remove(PreferencesHelper.LAST_USED_ACCOUNT_ID) }
-
-    override var lastUsedProjectId: UUID
-        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_PROJECT_ID)
-        set(value) = _preferences.edit { putUUID(PreferencesHelper.LAST_USED_PROJECT_ID, value) }
-
-    override var accountsOrder: List<UUID>
-        get() {
-            val valueString = _preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "") ?: ""
-            return valueString
-                .split(",".toRegex())
-                .filter { it.isNotBlank() }
-                .map { it.toUUID() }
-        }
-        set(value) {
-            _preferences.edit {
-                if (value.isNotEmpty())
-                    putString(
-                        PreferencesHelper.ACCOUNTS_ORDER,
-                        value.joinToString(",") { it.asString() })
-                else
-                    remove(PreferencesHelper.ACCOUNTS_ORDER)
-            }
-        }
-    override val accountsOrderFlow: Flow<List<UUID>>
-        get() = _accountsOrderFlow.map { accountsOrder }
-
-    override var budgetsOrder: List<UUID>
-        get() {
-            val valueString = _preferences.getString(PreferencesHelper.BUDGETS_ORDER, "") ?: ""
-            return valueString
-                .split(",".toRegex())
-                .filter { it.isNotBlank() }
-                .map { it.toUUID() }
-        }
-        set(value) {
-            _preferences.edit {
-                if (value.isNotEmpty())
-                    putString(
-                        PreferencesHelper.BUDGETS_ORDER,
-                        value.joinToString(",") { it.asString() })
-                else
-                    remove(PreferencesHelper.BUDGETS_ORDER)
-            }
-        }
-    override val budgetsOrderFlow: Flow<List<UUID>>
-        get() = _budgetsOrderFlow.map { budgetsOrder }
-
-    override var showClosedAccounts: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, value)
-            }
-            appTracerConfigurator.setAnalyticsEnabled(value)
-        }
-    override val showClosedAccountsFlow: Flow<Boolean>
-        get() = _showClosedAccountsFlow.map { showClosedAccounts }
-
-    override var showAccountGroups: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, value)
-            }
-        }
-    override val showAccountGroupsFlow: Flow<Boolean>
-        get() = _showAccountGroupsFlow.map { showAccountGroups }
-
     override var exportDateFormat: String
         get() = _preferences.getString(
             PreferencesHelper.EXPORT_DATE_FORMAT,
@@ -548,7 +429,6 @@ class PreferenceAccessorImpl(
             PreferencesHelper.BIOMETRICS_PROTECTION -> _useBiometricFlow.update { it + 1 }
             PreferencesHelper.PROTECT_QUICK_INPUT -> _protectQuickInputFlow.update { it + 1 }
             PreferencesHelper.LOCK_IN_BACKGROUND -> _lockInBackgroundFlow.update { it + 1 }
-            PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimalsFlow.update { it + 1 }
             PreferencesHelper.APP_EXIT_CONFIRMATION -> _exitConfirmationFlow.update { it + 1 }
             PreferencesHelper.AUTH_PROVIDER -> _authProviderFlow.update { it + 1 }
             PreferencesHelper.SYNC_ENABLED -> _syncEnabledFlow.update { it + 1 }
@@ -567,10 +447,6 @@ class PreferenceAccessorImpl(
             PreferencesHelper.CRASH_REPORTS_ENABLED -> _crashReportsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_AUTO_SEND -> _autoSendCrashReportsFlow.update { it + 1 }
             PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }
-            PreferencesHelper.SHOW_CLOSED_ACCOUNTS -> _showClosedAccountsFlow.update { it + 1 }
-            PreferencesHelper.ACCOUNTS_ORDER -> _accountsOrderFlow.update { it + 1 }
-            PreferencesHelper.BUDGETS_ORDER -> _budgetsOrderFlow.update { it + 1 }
-            PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS -> _showAccountGroupsFlow.update { it + 1 }
             PreferencesHelper.PRO_VERSION_AVAILABILITY, PreferencesHelper.PRO_VERSION_LAST_CHECK -> _proVersionStatusFlow.update { it + 1 }
         }
     }

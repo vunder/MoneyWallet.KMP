@@ -32,8 +32,8 @@ import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_DATE
 import ru.alexeystarchikov.moneywallet.TransactionFragment.Companion.ARG_RECEIPT_INFO
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.CurrencyTransferDialogFragment
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
@@ -78,7 +78,7 @@ import kotlin.math.min
 class TransactionEditViewModel @Inject constructor(
     private val mDatabase: MoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
-    private val preferenceAccessor: PreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
 
@@ -314,9 +314,9 @@ class TransactionEditViewModel @Inject constructor(
             val accountId: UUID = if (arguments.containsKey(ARG_ACCOUNT_ID)) {
                 arguments.getUUID(ARG_ACCOUNT_ID)
             } else {
-                val id = preferenceAccessor.lastUsedAccountId
+                val id = appPreferenceAccessor.lastUsedAccountId
                 if (id.isNotEmpty() && mDatabase.accountDao[id] == null) {
-                    preferenceAccessor.resetLastUsedAccount()
+                    appPreferenceAccessor.resetLastUsedAccount()
                     emptyGuid()
                 } else
                     id

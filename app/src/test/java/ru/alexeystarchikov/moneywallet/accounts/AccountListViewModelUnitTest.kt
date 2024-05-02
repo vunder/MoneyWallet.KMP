@@ -4,7 +4,6 @@ import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -16,7 +15,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
@@ -28,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -38,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import java.math.BigDecimal
-import java.util.UUID
 
 @ExperimentalCoroutinesApi
 class AccountListViewModelUnitTest {
@@ -46,7 +43,7 @@ class AccountListViewModelUnitTest {
     private lateinit var sut: AccountListViewModel
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var currencyRateDaoMock: CurrencyRateDao
-    private lateinit var preferenceAccessor: PreferenceAccessor
+    private lateinit var preferenceAccessor: ApplicationPreferenceAccessor
     private lateinit var dashboardStorage: DashboardTotalsStorage
     private lateinit var accountUiModelFactory: AccountUiModelFactory
     private val _showAccountGroupsFlow = MutableStateFlow(false)
@@ -79,7 +76,7 @@ class AccountListViewModelUnitTest {
         every { dbMock.currencyRateDao } returns currencyRateDaoMock
         val databaseMock = MoneyWalletDatabase(dbMock)
 
-        preferenceAccessor = mockk<PreferenceAccessor> {
+        preferenceAccessor = mockk<ApplicationPreferenceAccessor> {
             every { showAccountGroupsFlow } returns _showAccountGroupsFlow
             every { showAccountGroups } returns false
             every { accountsOrderFlow } returns flowOf(emptyList())

@@ -37,10 +37,10 @@ import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionBinding
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -66,6 +66,9 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
     @Inject
     lateinit var locationObserver: LocationObserver
+
+    @Inject
+    lateinit var applicationPreferenceAccessor: ApplicationPreferenceAccessor
 
     @Inject
     lateinit var transactionPreferenceAccessor: TransactionPreferenceAccessor
@@ -225,7 +228,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         menuInflater.inflate(R.menu.menu_transaction, menu)
-        menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible = transactionPreferenceAccessor.showQrScanIcon
+        menu.findItem(R.id.menu_transaction_scan_qr)?.isVisible = applicationPreferenceAccessor.showQrScanIcon
         optionsMenu = menu
 
         viewLifecycleOwner.lifecycleScope.launch {

@@ -6,13 +6,15 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import javax.inject.Inject
 
 @HiltViewModel
 class TransactionsPreferencesViewModel @Inject constructor(
-    private val preferenceAccessor: TransactionPreferenceAccessor
+    private val preferenceAccessor: TransactionPreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
     val preserveDecimals
         get() = preferenceAccessor.preserveDecimalsFlow
@@ -162,15 +164,15 @@ class TransactionsPreferencesViewModel @Inject constructor(
         get() = preferenceAccessor.isRussian
 
     val showQrScanIcon
-        get() = preferenceAccessor.showQrScanIconFlow
+        get() = appPreferenceAccessor.showQrScanIconFlow
             .stateIn(
                 viewModelScope,
                 SharingStarted.Lazily,
-                preferenceAccessor.showQrScanIcon
+                appPreferenceAccessor.showQrScanIcon
             )
 
     fun setShowQrScanIcon(value: Boolean) {
-        preferenceAccessor.showQrScanIcon = value
+        appPreferenceAccessor.showQrScanIcon = value
     }
 
     val fillSplitsFromReceipt

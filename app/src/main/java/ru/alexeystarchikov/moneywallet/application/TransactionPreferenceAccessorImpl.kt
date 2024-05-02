@@ -34,7 +34,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     private val _transactionTemplateFields = MutableStateFlow(0)
     private val _groupTransactions = MutableStateFlow(0)
     // QR
-    private val _showQrScanIconFlow = MutableStateFlow(0)
     private val _fillSplitsFromReceiptFlow = MutableStateFlow(0)
     private val _fnsLoginFlow = MutableStateFlow(0)
     private val _fnsPasswordFlow = MutableStateFlow(0)
@@ -194,16 +193,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override val groupTransactionsFlow: Flow<Boolean>
         get() = _groupTransactions.map { groupTransactions }
 
-    override var showQrScanIcon: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, value)
-            }
-        }
-    override val showQrScanIconFlow: Flow<Boolean>
-        get() = _showQrScanIconFlow.map { showQrScanIcon }
-
     override var fillSplitsFromReceipt: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false)
         set(value) {
@@ -259,7 +248,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             PreferencesHelper.ACTIVATE_PROJECT_SEARCH -> _activateProjectSearchFlow.update { it + 1 }
             PreferencesHelper.USE_CONTACTS -> _useContactsFlow.update { it + 1 }
             PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER -> _generateTransactionNumberFlow.update { it + 1 }
-            PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE -> _showQrScanIconFlow.update { it + 1 }
             PreferencesHelper.FILL_SPLIT_FROM_RECEIPT -> _fillSplitsFromReceiptFlow.update { it + 1 }
             PreferencesHelper.FNS_LK_LOGIN -> _fnsLoginFlow.update { it + 1 }
             PreferencesHelper.FNS_LK_PASSWORD -> _fnsPasswordFlow.update { it + 1 }

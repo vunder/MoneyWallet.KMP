@@ -10,14 +10,12 @@ import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import javax.inject.Inject
 import javax.inject.Named
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val applicationPreferenceAccessor: ApplicationPreferenceAccessor,
     private val preferenceAccessor: PreferenceAccessor,
     private val database: MoneyWalletDatabase,
@@ -25,13 +23,13 @@ class MainViewModel @Inject constructor(
     private val authWrapper: AuthLayerWrapper
 ) : ViewModel() {
     val showQrScanIcon = combine(
-        transactionPreferenceAccessor.showQrScanIconFlow,
+        applicationPreferenceAccessor.showQrScanIconFlow,
         applicationPreferenceAccessor.languageFlow.map { applicationPreferenceAccessor.isRussian }
     ) { show, lang -> show && lang }
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            transactionPreferenceAccessor.showQrScanIcon && applicationPreferenceAccessor.isRussian
+            applicationPreferenceAccessor.showQrScanIcon && applicationPreferenceAccessor.isRussian
         )
 
     fun isNotProVersion() = !preferenceAccessor.isProVersion

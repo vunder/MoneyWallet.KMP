@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.Settings
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.databinding.DialogAccountSelectionBinding
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -39,7 +40,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
     lateinit var mDatabase: MoneyWalletDatabase
 
     @Inject
-    lateinit var preferenceAccessor: PreferenceAccessor
+    lateinit var preferenceAccessor: ApplicationPreferenceAccessor
 
     private var mAccountSelectionDialogListener: ((Account?) -> Unit)? = null
     private var mAdapter: AccountAdapter? = null
