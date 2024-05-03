@@ -7,7 +7,8 @@ import java.util.*
 @Entity(
     tableName = "TransactionLocation",
     indices = [
-        Index(name = "TransactionLocationIdIndex", value = ["TransactionLocationID"])
+        Index(name = "TransactionLocationIdIndex", value = ["TransactionLocationID"]),
+        Index(name = "TransactionLocationParentIdIndex", value = ["ParentTransactionTransactionID"])
     ]
 )
 @TypeConverters(LocationSourceEnumTypeConverter::class)
