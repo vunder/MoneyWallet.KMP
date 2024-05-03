@@ -190,18 +190,18 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
     private val onBackPressedCallback = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() {
-            Log.d(
-                "account details",
-                "onBackPressedCallback tracker.hasSelection()=${if (::tracker.isInitialized) tracker.hasSelection() else null} mViewModel.hasAnyFilter()=${mViewModel.hasAnyFilter()}"
-            )
-            if (!forceGoBack && ::tracker.isInitialized && tracker.hasSelection()) {
-                tracker.clearSelection()
-            } else if (!forceGoBack && mViewModel.hasAnyFilter()) {
-                mViewModel.resetFilters()
-            } else {
-                this.remove()
-                activity?.onBackPressedDispatcher?.onBackPressed()
-            }
+//            Log.d(
+//                "account details",
+//                "onBackPressedCallback tracker.hasSelection()=${if (::tracker.isInitialized) tracker.hasSelection() else null} mViewModel.hasAnyFilter()=${mViewModel.hasAnyFilter()}"
+//            )
+//            if (!forceGoBack && ::tracker.isInitialized && tracker.hasSelection()) {
+//                tracker.clearSelection()
+//            } else if (!forceGoBack && mViewModel.hasAnyFilter()) {
+//                mViewModel.resetFilters()
+//            } else {
+//                this.remove()
+//                activity?.onBackPressedDispatcher?.onBackPressed()
+//            }
         }
     }
 

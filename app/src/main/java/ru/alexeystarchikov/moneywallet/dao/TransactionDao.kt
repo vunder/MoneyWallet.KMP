@@ -109,20 +109,6 @@ abstract class TransactionDao {
         accountId: UUID,
         filter: String,
         filterMode: TransactionFilterModeEnum
-    ): DataSource.Factory<Int, Transaction> {
-        val parameters: MutableList<Any> = ArrayList()
-        val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
-        val query = SimpleSQLiteQuery(
-            "SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC",
-            parameters.toTypedArray()
-        )
-        return getTransactions(query)
-    }
-
-    fun getForAccount1(
-        accountId: UUID,
-        filter: String,
-        filterMode: TransactionFilterModeEnum
     ): DataSource.Factory<Int, TransactionDetails> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)

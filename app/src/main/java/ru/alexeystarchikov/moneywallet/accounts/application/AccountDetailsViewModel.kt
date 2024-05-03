@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -93,7 +92,7 @@ class AccountDetailsViewModel @Inject constructor(
     val transactions: Flow<PagingData<TransactionUiModel>> = commonParameters
         .combine(_forceUpdate) { source, _ -> source }
         .flatMapLatest {
-            val factory = database.transactionDao.getForAccount1(
+            val factory = database.transactionDao.getForAccount(
                 it.first,
                 it.second,
                 it.third
@@ -258,17 +257,6 @@ class AccountDetailsViewModel @Inject constructor(
                 SharingStarted.Lazily,
                 applicationPrefsAccessor.transactionOperations
             )
-
-
-    fun resetFilters() {
-        Log.d("account details", "resetFilters")
-        setSearchPattern("")
-        setFilter(TransactionFilterModeEnum.None)
-    }
-
-    fun hasSearchPattern() = _searchPattern.value.isNotBlank()
-    fun getSearchPattern() = _searchPattern.value
-    fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
 
     fun setAccountId(accountId: UUID) {
         _accountIdFlow.tryEmit(accountId)
