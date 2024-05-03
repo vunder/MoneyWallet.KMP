@@ -106,7 +106,7 @@ private fun ReceiverListItem(item: Receiver, onClick: () -> Unit, modifier: Modi
     Row(
         modifier = modifier
             .clickable { onClick() }
-            .padding(vertical = 16.dp)
+            .padding(vertical = 12.dp)
     ) {
         Text(
             modifier = Modifier.weight(1f),
