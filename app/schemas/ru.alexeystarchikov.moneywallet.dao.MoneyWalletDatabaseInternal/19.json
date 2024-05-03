@@ -1,0 +1,2044 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 19,
+    "identityHash": "430125692b76237b613cf50ba2c63059",
+    "entities": [
+      {
+        "tableName": "Account",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountID` TEXT NOT NULL, `Name` TEXT NOT NULL, `Type` INTEGER NOT NULL, `CurrencyCurrencyID` TEXT NOT NULL, `Description` TEXT, `IsOpen` INTEGER NOT NULL, `Image` BLOB, `AdditionalInfo` TEXT, `Balance` REAL, `ConsiderBalance` INTEGER NOT NULL, `UserId` TEXT, PRIMARY KEY(`AccountID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "AccountID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "Type",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "currencyId",
+            "columnName": "CurrencyCurrencyID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "Description",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "isOpen",
+            "columnName": "IsOpen",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "image",
+            "columnName": "Image",
+            "affinity": "BLOB",
+            "notNull": false
+          },
+          {
+            "fieldPath": "additionalInfo",
+            "columnName": "AdditionalInfo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "balance",
+            "columnName": "Balance",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "isConsiderBalance",
+            "columnName": "ConsiderBalance",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "AccountID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "AccountCurrencyIndex",
+            "unique": false,
+            "columnNames": [
+              "CurrencyCurrencyID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `AccountCurrencyIndex` ON `${TABLE_NAME}` (`CurrencyCurrencyID`)"
+          },
+          {
+            "name": "AccountIdIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `AccountIdIndex` ON `${TABLE_NAME}` (`AccountID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "AccountGroupPair",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountGroupPairID` TEXT NOT NULL, `ParentGroupAccountsGroupID` TEXT NOT NULL, `AccountAccountID` TEXT NOT NULL, `Order` INTEGER NOT NULL DEFAULT 0, `UserId` TEXT, PRIMARY KEY(`AccountGroupPairID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "AccountGroupPairID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountGroupId",
+            "columnName": "ParentGroupAccountsGroupID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountId",
+            "columnName": "AccountAccountID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "order",
+            "columnName": "Order",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "AccountGroupPairID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "AccountGroupPairGroupIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentGroupAccountsGroupID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `AccountGroupPairGroupIndex` ON `${TABLE_NAME}` (`ParentGroupAccountsGroupID`)"
+          },
+          {
+            "name": "AccountGroupPairAccountIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountAccountID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `AccountGroupPairAccountIndex` ON `${TABLE_NAME}` (`AccountAccountID`)"
+          },
+          {
+            "name": "AccountGroupPairIdIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountGroupPairID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `AccountGroupPairIdIndex` ON `${TABLE_NAME}` (`AccountGroupPairID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "AccountsGroup",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`AccountsGroupID` TEXT NOT NULL, `Name` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`AccountsGroupID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "AccountsGroupID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "AccountsGroupID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "AccountsGroupIdIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountsGroupID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `AccountsGroupIdIndex` ON `${TABLE_NAME}` (`AccountsGroupID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "BudgetAccount",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetAccountID` TEXT NOT NULL, `ParentBudgetBudgetID` TEXT NOT NULL, `AccountAccountID` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`BudgetAccountID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "BudgetAccountID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "budgetId",
+            "columnName": "ParentBudgetBudgetID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountId",
+            "columnName": "AccountAccountID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "BudgetAccountID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "BudgetAccountBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentBudgetBudgetID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetAccountBudgetIndex` ON `${TABLE_NAME}` (`ParentBudgetBudgetID`)"
+          },
+          {
+            "name": "BudgetAccountAccountIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountAccountID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetAccountAccountIndex` ON `${TABLE_NAME}` (`AccountAccountID`)"
+          },
+          {
+            "name": "BudgetAccountIdIndex",
+            "unique": false,
+            "columnNames": [
+              "BudgetAccountID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetAccountIdIndex` ON `${TABLE_NAME}` (`BudgetAccountID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "BudgetCategory",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetCategoryID` TEXT NOT NULL, `ParentBudgetBudgetID` TEXT NOT NULL, `CategoryCategoryID` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`BudgetCategoryID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "BudgetCategoryID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "budgetId",
+            "columnName": "ParentBudgetBudgetID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "BudgetCategoryID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "BudgetCategoryBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentBudgetBudgetID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetCategoryBudgetIndex` ON `${TABLE_NAME}` (`ParentBudgetBudgetID`)"
+          },
+          {
+            "name": "BudgetCategoryCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryCategoryID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetCategoryCategoryIndex` ON `${TABLE_NAME}` (`CategoryCategoryID`)"
+          },
+          {
+            "name": "BudgetCategoryIdIndex",
+            "unique": false,
+            "columnNames": [
+              "BudgetCategoryID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetCategoryIdIndex` ON `${TABLE_NAME}` (`BudgetCategoryID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "BudgetProject",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetProjectID` TEXT NOT NULL, `ParentBudgetBudgetID` TEXT NOT NULL, `ProjectProjectID` TEXT, `UserId` TEXT, PRIMARY KEY(`BudgetProjectID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "BudgetProjectID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "budgetId",
+            "columnName": "ParentBudgetBudgetID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "projectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "BudgetProjectID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "BudgetProjectBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentBudgetBudgetID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetProjectBudgetIndex` ON `${TABLE_NAME}` (`ParentBudgetBudgetID`)"
+          },
+          {
+            "name": "BudgetProjectProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectProjectID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetProjectProjectIndex` ON `${TABLE_NAME}` (`ProjectProjectID`)"
+          },
+          {
+            "name": "BudgetProjectIdIndex",
+            "unique": false,
+            "columnNames": [
+              "BudgetProjectID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetProjectIdIndex` ON `${TABLE_NAME}` (`BudgetProjectID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "BudgetReceiver",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetReceiverID` TEXT NOT NULL, `ParentBudgetBudgetID` TEXT NOT NULL, `ReceiverReceiverID` TEXT, `UserId` TEXT, PRIMARY KEY(`BudgetReceiverID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "BudgetReceiverID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "budgetId",
+            "columnName": "ParentBudgetBudgetID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "receiverId",
+            "columnName": "ReceiverReceiverID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "BudgetReceiverID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "BudgetReceiverIdIndex",
+            "unique": false,
+            "columnNames": [
+              "BudgetReceiverID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetReceiverIdIndex` ON `${TABLE_NAME}` (`BudgetReceiverID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Budget",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetID` TEXT NOT NULL, `Name` TEXT NOT NULL, `Type` INTEGER NOT NULL, `AmountLimit` REAL NOT NULL, `Balance` REAL, `BalanceLastUpdate` TEXT, `StartDate` INTEGER, `EndDate` INTEGER, `UserId` TEXT, PRIMARY KEY(`BudgetID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "BudgetID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "Type",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "limit",
+            "columnName": "AmountLimit",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "balance",
+            "columnName": "Balance",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "lastUpdate",
+            "columnName": "BalanceLastUpdate",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "startDate",
+            "columnName": "StartDate",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "endDate",
+            "columnName": "EndDate",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "BudgetID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "BudgetIdIndex",
+            "unique": false,
+            "columnNames": [
+              "BudgetID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetIdIndex` ON `${TABLE_NAME}` (`BudgetID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Category",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`CategoryID` TEXT NOT NULL, `Name` TEXT NOT NULL, `IsIncome` INTEGER NOT NULL, `Description` TEXT, `FullName` TEXT, `ParentCategoryCategoryID` TEXT, `UserId` TEXT, PRIMARY KEY(`CategoryID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "CategoryID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isIncome",
+            "columnName": "IsIncome",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "Description",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "fullName",
+            "columnName": "FullName",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "parentId",
+            "columnName": "ParentCategoryCategoryID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "CategoryID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "CategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentCategoryCategoryID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `CategoryIndex` ON `${TABLE_NAME}` (`ParentCategoryCategoryID`)"
+          },
+          {
+            "name": "CategoryIdIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `CategoryIdIndex` ON `${TABLE_NAME}` (`CategoryID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Currency",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`CurrencyID` TEXT NOT NULL, `Name` TEXT NOT NULL, `ISOCode` TEXT NOT NULL, `Suffix` TEXT, `IsPrefix` INTEGER NOT NULL, `Digits` INTEGER NOT NULL, `IsMain` INTEGER NOT NULL, `UserId` TEXT, PRIMARY KEY(`CurrencyID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "CurrencyID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isoCode",
+            "columnName": "ISOCode",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "suffix",
+            "columnName": "Suffix",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "isPrefix",
+            "columnName": "IsPrefix",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "digits",
+            "columnName": "Digits",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isMain",
+            "columnName": "IsMain",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "CurrencyID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "CurrencyIdIndex",
+            "unique": false,
+            "columnNames": [
+              "CurrencyID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `CurrencyIdIndex` ON `${TABLE_NAME}` (`CurrencyID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "CurrencyRate",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`RateID` TEXT NOT NULL, `ParentCurrencyCurrencyID` TEXT, `Date` TEXT, `Rate` REAL, `UserId` TEXT, PRIMARY KEY(`RateID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "RateID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "parentCurrencyId",
+            "columnName": "ParentCurrencyCurrencyID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "Date",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "rate",
+            "columnName": "Rate",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "RateID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "CurrencyRateIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentCurrencyCurrencyID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `CurrencyRateIndex` ON `${TABLE_NAME}` (`ParentCurrencyCurrencyID`)"
+          },
+          {
+            "name": "CurrencyRateIdIndex",
+            "unique": false,
+            "columnNames": [
+              "RateID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `CurrencyRateIdIndex` ON `${TABLE_NAME}` (`RateID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "HistoryScheduledSplit",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`HistorySplitID` TEXT NOT NULL, `ParentTransactionHistoryScheduleID` TEXT NOT NULL, `CategoryCategoryID` TEXT, `ProjectProjectID` TEXT, `Amount` REAL NOT NULL, `Memo` TEXT, `UserId` TEXT, PRIMARY KEY(`HistorySplitID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "HistorySplitID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "parentId",
+            "columnName": "ParentTransactionHistoryScheduleID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "projectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "amount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "memo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "HistorySplitID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "HistoryScheduledSplitIdIndex",
+            "unique": false,
+            "columnNames": [
+              "HistorySplitID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryScheduledSplitIdIndex` ON `${TABLE_NAME}` (`HistorySplitID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "HistoryScheduledTransaction",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`HistoryScheduleID` TEXT NOT NULL, `EditMode` INTEGER NOT NULL, `ProcessingDate` TEXT, `ParentScheduledTransactionID` TEXT NOT NULL, `ReceiverReceiverID` TEXT, `Date` TEXT NOT NULL, `AccountAccountID` TEXT NOT NULL, `Amount` REAL NOT NULL, `CategoryCategoryID` TEXT, `ProjectProjectID` TEXT, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionHistoryScheduleID` TEXT, `Type` INTEGER NOT NULL, `RepeatPeriod` INTEGER, `RepeatCount` INTEGER, `NextPayDate` TEXT NOT NULL, `PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL, `ExecuteAutomatically` INTEGER NOT NULL, `GenerateNumber` INTEGER NOT NULL DEFAULT 0, `UserId` TEXT, PRIMARY KEY(`HistoryScheduleID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "HistoryScheduleID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "editMode",
+            "columnName": "EditMode",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "processingDate",
+            "columnName": "ProcessingDate",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "parentId",
+            "columnName": "ParentScheduledTransactionID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "receiverId",
+            "columnName": "ReceiverReceiverID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "Date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountId",
+            "columnName": "AccountAccountID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "amount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "projectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "isConfirmed",
+            "columnName": "IsConfirmed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "number",
+            "columnName": "Number",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "memo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "contact",
+            "columnName": "Contact",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "otherId",
+            "columnName": "OtherTransactionHistoryScheduleID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "Type",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repeatPeriod",
+            "columnName": "RepeatPeriod",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "repeatCount",
+            "columnName": "RepeatCount",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "nextPayDate",
+            "columnName": "NextPayDate",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payedCount",
+            "columnName": "PayedCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isWorkingDaysOnly",
+            "columnName": "WorkingDaysOnly",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isExecuteAutomatically",
+            "columnName": "ExecuteAutomatically",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isGenerateNumber",
+            "columnName": "GenerateNumber",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "HistoryScheduleID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "HistoryScheduledTransactionIdIndex",
+            "unique": false,
+            "columnNames": [
+              "HistoryScheduleID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryScheduledTransactionIdIndex` ON `${TABLE_NAME}` (`HistoryScheduleID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Option",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`OptionID` TEXT NOT NULL, `Name` TEXT NOT NULL, `Value` TEXT, `UserId` TEXT, PRIMARY KEY(`OptionID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "OptionID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "value",
+            "columnName": "Value",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "OptionID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "OptionIdIndex",
+            "unique": false,
+            "columnNames": [
+              "OptionID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `OptionIdIndex` ON `${TABLE_NAME}` (`OptionID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Project",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ProjectID` TEXT NOT NULL, `Name` TEXT NOT NULL, `FullName` TEXT, `Description` TEXT, `ParentProjectProjectID` TEXT, `UserId` TEXT, PRIMARY KEY(`ProjectID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "ProjectID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fullName",
+            "columnName": "FullName",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "Description",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "parentId",
+            "columnName": "ParentProjectProjectID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "ProjectID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "ProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentProjectProjectID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ProjectIndex` ON `${TABLE_NAME}` (`ParentProjectProjectID`)"
+          },
+          {
+            "name": "ProjectIdIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ProjectIdIndex` ON `${TABLE_NAME}` (`ProjectID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Receiver",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ReceiverID` TEXT NOT NULL, `Name` TEXT NOT NULL, `Description` TEXT, `UserId` TEXT, PRIMARY KEY(`ReceiverID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "ReceiverID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "description",
+            "columnName": "Description",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "ReceiverID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "ReceiverIdIndex",
+            "unique": false,
+            "columnNames": [
+              "ReceiverID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ReceiverIdIndex` ON `${TABLE_NAME}` (`ReceiverID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "ScheduledSplit",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`SplitID` TEXT NOT NULL, `Amount` REAL NOT NULL, `ProjectProjectID` TEXT, `CategoryCategoryID` TEXT, `Memo` TEXT, `ParentTransactionScheduleID` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`SplitID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "SplitID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "amount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "projectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "categoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "memo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "transactionId",
+            "columnName": "ParentTransactionScheduleID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "SplitID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "ScheduledSplitTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentTransactionScheduleID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledSplitTransactionIndex` ON `${TABLE_NAME}` (`ParentTransactionScheduleID`)"
+          },
+          {
+            "name": "ScheduledSplitCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryCategoryID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledSplitCategoryIndex` ON `${TABLE_NAME}` (`CategoryCategoryID`)"
+          },
+          {
+            "name": "ScheduledSplitProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectProjectID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledSplitProjectIndex` ON `${TABLE_NAME}` (`ProjectProjectID`)"
+          },
+          {
+            "name": "ScheduledSplitIdIndex",
+            "unique": false,
+            "columnNames": [
+              "SplitID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledSplitIdIndex` ON `${TABLE_NAME}` (`SplitID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "ScheduledTransaction",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`ScheduleID` TEXT NOT NULL, `ReceiverReceiverID` TEXT, `Date` TEXT NOT NULL, `AccountAccountID` TEXT NOT NULL, `Amount` REAL NOT NULL, `CategoryCategoryID` TEXT, `ProjectProjectID` TEXT, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionScheduleID` TEXT, `Type` INTEGER NOT NULL, `RepeatPeriod` INTEGER, `RepeatCount` INTEGER, `NextPayDate` TEXT NOT NULL, `PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL, `ExecuteAutomatically` INTEGER NOT NULL DEFAULT 0, `GenerateNumber` INTEGER NOT NULL DEFAULT 0, `UserId` TEXT, PRIMARY KEY(`ScheduleID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "ScheduleID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "receiverId",
+            "columnName": "ReceiverReceiverID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "Date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountId",
+            "columnName": "AccountAccountID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "amount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "projectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "isConfirmed",
+            "columnName": "IsConfirmed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "number",
+            "columnName": "Number",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "memo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "contact",
+            "columnName": "Contact",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "otherTransactionId",
+            "columnName": "OtherTransactionScheduleID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "type",
+            "columnName": "Type",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repeatPeriod",
+            "columnName": "RepeatPeriod",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "repeatCount",
+            "columnName": "RepeatCount",
+            "affinity": "INTEGER",
+            "notNull": false
+          },
+          {
+            "fieldPath": "nextPayDate",
+            "columnName": "NextPayDate",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payedCount",
+            "columnName": "PayedCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isBusinessDaysOnly",
+            "columnName": "WorkingDaysOnly",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isExecuteAutomatically",
+            "columnName": "ExecuteAutomatically",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "isGenerateNumber",
+            "columnName": "GenerateNumber",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "ScheduleID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "ScheduledTransactionReceiverIndex",
+            "unique": false,
+            "columnNames": [
+              "ReceiverReceiverID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionReceiverIndex` ON `${TABLE_NAME}` (`ReceiverReceiverID`)"
+          },
+          {
+            "name": "ScheduledTransactionAccountIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountAccountID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionAccountIndex` ON `${TABLE_NAME}` (`AccountAccountID`)"
+          },
+          {
+            "name": "ScheduledTransactionCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryCategoryID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionCategoryIndex` ON `${TABLE_NAME}` (`CategoryCategoryID`)"
+          },
+          {
+            "name": "ScheduledTransactionProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectProjectID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionProjectIndex` ON `${TABLE_NAME}` (`ProjectProjectID`)"
+          },
+          {
+            "name": "ScheduledTransactionOtherTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "OtherTransactionScheduleID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionOtherTransactionIndex` ON `${TABLE_NAME}` (`OtherTransactionScheduleID`)"
+          },
+          {
+            "name": "ScheduledTransactionIdIndex",
+            "unique": false,
+            "columnNames": [
+              "ScheduleID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `ScheduledTransactionIdIndex` ON `${TABLE_NAME}` (`ScheduleID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Split",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`SplitID` TEXT NOT NULL, `Amount` REAL NOT NULL, `ProjectProjectID` TEXT, `CategoryCategoryID` TEXT, `Memo` TEXT, `ParentTransactionTransactionID` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`SplitID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "SplitID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "amount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "projectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "categoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "memo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "transactionId",
+            "columnName": "ParentTransactionTransactionID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "SplitID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "SplitTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentTransactionTransactionID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `SplitTransactionIndex` ON `${TABLE_NAME}` (`ParentTransactionTransactionID`)"
+          },
+          {
+            "name": "SplitCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryCategoryID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `SplitCategoryIndex` ON `${TABLE_NAME}` (`CategoryCategoryID`)"
+          },
+          {
+            "name": "SplitProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectProjectID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `SplitProjectIndex` ON `${TABLE_NAME}` (`ProjectProjectID`)"
+          },
+          {
+            "name": "SplitIdIndex",
+            "unique": false,
+            "columnNames": [
+              "SplitID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `SplitIdIndex` ON `${TABLE_NAME}` (`SplitID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Transaction",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionID` TEXT NOT NULL, `ReceiverReceiverID` TEXT, `Date` TEXT NOT NULL, `AccountAccountID` TEXT NOT NULL, `Amount` REAL NOT NULL, `CategoryCategoryID` TEXT, `ProjectProjectID` TEXT, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionTransactionID` TEXT, `UserId` TEXT, PRIMARY KEY(`TransactionID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "TransactionID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "receiverId",
+            "columnName": "ReceiverReceiverID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "Date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountId",
+            "columnName": "AccountAccountID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "amount",
+            "columnName": "Amount",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categoryId",
+            "columnName": "CategoryCategoryID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "projectId",
+            "columnName": "ProjectProjectID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "isConfirmed",
+            "columnName": "IsConfirmed",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "number",
+            "columnName": "Number",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "memo",
+            "columnName": "Memo",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "contact",
+            "columnName": "Contact",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "otherTransactionId",
+            "columnName": "OtherTransactionTransactionID",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "TransactionID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "TransactionReceiverIndex",
+            "unique": false,
+            "columnNames": [
+              "ReceiverReceiverID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionReceiverIndex` ON `${TABLE_NAME}` (`ReceiverReceiverID`)"
+          },
+          {
+            "name": "TransactionAccountIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountAccountID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionAccountIndex` ON `${TABLE_NAME}` (`AccountAccountID`)"
+          },
+          {
+            "name": "TransactionCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryCategoryID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionCategoryIndex` ON `${TABLE_NAME}` (`CategoryCategoryID`)"
+          },
+          {
+            "name": "TransactionProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectProjectID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionProjectIndex` ON `${TABLE_NAME}` (`ProjectProjectID`)"
+          },
+          {
+            "name": "TransactionOtherTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "OtherTransactionTransactionID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionOtherTransactionIndex` ON `${TABLE_NAME}` (`OtherTransactionTransactionID`)"
+          },
+          {
+            "name": "TransactionIdIndex",
+            "unique": false,
+            "columnNames": [
+              "TransactionID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionIdIndex` ON `${TABLE_NAME}` (`TransactionID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "TransactionImage",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionImageID` TEXT NOT NULL, `ParentTransactionTransactionID` TEXT NOT NULL, `Image` BLOB, `Note` TEXT, `UserId` TEXT, PRIMARY KEY(`TransactionImageID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "TransactionImageID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "transactionId",
+            "columnName": "ParentTransactionTransactionID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "image",
+            "columnName": "Image",
+            "affinity": "BLOB",
+            "notNull": false
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "Note",
+            "affinity": "TEXT",
+            "notNull": false
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "TransactionImageID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "TransactionImageTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentTransactionTransactionID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionImageTransactionIndex` ON `${TABLE_NAME}` (`ParentTransactionTransactionID`)"
+          },
+          {
+            "name": "TransactionImageIdIndex",
+            "unique": false,
+            "columnNames": [
+              "TransactionImageID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionImageIdIndex` ON `${TABLE_NAME}` (`TransactionImageID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "TransactionLocation",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TransactionLocationID` TEXT NOT NULL, `ParentTransactionTransactionID` TEXT NOT NULL, `Latitude` REAL NOT NULL, `Longitude` REAL NOT NULL, `Altitude` REAL, `Accuracy` REAL NOT NULL, `AltitudeAccuracy` REAL, `Source` INTEGER DEFAULT 0, `UserId` TEXT, PRIMARY KEY(`TransactionLocationID`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "TransactionLocationID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "transactionId",
+            "columnName": "ParentTransactionTransactionID",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "Latitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "Longitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "altitude",
+            "columnName": "Altitude",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "accuracy",
+            "columnName": "Accuracy",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "altitudeAccuracy",
+            "columnName": "AltitudeAccuracy",
+            "affinity": "REAL",
+            "notNull": false
+          },
+          {
+            "fieldPath": "locationSource",
+            "columnName": "Source",
+            "affinity": "INTEGER",
+            "notNull": false,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "TransactionLocationID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "TransactionLocationIdIndex",
+            "unique": false,
+            "columnNames": [
+              "TransactionLocationID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionLocationIdIndex` ON `${TABLE_NAME}` (`TransactionLocationID`)"
+          },
+          {
+            "name": "TransactionLocationParentIdIndex",
+            "unique": false,
+            "columnNames": [
+              "ParentTransactionTransactionID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TransactionLocationParentIdIndex` ON `${TABLE_NAME}` (`ParentTransactionTransactionID`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Version",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`VersionID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Date` TEXT NOT NULL, `VersionMajor` INTEGER NOT NULL, `VersionMinor` INTEGER NOT NULL, `AndroidVersion` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "VersionID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "Date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "versionMajor",
+            "columnName": "VersionMajor",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "versionMinor",
+            "columnName": "VersionMinor",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "androidVersion",
+            "columnName": "AndroidVersion",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "VersionID"
+          ]
+        },
+        "indices": [],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "Tags",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` TEXT NOT NULL, `Name` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "Name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "TagsIdIndex",
+            "unique": false,
+            "columnNames": [
+              "Id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TagsIdIndex` ON `${TABLE_NAME}` (`Id`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "TagTransaction",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` TEXT NOT NULL, `TagId` TEXT NOT NULL, `TransactionId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tagId",
+            "columnName": "TagId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "transactionId",
+            "columnName": "TransactionId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "UserId",
+            "affinity": "TEXT",
+            "notNull": false
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "Id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "TagTransactionTagIndex",
+            "unique": false,
+            "columnNames": [
+              "TagId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TagTransactionTagIndex` ON `${TABLE_NAME}` (`TagId`)"
+          },
+          {
+            "name": "TagTransactionTransactionIndex",
+            "unique": false,
+            "columnNames": [
+              "TransactionId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TagTransactionTransactionIndex` ON `${TABLE_NAME}` (`TransactionId`)"
+          },
+          {
+            "name": "TagTransactionIdIndex",
+            "unique": false,
+            "columnNames": [
+              "Id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `TagTransactionIdIndex` ON `${TABLE_NAME}` (`Id`)"
+          }
+        ],
+        "foreignKeys": []
+      },
+      {
+        "tableName": "IdReference",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`pk` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TableName` TEXT NOT NULL, `Id` INTEGER NOT NULL, `SyncId` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "pk",
+            "columnName": "pk",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tableName",
+            "columnName": "TableName",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "id",
+            "columnName": "Id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "syncId",
+            "columnName": "SyncId",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "pk"
+          ]
+        },
+        "indices": [
+          {
+            "name": "IdReference_TableNameAndIdIndex",
+            "unique": false,
+            "columnNames": [
+              "TableName",
+              "Id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `IdReference_TableNameAndIdIndex` ON `${TABLE_NAME}` (`TableName`, `Id`)"
+          }
+        ],
+        "foreignKeys": []
+      }
+    ],
+    "views": [],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '430125692b76237b613cf50ba2c63059')"
+    ]
+  }
+}
