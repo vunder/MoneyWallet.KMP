@@ -291,6 +291,7 @@ fun AccountDetailsScreen(
                         // Account menu
                         AccountDetainsMenu(
                             hasProjection = account.hasProjection,
+                            onMatchBalance = {},
                             onProjection = onProjection,
                             onEdit = { onEdit(account.type) },
                             onDetails = { accountDetails = account },

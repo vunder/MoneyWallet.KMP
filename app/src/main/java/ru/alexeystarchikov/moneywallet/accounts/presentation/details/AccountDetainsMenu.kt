@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
@@ -19,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 @Composable
 fun AccountDetainsMenu(
     hasProjection: Boolean,
+    onMatchBalance: () -> Unit,
     onProjection: () -> Unit,
     onEdit: () -> Unit,
     onDetails: () -> Unit,
@@ -34,25 +34,40 @@ fun AccountDetainsMenu(
     ) {
         DropdownMenuItem(
             text = { ContextMenuText(stringResource(id = R.string.account_details_match_balance)) },
-            onClick = { /*TODO*/ }
+            onClick = {
+                menuExpanded = false
+                onMatchBalance()
+            }
         )
         if (hasProjection) {
             DropdownMenuItem(
                 text = { ContextMenuText(stringResource(id = R.string.account_details_projection)) },
-                onClick = onProjection
+                onClick = {
+                    menuExpanded = false
+                    onProjection()
+                }
             )
         }
         DropdownMenuItem(
             text = { ContextMenuText(stringResource(id = R.string.budget_edit)) },
-            onClick = onEdit
+            onClick = {
+                menuExpanded = false
+                onEdit()
+            }
         )
         DropdownMenuItem(
             text = { ContextMenuText(stringResource(id = R.string.account_details_show_details)) },
-            onClick = onDetails
+            onClick = {
+                menuExpanded = false
+                onDetails()
+            }
         )
         DropdownMenuItem(
             text = { ContextMenuText(stringResource(id = R.string.budget_delete)) },
-            onClick = onDelete
+            onClick = {
+                menuExpanded = false
+                onDelete()
+            }
         )
     }
 }
