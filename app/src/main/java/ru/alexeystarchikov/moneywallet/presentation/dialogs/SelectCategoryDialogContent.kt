@@ -163,7 +163,7 @@ private fun CategoryListItemComponent(
     Row(modifier = modifier
         .clickable { onClick() }
         .padding(vertical = 12.dp)) {
-        val fontSize = MaterialTheme.typography.bodyLarge.fontSize
+        val fontSize = MaterialTheme.typography.bodyMedium.fontSize
         Text(
             modifier = Modifier.weight(1f),
             text = String.format(
@@ -171,16 +171,20 @@ private fun CategoryListItemComponent(
                 String(CharArray(level * 5)).replace('\u0000', ' '),
                 name
             ),
-            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
-            fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal,
-            fontSize = if (emphasize) fontSize * 1.2 else fontSize
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal,
+                fontSize = if (emphasize) fontSize * 1.2 else fontSize
+            )
         )
         Text(
             text = stringResource(id = if (isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
-            color = if (isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor,
-            fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal,
-            fontSize = if (emphasize) fontSize * 1.2 else fontSize
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = if (isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor,
+                fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal,
+                fontSize = if (emphasize) fontSize * 1.2 else fontSize
+            )
         )
     }
 }
