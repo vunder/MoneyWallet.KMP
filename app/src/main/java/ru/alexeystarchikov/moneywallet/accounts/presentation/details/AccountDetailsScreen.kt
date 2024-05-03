@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.details
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,6 +62,8 @@ import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
@@ -141,6 +144,7 @@ fun AccountDetailsScreen(
     }
 
     val transactionsListState = rememberLazyListState()
+    var accountDetails by remember { mutableStateOf<AccountUiModel?>(null) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -169,40 +173,45 @@ fun AccountDetailsScreen(
                             }
                         } else if (!searchMode) {
                             val account by viewModel.accountFlow.collectAsState()
-                            if (account.image != null) {
-                                Image(
-                                    bitmap = decodeSampledBitmapFromResource(
-                                        account.image!!,
-                                        100,
-                                        100
-                                    ).asImageBitmap(),
-                                    modifier = Modifier.size(40.dp),
-                                    contentDescription = null
-                                )
-                            } else {
-                                Image(
-                                    painter = painterResource(id = account.type.getImageResource()),
-                                    modifier = Modifier.size(40.dp),
-                                    contentDescription = null
-                                )
-                            }
-                            Column(
-                                modifier = Modifier
-                                    .padding(start = 8.dp),
-                                verticalArrangement = Arrangement.Top,
-                                horizontalAlignment = Alignment.Start
+                            Row(
+                                modifier = Modifier.clickable { accountDetails = account },
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = account.name,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.titleLarge
-                                )
-                                Text(
-                                    text = account.balance.text,
-                                    style = MaterialTheme.typography.titleSmall
-                                )
+                                if (account.image != null) {
+                                    Image(
+                                        bitmap = decodeSampledBitmapFromResource(
+                                            account.image!!,
+                                            100,
+                                            100
+                                        ).asImageBitmap(),
+                                        modifier = Modifier.size(40.dp),
+                                        contentDescription = null
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(id = account.type.getImageResource()),
+                                        modifier = Modifier.size(40.dp),
+                                        contentDescription = null
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .padding(start = 8.dp),
+                                    verticalArrangement = Arrangement.Top,
+                                    horizontalAlignment = Alignment.Start
+                                ) {
+                                    Text(
+                                        text = account.name,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.titleLarge
+                                    )
+                                    Text(
+                                        text = account.balance.text,
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                }
                             }
                         }
                         AnimatedVisibility(visible = searchMode) {
@@ -308,6 +317,13 @@ fun AccountDetailsScreen(
             }
         }
     ) { innerPaddings ->
+        if (accountDetails != null) {
+            AccountDetailsBottomSheet(
+                item = accountDetails!!,
+                onDismiss = { accountDetails = null }
+            )
+        }
+
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
         val localContext = LocalContext.current
 
