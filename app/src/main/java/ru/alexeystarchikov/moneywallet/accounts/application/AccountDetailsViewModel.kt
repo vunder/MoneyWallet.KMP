@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -37,7 +36,8 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import java.text.SimpleDateFormat
@@ -56,7 +56,8 @@ class AccountDetailsViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
-    private val applicationPrefsAccessor: ApplicationPreferenceAccessor
+    private val applicationPrefsAccessor: ApplicationPreferenceAccessor,
+    private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _accountIdFlow = MutableSharedFlow<UUID>(1)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
@@ -73,10 +74,12 @@ class AccountDetailsViewModel @Inject constructor(
         }
 
     val accountFlow = _accountFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, AccountWithCurrency().apply {
-            account = Account()
-            currency = Currency.UNKNOWN
-        })
+        .map {
+            val preserveDecimals = applicationPrefsAccessor.preserveDecimals
+            it.currency.setPreserveDecimals(preserveDecimals)
+            accountUiModelFactory.create(it.account, it.currency)
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
 
     val searchText = _searchPattern
     val hasSearchText get() = _searchPattern.value.isNotEmpty()

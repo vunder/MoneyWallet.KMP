@@ -67,7 +67,6 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolba
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedMoreMenu
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedToolbarIcons
 import ru.alexeystarchikov.moneywallet.transactions.presentation.TransactionsListContent
-import java.math.BigDecimal
 import java.util.UUID
 
 @Composable
@@ -170,10 +169,10 @@ fun AccountDetailsScreen(
                             }
                         } else if (!searchMode) {
                             val account by viewModel.accountFlow.collectAsState()
-                            if (account.account.hasImage()) {
+                            if (account.image != null) {
                                 Image(
                                     bitmap = decodeSampledBitmapFromResource(
-                                        account.account.image!!,
+                                        account.image!!,
                                         100,
                                         100
                                     ).asImageBitmap(),
@@ -182,7 +181,7 @@ fun AccountDetailsScreen(
                                 )
                             } else {
                                 Image(
-                                    painter = painterResource(id = account.account.type.getImageResource()),
+                                    painter = painterResource(id = account.type.getImageResource()),
                                     modifier = Modifier.size(40.dp),
                                     contentDescription = null
                                 )
@@ -194,16 +193,14 @@ fun AccountDetailsScreen(
                                 horizontalAlignment = Alignment.Start
                             ) {
                                 Text(
-                                    text = account.account.name,
+                                    text = account.name,
                                     maxLines = 1,
                                     softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.titleLarge
                                 )
                                 Text(
-                                    text = account.currency.amountToText(
-                                        account.account.balance ?: BigDecimal.ZERO
-                                    ),
+                                    text = account.balance.text,
                                     style = MaterialTheme.typography.titleSmall
                                 )
                             }

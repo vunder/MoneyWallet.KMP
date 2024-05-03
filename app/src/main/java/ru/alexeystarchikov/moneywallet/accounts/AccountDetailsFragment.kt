@@ -110,51 +110,51 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         mViewModel.accountFlow
     ) { search, select, accountInfo -> Triple(search, select, accountInfo) }
 
-    private fun accountNameFlow() =
-        combine(
-            accountSelectAndSearchFlow(),
-            _selectedCountFlow
-        ) { (search, select, accountInfo), count ->
-            when {
-                search -> null
-                select -> count.toString()
-                else -> accountInfo.account.name
-            }
-        }
+//    private fun accountNameFlow() =
+//        combine(
+//            accountSelectAndSearchFlow(),
+//            _selectedCountFlow
+//        ) { (search, select, accountInfo), count ->
+//            when {
+//                search -> null
+//                select -> count.toString()
+//                else -> accountInfo.account.name
+//            }
+//        }
 
-    private fun balanceTextFlow() =
-        accountSelectAndSearchFlow().map { (search, select, accountInfo) ->
-            if (search)
-                return@map null
-
-            if (select)
-                return@map accountInfo.currency.amountToText(
-                    mDatabase.transactionDao.sumTransactionsForAccount(
-                        tracker.selection.map { it.getId() }
-                    )
-                )
-
-            val balance = accountInfo.account.balance ?: BigDecimal.ZERO
-            val absAmountText = accountInfo.currency.amountToText(balance.abs())
-            val text = if (accountInfo.account.type == AccountType.Loan) {
-                when {
-                    balance > BigDecimal.ZERO -> {
-                        getString(R.string.account_loan_owes_you) + " " + absAmountText
-                    }
-
-                    balance < BigDecimal.ZERO -> {
-                        getString(R.string.account_loan_you_owe) + " " + absAmountText
-                    }
-
-                    else -> {
-                        getString(R.string.dialog_ok)
-                    }
-                }
-            } else {
-                accountInfo.currency.amountToText(balance)
-            }
-            return@map text
-        }
+//    private fun balanceTextFlow() =
+//        accountSelectAndSearchFlow().map { (search, select, accountInfo) ->
+//            if (search)
+//                return@map null
+//
+//            if (select)
+//                return@map accountInfo.currency.amountToText(
+//                    mDatabase.transactionDao.sumTransactionsForAccount(
+//                        tracker.selection.map { it.getId() }
+//                    )
+//                )
+//
+//            val balance = accountInfo.account.balance ?: BigDecimal.ZERO
+//            val absAmountText = accountInfo.currency.amountToText(balance.abs())
+//            val text = if (accountInfo.account.type == AccountType.Loan) {
+//                when {
+//                    balance > BigDecimal.ZERO -> {
+//                        getString(R.string.account_loan_owes_you) + " " + absAmountText
+//                    }
+//
+//                    balance < BigDecimal.ZERO -> {
+//                        getString(R.string.account_loan_you_owe) + " " + absAmountText
+//                    }
+//
+//                    else -> {
+//                        getString(R.string.dialog_ok)
+//                    }
+//                }
+//            } else {
+//                accountInfo.currency.amountToText(balance)
+//            }
+//            return@map text
+//        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -558,415 +558,415 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        when (menuItem.itemId) {
-            R.id.account_details_match_balance -> {
-                lifecycleScope.launch {
-                    mViewModel.accountFlow.take(1).collect { accountInfo ->
-                        AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.account_details_match_balance)
-                            .setMessage(R.string.account_details_match_balance_description)
-                            .setCancelable(false)
-                            .setPositiveButton(R.string.account_details_match_balance) { _: DialogInterface?, _: Int ->
-                                //Ask for amount
-                                val amount = mDatabase.accountDao.getBalance(accountInfo.account.id)
-                                    .setScale(accountInfo.currency.digits, RoundingMode.HALF_UP)
-                                    .round(MathContext.DECIMAL128)
-                                lifecycleScope.launch {
-                                    AmountDialogFragment.compute(
-                                        requireActivity().supportFragmentManager,
-                                        amount,
-                                        accountInfo.currency,
-                                        amount < BigDecimal.ZERO
-                                    ).collect {
-                                        val difference = it.subtract(accountInfo.account.balance!!)
-                                        val diff = difference
-                                            .scaleByPowerOfTen(accountInfo.currency.digits)
-                                            .abs()
-                                        if (diff > BigDecimal.ONE) {
-                                            AlertDialog.Builder(requireContext())
-                                                .setTitle(R.string.account_details_matching_balance)
-                                                .setMessage(
-                                                    String.format(
-                                                        getString(R.string.account_details_matching_balance_create_transaction),
-                                                        accountInfo.currency.amountToText(difference),
-                                                        accountInfo.account.name,
-                                                        accountInfo.currency.amountToText(it)
-                                                    )
-                                                )
-                                                .setNegativeButton(R.string.dialog_no, null)
-                                                .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
-                                                    accountInfo.account.balance =
-                                                        accountInfo.account.balance!!.add(difference)
-                                                    mDatabase.accountDao.update(accountInfo.account)
-                                                    val transaction = Transaction()
-                                                    transaction.amount = difference
-                                                    transaction.accountId = accountInfo.account.id
-                                                    transaction.isConfirmed = true
-                                                    transaction.date =
-                                                        Calendar.getInstance(Locale.getDefault()).time
-                                                    transaction.memo =
-                                                        getString(R.string.account_details_matching_balance)
-                                                    mDatabase.transactionDao.add(transaction)
-                                                    GlobalBus.post(
-                                                        DataChangeNotification(
-                                                            "Transaction",
-                                                            transaction
-                                                        )
-                                                    )
-                                                    updateAllWidgets(activity)
-                                                    val newTransactionNotification =
-                                                        toNotification(mDatabase, transaction)
-                                                    GlobalBus.post(
-                                                        TransactionNotificationPair(
-                                                            null,
-                                                            newTransactionNotification
-                                                        )
-                                                    )
-                                                }
-                                                .setCancelable(false)
-                                                .show()
-                                        } else {
-                                            AlertDialog.Builder(requireContext())
-                                                .setTitle(R.string.account_details_matching_balance)
-                                                .setMessage(
-                                                    String.format(
-                                                        getString(R.string.account_details_matching_balance_nothing_to_match),
-                                                        accountInfo.currency.amountToText(amount),
-                                                        accountInfo.account.name,
-                                                        accountInfo.currency.amountToText(
-                                                            accountInfo.account.balance!!
-                                                        )
-                                                    )
-                                                )
-                                                .setNeutralButton(R.string.dialog_ok, null)
-                                                .setCancelable(false)
-                                                .show()
-                                        }
-                                    }
-                                }
-                            }
-                            .setNegativeButton(R.string.dialog_no, null)
-                            .show()
-                    }
-                }
-                return true
-            }
-
-            R.id.account_details_menu_edit -> {
-                lifecycleScope.launch {
-                    mViewModel.accountFlow.take(1).collect {
-                        val accountEditIntent =
-                            AccountEditActivity.newIntent(context, it.account.id, it.account.type)
-                        startActivity(accountEditIntent)
-                    }
-                }
-                return true
-            }
-
-            R.id.account_details_menu_delete -> {
-                lifecycleScope.launch {
-                    mViewModel.accountFlow.take(1).map { it.account }.collect { account ->
-                        AlertDialog.Builder(requireContext())
-                            .setTitle(R.string.account_delete_title)
-                            .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
-                                val ids = mDatabase.accountDao.getRelatedAccounts(account.id)
-                                mDatabase.accountDao.remove(account)
-                                var i = 0
-                                while (i < ids.size) {
-                                    val otherAccount = mDatabase.accountDao[ids[i]]
-                                    if (otherAccount != null) {
-                                        otherAccount.balance =
-                                            mDatabase.accountDao.getBalance(otherAccount.id)
-                                        mDatabase.accountDao.update(otherAccount)
-                                    }
-                                    ++i
-                                }
-                                GlobalBus.post(DataChangeNotification("Account", null))
-                                //Clearing "Review" data
-                                requireActivity().apply {
-                                    CoroutineScope(Dispatchers.IO).launch {
-                                        dashboardStorage.reset()
-                                    }
-                                    forceGoBack = true
-                                    this.onBackPressedDispatcher.onBackPressed()
-                                }
-                            }
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setCancelable(true)
-                            .setMessage(
-                                String.format(
-                                    getString(R.string.account_delete_message),
-                                    account.name
-                                )
-                            )
-                            .show()
-                    }
-                }
-                return true
-            }
-
-            R.id.menu_filter_none -> {
-                mViewModel.setFilter(TransactionFilterModeEnum.None)
-                return true
-            }
-
-            R.id.menu_filter_not_confirmed -> {
-                mViewModel.setFilter(TransactionFilterModeEnum.NotConfirmedOnly)
-                return true
-            }
-
-            R.id.menu_filter_confirmed -> {
-                mViewModel.setFilter(TransactionFilterModeEnum.ConfirmedOnly)
-                return true
-            }
-
-            R.id.menu_filter_no_transfers -> {
-                mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers)
-                return true
-            }
-
-            R.id.menu_filter_transfers_only -> {
-                mViewModel.setFilter(TransactionFilterModeEnum.TransfersOnly)
-                return true
-            }
-
-            R.id.menu_filter_incomes -> {
-                mViewModel.setFilter(TransactionFilterModeEnum.Incomes)
-                return true
-            }
-
-            R.id.menu_filter_expenses -> {
-                mViewModel.setFilter(TransactionFilterModeEnum.Expenses)
-                return true
-            }
-
-            R.id.delete_transaction -> {
-                if (tracker.hasSelection() && context != null) {
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.transaction_delete_title)
-                        .setMessage(
-                            getString(
-                                R.string.transaction_delete_several_message,
-                                tracker.selection.size()
-                            )
-                        )
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
-                            var maxPosition = -1
-                            for (key in tracker.selection) {
-                                val transaction = mDatabase.transactionDao[key.getId()]
-                                if (transaction != null) { //Could be null since deleting transfers delete both transactions
-                                    maxPosition =
-                                        max(maxPosition, deleteTransaction(transaction))
-                                }
-                            }
-                            GlobalBus.post(DataChangeNotification("Transaction", null))
-                            adapter.waitForList(maxPosition - tracker.selection.size() + 1)
-                            tracker.clearSelection()
-//                                adapter?.refresh()
-                            updateAllWidgets(requireContext())
-                        }
-                        .show()
-                }
-                return true
-            }
-
-            R.id.confirm_transaction -> {
-                if (tracker.hasSelection()) {
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.transaction_confirm_title)
-                        .setMessage(
-                            getString(
-                                R.string.transaction_confirm_several_message,
-                                tracker.selection.size()
-                            )
-                        )
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .setPositiveButton(R.string.transaction_confirm) { _: DialogInterface?, _: Int ->
-                            val transactionDao = mDatabase.transactionDao
-                            for (key in tracker.selection) {
-                                val transaction = transactionDao[key.getId()]
-                                transaction?.let { confirmTransaction(it) }
-                            }
-                            tracker.clearSelection()
-                        }
-                        .show()
-                }
-                return true
-            }
-
-            R.id.duplicate_transaction -> {
-                if (!tracker.selection.isEmpty) {
-                    val transactionIntent = TransactionActivity.newIntent(
-                        requireContext(),
-                        transactionId = tracker.selection.iterator().next().getId(),
-                        duplicate = true
-                    )
-                    startActivity(transactionIntent)
-                    tracker.clearSelection()
-                }
-                return true
-            }
-
-            R.id.schedule_transaction -> {
-                val transactionIntent =
-                    TransactionActivity.newIntent(
-                        requireContext(),
-                        transactionId = tracker.selection.iterator().next().getId(),
-                        schedule = true
-                    )
-                startActivity(transactionIntent)
-                tracker.clearSelection()
-                return true
-            }
-
-            R.id.change_receiver -> {
-                val activity = activity as AppCompatActivity?
-                if (activity != null) {
-                    val fragment =
-                        ReceiverSelectionDialogFragment.newInstance(emptyGuid(), true)
-                    fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
-                        AlertDialog.Builder(activity)
-                            .setTitle(R.string.transactions_change_receiver_title)
-                            .setMessage(
-                                getString(
-                                    R.string.transactions_change_receiver_message,
-                                    receiver.name,
-                                    tracker.selection.size()
-                                )
-                            )
-                            .setNegativeButton(R.string.dialog_cancel, null)
-                            .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
-                                val transactionDao = mDatabase.transactionDao
-                                for (key in tracker.selection) {
-                                    transactionDao[key.getId()]?.let { transaction ->
-                                        changeReceiverTransaction(transaction, receiver)
-                                        transaction.otherTransactionId?.let {
-                                            transactionDao[it]?.let { otherTransaction ->
-                                                changeReceiverTransaction(otherTransaction, receiver)
-                                            }
-                                        }
-                                    }
-                                }
-                                tracker.clearSelection()
-                            }
-                            .show()
-                    }
-                    fragment.show(activity.supportFragmentManager, "ChangeReceiver")
-                }
-                return true
-            }
-
-            R.id.change_category -> {
-                if (activity != null) {
-                    val fragment = CategorySelectionDialogFragment.newInstance(emptyGuid())
-                    fragment.setOnCategorySelectionDialogListener(
-                        object : CategorySelectionDialogListener {
-                            override fun onCategorySelected(category: Category?) {
-                                AlertDialog.Builder(requireContext())
-                                    .setTitle(R.string.transactions_change_category_title)
-                                    .setMessage(
-                                        getString(
-                                            R.string.transactions_change_category_message,
-                                            category!!.fullName,
-                                            tracker.selection.size()
-                                        )
-                                    )
-                                    .setNegativeButton(R.string.dialog_cancel, null)
-                                    .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
-                                        val transactionDao = mDatabase.transactionDao
-                                        for (key in tracker.selection) {
-                                            transactionDao[key.getId()]?.let { transaction ->
-                                                changeCategoryTransaction(transaction, category)
-                                                transaction.otherTransactionId?.let {
-                                                    transactionDao[it]?.let { otherTransaction ->
-                                                        changeCategoryTransaction(otherTransaction, category)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        tracker.clearSelection()
-                                    }
-                                    .show()
-                            }
-
-                            override fun onAccountSelected(account: Account?) {}
-                        }
-                    )
-                    fragment.show(requireActivity().supportFragmentManager, "ChangeCategory")
-                }
-                return true
-            }
-
-            R.id.change_project -> {
-                val fragment = ProjectSelectionDialogFragment.newInstance(emptyGuid())
-                fragment.setOnProjectSelectionDialogListener { project: Project ->
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.transactions_change_project_title)
-                        .setMessage(
-                            getString(
-                                R.string.transactions_change_project_message,
-                                project.fullName,
-                                tracker.selection.size()
-                            )
-                        )
-                        .setNegativeButton(R.string.dialog_cancel, null)
-                        .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
-                            val transactionDao = mDatabase.transactionDao
-                            for (key in tracker.selection) {
-                                transactionDao[key.getId()]?.let { transaction ->
-                                    changeProjectTransaction(transaction, project)
-                                    transaction.otherTransactionId?.let {
-                                        transactionDao[it]?.let { otherTransaction ->
-                                            changeProjectTransaction(otherTransaction, project)
-                                        }
-                                    }
-                                }
-                            }
-                            tracker.clearSelection()
-                        }
-                        .show()
-                }
-                fragment.show(requireActivity().supportFragmentManager, "ChangeProject")
-
-                return true
-            }
-
-            R.id.remove_location -> {
-                AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.transactions_remove_location_title)
-                    .setMessage(
-                        getString(
-                            R.string.transactions_remove_location_message,
-                            tracker.selection.size()
-                        )
-                    )
-                    .setNegativeButton(R.string.dialog_cancel, null)
-                    .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
-                        for (key in tracker.selection) {
-                            removeTransactionLocation(key.getId())
-                        }
-                        tracker.clearSelection()
-                    }
-                    .show()
-                return true
-            }
-
-//            R.id.show_details -> showAccountDetails()
-
-            R.id.menu_projection -> {
-                lifecycleScope.launch {
-                    mViewModel.accountFlow.take(1).collect {
-                        startActivity(
-                            AccountProjectionActivity.newIntent(
-                                requireContext(),
-                                it.account.id
-                            )
-                        )
-                    }
-                }
-            }
-        }
+//        when (menuItem.itemId) {
+//            R.id.account_details_match_balance -> {
+//                lifecycleScope.launch {
+//                    mViewModel.accountFlow.take(1).collect { accountInfo ->
+//                        AlertDialog.Builder(requireContext())
+//                            .setTitle(R.string.account_details_match_balance)
+//                            .setMessage(R.string.account_details_match_balance_description)
+//                            .setCancelable(false)
+//                            .setPositiveButton(R.string.account_details_match_balance) { _: DialogInterface?, _: Int ->
+//                                //Ask for amount
+//                                val amount = mDatabase.accountDao.getBalance(accountInfo.account.id)
+//                                    .setScale(accountInfo.currency.digits, RoundingMode.HALF_UP)
+//                                    .round(MathContext.DECIMAL128)
+//                                lifecycleScope.launch {
+//                                    AmountDialogFragment.compute(
+//                                        requireActivity().supportFragmentManager,
+//                                        amount,
+//                                        accountInfo.currency,
+//                                        amount < BigDecimal.ZERO
+//                                    ).collect {
+//                                        val difference = it.subtract(accountInfo.account.balance!!)
+//                                        val diff = difference
+//                                            .scaleByPowerOfTen(accountInfo.currency.digits)
+//                                            .abs()
+//                                        if (diff > BigDecimal.ONE) {
+//                                            AlertDialog.Builder(requireContext())
+//                                                .setTitle(R.string.account_details_matching_balance)
+//                                                .setMessage(
+//                                                    String.format(
+//                                                        getString(R.string.account_details_matching_balance_create_transaction),
+//                                                        accountInfo.currency.amountToText(difference),
+//                                                        accountInfo.account.name,
+//                                                        accountInfo.currency.amountToText(it)
+//                                                    )
+//                                                )
+//                                                .setNegativeButton(R.string.dialog_no, null)
+//                                                .setPositiveButton(R.string.dialog_yes) { _: DialogInterface?, _: Int ->
+//                                                    accountInfo.account.balance =
+//                                                        accountInfo.account.balance!!.add(difference)
+//                                                    mDatabase.accountDao.update(accountInfo.account)
+//                                                    val transaction = Transaction()
+//                                                    transaction.amount = difference
+//                                                    transaction.accountId = accountInfo.account.id
+//                                                    transaction.isConfirmed = true
+//                                                    transaction.date =
+//                                                        Calendar.getInstance(Locale.getDefault()).time
+//                                                    transaction.memo =
+//                                                        getString(R.string.account_details_matching_balance)
+//                                                    mDatabase.transactionDao.add(transaction)
+//                                                    GlobalBus.post(
+//                                                        DataChangeNotification(
+//                                                            "Transaction",
+//                                                            transaction
+//                                                        )
+//                                                    )
+//                                                    updateAllWidgets(activity)
+//                                                    val newTransactionNotification =
+//                                                        toNotification(mDatabase, transaction)
+//                                                    GlobalBus.post(
+//                                                        TransactionNotificationPair(
+//                                                            null,
+//                                                            newTransactionNotification
+//                                                        )
+//                                                    )
+//                                                }
+//                                                .setCancelable(false)
+//                                                .show()
+//                                        } else {
+//                                            AlertDialog.Builder(requireContext())
+//                                                .setTitle(R.string.account_details_matching_balance)
+//                                                .setMessage(
+//                                                    String.format(
+//                                                        getString(R.string.account_details_matching_balance_nothing_to_match),
+//                                                        accountInfo.currency.amountToText(amount),
+//                                                        accountInfo.account.name,
+//                                                        accountInfo.currency.amountToText(
+//                                                            accountInfo.account.balance!!
+//                                                        )
+//                                                    )
+//                                                )
+//                                                .setNeutralButton(R.string.dialog_ok, null)
+//                                                .setCancelable(false)
+//                                                .show()
+//                                        }
+//                                    }
+//                                }
+//                            }
+//                            .setNegativeButton(R.string.dialog_no, null)
+//                            .show()
+//                    }
+//                }
+//                return true
+//            }
+//
+//            R.id.account_details_menu_edit -> {
+//                lifecycleScope.launch {
+//                    mViewModel.accountFlow.take(1).collect {
+//                        val accountEditIntent =
+//                            AccountEditActivity.newIntent(context, it.account.id, it.account.type)
+//                        startActivity(accountEditIntent)
+//                    }
+//                }
+//                return true
+//            }
+//
+//            R.id.account_details_menu_delete -> {
+//                lifecycleScope.launch {
+//                    mViewModel.accountFlow.take(1).map { it.account }.collect { account ->
+//                        AlertDialog.Builder(requireContext())
+//                            .setTitle(R.string.account_delete_title)
+//                            .setPositiveButton(R.string.account_delete_button_yes) { _: DialogInterface?, _: Int ->
+//                                val ids = mDatabase.accountDao.getRelatedAccounts(account.id)
+//                                mDatabase.accountDao.remove(account)
+//                                var i = 0
+//                                while (i < ids.size) {
+//                                    val otherAccount = mDatabase.accountDao[ids[i]]
+//                                    if (otherAccount != null) {
+//                                        otherAccount.balance =
+//                                            mDatabase.accountDao.getBalance(otherAccount.id)
+//                                        mDatabase.accountDao.update(otherAccount)
+//                                    }
+//                                    ++i
+//                                }
+//                                GlobalBus.post(DataChangeNotification("Account", null))
+//                                //Clearing "Review" data
+//                                requireActivity().apply {
+//                                    CoroutineScope(Dispatchers.IO).launch {
+//                                        dashboardStorage.reset()
+//                                    }
+//                                    forceGoBack = true
+//                                    this.onBackPressedDispatcher.onBackPressed()
+//                                }
+//                            }
+//                            .setNegativeButton(R.string.dialog_cancel, null)
+//                            .setCancelable(true)
+//                            .setMessage(
+//                                String.format(
+//                                    getString(R.string.account_delete_message),
+//                                    account.name
+//                                )
+//                            )
+//                            .show()
+//                    }
+//                }
+//                return true
+//            }
+//
+//            R.id.menu_filter_none -> {
+//                mViewModel.setFilter(TransactionFilterModeEnum.None)
+//                return true
+//            }
+//
+//            R.id.menu_filter_not_confirmed -> {
+//                mViewModel.setFilter(TransactionFilterModeEnum.NotConfirmedOnly)
+//                return true
+//            }
+//
+//            R.id.menu_filter_confirmed -> {
+//                mViewModel.setFilter(TransactionFilterModeEnum.ConfirmedOnly)
+//                return true
+//            }
+//
+//            R.id.menu_filter_no_transfers -> {
+//                mViewModel.setFilter(TransactionFilterModeEnum.ExcludeTransfers)
+//                return true
+//            }
+//
+//            R.id.menu_filter_transfers_only -> {
+//                mViewModel.setFilter(TransactionFilterModeEnum.TransfersOnly)
+//                return true
+//            }
+//
+//            R.id.menu_filter_incomes -> {
+//                mViewModel.setFilter(TransactionFilterModeEnum.Incomes)
+//                return true
+//            }
+//
+//            R.id.menu_filter_expenses -> {
+//                mViewModel.setFilter(TransactionFilterModeEnum.Expenses)
+//                return true
+//            }
+//
+//            R.id.delete_transaction -> {
+//                if (tracker.hasSelection() && context != null) {
+//                    AlertDialog.Builder(requireContext())
+//                        .setTitle(R.string.transaction_delete_title)
+//                        .setMessage(
+//                            getString(
+//                                R.string.transaction_delete_several_message,
+//                                tracker.selection.size()
+//                            )
+//                        )
+//                        .setNegativeButton(R.string.dialog_no, null)
+//                        .setPositiveButton(R.string.budget_delete) { _: DialogInterface?, _: Int ->
+//                            var maxPosition = -1
+//                            for (key in tracker.selection) {
+//                                val transaction = mDatabase.transactionDao[key.getId()]
+//                                if (transaction != null) { //Could be null since deleting transfers delete both transactions
+//                                    maxPosition =
+//                                        max(maxPosition, deleteTransaction(transaction))
+//                                }
+//                            }
+//                            GlobalBus.post(DataChangeNotification("Transaction", null))
+//                            adapter.waitForList(maxPosition - tracker.selection.size() + 1)
+//                            tracker.clearSelection()
+////                                adapter?.refresh()
+//                            updateAllWidgets(requireContext())
+//                        }
+//                        .show()
+//                }
+//                return true
+//            }
+//
+//            R.id.confirm_transaction -> {
+//                if (tracker.hasSelection()) {
+//                    AlertDialog.Builder(requireContext())
+//                        .setTitle(R.string.transaction_confirm_title)
+//                        .setMessage(
+//                            getString(
+//                                R.string.transaction_confirm_several_message,
+//                                tracker.selection.size()
+//                            )
+//                        )
+//                        .setNegativeButton(R.string.dialog_no, null)
+//                        .setPositiveButton(R.string.transaction_confirm) { _: DialogInterface?, _: Int ->
+//                            val transactionDao = mDatabase.transactionDao
+//                            for (key in tracker.selection) {
+//                                val transaction = transactionDao[key.getId()]
+//                                transaction?.let { confirmTransaction(it) }
+//                            }
+//                            tracker.clearSelection()
+//                        }
+//                        .show()
+//                }
+//                return true
+//            }
+//
+//            R.id.duplicate_transaction -> {
+//                if (!tracker.selection.isEmpty) {
+//                    val transactionIntent = TransactionActivity.newIntent(
+//                        requireContext(),
+//                        transactionId = tracker.selection.iterator().next().getId(),
+//                        duplicate = true
+//                    )
+//                    startActivity(transactionIntent)
+//                    tracker.clearSelection()
+//                }
+//                return true
+//            }
+//
+//            R.id.schedule_transaction -> {
+//                val transactionIntent =
+//                    TransactionActivity.newIntent(
+//                        requireContext(),
+//                        transactionId = tracker.selection.iterator().next().getId(),
+//                        schedule = true
+//                    )
+//                startActivity(transactionIntent)
+//                tracker.clearSelection()
+//                return true
+//            }
+//
+//            R.id.change_receiver -> {
+//                val activity = activity as AppCompatActivity?
+//                if (activity != null) {
+//                    val fragment =
+//                        ReceiverSelectionDialogFragment.newInstance(emptyGuid(), true)
+//                    fragment.setOnReceiverSelectionDialogListener { receiver: Receiver ->
+//                        AlertDialog.Builder(activity)
+//                            .setTitle(R.string.transactions_change_receiver_title)
+//                            .setMessage(
+//                                getString(
+//                                    R.string.transactions_change_receiver_message,
+//                                    receiver.name,
+//                                    tracker.selection.size()
+//                                )
+//                            )
+//                            .setNegativeButton(R.string.dialog_cancel, null)
+//                            .setPositiveButton(R.string.transactions_change_receiver) { _: DialogInterface?, _: Int ->
+//                                val transactionDao = mDatabase.transactionDao
+//                                for (key in tracker.selection) {
+//                                    transactionDao[key.getId()]?.let { transaction ->
+//                                        changeReceiverTransaction(transaction, receiver)
+//                                        transaction.otherTransactionId?.let {
+//                                            transactionDao[it]?.let { otherTransaction ->
+//                                                changeReceiverTransaction(otherTransaction, receiver)
+//                                            }
+//                                        }
+//                                    }
+//                                }
+//                                tracker.clearSelection()
+//                            }
+//                            .show()
+//                    }
+//                    fragment.show(activity.supportFragmentManager, "ChangeReceiver")
+//                }
+//                return true
+//            }
+//
+//            R.id.change_category -> {
+//                if (activity != null) {
+//                    val fragment = CategorySelectionDialogFragment.newInstance(emptyGuid())
+//                    fragment.setOnCategorySelectionDialogListener(
+//                        object : CategorySelectionDialogListener {
+//                            override fun onCategorySelected(category: Category?) {
+//                                AlertDialog.Builder(requireContext())
+//                                    .setTitle(R.string.transactions_change_category_title)
+//                                    .setMessage(
+//                                        getString(
+//                                            R.string.transactions_change_category_message,
+//                                            category!!.fullName,
+//                                            tracker.selection.size()
+//                                        )
+//                                    )
+//                                    .setNegativeButton(R.string.dialog_cancel, null)
+//                                    .setPositiveButton(R.string.transactions_change_category) { _: DialogInterface?, _: Int ->
+//                                        val transactionDao = mDatabase.transactionDao
+//                                        for (key in tracker.selection) {
+//                                            transactionDao[key.getId()]?.let { transaction ->
+//                                                changeCategoryTransaction(transaction, category)
+//                                                transaction.otherTransactionId?.let {
+//                                                    transactionDao[it]?.let { otherTransaction ->
+//                                                        changeCategoryTransaction(otherTransaction, category)
+//                                                    }
+//                                                }
+//                                            }
+//                                        }
+//                                        tracker.clearSelection()
+//                                    }
+//                                    .show()
+//                            }
+//
+//                            override fun onAccountSelected(account: Account?) {}
+//                        }
+//                    )
+//                    fragment.show(requireActivity().supportFragmentManager, "ChangeCategory")
+//                }
+//                return true
+//            }
+//
+//            R.id.change_project -> {
+//                val fragment = ProjectSelectionDialogFragment.newInstance(emptyGuid())
+//                fragment.setOnProjectSelectionDialogListener { project: Project ->
+//                    AlertDialog.Builder(requireContext())
+//                        .setTitle(R.string.transactions_change_project_title)
+//                        .setMessage(
+//                            getString(
+//                                R.string.transactions_change_project_message,
+//                                project.fullName,
+//                                tracker.selection.size()
+//                            )
+//                        )
+//                        .setNegativeButton(R.string.dialog_cancel, null)
+//                        .setPositiveButton(R.string.transactions_change_project) { _: DialogInterface?, _: Int ->
+//                            val transactionDao = mDatabase.transactionDao
+//                            for (key in tracker.selection) {
+//                                transactionDao[key.getId()]?.let { transaction ->
+//                                    changeProjectTransaction(transaction, project)
+//                                    transaction.otherTransactionId?.let {
+//                                        transactionDao[it]?.let { otherTransaction ->
+//                                            changeProjectTransaction(otherTransaction, project)
+//                                        }
+//                                    }
+//                                }
+//                            }
+//                            tracker.clearSelection()
+//                        }
+//                        .show()
+//                }
+//                fragment.show(requireActivity().supportFragmentManager, "ChangeProject")
+//
+//                return true
+//            }
+//
+//            R.id.remove_location -> {
+//                AlertDialog.Builder(requireContext())
+//                    .setTitle(R.string.transactions_remove_location_title)
+//                    .setMessage(
+//                        getString(
+//                            R.string.transactions_remove_location_message,
+//                            tracker.selection.size()
+//                        )
+//                    )
+//                    .setNegativeButton(R.string.dialog_cancel, null)
+//                    .setPositiveButton(R.string.transaction_remove_location) { _: DialogInterface?, _: Int ->
+//                        for (key in tracker.selection) {
+//                            removeTransactionLocation(key.getId())
+//                        }
+//                        tracker.clearSelection()
+//                    }
+//                    .show()
+//                return true
+//            }
+//
+////            R.id.show_details -> showAccountDetails()
+//
+//            R.id.menu_projection -> {
+//                lifecycleScope.launch {
+//                    mViewModel.accountFlow.take(1).collect {
+//                        startActivity(
+//                            AccountProjectionActivity.newIntent(
+//                                requireContext(),
+//                                it.account.id
+//                            )
+//                        )
+//                    }
+//                }
+//            }
+//        }
         return false
     }
 
@@ -981,15 +981,15 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         transactionEditObserver.unregister()
     }
 
-    private fun newTransactionClick() {
-        lifecycleScope.launch {
-            mViewModel.accountFlow.take(1).collect {
-                val transactionIntent =
-                    TransactionActivity.newIntentForAccount(requireContext(), it.account.id)
-                startActivity(transactionIntent)
-            }
-        }
-    }
+//    private fun newTransactionClick() {
+//        lifecycleScope.launch {
+//            mViewModel.accountFlow.take(1).collect {
+//                val transactionIntent =
+//                    TransactionActivity.newIntentForAccount(requireContext(), it.account.id)
+//                startActivity(transactionIntent)
+//            }
+//        }
+//    }
 
 //    private fun showAccountDetails() {
 //        lifecycleScope.launch {
