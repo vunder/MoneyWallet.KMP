@@ -108,7 +108,12 @@ class AccountListViewModel @Inject constructor(
     fun deleteAccount(accountId: UUID, context: Context) =
         viewModelScope.launch {
             database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
+                val otherAccounts = database.accountDao.getRelatedAccounts(accountId)
                 database.accountDao.remove(account)
+                for (otherAccountId in otherAccounts) {
+                    val otherAccountBalance = database.accountDao.getBalance(otherAccountId)
+                    database.accountDao.updateBalance(otherAccountId, otherAccountBalance)
+                }
                 GlobalBus.post(DataChangeNotification("Account", account))
                 DatabaseMaintenanceWorker.runManually(context)
                 //Clearing "Review" data

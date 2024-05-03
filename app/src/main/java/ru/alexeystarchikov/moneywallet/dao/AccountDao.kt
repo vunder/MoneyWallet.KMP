@@ -50,6 +50,10 @@ abstract class AccountDao {
     @Delete
     abstract fun remove(pair: AccountGroupPair)
 
+    @Query("UPDATE Account SET Balance=:balance WHERE AccountID=:accountId")
+    @TypeConverters(UUIDTypeConverter::class, BigDecimalTypeConverter::class)
+    abstract fun updateBalance(accountId: UUID, balance: BigDecimal)
+
     @get:Query("SELECT * FROM Account ORDER BY Name")
     abstract val all: Flow<List<Account>>
 
