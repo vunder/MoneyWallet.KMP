@@ -111,7 +111,7 @@ private fun ProjectListItem(name: String, onClick: () -> Unit, modifier: Modifie
         Text(
             modifier = Modifier.weight(1f),
             text = name,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
     }

@@ -163,7 +163,7 @@ private fun CategoryListItemComponent(
     Row(modifier = modifier
         .clickable { onClick() }
         .padding(vertical = 12.dp)) {
-        val fontSize = MaterialTheme.typography.bodyLarge.fontSize
+        val fontSize = MaterialTheme.typography.bodyMedium.fontSize
         Text(
             modifier = Modifier.weight(1f),
             text = String.format(
