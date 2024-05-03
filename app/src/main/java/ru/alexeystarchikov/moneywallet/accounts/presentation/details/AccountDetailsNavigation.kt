@@ -1,0 +1,384 @@
+package ru.alexeystarchikov.moneywallet.accounts.presentation.details
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
+import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
+import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
+import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeCategoryDialog
+import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeProjectDialog
+import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeReceiverDialog
+import ru.alexeystarchikov.moneywallet.transactions.presentation.RemoveLocationDataDialog
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ChangeTagsDialog
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearProjectDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearReceiverDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearTagsDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.DeleteSelectedDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSelectedAsConfirmedDialogContent
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
+import java.util.UUID
+
+@Composable
+fun AccountDetailsNavigation(
+    modifier: Modifier = Modifier,
+    accountId: UUID,
+    navController: NavHostController,
+    onNavigateBack: () -> Unit
+) {
+    NavHost(
+        modifier = modifier,
+        navController = navController,
+        startDestination = AccountDetailsScreen.Details.route
+    ) {
+        composable(route = AccountDetailsScreen.Details.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val viewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            viewModel.setAccountId(accountId)
+            val selectedItems by viewModel.selectedIds.collectAsState()
+
+            val localContext = LocalContext.current
+
+            AccountDetailsScreen(
+                viewModel = viewModel,
+                onNavigateBack = onNavigateBack,
+                onActionOverSelection = {
+                    when (it) {
+                        ActionOverSelection.Confirm ->
+                            navController.navigate(AccountDetailsScreen.Confirm.route)
+
+                        ActionOverSelection.Delete ->
+                            navController.navigate(AccountDetailsScreen.Delete.route)
+
+                        ActionOverSelection.Duplicate -> {
+//                            navController.navigate(AccountDetailsScreen.Duplicate.route)
+                            viewModel.clearSelectedIds()
+                            val transactionIntent =
+                                TransactionActivity.newIntent(
+                                    localContext,
+                                    transactionId = selectedItems.first(),
+                                    duplicate = true
+                                )
+                            localContext.startActivity(transactionIntent)
+                        }
+
+                        ActionOverSelection.Schedule -> {
+//                            navController.navigate(AccountDetailsScreen.Schedule.route)
+                            viewModel.clearSelectedIds()
+                            val transactionIntent =
+                                TransactionActivity.newIntent(
+                                    localContext,
+                                    transactionId = selectedItems.first(),
+                                    schedule = true
+                                )
+                            localContext.startActivity(transactionIntent)
+                        }
+
+                        ActionOverSelection.ClearReceiver ->
+                            navController.navigate(AccountDetailsScreen.ClearReceiver.route)
+
+                        ActionOverSelection.ChangeReceiver ->
+                            navController.navigate(AccountDetailsScreen.ChangeReceiver.route)
+
+                        ActionOverSelection.ChangeCategory ->
+                            navController.navigate(AccountDetailsScreen.ChangeCategory.route)
+
+                        ActionOverSelection.ChangeProject ->
+                            navController.navigate(AccountDetailsScreen.ChangeProject.route)
+
+                        ActionOverSelection.ClearProject ->
+                            navController.navigate(AccountDetailsScreen.ClearProject.route)
+
+                        ActionOverSelection.ClearTags ->
+                            navController.navigate(AccountDetailsScreen.ClearTags.route)
+
+                        ActionOverSelection.ChangeTags ->
+                            navController.navigate(AccountDetailsScreen.ChangeTags.route)
+
+                        ActionOverSelection.RemoveLocationData ->
+                            navController.navigate(AccountDetailsScreen.RemoveLocationData.route)
+                    }
+                }
+            )
+        }
+
+        dialog(route = AccountDetailsScreen.Confirm.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+
+            MarkSelectedAsConfirmedDialogContent(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.maskSelectedAsConfirmed()
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
+        }
+
+        dialog(route = AccountDetailsScreen.Delete.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val localContext = LocalContext.current
+
+            DeleteSelectedDialogContent(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.deleteSelected()
+                    WidgetHelper.updateAllWidgets(localContext)
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
+        }
+
+//        dialog(route = AccountDetailsScreen.Duplicate.route) { backStackEntry ->}
+//        dialog(route = AccountDetailsScreen.Schedule.route) { backStackEntry ->}
+
+        dialog(route = AccountDetailsScreen.ClearReceiver.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+
+            ClearReceiverDialogContent(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.clearReceiverForSelected()
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
+        }
+
+        dialog(route = AccountDetailsScreen.ChangeReceiver.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            var confirmationDialog by remember { mutableStateOf(false) }
+            var selectedReceiver by remember { mutableStateOf<Receiver?>(null) }
+
+            if (confirmationDialog) {
+                if (selectedReceiver == null) {
+                    navController.popBackStack()
+                } else {
+                    ChangeReceiverDialog(
+                        name = selectedReceiver!!.name,
+                        count = selectedItems.size,
+                        onConfirm = {
+                            transactionsViewModel.changeReceiverForSelected(selectedReceiver!!.id)
+                            navController.popBackStack()
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
+                }
+            } else {
+                val receiversViewModel = hiltViewModel<ReceiversViewModel>()
+                val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
+
+                SelectReceiverDialogContent(
+                    receivers = receivers.toImmutableList(),
+                    onQueryChange = { receiversViewModel.setQuery(it) },
+                    onSelected = { receiver ->
+                        selectedReceiver = receiver
+                        confirmationDialog = true
+                    },
+                    isSearchActive = receiversViewModel.activateReceiverSearch
+                )
+            }
+        }
+
+        dialog(route = AccountDetailsScreen.ChangeCategory.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            var confirmationDialog by remember { mutableStateOf(false) }
+            var selectedCategory by remember { mutableStateOf<Category?>(null) }
+
+            if (confirmationDialog) {
+                if (selectedCategory == null) {
+                    navController.popBackStack()
+                } else {
+                    ChangeCategoryDialog(
+                        name = selectedCategory!!.fullName ?: selectedCategory!!.name,
+                        count = selectedItems.size,
+                        onConfirm = {
+                            navController.popBackStack()
+                            transactionsViewModel.changeCategoryForSelected(selectedCategory!!.id)
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
+                }
+            } else {
+                val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
+                val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(
+                    initial = emptyList()
+                )
+                val categories by categoriesViewModel.categories.collectAsState(initial = emptyList())
+
+                SelectCategoryDialogContent(
+                    topCategories = topCategories.toImmutableList(),
+                    categories = categories.toImmutableList(),
+                    onQueryChange = { categoriesViewModel.setFilter(it) },
+                    onSelected = { category ->
+                        selectedCategory = category
+                        confirmationDialog = true
+                    },
+                    isSearchActive = categoriesViewModel.activateCategorySearch
+                )
+            }
+        }
+
+        dialog(route = AccountDetailsScreen.ClearProject.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+
+            ClearProjectDialogContent(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.clearProjectForSelected()
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
+        }
+
+        dialog(route = AccountDetailsScreen.ChangeProject.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            var confirmationDialog by remember { mutableStateOf(false) }
+            var selectedProject by remember { mutableStateOf<Project?>(null) }
+
+            if (confirmationDialog) {
+                if (selectedProject == null) {
+                    navController.popBackStack()
+                } else {
+                    ChangeProjectDialog(
+                        name = selectedProject!!.fullName ?: selectedProject!!.name,
+                        count = selectedItems.size,
+                        onConfirm = {
+                            transactionsViewModel.changeProjectForSelected(selectedProject!!.id)
+                            navController.popBackStack()
+                        },
+                        onDismiss = { navController.popBackStack() }
+                    )
+                }
+            } else {
+                val projectsViewModel = hiltViewModel<ProjectsViewModel>()
+                val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
+
+                SelectProjectDialogContent(
+                    projects = projects.toImmutableList(),
+                    onQueryChange = { projectsViewModel.setQuery(it) },
+                    onSelected = { category ->
+                        selectedProject = category
+                        confirmationDialog = true
+                    },
+                    isSearchActive = projectsViewModel.activateProjectSearch
+                )
+            }
+        }
+
+        dialog(route = AccountDetailsScreen.ClearTags.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+
+            ClearTagsDialogContent(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.clearTagsForSelected()
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
+        }
+
+        dialog(route = AccountDetailsScreen.ChangeTags.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            var confirmationDialog by remember { mutableStateOf(false) }
+            val selectedTags = remember { mutableStateListOf<String>() }
+
+            if (confirmationDialog) {
+                ChangeTagsDialog(
+                    names = selectedTags.joinToString(", "),
+                    count = selectedItems.size,
+                    onConfirm = {
+                        transactionsViewModel.changeTagsForSelected(selectedTags)
+                        navController.popBackStack()
+                    },
+                    onDismiss = { navController.popBackStack() }
+                )
+            } else {
+                val tagsViewModel = hiltViewModel<TagsViewModel>()
+                val tags by tagsViewModel.tagsFlat.collectAsState(initial = emptyList())
+
+                SelectTagsDialogContent(
+                    tags = tags.toImmutableList(),
+                    selected = emptyList<String>().toImmutableList(),
+                    onConfirm = {
+                        selectedTags.addAll(it)
+                        confirmationDialog = true
+                    },
+                    onDismiss = { navController.popBackStack() }
+                )
+            }
+        }
+
+        dialog(route = AccountDetailsScreen.RemoveLocationData.route) { backStackEntry ->
+            val entry =
+                remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
+            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+
+            RemoveLocationDataDialog(
+                count = selectedItems.size,
+                onConfirm = {
+                    transactionsViewModel.removeLocationForSelected()
+                    navController.popBackStack()
+                },
+                onDismiss = { navController.popBackStack() }
+            )
+        }
+    }
+}

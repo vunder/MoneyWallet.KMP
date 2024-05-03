@@ -25,10 +25,7 @@ import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
-import androidx.lifecycle.AbstractSavedStateViewModelFactory
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.CombinedLoadStates
@@ -48,7 +45,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
@@ -59,7 +55,6 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.dagger.modules.DetailsFragmentQualifier
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
@@ -91,7 +86,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.viewModels.AccountDetailsViewModel
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -106,10 +101,6 @@ import kotlin.math.max
 class AccountDetailsFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
-
-    @DetailsFragmentQualifier
-    @Inject
-    lateinit var factory: AbstractSavedStateViewModelFactory
 
     @Inject
     lateinit var preferenceAccessor: TransactionPreferenceAccessor
@@ -208,10 +199,10 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         }
         if (klass == null)
             klass = AccountDetailsViewModel::class.java
-        mViewModel = ViewModelProvider(
-            requireActivity(),
-            factory
-        )[klass as Class<ViewModel>] as AccountDetailsViewModel
+//        mViewModel = ViewModelProvider(
+//            requireActivity(),
+//            factory
+//        )[klass as Class<ViewModel>] as AccountDetailsViewModel
 
         mViewModel.setAccountId(accountId)
 
@@ -297,7 +288,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
         binding.newTransaction.setOnClickListener { newTransactionClick() }
 
-        binding.accountImageAndName.setOnClickListener { if (::tracker.isInitialized && !tracker.hasSelection() && !searchActive) showAccountDetails() }
+//        binding.accountImageAndName.setOnClickListener { if (::tracker.isInitialized && !tracker.hasSelection() && !searchActive) showAccountDetails() }
 
         lifecycleScope.launch {
             mViewModel.accountFlow.take(1).collect { account ->
@@ -377,7 +368,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 
                 CoroutineScope(Dispatchers.IO).launch {
                     launch {
-                        mViewModel.getTransactions()
+                        mViewModel.getTransactionsOld()
                             .distinctUntilChanged()
                             .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
                             .collectLatest {
@@ -464,7 +455,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 accountNameFlow().collect { binding.name.text = it }
             }
             launch {
-                mViewModel.getFilterPanelText().collect { (amountText, count) ->
+                mViewModel.getFilterPanelTextOld().collect { (amountText, count) ->
                     val text = getString(
                         R.string.transactions_filter_total_sum,
                         amountText,
@@ -987,7 +978,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 return true
             }
 
-            R.id.show_details -> showAccountDetails()
+//            R.id.show_details -> showAccountDetails()
 
             R.id.menu_projection -> {
                 lifecycleScope.launch {
@@ -1026,23 +1017,23 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         }
     }
 
-    private fun showAccountDetails() {
-        lifecycleScope.launch {
-            combine(
-                mViewModel.accountFlow,
-                mViewModel.additionalDetails.filter { it.isNotEmpty() }
-            ) { account, details -> account to details }
-                .take(1)
-                .filter { viewLifecycleOwner.lifecycle.currentState != Lifecycle.State.DESTROYED }
-                .collect { (account, details) ->
-                    AccountDetailsBottomSheetFragment.show(
-                        requireActivity().supportFragmentManager,
-                        account,
-                        details
-                    )
-                }
-        }
-    }
+//    private fun showAccountDetails() {
+//        lifecycleScope.launch {
+//            combine(
+//                mViewModel.accountFlow,
+//                mViewModel.additionalDetails.filter { it.isNotEmpty() }
+//            ) { account, details -> account to details }
+//                .take(1)
+//                .filter { viewLifecycleOwner.lifecycle.currentState != Lifecycle.State.DESTROYED }
+//                .collect { (account, details) ->
+//                    AccountDetailsBottomSheetFragment.show(
+//                        requireActivity().supportFragmentManager,
+//                        account,
+//                        details
+//                    )
+//                }
+//        }
+//    }
 
     private val loadStateListener = { loadState: CombinedLoadStates ->
         if (loadState.source.refresh is LoadState.NotLoading)

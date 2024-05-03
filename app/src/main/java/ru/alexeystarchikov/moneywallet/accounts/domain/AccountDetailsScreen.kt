@@ -1,0 +1,17 @@
+package ru.alexeystarchikov.moneywallet.accounts.domain
+
+sealed class AccountDetailsScreen(val route: String) {
+    data object Details : AccountDetailsScreen("account-details-list")
+    data object Confirm : AccountDetailsScreen("account-details-confirm")
+    data object Delete : AccountDetailsScreen("account-details-delete")
+    data object Duplicate : AccountDetailsScreen("account-details-duplicate")
+    data object Schedule : AccountDetailsScreen("account-details-schedule")
+    data object ClearReceiver : AccountDetailsScreen("account-details-clear-receiver")
+    data object ChangeReceiver : AccountDetailsScreen("account-details-change-receiver")
+    data object ChangeCategory : AccountDetailsScreen("account-details-change-category")
+    data object ClearProject : AccountDetailsScreen("account-details-clear-project")
+    data object ChangeProject : AccountDetailsScreen("account-details-change-project")
+    data object ClearTags : AccountDetailsScreen("account-details-clear-tags")
+    data object ChangeTags : AccountDetailsScreen("account-details-change-tags")
+    data object RemoveLocationData : AccountDetailsScreen("account-details-remove-location-data")
+}
