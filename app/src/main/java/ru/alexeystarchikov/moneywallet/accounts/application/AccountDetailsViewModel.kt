@@ -10,6 +10,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -34,7 +35,9 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import java.text.SimpleDateFormat
@@ -47,6 +50,7 @@ import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+@HiltViewModel
 class AccountDetailsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
@@ -67,9 +71,12 @@ class AccountDetailsViewModel @Inject constructor(
             if (it.hasNoCurrency())
                 it.currency = Currency.UNKNOWN
         }
-        .stateIn(viewModelScope, SharingStarted.Lazily, AccountWithCurrency())
 
     val accountFlow = _accountFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, AccountWithCurrency().apply {
+            account = Account()
+            currency = Currency.UNKNOWN
+        })
 
     val searchText = _searchPattern
     val hasSearchText get() = _searchPattern.value.isNotEmpty()
@@ -77,12 +84,12 @@ class AccountDetailsViewModel @Inject constructor(
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
 
     private val commonParameters = combine(
-        _accountIdFlow,
+        _accountIdFlow.filter { it.isNotEmpty() },
         _interpolatedSearchPattern,
         filter
     ) { accountId, pattern, filter -> Triple(accountId, pattern, filter) }
 
-    val hasAnyFiltering = combine(_accountFlow, filter, _searchPattern) { _, filter, pattern ->
+    val hasAnyFiltering = combine(_accountIdFlow, filter, _searchPattern) { _, filter, pattern ->
         filter.isNotNone || pattern.isNotBlank()
     }
     val hasProjection
@@ -297,12 +304,14 @@ class AccountDetailsViewModel @Inject constructor(
     fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
 
     private fun getCommonParameters() = combine(
-        _accountFlow.onEach {
-            Log.d(
-                "account details",
-                "viewmodel getCommonParameters._accountFlow $it"
-            )
-        },
+        _accountIdFlow
+            .filter { it.isNotEmpty() }
+            .onEach {
+                Log.d(
+                    "account details",
+                    "viewmodel getCommonParameters._accountIdFlow $it"
+                )
+            },
         _searchPattern.onEach {
             Log.d(
                 "account details",
@@ -310,7 +319,7 @@ class AccountDetailsViewModel @Inject constructor(
             )
         },
         filter.onEach { Log.d("account details", "viewmodel getCommonParameters.filter $it") }
-    ) { account, pattern, filter -> Triple(account.account.id, pattern, filter) }
+    ) { accountId, pattern, filter -> Triple(accountId, pattern, filter) }
 
 
     fun setAccountId(accountId: UUID) {

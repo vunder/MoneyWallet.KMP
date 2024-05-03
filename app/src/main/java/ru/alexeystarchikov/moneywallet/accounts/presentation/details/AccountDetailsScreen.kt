@@ -2,9 +2,13 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.details
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -35,13 +39,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.FlowPreview
@@ -49,13 +57,16 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedMoreMenu
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedToolbarIcons
 import ru.alexeystarchikov.moneywallet.transactions.presentation.TransactionsListContent
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
+import java.math.BigDecimal
 import java.util.UUID
 
 @Composable
@@ -139,37 +150,8 @@ fun AccountDetailsScreen(
                 colors = topAppBarColorsDefault(),
                 title = {
                     val selectedItems by viewModel.selectedIds.collectAsState()
-                    val searchText by viewModel.searchText.collectAsState()
 
-                    AnimatedVisibility(visible = searchMode) {
-                        TextField(
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent,
-                                focusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
-                                focusedPlaceholderColor = MaterialTheme.colorScheme.surfaceDim
-                            ),
-                            singleLine = true,
-                            value = searchText,
-                            onValueChange = viewModel::setSearchPattern,
-                            modifier = Modifier.focusRequester(searchFocusRequester),
-                            placeholder = {
-                                if (searchText.isEmpty())
-                                    Icon(Icons.Default.Search, null)
-                            },
-                            trailingIcon = {
-                                if (searchText.isNotEmpty())
-                                    IconButton(onClick = { viewModel.setSearchPattern("") }) {
-                                        Icon(Icons.Default.Clear, null)
-                                    }
-                            },
-                            textStyle = TextStyle.Default.copy(fontSize = 18.sp)
-                        )
-                        LaunchedEffect(Unit) {
-                            searchFocusRequester.requestFocus()
-                        }
-                    }
-                    if (!searchMode) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
                         if (selectionMode) {
                             val selectedAmount by viewModel.selectedAmountText.collectAsState(
@@ -185,10 +167,71 @@ fun AccountDetailsScreen(
                                     style = MaterialTheme.typography.titleSmall
                                 )
                             }
-                        } else {
+                        } else if (!searchMode) {
                             val account by viewModel.accountFlow.collectAsState()
-                            if (!account.hasNoCurrency())
-                                Text(text = account.account.name)
+                            if (account.account.hasImage()) {
+                                Image(
+                                    bitmap = decodeSampledBitmapFromResource(
+                                        account.account.image!!,
+                                        100,
+                                        100
+                                    ).asImageBitmap(),
+                                    modifier = Modifier.size(40.dp),
+                                    contentDescription = null
+                                )
+                            } else {
+                                Image(
+                                    painter = painterResource(id = account.account.type.getImageResource()),
+                                    modifier = Modifier.size(40.dp),
+                                    contentDescription = null
+                                )
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .padding(start = 8.dp),
+                                verticalArrangement = Arrangement.Top,
+                                horizontalAlignment = Alignment.Start
+                            ) {
+                                Text(
+                                    text = account.account.name,
+                                    style = MaterialTheme.typography.titleLarge
+                                    )
+                                Text(
+                                    text = account.currency.amountToText(
+                                        account.account.balance ?: BigDecimal.ZERO
+                                    ),
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                            }
+                        }
+                        AnimatedVisibility(visible = searchMode) {
+                            val searchText by viewModel.searchText.collectAsState()
+                            TextField(
+                                colors = TextFieldDefaults.colors(
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
+                                    focusedPlaceholderColor = MaterialTheme.colorScheme.surfaceDim
+                                ),
+                                singleLine = true,
+                                value = searchText,
+                                onValueChange = viewModel::setSearchPattern,
+                                modifier = Modifier.focusRequester(searchFocusRequester),
+                                placeholder = {
+                                    if (searchText.isEmpty())
+                                        Icon(Icons.Default.Search, null)
+                                },
+                                trailingIcon = {
+                                    if (searchText.isNotEmpty())
+                                        IconButton(onClick = { viewModel.setSearchPattern("") }) {
+                                            Icon(Icons.Default.Clear, null)
+                                        }
+                                },
+                                textStyle = TextStyle.Default.copy(fontSize = 18.sp)
+                            )
+                            LaunchedEffect(Unit) {
+                                searchFocusRequester.requestFocus()
+                            }
                         }
                     }
                 },
