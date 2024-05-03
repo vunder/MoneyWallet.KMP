@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.transactions.presentation
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -35,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -147,37 +149,8 @@ fun TransactionsListScreen(
                         ReviewType.YearExpense -> R.string.review_title_year_expenses
                         ReviewType.Total -> R.string.review_title_all_transactions
                     }
-                    val searchText by viewModel.searchText.collectAsState()
 
-                    AnimatedVisibility(visible = searchMode) {
-                        TextField(
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent,
-                                focusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
-                                focusedPlaceholderColor = MaterialTheme.colorScheme.surfaceDim
-                            ),
-                            singleLine = true,
-                            value = searchText,
-                            onValueChange = viewModel::setSearchPattern,
-                            modifier = Modifier.focusRequester(searchFocusRequester),
-                            placeholder = {
-                                if (searchText.isEmpty())
-                                    Icon(Icons.Default.Search, null)
-                            },
-                            trailingIcon = {
-                                if (searchText.isNotEmpty())
-                                    IconButton(onClick = { viewModel.setSearchPattern("") }) {
-                                        Icon(Icons.Default.Clear, null)
-                                    }
-                            },
-                            textStyle = TextStyle.Default.copy(fontSize = 18.sp)
-                        )
-                        LaunchedEffect(Unit) {
-                            searchFocusRequester.requestFocus()
-                        }
-                    }
-                    if (!searchMode) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
                         if (selectionMode) {
                             val selectedAmount by viewModel.selectedAmountText.collectAsState(
@@ -193,8 +166,38 @@ fun TransactionsListScreen(
                                     style = MaterialTheme.typography.titleSmall
                                 )
                             }
-                        } else
+                        } else if (!searchMode) {
                             Text(text = stringResource(id = getTitleResId))
+                        }
+                        AnimatedVisibility(visible = searchMode) {
+                            val searchText by viewModel.searchText.collectAsState()
+                            TextField(
+                                colors = TextFieldDefaults.colors(
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
+                                    focusedPlaceholderColor = MaterialTheme.colorScheme.surfaceDim
+                                ),
+                                singleLine = true,
+                                value = searchText,
+                                onValueChange = viewModel::setSearchPattern,
+                                modifier = Modifier.focusRequester(searchFocusRequester),
+                                placeholder = {
+                                    if (searchText.isEmpty())
+                                        Icon(Icons.Default.Search, null)
+                                },
+                                trailingIcon = {
+                                    if (searchText.isNotEmpty())
+                                        IconButton(onClick = { viewModel.setSearchPattern("") }) {
+                                            Icon(Icons.Default.Clear, null)
+                                        }
+                                },
+                                textStyle = TextStyle.Default.copy(fontSize = 18.sp)
+                            )
+                            LaunchedEffect(Unit) {
+                                searchFocusRequester.requestFocus()
+                            }
+                        }
                     }
                 },
                 navigationIcon = {
