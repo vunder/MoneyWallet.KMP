@@ -7,14 +7,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -34,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -59,26 +58,25 @@ class AccountDetailsViewModel @Inject constructor(
     private val applicationPrefsAccessor: ApplicationPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
-    private val _accountIdFlow = MutableSharedFlow<UUID>(1)
+    private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
     private val _interpolatedSearchPattern = _searchPattern.debounce(400).distinctUntilChanged()
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
     private val _forceUpdate = MutableStateFlow(0)
 
     private val _accountFlow = _accountIdFlow
+        .filter { it.isNotEmpty() }
         .flatMapLatest { id -> database.accountRepo.allWithCurrencyAndBalance.map { list -> list.firstOrNull { it.account.id == id } } }
         .filterNotNull()
         .onEach {
             if (it.hasNoCurrency())
                 it.currency = Currency.UNKNOWN
+            else
+                it.currency.setPreserveDecimals(applicationPrefsAccessor.preserveDecimals)
         }
 
     val accountFlow = _accountFlow
-        .map {
-            val preserveDecimals = applicationPrefsAccessor.preserveDecimals
-            it.currency.setPreserveDecimals(preserveDecimals)
-            accountUiModelFactory.create(it.account, it.currency)
-        }
+        .map { accountUiModelFactory.create(it.account, it.currency) }
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
 
     val searchText = _searchPattern
@@ -91,12 +89,6 @@ class AccountDetailsViewModel @Inject constructor(
         _interpolatedSearchPattern,
         filter
     ) { accountId, pattern, filter -> Triple(accountId, pattern, filter) }
-
-    val hasAnyFiltering = combine(_accountIdFlow, filter, _searchPattern) { _, filter, pattern ->
-        filter.isNotNone || pattern.isNotBlank()
-    }
-    val hasProjection
-        get() = _accountIdFlow.flatMapLatest { database.accountDao.hasProjection(it) }
 
     val transactions: Flow<PagingData<TransactionUiModel>> = commonParameters
         .combine(_forceUpdate) { source, _ -> source }
@@ -154,7 +146,6 @@ class AccountDetailsViewModel @Inject constructor(
 
             return@map if (transactionPrefsAccessor.groupTransactions)
                 pagingData.map {
-                    it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
                     TransactionUiModel.DataUiModel.from(
                         it,
                         dayMonthProvider,
@@ -191,7 +182,6 @@ class AccountDetailsViewModel @Inject constructor(
                 }
 
         }
-        .cachedIn(viewModelScope)
 
     val selectedAmountText = combine(
         database.currencyRepo.mainCurrency,
@@ -221,32 +211,6 @@ class AccountDetailsViewModel @Inject constructor(
                 ) { currency, amount, count ->
                     currency.amountToText(amount) to count
                 }
-        }
-
-    fun getTransactionsOld() = getCommonParameters()
-        .flatMapLatest {
-            val factory = database.transactionDao.getForAccount(
-                it.first,
-                it.second,
-                it.third
-            )
-            val config = PagingConfig(
-                enablePlaceholders = false,
-                pageSize = 25
-            )
-            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
-        }
-
-    fun getFilterPanelTextOld() = getCommonParameters()
-        .filter { it.second.isNotBlank() || it.third.isNotNone }
-        .flatMapLatest {
-            combine(
-                _accountFlow.map { account -> account.currency },
-                database.transactionDao.getSumForAccount(it.first, it.second, it.third),
-                database.transactionDao.getCountForAccount(it.first, it.second, it.third)
-            ) { currency, amount, count ->
-                currency.amountToText(amount) to count
-            }
         }
 
     fun setSearchPattern(value: String) {
@@ -305,25 +269,6 @@ class AccountDetailsViewModel @Inject constructor(
     fun hasSearchPattern() = _searchPattern.value.isNotBlank()
     fun getSearchPattern() = _searchPattern.value
     fun hasAnyFilter() = hasSearchPattern() || filter.value.isNotNone
-
-    private fun getCommonParameters() = combine(
-        _accountIdFlow
-            .filter { it.isNotEmpty() }
-            .onEach {
-                Log.d(
-                    "account details",
-                    "viewmodel getCommonParameters._accountIdFlow $it"
-                )
-            },
-        _searchPattern.onEach {
-            Log.d(
-                "account details",
-                "viewmodel getCommonParameters._searchPattern $it"
-            )
-        },
-        filter.onEach { Log.d("account details", "viewmodel getCommonParameters.filter $it") }
-    ) { accountId, pattern, filter -> Triple(accountId, pattern, filter) }
-
 
     fun setAccountId(accountId: UUID) {
         _accountIdFlow.tryEmit(accountId)

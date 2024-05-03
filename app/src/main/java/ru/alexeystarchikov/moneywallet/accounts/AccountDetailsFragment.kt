@@ -496,65 +496,65 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
 //                    return true
 //                }
 //            })
-        if (mViewModel.hasSearchPattern()) {
-            searchView?.isIconified = true
-            searchView?.onActionViewExpanded()
-            searchView?.setQuery(mViewModel.getSearchPattern(), false)
-            searchView?.isFocusable = true
-            searchMenuItem?.expandActionView()
-        }
-        lifecycleScope.launch {
-            mViewModel.hasProjection.collect {
-                optionsMenu?.findItem(R.id.menu_projection)?.isVisible = it
-            }
-        }
-        lifecycleScope.launch {
-            mViewModel.filter.collect {
-                when (it) {
-                    TransactionFilterModeEnum.None -> {
-                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                            ?.setIcon(R.drawable.ic_filter_none_black_24dp)
-                        optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
-                    }
-
-                    TransactionFilterModeEnum.NotConfirmedOnly -> {
-                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                            ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
-                        optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked = true
-                    }
-
-                    TransactionFilterModeEnum.ConfirmedOnly -> {
-                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                            ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
-                        optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
-                    }
-
-                    TransactionFilterModeEnum.ExcludeTransfers -> {
-                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                            ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
-                        optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked = true
-                    }
-
-                    TransactionFilterModeEnum.TransfersOnly -> {
-                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                            ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
-                        optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked = true
-                    }
-
-                    TransactionFilterModeEnum.Incomes -> {
-                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                            ?.setIcon(R.drawable.ic_arrow_income_24dp)
-                        optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked = true
-                    }
-
-                    TransactionFilterModeEnum.Expenses -> {
-                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
-                            ?.setIcon(R.drawable.ic_arrow_expense_24dp)
-                        optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked = true
-                    }
-                }
-            }
-        }
+//        if (mViewModel.hasSearchPattern()) {
+//            searchView?.isIconified = true
+//            searchView?.onActionViewExpanded()
+//            searchView?.setQuery(mViewModel.getSearchPattern(), false)
+//            searchView?.isFocusable = true
+//            searchMenuItem?.expandActionView()
+//        }
+//        lifecycleScope.launch {
+//            mViewModel.hasProjection.collect {
+//                optionsMenu?.findItem(R.id.menu_projection)?.isVisible = it
+//            }
+//        }
+//        lifecycleScope.launch {
+//            mViewModel.filter.collect {
+//                when (it) {
+//                    TransactionFilterModeEnum.None -> {
+//                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+//                            ?.setIcon(R.drawable.ic_filter_none_black_24dp)
+//                        optionsMenu?.findItem(R.id.menu_filter_none)?.isChecked = true
+//                    }
+//
+//                    TransactionFilterModeEnum.NotConfirmedOnly -> {
+//                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+//                            ?.setIcon(R.drawable.ic_filter_not_confirmed_black_24dp)
+//                        optionsMenu?.findItem(R.id.menu_filter_not_confirmed)?.isChecked = true
+//                    }
+//
+//                    TransactionFilterModeEnum.ConfirmedOnly -> {
+//                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+//                            ?.setIcon(R.drawable.ic_filter_confirmed_black_24dp)
+//                        optionsMenu?.findItem(R.id.menu_filter_confirmed)?.isChecked = true
+//                    }
+//
+//                    TransactionFilterModeEnum.ExcludeTransfers -> {
+//                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+//                            ?.setIcon(R.drawable.ic_filter_no_transfers_black_24dp)
+//                        optionsMenu?.findItem(R.id.menu_filter_no_transfers)?.isChecked = true
+//                    }
+//
+//                    TransactionFilterModeEnum.TransfersOnly -> {
+//                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+//                            ?.setIcon(R.drawable.ic_filter_transfers_only_black_24dp)
+//                        optionsMenu?.findItem(R.id.menu_filter_transfers_only)?.isChecked = true
+//                    }
+//
+//                    TransactionFilterModeEnum.Incomes -> {
+//                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+//                            ?.setIcon(R.drawable.ic_arrow_income_24dp)
+//                        optionsMenu?.findItem(R.id.menu_filter_incomes)?.isChecked = true
+//                    }
+//
+//                    TransactionFilterModeEnum.Expenses -> {
+//                        optionsMenu?.findItem(R.id.list_transaction_menu_filter)
+//                            ?.setIcon(R.drawable.ic_arrow_expense_24dp)
+//                        optionsMenu?.findItem(R.id.menu_filter_expenses)?.isChecked = true
+//                    }
+//                }
+//            }
+//        }
     }
 
     override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
