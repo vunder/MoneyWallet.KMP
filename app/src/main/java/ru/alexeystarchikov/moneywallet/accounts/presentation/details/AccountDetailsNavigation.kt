@@ -1,5 +1,10 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.details
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -17,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountEditActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountProjectionActivity
@@ -25,9 +32,12 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
@@ -43,11 +53,16 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearRe
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearTagsDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.DeleteSelectedDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSelectedAsConfirmedDialogContent
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
+import java.math.BigDecimal
+import java.math.BigInteger
+import java.math.MathContext
 import java.util.UUID
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountDetailsNavigation(
     modifier: Modifier = Modifier,
@@ -129,6 +144,7 @@ fun AccountDetailsNavigation(
                             navController.navigate(AccountDetailsScreen.RemoveLocationData.route)
                     }
                 },
+                onMatchBalance = { navController.navigate(AccountDetailsScreen.MatchBalanceConfirmation.route) },
                 onProjection = { AccountProjectionActivity.newIntent(localContext, accountId) },
                 onEdit = { accountType ->
                     val accountEditIntent =
@@ -418,6 +434,110 @@ fun AccountDetailsNavigation(
                     accountDetailsViewModel.deleteAccount(accountId, localContext)
                 }
             )
+        }
+
+        dialog(route = AccountDetailsScreen.MatchBalanceConfirmation.route) {
+            AccountBalanceMatchDialog(
+                onDismiss = { navController.popBackStack() },
+                onConfirm = {
+                    navController.navigate(AccountDetailsScreen.MatchBalanceAmountDialog.route) {
+                        popUpTo(AccountDetailsScreen.Details.route)
+                    }
+                }
+            )
+        }
+
+        dialog(route = AccountDetailsScreen.MatchBalanceAmountDialog.route) {
+            val accountDetailsViewModel =
+                hiltViewModel<AccountDetailsViewModel>(navController.previousBackStackEntry!!)
+            val account by accountDetailsViewModel.accountRaw.collectAsState()
+
+            if (account.currency != Currency.UNKNOWN) {
+                val amountViewModel = hiltViewModel<AmountViewModel>()
+                amountViewModel.setup(
+                    account.account.balance!!.round(MathContext(account.currency.digits * 2)),
+                    account.currency.id,
+                    account.account.balance!! <= BigDecimal.ZERO,
+                    NegativeSignUsage.DontCare
+                )
+                BasicAlertDialog(onDismissRequest = { navController.popBackStack() }) {
+                    AmountSelectDialogContent(
+                        viewModel = amountViewModel,
+                        onDismiss = { navController.popBackStack() },
+                        onAmountSelected = {
+                            amountViewModel.equals()
+                            navController.navigate(
+                                AccountDetailsScreen.MatchBalanceApplyDialog.amount(
+                                    amountViewModel.currentNumber
+                                )
+                            ) {
+                                popUpTo(AccountDetailsScreen.Details.route)
+                            }
+                        }
+                    )
+                }
+            }
+        }
+
+        dialog(
+            route = AccountDetailsScreen.MatchBalanceApplyDialog.route + "/{base}/{scale}",
+            arguments = listOf(
+                navArgument("base") {
+                    type = NavType.StringType
+                },
+                navArgument("scale") {
+                    type = NavType.IntType
+                }
+            )
+        ) {
+            val base = BigInteger(it.arguments?.getString("base") ?: "0")
+            val scale = it.arguments?.getInt("scale") ?: 2
+            val accountDetailsViewModel =
+                hiltViewModel<AccountDetailsViewModel>(navController.previousBackStackEntry!!)
+            val account by accountDetailsViewModel.accountRaw.collectAsState()
+
+            val value = BigDecimal(base, scale)
+            val difference = value.subtract(account.account.balance!!)
+            val diff = difference
+                .scaleByPowerOfTen(account.currency.digits)
+                .abs()
+            if (diff > BigDecimal.ONE) {
+                val localContext = LocalContext.current
+                AlertDialog(
+                    title = { Text(stringResource(id = R.string.account_details_matching_balance)) },
+                    text = {
+                        Text(
+                            stringResource(
+                                id = R.string.account_details_matching_balance_create_transaction,
+                                account.currency.amountToText(difference),
+                                account.account.name,
+                                account.currency.amountToText(value)
+                            )
+                        )
+                    },
+                    onDismissRequest = { navController.popBackStack() },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            accountDetailsViewModel.matchBalanceTo(
+                                account.account,
+                                difference,
+                                localContext.getString(R.string.account_details_matching_balance)
+                            )
+                            WidgetHelper.updateAllWidgets(localContext)
+                            navController.popBackStack()
+                        }) {
+                            Text(stringResource(id = R.string.dialog_yes))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { navController.popBackStack() }) {
+                            Text(stringResource(id = R.string.dialog_no))
+                        }
+                    }
+                )
+            } else {
+                //
+            }
         }
     }
 }

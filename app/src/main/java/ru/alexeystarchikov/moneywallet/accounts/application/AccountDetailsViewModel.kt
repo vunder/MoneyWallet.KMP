@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -43,11 +44,16 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.preferences.transactions.domain.TransactionsUseCasesFactory
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -85,6 +91,12 @@ class AccountDetailsViewModel @Inject constructor(
             else
                 it.currency.setPreserveDecimals(applicationPrefsAccessor.preserveDecimals)
         }
+
+    val accountRaw = _accountFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, AccountWithCurrency().apply {
+            account = Account()
+            currency = Currency.UNKNOWN
+        })
 
     val accountFlow = _accountFlow
         .map { accountUiModelFactory.create(it.account, it.currency) }
@@ -342,4 +354,24 @@ class AccountDetailsViewModel @Inject constructor(
                 WidgetHelper.updateAllWidgets(context)
             }
         }
+
+    fun matchBalanceTo(account: Account, value: BigDecimal, memo: String) {
+        account.balance = account.balance!!.add(value)
+        database.accountDao.update(account)
+        val transaction = Transaction()
+        transaction.amount = value
+        transaction.accountId = account.id
+        transaction.isConfirmed = true
+        transaction.date = Calendar.getInstance(Locale.getDefault()).time
+        transaction.memo = memo
+        database.transactionDao.add(transaction)
+        GlobalBus.post(
+            DataChangeNotification("Transaction", transaction
+            )
+        )
+        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+        GlobalBus.post(
+            TransactionNotificationPair(null, newTransactionNotification)
+        )
+    }
 }

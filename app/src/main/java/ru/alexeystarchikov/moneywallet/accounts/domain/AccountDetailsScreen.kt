@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import java.util.UUID
+import java.math.BigDecimal
 
 sealed class AccountDetailsScreen(val route: String) {
     data object Details : AccountDetailsScreen("account-details-list")
@@ -23,6 +22,17 @@ sealed class AccountDetailsScreen(val route: String) {
             append(route)
             append("/")
             append(name)
+        }
+    }
+    data object MatchBalanceConfirmation : AccountDetailsScreen("account-details-match-ask")
+    data object MatchBalanceAmountDialog : AccountDetailsScreen("account-details-match-amount-dialog")
+    data object MatchBalanceApplyDialog : AccountDetailsScreen("account-details-match-apply-dialog") {
+        fun amount(value: BigDecimal) = buildString {
+            append(route)
+            append("/")
+            append(value.unscaledValue().toString())
+            append("/")
+            append(value.scale().toString())
         }
     }
 }

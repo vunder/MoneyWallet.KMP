@@ -102,6 +102,7 @@ fun AccountDetailsScreen(
     viewModel: AccountDetailsViewModel,
     onNavigateBack: () -> Unit,
     onActionOverSelection: (ActionOverSelection) -> Unit,
+    onMatchBalance: () -> Unit,
     onProjection: () -> Unit,
     onEdit: (AccountType) -> Unit,
     onDelete: (String) -> Unit
@@ -291,7 +292,7 @@ fun AccountDetailsScreen(
                         // Account menu
                         AccountDetainsMenu(
                             hasProjection = account.hasProjection,
-                            onMatchBalance = {},
+                            onMatchBalance = onMatchBalance,
                             onProjection = onProjection,
                             onEdit = { onEdit(account.type) },
                             onDetails = { accountDetails = account },
