@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -38,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
+import ru.alexeystarchikov.moneywallet.preferences.transactions.domain.TransactionsUseCasesFactory
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -55,7 +57,8 @@ class AccountDetailsViewModel @Inject constructor(
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
     private val applicationPrefsAccessor: ApplicationPreferenceAccessor,
-    private val accountUiModelFactory: AccountUiModelFactory
+    private val accountUiModelFactory: AccountUiModelFactory,
+    private val useCasesFactory: TransactionsUseCasesFactory
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
@@ -260,5 +263,57 @@ class AccountDetailsViewModel @Inject constructor(
 
     fun setAccountId(accountId: UUID) {
         _accountIdFlow.tryEmit(accountId)
+    }
+
+    fun maskSelectedAsConfirmed() {
+        useCasesFactory.getConfirmTransactionsUseCase()(selectedIds.value)
+        clearSelectedIds()
+    }
+
+    fun deleteSelected() {
+        useCasesFactory.getDeleteTransactionsUseCase()(selectedIds.value)
+        clearSelectedIds()
+    }
+
+    fun clearReceiverForSelected() {
+        useCasesFactory.getChangeReceiverUseCase()(null, selectedIds.value)
+        clearSelectedIds()
+    }
+
+    fun changeReceiverForSelected(receiverId: UUID) {
+        useCasesFactory.getChangeReceiverUseCase()(receiverId, selectedIds.value)
+        clearSelectedIds()
+    }
+
+    fun changeCategoryForSelected(categoryId: UUID) {
+        useCasesFactory.getChangeCategoryUseCase()(categoryId, selectedIds.value)
+        clearSelectedIds()
+    }
+
+    fun clearProjectForSelected() {
+        useCasesFactory.getChangeProjectUseCase()(null, selectedIds.value)
+        clearSelectedIds()
+    }
+
+    fun changeProjectForSelected(projectId: UUID) {
+        useCasesFactory.getChangeProjectUseCase()(projectId, selectedIds.value)
+        clearSelectedIds()
+    }
+
+    fun clearTagsForSelected() {
+        useCasesFactory.getChangeTagsUseCase()(emptyList(), selectedIds.value)
+        clearSelectedIds()
+    }
+
+    fun changeTagsForSelected(tags: List<String>) {
+        useCasesFactory.getChangeTagsUseCase()(tags, selectedIds.value)
+        clearSelectedIds()
+    }
+
+    fun removeLocationForSelected() {
+        val hasChanged = useCasesFactory.getRemoveLocationUseCase()(selectedIds.value)
+        clearSelectedIds()
+        if (hasChanged)
+            _forceUpdate.update { it + 1 }
     }
 }

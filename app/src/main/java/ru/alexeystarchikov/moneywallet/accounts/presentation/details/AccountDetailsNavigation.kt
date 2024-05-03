@@ -16,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -26,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
-import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeCategoryDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeProjectDialog
@@ -38,7 +38,6 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearRe
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearTagsDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.DeleteSelectedDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSelectedAsConfirmedDialogContent
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
@@ -131,13 +130,13 @@ fun AccountDetailsNavigation(
         dialog(route = AccountDetailsScreen.Confirm.route) { backStackEntry ->
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
-            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
-            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
             MarkSelectedAsConfirmedDialogContent(
                 count = selectedItems.size,
                 onConfirm = {
-                    transactionsViewModel.maskSelectedAsConfirmed()
+                    accountDetailsViewModel.maskSelectedAsConfirmed()
                     navController.popBackStack()
                 },
                 onDismiss = { navController.popBackStack() }
@@ -147,14 +146,14 @@ fun AccountDetailsNavigation(
         dialog(route = AccountDetailsScreen.Delete.route) { backStackEntry ->
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
-            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
-            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
             val localContext = LocalContext.current
 
             DeleteSelectedDialogContent(
                 count = selectedItems.size,
                 onConfirm = {
-                    transactionsViewModel.deleteSelected()
+                    accountDetailsViewModel.deleteSelected()
                     WidgetHelper.updateAllWidgets(localContext)
                     navController.popBackStack()
                 },
@@ -168,13 +167,13 @@ fun AccountDetailsNavigation(
         dialog(route = AccountDetailsScreen.ClearReceiver.route) { backStackEntry ->
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
-            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
-            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
             ClearReceiverDialogContent(
                 count = selectedItems.size,
                 onConfirm = {
-                    transactionsViewModel.clearReceiverForSelected()
+                    accountDetailsViewModel.clearReceiverForSelected()
                     navController.popBackStack()
                 },
                 onDismiss = { navController.popBackStack() }
@@ -184,8 +183,8 @@ fun AccountDetailsNavigation(
         dialog(route = AccountDetailsScreen.ChangeReceiver.route) { backStackEntry ->
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
-            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
-            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
             var confirmationDialog by remember { mutableStateOf(false) }
             var selectedReceiver by remember { mutableStateOf<Receiver?>(null) }
 
@@ -197,7 +196,7 @@ fun AccountDetailsNavigation(
                         name = selectedReceiver!!.name,
                         count = selectedItems.size,
                         onConfirm = {
-                            transactionsViewModel.changeReceiverForSelected(selectedReceiver!!.id)
+                            accountDetailsViewModel.changeReceiverForSelected(selectedReceiver!!.id)
                             navController.popBackStack()
                         },
                         onDismiss = { navController.popBackStack() }
@@ -222,8 +221,8 @@ fun AccountDetailsNavigation(
         dialog(route = AccountDetailsScreen.ChangeCategory.route) { backStackEntry ->
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
-            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
-            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
             var confirmationDialog by remember { mutableStateOf(false) }
             var selectedCategory by remember { mutableStateOf<Category?>(null) }
 
@@ -236,7 +235,7 @@ fun AccountDetailsNavigation(
                         count = selectedItems.size,
                         onConfirm = {
                             navController.popBackStack()
-                            transactionsViewModel.changeCategoryForSelected(selectedCategory!!.id)
+                            accountDetailsViewModel.changeCategoryForSelected(selectedCategory!!.id)
                         },
                         onDismiss = { navController.popBackStack() }
                     )
@@ -264,13 +263,13 @@ fun AccountDetailsNavigation(
         dialog(route = AccountDetailsScreen.ClearProject.route) { backStackEntry ->
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
-            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
-            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
             ClearProjectDialogContent(
                 count = selectedItems.size,
                 onConfirm = {
-                    transactionsViewModel.clearProjectForSelected()
+                    accountDetailsViewModel.clearProjectForSelected()
                     navController.popBackStack()
                 },
                 onDismiss = { navController.popBackStack() }
@@ -280,8 +279,8 @@ fun AccountDetailsNavigation(
         dialog(route = AccountDetailsScreen.ChangeProject.route) { backStackEntry ->
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
-            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
-            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
             var confirmationDialog by remember { mutableStateOf(false) }
             var selectedProject by remember { mutableStateOf<Project?>(null) }
 
@@ -293,7 +292,7 @@ fun AccountDetailsNavigation(
                         name = selectedProject!!.fullName ?: selectedProject!!.name,
                         count = selectedItems.size,
                         onConfirm = {
-                            transactionsViewModel.changeProjectForSelected(selectedProject!!.id)
+                            accountDetailsViewModel.changeProjectForSelected(selectedProject!!.id)
                             navController.popBackStack()
                         },
                         onDismiss = { navController.popBackStack() }
@@ -318,13 +317,13 @@ fun AccountDetailsNavigation(
         dialog(route = AccountDetailsScreen.ClearTags.route) { backStackEntry ->
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
-            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
-            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
             ClearTagsDialogContent(
                 count = selectedItems.size,
                 onConfirm = {
-                    transactionsViewModel.clearTagsForSelected()
+                    accountDetailsViewModel.clearTagsForSelected()
                     navController.popBackStack()
                 },
                 onDismiss = { navController.popBackStack() }
@@ -334,8 +333,8 @@ fun AccountDetailsNavigation(
         dialog(route = AccountDetailsScreen.ChangeTags.route) { backStackEntry ->
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
-            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
-            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
             var confirmationDialog by remember { mutableStateOf(false) }
             val selectedTags = remember { mutableStateListOf<String>() }
 
@@ -344,7 +343,7 @@ fun AccountDetailsNavigation(
                     names = selectedTags.joinToString(", "),
                     count = selectedItems.size,
                     onConfirm = {
-                        transactionsViewModel.changeTagsForSelected(selectedTags)
+                        accountDetailsViewModel.changeTagsForSelected(selectedTags)
                         navController.popBackStack()
                     },
                     onDismiss = { navController.popBackStack() }
@@ -368,13 +367,13 @@ fun AccountDetailsNavigation(
         dialog(route = AccountDetailsScreen.RemoveLocationData.route) { backStackEntry ->
             val entry =
                 remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route) }
-            val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
-            val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+            val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
+            val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
             RemoveLocationDataDialog(
                 count = selectedItems.size,
                 onConfirm = {
-                    transactionsViewModel.removeLocationForSelected()
+                    accountDetailsViewModel.removeLocationForSelected()
                     navController.popBackStack()
                 },
                 onDismiss = { navController.popBackStack() }
