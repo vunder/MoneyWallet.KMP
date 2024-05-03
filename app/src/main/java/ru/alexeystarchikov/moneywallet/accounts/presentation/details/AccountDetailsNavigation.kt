@@ -11,14 +11,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
+import androidx.navigation.navArgument
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.accounts.AccountEditActivity
+import ru.alexeystarchikov.moneywallet.accounts.AccountProjectionActivity
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
@@ -123,6 +128,17 @@ fun AccountDetailsNavigation(
                         ActionOverSelection.RemoveLocationData ->
                             navController.navigate(AccountDetailsScreen.RemoveLocationData.route)
                     }
+                },
+                onProjection = { AccountProjectionActivity.newIntent(localContext, accountId) },
+                onEdit = { accountType ->
+                    val accountEditIntent =
+                        AccountEditActivity.newIntent(localContext, accountId, accountType)
+                    localContext.startActivity(accountEditIntent)
+                },
+                onDelete = { name ->
+                    navController.navigate(
+                        AccountDetailsScreen.RemoveAccount.delete(name)
+                    )
                 }
             )
         }
@@ -377,6 +393,30 @@ fun AccountDetailsNavigation(
                     navController.popBackStack()
                 },
                 onDismiss = { navController.popBackStack() }
+            )
+        }
+
+        dialog(
+            route = AccountDetailsScreen.RemoveAccount.route + "/{name}",
+            arguments = listOf(
+                navArgument("name") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+            val accountName = backStackEntry.arguments?.getString("name") ?: ""
+            val accountDetailsViewModel =
+                hiltViewModel<AccountDetailsViewModel>(navController.previousBackStackEntry!!)
+            val localContext = LocalContext.current
+
+            DeleteAccountDialog(
+                accountName = accountName,
+                onDismiss = { navController.popBackStack() },
+                onConfirm = {
+                    navController.popBackStack()
+                    onNavigateBack()
+                    accountDetailsViewModel.deleteAccount(accountId, localContext)
+                }
             )
         }
     }

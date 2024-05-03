@@ -1,0 +1,58 @@
+package ru.alexeystarchikov.moneywallet.accounts.presentation.details
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+
+@Composable
+fun AccountDetainsMenu(
+    hasProjection: Boolean,
+    onProjection: () -> Unit,
+    onEdit: () -> Unit,
+    onDetails: () -> Unit,
+    onDelete: () -> Unit
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+    IconButton(onClick = { menuExpanded = true }) {
+        Icon(Icons.Default.MoreVert, null)
+    }
+    DropdownMenu(
+        expanded = menuExpanded,
+        onDismissRequest = { menuExpanded = false }
+    ) {
+        DropdownMenuItem(
+            text = { ContextMenuText(stringResource(id = R.string.account_details_match_balance)) },
+            onClick = { /*TODO*/ }
+        )
+        if (hasProjection) {
+            DropdownMenuItem(
+                text = { ContextMenuText(stringResource(id = R.string.account_details_projection)) },
+                onClick = onProjection
+            )
+        }
+        DropdownMenuItem(
+            text = { ContextMenuText(stringResource(id = R.string.budget_edit)) },
+            onClick = onEdit
+        )
+        DropdownMenuItem(
+            text = { ContextMenuText(stringResource(id = R.string.account_details_show_details)) },
+            onClick = onDetails
+        )
+        DropdownMenuItem(
+            text = { ContextMenuText(stringResource(id = R.string.budget_delete)) },
+            onClick = onDelete
+        )
+    }
+}

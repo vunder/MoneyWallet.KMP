@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import java.util.UUID
+
 sealed class AccountDetailsScreen(val route: String) {
     data object Details : AccountDetailsScreen("account-details-list")
     data object Confirm : AccountDetailsScreen("account-details-confirm")
@@ -14,4 +17,12 @@ sealed class AccountDetailsScreen(val route: String) {
     data object ClearTags : AccountDetailsScreen("account-details-clear-tags")
     data object ChangeTags : AccountDetailsScreen("account-details-change-tags")
     data object RemoveLocationData : AccountDetailsScreen("account-details-remove-location-data")
+    data object EditAccount : AccountDetailsScreen("account-details-edit-account")
+    data object RemoveAccount : AccountDetailsScreen("account-details-remove-account") {
+        fun delete(name: String) = buildString {
+            append(route)
+            append("/")
+            append(name)
+        }
+    }
 }

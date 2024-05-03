@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
+import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,27 +20,34 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.preferences.transactions.domain.TransactionsUseCasesFactory
+import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -58,7 +66,8 @@ class AccountDetailsViewModel @Inject constructor(
     private val memoProcessor: MemoProcessor,
     private val applicationPrefsAccessor: ApplicationPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory,
-    private val useCasesFactory: TransactionsUseCasesFactory
+    private val useCasesFactory: TransactionsUseCasesFactory,
+    private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
@@ -316,4 +325,16 @@ class AccountDetailsViewModel @Inject constructor(
         if (hasChanged)
             _forceUpdate.update { it + 1 }
     }
+
+    fun deleteAccount(accountId: UUID, context: Context) =
+        viewModelScope.launch {
+            database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
+                database.accountDao.remove(account)
+                GlobalBus.post(DataChangeNotification("Account", account))
+                DatabaseMaintenanceWorker.runManually(context)
+                //Clearing "Review" data
+                dashboardStorage.reset()
+                WidgetHelper.updateAllWidgets(context)
+            }
+        }
 }

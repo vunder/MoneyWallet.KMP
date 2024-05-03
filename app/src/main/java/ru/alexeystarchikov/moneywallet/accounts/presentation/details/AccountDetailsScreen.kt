@@ -64,6 +64,7 @@ import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
@@ -100,7 +101,10 @@ fun AccountDetailsScreen(
     modifier: Modifier = Modifier,
     viewModel: AccountDetailsViewModel,
     onNavigateBack: () -> Unit,
-    onActionOverSelection: (ActionOverSelection) -> Unit
+    onActionOverSelection: (ActionOverSelection) -> Unit,
+    onProjection: () -> Unit,
+    onEdit: (AccountType) -> Unit,
+    onDelete: (String) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val selectedState = remember { mutableStateListOf<UUID>() }
@@ -145,6 +149,7 @@ fun AccountDetailsScreen(
 
     val transactionsListState = rememberLazyListState()
     var accountDetails by remember { mutableStateOf<AccountUiModel?>(null) }
+    val account by viewModel.accountFlow.collectAsState()
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -172,7 +177,6 @@ fun AccountDetailsScreen(
                                 )
                             }
                         } else if (!searchMode) {
-                            val account by viewModel.accountFlow.collectAsState()
                             Row(
                                 modifier = Modifier.clickable { accountDetails = account },
                                 verticalAlignment = Alignment.CenterVertically
@@ -283,6 +287,15 @@ fun AccountDetailsScreen(
                                 Icon(Icons.Default.Search, stringResource(id = R.string.search))
                             }
                         }
+
+                        // Account menu
+                        AccountDetainsMenu(
+                            hasProjection = account.hasProjection,
+                            onProjection = onProjection,
+                            onEdit = { onEdit(account.type) },
+                            onDetails = { accountDetails = account },
+                            onDelete = { onDelete(account.name) }
+                        )
                     } else {
                         // When has selection
                         SelectedToolbarIcons(
