@@ -3,18 +3,11 @@ package ru.alexeystarchikov.moneywallet.accounts
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
-import android.util.DisplayMetrics
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
-import android.view.WindowInsets
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContract
@@ -23,31 +16,19 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuProvider
-import androidx.core.view.ViewCompat
-import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.paging.CombinedLoadStates
 import androidx.paging.LoadState
-import androidx.recyclerview.selection.ItemDetailsLookup
-import androidx.recyclerview.selection.ItemKeyProvider
-import androidx.recyclerview.selection.SelectionPredicates
 import androidx.recyclerview.selection.SelectionTracker
-import androidx.recyclerview.selection.StorageStrategy
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -55,8 +36,8 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountDetailsBinding
 import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
@@ -66,15 +47,9 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
-import ru.alexeystarchikov.moneywallet.helpers.createSelectionKey
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getId
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
-import ru.alexeystarchikov.moneywallet.helpers.getPixels
-import ru.alexeystarchikov.moneywallet.helpers.getPosition
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.helpers.systemPrimaryColor
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -86,7 +61,6 @@ import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -108,8 +82,8 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     @Inject
     lateinit var dashboardStorage: DashboardTotalsStorage
 
-    private var _binding: FragmentAccountDetailsBinding? = null
-    private val binding get() = _binding!!
+//    private var _binding: FragmentAccountDetailsBinding? = null
+//    private val binding get() = _binding!!
 
     private var snackbar: Snackbar? = null
     private lateinit var adapter: TransactionAdapter
@@ -239,258 +213,258 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
             tracker.onSaveInstanceState(outState)
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        Log.d("account details", "onCreateView")
-        _binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
-
-        // Setting toolbar color programmatically
-        binding.toolbar.setBackgroundColor(requireContext().systemPrimaryColor)
-
-        (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
-
-        ViewCompat.setTransitionName(binding.image, "image")
-        ViewCompat.setTransitionName(binding.name, "name")
-        ViewCompat.setTransitionName(binding.balance, "balance")
-
-        binding.transactionRecyclerView.layoutManager = LinearLayoutManager(context)
-        binding.transactionRecyclerView.addOnScrollListener(object :
-            RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) _binding?.newTransaction?.show()
-
-                // Show toast with month of the top most transaction
-                val position =
-                    (recyclerView.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition()
-                if (position >= 0)
-                    adapter.getItemAtPosition(position)?.let {
-                        val newDate = sdf.format(it.date)
-                        if (transactionsDate != newDate) {// || toast == null) {
-                            Log.d("transactions", "newDate=$newDate")
-                            transactionsDate = newDate
-                            transactionsDateToast?.cancel()
-                            transactionsDateToast = Toast.makeText(
-                                requireContext(),
-                                transactionsDate,
-                                Toast.LENGTH_LONG
-                            )
-                            transactionsDateToast?.show()
-                        }
-                    }
-            }
-
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && _binding?.newTransaction?.isShown == true) _binding?.newTransaction?.hide()
-            }
-        })
-
-        binding.newTransaction.setOnClickListener { newTransactionClick() }
-
-//        binding.accountImageAndName.setOnClickListener { if (::tracker.isInitialized && !tracker.hasSelection() && !searchActive) showAccountDetails() }
-
-        lifecycleScope.launch {
-            mViewModel.accountFlow.take(1).collect { account ->
-                Log.d("account details", "onCreateView accountFlow=$account")
-
-                adapter = TransactionAdapter(
-                    preserveDecimals = preferenceAccessor.preserveDecimals,
-                    dateFormat = preferenceAccessor.dateFormat,
-                    showTime = preferenceAccessor.showTime,
-                    mDatabase,
-                    { id: UUID ->
-                        if (!tracker.hasSelection()) {
-                            transactionEditObserver.launch(id)
-                        }
-                    },
-                    { id: UUID, pos: Int ->
-                        if (!tracker.hasSelection()) {
-                            tracker.select(createSelectionKey(pos, id))
-                        }
-                    },
-                    account.account
-                ).apply {
-                    addLoadStateListener(loadStateListener)
-                }
-                binding.transactionRecyclerView.adapter = adapter
-
-                tracker = SelectionTracker.Builder(
-                    "mySelection",
-                    binding.transactionRecyclerView,
-                    object : ItemKeyProvider<String>(SCOPE_MAPPED) {
-                        override fun getKey(position: Int): String {
-                            val viewHolder =
-                                _binding?.transactionRecyclerView?.findViewHolderForAdapterPosition(
-                                    position
-                                ) as? IdHolder ?: return ""
-                            return createSelectionKey(position, viewHolder.id)
-                        }
-
-                        override fun getPosition(key: String): Int =
-                            key.getPosition()
-                    },
-                    object : ItemDetailsLookup<String>() {
-                        override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
-                            val view =
-                                _binding?.transactionRecyclerView?.findChildViewUnder(e.x, e.y)
-                            if (view != null) {
-                                val vh = binding.transactionRecyclerView.getChildViewHolder(view)
-                                if (vh != null) {
-                                    return object : ItemDetails<String>() {
-                                        override fun getPosition(): Int = vh.bindingAdapterPosition
-
-                                        override fun getSelectionKey(): String = createSelectionKey(
-                                            vh.bindingAdapterPosition,
-                                            (vh as IdHolder).id
-                                        )
-                                    }
-                                }
-                            }
-                            return null
-                        }
-                    },
-                    StorageStrategy.createStringStorage()
-                ).withSelectionPredicate(SelectionPredicates.createSelectAnything()).build()
-                tracker.onRestoreInstanceState(savedInstanceState)
-                _selectedCountFlow.tryEmit(tracker.selection.size())
-                tracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
-                    override fun onItemStateChanged(key: String, selected: Boolean) {
-                        Log.d(
-                            "account details",
-                            "key='$key' selected=$selected count=${tracker.selection.size()}"
-                        )
-                        _selectedCountFlow.tryEmit(tracker.selection.size())
-                        updateSelectionMode()
-                    }
-                })
-                adapter.setTracker(tracker)
-
-                CoroutineScope(Dispatchers.IO).launch {
-                    launch {
-                        mViewModel.getTransactionsOld()
-                            .distinctUntilChanged()
-                            .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
-                            .collectLatest {
-                                Log.d("account details", "mViewModel.getTransactions $it")
-                                adapter.setPagedList(it)
-                                adapter.getItemAtPosition(0)?.let { transaction ->
-                                    transactionsDate = sdf.format(transaction.date)
-                                } ?: run {
-                                    transactionsDate = ""
-                                }
-                            }
-                    }
-                }
-            }
-        }
-
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
-
-        lifecycleScope.launch {
-//                launch {
-//                    mViewModel.searchPattern.collect {
-//                        val searchView = optionsMenu?.findItem(R.id.list_transaction_menu_search)?.actionView as? SearchView
-//                        searchView?.setQuery(it, false)
+//    override fun onCreateView(
+//        inflater: LayoutInflater, container: ViewGroup?,
+//        savedInstanceState: Bundle?
+//    ): View {
+//        Log.d("account details", "onCreateView")
+//        _binding = FragmentAccountDetailsBinding.inflate(inflater, container, false)
+//
+//        // Setting toolbar color programmatically
+//        binding.toolbar.setBackgroundColor(requireContext().systemPrimaryColor)
+//
+//        (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
+//
+//        ViewCompat.setTransitionName(binding.image, "image")
+//        ViewCompat.setTransitionName(binding.name, "name")
+//        ViewCompat.setTransitionName(binding.balance, "balance")
+//
+//        binding.transactionRecyclerView.layoutManager = LinearLayoutManager(context)
+//        binding.transactionRecyclerView.addOnScrollListener(object :
+//            RecyclerView.OnScrollListener() {
+//            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+//                if (newState == RecyclerView.SCROLL_STATE_IDLE) _binding?.newTransaction?.show()
+//
+//                // Show toast with month of the top most transaction
+//                val position =
+//                    (recyclerView.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition()
+//                if (position >= 0)
+//                    adapter.getItemAtPosition(position)?.let {
+//                        val newDate = sdf.format(it.date)
+//                        if (transactionsDate != newDate) {// || toast == null) {
+//                            Log.d("transactions", "newDate=$newDate")
+//                            transactionsDate = newDate
+//                            transactionsDateToast?.cancel()
+//                            transactionsDateToast = Toast.makeText(
+//                                requireContext(),
+//                                transactionsDate,
+//                                Toast.LENGTH_LONG
+//                            )
+//                            transactionsDateToast?.show()
+//                        }
+//                    }
+//            }
+//
+//            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+//                if (dy > 0 || dy < 0 && _binding?.newTransaction?.isShown == true) _binding?.newTransaction?.hide()
+//            }
+//        })
+//
+//        binding.newTransaction.setOnClickListener { newTransactionClick() }
+//
+////        binding.accountImageAndName.setOnClickListener { if (::tracker.isInitialized && !tracker.hasSelection() && !searchActive) showAccountDetails() }
+//
+//        lifecycleScope.launch {
+//            mViewModel.accountFlow.take(1).collect { account ->
+//                Log.d("account details", "onCreateView accountFlow=$account")
+//
+//                adapter = TransactionAdapter(
+//                    preserveDecimals = preferenceAccessor.preserveDecimals,
+//                    dateFormat = preferenceAccessor.dateFormat,
+//                    showTime = preferenceAccessor.showTime,
+//                    mDatabase,
+//                    { id: UUID ->
+//                        if (!tracker.hasSelection()) {
+//                            transactionEditObserver.launch(id)
+//                        }
+//                    },
+//                    { id: UUID, pos: Int ->
+//                        if (!tracker.hasSelection()) {
+//                            tracker.select(createSelectionKey(pos, id))
+//                        }
+//                    },
+//                    account.account
+//                ).apply {
+//                    addLoadStateListener(loadStateListener)
+//                }
+//                binding.transactionRecyclerView.adapter = adapter
+//
+//                tracker = SelectionTracker.Builder(
+//                    "mySelection",
+//                    binding.transactionRecyclerView,
+//                    object : ItemKeyProvider<String>(SCOPE_MAPPED) {
+//                        override fun getKey(position: Int): String {
+//                            val viewHolder =
+//                                _binding?.transactionRecyclerView?.findViewHolderForAdapterPosition(
+//                                    position
+//                                ) as? IdHolder ?: return ""
+//                            return createSelectionKey(position, viewHolder.id)
+//                        }
+//
+//                        override fun getPosition(key: String): Int =
+//                            key.getPosition()
+//                    },
+//                    object : ItemDetailsLookup<String>() {
+//                        override fun getItemDetails(e: MotionEvent): ItemDetails<String>? {
+//                            val view =
+//                                _binding?.transactionRecyclerView?.findChildViewUnder(e.x, e.y)
+//                            if (view != null) {
+//                                val vh = binding.transactionRecyclerView.getChildViewHolder(view)
+//                                if (vh != null) {
+//                                    return object : ItemDetails<String>() {
+//                                        override fun getPosition(): Int = vh.bindingAdapterPosition
+//
+//                                        override fun getSelectionKey(): String = createSelectionKey(
+//                                            vh.bindingAdapterPosition,
+//                                            (vh as IdHolder).id
+//                                        )
+//                                    }
+//                                }
+//                            }
+//                            return null
+//                        }
+//                    },
+//                    StorageStrategy.createStringStorage()
+//                ).withSelectionPredicate(SelectionPredicates.createSelectAnything()).build()
+//                tracker.onRestoreInstanceState(savedInstanceState)
+//                _selectedCountFlow.tryEmit(tracker.selection.size())
+//                tracker.addObserver(object : SelectionTracker.SelectionObserver<String>() {
+//                    override fun onItemStateChanged(key: String, selected: Boolean) {
+//                        Log.d(
+//                            "account details",
+//                            "key='$key' selected=$selected count=${tracker.selection.size()}"
+//                        )
+//                        _selectedCountFlow.tryEmit(tracker.selection.size())
+//                        updateSelectionMode()
+//                    }
+//                })
+//                adapter.setTracker(tracker)
+//
+//                CoroutineScope(Dispatchers.IO).launch {
+//                    launch {
+//                        mViewModel.getTransactionsOld()
+//                            .distinctUntilChanged()
+//                            .onCompletion { adapter.removeLoadStateListener(loadStateListener) }
+//                            .collectLatest {
+//                                Log.d("account details", "mViewModel.getTransactions $it")
+//                                adapter.setPagedList(it)
+//                                adapter.getItemAtPosition(0)?.let { transaction ->
+//                                    transactionsDate = sdf.format(transaction.date)
+//                                } ?: run {
+//                                    transactionsDate = ""
+//                                }
+//                            }
 //                    }
 //                }
-            launch {
-                mViewModel.accountFlow
-                    .onEach {
-                        it.currency.setPreserveDecimals(preferenceAccessor.preserveDecimals)
-                    }
-                    .map { it.account }
-                    .collect { account ->
-                        if (account.hasImage() && account.image != null) {
-                            try {
-                                val bmp =
-                                    decodeSampledBitmapFromResource(account.image!!, 100, 100)
-                                binding.image.setImageBitmap(bmp)
-                            } catch (e: Exception) {
-                                binding.image.setImageResource(account.type.getImageResource())
-                            }
-                        } else {
-                            binding.image.setImageResource(account.type.getImageResource())
-                        }
-                        val searchView =
-                            optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
-                        searchActive = searchView?.isIconified == false
-                        _searchModeFlow.tryEmit(searchActive)
-                        binding.image.isVisible = !searchActive && !tracker.hasSelection()
+//            }
+//        }
+//
+//        return binding.root
+//    }
 
-                        val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                            val windowMetrics =
-                                requireActivity().windowManager.currentWindowMetrics
-                            val insets = windowMetrics.windowInsets
-                                .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
-                            windowMetrics.bounds.width() - insets.left - insets.right
-                        } else {
-                            val displayMetrics = DisplayMetrics()
-                            requireActivity().windowManager.defaultDisplay.getMetrics(
-                                displayMetrics
-                            )
-                            displayMetrics.widthPixels
-                        }
-
-                        val px = requireContext().getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44)
-                        binding.name.apply {
-                            maxWidth = screenWidth - px
-                            text = if (searchActive) null else account.name
-                        }
-                        if (account.balance == null) {
-                            account.balance = mDatabase.accountDao.getBalance(account.id)
-                        }
-                    }
-            }
-            launch {
-                balanceTextFlow().collect { binding.balance.text = it }
-            }
-            launch {
-                accountNameFlow().collect { binding.name.text = it }
-            }
-            launch {
-                mViewModel.getFilterPanelTextOld().collect { (amountText, count) ->
-                    val text = getString(
-                        R.string.transactions_filter_total_sum,
-                        amountText,
-                        count
-                    )
-                    if (snackbar == null) {
-                        snackbar = createSnackBar(text)
-                    } else {
-                        snackbar?.setText(text)
-                    }
-                    snackbar?.show()
-                }
-            }
-            launch {
-                // Hiding filter panel if no filter
-                mViewModel.hasAnyFiltering
-                    .onEach {
-                        Log.d("account details", "hasAnyFiltering $it")
-                        if (::adapter.isInitialized)
-                            adapter.setHasSearchOrFilter(it)
-                        // Clearing current selection
-                        if (::tracker.isInitialized) {
-                            if (!tracker.clearSelection())
-                            // If nothing to clear - just refresh UI state
-                            // Otherwise UI update will be triggered by selection change
-                                updateSelectionMode()
-                        }
-                    }
-                    .collect {
-                        if (!it)
-                            snackbar?.dismiss()
-                    }
-            }
-        }
-    }
+//    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+//        super.onViewCreated(view, savedInstanceState)
+//
+//        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+//
+//        lifecycleScope.launch {
+////                launch {
+////                    mViewModel.searchPattern.collect {
+////                        val searchView = optionsMenu?.findItem(R.id.list_transaction_menu_search)?.actionView as? SearchView
+////                        searchView?.setQuery(it, false)
+////                    }
+////                }
+//            launch {
+//                mViewModel.accountFlow
+//                    .onEach {
+//                        it.currency.setPreserveDecimals(preferenceAccessor.preserveDecimals)
+//                    }
+//                    .map { it.account }
+//                    .collect { account ->
+//                        if (account.hasImage() && account.image != null) {
+//                            try {
+//                                val bmp =
+//                                    decodeSampledBitmapFromResource(account.image!!, 100, 100)
+//                                binding.image.setImageBitmap(bmp)
+//                            } catch (e: Exception) {
+//                                binding.image.setImageResource(account.type.getImageResource())
+//                            }
+//                        } else {
+//                            binding.image.setImageResource(account.type.getImageResource())
+//                        }
+//                        val searchView =
+//                            optionsMenu?.findItem(R.id.account_details_menu_search)?.actionView as? SearchView
+//                        searchActive = searchView?.isIconified == false
+//                        _searchModeFlow.tryEmit(searchActive)
+//                        binding.image.isVisible = !searchActive && !tracker.hasSelection()
+//
+//                        val screenWidth = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+//                            val windowMetrics =
+//                                requireActivity().windowManager.currentWindowMetrics
+//                            val insets = windowMetrics.windowInsets
+//                                .getInsetsIgnoringVisibility(WindowInsets.Type.systemBars())
+//                            windowMetrics.bounds.width() - insets.left - insets.right
+//                        } else {
+//                            val displayMetrics = DisplayMetrics()
+//                            requireActivity().windowManager.defaultDisplay.getMetrics(
+//                                displayMetrics
+//                            )
+//                            displayMetrics.widthPixels
+//                        }
+//
+//                        val px = requireContext().getPixels(24 * 4 + 8 * 6 + 24 + 8 + 4 + 44)
+//                        binding.name.apply {
+//                            maxWidth = screenWidth - px
+//                            text = if (searchActive) null else account.name
+//                        }
+//                        if (account.balance == null) {
+//                            account.balance = mDatabase.accountDao.getBalance(account.id)
+//                        }
+//                    }
+//            }
+//            launch {
+//                balanceTextFlow().collect { binding.balance.text = it }
+//            }
+//            launch {
+//                accountNameFlow().collect { binding.name.text = it }
+//            }
+//            launch {
+//                mViewModel.getFilterPanelTextOld().collect { (amountText, count) ->
+//                    val text = getString(
+//                        R.string.transactions_filter_total_sum,
+//                        amountText,
+//                        count
+//                    )
+//                    if (snackbar == null) {
+//                        snackbar = createSnackBar(text)
+//                    } else {
+//                        snackbar?.setText(text)
+//                    }
+//                    snackbar?.show()
+//                }
+//            }
+//            launch {
+//                // Hiding filter panel if no filter
+//                mViewModel.hasAnyFiltering
+//                    .onEach {
+//                        Log.d("account details", "hasAnyFiltering $it")
+//                        if (::adapter.isInitialized)
+//                            adapter.setHasSearchOrFilter(it)
+//                        // Clearing current selection
+//                        if (::tracker.isInitialized) {
+//                            if (!tracker.clearSelection())
+//                            // If nothing to clear - just refresh UI state
+//                            // Otherwise UI update will be triggered by selection change
+//                                updateSelectionMode()
+//                        }
+//                    }
+//                    .collect {
+//                        if (!it)
+//                            snackbar?.dismiss()
+//                    }
+//            }
+//        }
+//    }
 
     override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
         Log.d("account details", "onCreateMenu")
@@ -506,22 +480,22 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
                 }
             }
         }
-        optionsMenu?.findItem(R.id.account_details_menu_search)
-            ?.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
-                override fun onMenuItemActionExpand(item: MenuItem): Boolean {
-                    searchActive = true
-                    updateSelectionMode()
-                    _searchModeFlow.tryEmit(searchActive)
-                    return true
-                }
-
-                override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
-                    searchActive = false
-                    updateSelectionMode()
-                    _searchModeFlow.tryEmit(searchActive)
-                    return true
-                }
-            })
+//        optionsMenu?.findItem(R.id.account_details_menu_search)
+//            ?.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
+//                override fun onMenuItemActionExpand(item: MenuItem): Boolean {
+//                    searchActive = true
+//                    updateSelectionMode()
+//                    _searchModeFlow.tryEmit(searchActive)
+//                    return true
+//                }
+//
+//                override fun onMenuItemActionCollapse(item: MenuItem): Boolean {
+//                    searchActive = false
+//                    updateSelectionMode()
+//                    _searchModeFlow.tryEmit(searchActive)
+//                    return true
+//                }
+//            })
         if (mViewModel.hasSearchPattern()) {
             searchView?.isIconified = true
             searchView?.onActionViewExpanded()
@@ -999,7 +973,7 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     override fun onDestroyView() {
         super.onDestroyView()
         snackbar = null
-        _binding = null
+//        _binding = null
     }
 
     override fun onDestroy() {
@@ -1038,11 +1012,11 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
     private val loadStateListener = { loadState: CombinedLoadStates ->
         if (loadState.source.refresh is LoadState.NotLoading)
             adapter.loaded()
-        _binding?.noTransactions?.visibility =
-            if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && adapter.itemCount < 1))
-                View.VISIBLE
-            else
-                View.GONE
+//        _binding?.noTransactions?.visibility =
+//            if ((loadState.source.refresh is LoadState.NotLoading && loadState.append.endOfPaginationReached && adapter.itemCount < 1))
+//                View.VISIBLE
+//            else
+//                View.GONE
     }
 
     private fun deleteTransaction(transaction: Transaction): Int {
@@ -1180,68 +1154,68 @@ class AccountDetailsFragment : FragmentBase(), MenuProvider {
         }
     }
 
-    private fun updateSelectionMode() {
-        if (_binding == null || !::tracker.isInitialized)
-            return
+//    private fun updateSelectionMode() {
+//        if (_binding == null || !::tracker.isInitialized)
+//            return
+//
+//        val selectionMode = tracker.hasSelection()
+//        binding.image.isVisible = !searchActive && !selectionMode
+//        binding.toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
+//        optionsMenu?.findItem(R.id.list_transaction_menu_filter)?.isVisible = !selectionMode
+//        optionsMenu?.findItem(R.id.account_details_menu_search)?.isVisible = !selectionMode
+//        optionsMenu?.findItem(R.id.account_details_match_balance)?.isVisible = !selectionMode
+//        optionsMenu?.findItem(R.id.account_details_menu_edit)?.isVisible = !selectionMode
+//        optionsMenu?.findItem(R.id.account_details_menu_delete)?.isVisible = !selectionMode
+//        optionsMenu?.findItem(R.id.delete_transaction)?.isVisible = selectionMode
+//        optionsMenu?.findItem(R.id.confirm_transaction)?.isVisible = selectionMode
+//        optionsMenu?.findItem(R.id.duplicate_transaction)?.isVisible =
+//            tracker.selection.size() == 1
+//        optionsMenu?.findItem(R.id.schedule_transaction)?.isVisible =
+//            tracker.selection.size() == 1
+//        optionsMenu?.findItem(R.id.change_receiver)?.isVisible = selectionMode
+//        optionsMenu?.findItem(R.id.change_category)?.isVisible = selectionMode
+//        optionsMenu?.findItem(R.id.change_project)?.isVisible = selectionMode
+//        optionsMenu?.findItem(R.id.remove_location)?.isVisible = selectionMode
+//    }
 
-        val selectionMode = tracker.hasSelection()
-        binding.image.isVisible = !searchActive && !selectionMode
-        binding.toolbar.setNavigationIcon(if (selectionMode) R.drawable.ic_clear_black_24dp else R.drawable.ic_arrow_back_black_24dp)
-        optionsMenu?.findItem(R.id.list_transaction_menu_filter)?.isVisible = !selectionMode
-        optionsMenu?.findItem(R.id.account_details_menu_search)?.isVisible = !selectionMode
-        optionsMenu?.findItem(R.id.account_details_match_balance)?.isVisible = !selectionMode
-        optionsMenu?.findItem(R.id.account_details_menu_edit)?.isVisible = !selectionMode
-        optionsMenu?.findItem(R.id.account_details_menu_delete)?.isVisible = !selectionMode
-        optionsMenu?.findItem(R.id.delete_transaction)?.isVisible = selectionMode
-        optionsMenu?.findItem(R.id.confirm_transaction)?.isVisible = selectionMode
-        optionsMenu?.findItem(R.id.duplicate_transaction)?.isVisible =
-            tracker.selection.size() == 1
-        optionsMenu?.findItem(R.id.schedule_transaction)?.isVisible =
-            tracker.selection.size() == 1
-        optionsMenu?.findItem(R.id.change_receiver)?.isVisible = selectionMode
-        optionsMenu?.findItem(R.id.change_category)?.isVisible = selectionMode
-        optionsMenu?.findItem(R.id.change_project)?.isVisible = selectionMode
-        optionsMenu?.findItem(R.id.remove_location)?.isVisible = selectionMode
-    }
-
-    private fun createSnackBar(text: String) =
-        Snackbar.make(binding.clayout, text, Snackbar.LENGTH_INDEFINITE)
-            .setAction(R.string.transactions_filter_hide_total_sum) {
-                mViewModel.setFilter(TransactionFilterModeEnum.None)
-                val menuItem =
-                    optionsMenu?.findItem(R.id.account_details_menu_search)
-                menuItem?.collapseActionView()
-            }
-            .addCallback(object : Snackbar.Callback() {
-                var paddingBottom = 0
-
-                override fun onShown(sb: Snackbar) {
-                    if (_binding?.transactionRecyclerView != null) {
-                        paddingBottom =
-                            binding.transactionRecyclerView.paddingBottom
-                        val offset = sb.view.height
-                        binding.transactionRecyclerView.setPadding(
-                            binding.transactionRecyclerView.paddingLeft,
-                            binding.transactionRecyclerView.paddingTop,
-                            binding.transactionRecyclerView.paddingRight,
-                            offset
-                        )
-                    }
-                }
-
-                override fun onDismissed(
-                    transientBottomBar: Snackbar?,
-                    event: Int
-                ) {
-                    if (_binding?.transactionRecyclerView != null)
-                        binding.transactionRecyclerView.setPadding(
-                            binding.transactionRecyclerView.paddingLeft,
-                            binding.transactionRecyclerView.paddingTop,
-                            binding.transactionRecyclerView.paddingRight,
-                            paddingBottom
-                        )
-                }
-            })
+//    private fun createSnackBar(text: String) =
+//        Snackbar.make(binding.clayout, text, Snackbar.LENGTH_INDEFINITE)
+//            .setAction(R.string.transactions_filter_hide_total_sum) {
+//                mViewModel.setFilter(TransactionFilterModeEnum.None)
+//                val menuItem =
+//                    optionsMenu?.findItem(R.id.account_details_menu_search)
+//                menuItem?.collapseActionView()
+//            }
+//            .addCallback(object : Snackbar.Callback() {
+//                var paddingBottom = 0
+//
+//                override fun onShown(sb: Snackbar) {
+//                    if (_binding?.transactionRecyclerView != null) {
+//                        paddingBottom =
+//                            binding.transactionRecyclerView.paddingBottom
+//                        val offset = sb.view.height
+//                        binding.transactionRecyclerView.setPadding(
+//                            binding.transactionRecyclerView.paddingLeft,
+//                            binding.transactionRecyclerView.paddingTop,
+//                            binding.transactionRecyclerView.paddingRight,
+//                            offset
+//                        )
+//                    }
+//                }
+//
+//                override fun onDismissed(
+//                    transientBottomBar: Snackbar?,
+//                    event: Int
+//                ) {
+//                    if (_binding?.transactionRecyclerView != null)
+//                        binding.transactionRecyclerView.setPadding(
+//                            binding.transactionRecyclerView.paddingLeft,
+//                            binding.transactionRecyclerView.paddingTop,
+//                            binding.transactionRecyclerView.paddingRight,
+//                            paddingBottom
+//                        )
+//                }
+//            })
 
     internal class TransactionEditContract : ActivityResultContract<UUID?, Boolean>() {
         override fun createIntent(context: Context, input: UUID?): Intent {

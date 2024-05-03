@@ -302,7 +302,7 @@ fun AccountDetailsScreen(
                     val transactionIntent = TransactionActivity.newIntent(localContext)
                     localContext.startActivity(transactionIntent)
                 }) {
-                    Icon(Icons.Default.Add, null)
+                    Icon(Icons.Default.Add, stringResource(id = R.string.transaction_create_title))
                 }
             }
         }
