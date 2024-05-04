@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 
 @Composable
 fun AccountImage(item: AccountUiModel, dbSize: Int = 64) {
-    if (item.image != null) {
+    if (item.image?.isNotEmpty() == true) {
         val bitmap = decodeSampledBitmapFromResource(item.image!!, 100, 100).asImageBitmap()
         Image(
             modifier = Modifier.size(dbSize.dp),
