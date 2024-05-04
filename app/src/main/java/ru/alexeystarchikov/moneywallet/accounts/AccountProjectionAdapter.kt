@@ -6,8 +6,8 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
+import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.databinding.ListItemProjectionBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemProjectionHeaderBinding
 
 class AccountProjectionAdapter(
     private val dateFormat: String
@@ -41,7 +41,6 @@ class AccountProjectionAdapter(
         if (getItem(position) is ProjectionModel.ProjectionData) 0 else 1
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
-        if (viewType == 0)
             ProjectionHolder(
                 ListItemProjectionBinding.inflate(
                     LayoutInflater.from(parent.context),
@@ -50,22 +49,12 @@ class AccountProjectionAdapter(
                 ),
                 dateFormat
             )
-        else
-            ProjectionHeaderHolder(
-                ListItemProjectionHeaderBinding.inflate(
-                    LayoutInflater.from(parent.context),
-                    parent,
-                    false
-                )
-            )
 
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
         if (item is ProjectionModel.ProjectionData)
             (holder as ProjectionHolder).bind(item)
-        else if (item is ProjectionModel.ProjectionHeader)
-            (holder as ProjectionHeaderHolder).bind(item)
     }
 
     override fun getAdapterData(): MutableList<*> = currentList

@@ -1,6 +1,5 @@
-package ru.alexeystarchikov.moneywallet.accounts
+package ru.alexeystarchikov.moneywallet.accounts.domain
 
-import com.brandongogetap.stickyheaders.exposed.StickyHeader
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.Date
@@ -19,9 +18,8 @@ sealed class ProjectionModel {
     ) : ProjectionModel()
 
     data class ProjectionHeader(
-        val date: Date,
-        val amount: BigDecimal,
-        val balance: BigDecimal,
-        val currency: Currency
-    ) : ProjectionModel(), StickyHeader
+        val date: String,
+        val amount: String,
+        val balance: String
+    ) : ProjectionModel()
 }
