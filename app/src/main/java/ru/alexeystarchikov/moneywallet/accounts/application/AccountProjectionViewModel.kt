@@ -116,6 +116,11 @@ class AccountProjectionViewModel @Inject constructor(
         )
     }
 
+    val accountName = _accountIdFlow
+        .flatMapLatest { database.accountDao.getLive(it) }
+        .map { it?.name ?: "" }
+        .stateIn(viewModelScope, SharingStarted.Lazily, "")
+
     val projection =
         combine(_schedules, _accountBalance, _currency) { list, accountBalance, currency ->
             list.forEach { x -> x.currency?.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
