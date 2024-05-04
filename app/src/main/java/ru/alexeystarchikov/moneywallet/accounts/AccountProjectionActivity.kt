@@ -5,19 +5,29 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.accounts.presentation.ProjectionContent
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.util.UUID
 
 @AndroidEntryPoint
@@ -31,9 +41,22 @@ class AccountProjectionActivity : ComposableActivityBase() {
         viewModel.setAccountId(accountId)
     }
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun ScreenContent() {
-        Scaffold { contentPadding ->
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    colors = topAppBarColorsDefault(),
+                    title = { Text(text = stringResource(id = R.string.account_details_projection)) },
+                    navigationIcon = {
+                        IconButton(onClick = { onBackPressedDispatcher.onBackPressed() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        }
+                    }
+                )
+            }
+        ) { contentPadding ->
             val monthsCount by viewModel.monthsCount.collectAsState()
             val factor = remember(monthsCount) {
                 if (monthsCount < 12) (monthsCount - 1).toFloat() else (monthsCount / 12.0f) + 10
