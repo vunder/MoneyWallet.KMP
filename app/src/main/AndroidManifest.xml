@@ -39,7 +39,8 @@
         android:largeHeap="true"
         android:enableOnBackInvokedCallback="true"
         tools:ignore="GoogleAppIndexingWarning"
-        android:localeConfig="@xml/locales_config">
+        android:localeConfig="@xml/locales_config"
+        android:hasFragileUserData="true">
 
         <activity
             android:name=".MainActivity"
