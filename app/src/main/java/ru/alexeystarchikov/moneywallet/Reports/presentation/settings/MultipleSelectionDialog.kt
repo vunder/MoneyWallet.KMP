@@ -49,7 +49,6 @@ fun MultipleSelectionDialog(
     val selectedItems = remember(selectedIds) { mutableStateListOf(*selectedIds.toTypedArray()) }
 
     var searchText by rememberSaveable { mutableStateOf("") }
-    var searchActive by rememberSaveable { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
