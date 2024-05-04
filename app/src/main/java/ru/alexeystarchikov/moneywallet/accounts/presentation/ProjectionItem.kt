@@ -1,21 +1,241 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
-import ru.alexeystarchikov.moneywallet.models.Currency
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.Date
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProjectionItem(
     modifier: Modifier = Modifier,
-    item: ProjectionModel.ProjectionData
+    item: TransactionUiModel.DataUiModel,
 ) {
-    Text(text = item.amount.toString())
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp)
+            .then(modifier)
+    ) {
+
+        Column(
+            modifier = Modifier
+                .fillMaxHeight(),
+            horizontalAlignment = Alignment.End
+        ) {
+            //Year
+            item.date.year?.let {
+                Text(
+                    text = it.toString(),
+                    textAlign = TextAlign.End,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    fontSize = 9.sp,
+                    lineHeight = 11.sp
+                )
+            }
+            //Date
+            Text(
+                text = item.date.dateText,
+                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                fontSize = 12.sp,
+                lineHeight = 14.sp
+            )
+            //Time
+            if (item.date.timeText.isNotBlank()) {
+                Text(
+                    text = item.date.timeText,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    fontSize = 9.sp,
+                    lineHeight = 11.sp
+                )
+            }
+            //Number
+            if (!item.number.isNullOrBlank())
+                Text(
+                    text = item.number.trim(),
+                    fontSize = 8.sp,
+                    lineHeight = 8.sp,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .weight(1f)
+                .padding(horizontal = 8.dp)
+        ) {
+            //Category or transfer
+            val paymentSourceText = getSourceString(item)
+            if (paymentSourceText.isNotBlank())
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = paymentSourceText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 14.sp,
+                    lineHeight = 16.sp,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                )
+            val paymentDestText = getDestString(item)
+            if (paymentDestText.isNotBlank())
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = paymentDestText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 14.sp,
+                    lineHeight = 16.sp,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                )
+            //Receiver
+            if (!item.receiverName.isNullOrBlank())
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = item.receiverName,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                )
+            //Project
+            if (!item.projectName.isNullOrBlank())
+                Text(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = item.projectName,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = 14.sp,
+                    lineHeight = 16.sp,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                )
+            //Memo
+            val memoText = item.memo ?: ""
+            if (memoText.isNotBlank())
+                Text(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp),
+                    text = memoText,
+                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp
+                )
+            // Tags
+            if (!item.tags.isNullOrEmpty()) {
+                Spacer(Modifier.size(4.dp))
+                FlowRow {
+                    item.tags.forEach {
+                        Text(
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.inverseOnSurface,
+                                    RoundedCornerShape(35)
+                                )
+                                .padding(horizontal = 4.dp),
+                            text = it,
+                            style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
+                        )
+                    }
+                }
+            }
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxHeight(),
+            horizontalAlignment = Alignment.End
+        ) {
+            Text(
+                text = item.amount.text,
+                fontSize = 14.sp,
+                lineHeight = 16.sp,
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = item.accountName ?: "[unknown]",
+                fontSize = 11.sp,
+                lineHeight = 13.sp,
+                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+            )
+        }
+    }
+}
+
+@Composable
+private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
+    if (item.amount is Amount.TransferAmount) {
+        if (item.accountType == AccountType.Loan)
+            return stringResource(
+                id = if (item.amount.isIncome)
+                    R.string.transfer_from_debt_to_account_positive
+                else
+                    R.string.transfer_from_debt_to_account_negative
+            )
+        else if (item.otherAccountType == AccountType.Loan)
+            return stringResource(
+                id = if (item.amount.isIncome)
+                    R.string.transfer_from_account_to_debt_positive
+                else
+                    R.string.transfer_from_account_to_debt_negative
+            )
+        else
+            return stringResource(
+                id = if (!item.amount.isIncome) R.string.transfer_dest else R.string.transfer_source,
+                item.otherAccountName ?: "<unknown>"
+            )
+    } else if (item.hasSplits)
+        return stringResource(id = R.string.has_splits_text)
+    else if (!item.categoryName.isNullOrBlank())
+        return item.categoryName
+    else
+        return ""
+}
+
+@Composable
+private fun getDestString(item: TransactionUiModel.DataUiModel): String {
+    if (item.amount is Amount.TransferAmount) {
+        return if (item.accountType == AccountType.Loan)
+            "[${item.accountName ?: "<unknown>"}]"
+        else if (item.otherAccountType == AccountType.Loan)
+            "[${item.otherAccountName ?: "<unknown>"}]"
+        else
+            stringResource(
+                id = if (!item.amount.isIncome) R.string.transfer_source else R.string.transfer_dest,
+                item.accountName ?: "<unknown>"
+            )
+    }
+    return ""
 }
 
 @Preview
@@ -23,17 +243,25 @@ fun ProjectionItem(
 private fun PreviewProjectionItem() {
     AppTheme {
         ProjectionItem(
-            item = ProjectionModel.ProjectionData(
-                date = Date(),
-                amount = BigDecimal.ZERO,
-                currency = Currency.UNKNOWN,
-                account = "My Cash",
-                project = null,
-                category = null,
-                receiver = null,
-                otherAccount = null,
-                memo = "???"
+            item = TransactionUiModel.DataUiModel(
+                amount = Amount.ExpenseAmount("$-532.12", BigDecimal.ZERO),
+                memo = "Some new clothes",
+                date = TransactionDate(
+                    year = 2022,
+                    dayMonth = LocalDate.now(),
+                    dateText = "15.10",
+                    timeText = "15:23",
+                    value = Date()
+                ),
+                hasLocation = true,
+                hasImages = true,
+                isConfirmed = true,
+                accountName = "Test account",
+                receiverName = "C&A",
+                categoryName = "Clothes",
+                projectName = "Wife"
             )
+
         )
     }
 }

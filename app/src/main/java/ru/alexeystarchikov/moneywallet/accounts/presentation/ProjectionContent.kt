@@ -18,6 +18,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -26,7 +27,7 @@ fun ProjectionContent(
     modifier: Modifier = Modifier,
     factor: Float,
     onFactorChanged: (Float) -> Unit,
-    projection: ImmutableList<Pair<ProjectionModel.ProjectionHeader, ImmutableList<ProjectionModel.ProjectionData>>>
+    projection: ImmutableList<Pair<ProjectionModel.ProjectionHeader, ImmutableList<TransactionUiModel.DataUiModel>>>
 ) {
     val length = remember(factor) { factor.toInt() }
     val label = if (length < 11)
@@ -44,7 +45,7 @@ fun ProjectionContent(
         Text(text = label)
 
         Slider(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp),
             value = factor,
             onValueChange = onFactorChanged,
             valueRange = 1f..20f
@@ -56,7 +57,9 @@ fun ProjectionContent(
                 val list = it.second
                 stickyHeader {
                     ProjectionHeader(
-                        modifier = Modifier.fillMaxWidth().animateItemPlacement(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItemPlacement(),
                         date = header.date,
                         amount = header.amount,
                         total = header.balance
@@ -65,7 +68,9 @@ fun ProjectionContent(
 
                 items(items = list) { i ->
                     ProjectionItem(
-                        modifier = Modifier.fillMaxWidth().animateItemPlacement(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateItemPlacement(),
                         item = i
                     )
                 }

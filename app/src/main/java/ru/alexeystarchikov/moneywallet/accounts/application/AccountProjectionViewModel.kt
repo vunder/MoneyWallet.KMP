@@ -23,15 +23,25 @@ import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
+import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import java.math.BigDecimal
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.YearMonth
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -40,8 +50,9 @@ import javax.inject.Inject
 @HiltViewModel
 class AccountProjectionViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
-    private val savedStateHandle: SavedStateHandle,
-    private val preferenceAccessor: ApplicationPreferenceAccessor
+    private val preferenceAccessor: ApplicationPreferenceAccessor,
+    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
+    private val memoProcessor: MemoProcessor
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _monthsCountFlow = MutableStateFlow(2)
@@ -129,7 +140,38 @@ class AccountProjectionViewModel @Inject constructor(
                 }.time
             }
             var balance = accountBalance
+
+            val dateFormat = SimpleDateFormat(
+                transactionPreferenceAccessor.dateFormat,
+                Locale.getDefault()
+            )
+            val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+            val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
+            val timeProvider: ((Date) -> String) =
+                if (transactionPreferenceAccessor.showTime) { date ->
+                    timeFormat.format(date)
+                } else { _ -> "" }
+            val currentYear = YearMonth.now().year
+            val yearProvider: ((LocalDate) -> Int?) = {
+                val yearValue = it.year
+                if (yearValue != currentYear)
+                    yearValue
+                else
+                    null
+            }
+            val dayMonthProvider: ((Date) -> LocalDate) = {
+                val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                    time = it
+                }
+
+                LocalDate.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DAY_OF_MONTH])
+            }
             val dateFormatter = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
+            val fields = transactionPreferenceAccessor.transactionTemplateFields
+            val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+            val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+            val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+//            val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
             val projection = groups.map {
                 val amount = it.value.sumOf { x -> x.amount }
@@ -139,7 +181,33 @@ class AccountProjectionViewModel @Inject constructor(
                     dateFormatter.format(it.key),
                     currency.amountToText(amount),
                     currency.amountToText(balance)
-                ) to it.value.toImmutableList()
+                ) to it.value
+                    .map {item ->
+                        val dayMonth = dayMonthProvider(item.date)
+                        TransactionUiModel.DataUiModel(
+                            id = UUID.randomUUID(),
+                            date = TransactionDate(
+                                year = yearProvider(dayMonth),
+                                dayMonth = dayMonth,
+                                dateText = dateProvider(item.date),
+                                timeText = timeProvider(item.date),
+                                value = item.date
+                            ),
+                            amount = Amount.ExpenseAmount(item.currency.amountToText(item.amount), item.amount),
+                            memo = if (hasMemoField) memoProcessor.processTemplates(
+                                item.memo,
+                                item.date
+                            ) else null,
+//                            hasSplits = item.hasSplits,
+                            accountName = item.account,
+                            receiverName = if (hasReceiverField) item.receiver else null,
+                            categoryName = item.category,
+                            projectName = if (hasProjectField) item.project else null,
+                            otherAccountName = item.otherAccount,
+//                            tags = if (hasTags) details.tags?.split('|') else null
+                        )
+                    }
+                    .toImmutableList()
             }
             projection.toImmutableList()
         }
