@@ -110,7 +110,7 @@ class AccountListViewModel @Inject constructor(
             database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
                 database.accountDao.remove(account)
                 GlobalBus.post(DataChangeNotification("Account", account))
-                DatabaseMaintenanceWorker.runManually(context)
+                DatabaseMaintenanceWorker.runManually(context, false)
                 //Clearing "Review" data
                 dashboardStorage.reset()
                 WidgetHelper.updateAllWidgets(context)

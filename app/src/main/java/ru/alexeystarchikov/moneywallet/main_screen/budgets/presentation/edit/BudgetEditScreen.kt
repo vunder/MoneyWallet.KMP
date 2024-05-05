@@ -20,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -98,7 +99,7 @@ fun BudgetEditScreen(
         }
 
         BudgetEditContent(
-            modifier = Modifier.padding(contentPadding),
+            modifier = Modifier.padding(contentPadding).padding(16.dp),
             name = viewModel.name,
             onNameChanged = { viewModel.name = it },
             type = type,
