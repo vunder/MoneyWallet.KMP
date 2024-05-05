@@ -1,5 +1,11 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -22,12 +28,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.exifinterface.media.ExifInterface
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
-import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
-import java.util.UUID
+import java.io.ByteArrayOutputStream
+import java.io.IOException
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -80,13 +88,46 @@ fun AccountEditScreen(
         val imageData = remember(image) {
             ByteArrayWrapper(image)
         }
+        val localContext = LocalContext.current
+        val picker =
+            rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                if (uri == null)
+                    return@rememberLauncherForActivityResult
+
+                var bitmap: Bitmap? = null
+                var rotation = 0
+                try {
+                    var inputStream = localContext.contentResolver.openInputStream(uri)
+                    if (inputStream != null) {
+                        bitmap = BitmapFactory.decodeStream(inputStream)
+                        inputStream.close()
+                    }
+                    inputStream = localContext.contentResolver.openInputStream(uri)
+                    if (inputStream != null) {
+                        val exif = ExifInterface(inputStream)
+                        val exifRotation = exif.getAttributeInt(
+                            ExifInterface.TAG_ORIENTATION,
+                            ExifInterface.ORIENTATION_NORMAL
+                        )
+                        rotation = exifToDegrees(exifRotation)
+                        inputStream.close()
+                    }
+                } catch (e: IOException) {
+                    CrashesHelper.logError(
+                        e,
+                        "AccountEditFragment.processPictureIntent.from-stream"
+                    )
+                    rotation = 0
+                }
+                bitmap?.let { setAccountBitmap(it, rotation, viewModel::setImage) }
+            }
 
         AccountEditContent(
             modifier = Modifier
                 .padding(contentPadding)
                 .padding(16.dp),
             image = imageData,
-            onImageClick = { /*TODO*/ },
+            onImageClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onClearImage = { viewModel.setImage(null) },
             type = type,
             onTypeChange = viewModel::setType,
@@ -105,4 +146,58 @@ fun AccountEditScreen(
             onDescriptionChange = { viewModel.description = it }
         )
     }
+}
+
+private fun exifToDegrees(exifOrientation: Int): Int =
+    when (exifOrientation) {
+        ExifInterface.ORIENTATION_ROTATE_90 -> 90
+        ExifInterface.ORIENTATION_ROTATE_180 -> 180
+        ExifInterface.ORIENTATION_ROTATE_270 -> 270
+        else -> 0
+    }
+
+private fun setAccountBitmap(bitmap: Bitmap, rotation: Int, setter: (ByteArray) ->Unit) {
+    val IMAGE_MAX_SIZE = 400
+    var accountBitmap = bitmap
+    if (accountBitmap.width > IMAGE_MAX_SIZE || accountBitmap.height > IMAGE_MAX_SIZE) {
+        val width: Int
+        val height: Int
+        if (accountBitmap.width > accountBitmap.height) {
+            width = IMAGE_MAX_SIZE
+            height = accountBitmap.height * IMAGE_MAX_SIZE / accountBitmap.width
+        } else {
+            height = IMAGE_MAX_SIZE
+            width = accountBitmap.width * IMAGE_MAX_SIZE / accountBitmap.height
+        }
+        val resizedBitmap = getResizedBitmap(bitmap, width, height, rotation)
+        accountBitmap.recycle()
+        accountBitmap = resizedBitmap
+    }
+    val stream = ByteArrayOutputStream()
+    accountBitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+    setter(stream.toByteArray())
+    try {
+        stream.close()
+    } catch (e: IOException) {
+        CrashesHelper.logError(e, "setAccountBitmap.close-stream")
+    }
+}
+
+private fun getResizedBitmap(bm: Bitmap, newWidth: Int, newHeight: Int, rotation: Int): Bitmap {
+    val width = bm.width
+    val height = bm.height
+    val scaleWidth = newWidth.toFloat() / width
+    val scaleHeight = newHeight.toFloat() / height
+    // CREATE A MATRIX FOR THE MANIPULATION
+    val matrix = Matrix()
+    // RESIZE THE BIT MAP
+    matrix.postScale(scaleWidth, scaleHeight)
+    if (rotation != 0) {
+        matrix.postRotate(rotation.toFloat())
+    }
+
+    // "RECREATE" THE NEW BITMAP
+    return Bitmap.createBitmap(
+        bm, 0, 0, width, height, matrix, false
+    )
 }
