@@ -42,3 +42,23 @@ fun decodeSampledBitmapFromResource(
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, this)
     }
 }
+
+fun decodeSampledBitmapFromResourceNullable(
+        bytes: ByteArray,
+        reqWidth: Int,
+        reqHeight: Int
+): Bitmap? {
+    // First decode with inJustDecodeBounds=true to check dimensions
+    return BitmapFactory.Options().run {
+        inJustDecodeBounds = true
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, this)
+
+        // Calculate inSampleSize
+        inSampleSize = calculateInSampleSize(this, reqWidth, reqHeight)
+
+        // Decode bitmap with inSampleSize set
+        inJustDecodeBounds = false
+
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, this)
+    }
+}
