@@ -10,21 +10,19 @@ import androidx.lifecycle.viewmodel.compose.saveable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -36,15 +34,11 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
 
-@OptIn(SavedStateHandleSaveableApi::class)
+@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AccountEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
@@ -53,8 +47,6 @@ class AccountEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
-    private val _accountFlow = _accountIdFlow
-        .flatMapLatest { database.accountRepo.allWithCurrencyAndBalance }
 
     fun setId(value: UUID) = _accountIdFlow.update { value }
 
@@ -67,6 +59,7 @@ class AccountEditViewModel @Inject constructor(
     var considerBalance by savedStateHandle.saveable { mutableStateOf(true) }
     var description by savedStateHandle.saveable { mutableStateOf("") }
     val image = savedStateHandle.getStateFlow<ByteArray?>("image", null)
+    var balance = savedStateHandle.getStateFlow("balance", BigDecimal.ZERO)
 
     val currencies = database.currencyRepo.observeAll
         .map { list ->
@@ -74,25 +67,26 @@ class AccountEditViewModel @Inject constructor(
                 .toImmutableList()
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+    var currency by savedStateHandle.saveable {
+        mutableStateOf(
+            CurrencyUiModel(
+                UUID.randomUUID(),
+                "",
+                "",
+                ""
+            )
+        )
+    }
 
 
     private var accountId = emptyGuid()
-    var currency: Currency? = null
-        private set
     private var initialBalance: BigDecimal? = null
     private var additionalInfo: String? = null
     private val _editModeFlow = MutableStateFlow(false)
-    private val _nameFlow = MutableStateFlow("")
     private val _currencyFlow = MutableStateFlow<Currency?>(null)
-    private val _initialBalanceFlow = MutableStateFlow(BigDecimal.ZERO)
     private val _additionalInfoFlow = MutableSharedFlow<String?>(1)
-    private val _imageFlow = MutableStateFlow<ByteArray?>(null)
 
     fun editMode() = _editModeFlow.asStateFlow()
-    fun initialBalanceText() =
-        combine(_currencyFlow.filterNotNull(), _initialBalanceFlow) { currency, amount ->
-            currency.amountToText(amount)
-        }
 
     fun setType(value: AccountType) {
         if (savedStateHandle.get<AccountType>("type") != value) {
@@ -103,13 +97,6 @@ class AccountEditViewModel @Inject constructor(
                     _additionalInfoFlow.emit(additionalInfo)
                 }
             }
-        }
-    }
-
-    fun setInitialBalance(value: BigDecimal) {
-        if (initialBalance!!.subtract(value).abs().toDouble() > 1e-6) {
-            initialBalance = value
-            _initialBalanceFlow.update { value }
         }
     }
 
@@ -138,17 +125,6 @@ class AccountEditViewModel @Inject constructor(
 
     fun setImage(value: ByteArray?) {
         savedStateHandle["image"] = value
-    }
-
-    fun setCurrency(value: Currency) {
-        if (currency != value) {
-            currency = value
-            currency!!.setPreserveDecimals(preferenceAccessor.preserveDecimals)
-            _currencyFlow.update { currency!! }
-            viewModelScope.launch {
-                _additionalInfoFlow.emit(additionalInfo)
-            }
-        }
     }
 
     fun save(context: Context): Account {
@@ -190,16 +166,34 @@ class AccountEditViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _accountIdFlow.collect {
-                database.accountDao.get(it)?.let { account ->
-                    name = account.name
-                    setType(account.type)
-                    isOpen = account.isOpen
-                    considerBalance = account.isConsiderBalance
-                    description = account.description ?: ""
-                    setImage(account.image)
+            _accountIdFlow.filter { it.isNotEmpty() }.collect {
+                database.accountDao.getWithCurrency(it)?.let { account ->
+                    name = account.account.name
+                    setType(account.account.type)
+                    isOpen = account.account.isOpen
+                    considerBalance = account.account.isConsiderBalance
+                    description = account.account.description ?: ""
+                    setImage(account.account.image)
+                    currency = CurrencyUiModel(
+                        account.currency.id,
+                        account.currency.name,
+                        account.currency.isoCode,
+                        account.currency.suffix ?: ""
+                    )
                 }
             }
+        }
+        viewModelScope.launch {
+            _accountIdFlow.filter { it.isEmpty() }
+                .flatMapLatest { database.currencyRepo.mainCurrency }
+                .collect {
+                    currency = CurrencyUiModel(
+                        it.id,
+                        it.name,
+                        it.isoCode,
+                        it.suffix ?: ""
+                    )
+                }
         }
     }
 }
