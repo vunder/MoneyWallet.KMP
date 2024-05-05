@@ -14,12 +14,11 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
-import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
@@ -47,6 +45,14 @@ class AccountEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
+    private val _currency = savedStateHandle.getStateFlow("currencyId", emptyGuid())
+        .flatMapLatest { id ->
+            if (id.isEmpty())
+                database.currencyRepo.mainCurrency
+            else
+                database.currencyRepo.observeAll.map { l -> l.first { it.id == id } }
+        }
+        .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
 
     fun setId(value: UUID) = _accountIdFlow.update { value }
 
@@ -61,32 +67,39 @@ class AccountEditViewModel @Inject constructor(
     val image = savedStateHandle.getStateFlow<ByteArray?>("image", null)
     var balance = savedStateHandle.getStateFlow("balance", BigDecimal.ZERO)
 
+    val balanceText = combine(
+        _accountIdFlow,
+        _currency,
+        balance
+    ) { id, currency, balance ->
+        if (id.isNotEmpty())
+            ""
+        else
+            currency.amountToText(balance)
+    }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+
     val currencies = database.currencyRepo.observeAll
         .map { list ->
             list.map { CurrencyUiModel(it.id, it.name, it.isoCode, it.suffix ?: "") }
                 .toImmutableList()
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
-    var currency by savedStateHandle.saveable {
-        mutableStateOf(
-            CurrencyUiModel(
-                UUID.randomUUID(),
-                "",
-                "",
-                ""
-            )
+
+    val currency = _currency
+        .map { CurrencyUiModel(it.id, it.name, it.isoCode, it.suffix ?: "") }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            CurrencyUiModel(UUID.randomUUID(), "", "", "")
         )
+
+    fun setCurrency(value: CurrencyUiModel) {
+        savedStateHandle["currencyId"] = value.id
     }
 
 
-    private var accountId = emptyGuid()
-    private var initialBalance: BigDecimal? = null
     private var additionalInfo: String? = null
-    private val _editModeFlow = MutableStateFlow(false)
-    private val _currencyFlow = MutableStateFlow<Currency?>(null)
     private val _additionalInfoFlow = MutableSharedFlow<String?>(1)
-
-    fun editMode() = _editModeFlow.asStateFlow()
 
     fun setType(value: AccountType) {
         if (savedStateHandle.get<AccountType>("type") != value) {
@@ -128,7 +141,7 @@ class AccountEditViewModel @Inject constructor(
     }
 
     fun save(context: Context): Account {
-        val account = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
+//        val account = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
 //        account!!.name = name!!
 //        account.type = type
 //        account.isOpen = opened
@@ -161,7 +174,7 @@ class AccountEditViewModel @Inject constructor(
 //        }
 //        GlobalBus.post(DataChangeNotification("Account", account))
 
-        return account!!
+        return Account()
     }
 
     init {
@@ -174,26 +187,9 @@ class AccountEditViewModel @Inject constructor(
                     considerBalance = account.account.isConsiderBalance
                     description = account.account.description ?: ""
                     setImage(account.account.image)
-                    currency = CurrencyUiModel(
-                        account.currency.id,
-                        account.currency.name,
-                        account.currency.isoCode,
-                        account.currency.suffix ?: ""
-                    )
+                    savedStateHandle["currencyId"] = account.currency.id
                 }
             }
-        }
-        viewModelScope.launch {
-            _accountIdFlow.filter { it.isEmpty() }
-                .flatMapLatest { database.currencyRepo.mainCurrency }
-                .collect {
-                    currency = CurrencyUiModel(
-                        it.id,
-                        it.name,
-                        it.isoCode,
-                        it.suffix ?: ""
-                    )
-                }
         }
     }
 }

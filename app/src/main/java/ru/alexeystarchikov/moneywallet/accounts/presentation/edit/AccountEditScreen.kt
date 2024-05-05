@@ -49,10 +49,10 @@ fun AccountEditScreen(
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            val isNewBudget by viewModel.isNewAccount.collectAsState()
+            val isNewAccount by viewModel.isNewAccount.collectAsState()
             TopAppBar(
                 colors = topAppBarColorsDefault(),
-                title = { Text(text = stringResource(id = if (isNewBudget) R.string.account_create_title else R.string.account_edit_title)) },
+                title = { Text(text = stringResource(id = if (isNewAccount) R.string.account_create_title else R.string.account_edit_title)) },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -121,6 +121,8 @@ fun AccountEditScreen(
                 }
                 bitmap?.let { setAccountBitmap(it, rotation, viewModel::setImage) }
             }
+        val balanceText by viewModel.balanceText.collectAsState()
+        val currency by viewModel.currency.collectAsState()
 
         AccountEditContent(
             modifier = Modifier
@@ -133,10 +135,10 @@ fun AccountEditScreen(
             onTypeChange = viewModel::setType,
             name = viewModel.name,
             onNameChange = { viewModel.name = it },
-            currency = viewModel.currency,
+            currency = currency,
             currencies = currencies,
-            onCurrencyChange = { viewModel.currency = it },
-            balance = "",
+            onCurrencyChange = viewModel::setCurrency,
+            balance = balanceText,
             onBalanceClick = { /*TODO*/ },
             isOpen = viewModel.isOpen,
             onOpenChange = { viewModel.isOpen = it },

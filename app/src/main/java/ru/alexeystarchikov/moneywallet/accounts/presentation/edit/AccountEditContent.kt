@@ -136,18 +136,21 @@ fun AccountEditContent(
             items = currencies,
             onChanged = onCurrencyChange
         )
-        Spacer(Modifier.size(8.dp))
 
-        Text(
-            text = stringResource(id = R.string.account_edit_initial_balance),
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        ElevatedButton(onClick = onBalanceClick) {
+        if (balance.isNotEmpty()) {
+            Spacer(Modifier.size(8.dp))
+
             Text(
-                text = balance,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth()
+                text = stringResource(id = R.string.account_edit_initial_balance),
+                color = MaterialTheme.colorScheme.onSurface
             )
+            ElevatedButton(onClick = onBalanceClick) {
+                Text(
+                    text = balance,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
 
         Spacer(Modifier.size(8.dp))
