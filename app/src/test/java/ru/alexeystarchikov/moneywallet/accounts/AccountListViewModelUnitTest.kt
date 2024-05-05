@@ -126,6 +126,7 @@ class AccountListViewModelUnitTest {
                 }
             )
         )
+        _allWithCurrency.emit(emptyList())
 
         val accounts = sut.accounts.drop(1).first()
 
