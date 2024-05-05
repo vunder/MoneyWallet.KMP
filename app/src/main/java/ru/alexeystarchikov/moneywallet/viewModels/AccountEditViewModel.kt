@@ -4,21 +4,28 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -38,6 +45,23 @@ class AccountEditViewModel @Inject constructor(
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
+    private val _accountIdFlow = MutableStateFlow(emptyGuid())
+
+    fun setId(value: UUID) = _accountIdFlow.update { value }
+
+    val isNewAccount = _accountIdFlow.map { it.isEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
+
+    val currencies = database.currencyRepo.observeAll
+        .map { list ->
+            list.map { CurrencyUiModel(it.id, it.name, it.isoCode, it.suffix ?: "") }
+                .toImmutableList()
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+
+
+
+
     private var accountId = emptyGuid()
     var currency: Currency? = null
         private set
