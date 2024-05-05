@@ -116,7 +116,8 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
             if (!helper.inTransaction())
                 helper.execSQL("VACUUM;")
             finishWithSuccess(wdb, work, "db-maintenance", "DB is OK")
-            if (inputData.getBoolean(IS_MANUAL_LAUNCH, false))
+            if (inputData.getBoolean(IS_MANUAL_LAUNCH, false)
+                && !inputData.getBoolean(SUPPRESS_SUCCESS_NOTIFICATION, false))
                 notifySuccessCheck()
         }
         return Result.success(resultData)
@@ -675,6 +676,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     companion object {
         private const val JOB_UNIQUE_NAME = "DatabaseMaintenance"
         private const val IS_MANUAL_LAUNCH = "IS_MANUAL_LAUNCH"
+        private const val SUPPRESS_SUCCESS_NOTIFICATION = "SUPPRESS_SUCCESS_NOTIFICATION"
         const val CHANNEL_ID = "splits_sum_check_channel"
 
         fun runPeriodically(context: Context) {
@@ -720,9 +722,10 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             )
         }
 
-        fun runManually(context: Context) {
+        fun runManually(context: Context, suppressNotification: Boolean = false) {
             val inputData = Data.Builder()
                 .putBoolean(IS_MANUAL_LAUNCH, true)
+                .putBoolean(SUPPRESS_SUCCESS_NOTIFICATION, suppressNotification)
                 .build()
             val request = OneTimeWorkRequest.Builder(DatabaseMaintenanceWorker::class.java)
                 .setInputData(inputData)

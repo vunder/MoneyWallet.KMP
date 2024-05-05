@@ -128,10 +128,11 @@ class TransactionsListViewModel @Inject constructor(
             val hasProjectField = fields.contains(TransactionTemplateFields.Project)
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+            val preserveDecimals = transactionPrefsAccessor.preserveDecimals
 
             return@map if (transactionPrefsAccessor.groupTransactions)
                 pagingData.map {
-                    it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
+                    it.currency.setPreserveDecimals(preserveDecimals)
                     TransactionUiModel.DataUiModel.from(
                         it,
                         dayMonthProvider,
@@ -153,6 +154,7 @@ class TransactionsListViewModel @Inject constructor(
                     }
             else
                 pagingData.map {
+                    it.currency.setPreserveDecimals(preserveDecimals)
                     TransactionUiModel.DataUiModel.from(
                         it,
                         dayMonthProvider,
