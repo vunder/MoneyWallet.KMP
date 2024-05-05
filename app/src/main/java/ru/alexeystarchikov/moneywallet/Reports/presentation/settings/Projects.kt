@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.presentation.settings
 
+import androidx.collection.mutableObjectListOf
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -309,7 +310,7 @@ private fun getChildrenIds(
     items: List<ProjectWithLevel>,
     parentId: UUID
 ): List<UUID> {
-    val queue = mutableListOf(parentId)
+    val queue = mutableObjectListOf(parentId)
     val result = mutableListOf(parentId)
     while (queue.isNotEmpty()) {
         val id = queue[0]

@@ -9,6 +9,7 @@ android-maps-utils = "3.8.2"
 appcenter = "5.0.4"
 appcompat = "1.6.1"
 biometric = "1.1.0"
+collection-ktx = "1.4.0"
 colorpicker = "1.1.0"
 com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.2.0"
@@ -93,6 +94,7 @@ agconnect-crash = { module = "com.huawei.agconnect:agconnect-crash", version.ref
 amazon-appstore-sdk = { module = "com.amazon.device:amazon-appstore-sdk", version.ref = "amazon-appstore-sdk" }
 android-maps-utils = { module = "com.google.maps.android:android-maps-utils", version.ref = "android-maps-utils" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
+androidx-collection-ktx = { module = "androidx.collection:collection-ktx", version.ref = "collection-ktx" }
 androidx-compose-animation-graphics = { group = "androidx.compose.animation", name = "animation-graphics" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
