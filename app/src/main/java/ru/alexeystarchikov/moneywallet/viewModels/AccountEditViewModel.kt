@@ -45,6 +45,7 @@ class AccountEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
+    private val _balance = savedStateHandle.getStateFlow("balance", BigDecimal.ZERO)
     private val _currency = savedStateHandle.getStateFlow("currencyId", emptyGuid())
         .flatMapLatest { id ->
             if (id.isEmpty())
@@ -65,12 +66,11 @@ class AccountEditViewModel @Inject constructor(
     var considerBalance by savedStateHandle.saveable { mutableStateOf(true) }
     var description by savedStateHandle.saveable { mutableStateOf("") }
     val image = savedStateHandle.getStateFlow<ByteArray?>("image", null)
-    var balance = savedStateHandle.getStateFlow("balance", BigDecimal.ZERO)
 
     val balanceText = combine(
         _accountIdFlow,
         _currency,
-        balance
+        _balance
     ) { id, currency, balance ->
         if (id.isNotEmpty())
             ""
@@ -80,22 +80,28 @@ class AccountEditViewModel @Inject constructor(
 
     val currencies = database.currencyRepo.observeAll
         .map { list ->
-            list.map { CurrencyUiModel(it.id, it.name, it.isoCode, it.suffix ?: "") }
+            list.map { CurrencyUiModel(it.id, it.name, it.isoCode, it.suffix ?: "", 2) }
                 .toImmutableList()
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val currency = _currency
-        .map { CurrencyUiModel(it.id, it.name, it.isoCode, it.suffix ?: "") }
+        .map { CurrencyUiModel(it.id, it.name, it.isoCode, it.suffix ?: "", 2) }
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            CurrencyUiModel(UUID.randomUUID(), "", "", "")
+            CurrencyUiModel(UUID.randomUUID(), "", "", "", 2)
         )
 
     fun setCurrency(value: CurrencyUiModel) {
         savedStateHandle["currencyId"] = value.id
     }
+
+    fun setBalance(value: BigDecimal) {
+        savedStateHandle["balance"] = value
+    }
+
+    fun getBalanceValue(): BigDecimal = _balance.value
 
 
     private var additionalInfo: String? = null

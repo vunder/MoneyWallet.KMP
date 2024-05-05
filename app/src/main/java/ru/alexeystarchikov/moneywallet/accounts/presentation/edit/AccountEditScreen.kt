@@ -36,11 +36,13 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountEditScreen(
     viewModel: AccountEditViewModel,
+    onAmountClick: (BigDecimal) -> Unit,
     onGoBack: () -> Unit
 ) {
     // val snackbarHostState = LocalSnackbarHostState.current
@@ -139,7 +141,7 @@ fun AccountEditScreen(
             currencies = currencies,
             onCurrencyChange = viewModel::setCurrency,
             balance = balanceText,
-            onBalanceClick = { /*TODO*/ },
+            onBalanceClick = { onAmountClick(viewModel.getBalanceValue()) },
             isOpen = viewModel.isOpen,
             onOpenChange = { viewModel.isOpen = it },
             consider = viewModel.considerBalance,
@@ -158,7 +160,7 @@ private fun exifToDegrees(exifOrientation: Int): Int =
         else -> 0
     }
 
-private fun setAccountBitmap(bitmap: Bitmap, rotation: Int, setter: (ByteArray) ->Unit) {
+private fun setAccountBitmap(bitmap: Bitmap, rotation: Int, setter: (ByteArray) -> Unit) {
     val IMAGE_MAX_SIZE = 400
     var accountBitmap = bitmap
     if (accountBitmap.width > IMAGE_MAX_SIZE || accountBitmap.height > IMAGE_MAX_SIZE) {

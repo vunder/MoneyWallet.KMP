@@ -80,7 +80,7 @@ private fun CurrencyName(modifier: Modifier = Modifier, currency: CurrencyUiMode
 private fun PreviewCurrencySelector() {
     AppTheme {
         CurrencySelector(
-            value = CurrencyUiModel(UUID.randomUUID(), "US Dollar", "USD", "$"),
+            value = CurrencyUiModel(UUID.randomUUID(), "US Dollar", "USD", "$", 2),
             items = persistentListOf(),
             onChanged = {}
         )

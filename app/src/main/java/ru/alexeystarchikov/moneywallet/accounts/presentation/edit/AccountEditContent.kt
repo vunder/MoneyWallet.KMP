@@ -201,7 +201,7 @@ private fun PreviewAccountEditContent() {
             onTypeChange = {},
             name = "My account",
             onNameChange = {},
-            currency = CurrencyUiModel(UUID.randomUUID(), "US Dollar", "USD", "$"),
+            currency = CurrencyUiModel(UUID.randomUUID(), "US Dollar", "USD", "$", 2),
             currencies = persistentListOf(),
             onCurrencyChange = {},
             balance = "$123 456.789",
