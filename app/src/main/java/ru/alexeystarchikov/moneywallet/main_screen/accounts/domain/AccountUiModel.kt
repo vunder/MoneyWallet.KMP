@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.domain
 
 import androidx.compose.runtime.Immutable
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import java.math.BigDecimal
 import java.util.UUID
 
 @Immutable
@@ -74,5 +76,17 @@ sealed interface AccountUiModel {
         val owe: Boolean? = null
     ) : AccountUiModel {
         override val type = AccountType.Loan
+    }
+
+    data object EMPTY : AccountUiModel {
+        override val id: UUID = emptyGuid()
+        override val name: String = ""
+        override val type: AccountType = AccountType.Cash
+        override val image: ByteArray? = null
+        override val balance: AccountBalance = AccountBalance.ZERO
+        override val isOpen: Boolean = true
+        override val hasProjection: Boolean = false
+        override val currencyCode: String = ""
+        override val details: List<Pair<String, String>> = emptyList()
     }
 }

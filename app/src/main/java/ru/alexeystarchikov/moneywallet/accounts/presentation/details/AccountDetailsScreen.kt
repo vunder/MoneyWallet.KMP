@@ -1,0 +1,375 @@
+package ru.alexeystarchikov.moneywallet.accounts.presentation.details
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.paging.compose.collectAsLazyPagingItems
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.onEach
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
+import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
+import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedMoreMenu
+import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedToolbarIcons
+import ru.alexeystarchikov.moneywallet.transactions.presentation.TransactionsListContent
+import java.util.UUID
+
+@Composable
+fun ListBackHandler(
+    viewModel: AccountDetailsViewModel,
+    onSelectionReset: () -> Unit,
+    onSearchReset: () -> Unit
+) {
+    val hasFilter by viewModel.hasFilterFlow.collectAsState(initial = false)
+    val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
+    val searchMode by viewModel.searchModeFlow.collectAsState(initial = false)
+    BackHandler(selectionMode || hasFilter || searchMode) {
+        if (selectionMode) {
+            onSelectionReset()
+            viewModel.clearSelectedIds()
+        } else if (viewModel.hasFilter) {
+            viewModel.clearFilter()
+        } else if (searchMode) {
+            onSearchReset()
+            viewModel.setSearchPattern("")
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
+@Composable
+fun AccountDetailsScreen(
+    modifier: Modifier = Modifier,
+    viewModel: AccountDetailsViewModel,
+    onNavigateBack: () -> Unit,
+    onActionOverSelection: (ActionOverSelection) -> Unit,
+    onMatchBalance: () -> Unit,
+    onProjection: () -> Unit,
+    onEdit: (AccountType) -> Unit,
+    onDelete: (String) -> Unit
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val selectedState = remember { mutableStateListOf<UUID>() }
+    val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
+    var searchMode by remember { mutableStateOf(viewModel.hasSearchText) }
+    val searchFocusRequester = remember { FocusRequester() }
+
+    ListBackHandler(
+        viewModel = viewModel,
+        onSelectionReset = { selectedState.clear() },
+        onSearchReset = { searchMode = false }
+    )
+
+    LaunchedEffect(Unit) {
+        viewModel.selectedIds.collect {
+            if (it.isEmpty())
+                selectedState.clear()
+        }
+    }
+
+    if (filterPanelData.first.isNotBlank() || filterPanelData.second > 0) {
+        val message = stringResource(
+            id = R.string.transactions_filter_total_sum,
+            filterPanelData.first,
+            filterPanelData.second
+        )
+        val actionText = stringResource(id = R.string.transactions_filter_hide_total_sum)
+        LaunchedEffect(filterPanelData, searchMode) {
+            if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite)
+                snackbarHostState.currentSnackbarData?.dismiss()
+            val result = snackbarHostState.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Indefinite,
+                actionLabel = actionText
+            )
+            if (result == SnackbarResult.ActionPerformed)
+                viewModel.clearFilter()
+        }
+    } else if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite) {
+        snackbarHostState.currentSnackbarData?.dismiss()
+    }
+
+    val transactionsListState = rememberLazyListState()
+    var accountDetails by remember { mutableStateOf<AccountUiModel?>(null) }
+    val account by viewModel.accountFlow.collectAsState()
+
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                colors = topAppBarColorsDefault(),
+                title = {
+                    val selectedItems by viewModel.selectedIds.collectAsState()
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
+                        if (selectionMode) {
+                            val selectedAmount by viewModel.selectedAmountText.collectAsState(
+                                initial = ""
+                            )
+                            Column {
+                                Text(
+                                    text = selectedItems.size.toString(),
+                                    style = MaterialTheme.typography.titleLarge
+                                )
+                                Text(
+                                    text = selectedAmount,
+                                    style = MaterialTheme.typography.titleSmall
+                                )
+                            }
+                        } else if (!searchMode) {
+                            Row(
+                                modifier = Modifier.clickable { accountDetails = account },
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (account.image != null) {
+                                    Image(
+                                        bitmap = decodeSampledBitmapFromResource(
+                                            account.image!!,
+                                            100,
+                                            100
+                                        ).asImageBitmap(),
+                                        modifier = Modifier.size(40.dp),
+                                        contentDescription = null
+                                    )
+                                } else {
+                                    Image(
+                                        painter = painterResource(id = account.type.getImageResource()),
+                                        modifier = Modifier.size(40.dp),
+                                        contentDescription = null
+                                    )
+                                }
+                                Column(
+                                    modifier = Modifier
+                                        .padding(start = 8.dp),
+                                    verticalArrangement = Arrangement.Top,
+                                    horizontalAlignment = Alignment.Start
+                                ) {
+                                    Text(
+                                        text = account.name,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.titleLarge
+                                    )
+                                    Text(
+                                        text = account.balance.text,
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                }
+                            }
+                        }
+                        AnimatedVisibility(visible = searchMode) {
+                            val searchText by viewModel.searchText.collectAsState()
+                            TextField(
+                                colors = TextFieldDefaults.colors(
+                                    focusedContainerColor = Color.Transparent,
+                                    unfocusedContainerColor = Color.Transparent,
+                                    focusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
+                                    focusedPlaceholderColor = MaterialTheme.colorScheme.surfaceDim
+                                ),
+                                singleLine = true,
+                                value = searchText,
+                                onValueChange = viewModel::setSearchPattern,
+                                modifier = Modifier.focusRequester(searchFocusRequester),
+                                placeholder = {
+                                    if (searchText.isEmpty())
+                                        Icon(Icons.Default.Search, null)
+                                },
+                                trailingIcon = {
+                                    if (searchText.isNotEmpty())
+                                        IconButton(onClick = { viewModel.setSearchPattern("") }) {
+                                            Icon(Icons.Default.Clear, null)
+                                        }
+                                },
+                                textStyle = TextStyle.Default.copy(fontSize = 18.sp)
+                            )
+                            LaunchedEffect(Unit) {
+                                searchFocusRequester.requestFocus()
+                            }
+                        }
+                    }
+                },
+                navigationIcon = {
+                    val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
+                    IconButton(onClick = {
+                        if (selectionMode) {
+                            selectedState.clear()
+                            viewModel.clearSelectedIds()
+                        } else if (viewModel.hasFilter) {
+                            viewModel.clearFilter()
+                        } else if (searchMode) {
+                            searchMode = false
+                            viewModel.setSearchPattern("")
+                        } else {
+                            onNavigateBack()
+                        }
+                    }) {
+                        Icon(
+                            imageVector = if (selectionMode && !searchMode) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = null
+                        )
+                    }
+                },
+                actions = {
+                    val transactionOperations by viewModel.transactionOperations.collectAsState()
+                    val selectedItems by viewModel.selectedIds.collectAsState()
+                    val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
+
+                    if (!selectionMode) {
+                        // No selection
+                        // Filter
+                        val filterMode by viewModel.filter.collectAsState()
+                        FilteringToolbarButton(filterMode, viewModel::setFilter)
+
+                        // Search
+                        AnimatedVisibility(visible = !searchMode) {
+                            IconButton(onClick = { searchMode = true }) {
+                                Icon(Icons.Default.Search, stringResource(id = R.string.search))
+                            }
+                        }
+
+                        // Account menu
+                        AccountDetainsMenu(
+                            hasProjection = account.hasProjection,
+                            onMatchBalance = onMatchBalance,
+                            onProjection = onProjection,
+                            onEdit = { onEdit(account.type) },
+                            onDetails = { accountDetails = account },
+                            onDelete = { onDelete(account.name) }
+                        )
+                    } else {
+                        // When has selection
+                        SelectedToolbarIcons(
+                            transactionOperations,
+                            selectedItems.size == 1,
+                            onActionOverSelection
+                        )
+                        // Group operations menu
+                        SelectedMoreMenu(transactionOperations, onActionOverSelection)
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            val localContext = LocalContext.current
+            var fabVisibility by remember { mutableStateOf(true) }
+            LaunchedEffect(Unit) {
+                snapshotFlow { transactionsListState.firstVisibleItemScrollOffset }
+                    .onEach { fabVisibility = false }
+                    .debounce(500)
+                    .onEach { fabVisibility = true }
+                    .collect {}
+            }
+
+            AnimatedVisibility(visible = fabVisibility) {
+                FloatingActionButton(onClick = {
+                    val transactionIntent = TransactionActivity.newIntent(localContext)
+                    localContext.startActivity(transactionIntent)
+                }) {
+                    Icon(Icons.Default.Add, stringResource(id = R.string.transaction_create_title))
+                }
+            }
+        }
+    ) { innerPaddings ->
+        if (accountDetails != null) {
+            AccountDetailsBottomSheet(
+                item = accountDetails!!,
+                onDismiss = { accountDetails = null }
+            )
+        }
+
+        val transactions = viewModel.transactions.collectAsLazyPagingItems()
+        val localContext = LocalContext.current
+
+        TransactionsListContent(
+            modifier = Modifier
+                .padding(innerPaddings)
+                .fillMaxSize(),
+            transactions = transactions,
+            selectedItems = selectedState,
+            onItemClick = { id ->
+                if (selectedState.isNotEmpty()) {
+                    if (selectedState.contains(id))
+                        selectedState.remove(id)
+                    else
+                        selectedState.add((id))
+
+                    viewModel.triggerSelected(id)
+                } else {
+                    val transactionIntent = TransactionActivity.newIntent(localContext, id)
+                    localContext.startActivity(transactionIntent)
+                }
+            },
+            onItemLongClick = { id ->
+                if (selectedState.contains(id))
+                    selectedState.remove(id)
+                else
+                    selectedState.add((id))
+
+                viewModel.triggerSelected(id)
+            },
+            listState = transactionsListState
+        )
+    }
+}

@@ -109,14 +109,44 @@ abstract class TransactionDao {
         accountId: UUID,
         filter: String,
         filterMode: TransactionFilterModeEnum
-    ): DataSource.Factory<Int, Transaction> {
+    ): DataSource.Factory<Int, TransactionDetails> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
-        val query = SimpleSQLiteQuery(
-            "SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC",
+
+        val query = SimpleSQLiteQuery("""
+    WITH
+        TrdIds AS (SELECT DISTINCT TransactionID FROM (SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC)),
+        TrnTags AS (SELECT tt.TransactionId, t.Name FROM TagTransaction tt JOIN Tags t ON t.Id=tt.TagId WHERE tt.TransactionID IN TrdIds)
+
+    SELECT
+    	t.*,
+        EXISTS(SELECT 1 FROM Split WHERE ParentTransactionTransactionID=t.TransactionID) as HasSplits,
+        (TransactionLocation.TransactionLocationID IS NOT NULL) as HasLocation,
+        EXISTS(SELECT 1 FROM TransactionImage WHERE ParentTransactionTransactionID=t.TransactionID) as HasImages,
+        Account.Name AS AccountName,
+        Account.Type AS AccountType,
+        Account.CurrencyCurrencyID AS AccountCurrencyID,
+        Receiver.Name AS ReceiverName,
+        Category.FullName AS CategoryName,
+        Project.FullName AS ProjectName,
+        OtherAccount.Name AS OtherAccountName,
+        OtherAccount.Type AS OtherAccountType,
+        (SELECT group_concat(Name,'|') FROM TrnTags WHERE TrnTags.TransactionID=t.TransactionID) AS Tags
+    FROM `Transaction` t
+    JOIN TrdIds ON TrdIds.TransactionID=t.TransactionID
+    LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID
+    JOIN Account ON Account.AccountID=t.AccountAccountID
+    LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID
+    LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID
+    LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
+    LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID
+    LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
+    ORDER BY t.Date DESC
+            """,
             parameters.toTypedArray()
         )
-        return getTransactions(query)
+
+        return getTransactionsDetails(query)
     }
 
     fun getSumForAccount(
