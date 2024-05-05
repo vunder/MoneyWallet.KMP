@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +24,10 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -33,7 +37,10 @@ import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResourceNullable
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.UUID
@@ -41,6 +48,9 @@ import java.util.UUID
 @Composable
 fun AccountEditContent(
     modifier: Modifier = Modifier,
+    image: ByteArrayWrapper,
+    onImageChange: () -> Unit,
+    onClearImage: () -> Unit,
     type: AccountType,
     onTypeChange: (AccountType) -> Unit,
     name: String,
@@ -63,18 +73,41 @@ fun AccountEditContent(
             .verticalScroll(rememberScrollState())
     ) {
         Box {
-            Image(
-                modifier = Modifier.size(100.dp),
-                imageVector = Icons.Default.BrokenImage,
-                contentDescription = null,
-                contentScale = ContentScale.Fit
-            )
+            if (image.hasData()) {
+                val bitmap =
+                    decodeSampledBitmapFromResourceNullable(image.data, 100, 100)?.asImageBitmap()
+                if (bitmap != null) {
+                    Image(
+                        modifier = Modifier.size(100.dp).clickable { onImageChange() },
+                        bitmap = bitmap,
+                        contentScale = ContentScale.Fit,
+                        contentDescription = null
+                    )
+                } else {
+                    Image(
+                        modifier = Modifier.size(100.dp).clickable { onImageChange() },
+                        imageVector = Icons.Default.BrokenImage,
+                        contentDescription = "Account's image cannot be displayed",
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error)
+                    )
+                }
 
-            FilledTonalIconButton(
-                modifier = Modifier.align(Alignment.TopEnd),
-                onClick = { /*TODO*/ }
-            ) {
-                Icon(Icons.Default.Clear, stringResource(id = R.string.account_edit_clear_image))
+                FilledTonalIconButton(
+                    modifier = Modifier.align(Alignment.TopEnd),
+                    onClick = onClearImage
+                ) {
+                    Icon(
+                        Icons.Default.Clear,
+                        stringResource(id = R.string.account_edit_clear_image)
+                    )
+                }
+            } else {
+                Image(
+                    modifier = Modifier.size(100.dp).clickable { onImageChange() },
+                    painter = painterResource(type.getImageResource()),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit
+                )
             }
         }
 
@@ -158,6 +191,9 @@ private fun PreviewAccountEditContent() {
     AppTheme {
         AccountEditContent(
             type = AccountType.DebitCard,
+            image = ByteArrayWrapper(null),
+            onImageChange = {},
+            onClearImage = {},
             onTypeChange = {},
             name = "My account",
             onNameChange = {},
