@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import java.util.UUID
@@ -75,30 +74,35 @@ fun AccountEditScreen(
             }
         }
     ) { contentPadding ->
+        val type by viewModel.type.collectAsState()
         val currencies by viewModel.currencies.collectAsState()
+        val image by viewModel.image.collectAsState()
+        val imageData = remember(image) {
+            ByteArrayWrapper(image)
+        }
 
         AccountEditContent(
             modifier = Modifier
                 .padding(contentPadding)
                 .padding(16.dp),
-            image = ByteArrayWrapper(null),
-            onImageChange = { /*TODO*/ },
-            onClearImage = { /*TODO*/ },
-            type = AccountType.Cash,
-            onTypeChange = {},
-            name = "",
-            onNameChange = {},
+            image = imageData,
+            onImageClick = { /*TODO*/ },
+            onClearImage = { viewModel.setImage(null) },
+            type = type,
+            onTypeChange = viewModel::setType,
+            name = viewModel.name,
+            onNameChange = { viewModel.name = it },
             currency = CurrencyUiModel(UUID.randomUUID(), "", "", ""),
             currencies = currencies,
             onCurrencyChange = {},
             balance = "",
             onBalanceClick = { /*TODO*/ },
-            isOpen = true,
-            onOpenChange = {},
-            consider = true,
-            onConsiderChange = {},
-            description = "",
-            onDescriptionChange = {}
+            isOpen = viewModel.isOpen,
+            onOpenChange = { viewModel.isOpen = it },
+            consider = viewModel.considerBalance,
+            onConsiderChange = { viewModel.considerBalance = it },
+            description = viewModel.description,
+            onDescriptionChange = { viewModel.description = it }
         )
     }
 }

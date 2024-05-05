@@ -37,15 +37,15 @@ class DebitCardEditFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.additionalInfo().collect { info ->
-                    val overdraft =
-                        AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
-                    binding.accountOverdraft.text = viewModel.currency?.amountToText(overdraft)
-                }
-            }
-        }
+//        viewLifecycleOwner.lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+//                viewModel.additionalInfo().collect { info ->
+//                    val overdraft =
+//                        AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
+//                    binding.accountOverdraft.text = viewModel.currency?.amountToText(overdraft)
+//                }
+//            }
+//        }
     }
 
     override fun onDestroyView() {

@@ -61,9 +61,9 @@ class DepositEditFragment : FragmentBase() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                launch {
-                    _mainViewModel.additionalInfo().collectLatest(_viewModel::setAdditionalInfo)
-                }
+//                launch {
+//                    _mainViewModel.additionalInfo().collectLatest(_viewModel::setAdditionalInfo)
+//                }
                 launch {
                     _viewModel.info.collectLatest(_mainViewModel::setAdditionalInfo)
                 }

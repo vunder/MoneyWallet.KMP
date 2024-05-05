@@ -76,9 +76,9 @@ class AccountEditFragment : FragmentBase() {
         val accountId = arguments?.getUUID(ARG_ACCOUNT_ID) ?: emptyGuid()
         val accountType = AccountType.fromInt(arguments?.getInt(ARG_ACCOUNT_TYPE, 0) ?: 0)
 
-        lifecycleScope.launch {
-            viewModel.init(accountId, accountType)
-        }
+//        lifecycleScope.launch {
+//            viewModel.init(accountId, accountType)
+//        }
         activity?.setTitle(if (accountId.isNotEmpty()) R.string.account_edit_title else R.string.account_create_title)
     }
 
@@ -102,31 +102,11 @@ class AccountEditFragment : FragmentBase() {
             )
         )
         binding.type.adapter = accountTypeAdapter
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.name.textChangesFlow()
-                    .distinctUntilChanged()
-                    .collectLatest { value -> viewModel.setName(value) }
-            }
-        }
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                binding.description.textChangesFlow()
-                    .distinctUntilChanged()
-                    .collectLatest { value -> viewModel.setDescription(value) }
-            }
-        }
         binding.image.setOnClickListener {
             picturePickerObserver.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
         binding.clearImageButton.setOnClickListener { viewModel.setImage(null) }
-        binding.status.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean ->
-            viewModel.setOpened(x)
-        }
-        binding.consider.setOnCheckedChangeListener { _: CompoundButton?, x: Boolean ->
-            viewModel.setConsidered(x)
-        }
-        binding.initialBalance.setOnClickListener { initialBalanceClick() }
+//        binding.initialBalance.setOnClickListener { initialBalanceClick() }
         binding.type.onItemSelectedListener = object : OnItemSelectedListener {
             override fun onItemSelected(
                 parent: AdapterView<*>?,
@@ -177,76 +157,8 @@ class AccountEditFragment : FragmentBase() {
                     }
                 }
                 launch {
-                    viewModel.name().collect { text ->
-                        val oldText =
-                            if (binding.name.text != null) binding.name.text.toString() else null
-                        if (text != oldText) {
-                            binding.name.setText(text)
-                            if (text.isNotBlank()) {
-                                binding.nameLayout.error = null
-                            }
-                        }
-                    }
-                }
-                launch {
-                    viewModel.type().collect { type ->
-                        binding.type.setSelection(type.ordinal)
-                        updateAccountTypeView()
-                        updateAccountImage(viewModel.image)
-                    }
-                }
-                launch {
                     viewModel.initialBalanceText()
                         .collect { binding.initialBalance.text = it }
-                }
-                launch {
-                    viewModel.opened().collect {
-                        binding.status.isChecked = it
-                        binding.statusValue.setText(
-                            if (it) R.string.account_edit_state_open else R.string.account_edit_state_closed
-                        )
-                        binding.statusTitle.visibility = View.GONE
-                    }
-                }
-                launch {
-                    viewModel.considered().collect { binding.consider.isChecked = it }
-                }
-                launch {
-                    viewModel.description().collect { text ->
-                        val oldText = binding.description.text.toString()
-                        if (text != oldText) {
-                            binding.description.setText(text)
-                        }
-                    }
-                }
-                launch {
-                    viewModel.image().collect(::updateAccountImage)
-                }
-                launch {
-                    combine(
-                        viewModel.allCurrencies(),
-                        viewModel.currency().filterNotNull()
-                    ) { a, b ->
-                        Pair(a, b)
-                    }.collect {
-                        currencies = it.first
-                        val adapter =
-                            ArrayAdapter<String>(
-                                requireContext(),
-                                android.R.layout.simple_list_item_1
-                            )
-                        for (currency in it.first) {
-                            adapter.add("${currency.isoCode}, ${currency.suffix}")
-                        }
-                        binding.currency.adapter = adapter
-
-                        for (i in currencies!!.indices) {
-                            if (currencies!![i] != null && it.second.id == currencies!![i]!!.id) {
-                                binding.currency.setSelection(i)
-                                break
-                            }
-                        }
-                    }
                 }
             }
         }
@@ -262,33 +174,33 @@ class AccountEditFragment : FragmentBase() {
         picturePickerObserver.unregister()
     }
 
-    private fun initialBalanceClick() {
-        lifecycleScope.launch {
-            AmountDialogFragment.compute(
-                requireActivity().supportFragmentManager,
-                viewModel.getInitialBalance()!!,
-                viewModel.currency!!,
-                false
-            ).collect { viewModel.setInitialBalance(it) }
-        }
-    }
+//    private fun initialBalanceClick() {
+//        lifecycleScope.launch {
+//            AmountDialogFragment.compute(
+//                requireActivity().supportFragmentManager,
+//                viewModel.getInitialBalance()!!,
+//                viewModel.currency!!,
+//                false
+//            ).collect { viewModel.setInitialBalance(it) }
+//        }
+//    }
 
     private fun saveClick() {
-        if (viewModel.name.isNullOrBlank()) {
-            binding.nameLayout.error = getString(R.string.account_edit_name_empty_error)
-            return
-        } else {
-            binding.nameLayout.error = null
-        }
-        val updatedAccount = viewModel.save(requireContext())
-        GlobalBus.post(DataChangeNotification("AccountWithCurrency", AccountWithCurrency().apply {
-            account = updatedAccount
-            currency = viewModel.currency!!
-        }))
-        if (viewModel.getInitialBalance()!!.compareTo(BigDecimal.ZERO) != 0) {
-            updateAllWidgets(context)
-        }
-        requireActivity().onBackPressedDispatcher.onBackPressed()
+//        if (viewModel.name.isNullOrBlank()) {
+//            binding.nameLayout.error = getString(R.string.account_edit_name_empty_error)
+//            return
+//        } else {
+//            binding.nameLayout.error = null
+//        }
+//        val updatedAccount = viewModel.save(requireContext())
+//        GlobalBus.post(DataChangeNotification("AccountWithCurrency", AccountWithCurrency().apply {
+//            account = updatedAccount
+//            currency = viewModel.currency!!
+//        }))
+//        if (viewModel.getInitialBalance()!!.compareTo(BigDecimal.ZERO) != 0) {
+//            updateAllWidgets(context)
+//        }
+//        requireActivity().onBackPressedDispatcher.onBackPressed()
     }
 
     private fun processPictureIntent(uri: Uri?) {
@@ -383,62 +295,58 @@ class AccountEditFragment : FragmentBase() {
                 binding.image.setImageBitmap(bitmap)
                 binding.clearImageButton.visibility = View.VISIBLE
             } catch (exception: Throwable) {
-//                val properties: MutableMap<String, String> = HashMap()
-//                properties["Source"] = "AccountEditFragment AccountHolder.bind"
-//                properties["Image size"] = viewModel.image!!.size.toString()
-//                CrashesHelper.logError(exception, properties, listOf(ErrorAttachmentLog.attachmentWithBinary(viewModel.image!!, "image.dat", "application/octet-stream")))
-                binding.image.setImageResource(viewModel.type().value.getImageResource())
+//                binding.image.setImageResource(viewModel.type().value.getImageResource())
             }
         } else {
             binding.clearImageButton.visibility = View.GONE
-            binding.image.setImageResource(viewModel.type().value.getImageResource())
+//            binding.image.setImageResource(viewModel.type().value.getImageResource())
         }
     }
 
     private fun updateAccountTypeView() {
         val accountType = viewModel.type
 
-        var klass: Class<*>? = null
-        try {
-            klass =
-                Class.forName(BuildConfig.APPLICATION_ID + ".accounts." + accountType.name + "EditFragment")
-        } catch (ignored: ClassNotFoundException) {
-        }
-
-        val fragmentManager = parentFragmentManager
-        fragmentManager.findFragmentById(R.id.account_additional)?.let {
-            // Resetting additional info when changing account type
-            viewModel.setAdditionalInfo(null)
-        }
-        if (klass == null) {
-            fragmentManager.findFragmentById(R.id.account_additional)?.let {
-                fragmentManager.commit {
-                    remove(it)
-                    setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
-                }
-            }
-        } else {
-            try {
-                fragmentManager.commit {
-                    replace(R.id.account_additional, (klass.newInstance() as Fragment))
-                    setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                }
-            } catch (e: IllegalAccessException) {
-                val properties = hashMapOf(
-                    "Source" to "AccountEditFragment.updateAccountTypeView",
-                    "ViewType" to viewModel.type.name,
-                    "class" to klass.name
-                )
-                CrashesHelper.logError(e, properties, null)
-            } catch (e: java.lang.InstantiationException) {
-                val properties: MutableMap<String, String> = hashMapOf(
-                    "Source" to "AccountEditFragment.updateAccountTypeView",
-                    "ViewType" to viewModel.type.name,
-                    "class" to klass.name
-                )
-                CrashesHelper.logError(e, properties)
-            }
-        }
+//        var klass: Class<*>? = null
+//        try {
+//            klass =
+//                Class.forName(BuildConfig.APPLICATION_ID + ".accounts." + accountType.name + "EditFragment")
+//        } catch (ignored: ClassNotFoundException) {
+//        }
+//
+//        val fragmentManager = parentFragmentManager
+//        fragmentManager.findFragmentById(R.id.account_additional)?.let {
+//            // Resetting additional info when changing account type
+//            viewModel.setAdditionalInfo(null)
+//        }
+//        if (klass == null) {
+//            fragmentManager.findFragmentById(R.id.account_additional)?.let {
+//                fragmentManager.commit {
+//                    remove(it)
+//                    setTransition(FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+//                }
+//            }
+//        } else {
+//            try {
+//                fragmentManager.commit {
+//                    replace(R.id.account_additional, (klass.newInstance() as Fragment))
+//                    setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
+//                }
+//            } catch (e: IllegalAccessException) {
+//                val properties = hashMapOf(
+//                    "Source" to "AccountEditFragment.updateAccountTypeView",
+//                    "ViewType" to viewModel.type.name,
+//                    "class" to klass.name
+//                )
+//                CrashesHelper.logError(e, properties, null)
+//            } catch (e: java.lang.InstantiationException) {
+//                val properties: MutableMap<String, String> = hashMapOf(
+//                    "Source" to "AccountEditFragment.updateAccountTypeView",
+//                    "ViewType" to viewModel.type.name,
+//                    "class" to klass.name
+//                )
+//                CrashesHelper.logError(e, properties)
+//            }
+//        }
     }
 
     companion object {

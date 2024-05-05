@@ -41,13 +41,13 @@ class CreditCardEditFragment : FragmentBase() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                _mainViewModel.additionalInfo().collectLatest {
-                    _viewModel.setAdditionalInfo(it)
-                }
-            }
-        }
+//        viewLifecycleOwner.lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+//                _mainViewModel.additionalInfo().collectLatest {
+//                    _viewModel.setAdditionalInfo(it)
+//                }
+//            }
+//        }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 _viewModel.info.collectLatest {

@@ -36,22 +36,22 @@ class BankAccountEditFragment : FragmentBase() {
         return binding.root
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                mViewModel.additionalInfo().collect { info: String? ->
-                    val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
-                    binding.accountInterestRate.text = String.format(
-                        Locale.getDefault(),
-                        "%.${mViewModel.currency!!.digits}f%%",
-                        interestRate
-                    )
-                }
-            }
-        }
-    }
+//    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+//        super.onViewCreated(view, savedInstanceState)
+//
+//        viewLifecycleOwner.lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+//                mViewModel.additionalInfo().collect { info: String? ->
+//                    val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
+//                    binding.accountInterestRate.text = String.format(
+//                        Locale.getDefault(),
+//                        "%.${mViewModel.currency!!.digits}f%%",
+//                        interestRate
+//                    )
+//                }
+//            }
+//        }
+//    }
 
     override fun onDestroyView() {
         _binding = null

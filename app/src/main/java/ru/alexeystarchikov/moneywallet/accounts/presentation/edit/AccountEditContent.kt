@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,7 +50,7 @@ import java.util.UUID
 fun AccountEditContent(
     modifier: Modifier = Modifier,
     image: ByteArrayWrapper,
-    onImageChange: () -> Unit,
+    onImageClick: () -> Unit,
     onClearImage: () -> Unit,
     type: AccountType,
     onTypeChange: (AccountType) -> Unit,
@@ -78,14 +79,14 @@ fun AccountEditContent(
                     decodeSampledBitmapFromResourceNullable(image.data, 100, 100)?.asImageBitmap()
                 if (bitmap != null) {
                     Image(
-                        modifier = Modifier.size(100.dp).clickable { onImageChange() },
+                        modifier = Modifier.size(132.dp).clickable { onImageClick() }.padding(16.dp),
                         bitmap = bitmap,
                         contentScale = ContentScale.Fit,
                         contentDescription = null
                     )
                 } else {
                     Image(
-                        modifier = Modifier.size(100.dp).clickable { onImageChange() },
+                        modifier = Modifier.size(100.dp).clickable { onImageClick() },
                         imageVector = Icons.Default.BrokenImage,
                         contentDescription = "Account's image cannot be displayed",
                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error)
@@ -103,7 +104,7 @@ fun AccountEditContent(
                 }
             } else {
                 Image(
-                    modifier = Modifier.size(100.dp).clickable { onImageChange() },
+                    modifier = Modifier.size(100.dp).clickable { onImageClick() },
                     painter = painterResource(type.getImageResource()),
                     contentDescription = null,
                     contentScale = ContentScale.Fit
@@ -192,7 +193,7 @@ private fun PreviewAccountEditContent() {
         AccountEditContent(
             type = AccountType.DebitCard,
             image = ByteArrayWrapper(null),
-            onImageChange = {},
+            onImageClick = {},
             onClearImage = {},
             onTypeChange = {},
             name = "My account",
