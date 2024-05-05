@@ -21,7 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import kotlinx.coroutines.launch
+import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
@@ -45,7 +45,7 @@ fun AccountEditScreen(
             val isNewBudget by viewModel.isNewAccount.collectAsState()
             TopAppBar(
                 colors = topAppBarColorsDefault(),
-                title = { Text(text = stringResource(id = if (isNewBudget) R.string.budget_create_title else R.string.budget_edit_title)) },
+                title = { Text(text = stringResource(id = if (isNewBudget) R.string.account_create_title else R.string.account_edit_title)) },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -67,8 +67,8 @@ fun AccountEditScreen(
 //                        snackbarHostState.showSnackbar(localContext.getString(R.string.budget_categories_empty_message))
 //                    }
 //                else {
-                    viewModel.save(localContext)
-                    onGoBack()
+                viewModel.save(localContext)
+                onGoBack()
 //                }
             }) {
                 Icon(Icons.Default.Save, null)
@@ -78,7 +78,9 @@ fun AccountEditScreen(
         val currencies by viewModel.currencies.collectAsState()
 
         AccountEditContent(
-            modifier = Modifier.padding(contentPadding),
+            modifier = Modifier
+                .padding(contentPadding)
+                .padding(16.dp),
             image = ByteArrayWrapper(null),
             onImageChange = { /*TODO*/ },
             onClearImage = { /*TODO*/ },

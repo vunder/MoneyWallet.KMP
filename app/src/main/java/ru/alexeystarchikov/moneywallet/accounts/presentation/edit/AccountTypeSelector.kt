@@ -35,7 +35,7 @@ fun AccountTypeSelector(
     val localContext = LocalContext.current
     val items = remember {
         mapOf(
-            AccountType.Cash to localContext.getString(R.string.budget_type_weekly),
+            AccountType.Cash to localContext.getString(R.string.account_type_cash),
             AccountType.BankAccount to localContext.getString(R.string.account_type_bankaccount),
             AccountType.DebitCard to localContext.getString(R.string.account_type_debitcard),
             AccountType.CreditCard to localContext.getString(R.string.account_type_creditcard),
