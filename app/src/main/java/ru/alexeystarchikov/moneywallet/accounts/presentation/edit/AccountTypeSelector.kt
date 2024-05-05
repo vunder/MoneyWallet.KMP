@@ -31,7 +31,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun AccountTypeSelector(
     value: AccountType,
-    onValueChanged: (AccountType) ->Unit
+    onValueChange: (AccountType) -> Unit
 ) {
     var dropDownMenu by remember { mutableStateOf(false) }
     val localContext = LocalContext.current
@@ -84,7 +84,7 @@ fun AccountTypeSelector(
                     },
                     onClick = {
                         dropDownMenu = false
-                        onValueChanged(it.key)
+                        onValueChange(it.key)
                     }
                 )
             }
@@ -98,7 +98,7 @@ private fun PreviewAccountTypeSelector() {
     AppTheme {
         AccountTypeSelector(
             value = AccountType.Loan,
-            onValueChanged = {}
+            onValueChange = {}
         )
     }
 }

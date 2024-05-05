@@ -1,21 +1,33 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrokenImage
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
@@ -30,30 +42,47 @@ import java.util.UUID
 fun AccountEditContent(
     modifier: Modifier = Modifier,
     type: AccountType,
-    onTypeChanged: (AccountType) -> Unit,
+    onTypeChange: (AccountType) -> Unit,
     name: String,
-    onNameChanged: (String) -> Unit,
+    onNameChange: (String) -> Unit,
     currency: CurrencyUiModel,
     currencies: ImmutableList<CurrencyUiModel>,
-    onCurrencyChanged: (CurrencyUiModel) -> Unit
+    onCurrencyChange: (CurrencyUiModel) -> Unit,
+    balance: String,
+    onBalanceClick: () -> Unit,
+    isOpen: Boolean,
+    onOpenChange: (Boolean) -> Unit,
+    consider: Boolean,
+    onConsiderChange: (Boolean) -> Unit,
+    description: String,
+    onDescriptionChange: (String) -> Unit
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        Image(
-            modifier = Modifier.size(100.dp),
-            imageVector = Icons.Default.BrokenImage,
-            contentDescription = null,
-            contentScale = ContentScale.Fit
-        )
+        Box {
+            Image(
+                modifier = Modifier.size(100.dp),
+                imageVector = Icons.Default.BrokenImage,
+                contentDescription = null,
+                contentScale = ContentScale.Fit
+            )
+
+            FilledTonalIconButton(
+                modifier = Modifier.align(Alignment.TopEnd),
+                onClick = { /*TODO*/ }
+            ) {
+                Icon(Icons.Default.Clear, stringResource(id = R.string.account_edit_clear_image))
+            }
+        }
 
         Spacer(Modifier.size(8.dp))
 
         AccountTypeSelector(
             value = type,
-            onValueChanged = onTypeChanged
+            onValueChange = onTypeChange
         )
 
         Spacer(Modifier.size(8.dp))
@@ -61,7 +90,7 @@ fun AccountEditContent(
         TextField(
             modifier = Modifier.fillMaxWidth(),
             value = name,
-            onValueChange = onNameChanged,
+            onValueChange = onNameChange,
             label = { Text(stringResource(id = R.string.account_edit_name)) }
         )
 
@@ -71,7 +100,54 @@ fun AccountEditContent(
             modifier = Modifier.fillMaxWidth(),
             value = currency,
             items = currencies,
-            onChanged = onCurrencyChanged
+            onChanged = onCurrencyChange
+        )
+        Spacer(Modifier.size(8.dp))
+
+        Text(
+            text = stringResource(id = R.string.account_edit_initial_balance),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        ElevatedButton(onClick = onBalanceClick) {
+            Text(
+                text = balance,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        Spacer(Modifier.size(8.dp))
+
+        Text(
+            text = stringResource(id = R.string.account_edit_state),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(Modifier.size(8.dp))
+        AccountOpenComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = isOpen,
+            onValueChange = onOpenChange
+        )
+        Spacer(Modifier.size(8.dp))
+        AccountConsiderComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = consider,
+            onValueChange = onConsiderChange
+        )
+
+        // Account-specific UI
+
+        Spacer(Modifier.size(8.dp))
+
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = description,
+            onValueChange = onDescriptionChange,
+            label = { Text(stringResource(id = R.string.account_details_description)) },
+            keyboardOptions = KeyboardOptions.Default.copy(
+                capitalization = KeyboardCapitalization.Sentences,
+                keyboardType = KeyboardType.Text
+            )
         )
     }
 }
@@ -82,12 +158,20 @@ private fun PreviewAccountEditContent() {
     AppTheme {
         AccountEditContent(
             type = AccountType.DebitCard,
-            onTypeChanged = {},
+            onTypeChange = {},
             name = "My account",
-            onNameChanged = {},
+            onNameChange = {},
             currency = CurrencyUiModel(UUID.randomUUID(), "US Dollar", "USD", "$"),
             currencies = persistentListOf(),
-            onCurrencyChanged = {}
+            onCurrencyChange = {},
+            balance = "$123 456.789",
+            onBalanceClick = {},
+            isOpen = true,
+            onOpenChange = {},
+            consider = true,
+            onConsiderChange = {},
+            description = "",
+            onDescriptionChange = {}
         )
     }
 }
