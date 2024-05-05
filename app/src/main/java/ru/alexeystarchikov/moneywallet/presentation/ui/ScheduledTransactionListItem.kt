@@ -48,7 +48,7 @@ import java.util.Locale
 fun ScheduledTransactionListItem(
     item: ScheduleUiModel,
     onClick: () -> Unit,
-    modifier:Modifier = Modifier,
+    modifier: Modifier = Modifier,
     onLongClick: () -> Unit = {}
 ) {
     val calendar = remember(item.date.value) {
@@ -99,7 +99,7 @@ fun ScheduledTransactionListItem(
         ) {
             val once = item.type === ScheduleType.Once
             Icon(if (once) Icons.Default.Today else Icons.Default.Repeat, null)
-            Column {
+            Column(horizontalAlignment = Alignment.End) {
                 //Year
                 item.date.year?.let {
                     Text(
