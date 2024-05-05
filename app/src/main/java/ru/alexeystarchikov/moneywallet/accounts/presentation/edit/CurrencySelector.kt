@@ -1,10 +1,8 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
@@ -36,17 +34,13 @@ fun CurrencySelector(
     onChanged: (CurrencyUiModel) -> Unit
 ) {
     var dropDownMenu by remember { mutableStateOf(false) }
-    Column(modifier = modifier) {
+    Column(modifier = modifier.clickable { dropDownMenu = true }) {
         Text(
             text = stringResource(id = R.string.account_edit_currency),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodySmall
         )
-        Row(
-            modifier = Modifier
-                .clickable { dropDownMenu = true },
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             CurrencyName(modifier = Modifier.weight(1f), currency = value)
             Icon(
                 Icons.Default.ArrowDropDown,
