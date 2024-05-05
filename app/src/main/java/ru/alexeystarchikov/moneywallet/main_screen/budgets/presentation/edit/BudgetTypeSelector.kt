@@ -42,7 +42,7 @@ fun BudgetTypeSelector(
             BudgetType.Yearly to localContext.getString(R.string.budget_type_yearly)
         )
     }
-    Column {
+    Column(modifier = Modifier.clickable { dropDownMenu = true }) {
         Text(
             stringResource(id = R.string.budget_type),
             color = MaterialTheme.colorScheme.onSurface
@@ -50,7 +50,6 @@ fun BudgetTypeSelector(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable { dropDownMenu = true }
                 .padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
