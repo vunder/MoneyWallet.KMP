@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
+import androidx.collection.mutableObjectListOf
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -14,10 +15,11 @@ class CsvColumnAnalyzer {
         inputStream: InputStream,
         separator: String
     ): Boolean {
-        val fields = mutableListOf<DataField>()
-        val headers = mutableListOf<String>()
+        val fields = mutableObjectListOf<DataField>()
+        var headersSize = 0
         csvReader { delimiter = separator.first() }.open(inputStream) {
-            headers.addAll(readNext()!!)
+            val headers = readNext()!!
+            headersSize = headers.size
             for (value in headers) {
                 val field = try {
                     DataField.valueOf(value)
@@ -27,7 +29,7 @@ class CsvColumnAnalyzer {
                 fields.add(field)
             }
         }
-        return fields.size > (headers.size / 2.0)
+        return fields.size > (headersSize / 2.0)
     }
 
     fun analyzeColumns(

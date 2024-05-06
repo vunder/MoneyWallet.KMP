@@ -39,7 +39,8 @@
         android:largeHeap="true"
         android:enableOnBackInvokedCallback="true"
         tools:ignore="GoogleAppIndexingWarning"
-        android:localeConfig="@xml/locales_config">
+        android:localeConfig="@xml/locales_config"
+        android:hasFragileUserData="true">
 
         <activity
             android:name=".MainActivity"
@@ -49,6 +50,13 @@
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="mwapp" />
             </intent-filter>
 
             <meta-data

@@ -475,6 +475,7 @@ dependencies {
     implementation(libs.compose.calendar)
     implementation(libs.composabletimelineview)
     implementation(libs.kotlinx.collections.immutable)
+    implementation(libs.androidx.collection.ktx)
     // FlowBus
     implementation(libs.flowbus)
     implementation(libs.flowbus.android)

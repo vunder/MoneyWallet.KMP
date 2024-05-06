@@ -132,7 +132,8 @@ fun TransactionListItem(
 
         Column(
             modifier = Modifier
-                .fillMaxHeight()
+                .fillMaxHeight(),
+            horizontalAlignment = Alignment.End
         ) {
             //Year
             item.date.year?.let {

@@ -3,8 +3,12 @@ package ru.alexeystarchikov.moneywallet.preferences.database.application
 import android.content.Context
 import android.text.format.DateFormat
 import android.util.Log
+import androidx.compose.runtime.mutableStateOf
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -41,11 +45,13 @@ import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
 
+@OptIn(SavedStateHandleSaveableApi::class)
 @HiltViewModel
 class ExportToDataViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor,
-    private val appPreferenceAccessor: ApplicationPreferenceAccessor
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
     private val _selectedAccount = MutableStateFlow<AccountWithCurrency?>(null)
@@ -80,27 +86,23 @@ class ExportToDataViewModel @Inject constructor(
     fun setSelectedAccount(value: AccountWithCurrency) =
         _selectedAccount.update { value }
 
-    private var _startDate: LocalDate? = null
-    var startDate: LocalDate
-        get() = _startDate ?: if (database.transactionDao.noTransactions())
+    var startDate by savedStateHandle.saveable {
+        val initial = if (database.transactionDao.noTransactions())
             LocalDate.now()
         else
             database.transactionDao.minDate()?.toInstant()?.atZone(ZoneId.systemDefault())
                 ?.toLocalDate() ?: LocalDate.now()
-        set(value) {
-            _startDate = value
-        }
+        mutableStateOf(initial)
+    }
 
-    private var _endDate: LocalDate? = null
-    var endDate: LocalDate
-        get() = _endDate ?: if (database.transactionDao.noTransactions())
+    var endDate by savedStateHandle.saveable {
+        val initial = if (database.transactionDao.noTransactions())
             LocalDate.now()
         else
             database.transactionDao.maxDate()?.toInstant()?.atZone(ZoneId.systemDefault())
                 ?.toLocalDate() ?: LocalDate.now()
-        set(value) {
-            _endDate = value
-        }
+        mutableStateOf(initial)
+    }
 
     var dateFormat: String
         get() = preferenceAccessor.exportDateFormat
