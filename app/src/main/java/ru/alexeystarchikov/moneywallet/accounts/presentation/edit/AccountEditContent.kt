@@ -125,7 +125,8 @@ fun AccountEditContent(
             modifier = Modifier.fillMaxWidth(),
             value = name,
             onValueChange = onNameChange,
-            label = { Text(stringResource(id = R.string.account_edit_name)) }
+            label = { Text(stringResource(id = R.string.account_edit_name)) },
+            maxLines = 1
         )
 
         Spacer(Modifier.size(16.dp))

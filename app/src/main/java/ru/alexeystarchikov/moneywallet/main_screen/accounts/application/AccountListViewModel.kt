@@ -115,7 +115,7 @@ class AccountListViewModel @Inject constructor(
                     database.accountDao.updateBalance(otherAccountId, otherAccountBalance)
                 }
                 GlobalBus.post(DataChangeNotification("Account", account))
-                DatabaseMaintenanceWorker.runManually(context, false)
+                DatabaseMaintenanceWorker.runManually(context, true)
                 //Clearing "Review" data
                 dashboardStorage.reset()
                 WidgetHelper.updateAllWidgets(context)

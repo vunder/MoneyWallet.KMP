@@ -29,10 +29,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.exifinterface.media.ExifInterface
+import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -67,18 +71,18 @@ fun AccountEditScreen(
             val coroutineScope = rememberCoroutineScope()
 
             FloatingActionButton(onClick = {
-//                if (viewModel.name.isEmpty())
-//                    coroutineScope.launch {
-//                        snackbarHostState.showSnackbar(localContext.getString(R.string.budget_name_empty))
-//                    }
-//                else if (viewModel.isCategoriesEmpty())
-//                    coroutineScope.launch {
-//                        snackbarHostState.showSnackbar(localContext.getString(R.string.budget_categories_empty_message))
-//                    }
-//                else {
-                viewModel.save(localContext)
-                onGoBack()
-//                }
+                if (viewModel.name.isEmpty()) {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(localContext.getString(R.string.account_edit_name_empty_error))
+                    }
+                } else {
+                    val updatedAccount = viewModel.save(localContext)
+                    GlobalBus.post(DataChangeNotification("AccountWithCurrency", updatedAccount))
+                    if (viewModel.getBalanceValue().abs() > BigDecimal(1e-6)) {
+                        WidgetHelper.updateAllWidgets(localContext)
+                    }
+                    onGoBack()
+                }
             }) {
                 Icon(Icons.Default.Save, null)
             }

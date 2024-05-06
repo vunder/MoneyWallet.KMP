@@ -26,6 +26,7 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -34,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -152,31 +154,31 @@ class AccountEditViewModel @Inject constructor(
         savedStateHandle["image"] = value
     }
 
-    fun save(context: Context): Account {
+    fun save(context: Context): AccountWithCurrency {
         val accountId = _accountIdFlow.value
-        val account = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
-        account!!.name = name
-        account.type = type.value
-        account.isOpen = isOpen
-        account.isConsiderBalance = considerBalance
-        account.description = description
-        account.additionalInfo = additionalInfo
-        account.currencyId = currency.value.id
-        account.image = image.value
+        val accountModel = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
+        accountModel!!.name = name
+        accountModel.type = type.value
+        accountModel.isOpen = isOpen
+        accountModel.isConsiderBalance = considerBalance
+        accountModel.description = if (description.isNotBlank()) description.trim() else null
+        accountModel.additionalInfo = additionalInfo
+        accountModel.currencyId = currency.value.id
+        accountModel.image = image.value
         if (accountId.isNotEmpty()) {
             val needResetDashboard =
-                database.accountDao[accountId]!!.isConsiderBalance != account.isConsiderBalance
-            database.accountDao.update(account)
+                database.accountDao[accountId]!!.isConsiderBalance != accountModel.isConsiderBalance
+            database.accountDao.update(accountModel)
             if (needResetDashboard)
                 viewModelScope.launch {
                     dashboardStorage.reset()
                 }
         } else {
-            database.accountDao.add(account)
+            database.accountDao.add(accountModel)
             if (getBalanceValue().abs() > BigDecimal(1e-6)) {
                 val transaction = Transaction()
                 transaction.amount = getBalanceValue()
-                transaction.accountId = account.id
+                transaction.accountId = accountModel.id
                 transaction.isConfirmed = true
                 transaction.memo =
                     context.getString(R.string.account_edit_initial_balance_transaction_memo)
@@ -185,9 +187,12 @@ class AccountEditViewModel @Inject constructor(
                 GlobalBus.post(TransactionNotificationPair(null, newTransactionNotification))
             }
         }
-        GlobalBus.post(DataChangeNotification("Account", account))
+        GlobalBus.post(DataChangeNotification("Account", accountModel))
 
-        return Account()
+        return AccountWithCurrency().apply {
+            account = accountModel
+            currency = database.currencyRepo.get(this@AccountEditViewModel.currency.value.id)!!
+        }
     }
 
     init {
