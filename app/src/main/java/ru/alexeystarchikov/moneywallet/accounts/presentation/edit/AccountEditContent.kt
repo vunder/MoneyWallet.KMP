@@ -119,7 +119,7 @@ fun AccountEditContent(
             onValueChange = onTypeChange
         )
 
-        Spacer(Modifier.size(8.dp))
+        Spacer(Modifier.size(16.dp))
 
         TextField(
             modifier = Modifier.fillMaxWidth(),
@@ -128,7 +128,7 @@ fun AccountEditContent(
             label = { Text(stringResource(id = R.string.account_edit_name)) }
         )
 
-        Spacer(Modifier.size(8.dp))
+        Spacer(Modifier.size(16.dp))
 
         CurrencySelector(
             modifier = Modifier.fillMaxWidth(),
@@ -138,7 +138,7 @@ fun AccountEditContent(
         )
 
         if (balance.isNotEmpty()) {
-            Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(16.dp))
 
             Text(
                 text = stringResource(id = R.string.account_edit_initial_balance),
@@ -153,7 +153,7 @@ fun AccountEditContent(
             }
         }
 
-        Spacer(Modifier.size(8.dp))
+        Spacer(Modifier.size(16.dp))
 
         Text(
             text = stringResource(id = R.string.account_edit_state),
@@ -174,7 +174,7 @@ fun AccountEditContent(
 
         // Account-specific UI
 
-        Spacer(Modifier.size(8.dp))
+        Spacer(Modifier.size(16.dp))
 
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
