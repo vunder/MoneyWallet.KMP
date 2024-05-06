@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
@@ -396,6 +397,10 @@ open class App : Application(),
                     val data = it.model as AccountWithCurrency
                     this.updateAccountWidget(data.account, data.currency)
                 }
+            }
+        mEventsReceiver
+            .subscribe<SyncNotification> {
+                mDatabase.notifyTableChange(it.tableName)
             }
     }
 
