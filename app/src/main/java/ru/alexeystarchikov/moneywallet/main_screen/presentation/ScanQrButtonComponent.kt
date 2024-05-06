@@ -31,13 +31,10 @@ fun ScanQrButtonComponent(viewModel: MainViewModel) {
             onDismissRequest = { purchaseProForQrDialog = false },
             confirmButton = {
                 val billingHelper = LocalBillingHelper.current
-                val localContext = LocalContext.current
                 TextButton(onClick = {
                     purchaseProForQrDialog = false
                     billingHelper.setOnPurchaseListener {
                         viewModel.fulfillProVersion(it)
-                        if (it)
-                            startScanQrCode(localContext as FragmentActivity)
                     }.also { it.purchaseProVersion() }
                 }) {
                     Text(stringResource(id = R.string.dialog_ok))
