@@ -46,8 +46,8 @@ import java.math.BigDecimal
 @Composable
 fun AccountEditScreen(
     viewModel: AccountEditViewModel,
-    onAmountClick: (BigDecimal) -> Unit,
-    onInterestClick: (BigDecimal) -> Unit,
+    onAmountClick: () -> Unit,
+    onInterestClick: () -> Unit,
     onGoBack: () -> Unit
 ) {
     // val snackbarHostState = LocalSnackbarHostState.current
@@ -149,14 +149,14 @@ fun AccountEditScreen(
             currencies = currencies,
             onCurrencyChange = viewModel::setCurrency,
             balance = balanceText,
-            onBalanceClick = { onAmountClick(viewModel.getBalanceValue()) },
+            onBalanceClick = onAmountClick,
             isOpen = viewModel.isOpen,
             onOpenChange = { viewModel.isOpen = it },
             consider = viewModel.considerBalance,
             onConsiderChange = { viewModel.considerBalance = it },
 
             bankAccountInterestRate = interestRate,
-            onBankAccountInterestRateClick = { onInterestClick(BigDecimal(viewModel.getInterestRateValue())) },
+            onBankAccountInterestRateClick = onInterestClick,
 
             description = viewModel.description,
             onDescriptionChange = { viewModel.description = it }

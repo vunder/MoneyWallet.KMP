@@ -209,8 +209,6 @@ fun AccountEditContent(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
-//                    val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
-//                mViewModel.setAdditionalValue(Account.INTEREST_RATE_INFO, it.abs().toDouble())
             }
         }
 

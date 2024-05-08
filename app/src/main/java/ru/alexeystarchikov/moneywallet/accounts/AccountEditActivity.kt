@@ -73,11 +73,11 @@ class AccountEditActivity : ComposableActivityBase() {
         AccountEditScreen(
             viewModel = viewModel,
             onAmountClick = {
-                amountDialogValue = it
+                amountDialogValue = viewModel.getBalanceValue()
                 amountSetCallback = viewModel::setBalance
             },
             onInterestClick = {
-                amountDialogValue = it
+                amountDialogValue = BigDecimal(viewModel.getInterestRateValue())
                 amountSetCallback = { x -> viewModel.setInterestRateValue(x.toDouble()) }
             },
             onGoBack = { onBackPressedDispatcher.onBackPressed() }
