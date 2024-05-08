@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -35,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
@@ -79,14 +83,19 @@ fun AccountEditContent(
                     decodeSampledBitmapFromResourceNullable(image.data, 100, 100)?.asImageBitmap()
                 if (bitmap != null) {
                     Image(
-                        modifier = Modifier.size(132.dp).clickable { onImageClick() }.padding(16.dp),
+                        modifier = Modifier
+                            .size(132.dp)
+                            .clickable { onImageClick() }
+                            .padding(16.dp),
                         bitmap = bitmap,
                         contentScale = ContentScale.Fit,
                         contentDescription = null
                     )
                 } else {
                     Image(
-                        modifier = Modifier.size(100.dp).clickable { onImageClick() },
+                        modifier = Modifier
+                            .size(100.dp)
+                            .clickable { onImageClick() },
                         imageVector = Icons.Default.BrokenImage,
                         contentDescription = "Account's image cannot be displayed",
                         colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error)
@@ -104,7 +113,9 @@ fun AccountEditContent(
                 }
             } else {
                 Image(
-                    modifier = Modifier.size(100.dp).clickable { onImageClick() },
+                    modifier = Modifier
+                        .size(100.dp)
+                        .clickable { onImageClick() },
                     painter = painterResource(type.getImageResource()),
                     contentDescription = null,
                     contentScale = ContentScale.Fit
@@ -174,6 +185,145 @@ fun AccountEditContent(
         )
 
         // Account-specific UI
+        AnimatedVisibility(visible = type == AccountType.BankAccount) {
+            Spacer(Modifier.size(16.dp))
+
+            Text(
+                text = stringResource(id = R.string.account_details_interest_rate),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            ElevatedButton(onClick = {}) {
+                Text(
+                    text = "interest rate",
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+//                    val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
+//                mViewModel.setAdditionalValue(Account.INTEREST_RATE_INFO, it.abs().toDouble())
+        }
+
+        AnimatedVisibility(visible = type == AccountType.CreditCard) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.size(16.dp))
+
+                Text(
+                    text = stringResource(id = R.string.account_details_credit_limit),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                ElevatedButton(onClick = {}) {
+                    Text(
+                        text = "credit_limit",
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                Spacer(Modifier.size(8.dp))
+                TextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = "0",
+                    onValueChange = {},
+                    label = { Text(stringResource(id = R.string.account_credit_card_grace_period)) },
+                    maxLines = 1,
+                    keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
+                )
+
+                Spacer(Modifier.size(8.dp))
+                TextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = "1",
+                    onValueChange = {},
+                    label = { Text(stringResource(id = R.string.account_credit_card_grace_period_day)) },
+                    maxLines = 1,
+                    keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
+                )
+            }
+        }
+
+        AnimatedVisibility(visible = type == AccountType.DebitCard) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.size(16.dp))
+
+                Text(
+                    text = stringResource(id = R.string.account_details_debit_card_overdraft),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                ElevatedButton(onClick = {}) {
+                    Text(
+                        text = "overdraft",
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+//                    val overdraft =
+//                        AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
+//                    binding.accountOverdraft.text = viewModel.currency?.amountToText(overdraft)
+
+//            ).collect { viewModel.setAdditionalValue(Account.OVERDRAFT_INFO, it.abs()) }
+            }
+        }
+
+        AnimatedVisibility(visible = type == AccountType.Deposit) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.size(16.dp))
+
+                Text(
+                    text = stringResource(id = R.string.account_details_interest_rate),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                ElevatedButton(onClick = {}) {
+                    Text(
+                        text = "interest_rate",
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                val startDateRangeState = rememberUseCaseState(visible = false)
+                val endDateRangeState = rememberUseCaseState(visible = false)
+
+                Spacer(Modifier.size(8.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { startDateRangeState.show() }
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.account_deposit_start_date),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row {
+                        Icon(Icons.Default.DateRange, contentDescription = null)
+                        Text(
+                            text = "start date",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+
+                Spacer(Modifier.size(8.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { endDateRangeState.show() }
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.account_details_deposit_end_date),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row {
+                        Icon(Icons.Default.DateRange, contentDescription = null)
+                        Text(
+                            text = "end date",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
 
         Spacer(Modifier.size(16.dp))
 

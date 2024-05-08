@@ -2,11 +2,8 @@ package ru.alexeystarchikov.moneywallet.accounts
 
 import android.os.Build
 import android.os.Bundle
-import android.text.format.DateFormat
-import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -20,15 +17,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.FragmentBase
 import ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors.DepositExtrasEditViewModel
-import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
-import ru.alexeystarchikov.moneywallet.databinding.FragmentAccountEditDepositBinding
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
-import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -38,23 +33,21 @@ class DepositEditFragment : FragmentBase() {
 
     private val _viewModel: DepositExtrasEditViewModel by viewModels()
     private val _mainViewModel: AccountEditViewModel by activityViewModels()
-    private var _binding: FragmentAccountEditDepositBinding? = null
-    private val binding get() = _binding!!
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentAccountEditDepositBinding.inflate(inflater, container, false)
-        binding.accountInterestRate.setOnClickListener { interestRateClick() }
-        binding.startDate.setOnClickListener { startDateClick() }
-        binding.startDate.setOnTouchListener { v, e -> dateTouch(v as TextView, e) }
-        binding.endDate.setOnClickListener { endDateClick() }
-        binding.endDate.setOnTouchListener { v, e -> dateTouch(v as TextView, e) }
-
-        return binding.root
-    }
+//    override fun onCreateView(
+//        inflater: LayoutInflater,
+//        container: ViewGroup?,
+//        savedInstanceState: Bundle?
+//    ): View {
+//        _binding = FragmentAccountEditDepositBinding.inflate(inflater, container, false)
+//        binding.accountInterestRate.setOnClickListener { interestRateClick() }
+//        binding.startDate.setOnClickListener { startDateClick() }
+//        binding.startDate.setOnTouchListener { v, e -> dateTouch(v as TextView, e) }
+//        binding.endDate.setOnClickListener { endDateClick() }
+//        binding.endDate.setOnTouchListener { v, e -> dateTouch(v as TextView, e) }
+//
+//        return binding.root
+//    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -67,45 +60,40 @@ class DepositEditFragment : FragmentBase() {
                 launch {
                     _viewModel.info.collectLatest(_mainViewModel::setAdditionalInfo)
                 }
-                launch {
-                    _viewModel.interestRateFlow.collectLatest {
-                        binding.accountInterestRate.text = String.format(
-                            Locale.getDefault(),
-                            "%.${_mainViewModel.currency!!.digits}f%%",
-                            it
-                        )
-                    }
-                }
-                launch {
-                    _viewModel.startDateFlow.collectLatest {
-                        val dateFormat = DateFormat.getDateFormat(requireContext())
-                        binding.startDate.text = dateFormat.format(it)
-                    }
-                }
-                launch {
-                    _viewModel.endDateFlow.collectLatest {
-                        val dateFormat = DateFormat.getDateFormat(requireContext())
-                        binding.endDate.text = dateFormat.format(it)
-                    }
-                }
+//                launch {
+//                    _viewModel.interestRateFlow.collectLatest {
+//                        binding.accountInterestRate.text = String.format(
+//                            Locale.getDefault(),
+//                            "%.${_mainViewModel.currency!!.digits}f%%",
+//                            it
+//                        )
+//                    }
+//                }
+//                launch {
+//                    _viewModel.startDateFlow.collectLatest {
+//                        val dateFormat = DateFormat.getDateFormat(requireContext())
+//                        binding.startDate.text = dateFormat.format(it)
+//                    }
+//                }
+//                launch {
+//                    _viewModel.endDateFlow.collectLatest {
+//                        val dateFormat = DateFormat.getDateFormat(requireContext())
+//                        binding.endDate.text = dateFormat.format(it)
+//                    }
+//                }
             }
         }
     }
 
-    override fun onDestroyView() {
-        _binding = null
-        super.onDestroyView()
-    }
-
     private fun interestRateClick() {
-        lifecycleScope.launch {
-            AmountDialogFragment.compute(
-                requireActivity().supportFragmentManager,
-                BigDecimal.valueOf(_viewModel.interestRateFlow.first()),
-                _mainViewModel.currency!!,
-                false
-            ).collect { _viewModel.setInterestRate(it.abs().toDouble()) }
-        }
+//        lifecycleScope.launch {
+//            AmountDialogFragment.compute(
+//                requireActivity().supportFragmentManager,
+//                BigDecimal.valueOf(_viewModel.interestRateFlow.first()),
+//                _mainViewModel.currency!!,
+//                false
+//            ).collect { _viewModel.setInterestRate(it.abs().toDouble()) }
+//        }
     }
 
     private fun startDateClick() {
