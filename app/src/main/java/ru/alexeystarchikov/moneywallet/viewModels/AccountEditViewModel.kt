@@ -177,18 +177,46 @@ class AccountEditViewModel @Inject constructor(
     }
 
     // Bank account
-    fun getInterestRateValue() = this.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
+    fun getInterestRateValue(): Double = this.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
     val interestRate = combine(
         _currency,
         _additionalInfo
-    ) { currency, info ->
+    ) { currency, _ ->
         String.format(
             Locale.getDefault(),
             "%.${currency.digits}f%%",
-            getAdditionalValue(info, Account.INTEREST_RATE_INFO, 0.0)
+            getInterestRateValue()
         )
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
-    fun setInterestRateValue(value: Double) = this.setAdditionalValue(Account.INTEREST_RATE_INFO, value)
+
+    fun setInterestRateValue(value: Double) =
+        this.setAdditionalValue(Account.INTEREST_RATE_INFO, value)
+
+    // Credit card
+    fun getCreditLimitValue(): BigDecimal =
+        this.getAdditionalValue(Account.CREDIT_LIMIT_INFO, BigDecimal.ZERO)
+
+    val creditLimit = combine(
+        _currency,
+        _additionalInfo
+    ) { currency, _ ->
+        currency.amountToText(getCreditLimitValue())
+    }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+
+    fun setCreditLimitValue(value: BigDecimal) =
+        this.setAdditionalValue(Account.CREDIT_LIMIT_INFO, value)
+
+    val gracePeriod = _additionalInfo
+        .map { getAdditionalValue(it, Account.GRACE_PERIOD, 1) }
+        .stateIn(viewModelScope, SharingStarted.Lazily, 1)
+
+    fun setGracePeriod(value: Int) = setAdditionalValue(Account.GRACE_PERIOD, value)
+
+    val gracePeriodDay = _additionalInfo
+        .map { getAdditionalValue(it, Account.GRACE_PERIOD_DAY, 1) }
+        .stateIn(viewModelScope, SharingStarted.Lazily, 1)
+
+    fun setGracePeriodDay(value: Int) = setAdditionalValue(Account.GRACE_PERIOD_DAY, value)
 
     init {
         viewModelScope.launch {

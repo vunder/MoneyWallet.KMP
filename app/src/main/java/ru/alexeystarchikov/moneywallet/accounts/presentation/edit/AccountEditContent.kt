@@ -26,11 +26,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -73,6 +78,13 @@ fun AccountEditContent(
 
     bankAccountInterestRate: String,
     onBankAccountInterestRateClick: () -> Unit,
+    gracePeriod: Int,
+    onGracePeriodChange: (Int) -> Unit,
+    gracePeriodDay: Int,
+    onGracePeriodDayChange: (Int) -> Unit,
+
+    creditLimit: String,
+    onCreditLimitClick: () -> Unit,
 
     description: String,
     onDescriptionChange: (String) -> Unit
@@ -220,29 +232,62 @@ fun AccountEditContent(
                     text = stringResource(id = R.string.account_details_credit_limit),
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                ElevatedButton(onClick = {}) {
+                ElevatedButton(onClick = onCreditLimitClick) {
                     Text(
-                        text = "credit_limit",
+                        text = creditLimit,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
 
+                var gracePeriodText by remember { mutableStateOf(gracePeriod.toString()) }
+                var gracePeriodError by remember { mutableStateOf("") }
+                val localContext = LocalContext.current
                 Spacer(Modifier.size(8.dp))
                 TextField(
                     modifier = Modifier.fillMaxWidth(),
-                    value = "0",
-                    onValueChange = {},
+                    value = gracePeriodText,
+                    onValueChange = {
+                        gracePeriodText = it
+                        it.toIntOrNull()?.let { value ->
+                            if (value < 0) {
+                                gracePeriodError = localContext.getString(R.string.account_credit_card_grace_period_wrong_value)
+                            } else {
+                                gracePeriodError = ""
+                                onGracePeriodChange(value)
+                            }
+                        } ?: run {
+                            gracePeriodError = localContext.getString(R.string.account_credit_card_wrong_numeric_value)
+                        }
+                    },
+                    isError = gracePeriodError.isNotEmpty(),
+                    supportingText = { Text(gracePeriodError) },
                     label = { Text(stringResource(id = R.string.account_credit_card_grace_period)) },
                     maxLines = 1,
                     keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
                 )
 
+                var gracePeriodDayText by remember { mutableStateOf(gracePeriodDay.toString()) }
+                var gracePeriodDayError by remember { mutableStateOf("") }
                 Spacer(Modifier.size(8.dp))
                 TextField(
                     modifier = Modifier.fillMaxWidth(),
-                    value = "1",
-                    onValueChange = {},
+                    value = gracePeriodDayText,
+                    onValueChange = {
+                        gracePeriodDayText = it
+                        it.toIntOrNull()?.let { value ->
+                            if (value < 1 || value > 31) {
+                                gracePeriodDayError = localContext.getString(R.string.account_credit_card_grace_period_day_wrong_value)
+                            } else {
+                                gracePeriodDayError = ""
+                                onGracePeriodDayChange(value)
+                            }
+                        } ?: run {
+                            gracePeriodDayError = localContext.getString(R.string.account_credit_card_wrong_numeric_value)
+                        }
+                    },
+                    isError = gracePeriodDayError.isNotEmpty(),
+                    supportingText = { Text(gracePeriodDayError) },
                     label = { Text(stringResource(id = R.string.account_credit_card_grace_period_day)) },
                     maxLines = 1,
                     keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
@@ -374,6 +419,13 @@ private fun PreviewAccountEditContent() {
 
             bankAccountInterestRate = "",
             onBankAccountInterestRateClick = {},
+
+            creditLimit = "",
+            onCreditLimitClick = {},
+            gracePeriod = 1,
+            onGracePeriodChange = {},
+            gracePeriodDay = 1,
+            onGracePeriodDayChange = {},
 
             description = "",
             onDescriptionChange = {}

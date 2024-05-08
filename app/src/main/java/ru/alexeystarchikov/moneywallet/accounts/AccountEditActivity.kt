@@ -80,6 +80,10 @@ class AccountEditActivity : ComposableActivityBase() {
                 amountDialogValue = BigDecimal(viewModel.getInterestRateValue())
                 amountSetCallback = { x -> viewModel.setInterestRateValue(x.toDouble()) }
             },
+            onCreditLimitClick = {
+                amountDialogValue = viewModel.getCreditLimitValue()
+                amountSetCallback = viewModel::setCreditLimitValue
+            },
             onGoBack = { onBackPressedDispatcher.onBackPressed() }
         )
     }

@@ -48,6 +48,7 @@ fun AccountEditScreen(
     viewModel: AccountEditViewModel,
     onAmountClick: () -> Unit,
     onInterestClick: () -> Unit,
+    onCreditLimitClick: () -> Unit,
     onGoBack: () -> Unit
 ) {
     // val snackbarHostState = LocalSnackbarHostState.current
@@ -132,6 +133,9 @@ fun AccountEditScreen(
         val balanceText by viewModel.balanceText.collectAsState()
         val currency by viewModel.currency.collectAsState()
         val interestRate by viewModel.interestRate.collectAsState()
+        val creditLimit by viewModel.creditLimit.collectAsState()
+        val gracePeriod by viewModel.gracePeriod.collectAsState()
+        val gracePeriodDay by viewModel.gracePeriodDay.collectAsState()
 
         AccountEditContent(
             modifier = Modifier
@@ -157,6 +161,13 @@ fun AccountEditScreen(
 
             bankAccountInterestRate = interestRate,
             onBankAccountInterestRateClick = onInterestClick,
+
+            creditLimit = creditLimit,
+            onCreditLimitClick = onCreditLimitClick,
+            gracePeriod = gracePeriod,
+            onGracePeriodChange = viewModel::setGracePeriod,
+            gracePeriodDay = gracePeriodDay,
+            onGracePeriodDayChange = viewModel::setGracePeriodDay,
 
             description = viewModel.description,
             onDescriptionChange = { viewModel.description = it }
