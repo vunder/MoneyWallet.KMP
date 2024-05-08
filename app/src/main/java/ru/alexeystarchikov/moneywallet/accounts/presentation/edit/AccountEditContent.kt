@@ -53,6 +53,7 @@ import java.util.UUID
 @Composable
 fun AccountEditContent(
     modifier: Modifier = Modifier,
+    isNew: Boolean,
     image: ByteArrayWrapper,
     onImageClick: () -> Unit,
     onClearImage: () -> Unit,
@@ -127,12 +128,14 @@ fun AccountEditContent(
             }
         }
 
-        Spacer(Modifier.size(8.dp))
+        if (isNew) {
+            Spacer(Modifier.size(8.dp))
 
-        AccountTypeSelector(
-            value = type,
-            onValueChange = onTypeChange
-        )
+            AccountTypeSelector(
+                value = type,
+                onValueChange = onTypeChange
+            )
+        }
 
         Spacer(Modifier.size(16.dp))
 
@@ -175,12 +178,14 @@ fun AccountEditContent(
             text = stringResource(id = R.string.account_edit_state),
             color = MaterialTheme.colorScheme.onSurface
         )
-        Spacer(Modifier.size(8.dp))
-        AccountOpenComponent(
-            modifier = Modifier.fillMaxWidth(),
-            value = isOpen,
-            onValueChange = onOpenChange
-        )
+        if (!isNew) {
+            Spacer(Modifier.size(8.dp))
+            AccountOpenComponent(
+                modifier = Modifier.fillMaxWidth(),
+                value = isOpen,
+                onValueChange = onOpenChange
+            )
+        }
         Spacer(Modifier.size(8.dp))
         AccountConsiderComponent(
             modifier = Modifier.fillMaxWidth(),
@@ -352,6 +357,7 @@ private fun PreviewAccountEditContent() {
     AppTheme {
         AccountEditContent(
             type = AccountType.DebitCard,
+            isNew = true,
             image = ByteArrayWrapper(null),
             onImageClick = {},
             onClearImage = {},

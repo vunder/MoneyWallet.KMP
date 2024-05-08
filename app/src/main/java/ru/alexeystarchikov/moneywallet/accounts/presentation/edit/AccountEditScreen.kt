@@ -89,6 +89,7 @@ fun AccountEditScreen(
             }
         }
     ) { contentPadding ->
+        val isNewAccount by viewModel.isNewAccount.collectAsState()
         val type by viewModel.type.collectAsState()
         val currencies by viewModel.currencies.collectAsState()
         val image by viewModel.image.collectAsState()
@@ -136,6 +137,7 @@ fun AccountEditScreen(
             modifier = Modifier
                 .padding(contentPadding)
                 .padding(16.dp),
+            isNew = isNewAccount,
             image = imageData,
             onImageClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             onClearImage = { viewModel.setImage(null) },
