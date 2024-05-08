@@ -39,13 +39,13 @@ class CreditCardEditFragment : FragmentBase() {
 //                }
 //            }
 //        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                _viewModel.info.collectLatest {
-                    _mainViewModel.setAdditionalInfo(it)
-                }
-            }
-        }
+//        viewLifecycleOwner.lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+//                _viewModel.info.collectLatest {
+//                    _mainViewModel.setAdditionalInfo(it)
+//                }
+//            }
+//        }
 
 //        viewLifecycleOwner.lifecycleScope.launch {
 //            repeatOnLifecycle(Lifecycle.State.RESUMED) {

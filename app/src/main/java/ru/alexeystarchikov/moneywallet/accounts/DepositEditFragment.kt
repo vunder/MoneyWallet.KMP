@@ -57,9 +57,9 @@ class DepositEditFragment : FragmentBase() {
 //                launch {
 //                    _mainViewModel.additionalInfo().collectLatest(_viewModel::setAdditionalInfo)
 //                }
-                launch {
-                    _viewModel.info.collectLatest(_mainViewModel::setAdditionalInfo)
-                }
+//                launch {
+//                    _viewModel.info.collectLatest(_mainViewModel::setAdditionalInfo)
+//                }
 //                launch {
 //                    _viewModel.interestRateFlow.collectLatest {
 //                        binding.accountInterestRate.text = String.format(

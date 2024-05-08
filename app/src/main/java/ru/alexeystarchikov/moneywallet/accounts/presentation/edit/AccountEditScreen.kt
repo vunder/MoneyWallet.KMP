@@ -47,6 +47,7 @@ import java.math.BigDecimal
 fun AccountEditScreen(
     viewModel: AccountEditViewModel,
     onAmountClick: (BigDecimal) -> Unit,
+    onInterestClick: (BigDecimal) -> Unit,
     onGoBack: () -> Unit
 ) {
     // val snackbarHostState = LocalSnackbarHostState.current
@@ -129,6 +130,7 @@ fun AccountEditScreen(
             }
         val balanceText by viewModel.balanceText.collectAsState()
         val currency by viewModel.currency.collectAsState()
+        val interestRate by viewModel.interestRate.collectAsState()
 
         AccountEditContent(
             modifier = Modifier
@@ -150,6 +152,10 @@ fun AccountEditScreen(
             onOpenChange = { viewModel.isOpen = it },
             consider = viewModel.considerBalance,
             onConsiderChange = { viewModel.considerBalance = it },
+
+            bankAccountInterestRate = interestRate,
+            onBankAccountInterestRateClick = { onInterestClick(BigDecimal(viewModel.getInterestRateValue())) },
+
             description = viewModel.description,
             onDescriptionChange = { viewModel.description = it }
         )

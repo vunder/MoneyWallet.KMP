@@ -69,6 +69,10 @@ fun AccountEditContent(
     onOpenChange: (Boolean) -> Unit,
     consider: Boolean,
     onConsiderChange: (Boolean) -> Unit,
+
+    bankAccountInterestRate: String,
+    onBankAccountInterestRateClick: () -> Unit,
+
     description: String,
     onDescriptionChange: (String) -> Unit
 ) {
@@ -186,21 +190,23 @@ fun AccountEditContent(
 
         // Account-specific UI
         AnimatedVisibility(visible = type == AccountType.BankAccount) {
-            Spacer(Modifier.size(16.dp))
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.size(16.dp))
 
-            Text(
-                text = stringResource(id = R.string.account_details_interest_rate),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            ElevatedButton(onClick = {}) {
                 Text(
-                    text = "interest rate",
-                    textAlign = TextAlign.Start,
-                    modifier = Modifier.fillMaxWidth()
+                    text = stringResource(id = R.string.account_details_interest_rate),
+                    color = MaterialTheme.colorScheme.onSurface
                 )
-            }
+                ElevatedButton(onClick = onBankAccountInterestRateClick) {
+                    Text(
+                        text = bankAccountInterestRate,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 //                    val interestRate = AccountHelper.getValue(info, Account.INTEREST_RATE_INFO, 0.0)
 //                mViewModel.setAdditionalValue(Account.INTEREST_RATE_INFO, it.abs().toDouble())
+            }
         }
 
         AnimatedVisibility(visible = type == AccountType.CreditCard) {
@@ -361,6 +367,10 @@ private fun PreviewAccountEditContent() {
             onOpenChange = {},
             consider = true,
             onConsiderChange = {},
+
+            bankAccountInterestRate = "",
+            onBankAccountInterestRateClick = {},
+
             description = "",
             onDescriptionChange = {}
         )

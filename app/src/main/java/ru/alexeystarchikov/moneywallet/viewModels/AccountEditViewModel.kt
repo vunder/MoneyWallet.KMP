@@ -11,7 +11,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -35,12 +34,12 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
+import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
@@ -62,6 +61,7 @@ class AccountEditViewModel @Inject constructor(
                 database.currencyRepo.observeAll.map { l -> l.first { it.id == id } }
         }
         .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
+    private val _additionalInfo = savedStateHandle.getStateFlow<String?>("additional_info", null)
 
     fun setId(value: UUID) = _accountIdFlow.update { value }
 
@@ -112,42 +112,23 @@ class AccountEditViewModel @Inject constructor(
     fun getBalanceValue(): BigDecimal = _balance.value
 
 
-    private var additionalInfo: String? = null
-    private val _additionalInfoFlow = MutableSharedFlow<String?>(1)
-
     fun setType(value: AccountType) {
         if (savedStateHandle.get<AccountType>("type") != value) {
             savedStateHandle["type"] = value
-            if (!additionalInfo.isNullOrBlank()) {
-                additionalInfo = null
-                viewModelScope.launch {
-                    _additionalInfoFlow.emit(additionalInfo)
-                }
-            }
+            savedStateHandle["additional_info"] = null
         }
     }
 
-    fun setAdditionalInfo(value: String?) {
-        if (additionalInfo != value) {
-            additionalInfo = value
-            viewModelScope.launch {
-                _additionalInfoFlow.emit(additionalInfo)
-            }
-        }
-    }
+    fun <T> getAdditionalValue(name: String?, defaultValue: T): T =
+        getAdditionalValue(_additionalInfo.value, name, defaultValue)
 
-    fun <T> getAdditionalValue(name: String?, defaultValue: T): T {
-        return AccountHelper.getValue(additionalInfo, name, defaultValue)
+    fun <T> getAdditionalValue(info: String?, name: String?, defaultValue: T): T {
+        return AccountHelper.getValue(info, name, defaultValue)
     }
 
     fun <T> setAdditionalValue(name: String?, value: T) {
-        val info = AccountHelper.setValue(additionalInfo, name, value)
-        if (info != additionalInfo) {
-            additionalInfo = info
-            viewModelScope.launch {
-                _additionalInfoFlow.emit(additionalInfo)
-            }
-        }
+        val info = AccountHelper.setValue(_additionalInfo.value, name, value)
+        savedStateHandle["additional_info"] = info
     }
 
     fun setImage(value: ByteArray?) {
@@ -162,7 +143,7 @@ class AccountEditViewModel @Inject constructor(
         accountModel.isOpen = isOpen
         accountModel.isConsiderBalance = considerBalance
         accountModel.description = if (description.isNotBlank()) description.trim() else null
-        accountModel.additionalInfo = additionalInfo
+        accountModel.additionalInfo = _additionalInfo.value
         accountModel.currencyId = currency.value.id
         accountModel.image = image.value
         if (accountId.isNotEmpty()) {
@@ -195,6 +176,20 @@ class AccountEditViewModel @Inject constructor(
         }
     }
 
+    // Bank account
+    fun getInterestRateValue() = this.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
+    val interestRate = combine(
+        _currency,
+        _additionalInfo
+    ) { currency, info ->
+        String.format(
+            Locale.getDefault(),
+            "%.${currency.digits}f%%",
+            getAdditionalValue(info, Account.INTEREST_RATE_INFO, 0.0)
+        )
+    }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+    fun setInterestRateValue(value: Double) = this.setAdditionalValue(Account.INTEREST_RATE_INFO, value)
+
     init {
         viewModelScope.launch {
             _accountIdFlow.filter { it.isNotEmpty() }.collect {
@@ -206,6 +201,7 @@ class AccountEditViewModel @Inject constructor(
                     description = account.account.description ?: ""
                     setImage(account.account.image)
                     savedStateHandle["currencyId"] = account.currency.id
+                    savedStateHandle["additional_info"] = account.account.additionalInfo
                 }
             }
         }

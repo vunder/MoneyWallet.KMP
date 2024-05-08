@@ -12,12 +12,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.fragment.app.Fragment
 import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
-import ru.alexeystarchikov.moneywallet.SingleFragmentActivity
-import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountEditScreen
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -47,26 +44,27 @@ class AccountEditActivity : ComposableActivityBase() {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun ScreenContent() {
-        var amountDialog by remember { mutableStateOf(false) }
-        if (amountDialog) {
+        var amountDialogValue by remember { mutableStateOf<BigDecimal?>(null) }
+        var amountSetCallback by remember { mutableStateOf<(BigDecimal) -> Unit>({}) }
+        if (amountDialogValue != null) {
             val amountViewModel: AmountViewModel = hiltViewModel()
             val currency by viewModel.currency.collectAsState()
 
             amountViewModel.setup(
-                viewModel.getBalanceValue().round(MathContext(currency.digits * 2)),
+                amountDialogValue!!.round(MathContext(currency.digits * 2)),
                 currency.id,
                 false,
                 NegativeSignUsage.DontCare
             )
 
-            BasicAlertDialog(onDismissRequest = { amountDialog = false }) {
+            BasicAlertDialog(onDismissRequest = { amountDialogValue = null }) {
                 AmountSelectDialogContent(
                     viewModel = amountViewModel,
-                    onDismiss = { amountDialog = false },
+                    onDismiss = { amountDialogValue = null },
                     onAmountSelected = {
                         amountViewModel.equals()
-                        viewModel.setBalance(amountViewModel.currentNumber)
-                        amountDialog = false
+                        amountSetCallback(amountViewModel.currentNumber)
+                        amountDialogValue = null
                     }
                 )
             }
@@ -74,7 +72,14 @@ class AccountEditActivity : ComposableActivityBase() {
 
         AccountEditScreen(
             viewModel = viewModel,
-            onAmountClick = { amountDialog = true },
+            onAmountClick = {
+                amountDialogValue = it
+                amountSetCallback = viewModel::setBalance
+            },
+            onInterestClick = {
+                amountDialogValue = it
+                amountSetCallback = { x -> viewModel.setInterestRateValue(x.toDouble()) }
+            },
             onGoBack = { onBackPressedDispatcher.onBackPressed() }
         )
     }
