@@ -6,18 +6,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
-import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
-import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
@@ -28,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.math.BigDecimal
 import java.math.MathContext
 import java.text.SimpleDateFormat
@@ -42,9 +35,6 @@ class BudgetsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
-    private val _notificationsFlow = MutableSharedFlow<Int>(0)
-    private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
-
     private val _budgetsFlow = combine(
         database.budgetDao.allObservable,
         database.currencyRepo.mainCurrency
@@ -126,8 +116,7 @@ class BudgetsViewModel @Inject constructor(
         }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val budgets = _triggerFlow
-        .flatMapLatest { _budgetsFlow }
+    val budgets = _budgetsFlow
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
@@ -153,14 +142,5 @@ class BudgetsViewModel @Inject constructor(
             return true
         }
         return false
-    }
-
-    init {
-        EventsReceiver()
-//            .bindLifecycle(this)
-            .subscribe<SyncNotification> {
-                if (it.tableName == "Budget")
-                    _notificationsFlow.emit(1)
-            }
     }
 }

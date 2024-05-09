@@ -9,7 +9,6 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoMap
 import ru.alexeystarchikov.moneywallet.dagger.ViewModelKey
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.*
-import ru.alexeystarchikov.moneywallet.accounts.accountExtrasEditors.*
 import ru.alexeystarchikov.moneywallet.viewModels.*
 
 @InstallIn(SingletonComponent::class)

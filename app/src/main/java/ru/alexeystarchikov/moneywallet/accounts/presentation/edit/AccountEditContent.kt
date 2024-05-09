@@ -1,0 +1,475 @@
+package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BrokenImage
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
+import com.maxkeppeler.sheets.calendar.CalendarDialog
+import com.maxkeppeler.sheets.calendar.models.CalendarConfig
+import com.maxkeppeler.sheets.calendar.models.CalendarSelection
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
+import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
+import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResourceNullable
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.time.LocalDate
+import java.util.UUID
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AccountEditContent(
+    modifier: Modifier = Modifier,
+    isNew: Boolean,
+    image: ByteArrayWrapper,
+    onImageClick: () -> Unit,
+    onClearImage: () -> Unit,
+    type: AccountType,
+    onTypeChange: (AccountType) -> Unit,
+    name: String,
+    onNameChange: (String) -> Unit,
+    currency: CurrencyUiModel,
+    currencies: ImmutableList<CurrencyUiModel>,
+    onCurrencyChange: (CurrencyUiModel) -> Unit,
+    balance: String,
+    onBalanceClick: () -> Unit,
+    isOpen: Boolean,
+    onOpenChange: (Boolean) -> Unit,
+    consider: Boolean,
+    onConsiderChange: (Boolean) -> Unit,
+
+    interestRate: String,
+    onInterestRateClick: () -> Unit,
+    gracePeriod: Int,
+    onGracePeriodChange: (Int) -> Unit,
+    gracePeriodDay: Int,
+    onGracePeriodDayChange: (Int) -> Unit,
+
+    creditLimit: String,
+    onCreditLimitClick: () -> Unit,
+
+    overdraft: String,
+    onOverdraftClick: () -> Unit,
+
+    startDate: FormattedDate,
+    onStartDateChange: (LocalDate) -> Unit,
+    endDate: FormattedDate,
+    onEndDateChange: (LocalDate) -> Unit,
+
+    description: String,
+    onDescriptionChange: (String) -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        Box {
+            if (image.hasData()) {
+                val bitmap =
+                    decodeSampledBitmapFromResourceNullable(image.data, 100, 100)?.asImageBitmap()
+                if (bitmap != null) {
+                    Image(
+                        modifier = Modifier
+                            .size(132.dp)
+                            .clickable { onImageClick() }
+                            .padding(16.dp),
+                        bitmap = bitmap,
+                        contentScale = ContentScale.Fit,
+                        contentDescription = null
+                    )
+                } else {
+                    Image(
+                        modifier = Modifier
+                            .size(100.dp)
+                            .clickable { onImageClick() },
+                        imageVector = Icons.Default.BrokenImage,
+                        contentDescription = "Account's image cannot be displayed",
+                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error)
+                    )
+                }
+
+                FilledTonalIconButton(
+                    modifier = Modifier.align(Alignment.TopEnd),
+                    onClick = onClearImage
+                ) {
+                    Icon(
+                        Icons.Default.Clear,
+                        stringResource(id = R.string.account_edit_clear_image)
+                    )
+                }
+            } else {
+                Image(
+                    modifier = Modifier
+                        .size(100.dp)
+                        .clickable { onImageClick() },
+                    painter = painterResource(type.getImageResource()),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit
+                )
+            }
+        }
+
+        if (isNew) {
+            Spacer(Modifier.size(8.dp))
+
+            AccountTypeSelector(
+                value = type,
+                onValueChange = onTypeChange
+            )
+        }
+
+        Spacer(Modifier.size(16.dp))
+
+        TextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = name,
+            onValueChange = onNameChange,
+            label = { Text(stringResource(id = R.string.account_edit_name)) },
+            maxLines = 1
+        )
+
+        Spacer(Modifier.size(16.dp))
+
+        CurrencySelector(
+            modifier = Modifier.fillMaxWidth(),
+            value = currency,
+            items = currencies,
+            onChanged = onCurrencyChange
+        )
+
+        if (balance.isNotEmpty()) {
+            Spacer(Modifier.size(16.dp))
+
+            Text(
+                text = stringResource(id = R.string.account_edit_initial_balance),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            ElevatedButton(onClick = onBalanceClick) {
+                Text(
+                    text = balance,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+
+        Spacer(Modifier.size(16.dp))
+
+        Text(
+            text = stringResource(id = R.string.account_edit_state),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        if (!isNew) {
+            Spacer(Modifier.size(8.dp))
+            AccountOpenComponent(
+                modifier = Modifier.fillMaxWidth(),
+                value = isOpen,
+                onValueChange = onOpenChange
+            )
+        }
+        Spacer(Modifier.size(8.dp))
+        AccountConsiderComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = consider,
+            onValueChange = onConsiderChange
+        )
+
+        // Account-specific UI
+        AnimatedVisibility(visible = type == AccountType.BankAccount) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.size(16.dp))
+
+                Text(
+                    text = stringResource(id = R.string.account_details_interest_rate),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                ElevatedButton(onClick = onInterestRateClick) {
+                    Text(
+                        text = interestRate,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+        }
+
+        AnimatedVisibility(visible = type == AccountType.CreditCard) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.size(16.dp))
+
+                Text(
+                    text = stringResource(id = R.string.account_details_credit_limit),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                ElevatedButton(onClick = onCreditLimitClick) {
+                    Text(
+                        text = creditLimit,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                var gracePeriodText by remember { mutableStateOf(gracePeriod.toString()) }
+                var gracePeriodError by remember { mutableStateOf("") }
+                val localContext = LocalContext.current
+                Spacer(Modifier.size(8.dp))
+                TextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = gracePeriodText,
+                    onValueChange = {
+                        gracePeriodText = it
+                        it.toIntOrNull()?.let { value ->
+                            if (value < 0) {
+                                gracePeriodError =
+                                    localContext.getString(R.string.account_credit_card_grace_period_wrong_value)
+                            } else {
+                                gracePeriodError = ""
+                                onGracePeriodChange(value)
+                            }
+                        } ?: run {
+                            gracePeriodError =
+                                localContext.getString(R.string.account_credit_card_wrong_numeric_value)
+                        }
+                    },
+                    isError = gracePeriodError.isNotEmpty(),
+                    supportingText = { Text(gracePeriodError) },
+                    label = { Text(stringResource(id = R.string.account_credit_card_grace_period)) },
+                    maxLines = 1,
+                    keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
+                )
+
+                var gracePeriodDayText by remember { mutableStateOf(gracePeriodDay.toString()) }
+                var gracePeriodDayError by remember { mutableStateOf("") }
+                Spacer(Modifier.size(8.dp))
+                TextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = gracePeriodDayText,
+                    onValueChange = {
+                        gracePeriodDayText = it
+                        it.toIntOrNull()?.let { value ->
+                            if (value < 1 || value > 31) {
+                                gracePeriodDayError =
+                                    localContext.getString(R.string.account_credit_card_grace_period_day_wrong_value)
+                            } else {
+                                gracePeriodDayError = ""
+                                onGracePeriodDayChange(value)
+                            }
+                        } ?: run {
+                            gracePeriodDayError =
+                                localContext.getString(R.string.account_credit_card_wrong_numeric_value)
+                        }
+                    },
+                    isError = gracePeriodDayError.isNotEmpty(),
+                    supportingText = { Text(gracePeriodDayError) },
+                    label = { Text(stringResource(id = R.string.account_credit_card_grace_period_day)) },
+                    maxLines = 1,
+                    keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
+                )
+            }
+        }
+
+        AnimatedVisibility(visible = type == AccountType.DebitCard) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.size(16.dp))
+
+                Text(
+                    text = stringResource(id = R.string.account_details_debit_card_overdraft),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                ElevatedButton(onClick = onOverdraftClick) {
+                    Text(
+                        text = overdraft,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+//                    val overdraft =
+//                        AccountHelper.getValue(info, Account.OVERDRAFT_INFO, BigDecimal.ZERO)
+//                    binding.accountOverdraft.text = viewModel.currency?.amountToText(overdraft)
+
+//            ).collect { viewModel.setAdditionalValue(Account.OVERDRAFT_INFO, it.abs()) }
+            }
+        }
+
+        AnimatedVisibility(visible = type == AccountType.Deposit) {
+            val startDateRangeState = rememberUseCaseState(visible = false)
+            val endDateRangeState = rememberUseCaseState(visible = false)
+            CalendarDialog(
+                state = startDateRangeState,
+                selection = CalendarSelection.Date(selectedDate = startDate.date) {
+                    onStartDateChange(it)
+                },
+                config = CalendarConfig(monthSelection = true, yearSelection = true)
+            )
+            CalendarDialog(
+                state = endDateRangeState,
+                selection = CalendarSelection.Date(selectedDate = endDate.date) {
+                    onEndDateChange(it)
+                },
+                config = CalendarConfig(monthSelection = true, yearSelection = true)
+            )
+
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.size(16.dp))
+
+                Text(
+                    text = stringResource(id = R.string.account_details_interest_rate),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                ElevatedButton(onClick = onInterestRateClick) {
+                    Text(
+                        text = interestRate,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                Spacer(Modifier.size(8.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { startDateRangeState.show() }
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.account_deposit_start_date),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row {
+                        Icon(Icons.Default.DateRange, contentDescription = null)
+                        Text(
+                            text = startDate.text,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+
+                Spacer(Modifier.size(8.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { endDateRangeState.show() }
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.account_details_deposit_end_date),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row {
+                        Icon(Icons.Default.DateRange, contentDescription = null)
+                        Text(
+                            text = endDate.text,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.size(16.dp))
+
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = description,
+            onValueChange = onDescriptionChange,
+            label = { Text(stringResource(id = R.string.account_details_description)) },
+            keyboardOptions = KeyboardOptions.Default.copy(
+                capitalization = KeyboardCapitalization.Sentences,
+                keyboardType = KeyboardType.Text
+            )
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewAccountEditContent() {
+    AppTheme {
+        AccountEditContent(
+            type = AccountType.DebitCard,
+            isNew = true,
+            image = ByteArrayWrapper(null),
+            onImageClick = {},
+            onClearImage = {},
+            onTypeChange = {},
+            name = "My account",
+            onNameChange = {},
+            currency = CurrencyUiModel(UUID.randomUUID(), "US Dollar", "USD", "$", 2),
+            currencies = persistentListOf(),
+            onCurrencyChange = {},
+            balance = "$123 456.789",
+            onBalanceClick = {},
+            isOpen = true,
+            onOpenChange = {},
+            consider = true,
+            onConsiderChange = {},
+
+            interestRate = "",
+            onInterestRateClick = {},
+
+            creditLimit = "",
+            onCreditLimitClick = {},
+            gracePeriod = 1,
+            onGracePeriodChange = {},
+            gracePeriodDay = 1,
+            onGracePeriodDayChange = {},
+
+            overdraft = "",
+            onOverdraftClick = {},
+
+            startDate = FormattedDate(LocalDate.now(), ""),
+            onStartDateChange = {},
+            endDate = FormattedDate(LocalDate.now(), ""),
+            onEndDateChange = {},
+
+            description = "",
+            onDescriptionChange = {}
+        )
+    }
+}

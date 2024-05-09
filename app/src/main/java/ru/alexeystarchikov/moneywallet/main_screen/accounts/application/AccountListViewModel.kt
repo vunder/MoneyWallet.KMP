@@ -8,20 +8,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
-import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
@@ -30,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
@@ -44,11 +37,8 @@ class AccountListViewModel @Inject constructor(
     private val dashboardStorage: DashboardTotalsStorage,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
-    private val _notificationsFlow = MutableSharedFlow<Int>()
-    private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
-
     private val accountsFlow = combine(
-        _triggerFlow.flatMapLatest { database.accountRepo.allWithCurrencyAndBalance.map { it.toMutableList() } },
+        database.accountRepo.allWithCurrencyAndBalance.map { it.toMutableList() },
         preferenceAccessor.accountsOrderFlow,
         preferenceAccessor.showClosedAccountsFlow
     ) { accounts, order, showClosed ->
@@ -115,18 +105,10 @@ class AccountListViewModel @Inject constructor(
                     database.accountDao.updateBalance(otherAccountId, otherAccountBalance)
                 }
                 GlobalBus.post(DataChangeNotification("Account", account))
-                DatabaseMaintenanceWorker.runManually(context, false)
+                DatabaseMaintenanceWorker.runManually(context, true)
                 //Clearing "Review" data
                 dashboardStorage.reset()
                 WidgetHelper.updateAllWidgets(context)
             }
         }
-
-    init {
-        EventsReceiver()
-            .subscribe<SyncNotification> {
-                if (it.tableName == "Account")
-                    _notificationsFlow.emit(1)
-            }
-    }
 }

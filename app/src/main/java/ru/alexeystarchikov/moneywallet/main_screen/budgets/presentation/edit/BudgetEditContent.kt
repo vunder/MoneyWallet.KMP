@@ -58,11 +58,6 @@ fun BudgetEditContent(
 
         BudgetTypeSelector(
             type,
-            mapOf(
-                BudgetType.Weekly to stringResource(id = R.string.budget_type_weekly),
-                BudgetType.Monthly to stringResource(id = R.string.budget_type_monthly),
-                BudgetType.Yearly to stringResource(id = R.string.budget_type_yearly)
-            ),
             onTypeChanged
         )
 
