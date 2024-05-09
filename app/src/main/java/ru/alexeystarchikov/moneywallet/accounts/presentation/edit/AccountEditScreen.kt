@@ -37,7 +37,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.math.BigDecimal

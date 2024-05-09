@@ -37,7 +37,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.Bud
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
 import java.math.BigDecimal
 
 @SuppressLint("RestrictedApi")
