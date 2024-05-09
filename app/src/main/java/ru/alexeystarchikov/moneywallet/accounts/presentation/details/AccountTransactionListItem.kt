@@ -274,7 +274,7 @@ fun AccountTransactionListItem(
                 )
             )
             Text(
-                text = "$0.00", // item.accountName ?: "[unknown]",
+                text = item.balance,
                 fontSize = 11.sp,
                 lineHeight = 13.sp,
                 style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
@@ -339,7 +339,8 @@ private fun PreviewIncome() {
             isConfirmed = true,
             accountName = "CitiBank",
             categoryName = "Incomes:Salary",
-            projectName = "Work"
+            projectName = "Work",
+            balance = "$123.45"
         ),
         onClick = {}
     )
@@ -365,7 +366,8 @@ private fun PreviewExpense() {
             accountName = "Test account",
             receiverName = "C&A",
             categoryName = "Clothes",
-            projectName = "Wife"
+            projectName = "Wife",
+            balance = "$123.45"
         )
     )
 }
@@ -384,7 +386,8 @@ private fun PreviewTransfer() {
             categoryName = "Clothes",
             projectName = "Wife",
             otherAccountName = "Bank Account",
-            otherAccountType = AccountType.BankAccount
+            otherAccountType = AccountType.BankAccount,
+            balance = "$123.45"
         )
     )
 }
@@ -399,7 +402,8 @@ private fun PreviewIncomeSelected() {
             isConfirmed = true,
             accountName = "CitiBank",
             categoryName = "Incomes:Salary",
-            projectName = "Work"
+            projectName = "Work",
+            balance = "$123.45"
         ),
         isSelected = true
     )
@@ -417,7 +421,8 @@ private fun PreviewTags() {
             accountName = "CitiBank",
             categoryName = "Incomes:Salary",
             projectName = "Work",
-            tags = listOf("foo", "Goo", "boo-moo")
+            tags = listOf("foo", "Goo", "boo-moo"),
+            balance = "$123.45"
         )
     )
 }
