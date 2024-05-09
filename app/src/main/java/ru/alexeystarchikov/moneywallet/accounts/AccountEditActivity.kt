@@ -84,6 +84,10 @@ class AccountEditActivity : ComposableActivityBase() {
                 amountDialogValue = viewModel.getCreditLimitValue()
                 amountSetCallback = viewModel::setCreditLimitValue
             },
+            onOverdraftClick = {
+                amountDialogValue = viewModel.getOverdraftValue()
+                amountSetCallback = viewModel::setOverdraftValue
+            },
             onGoBack = { onBackPressedDispatcher.onBackPressed() }
         )
     }

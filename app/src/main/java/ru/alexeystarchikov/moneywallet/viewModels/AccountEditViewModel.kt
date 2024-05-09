@@ -218,6 +218,20 @@ class AccountEditViewModel @Inject constructor(
 
     fun setGracePeriodDay(value: Int) = setAdditionalValue(Account.GRACE_PERIOD_DAY, value)
 
+    // Debit Card
+    fun getOverdraftValue(): BigDecimal =
+        this.getAdditionalValue(Account.OVERDRAFT_INFO, BigDecimal.ZERO)
+
+    val overdraft = combine(
+        _currency,
+        _additionalInfo
+    ) { currency, _ ->
+        currency.amountToText(getOverdraftValue())
+    }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+
+    fun setOverdraftValue(value: BigDecimal) =
+        this.setAdditionalValue(Account.OVERDRAFT_INFO, value)
+
     init {
         viewModelScope.launch {
             _accountIdFlow.filter { it.isNotEmpty() }.collect {

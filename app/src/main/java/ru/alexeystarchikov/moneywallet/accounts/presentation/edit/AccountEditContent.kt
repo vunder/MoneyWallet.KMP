@@ -86,6 +86,9 @@ fun AccountEditContent(
     creditLimit: String,
     onCreditLimitClick: () -> Unit,
 
+    overdraft: String,
+    onOverdraftClick: () -> Unit,
+
     description: String,
     onDescriptionChange: (String) -> Unit
 ) {
@@ -251,13 +254,15 @@ fun AccountEditContent(
                         gracePeriodText = it
                         it.toIntOrNull()?.let { value ->
                             if (value < 0) {
-                                gracePeriodError = localContext.getString(R.string.account_credit_card_grace_period_wrong_value)
+                                gracePeriodError =
+                                    localContext.getString(R.string.account_credit_card_grace_period_wrong_value)
                             } else {
                                 gracePeriodError = ""
                                 onGracePeriodChange(value)
                             }
                         } ?: run {
-                            gracePeriodError = localContext.getString(R.string.account_credit_card_wrong_numeric_value)
+                            gracePeriodError =
+                                localContext.getString(R.string.account_credit_card_wrong_numeric_value)
                         }
                     },
                     isError = gracePeriodError.isNotEmpty(),
@@ -277,13 +282,15 @@ fun AccountEditContent(
                         gracePeriodDayText = it
                         it.toIntOrNull()?.let { value ->
                             if (value < 1 || value > 31) {
-                                gracePeriodDayError = localContext.getString(R.string.account_credit_card_grace_period_day_wrong_value)
+                                gracePeriodDayError =
+                                    localContext.getString(R.string.account_credit_card_grace_period_day_wrong_value)
                             } else {
                                 gracePeriodDayError = ""
                                 onGracePeriodDayChange(value)
                             }
                         } ?: run {
-                            gracePeriodDayError = localContext.getString(R.string.account_credit_card_wrong_numeric_value)
+                            gracePeriodDayError =
+                                localContext.getString(R.string.account_credit_card_wrong_numeric_value)
                         }
                     },
                     isError = gracePeriodDayError.isNotEmpty(),
@@ -303,9 +310,9 @@ fun AccountEditContent(
                     text = stringResource(id = R.string.account_details_debit_card_overdraft),
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                ElevatedButton(onClick = {}) {
+                ElevatedButton(onClick = onOverdraftClick) {
                     Text(
-                        text = "overdraft",
+                        text = overdraft,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -426,6 +433,9 @@ private fun PreviewAccountEditContent() {
             onGracePeriodChange = {},
             gracePeriodDay = 1,
             onGracePeriodDayChange = {},
+
+            overdraft = "",
+            onOverdraftClick = {},
 
             description = "",
             onDescriptionChange = {}
