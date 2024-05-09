@@ -138,6 +138,8 @@ fun AccountEditScreen(
         val gracePeriod by viewModel.gracePeriod.collectAsState()
         val gracePeriodDay by viewModel.gracePeriodDay.collectAsState()
         val overdraft by viewModel.overdraft.collectAsState()
+        val startDate by viewModel.startDate.collectAsState()
+        val endDate by viewModel.endDate.collectAsState()
 
         AccountEditContent(
             modifier = Modifier
@@ -161,8 +163,8 @@ fun AccountEditScreen(
             consider = viewModel.considerBalance,
             onConsiderChange = { viewModel.considerBalance = it },
 
-            bankAccountInterestRate = interestRate,
-            onBankAccountInterestRateClick = onInterestClick,
+            interestRate = interestRate,
+            onInterestRateClick = onInterestClick,
 
             creditLimit = creditLimit,
             onCreditLimitClick = onCreditLimitClick,
@@ -173,6 +175,11 @@ fun AccountEditScreen(
 
             overdraft = overdraft,
             onOverdraftClick = onOverdraftClick,
+
+            startDate = startDate,
+            onStartDateChange = viewModel::setStartDate,
+            endDate = endDate,
+            onEndDateChange = viewModel::setEndDate,
 
             description = viewModel.description,
             onDescriptionChange = { viewModel.description = it }

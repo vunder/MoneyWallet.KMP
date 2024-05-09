@@ -24,6 +24,8 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
+import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
+import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -39,6 +41,9 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -49,7 +54,8 @@ class AccountEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle,
+    private val dateFormatUseCase: DateFormatUseCase
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _balance = savedStateHandle.getStateFlow("balance", BigDecimal.ZERO)
@@ -117,18 +123,6 @@ class AccountEditViewModel @Inject constructor(
             savedStateHandle["type"] = value
             savedStateHandle["additional_info"] = null
         }
-    }
-
-    fun <T> getAdditionalValue(name: String?, defaultValue: T): T =
-        getAdditionalValue(_additionalInfo.value, name, defaultValue)
-
-    fun <T> getAdditionalValue(info: String?, name: String?, defaultValue: T): T {
-        return AccountHelper.getValue(info, name, defaultValue)
-    }
-
-    fun <T> setAdditionalValue(name: String?, value: T) {
-        val info = AccountHelper.setValue(_additionalInfo.value, name, value)
-        savedStateHandle["additional_info"] = info
     }
 
     fun setImage(value: ByteArray?) {
@@ -231,6 +225,43 @@ class AccountEditViewModel @Inject constructor(
 
     fun setOverdraftValue(value: BigDecimal) =
         this.setAdditionalValue(Account.OVERDRAFT_INFO, value)
+
+    // Deposit
+    val startDate = _additionalInfo
+        .map {
+            val date = getAdditionalValue(it, Account.SAVING_ACCOUNT_START_DATE, Date())
+            dateFormatUseCase(date)
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, FormattedDate(LocalDate.now(), ""))
+
+    fun setStartDate(value: LocalDate) {
+        val date = Date.from(value.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+        setAdditionalValue(Account.SAVING_ACCOUNT_START_DATE, date)
+    }
+
+    val endDate = _additionalInfo
+        .map {
+            val date = getAdditionalValue(it, Account.SAVING_ACCOUNT_END_DATE, Date())
+            dateFormatUseCase(date)
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, FormattedDate(LocalDate.now(), ""))
+
+    fun setEndDate(value: LocalDate) {
+        val date = Date.from(value.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+        setAdditionalValue(Account.SAVING_ACCOUNT_END_DATE, date)
+    }
+
+    private fun <T> getAdditionalValue(name: String?, defaultValue: T): T =
+        getAdditionalValue(_additionalInfo.value, name, defaultValue)
+
+    private fun <T> getAdditionalValue(info: String?, name: String?, defaultValue: T): T {
+        return AccountHelper.getValue(info, name, defaultValue)
+    }
+
+    private fun <T> setAdditionalValue(name: String?, value: T) {
+        val info = AccountHelper.setValue(_additionalInfo.value, name, value)
+        savedStateHandle["additional_info"] = info
+    }
 
     init {
         viewModelScope.launch {

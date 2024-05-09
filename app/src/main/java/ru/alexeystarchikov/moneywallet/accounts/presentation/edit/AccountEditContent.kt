@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.ElevatedButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,17 +45,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
+import com.maxkeppeler.sheets.calendar.CalendarDialog
+import com.maxkeppeler.sheets.calendar.models.CalendarConfig
+import com.maxkeppeler.sheets.calendar.models.CalendarSelection
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
+import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResourceNullable
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.time.LocalDate
 import java.util.UUID
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountEditContent(
     modifier: Modifier = Modifier,
@@ -76,8 +83,8 @@ fun AccountEditContent(
     consider: Boolean,
     onConsiderChange: (Boolean) -> Unit,
 
-    bankAccountInterestRate: String,
-    onBankAccountInterestRateClick: () -> Unit,
+    interestRate: String,
+    onInterestRateClick: () -> Unit,
     gracePeriod: Int,
     onGracePeriodChange: (Int) -> Unit,
     gracePeriodDay: Int,
@@ -88,6 +95,11 @@ fun AccountEditContent(
 
     overdraft: String,
     onOverdraftClick: () -> Unit,
+
+    startDate: FormattedDate,
+    onStartDateChange: (LocalDate) -> Unit,
+    endDate: FormattedDate,
+    onEndDateChange: (LocalDate) -> Unit,
 
     description: String,
     onDescriptionChange: (String) -> Unit
@@ -217,9 +229,9 @@ fun AccountEditContent(
                     text = stringResource(id = R.string.account_details_interest_rate),
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                ElevatedButton(onClick = onBankAccountInterestRateClick) {
+                ElevatedButton(onClick = onInterestRateClick) {
                     Text(
-                        text = bankAccountInterestRate,
+                        text = interestRate,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -326,6 +338,23 @@ fun AccountEditContent(
         }
 
         AnimatedVisibility(visible = type == AccountType.Deposit) {
+            val startDateRangeState = rememberUseCaseState(visible = false)
+            val endDateRangeState = rememberUseCaseState(visible = false)
+            CalendarDialog(
+                state = startDateRangeState,
+                selection = CalendarSelection.Date(selectedDate = startDate.date) {
+                    onStartDateChange(it)
+                },
+                config = CalendarConfig(monthSelection = true, yearSelection = true)
+            )
+            CalendarDialog(
+                state = endDateRangeState,
+                selection = CalendarSelection.Date(selectedDate = endDate.date) {
+                    onEndDateChange(it)
+                },
+                config = CalendarConfig(monthSelection = true, yearSelection = true)
+            )
+
             Column(modifier = Modifier.fillMaxWidth()) {
                 Spacer(Modifier.size(16.dp))
 
@@ -333,16 +362,13 @@ fun AccountEditContent(
                     text = stringResource(id = R.string.account_details_interest_rate),
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                ElevatedButton(onClick = {}) {
+                ElevatedButton(onClick = onInterestRateClick) {
                     Text(
-                        text = "interest_rate",
+                        text = interestRate,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
-
-                val startDateRangeState = rememberUseCaseState(visible = false)
-                val endDateRangeState = rememberUseCaseState(visible = false)
 
                 Spacer(Modifier.size(8.dp))
                 Column(
@@ -357,7 +383,7 @@ fun AccountEditContent(
                     Row {
                         Icon(Icons.Default.DateRange, contentDescription = null)
                         Text(
-                            text = "start date",
+                            text = startDate.text,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -377,7 +403,7 @@ fun AccountEditContent(
                     Row {
                         Icon(Icons.Default.DateRange, contentDescription = null)
                         Text(
-                            text = "end date",
+                            text = endDate.text,
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -424,8 +450,8 @@ private fun PreviewAccountEditContent() {
             consider = true,
             onConsiderChange = {},
 
-            bankAccountInterestRate = "",
-            onBankAccountInterestRateClick = {},
+            interestRate = "",
+            onInterestRateClick = {},
 
             creditLimit = "",
             onCreditLimitClick = {},
@@ -436,6 +462,11 @@ private fun PreviewAccountEditContent() {
 
             overdraft = "",
             onOverdraftClick = {},
+
+            startDate = FormattedDate(LocalDate.now(), ""),
+            onStartDateChange = {},
+            endDate = FormattedDate(LocalDate.now(), ""),
+            onEndDateChange = {},
 
             description = "",
             onDescriptionChange = {}
