@@ -50,7 +50,8 @@ sealed interface AccountTransactionUiModel {
                 hasReceiver: Boolean = true,
                 hasProject: Boolean = true,
                 hasMemo: Boolean = true,
-                hasTags: Boolean = true
+                hasTags: Boolean = true,
+                balance: String = ""
             ): DataUiModel {
                 val amountText = details.currency.amountToText(details.transaction.amount)
 
@@ -94,7 +95,8 @@ sealed interface AccountTransactionUiModel {
                     projectName = if (hasProject) details.projectName else null,
                     otherAccountName = details.otherAccountName,
                     otherAccountType = details.otherAccountType,
-                    tags = if (hasTags) details.tags?.split('|') else null
+                    tags = if (hasTags) details.tags?.split('|') else null,
+                    balance = balance
                 )
             }
         }

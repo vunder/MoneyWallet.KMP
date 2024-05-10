@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -167,9 +168,12 @@ class AccountDetailsViewModel @Inject constructor(
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
+            val accountData = _accountFlow.first()
+            var balance = accountData.account.balance ?: BigDecimal.ZERO
+
             return@map if (transactionPrefsAccessor.groupTransactions)
                 pagingData.map {
-                    AccountTransactionUiModel.DataUiModel.from(
+                    val model = AccountTransactionUiModel.DataUiModel.from(
                         it,
                         dayMonthProvider,
                         yearProvider,
@@ -179,8 +183,11 @@ class AccountDetailsViewModel @Inject constructor(
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
-                        hasTags = hasTagsField
+                        hasTags = hasTagsField,
+                        balance = it.currency.amountToText(balance)
                     )
+                    balance = balance.minus(it.transaction.amount)
+                    model
                 }
                     .insertSeparators { before: AccountTransactionUiModel.DataUiModel?, after: AccountTransactionUiModel.DataUiModel? ->
                         if (after != null && before?.date?.dayMonth != after.date.dayMonth)
@@ -190,7 +197,7 @@ class AccountDetailsViewModel @Inject constructor(
                     }
             else
                 pagingData.map {
-                    AccountTransactionUiModel.DataUiModel.from(
+                    val model = AccountTransactionUiModel.DataUiModel.from(
                         it,
                         dayMonthProvider,
                         yearProvider,
@@ -200,8 +207,11 @@ class AccountDetailsViewModel @Inject constructor(
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
-                        hasTags = hasTagsField
+                        hasTags = hasTagsField,
+                        balance = it.currency.amountToText(balance)
                     ) as AccountTransactionUiModel
+                    balance = balance.minus(it.transaction.amount)
+                    model
                 }
 
         }
