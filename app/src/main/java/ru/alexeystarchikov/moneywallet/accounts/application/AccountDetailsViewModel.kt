@@ -42,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
@@ -180,11 +181,11 @@ class AccountDetailsViewModel @Inject constructor(
                         dateProvider,
                         timeProvider,
                         memoProcessor,
+                        balance = AccountBalance(balance, it.currency.amountToText(balance)),
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
-                        hasTags = hasTagsField,
-                        balance = it.currency.amountToText(balance)
+                        hasTags = hasTagsField
                     )
                     balance = balance.minus(it.transaction.amount)
                     model
@@ -204,11 +205,11 @@ class AccountDetailsViewModel @Inject constructor(
                         dateProvider,
                         timeProvider,
                         memoProcessor,
+                        balance = AccountBalance(balance, it.currency.amountToText(balance)),
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
-                        hasTags = hasTagsField,
-                        balance = it.currency.amountToText(balance)
+                        hasTags = hasTagsField
                     ) as AccountTransactionUiModel
                     balance = balance.minus(it.transaction.amount)
                     model

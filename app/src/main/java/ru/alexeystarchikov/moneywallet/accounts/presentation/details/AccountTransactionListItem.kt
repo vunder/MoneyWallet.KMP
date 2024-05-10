@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
@@ -274,10 +275,15 @@ fun AccountTransactionListItem(
                 )
             )
             Text(
-                text = item.balance,
+                text = item.balance.text,
                 fontSize = 11.sp,
                 lineHeight = 13.sp,
-                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = if (item.balance.value < BigDecimal.ZERO)
+                        customColors.accountNegativeBalanceColor
+                    else
+                        customColors.accountPositiveBalanceColor
+                ),
             )
         }
     }
@@ -340,7 +346,37 @@ private fun PreviewIncome() {
             accountName = "CitiBank",
             categoryName = "Incomes:Salary",
             projectName = "Work",
-            balance = "$123.45"
+            balance = AccountBalance(BigDecimal.TEN, "$123.45")
+        ),
+        onClick = {}
+    )
+}
+
+@Preview(heightDp = 70)
+@Composable
+private fun PreviewNegativeAccountBalance() {
+    AccountTransactionListItem(
+        AccountTransactionUiModel.DataUiModel(
+            amount = Amount.IncomeAmount("$136543.89", BigDecimal.ZERO),
+            isConfirmed = true,
+            accountName = "Raif",
+            categoryName = "Fees:Gas",
+            balance = AccountBalance(BigDecimal.TEN.negate(), "$-123.45")
+        ),
+        onClick = {}
+    )
+}
+
+@Preview(heightDp = 70)
+@Composable
+private fun PreviewZeroAccountBalance() {
+    AccountTransactionListItem(
+        AccountTransactionUiModel.DataUiModel(
+            amount = Amount.IncomeAmount("$136543.89", BigDecimal.ZERO),
+            isConfirmed = true,
+            accountName = "Raif",
+            categoryName = "Fees:Gas",
+            balance = AccountBalance.ZERO
         ),
         onClick = {}
     )
@@ -367,7 +403,7 @@ private fun PreviewExpense() {
             receiverName = "C&A",
             categoryName = "Clothes",
             projectName = "Wife",
-            balance = "$123.45"
+            balance = AccountBalance(BigDecimal.TEN, "$123.45")
         )
     )
 }
@@ -387,7 +423,7 @@ private fun PreviewTransfer() {
             projectName = "Wife",
             otherAccountName = "Bank Account",
             otherAccountType = AccountType.BankAccount,
-            balance = "$123.45"
+            balance = AccountBalance(BigDecimal.TEN, "$123.45")
         )
     )
 }
@@ -403,7 +439,7 @@ private fun PreviewIncomeSelected() {
             accountName = "CitiBank",
             categoryName = "Incomes:Salary",
             projectName = "Work",
-            balance = "$123.45"
+            balance = AccountBalance(BigDecimal.TEN, "$123.45")
         ),
         isSelected = true
     )
@@ -422,7 +458,7 @@ private fun PreviewTags() {
             categoryName = "Incomes:Salary",
             projectName = "Work",
             tags = listOf("foo", "Goo", "boo-moo"),
-            balance = "$123.45"
+            balance = AccountBalance(BigDecimal.TEN, "$123.45")
         )
     )
 }

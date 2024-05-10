@@ -6,6 +6,7 @@ import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -37,7 +38,7 @@ sealed interface AccountTransactionUiModel {
         val otherAccountName: String? = null,
         val otherAccountType: AccountType? = null,
         val tags: List<String>? = null,
-        val balance: String = ""
+        val balance: AccountBalance = AccountBalance.ZERO
     ) : AccountTransactionUiModel {
         companion object {
             fun from(
@@ -47,11 +48,11 @@ sealed interface AccountTransactionUiModel {
                 dateProvider: (Date) -> String,
                 timeProvider: (Date) -> String,
                 memoProcessor: MemoProcessor,
+                balance: AccountBalance,
                 hasReceiver: Boolean = true,
                 hasProject: Boolean = true,
                 hasMemo: Boolean = true,
-                hasTags: Boolean = true,
-                balance: String = ""
+                hasTags: Boolean = true
             ): DataUiModel {
                 val amountText = details.currency.amountToText(details.transaction.amount)
 
