@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
-import ru.alexeystarchikov.moneywallet.viewModels.AccountEditViewModel
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
 import java.math.MathContext

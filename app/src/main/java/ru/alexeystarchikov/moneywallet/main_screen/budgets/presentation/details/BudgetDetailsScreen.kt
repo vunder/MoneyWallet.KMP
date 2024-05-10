@@ -21,7 +21,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import ru.alexeystarchikov.moneywallet.viewModels.BudgetDetailsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)

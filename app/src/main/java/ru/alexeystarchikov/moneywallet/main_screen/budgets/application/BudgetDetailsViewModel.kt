@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.viewModels
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
 import androidx.lifecycle.ViewModel
 import androidx.paging.Pager

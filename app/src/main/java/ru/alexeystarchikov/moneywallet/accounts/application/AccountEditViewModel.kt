@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.viewModels
+package ru.alexeystarchikov.moneywallet.accounts.application
 
 import android.content.Context
 import androidx.compose.runtime.mutableStateOf

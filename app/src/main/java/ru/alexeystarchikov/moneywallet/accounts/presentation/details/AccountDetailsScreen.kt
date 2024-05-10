@@ -70,7 +70,6 @@ import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedMoreMenu
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedToolbarIcons
-import ru.alexeystarchikov.moneywallet.transactions.presentation.TransactionsListContent
 import java.util.UUID
 
 @Composable
@@ -342,7 +341,7 @@ fun AccountDetailsScreen(
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
         val localContext = LocalContext.current
 
-        TransactionsListContent(
+        AccountDetailsContent(
             modifier = Modifier
                 .padding(innerPaddings)
                 .fillMaxSize(),

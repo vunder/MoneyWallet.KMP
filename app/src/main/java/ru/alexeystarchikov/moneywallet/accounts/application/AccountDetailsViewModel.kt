@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -29,13 +30,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
-import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -113,7 +114,7 @@ class AccountDetailsViewModel @Inject constructor(
         filter
     ) { accountId, pattern, filter -> Triple(accountId, pattern, filter) }
 
-    val transactions: Flow<PagingData<TransactionUiModel>> = commonParameters
+    val transactions: Flow<PagingData<AccountTransactionUiModel>> = commonParameters
         .combine(_forceUpdate) { source, _ -> source }
         .flatMapLatest {
             val factory = database.transactionDao.getForAccount(
@@ -167,9 +168,12 @@ class AccountDetailsViewModel @Inject constructor(
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
+            val accountData = _accountFlow.first()
+            var balance = accountData.account.balance ?: BigDecimal.ZERO
+
             return@map if (transactionPrefsAccessor.groupTransactions)
                 pagingData.map {
-                    TransactionUiModel.DataUiModel.from(
+                    val model = AccountTransactionUiModel.DataUiModel.from(
                         it,
                         dayMonthProvider,
                         yearProvider,
@@ -179,18 +183,21 @@ class AccountDetailsViewModel @Inject constructor(
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
-                        hasTags = hasTagsField
+                        hasTags = hasTagsField,
+                        balance = it.currency.amountToText(balance)
                     )
+                    balance = balance.minus(it.transaction.amount)
+                    model
                 }
-                    .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
+                    .insertSeparators { before: AccountTransactionUiModel.DataUiModel?, after: AccountTransactionUiModel.DataUiModel? ->
                         if (after != null && before?.date?.dayMonth != after.date.dayMonth)
-                            TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
+                            AccountTransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
                         else
                             null
                     }
             else
                 pagingData.map {
-                    TransactionUiModel.DataUiModel.from(
+                    val model = AccountTransactionUiModel.DataUiModel.from(
                         it,
                         dayMonthProvider,
                         yearProvider,
@@ -200,8 +207,11 @@ class AccountDetailsViewModel @Inject constructor(
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
-                        hasTags = hasTagsField
-                    ) as TransactionUiModel
+                        hasTags = hasTagsField,
+                        balance = it.currency.amountToText(balance)
+                    ) as AccountTransactionUiModel
+                    balance = balance.minus(it.transaction.amount)
+                    model
                 }
 
         }
