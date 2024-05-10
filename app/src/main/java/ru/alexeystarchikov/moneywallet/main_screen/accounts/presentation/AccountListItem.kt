@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import java.math.BigDecimal
 import java.util.UUID
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -87,7 +88,13 @@ fun AccountListItem(
                 Spacer(Modifier.size(8.dp))
                 Text(
                     text = item.balance.text,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp)
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 16.sp,
+                        color = if (item.balance.value < BigDecimal.ZERO)
+                            customColors.accountNegativeBalanceColor
+                        else
+                            customColors.accountPositiveBalanceColor
+                    )
                 )
             }
         }
@@ -104,6 +111,25 @@ private fun PreviewAccountListItem() {
                 name = "Some account",
                 type = AccountType.Loan,
                 balance = AccountBalance.ZERO,
+                currencyCode = "USD",
+                details = emptyList()
+            ),
+            onClick = {},
+            onLongClick = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewAccountListItemNegativeBalance() {
+    AppTheme {
+        AccountListItem(
+            item = AccountUiModel.GenericAccountUiModel(
+                id = UUID.randomUUID(),
+                name = "Some account",
+                type = AccountType.Loan,
+                balance = AccountBalance(BigDecimal(-100.0), "-100"),
                 currencyCode = "USD",
                 details = emptyList()
             ),

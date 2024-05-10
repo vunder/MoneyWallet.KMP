@@ -76,7 +76,13 @@ fun DebitCardListItem(
                     Spacer(Modifier.size(8.dp))
                     Text(
                         text = item.available.text,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 12.sp,
+                            color = if (item.balance.value < BigDecimal.ZERO)
+                                customColors.accountNegativeBalanceColor
+                            else
+                                customColors.accountPositiveBalanceColor
+                        )
                     )
                 }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -85,10 +91,7 @@ fun DebitCardListItem(
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
                 )
                 Spacer(Modifier.size(8.dp))
-                Text(
-                    text = item.balance.text,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp)
-                )
+                AccountBalanceComponent(item.balance)
             }
         }
     }

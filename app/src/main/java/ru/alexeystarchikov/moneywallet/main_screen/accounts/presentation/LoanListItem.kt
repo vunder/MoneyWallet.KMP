@@ -79,11 +79,7 @@ fun LoanListItem(
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
                 )
                 if (item.owe != null) {
-                    Spacer(Modifier.size(8.dp))
-                    Text(
-                        text = item.balance.text,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp)
-                    )
+                    AccountBalanceComponent(item.balance)
                 }
             }
         }
