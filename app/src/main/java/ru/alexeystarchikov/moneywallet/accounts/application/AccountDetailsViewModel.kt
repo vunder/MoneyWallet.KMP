@@ -96,7 +96,7 @@ class AccountDetailsViewModel @Inject constructor(
 
     val accountRaw = _accountFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountWithCurrency().apply {
-            account = Account()
+            account = Account(balance = BigDecimal.ZERO)
             currency = Currency.UNKNOWN
         })
 
