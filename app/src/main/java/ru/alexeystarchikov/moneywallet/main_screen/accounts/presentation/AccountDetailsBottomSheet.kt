@@ -75,10 +75,9 @@ fun AccountDetailsBottomSheet(
                         text = if (id > 0) localContext.getString(id) else it.first,
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Spacer(Modifier.size(4.dp))
                     Text(
                         text = it.second,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
                     )
                 }
             }

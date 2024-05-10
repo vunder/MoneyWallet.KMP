@@ -213,7 +213,7 @@ fun AccountDetailsScreen(
                                     )
                                     Text(
                                         text = account.balance.text,
-                                        style = MaterialTheme.typography.titleSmall
+                                        style = MaterialTheme.typography.bodyMedium
                                     )
                                 }
                             }
