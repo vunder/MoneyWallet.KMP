@@ -1,5 +1,4 @@
-Updated dashboard UI
-Updated accounts/groups UI
-Updated scheduled transactions UI
-Updated budgets UI
+Updated account details UI
+Updated account's projection UI
+Updated account editing UI
 Improved app stability in some cases
