@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.group
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Reorder
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,6 +30,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditViewModel
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
@@ -72,6 +74,19 @@ fun AccountGroupEditScreen(
         askToGoBack = true
     }
 
+    var showReorderDialog by remember { mutableStateOf(false) }
+    if (showReorderDialog) {
+        val accounts by viewModel.accounts.collectAsState()
+        ReorderItemsDialog(
+            items = accounts.map { it.id to it.name },
+            onDismiss = { showReorderDialog = false },
+            onConfirm = {
+                showReorderDialog = false
+                viewModel.applyOrder(it)
+            }
+        )
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
@@ -87,6 +102,13 @@ fun AccountGroupEditScreen(
                             onGoBack()
                     }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                },
+                actions = {
+                    IconButton(onClick = {
+                        showReorderDialog = true
+                    }) {
+                        Icon(Icons.Default.Reorder, null)
                     }
                 }
             )

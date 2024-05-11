@@ -42,15 +42,13 @@ class AccountGroupEditViewModel @Inject constructor(
 ) : ViewModel() {
     private val _idFlow = MutableStateFlow(emptyGuid())
     private val _accounts = savedStateHandle.getStateFlow<List<UUID>>("accounts", emptyList())
-    private val _trigger = MutableStateFlow(0)
-    private val _accountsFlow = _trigger.map { _accounts.first() }
 
     val isNewGroup = _idFlow.map { it.isEmpty() }
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     val name = savedStateHandle.getStateFlow("name", "")
     val accounts =
-        combine(database.accountRepo.allWithCurrencyAndBalance, _accountsFlow) { accounts, ids ->
+        combine(database.accountRepo.allWithCurrencyAndBalance, _accounts) { accounts, ids ->
             ids
                 .map { accounts.first { x -> x.account.id == it  } }
                 .map { accountUiModelFactory.create(it.account, it.currency) }
@@ -85,7 +83,6 @@ class AccountGroupEditViewModel @Inject constructor(
 
     fun addAccount(accountId: UUID) {
         savedStateHandle["accounts"] = _accounts.value + listOf(accountId)
-        _trigger.update { x -> x + 1 }
         _changedFlow.update { true }
     }
 
@@ -94,14 +91,11 @@ class AccountGroupEditViewModel @Inject constructor(
      */
     fun deleteAccount(accountId: UUID) {
         savedStateHandle["accounts"] = _accounts.value.filter { it != accountId }
-        _trigger.update { x -> x + 1 }
         _changedFlow.update { true }
     }
 
-    fun moveAccount(fromPosition: Int, toPosition: Int) {
-        savedStateHandle["accounts"] = _accounts.value.toMutableList().apply {
-            add(toPosition, removeAt(fromPosition))
-        }
+    fun applyOrder(value: List<UUID>) {
+        savedStateHandle["accounts"] = value
         _changedFlow.update { true }
     }
 
@@ -149,7 +143,7 @@ class AccountGroupEditViewModel @Inject constructor(
                 .filterNotNull()
                 .collect { group ->
                     savedStateHandle["name"] = group.accountsGroup.name
-                    savedStateHandle["accounts"] = group.accounts.map { it.id }
+                    savedStateHandle["accounts"] = group.pairs.sortedBy { it.order }.map { it.accountId }
                 }
         }
     }
