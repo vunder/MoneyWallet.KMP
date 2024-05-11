@@ -96,7 +96,7 @@ fun AccountGroupEditScreen(
                 title = { Text(text = stringResource(id = if (isNewAccount) R.string.account_group_create_title else R.string.account_group_edit_title)) },
                 navigationIcon = {
                     IconButton(onClick = {
-                        if (viewModel.hadChanged())
+                        if (viewModel.changed)
                             askToGoBack = true
                         else
                             onGoBack()

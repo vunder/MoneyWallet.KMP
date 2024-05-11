@@ -11,9 +11,8 @@ fun AccountGroupEditBackHandler(
     viewModel: AccountGroupEditViewModel,
     callback: () -> Unit
 ) {
-    val changed by viewModel.changed.collectAsState()
-    BackHandler(changed) {
-        if (viewModel.hadChanged())
+    BackHandler(viewModel.changed) {
+        if (viewModel.changed)
             callback()
     }
 }

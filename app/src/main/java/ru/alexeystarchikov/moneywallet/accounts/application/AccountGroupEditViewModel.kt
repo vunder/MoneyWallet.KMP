@@ -1,15 +1,17 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
+import androidx.lifecycle.viewmodel.compose.saveable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
@@ -32,7 +34,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.util.UUID
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, SavedStateHandleSaveableApi::class)
 @HiltViewModel
 class AccountGroupEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
@@ -50,7 +52,7 @@ class AccountGroupEditViewModel @Inject constructor(
     val accounts =
         combine(database.accountRepo.allWithCurrencyAndBalance, _accounts) { accounts, ids ->
             ids
-                .map { accounts.first { x -> x.account.id == it  } }
+                .map { accounts.first { x -> x.account.id == it } }
                 .map { accountUiModelFactory.create(it.account, it.currency) }
                 .toImmutableList()
         }.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
@@ -67,23 +69,21 @@ class AccountGroupEditViewModel @Inject constructor(
     }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    private var _changedFlow = MutableStateFlow(false)
-
-    val changed = _changedFlow.asStateFlow()
+    var changed by savedStateHandle.saveable { mutableStateOf(false) }
 
     fun setGroupId(id: UUID) {
         _idFlow.update { id }
-        _changedFlow.update { false }
+        changed = false
     }
 
     fun setName(value: String) {
         savedStateHandle["name"] = value
-        _changedFlow.update { true }
+        changed = true
     }
 
     fun addAccount(accountId: UUID) {
         savedStateHandle["accounts"] = _accounts.value + listOf(accountId)
-        _changedFlow.update { true }
+        changed = true
     }
 
     /**
@@ -91,16 +91,16 @@ class AccountGroupEditViewModel @Inject constructor(
      */
     fun deleteAccount(accountId: UUID) {
         savedStateHandle["accounts"] = _accounts.value.filter { it != accountId }
-        _changedFlow.update { true }
+        changed = true
     }
 
     fun applyOrder(value: List<UUID>) {
         savedStateHandle["accounts"] = value
-        _changedFlow.update { true }
+        changed = true
     }
 
     fun save() {
-        if (!_changedFlow.value)
+        if (!changed)
             return
 
         viewModelScope.launch {
@@ -128,12 +128,12 @@ class AccountGroupEditViewModel @Inject constructor(
             GlobalBus.post(DataChangeNotification("AccountsGroup", group))
         }
 
-        _changedFlow.update { false }
+        changed= false
     }
 
-    fun hadChanged(): Boolean = _changedFlow.value
-
-    fun discardChanges() = _changedFlow.update { false }
+    fun discardChanges() {
+        changed = false
+    }
 
     init {
         viewModelScope.launch {
@@ -143,7 +143,8 @@ class AccountGroupEditViewModel @Inject constructor(
                 .filterNotNull()
                 .collect { group ->
                     savedStateHandle["name"] = group.accountsGroup.name
-                    savedStateHandle["accounts"] = group.pairs.sortedBy { it.order }.map { it.accountId }
+                    savedStateHandle["accounts"] =
+                        group.pairs.sortedBy { it.order }.map { it.accountId }
                 }
         }
     }
