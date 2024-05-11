@@ -617,8 +617,6 @@
     <string name="account_group_edit_confirm_cancel">Закрыть редактор</string>
     <string name="account_group_edit_add_account">Добавить счет</string>
     <string name="account_group_edit_delete_account">Удалить</string>
-    <string name="account_group_edit_delete_account_undo">Отменить удаление счета [%1$s]</string>
-    <string name="account_group_edit_delete_account_undo_button">ОТМЕНИТЬ</string>
     <string name="account_group_delete_title">Удаление группы</string>
     <string name="account_group_delete_message">Удаление группы \"%1$s\" не повлияет на счета, находящиеся в ней</string>
     <string name="account_group_delete_button_yes">Удалить группу</string>

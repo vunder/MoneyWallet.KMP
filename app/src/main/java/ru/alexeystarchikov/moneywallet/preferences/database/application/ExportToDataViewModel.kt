@@ -10,6 +10,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,16 +26,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateAtEndOfDay
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapHelper
-import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
 import java.io.File
@@ -51,10 +53,11 @@ class ExportToDataViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle,
+    private val accountModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
-    private val _selectedAccount = MutableStateFlow<AccountWithCurrency?>(null)
+    private val _selectedAccount = MutableStateFlow<AccountUiModel?>(null)
     private val _dataExportStateFlow = MutableStateFlow<DataExportState>(DataExportState.None)
 
     val allAccounts = _allAccountsFlow.asStateFlow()
@@ -69,7 +72,10 @@ class ExportToDataViewModel @Inject constructor(
             list
                 .filter { showClosedAccounts || it.account.isOpen }
                 .onEach { it.currency.setPreserveDecimals(preserveDecimals) }
+                .map { accountModelFactory.create(it.account, it.currency) }
+                .toImmutableList()
         }
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val selectedAccount = combine(
         _selectedAccount,
@@ -80,10 +86,10 @@ class ExportToDataViewModel @Inject constructor(
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
-            database.accountDao.firstWithCurrency()!!
+            AccountUiModel.EMPTY
         )
 
-    fun setSelectedAccount(value: AccountWithCurrency) =
+    fun setSelectedAccount(value: AccountUiModel) =
         _selectedAccount.update { value }
 
     var startDate by savedStateHandle.saveable {
@@ -152,7 +158,7 @@ class ExportToDataViewModel @Inject constructor(
     fun launchCsvExport(context: Context) {
         val job = Job()
         val allAccounts = _allAccountsFlow.value
-        val account = _selectedAccount.value?.account ?: Account()
+        val account = _selectedAccount.value ?: AccountUiModel.EMPTY
 
         if (allAccounts)
             _dataExportStateFlow.update {
@@ -262,7 +268,7 @@ class ExportToDataViewModel @Inject constructor(
     fun launchExcelExport(context: Context) {
         val job = Job()
         val allAccounts = _allAccountsFlow.value
-        val account = _selectedAccount.value?.account ?: Account()
+        val account = _selectedAccount.value ?: AccountUiModel.EMPTY
 
         if (allAccounts)
             _dataExportStateFlow.update {

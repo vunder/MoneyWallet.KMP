@@ -35,7 +35,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditActivity
+import ru.alexeystarchikov.moneywallet.accounts.AccountGroupEditActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme

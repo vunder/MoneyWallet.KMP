@@ -29,23 +29,26 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Currency
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
 import java.util.UUID
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSelectDialog(
-    accounts: List<AccountWithCurrency>,
-    onSelect: (AccountWithCurrency) -> Unit,
+    accounts: ImmutableList<AccountUiModel>,
+    onSelect: (AccountUiModel) -> Unit,
     onDismiss: () -> Unit
 ) {
     var searchPattern by remember { mutableStateOf("") }
     val filteredAccounts = remember(searchPattern) {
-        accounts.filter { it.account.name.contains(searchPattern, ignoreCase = true) }
+        accounts.filter { it.name.contains(searchPattern, ignoreCase = true) }
     }
 
     AlertDialog(onDismissRequest = onDismiss) {
@@ -75,7 +78,7 @@ fun AccountSelectDialog(
                 item {
                     Spacer(modifier = Modifier.size(8.dp))
                 }
-                items(count = filteredAccounts.size, key = { filteredAccounts[it].account.id }) {
+                items(count = filteredAccounts.size, key = { filteredAccounts[it].id }) {
                     val item = filteredAccounts[it]
                     Row(
                         modifier = Modifier
@@ -87,12 +90,13 @@ fun AccountSelectDialog(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = item.account.name,
+                            text = item.name,
                             textAlign = TextAlign.Start
                         )
                         Text(
-                            text = item.currency.amountToText(item.account.balance),
-                            textAlign = TextAlign.End
+                            text = item.balance.text,
+                            textAlign = TextAlign.End,
+                            maxLines = 1
                         )
                     }
 //                if (it < filteredAccounts.size - 1)
@@ -108,16 +112,17 @@ fun AccountSelectDialog(
 private fun PreviewAccountSelectDialog() {
     AppTheme {
         AccountSelectDialog(
-            accounts = MutableList(150) { index ->
-                AccountWithCurrency().apply {
-                    account = Account(
-                        name = "My account ${index + 1}",
-                        balance = BigDecimal(10000 + Math.random() * 10000),
-                        id = UUID.randomUUID()
-                    )
-                    currency = Currency(suffix = "p.")
-                }
-            },
+            accounts = List(150) { index ->
+                val balance = BigDecimal(10000 + Math.random() * 10000)
+                AccountUiModel.GenericAccountUiModel(
+                    id = UUID.randomUUID(),
+                    name = "My account ${index + 1}",
+                    type = AccountType.Cash,
+                    balance = AccountBalance(balance, ((balance.toFloat() * 100).roundToInt() / 100.0).toString()),
+                    currencyCode = "USD",
+                    details = emptyList()
+                )
+            }.toImmutableList(),
             onSelect = {},
             onDismiss = {}
         )

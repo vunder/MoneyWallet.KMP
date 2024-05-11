@@ -121,7 +121,7 @@
             android:name="org.apache.http.legacy"
             android:required="false" />
 
-        <activity android:name=".accounts.groups.AccountGroupEditActivity" android:exported="false" />
+        <activity android:name=".accounts.AccountGroupEditActivity" android:exported="false" />
 
         <activity
             android:name=".calendar.CalendarViewActivity"

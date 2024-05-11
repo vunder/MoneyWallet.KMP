@@ -59,7 +59,7 @@ fun ExportToCsvDialog(
                 )
 
                 if (!allAccounts) {
-                    val accounts by viewModel.accounts.collectAsState(initial = emptyList())
+                    val accounts by viewModel.accounts.collectAsState()
                     val selectedAccount by viewModel.selectedAccount.collectAsState()
 
                     Spacer(modifier = Modifier.size(16.dp))
