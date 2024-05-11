@@ -131,8 +131,7 @@ fun AccountGroupEditScreen(
             onNameChange = viewModel::setName,
             accounts = accounts,
             onAddAccount = { showAddAccount = true },
-            onDeleteAccount = { viewModel.deleteAccount(it.id) },
-            onOrderChanged = { from, to -> viewModel.moveAccount(from, to) }
+            onDeleteAccount = { viewModel.deleteAccount(it.id) }
         )
     }
 }
