@@ -123,7 +123,10 @@ fun AccountGroupEditScreen(
                     }
                 } else {
                     viewModel.save()
-                    onGoBack()
+                    coroutineScope.launch {
+                        delay(100)
+                        onGoBack()
+                    }
                 }
             }) {
                 Icon(Icons.Default.Save, null)
