@@ -16,18 +16,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
+import java.util.UUID
 
 @Composable
 fun AccountFieldComponent(
-    selectedAccount: AccountWithCurrency,
-    accounts: List<AccountWithCurrency>,
-    onSelect: (AccountWithCurrency) -> Unit
+    selectedAccount: AccountUiModel,
+    accounts: ImmutableList<AccountUiModel>,
+    onSelect: (AccountUiModel) -> Unit
 ) {
     Column {
         Row(
@@ -35,7 +38,7 @@ fun AccountFieldComponent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(text = stringResource(id = R.string.AccountText))
-            Text(text = selectedAccount.currency.amountToText(selectedAccount.account.balance))
+            Text(text = selectedAccount.balance.text)
         }
         Box(modifier = Modifier.fillMaxWidth()) {
             var showAccountSelector by remember { mutableStateOf(false) }
@@ -45,7 +48,7 @@ fun AccountFieldComponent(
             ) {
                 Text(
                     modifier = Modifier.fillMaxWidth(),
-                    text = selectedAccount.account.name,
+                    text = selectedAccount.name,
                     textAlign = TextAlign.Start
                 )
             }
@@ -69,11 +72,15 @@ fun AccountFieldComponent(
 private fun PreviewAccountSelectComponent() {
     AppTheme {
         AccountFieldComponent(
-            selectedAccount = AccountWithCurrency().apply {
-                account = Account(name = "My account", balance = BigDecimal(103.2))
-                currency = Currency(suffix = "p.")
-            },
-            accounts = emptyList(),
+            selectedAccount = AccountUiModel.GenericAccountUiModel(
+                id = UUID.randomUUID(),
+                name = "My account",
+                type = AccountType.Cash,
+                balance = AccountBalance(BigDecimal(103.2), "$103.2"),
+                details = emptyList(),
+                currencyCode = ""
+            ),
+            accounts = persistentListOf(),
             onSelect = {}
         )
     }
