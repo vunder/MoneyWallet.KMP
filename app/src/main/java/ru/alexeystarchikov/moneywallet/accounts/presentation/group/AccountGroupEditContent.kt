@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,14 +14,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
@@ -45,7 +47,8 @@ fun AccountGroupEditContent(
     onNameChange: (String) -> Unit,
     accounts: ImmutableList<AccountUiModel>,
     onAddAccount: () -> Unit,
-    onDeleteAccount: (AccountUiModel) -> Unit
+    onDeleteAccount: (AccountUiModel) -> Unit,
+    onOrderChanged: (Int, Int) -> Unit
 ) {
     Column(modifier = modifier) {
         TextField(
@@ -58,12 +61,9 @@ fun AccountGroupEditContent(
 
         Spacer(Modifier.size(16.dp))
 
-        IconButton(onClick = onAddAccount) {
-            Icon(Icons.Default.Add, null)
-        }
         TextButton(onClick = onAddAccount) {
             Icon(Icons.Default.Add, null)
-            Text("dddfdfdfs")
+            Text(stringResource(id = R.string.account_group_edit_add_account))
         }
 
         Box(Modifier.fillMaxSize()) {
@@ -82,11 +82,13 @@ fun AccountGroupEditContent(
 //                )
 //            }
 
-            val list = remember { mutableStateListOf(*accounts.toTypedArray()) }
+            val list = remember(accounts) { mutableStateListOf(*accounts.toTypedArray()) }
             val reorderState = rememberReorderableLazyListState({ from, to ->
                 list.add(to.index, list.removeAt(from.index))
-                //onOrderChanged(from, to)
+                onOrderChanged(from.index, to.index)
             })
+
+            //account_group_edit_delete_account
 
             LazyColumn(
                 state = reorderState.listState,
@@ -99,16 +101,21 @@ fun AccountGroupEditContent(
                                 if (isDragging) 16.dp else 0.dp,
                                 label = "reorder"
                             )
-                        AccountItemComponent(
-                            modifier = Modifier
-                                .padding(16.dp)
-                                .animateItemPlacement()
-                                .shadow(elevation.value)
-                                .detectReorder(reorderState),
-                            item = it,
-                            onClick = { },
-                            onLongClick = { }
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().shadow(elevation.value).animateItemPlacement().padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AccountItemComponent(
+                                modifier = Modifier.weight(1f),
+                                item = it
+                            )
+                            Icon(
+                                modifier = Modifier
+                                    .detectReorder(reorderState),
+                                imageVector = Icons.Default.Menu,
+                                contentDescription = null
+                            )
+                        }
                     }
                 }
             }
@@ -125,7 +132,8 @@ private fun PreviewAccountGroupEditContent() {
             onNameChange = {},
             accounts = persistentListOf(),
             onAddAccount = {},
-            onDeleteAccount = {}
+            onDeleteAccount = {},
+            onOrderChanged = { _, _ -> }
         )
     }
 }

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.group
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -26,18 +25,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditViewModel
+import ru.alexeystarchikov.moneywallet.presentation.ui.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountGroupEditScreen(
     viewModel: AccountGroupEditViewModel,
-    onAddAccount: () -> Unit,
     onGoBack: () -> Unit
 ) {
     // val snackbarHostState = LocalSnackbarHostState.current
@@ -95,7 +93,6 @@ fun AccountGroupEditScreen(
         },
         floatingActionButton = {
             val localContext = LocalContext.current
-            val coroutineScope = rememberCoroutineScope()
 
             FloatingActionButton(onClick = {
                 if (viewModel.name.value.isEmpty()) {
@@ -111,15 +108,31 @@ fun AccountGroupEditScreen(
             }
         }
     ) { contentPadding ->
+        var showAddAccount by remember { mutableStateOf(false) }
+        val availableAccounts by viewModel.availableAccounts.collectAsState()
+
+        if (showAddAccount) {
+            AccountSelectDialog(
+                accounts = availableAccounts,
+                onSelect = {
+                    viewModel.addAccount(it.id)
+                    showAddAccount = false
+                },
+                onDismiss = { showAddAccount = false }
+            )
+        }
+
         val name by viewModel.name.collectAsState()
+        val accounts by viewModel.accounts.collectAsState()
 
         AccountGroupEditContent(
             modifier = Modifier.padding(contentPadding),
             name = name,
             onNameChange = viewModel::setName,
-            accounts = persistentListOf(),
-            onAddAccount = onAddAccount,
-            onDeleteAccount = { }
+            accounts = accounts,
+            onAddAccount = { showAddAccount = true },
+            onDeleteAccount = { viewModel.deleteAccount(it.id) },
+            onOrderChanged = { from, to -> viewModel.moveAccount(from, to) }
         )
     }
 }
