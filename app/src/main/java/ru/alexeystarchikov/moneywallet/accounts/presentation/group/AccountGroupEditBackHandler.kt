@@ -4,7 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import ru.alexeystarchikov.moneywallet.accounts.groups.AccountGroupEditViewModel
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 
 @Composable
 fun AccountGroupEditBackHandler(

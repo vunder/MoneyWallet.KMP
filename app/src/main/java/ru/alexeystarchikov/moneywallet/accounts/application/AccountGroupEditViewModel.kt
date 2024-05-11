@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts.groups
+package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
