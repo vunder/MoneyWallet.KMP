@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +32,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabaseResetHelper
+import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
@@ -122,6 +124,21 @@ fun DatabaseOtherPreferencesContent() {
                         .align(Alignment.Center)
                 )
             ResetDatabaseComponent { showDatabaseResetDialog = true }
+        }
+
+        if (viewModel.extendedPreferences) {
+            val coroutineScope = rememberCoroutineScope()
+            val snackBar = LocalSnackbarHostState.current
+
+            SettingsClickable(
+                name = stringResource(id = R.string.prefs_database_balance_reset),
+                description = stringResource(id = R.string.prefs_database_balance_reset_description)) {
+                viewModel.resetAccountsBalance()
+                snackBar.currentSnackbarData?.dismiss()
+                coroutineScope.launch {
+                    snackBar.showSnackbar(localContext.getString(R.string.prefs_database_balance_reset_completed))
+                }
+            }
         }
     }
 }

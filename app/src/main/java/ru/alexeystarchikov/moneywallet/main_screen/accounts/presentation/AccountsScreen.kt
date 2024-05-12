@@ -34,7 +34,7 @@ fun AccountsScreen(
     additionalActions: SnapshotStateMap<Int, @Composable (ColumnScope.() -> Unit)>,
     onCloseMenu: () -> Unit
 ) {
-    val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
+    val accounts by viewModel.accounts.collectAsState()
     var reorder by remember { mutableStateOf(false) }
     val viewAccounts by viewModel.showAccounts.collectAsState()
 

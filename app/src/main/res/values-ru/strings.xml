@@ -208,6 +208,9 @@
     <string name="prefs_database_reset_all_data">Удалить все данные</string>
     <string name="prefs_database_reset_images">Картинки</string>
     <string name="prefs_database_reset_complete">Данные удалены</string>
+    <string name="prefs_database_balance_reset">Сбросить баланс счетов</string>
+    <string name="prefs_database_balance_reset_description">Используйте для перерасчета баланса всех счетов</string>
+    <string name="prefs_database_balance_reset_completed">Операция завершена</string>
     <string name="prefs_database_autorun_check_title">Запускать проверку автоматически</string>
     <string name="prefs_database_autorun_check_description">Запускать проверку целостности базы данных автоматически приблизительно каждые два дня</string>
     <string name="prefs_database_check_title">Запустить проверку БД</string>

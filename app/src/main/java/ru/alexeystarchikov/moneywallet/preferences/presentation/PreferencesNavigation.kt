@@ -347,7 +347,7 @@ fun PreferencesNavigation(
             })
         ) {
             val accountListViewModel = hiltViewModel<AccountListViewModel>()
-            val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
+            val accounts by accountListViewModel.accounts.collectAsState()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
             AccountSelectDialogContent(accounts = accounts) { accountId ->
