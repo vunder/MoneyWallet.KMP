@@ -14,7 +14,7 @@ fun AccountBalanceComponent(balance: AccountBalance) {
         text = balance.text,
         style = MaterialTheme.typography.bodyMedium.copy(
             fontSize = 16.sp,
-            color = if (balance.value < BigDecimal.ZERO)
+            color = if (balance.value < BigDecimal.ZERO && balance.value.abs().toDouble() > 1e-6)
                 customColors.accountNegativeBalanceColor
             else
                 customColors.accountPositiveBalanceColor

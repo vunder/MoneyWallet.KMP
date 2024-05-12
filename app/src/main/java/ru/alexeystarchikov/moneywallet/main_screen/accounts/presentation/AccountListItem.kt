@@ -86,16 +86,7 @@ fun AccountListItem(
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
                 )
                 Spacer(Modifier.size(8.dp))
-                Text(
-                    text = item.balance.text,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 16.sp,
-                        color = if (item.balance.value < BigDecimal.ZERO)
-                            customColors.accountNegativeBalanceColor
-                        else
-                            customColors.accountPositiveBalanceColor
-                    )
-                )
+                AccountBalanceComponent(item.balance)
             }
         }
     }
