@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -124,5 +125,105 @@ class AccountUiModelFactoryImplUnitTest {
         val result = sut.create(Account(type = AccountType.Investments), Currency.UNKNOWN)
 
         Assertions.assertInstanceOf(AccountUiModel.GenericAccountUiModel::class.java, result)
+    }
+
+    @Test
+    fun should_has_zero_available_for_credit_card_without_limit() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.CreditCard, balance = BigDecimal(17)),
+            Currency.UNKNOWN
+        ) as AccountUiModel.CreditCardAccountUiModel
+
+        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
+    }
+
+    @Test
+    fun should_has_zero_available_for_credit_card_with_zero_limit() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.CreditCard, balance = BigDecimal(17), additionalInfo = Account.CREDIT_LIMIT_INFO + "=0"),
+            Currency.UNKNOWN
+        ) as AccountUiModel.CreditCardAccountUiModel
+
+        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
+    }
+
+    @Test
+    fun should_has_zero_available_for_credit_card_with_zero_like_negative_limit() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.CreditCard, balance = BigDecimal(17), additionalInfo = Account.CREDIT_LIMIT_INFO + "=-3.637978807091713E-12"),
+            Currency.UNKNOWN
+        ) as AccountUiModel.CreditCardAccountUiModel
+
+        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
+    }
+
+    @Test
+    fun should_has_zero_available_for_credit_card_with_zero_like_positive_limit() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.CreditCard, balance = BigDecimal(17), additionalInfo = Account.CREDIT_LIMIT_INFO + "=1.1641532182693481E-10"),
+            Currency.UNKNOWN
+        ) as AccountUiModel.CreditCardAccountUiModel
+
+        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
+    }
+
+    @Test
+    fun should_has_available_for_credit_card() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.CreditCard, balance = BigDecimal(-17), additionalInfo = Account.CREDIT_LIMIT_INFO + "=-50"),
+            Currency.UNKNOWN
+        ) as AccountUiModel.CreditCardAccountUiModel
+
+        Assertions.assertEquals(33.0, result.available.value.toDouble())
+    }
+
+    @Test
+    fun should_has_zero_available_for_debit_card_without_limit() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.DebitCard, balance = BigDecimal(17)),
+            Currency.UNKNOWN
+        ) as AccountUiModel.DebitCardAccountUiModel
+
+        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
+    }
+
+    @Test
+    fun should_has_zero_available_for_debit_card_with_zero_limit() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.DebitCard, balance = BigDecimal(17), additionalInfo = Account.OVERDRAFT_INFO + "=0"),
+            Currency.UNKNOWN
+        ) as AccountUiModel.DebitCardAccountUiModel
+
+        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
+    }
+
+    @Test
+    fun should_has_zero_available_for_debit_card_with_zero_like_negative_limit() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.DebitCard, balance = BigDecimal(17), additionalInfo = Account.OVERDRAFT_INFO + "=-3.637978807091713E-12"),
+            Currency.UNKNOWN
+        ) as AccountUiModel.DebitCardAccountUiModel
+
+        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
+    }
+
+    @Test
+    fun should_has_zero_available_for_debit_card_with_zero_like_positive_limit() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.DebitCard, balance = BigDecimal(17), additionalInfo = Account.OVERDRAFT_INFO + "=1.1641532182693481E-10"),
+            Currency.UNKNOWN
+        ) as AccountUiModel.DebitCardAccountUiModel
+
+        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
+    }
+
+    @Test
+    fun should_has_available_for_debit_card() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.DebitCard, balance = BigDecimal(5), additionalInfo = Account.OVERDRAFT_INFO + "=50"),
+            Currency.UNKNOWN
+        ) as AccountUiModel.DebitCardAccountUiModel
+
+        Assertions.assertEquals(55.0, result.available.value.toDouble())
     }
 }

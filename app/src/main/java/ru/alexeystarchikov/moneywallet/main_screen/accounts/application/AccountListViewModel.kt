@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
@@ -29,7 +28,6 @@ import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AccountListViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,

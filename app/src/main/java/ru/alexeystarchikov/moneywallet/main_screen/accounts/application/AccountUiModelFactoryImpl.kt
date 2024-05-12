@@ -29,6 +29,7 @@ class AccountUiModelFactoryImpl(
                     Account.CREDIT_LIMIT_INFO,
                     BigDecimal.ZERO
                 )
+                val hasCreditLimit = creditLimit.abs().toDouble() > 1e-6
                 val available =
                     (account.balance ?: BigDecimal.ZERO).subtract(creditLimit)
 
@@ -40,15 +41,20 @@ class AccountUiModelFactoryImpl(
                         account.balance ?: BigDecimal.ZERO,
                         currency.amountToText(account.balance)
                     ),
-                    available = if (creditLimit != BigDecimal.ZERO)
-                        AccountBalance(creditLimit, currency.amountToText(available))
+                    available = if (hasCreditLimit)
+                        AccountBalance(available, currency.amountToText(available))
                     else
                         AccountBalance.ZERO,
-                    creditUsage = if (creditLimit.compareTo(BigDecimal.ZERO) != 0)
+                    creditUsage = if (hasCreditLimit)
                         try {
-                            available.divide(creditLimit, currency.digits, RoundingMode.HALF_UP).abs().toFloat()
+                            available.divide(creditLimit, currency.digits, RoundingMode.HALF_UP)
+                                .abs().toFloat()
                         } catch (ex: Throwable) {
-                            CrashesHelper.logError(ex, "AccountUiModelFactoryImpl.CreditCard", mutableMapOf("info" to (account.additionalInfo ?: "")))
+                            CrashesHelper.logError(
+                                ex,
+                                "AccountUiModelFactoryImpl.CreditCard",
+                                mutableMapOf("info" to (account.additionalInfo ?: ""))
+                            )
                             null
                         }
                     else
@@ -66,7 +72,9 @@ class AccountUiModelFactoryImpl(
                     Account.OVERDRAFT_INFO,
                     BigDecimal.ZERO
                 )
+                val hasOverdraft = overdraft.abs().toDouble() > 1e-6
                 val balance = account.balance ?: BigDecimal.ZERO
+                val available = balance.add(overdraft)
                 AccountUiModel.DebitCardAccountUiModel(
                     id = account.id,
                     name = account.name,
@@ -75,11 +83,8 @@ class AccountUiModelFactoryImpl(
                         balance,
                         currency.amountToText(account.balance)
                     ),
-                    available = if (overdraft != BigDecimal.ZERO)
-                        AccountBalance(
-                            balance.add(overdraft),
-                            currency.amountToText(balance.add(overdraft))
-                        )
+                    available = if (hasOverdraft)
+                        AccountBalance(available, currency.amountToText(available))
                     else
                         AccountBalance.ZERO,
                     isOpen = account.isOpen,
