@@ -165,8 +165,8 @@ fun AppAboutContent(
                             modifier = Modifier
                                 .size(80.dp)
                                 .padding(end = 8.dp)
-                                .clickable { AppAboutHelpers.openFbPage(localContext) },
-                            painter = painterResource(R.drawable.social_fb),
+                                .clickable { AppAboutHelpers.openVkPage(localContext) },
+                            painter = painterResource(R.drawable.social_vk),
                             contentDescription = null
                         )
                     else
@@ -174,8 +174,8 @@ fun AppAboutContent(
                             modifier = Modifier
                                 .size(80.dp)
                                 .padding(end = 8.dp)
-                                .clickable { AppAboutHelpers.openVkPage(localContext) },
-                            painter = painterResource(R.drawable.social_vk),
+                                .clickable { AppAboutHelpers.openFbPage(localContext) },
+                            painter = painterResource(R.drawable.social_fb),
                             contentDescription = null
                         )
                 }
