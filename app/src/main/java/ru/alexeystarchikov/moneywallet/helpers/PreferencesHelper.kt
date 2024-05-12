@@ -430,7 +430,17 @@ object PreferencesHelper {
                 }
             }
         }
-        sharedPreferences.edit { putInt(PREFS_VERSION, 17) }
+        if (version < 18) {
+            try {
+                sharedPreferences.getBoolean(AUTORUN_DATABASE_CHECK, false)
+            } catch (ignore: Throwable) {
+                sharedPreferences.edit {
+                    remove(AUTORUN_DATABASE_CHECK)
+                }
+            }
+        }
+
+        sharedPreferences.edit { putInt(PREFS_VERSION, 18) }
     }
 
     fun readyToRestore(context: Context) {

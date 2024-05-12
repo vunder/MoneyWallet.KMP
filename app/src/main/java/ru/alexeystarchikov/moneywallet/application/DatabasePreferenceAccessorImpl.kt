@@ -72,9 +72,9 @@ class DatabasePreferenceAccessorImpl(context: Context) : DatabasePreferenceAcces
         set(value) {
             _preferences.edit {
                 if (value.isNullOrBlank())
-                    remove(PreferencesHelper.AUTORUN_DATABASE_CHECK)
+                    remove(PreferencesHelper.RESET_DATABASE_SETTINGS)
                 else
-                    putString(PreferencesHelper.AUTORUN_DATABASE_CHECK, value)
+                    putString(PreferencesHelper.RESET_DATABASE_SETTINGS, value)
             }
         }
     override val resetDatabaseSettingsFlow: Flow<String?>
