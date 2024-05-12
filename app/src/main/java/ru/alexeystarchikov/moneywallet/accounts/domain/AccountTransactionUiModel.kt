@@ -38,7 +38,7 @@ sealed interface AccountTransactionUiModel {
         val otherAccountName: String? = null,
         val otherAccountType: AccountType? = null,
         val tags: List<String>? = null,
-        val balance: AccountBalance = AccountBalance.ZERO
+        val balance: AccountBalance? = null
     ) : AccountTransactionUiModel {
         companion object {
             fun from(
@@ -48,7 +48,7 @@ sealed interface AccountTransactionUiModel {
                 dateProvider: (Date) -> String,
                 timeProvider: (Date) -> String,
                 memoProcessor: MemoProcessor,
-                balance: AccountBalance,
+                balance: AccountBalance?,
                 hasReceiver: Boolean = true,
                 hasProject: Boolean = true,
                 hasMemo: Boolean = true,

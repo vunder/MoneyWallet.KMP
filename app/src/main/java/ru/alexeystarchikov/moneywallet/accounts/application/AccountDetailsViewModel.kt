@@ -127,9 +127,9 @@ class AccountDetailsViewModel @Inject constructor(
                 enablePlaceholders = true,
                 pageSize = 100
             )
-            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow.map { x -> x to (it.second.isEmpty() && it.third.isNone) }
         }
-        .map { pagingData ->
+        .map { (pagingData, hasNoFilter) ->
             val dateFormat = SimpleDateFormat(
                 transactionPrefsAccessor.dateFormat,
                 Locale.getDefault()
@@ -181,7 +181,7 @@ class AccountDetailsViewModel @Inject constructor(
                         dateProvider,
                         timeProvider,
                         memoProcessor,
-                        balance = AccountBalance(balance, it.currency.amountToText(balance)),
+                        balance = if (hasNoFilter) AccountBalance(balance, it.currency.amountToText(balance)) else null,
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
@@ -205,7 +205,7 @@ class AccountDetailsViewModel @Inject constructor(
                         dateProvider,
                         timeProvider,
                         memoProcessor,
-                        balance = AccountBalance(balance, it.currency.amountToText(balance)),
+                        balance = if (hasNoFilter) AccountBalance(balance, it.currency.amountToText(balance)) else null,
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
