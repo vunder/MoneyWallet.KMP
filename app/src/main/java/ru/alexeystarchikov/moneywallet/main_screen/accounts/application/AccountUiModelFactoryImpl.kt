@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -43,8 +44,13 @@ class AccountUiModelFactoryImpl(
                         AccountBalance(creditLimit, currency.amountToText(available))
                     else
                         AccountBalance.ZERO,
-                    creditUsage = if (creditLimit != BigDecimal.ZERO)
-                        available.divide(creditLimit, currency.digits, RoundingMode.HALF_UP).abs().toFloat()
+                    creditUsage = if (creditLimit.compareTo(BigDecimal.ZERO) != 0)
+                        try {
+                            available.divide(creditLimit, currency.digits, RoundingMode.HALF_UP).abs().toFloat()
+                        } catch (ex: Throwable) {
+                            CrashesHelper.logError(ex, "AccountUiModelFactoryImpl.CreditCard", mutableMapOf("info" to (account.additionalInfo ?: "")))
+                            null
+                        }
                     else
                         null,
                     isOpen = account.isOpen,
