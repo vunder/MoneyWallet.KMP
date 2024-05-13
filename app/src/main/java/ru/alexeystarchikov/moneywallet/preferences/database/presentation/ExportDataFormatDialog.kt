@@ -120,7 +120,7 @@ fun ExportDataFormatDialog(
                         modifier = Modifier.width(100.dp),
                         value = sampleDecimalSeparator,
                         onValueChange = { sampleDecimalSeparator = it },
-                        maxLines = 1,
+                        singleLine = true,
                         isError = sampleDecimalSeparator.isEmpty(),
                         supportingText = {
                             if (sampleDecimalSeparator.isEmpty())
@@ -131,7 +131,7 @@ fun ExportDataFormatDialog(
                         modifier = Modifier.width(100.dp),
                         value = sampleGroupSeparator,
                         onValueChange = { sampleGroupSeparator = it },
-                        maxLines = 1,
+                        singleLine = true,
                         isError = sampleGroupSeparator.isEmpty(),
                         supportingText = {
                             if (sampleGroupSeparator.isEmpty())
