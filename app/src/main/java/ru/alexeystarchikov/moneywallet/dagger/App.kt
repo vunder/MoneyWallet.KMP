@@ -160,8 +160,11 @@ open class App : Application(),
     val activity: Activity?
         get() = mActivity?.get()
 
+    private var createdActivityHash = 0
+
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
         mActivity = WeakReference(activity)
+        createdActivityHash = activity.hashCode()
     }
 
     override fun onActivityStarted(activity: Activity) {
@@ -186,7 +189,7 @@ open class App : Application(),
                     val orientationChanged = resources.configuration.orientation != prevOrientation
                     appPreferences.edit().putInt("ORIENTATION", resources.configuration.orientation)
                         .apply()
-                    if (fragments.isEmpty() || hasPinDialog || preferenceAccessor.lockInBackground
+                    if (hasPinDialog || preferenceAccessor.lockInBackground || activity.hashCode() == createdActivityHash
                         && !orientationChanged
                     ) {
                         CoroutineScope(Dispatchers.Main).launch {
@@ -218,6 +221,7 @@ open class App : Application(),
             createRateAppReminder(activity)
         }
         ++activitiesRunning
+        createdActivityHash = 0
     }
 
     override fun onActivityResumed(activity: Activity) {
