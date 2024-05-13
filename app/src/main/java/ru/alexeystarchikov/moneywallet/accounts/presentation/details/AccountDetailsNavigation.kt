@@ -145,7 +145,14 @@ fun AccountDetailsNavigation(
                     }
                 },
                 onMatchBalance = { navController.navigate(AccountDetailsScreen.MatchBalanceConfirmation.route) },
-                onProjection = { AccountProjectionActivity.newIntent(localContext, accountId) },
+                onProjection = {
+                    localContext.startActivity(
+                        AccountProjectionActivity.newIntent(
+                            localContext,
+                            accountId
+                        )
+                    )
+                },
                 onEdit = { accountType ->
                     val accountEditIntent =
                         AccountEditActivity.newIntent(localContext, accountId, accountType)

@@ -14,12 +14,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountEditActivity
-import ru.alexeystarchikov.moneywallet.accounts.AccountProjectionActivity
 import ru.alexeystarchikov.moneywallet.accounts.AccountGroupEditActivity
+import ru.alexeystarchikov.moneywallet.accounts.AccountProjectionActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
