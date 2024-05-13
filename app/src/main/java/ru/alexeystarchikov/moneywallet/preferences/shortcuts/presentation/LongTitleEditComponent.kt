@@ -23,7 +23,7 @@ fun LongTitleEditComponent(
         label = { Text(stringResource(id = R.string.prefs_shortcuts_edit_long_title)) },
         value = value,
         onValueChange = onChange,
-        maxLines = 1,
+        singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         isError = value.isEmpty(),
         supportingText = {

@@ -171,7 +171,7 @@ fun AccountEditContent(
             value = name,
             onValueChange = onNameChange,
             label = { Text(stringResource(id = R.string.account_edit_name)) },
-            maxLines = 1
+            singleLine = true
         )
 
         Spacer(Modifier.size(16.dp))
@@ -280,7 +280,7 @@ fun AccountEditContent(
                     isError = gracePeriodError.isNotEmpty(),
                     supportingText = { Text(gracePeriodError) },
                     label = { Text(stringResource(id = R.string.account_credit_card_grace_period)) },
-                    maxLines = 1,
+                    singleLine = true,
                     keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
                 )
 
@@ -308,7 +308,7 @@ fun AccountEditContent(
                     isError = gracePeriodDayError.isNotEmpty(),
                     supportingText = { Text(gracePeriodDayError) },
                     label = { Text(stringResource(id = R.string.account_credit_card_grace_period_day)) },
-                    maxLines = 1,
+                    singleLine = true,
                     keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
                 )
             }

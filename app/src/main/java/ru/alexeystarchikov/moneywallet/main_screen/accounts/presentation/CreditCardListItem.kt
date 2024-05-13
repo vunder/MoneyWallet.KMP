@@ -90,7 +90,7 @@ fun CreditCardListItem(
                         text = item.available.text,
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontSize = 12.sp,
-                            color = if (item.balance.value < BigDecimal.ZERO)
+                            color = if (item.balance.value < BigDecimal.ZERO && item.balance.value.abs().toDouble() > 1e-6)
                                 customColors.accountNegativeBalanceColor
                             else
                                 customColors.accountPositiveBalanceColor

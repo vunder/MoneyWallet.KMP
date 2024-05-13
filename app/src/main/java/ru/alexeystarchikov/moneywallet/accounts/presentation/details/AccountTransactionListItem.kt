@@ -274,17 +274,19 @@ fun AccountTransactionListItem(
                     }
                 )
             )
-            Text(
-                text = item.balance.text,
-                fontSize = 11.sp,
-                lineHeight = 13.sp,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = if (item.balance.value < BigDecimal.ZERO)
-                        customColors.accountNegativeBalanceColor
-                    else
-                        customColors.accountPositiveBalanceColor
-                ),
-            )
+            item.balance?.let {
+                Text(
+                    text = it.text,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = if (it.value < BigDecimal.ZERO && it.value.abs().toDouble() > 1e-6)
+                            customColors.accountNegativeBalanceColor
+                        else
+                            customColors.accountPositiveBalanceColor
+                    ),
+                )
+            }
         }
     }
 }

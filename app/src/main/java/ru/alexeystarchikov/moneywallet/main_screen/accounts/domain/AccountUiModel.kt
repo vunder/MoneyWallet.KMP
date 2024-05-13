@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.domain
 import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
-import java.math.BigDecimal
 import java.util.UUID
 
 @Immutable

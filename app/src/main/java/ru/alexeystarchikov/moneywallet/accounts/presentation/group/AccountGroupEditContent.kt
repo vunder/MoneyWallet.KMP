@@ -60,7 +60,7 @@ fun AccountGroupEditContent(
             value = name,
             onValueChange = onNameChange,
             label = { Text(stringResource(id = R.string.account_group_edit_name)) },
-            maxLines = 1
+            singleLine = true
         )
 
         Spacer(Modifier.size(16.dp))

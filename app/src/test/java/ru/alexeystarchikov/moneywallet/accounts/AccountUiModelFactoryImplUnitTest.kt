@@ -14,6 +14,8 @@ import org.junit.Rule
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -137,30 +139,15 @@ class AccountUiModelFactoryImplUnitTest {
         Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
     }
 
-    @Test
-    fun should_has_zero_available_for_credit_card_with_zero_limit() = runTest {
+    @ParameterizedTest
+    @ValueSource(strings = ["0", "0.0", "-3.637978807091713E-12", "1.1641532182693481E-10"])
+    fun should_has_zero_available_for_credit_card_with_zero_limit(value: String) = runTest {
         val result = sut.create(
-            Account(type = AccountType.CreditCard, balance = BigDecimal(17), additionalInfo = Account.CREDIT_LIMIT_INFO + "=0"),
-            Currency.UNKNOWN
-        ) as AccountUiModel.CreditCardAccountUiModel
-
-        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
-    }
-
-    @Test
-    fun should_has_zero_available_for_credit_card_with_zero_like_negative_limit() = runTest {
-        val result = sut.create(
-            Account(type = AccountType.CreditCard, balance = BigDecimal(17), additionalInfo = Account.CREDIT_LIMIT_INFO + "=-3.637978807091713E-12"),
-            Currency.UNKNOWN
-        ) as AccountUiModel.CreditCardAccountUiModel
-
-        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
-    }
-
-    @Test
-    fun should_has_zero_available_for_credit_card_with_zero_like_positive_limit() = runTest {
-        val result = sut.create(
-            Account(type = AccountType.CreditCard, balance = BigDecimal(17), additionalInfo = Account.CREDIT_LIMIT_INFO + "=1.1641532182693481E-10"),
+            Account(
+                type = AccountType.CreditCard,
+                balance = BigDecimal(17),
+                additionalInfo = Account.CREDIT_LIMIT_INFO + "=" + value
+            ),
             Currency.UNKNOWN
         ) as AccountUiModel.CreditCardAccountUiModel
 
@@ -170,7 +157,11 @@ class AccountUiModelFactoryImplUnitTest {
     @Test
     fun should_has_available_for_credit_card() = runTest {
         val result = sut.create(
-            Account(type = AccountType.CreditCard, balance = BigDecimal(-17), additionalInfo = Account.CREDIT_LIMIT_INFO + "=-50"),
+            Account(
+                type = AccountType.CreditCard,
+                balance = BigDecimal(-17),
+                additionalInfo = Account.CREDIT_LIMIT_INFO + "=-50"
+            ),
             Currency.UNKNOWN
         ) as AccountUiModel.CreditCardAccountUiModel
 
@@ -187,30 +178,15 @@ class AccountUiModelFactoryImplUnitTest {
         Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
     }
 
-    @Test
-    fun should_has_zero_available_for_debit_card_with_zero_limit() = runTest {
+    @ParameterizedTest
+    @ValueSource(strings = ["0", "0.0", "-3.637978807091713E-12", "1.1641532182693481E-10"])
+    fun should_has_zero_available_for_debit_card_with_zero_limit(value: String) = runTest {
         val result = sut.create(
-            Account(type = AccountType.DebitCard, balance = BigDecimal(17), additionalInfo = Account.OVERDRAFT_INFO + "=0"),
-            Currency.UNKNOWN
-        ) as AccountUiModel.DebitCardAccountUiModel
-
-        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
-    }
-
-    @Test
-    fun should_has_zero_available_for_debit_card_with_zero_like_negative_limit() = runTest {
-        val result = sut.create(
-            Account(type = AccountType.DebitCard, balance = BigDecimal(17), additionalInfo = Account.OVERDRAFT_INFO + "=-3.637978807091713E-12"),
-            Currency.UNKNOWN
-        ) as AccountUiModel.DebitCardAccountUiModel
-
-        Assertions.assertEquals(BigDecimal.ZERO, result.available.value)
-    }
-
-    @Test
-    fun should_has_zero_available_for_debit_card_with_zero_like_positive_limit() = runTest {
-        val result = sut.create(
-            Account(type = AccountType.DebitCard, balance = BigDecimal(17), additionalInfo = Account.OVERDRAFT_INFO + "=1.1641532182693481E-10"),
+            Account(
+                type = AccountType.DebitCard,
+                balance = BigDecimal(17),
+                additionalInfo = Account.OVERDRAFT_INFO + "=" + value
+            ),
             Currency.UNKNOWN
         ) as AccountUiModel.DebitCardAccountUiModel
 
@@ -220,10 +196,45 @@ class AccountUiModelFactoryImplUnitTest {
     @Test
     fun should_has_available_for_debit_card() = runTest {
         val result = sut.create(
-            Account(type = AccountType.DebitCard, balance = BigDecimal(5), additionalInfo = Account.OVERDRAFT_INFO + "=50"),
+            Account(
+                type = AccountType.DebitCard,
+                balance = BigDecimal(5),
+                additionalInfo = Account.OVERDRAFT_INFO + "=50"
+            ),
             Currency.UNKNOWN
         ) as AccountUiModel.DebitCardAccountUiModel
 
         Assertions.assertEquals(55.0, result.available.value.toDouble())
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = [0.0, -3.637978807091713E-12, 1.1641532182693481E-10])
+    fun should_has_owe_null_for_loan_when_balance_is_zero(value: Double) = runTest {
+        val result = sut.create(
+            Account(type = AccountType.Loan, balance = BigDecimal(value)),
+            Currency.UNKNOWN
+        ) as AccountUiModel.LoanAccountUiModel
+
+        Assertions.assertNull(result.owe)
+    }
+
+    @Test
+    fun should_has_owe_true_for_loan_when_balance_is_positive() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.Loan, balance = BigDecimal(123)),
+            Currency.UNKNOWN
+        ) as AccountUiModel.LoanAccountUiModel
+
+        Assertions.assertTrue(result.owe!!)
+    }
+
+    @Test
+    fun should_has_owe_true_for_loan_when_balance_is_negative() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.Loan, balance = BigDecimal(-123)),
+            Currency.UNKNOWN
+        ) as AccountUiModel.LoanAccountUiModel
+
+        Assertions.assertFalse(result.owe!!)
     }
 }
