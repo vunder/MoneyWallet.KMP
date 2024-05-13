@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.AccountGroupEditActivity
+import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -104,47 +105,14 @@ fun AccountGroupsContentScreen(
                     )
                 }
                 items(items = group.accounts, key = { "${group.id}_${it.id}" }) {
-                    when (it) {
-                        is AccountUiModel.CreditCardAccountUiModel ->
-                            CreditCardListItem(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .animateItemPlacement(),
-                                item = it,
-                                onClick = { onAccountClick(it) },
-                                onLongClick = { onAccountLongClick(it) }
-                            )
-
-                        is AccountUiModel.DebitCardAccountUiModel ->
-                            DebitCardListItem(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .animateItemPlacement(),
-                                item = it,
-                                onClick = { onAccountClick(it) },
-                                onLongClick = { onAccountLongClick(it) }
-                            )
-
-                        is AccountUiModel.LoanAccountUiModel ->
-                            LoanListItem(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .animateItemPlacement(),
-                                item = it,
-                                onClick = { onAccountClick(it) },
-                                onLongClick = { onAccountLongClick(it) }
-                            )
-
-                        else ->
-                            AccountListItem(
-                                modifier = Modifier
-                                    .padding(16.dp)
-                                    .animateItemPlacement(),
-                                item = it,
-                                onClick = { onAccountClick(it) },
-                                onLongClick = { onAccountLongClick(it) }
-                            )
-                    }
+                    AccountItemComponent(
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .animateItemPlacement(),
+                        item = it,
+                        onClick = { onAccountClick(it) },
+                        onLongClick = { onAccountLongClick(it) }
+                    )
                 }
             }
         }
