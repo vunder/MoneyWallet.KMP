@@ -22,6 +22,8 @@ class AccountUiModelFactoryImpl(
         val hasProjection = database.accountDao.hasProjection(account.id).first()
         val useCase = accountDetailsFactory.get(account.type)
         val details = useCase(account, currency)
+        val balance = account.balance ?: BigDecimal.ZERO
+
         return when (account.type) {
             AccountType.CreditCard -> {
                 val creditLimit = AccountHelper.getValue(
@@ -73,7 +75,6 @@ class AccountUiModelFactoryImpl(
                     BigDecimal.ZERO
                 )
                 val hasOverdraft = overdraft.abs().toDouble() > 1e-6
-                val balance = account.balance ?: BigDecimal.ZERO
                 val available = balance.add(overdraft)
                 AccountUiModel.DebitCardAccountUiModel(
                     id = account.id,
@@ -94,19 +95,28 @@ class AccountUiModelFactoryImpl(
                 )
             }
 
-            AccountType.Loan -> AccountUiModel.LoanAccountUiModel(
-                id = account.id,
-                name = account.name,
-                image = account.image,
-                balance = AccountBalance(
-                    account.balance ?: BigDecimal.ZERO,
-                    currency.amountToText(account.balance)
-                ),
-                isOpen = account.isOpen,
-                hasProjection = hasProjection,
-                currencyCode = currency.isoCode,
-                details = details
-            )
+            AccountType.Loan -> {
+                AccountUiModel.LoanAccountUiModel(
+                    id = account.id,
+                    name = account.name,
+                    image = account.image,
+                    balance = AccountBalance(
+                        account.balance ?: BigDecimal.ZERO,
+                        currency.amountToText(account.balance)
+                    ),
+                    isOpen = account.isOpen,
+                    hasProjection = hasProjection,
+                    currencyCode = currency.isoCode,
+                    details = details,
+                    owe = when {
+                        balance.abs().toDouble() < 1e-6 -> null
+                        balance > BigDecimal.ZERO -> true
+                        balance < BigDecimal.ZERO -> false
+                        else -> null
+                    }
+
+                )
+            }
 
             else -> AccountUiModel.GenericAccountUiModel(
                 id = account.id,
