@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +33,9 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.UUID
 
@@ -88,11 +90,8 @@ fun AccountMenuBottomSheet(
                     tint = MaterialTheme.colorScheme.primary
                 )
         }
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 8.dp),
-            thickness = 2.dp
-        )
-        Spacer(Modifier.size(6.dp))
+        BottomSheetDivider()
+
         if (item.hasProjection)
             BottomSheetItem(
                 text = stringResource(id = R.string.account_details_projection),
@@ -109,30 +108,8 @@ fun AccountMenuBottomSheet(
             icon = Icons.Default.Delete,
             onClick = onDeleteClick
         )
-        Spacer(Modifier.size(8.dp))
-    }
-}
 
-
-@Composable
-fun BottomSheetItem(
-    text: String,
-    icon: ImageVector,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick() }
-            .padding(12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, null)
-        Spacer(Modifier.size(8.dp))
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyLarge
-        )
+        BottomSheetSystemSpacer()
     }
 }
 

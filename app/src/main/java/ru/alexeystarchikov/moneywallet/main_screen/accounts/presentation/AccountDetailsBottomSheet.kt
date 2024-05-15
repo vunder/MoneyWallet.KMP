@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -23,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,11 +57,8 @@ fun AccountDetailsBottomSheet(
                 text = "${item.name} [${item.currencyCode}]"
             )
         }
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 8.dp),
-            thickness = 2.dp
-        )
-        Spacer(Modifier.size(6.dp))
+        BottomSheetDivider()
+
         LazyColumn {
             items(items = item.details) {
                 Column(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp)) {

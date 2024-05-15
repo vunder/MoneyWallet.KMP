@@ -2,11 +2,9 @@ package ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -51,12 +49,13 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ContextMenuItem
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleExecutionDialog
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleSkipDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
@@ -186,7 +185,7 @@ fun ScheduleContent(
                 dragHandle = { }
             ) {
                 // edit
-                ContextMenuItem(
+                BottomSheetItem(
                     icon = Icons.Default.Edit,
                     text = stringResource(id = R.string.budget_edit),
                     onClick = {
@@ -200,7 +199,7 @@ fun ScheduleContent(
                     }
                 )
                 // execute
-                ContextMenuItem(
+                BottomSheetItem(
                     icon = Icons.Default.PlayArrow,
                     text = stringResource(id = R.string.schedule_execute),
                     onClick = {
@@ -213,7 +212,7 @@ fun ScheduleContent(
                     }
                 )
                 // edit & execute
-                ContextMenuItem(
+                BottomSheetItem(
                     icon = Icons.Default.Edit,
                     text = stringResource(id = R.string.schedule_edit_and_execute),
                     onClick = {
@@ -226,7 +225,7 @@ fun ScheduleContent(
                     }
                 )
                 // skip
-                ContextMenuItem(
+                BottomSheetItem(
                     icon = Icons.Default.ChevronRight,
                     text = stringResource(id = R.string.schedule_skip),
                     onClick = {
@@ -235,7 +234,7 @@ fun ScheduleContent(
                     }
                 )
                 // postpone
-                ContextMenuItem(
+                BottomSheetItem(
                     icon = Icons.Default.SkipNext,
                     text = stringResource(id = R.string.schedule_postpone),
                     onClick = {
@@ -244,7 +243,7 @@ fun ScheduleContent(
                     }
                 )
                 // delete
-                ContextMenuItem(
+                BottomSheetItem(
                     icon = Icons.Default.Delete,
                     text = stringResource(id = R.string.budget_delete),
                     onClick = {
@@ -253,7 +252,7 @@ fun ScheduleContent(
                     }
                 )
                 // duplicate
-                ContextMenuItem(
+                BottomSheetItem(
                     icon = Icons.Default.ContentCopy,
                     text = stringResource(id = R.string.transaction_duplicate),
                     onClick = {
@@ -268,7 +267,7 @@ fun ScheduleContent(
                     }
                 )
                 // history
-                ContextMenuItem(
+                BottomSheetItem(
                     icon = Icons.AutoMirrored.Default.List,
                     text = stringResource(id = R.string.schedule_show_history),
                     onClick = {
@@ -282,7 +281,7 @@ fun ScheduleContent(
                     }
                 )
 
-                Spacer(Modifier.size(12.dp))
+                BottomSheetSystemSpacer()
             }
         }
 

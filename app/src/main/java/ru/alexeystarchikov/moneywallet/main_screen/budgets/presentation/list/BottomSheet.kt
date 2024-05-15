@@ -1,19 +1,10 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -29,6 +20,9 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
 import java.util.UUID
@@ -59,51 +53,32 @@ fun BottomSheet(
             text = budget.name
         )
 
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
-            thickness = 2.dp
-        )
+        BottomSheetDivider()
 
         val scope = rememberCoroutineScope()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    scope.launch {
-                        modalBottomSheetState.hide()
-                        onEdit(budget.id)
-                    }
+        BottomSheetItem(
+            icon = Icons.Default.Edit,
+            text = stringResource(id = R.string.budget_edit),
+            onClick = {
+                scope.launch {
+                    modalBottomSheetState.hide()
+                    onEdit(budget.id)
                 }
-                .padding(12.dp)
-        ) {
-            Icon(Icons.Default.Edit, contentDescription = null)
-            Text(
-                modifier = Modifier.padding(start = 8.dp),
-                fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.onSurface,
-                text = stringResource(id = R.string.budget_edit)
-            )
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    scope.launch {
-                        modalBottomSheetState.hide()
-                        onDelete(budget.id, budget.name)
-                    }
+            }
+        )
+
+        BottomSheetItem(
+            icon = Icons.Default.Delete,
+            text = stringResource(id = R.string.budget_delete),
+            onClick = {
+                scope.launch {
+                    modalBottomSheetState.hide()
+                    onDelete(budget.id, budget.name)
                 }
-                .padding(12.dp)
-        ) {
-            Icon(Icons.Default.Delete, contentDescription = null)
-            Text(
-                modifier = Modifier.padding(start = 8.dp),
-                fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.onSurface,
-                text = stringResource(id = R.string.budget_delete)
-            )
-        }
-        Spacer(Modifier.size(12.dp))
+            }
+        )
+
+        BottomSheetSystemSpacer()
     }
 }
 

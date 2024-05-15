@@ -2,10 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
 import android.app.Activity
 import android.util.Log
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDownload
@@ -13,11 +9,8 @@ import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileCopy
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,6 +43,9 @@ import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupMo
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.io.File
 import java.io.FileInputStream
@@ -186,7 +182,7 @@ fun FileBottomSheetDialog(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = modalBottomSheetState,
-        dragHandle = { BottomSheetDefaults.DragHandle() }
+        dragHandle = { }
     ) {
         Text(
             modifier = Modifier
@@ -199,86 +195,47 @@ fun FileBottomSheetDialog(
             text = filename
         )
 
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
-            thickness = 2.dp
-        )
+        BottomSheetDivider()
 
-        Column(modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
+        BottomSheetItem(
+            onClick = {
                 scope.launch {
                     modalBottomSheetState.hide()
                     onDismiss()
                     onBackup()
                 }
-            }
-            .padding(16.dp)
-        ) {
-            Row {
-                Icon(Icons.Default.CloudUpload, null)
-                Text(
-                    modifier = Modifier.padding(start = 20.dp),
-                    text = stringResource(id = R.string.prefs_backup),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 16.sp
-                )
-            }
-            Text(
-                text = stringResource(id = R.string.prefs_database_saved_backups_file_backup_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 14.sp
-            )
-        }
-        Column(modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
+            },
+            icon = Icons.Default.CloudUpload,
+            text = stringResource(id = R.string.prefs_backup),
+            description = stringResource(id = R.string.prefs_database_saved_backups_file_backup_description)
+        )
+
+        BottomSheetItem(
+            onClick = {
                 scope.launch {
                     modalBottomSheetState.hide()
                     onDismiss()
                     onUpload()
                 }
-            }
-            .padding(16.dp)
-        ) {
-            Row {
-                Icon(Icons.Default.CloudDownload, null)
-                Text(
-                    modifier = Modifier.padding(start = 20.dp),
-                    text = stringResource(id = R.string.prefs_database_saved_backups_file_upload),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 16.sp
-                )
-            }
-            Text(
-                text = stringResource(id = R.string.prefs_database_saved_backups_file_upload_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 14.sp
-            )
-        }
-        Column(modifier = Modifier
-            .fillMaxWidth()
-            .clickable {
+            },
+            icon = Icons.Default.CloudDownload,
+            text = stringResource(id = R.string.prefs_database_saved_backups_file_upload),
+            description = stringResource(id = R.string.prefs_database_saved_backups_file_upload_description)
+        )
+
+        BottomSheetItem(
+            onClick = {
                 scope.launch {
                     modalBottomSheetState.hide()
                     onDismiss()
                     onDelete()
                 }
-            }
-            .padding(16.dp)
-        ) {
-            Row {
-                Icon(Icons.Default.Delete, null)
-                Text(
-                    modifier = Modifier.padding(start = 20.dp),
-                    text = stringResource(id = R.string.budget_delete),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontSize = 16.sp
-                )
-            }
-        }
+            },
+            icon = Icons.Default.Delete,
+            text = stringResource(id = R.string.budget_delete)
+        )
+
+        BottomSheetSystemSpacer()
     }
 }
 

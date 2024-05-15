@@ -2,10 +2,8 @@ package ru.alexeystarchikov.moneywallet.Reports.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -13,9 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -40,6 +36,9 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -197,7 +196,7 @@ fun BottomSheet(
     ModalBottomSheet(
         onDismissRequest = { onDismiss() },
         sheetState = modalBottomSheetState,
-        dragHandle = { BottomSheetDefaults.DragHandle() }
+        dragHandle = { }
     ) {
         Text(
             modifier = Modifier
@@ -210,31 +209,21 @@ fun BottomSheet(
             text = presenter.name
         )
 
-        HorizontalDivider(
-            modifier = Modifier.padding(vertical = 6.dp, horizontal = 8.dp),
-            thickness = 2.dp
-        )
+        BottomSheetDivider()
 
         val scope = rememberCoroutineScope()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
+        BottomSheetItem(
+            icon = Icons.Default.Delete,
+            text = stringResource(id = R.string.receiver_delete),
+            onClick = {
                     scope.launch {
                         modalBottomSheetState.hide()
                         onRemoveReport()
                     }
                 }
-                .padding(12.dp)
-        ) {
-            Icon(Icons.Default.Delete, contentDescription = null)
-            Text(
-                modifier = Modifier.padding(start = 8.dp),
-                fontSize = 16.sp,
-                color = MaterialTheme.colorScheme.onSurface,
-                text = stringResource(id = R.string.receiver_delete)
-            )
-        }
+        )
+
+        BottomSheetSystemSpacer()
     }
 }
 
