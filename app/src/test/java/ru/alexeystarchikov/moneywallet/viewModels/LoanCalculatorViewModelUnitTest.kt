@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.junit.Before
+import org.junit.jupiter.api.BeforeEach
 import org.junit.Rule
-import org.junit.Test
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -34,7 +34,7 @@ class LoanCalculatorViewModelUnitTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 //    private val testScope = TestScope(testDispatcher)
 
-    @Before
+    @BeforeEach
     fun setup() {
         Dispatchers.setMain(testDispatcher)
 

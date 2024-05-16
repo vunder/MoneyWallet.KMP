@@ -3,19 +3,18 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TagDao
-import ru.alexeystarchikov.moneywallet.models.Tag
 
 class TagsViewModelUnitTest {
     private lateinit var daoMock: TagDao
     private lateinit var sut: TagsViewModel
 
-    @Before
+    @BeforeEach
     fun prepare() {
         val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         daoMock = Mockito.mock(TagDao::class.java)
