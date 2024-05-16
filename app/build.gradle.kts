@@ -381,10 +381,6 @@ dependencies {
     androidTestImplementation(libs.jupiter.junit.jupiter.params)
     testRuntimeOnly(libs.junit.vintage.engine)
     testImplementation(libs.junit.platform.launcher)
-    testImplementation(libs.powermock.module.junit4)
-    testImplementation(libs.powermock.api.mockito2)
-//    testImplementation("org.mockito:mockito-inline:4.11.0")
-//    testImplementation("org.mockito.kotlin:mockito-kotlin:4.1.0")
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)
 
