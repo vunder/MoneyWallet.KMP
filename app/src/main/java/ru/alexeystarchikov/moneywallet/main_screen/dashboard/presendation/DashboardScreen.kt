@@ -14,12 +14,15 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.Schedule
 import java.math.BigDecimal
 import java.util.Calendar
 import java.util.Locale
+import java.util.UUID
 
 @Composable
 fun DashboardScreen(
     dashboardViewModel: DashboardViewModel,
     scheduleViewModel: ScheduledTransactionsViewModel,
-    budgetsViewModel: BudgetsViewModel
+    budgetsViewModel: BudgetsViewModel,
+    onScheduleClick: (UUID) -> Unit,
+    onBudgetClick: (UUID) -> Unit
 ) {
     val budgets by budgetsViewModel.budgets.collectAsState()
     val filteredBudgets = remember(budgets) {
@@ -47,7 +50,9 @@ fun DashboardScreen(
         needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,
         executeSchedule = scheduleViewModel::execute,
         skipSchedule = scheduleViewModel::skip,
-        postponeSchedule = scheduleViewModel::postpone
+        postponeSchedule = scheduleViewModel::postpone,
+        onBudgetClick = onBudgetClick,
+        onScheduleClick = onScheduleClick
     )
 
     LaunchedEffect(Unit) {

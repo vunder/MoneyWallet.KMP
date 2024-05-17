@@ -47,14 +47,12 @@ import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.BudgetDetailsActivity
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import java.util.Date
 import java.util.UUID
 
@@ -69,6 +67,8 @@ fun DashboardContent(
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
     postponeSchedule: (UUID, Date) -> Unit,
+    onScheduleClick: (UUID) -> Unit,
+    onBudgetClick: (UUID) -> Unit
 ) {
     val localContext = LocalContext.current
     var noAccountsDialog by remember { mutableStateOf(false) }
@@ -253,11 +253,7 @@ fun DashboardContent(
                             .padding(bottom = 8.dp)
                             .animateItemPlacement(),
                         item = it,
-                        onClick = {
-                            localContext.startActivity(
-                                ScheduledTransactionHistoryActivity.newIntent(localContext, it.id)
-                            )
-                        },
+                        onClick = { onScheduleClick(it.id) },
                         onLingClick = { contextMenuSchedule = it }
                     )
                 }
@@ -286,32 +282,7 @@ fun DashboardContent(
                         name = it.name,
                         balance = it.balanceText,
                         percent = it.percent,
-                        onClick = {
-                            val intent = BudgetDetailsActivity.newIntent(localContext, it.id)
-//                            // defining transition animation
-//                            val activityOptions =
-//                                ActivityOptionsCompat.makeSceneTransitionAnimation(
-//                                    requireActivity(),
-//                                    androidx.core.util.Pair(
-//                                        view.findViewById(R.id.budget_name),
-//                                        "name"
-//                                    ),
-//                                    androidx.core.util.Pair(
-//                                        view.findViewById(R.id.budget_balance),
-//                                        "balance"
-//                                    ),
-//                                    androidx.core.util.Pair(
-//                                        view.findViewById(R.id.budget_percent),
-//                                        "percent"
-//                                    ),
-//                                    androidx.core.util.Pair(
-//                                        view.findViewById(R.id.budget_progress),
-//                                        "progress"
-//                                    ),
-//                                )
-//                            startActivity(intent, activityOptions.toBundle())
-                            localContext.startActivity(intent)
-                        }
+                        onClick = { onBudgetClick(it.id) }
                     )
                 }
             }
@@ -348,7 +319,9 @@ private fun PreviewDashboardScreen() {
             needAskScheduleExecution = { false },
             executeSchedule = {},
             skipSchedule = {},
-            postponeSchedule = { _, _ -> }
+            postponeSchedule = { _, _ -> },
+            onScheduleClick = {},
+            onBudgetClick = {}
         )
     }
 }

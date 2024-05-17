@@ -29,7 +29,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +63,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.Schedul
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -251,12 +251,19 @@ fun MainScreen(
             }
         }
     ) { innerPaddings ->
+        val localContext = LocalContext.current
         HorizontalPager(state = pagerState, modifier = Modifier.padding(innerPaddings)) { page ->
             when (page) {
                 0 -> DashboardScreen(
                     dashboardViewModel = dashboardViewModel,
                     scheduleViewModel = scheduleViewModel,
-                    budgetsViewModel = budgetsViewModel
+                    budgetsViewModel = budgetsViewModel,
+                    onScheduleClick = {
+                        localContext.startActivity(
+                            ScheduledTransactionHistoryActivity.newIntent(localContext, it)
+                        )
+                    },
+                    onBudgetClick = { navController.navigate(Screen.BudgetDetails.details(it)) }
                 )
 
                 1 -> AccountsScreen(
