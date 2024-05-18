@@ -54,7 +54,7 @@
 
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
-<!--                <category android:name="android.intent.category.DEFAULT" />-->
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="mwapp" />
             </intent-filter>
@@ -66,21 +66,11 @@
         <activity android:name=".TransactionListActivity" android:exported="false" />
         <activity android:name=".currencies.CurrencyListActivity" android:exported="false" />
         <activity
-            android:name=".accounts.AccountDetailsActivity"
-            android:exported="false"
-            android:theme="@style/AppTheme.NoActionBar" />
-        <activity
-            android:name=".accounts.AccountProjectionActivity"
-            android:exported="false"
-            android:label="@string/account_details_projection"
-            />
-        <activity
             android:name=".preferences.SettingsActivity"
             android:exported="true"
             android:label="@string/prefs_activity_title"
             android:parentActivityName=".MainActivity"/>
         <activity android:name=".TransactionActivity" android:exported="true" />
-        <activity android:name=".accounts.AccountEditActivity" android:exported="false" />
 
         <activity
             android:name=".scheduledTransactions.history.ScheduledTransactionHistoryActivity"
@@ -119,8 +109,6 @@
         <uses-library
             android:name="org.apache.http.legacy"
             android:required="false" />
-
-        <activity android:name=".accounts.AccountGroupEditActivity" android:exported="false" />
 
         <activity
             android:name=".calendar.CalendarViewActivity"
