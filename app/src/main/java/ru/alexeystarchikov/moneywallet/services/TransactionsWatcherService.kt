@@ -47,11 +47,11 @@ class TransactionsWatcherService(
     }
 
     private suspend fun processTransactionForReview(
-        transactionNotification: TransactionNotification?,
+        transactionNotification: TransactionNotification,
         negative: Boolean
     ) {
         doProcessTransactionForReview(
-            transactionNotification!!.Transaction,
+            transactionNotification.Transaction,
             transactionNotification.OtherTransaction != null,
             negative
         )
@@ -74,7 +74,7 @@ class TransactionsWatcherService(
         ) {
             return
         }
-        var amount = transaction.Amount
+        var amount = transaction.Amount ?: BigDecimal.ZERO
         val currency =
             mDatabase.currencyDao.getForAccount(transaction.Account!!.id) ?: Currency.UNKNOWN
         if (!currency.isMain) {
@@ -160,10 +160,10 @@ class TransactionsWatcherService(
     }
 
     private fun processTransactionForBudgets(
-        notification: TransactionNotification?,
+        notification: TransactionNotification,
         negative: Boolean
     ) {
-        if (notification!!.Transaction!!.Amount!!.compareTo(BigDecimal.ZERO) == 0 ||
+        if (notification.Transaction!!.Amount!!.compareTo(BigDecimal.ZERO) == 0 ||
             !notification.Transaction!!.Account!!.isConsiderBalance
         ) {
             return
