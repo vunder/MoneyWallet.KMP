@@ -543,7 +543,26 @@ fun AccountDetailsNavigation(
                     }
                 )
             } else {
-                //
+                AlertDialog(
+                    title = { Text(stringResource(id = R.string.account_details_matching_balance)) },
+                    text = {
+                        Text(
+                            stringResource(
+                                id = R.string.account_details_matching_balance_nothing_to_match,
+                                "",
+                                account.currency.amountToText(value),
+                                account.account.name,
+                                account.currency.amountToText(account.account.balance)
+                            )
+                        )
+                    },
+                    onDismissRequest = { navController.popBackStack() },
+                    confirmButton = {
+                        TextButton(onClick = { navController.popBackStack() }) {
+                            Text(stringResource(id = R.string.dialog_ok))
+                        }
+                    }
+                )
             }
         }
     }
