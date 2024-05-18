@@ -8,10 +8,9 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
-import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
-import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.layout.Alignment
@@ -24,7 +23,7 @@ import androidx.glance.layout.size
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
+import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.domain.AccountModel
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -40,11 +39,8 @@ fun AccountsContent(
                     .fillMaxWidth()
                     .padding(horizontal = 4.dp, vertical = 2.dp)
                     .clickable(
-                        actionStartActivity<AccountDetailsActivity>(
-                            actionParametersOf(
-                                ActionParameters.Key<String>(AccountDetailsActivity.EXTRA_ACCOUNT_ID) to account.id,
-                                ActionParameters.Key<Int>(AccountDetailsActivity.EXTRA_ACCOUNT_TYPE) to account.type.value
-                            )
+                        actionRunCallback<OpenAccountDetailsAction>(
+                            actionParametersOf(OpenAccountDetailsAction.ACCOUNT_ID to account.id)
                         )
                     ),
                 verticalAlignment = Alignment.CenterVertically

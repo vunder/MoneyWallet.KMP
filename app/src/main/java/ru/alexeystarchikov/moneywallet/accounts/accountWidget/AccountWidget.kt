@@ -22,6 +22,7 @@ import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
 import androidx.glance.currentState
@@ -36,11 +37,10 @@ import androidx.glance.layout.size
 import androidx.glance.layout.wrapContentWidth
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
+import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -124,10 +124,9 @@ class AccountWidget : GlanceAppWidget() {
         )
         .padding(6.dp)
         .clickable(
-            actionStartActivity<AccountDetailsActivity>(
+            actionRunCallback<OpenAccountDetailsAction>(
                 actionParametersOf(
-                    ActionParameters.Key<String>(AccountDetailsActivity.EXTRA_ACCOUNT_ID) to account.id.asString(),
-                    ActionParameters.Key<Int>(AccountDetailsActivity.EXTRA_ACCOUNT_TYPE) to account.type.value
+                    OpenAccountDetailsAction.ACCOUNT_ID to account.id.asString(),
                 )
             )
         )

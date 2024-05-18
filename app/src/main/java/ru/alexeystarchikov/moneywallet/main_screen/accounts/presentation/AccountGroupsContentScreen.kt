@@ -35,8 +35,8 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.accounts.AccountGroupEditActivity
 import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -52,7 +52,6 @@ fun AccountGroupsContentScreen(
     onAccountLongClick: (AccountUiModel) -> Unit
 ) {
     val lazyListState = rememberLazyListState()
-    val localContext = LocalContext.current
 
     Scaffold(
         floatingActionButton = {
@@ -67,10 +66,7 @@ fun AccountGroupsContentScreen(
             }
 
             AnimatedVisibility(visible = fabVisibility) {
-                FloatingActionButton(onClick = {
-                    val accountGroupEditIntent = AccountGroupEditActivity.newIntent(localContext)
-                    localContext.startActivity(accountGroupEditIntent)
-                }) {
+                FloatingActionButton(onClick = { onEditClick(emptyGuid()) }) {
                     Icon(Icons.Default.Add, null)
                 }
             }

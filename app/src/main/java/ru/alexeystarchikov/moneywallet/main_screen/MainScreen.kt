@@ -44,12 +44,13 @@ import ru.alexeystarchikov.moneywallet.CatalogsActivity
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsScreen
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsAndGroupsScreen
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
@@ -266,11 +267,35 @@ fun MainScreen(
                     onBudgetClick = { navController.navigate(Screen.BudgetDetails.details(it)) }
                 )
 
-                1 -> AccountsScreen(
+                1 -> AccountsAndGroupsScreen(
                     viewModel = accountListViewModel,
                     groupsViewModel = accountGroupsViewModel,
                     additionalActions = additionalActions,
-                    onCloseMenu = { menuExpanded = false }
+                    onCloseMenu = { menuExpanded = false },
+                    onAccountClick = {
+                        navController.navigate(AccountDetailsScreen.Details.details(it))
+                    },
+                    onAccountEdit = {
+                        navController.navigate(
+                            ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountEdit.edit(
+                                it
+                            )
+                        )
+                    },
+                    onAccountProjection = {
+                        navController.navigate(
+                            ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountProjection.projection(
+                                it
+                            )
+                        )
+                    },
+                    onAccountGroupEdit = {
+                        navController.navigate(
+                            ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountGroupEdit.edit(
+                                it
+                            )
+                        )
+                    }
                 )
 
                 2 -> ScheduleScreen(scheduleViewModel)

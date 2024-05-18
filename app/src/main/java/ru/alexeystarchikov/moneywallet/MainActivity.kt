@@ -4,21 +4,23 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.AnimatedVectorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.view.MenuItem
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.util.Consumer
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
@@ -46,7 +48,6 @@ import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Named
@@ -78,7 +79,6 @@ class MainActivity : ComposableActivityBase() {
     lateinit var dashboardStorage: DashboardTotalsStorage
 
     //    private lateinit var viewPager: ViewPager2
-    private lateinit var prevMenuItem: MenuItem
     private val mEventsReceiver = EventsReceiver()
     private lateinit var billingHelper: BillingHelper
     private var notificationPermission =
@@ -176,28 +176,6 @@ class MainActivity : ComposableActivityBase() {
         if (savedInstanceState == null)
             billingHelper.onNewIntent(intent)
 
-//        val navigation = findViewById<BottomNavigationView>(R.id.main_navigation)
-//        navigation.setOnItemSelectedListener { menuItem: MenuItem -> changeCurrentTab(menuItem.itemId) }
-//        viewPager = findViewById(R.id.fragment_container_main)
-//        viewPager.registerOnPageChangeCallback(object : OnPageChangeCallback() {
-//            override fun onPageSelected(position: Int) {
-//                lastPress = 0
-//                backpressToast?.cancel()
-//                if (::prevMenuItem.isInitialized) prevMenuItem.isChecked =
-//                    false else navigation.menu.getItem(0).isChecked = false
-//                navigation.menu.getItem(position).isChecked = true
-//                prevMenuItem = navigation.menu.getItem(position)
-//            }
-//        })
-//        setupViewPager()
-//        if (savedInstanceState != null) {
-//            if (savedInstanceState.containsKey(SELECTED_TAB_ID)) {
-//                changeCurrentTab(savedInstanceState.getInt(SELECTED_TAB_ID))
-//            }
-//        } else if (intent?.extras?.containsKey(SELECTED_TAB_ID) == true) {
-//            viewPager.currentItem = intent.extras!!.getInt(SELECTED_TAB_ID, 0)
-//        }
-
         if (preferenceAccessor.syncEnabled) {
             authWrapper.initialize(this, false)
         }
@@ -265,6 +243,24 @@ class MainActivity : ComposableActivityBase() {
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
 
+        LaunchedEffect(key1 = Unit) {
+            lifecycleScope.launch {
+                navController.currentBackStackEntryFlow.collect {
+                    Log.d("", "main-navigation=${it.destination.route}")
+                }
+            }
+        }
+
+        DisposableEffect(Unit) {
+            val listener = Consumer<Intent> {
+                navController.handleDeepLink(it)
+            }
+            addOnNewIntentListener(listener)
+            onDispose {
+                removeOnNewIntentListener(listener)
+            }
+        }
+
         CompositionLocalProvider(
             LocalBillingHelper provides billingHelper,
             LocalSnackbarHostState provides snackbarHostState
@@ -295,9 +291,6 @@ class MainActivity : ComposableActivityBase() {
         sharedDataSending = getString(R.string.prefs_shared_data_sending_data)
         sharedDataReceiving = getString(R.string.prefs_shared_data_receiving_data)
     }
-
-    private var lastPress: Long = 0
-    private var backpressToast: Toast? = null
 
     private var sending = false
     private var receiving = false

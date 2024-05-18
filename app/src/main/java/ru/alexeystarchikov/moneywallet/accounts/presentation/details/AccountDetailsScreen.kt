@@ -64,7 +64,6 @@ import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
@@ -103,7 +102,7 @@ fun AccountDetailsScreen(
     onActionOverSelection: (ActionOverSelection) -> Unit,
     onMatchBalance: () -> Unit,
     onProjection: () -> Unit,
-    onEdit: (AccountType) -> Unit,
+    onEdit: (UUID) -> Unit,
     onDelete: (String) -> Unit
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -293,7 +292,7 @@ fun AccountDetailsScreen(
                             hasProjection = account.hasProjection,
                             onMatchBalance = onMatchBalance,
                             onProjection = onProjection,
-                            onEdit = { onEdit(account.type) },
+                            onEdit = { onEdit(account.id) },
                             onDetails = { accountDetails = account },
                             onDelete = { onDelete(account.name) }
                         )

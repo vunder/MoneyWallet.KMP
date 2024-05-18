@@ -26,6 +26,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +40,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
@@ -90,9 +90,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     @Preview
     @Composable
     private fun Content() {
-        val sourceAccounts by database.accountRepo.allWithCurrencyAndBalance.collectAsStateWithLifecycle(
-            emptyList()
-        )
+        val sourceAccounts by database.accountRepo.allWithCurrencyAndBalance.collectAsState(emptyList())
         val accounts = sourceAccounts.toMutableList()
         val order = preferenceAccessor.accountsOrder
         if (order.isNotEmpty()) {
