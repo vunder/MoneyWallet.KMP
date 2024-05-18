@@ -166,7 +166,7 @@ class BackupWorker @AssistedInject constructor(
                 if (e is CancellationException)
                     notificationManager?.cancel(notificationId)
                 else
-                    errorNotification(R.string.notifications_backup_error_session_request_error)
+                    errorNotification(R.string.notifications_backup_error_session_request_error, e.message ?: e.toString())
                 if (e !is UnknownHostException && e !is SocketTimeoutException && e !is CancellationException)
                     CrashesHelper.logError(e, "Create session exception")
                 finishWithError(wdb, work, "createUploadSession", e)
@@ -383,7 +383,7 @@ class BackupWorker @AssistedInject constructor(
         notificationManager!!.notify(notificationId, builder.build())
     }
 
-    private fun errorNotification(messageId: Int) {
+    private fun errorNotification(messageId: Int, vararg formatArgs: Any) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -395,7 +395,7 @@ class BackupWorker @AssistedInject constructor(
 
         val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
             .setContentTitle(getString(R.string.notifications_backup_title))
-            .setContentText(getString(messageId))
+            .setContentText(getString(messageId, *formatArgs))
             .setOngoing(false)
             .setOnlyAlertOnce(false)
             .setAutoCancel(true)
