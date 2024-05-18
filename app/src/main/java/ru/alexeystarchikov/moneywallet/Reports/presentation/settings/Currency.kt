@@ -12,13 +12,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -26,9 +26,7 @@ import java.util.UUID
 
 @Composable
 fun getReportCurrencySettingsValue(currencyId: UUID, database: MoneyWalletDatabase): String {
-    val currency by database.currencyRepo.byId(currencyId).collectAsStateWithLifecycle(
-        initialValue = Currency.UNKNOWN
-    )
+    val currency by database.currencyRepo.byId(currencyId).collectAsState(initial = Currency.UNKNOWN)
 
     return if (currency == null || currency!!.isMain)
         stringResource(id = R.string.currency_maincurrency)

@@ -14,6 +14,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.Screen
@@ -103,7 +103,7 @@ fun ReportViewScreen(
             }
         }
     ) { innerPaddings ->
-        val reportCalculationProgress by viewModel.progress().collectAsStateWithLifecycle()
+        val reportCalculationProgress by viewModel.progress().collectAsState()
 
         Box(
             modifier = Modifier.padding(innerPaddings)
@@ -116,10 +116,10 @@ fun ReportViewScreen(
             }
 
             Column(modifier = Modifier.fillMaxSize()) {
-                val reportTitle by viewModel.reportTitle().collectAsStateWithLifecycle()
-                val chartItems by viewModel.chartItems().collectAsStateWithLifecycle()
+                val reportTitle by viewModel.reportTitle().collectAsState()
+                val chartItems by viewModel.chartItems().collectAsState()
                 val reportCurrency by viewModel.reportCurrency()
-                    .collectAsStateWithLifecycle(initialValue = Currency.UNKNOWN)
+                    .collectAsState(initial = Currency.UNKNOWN)
                 reportCurrency.setPreserveDecimals(viewModel.preserveDecimals)
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
@@ -198,7 +198,7 @@ fun ReportViewScreen(
                     )
 
                 if (reportViewPresenter == ReportViewPresenter.ListItemsView) {
-                    val totalValueText by viewModel.totalValueText().collectAsStateWithLifecycle()
+                    val totalValueText by viewModel.totalValueText().collectAsState()
 
                     // Getting custom renderer class
                     val prefix = viewModel.javaClass.name
