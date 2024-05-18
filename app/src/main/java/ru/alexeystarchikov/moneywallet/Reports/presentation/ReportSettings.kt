@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -18,7 +19,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -155,7 +155,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openAccountsDialog) {
-        val accounts by database.accountRepo.all.collectAsStateWithLifecycle(initialValue = emptyList())
+        val accounts by database.accountRepo.all.collectAsState(initial = emptyList())
 
         AccountSelectDialog(
             allAccounts = accounts,
@@ -172,7 +172,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
 
     if (openCategoriesDialog) {
         val categories by database.categoryDao.getStructured()
-            .collectAsStateWithLifecycle(initialValue = emptyList())
+            .collectAsState(initial = emptyList())
         val items = categories.filter {
             currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Categories
                     || currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.SeveralCategories
@@ -208,7 +208,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
 
     if (openProjectsDialog) {
         val projects by database.projectDao.getStructured()
-            .collectAsStateWithLifecycle(initialValue = emptyList())
+            .collectAsState(initial = emptyList())
         val canHasEmptyProject =
             currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Projects
 
@@ -229,7 +229,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openReceiversDialog) {
-        val receivers by database.receiverDao.all.collectAsStateWithLifecycle(initialValue = emptyList())
+        val receivers by database.receiverDao.all.collectAsState(initial = emptyList())
         val canHasEmptyReceiver =
             currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Receivers
 
@@ -261,12 +261,8 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openCurrencyDialog) {
-        val currencies by database.currencyRepo.observeAll.collectAsStateWithLifecycle(
-            initialValue = emptyList()
-        )
-        val mainCurrency by database.currencyRepo.mainCurrency.collectAsStateWithLifecycle(
-            initialValue = Currency.UNKNOWN
-        )
+        val currencies by database.currencyRepo.observeAll.collectAsState(initial = emptyList())
+        val mainCurrency by database.currencyRepo.mainCurrency.collectAsState(initial = Currency.UNKNOWN)
         val currencyId = if (configuration.currencyId.isEmpty())
             mainCurrency.id
         else
@@ -325,8 +321,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openTagsSelectDialog) {
-        val tags by database.tagDao.allFlow()
-            .collectAsStateWithLifecycle(initialValue = emptyList())
+        val tags by database.tagDao.allFlow().collectAsState(initial = emptyList())
 
         TagsSelectionDialog(
             allItems = tags,

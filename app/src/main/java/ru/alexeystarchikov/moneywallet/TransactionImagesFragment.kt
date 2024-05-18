@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
@@ -52,7 +53,6 @@ import androidx.core.view.MenuProvider
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import dagger.hilt.android.AndroidEntryPoint
@@ -106,7 +106,7 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
 
     @Composable
     override fun ComposableContent() {
-        val images by viewModel.images().collectAsStateWithLifecycle(emptyList())
+        val images by viewModel.images().collectAsState(emptyList())
         val selectedImages = remember { selectedImagesState }
 
         Log.d("", "images=${images.size} selected=${selectedImages.size}")

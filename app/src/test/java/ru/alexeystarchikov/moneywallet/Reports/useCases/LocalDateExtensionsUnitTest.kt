@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.useCases
 
-import org.junit.Assert
-import org.junit.Test
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Test
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 
@@ -12,13 +12,13 @@ class LocalDateExtensionsUnitTest {
     @Test
     fun `toDateWithoutTime should return the beginning of the day`() {
         val date = LocalDate.now().toDateWithoutTime()
-        Assert.assertEquals("00:00:00", _timeFormatter.format(date))
+        Assertions.assertEquals("00:00:00", _timeFormatter.format(date))
     }
 
     @Test
     fun `toDateWithoutTime should not change date`() {
         val now = LocalDate.now()
         val date = now.toDateWithoutTime()
-        Assert.assertEquals("${now.dayOfMonth}.${now.monthValue}.${now.year}", _dateFormatter.format(date))
+        Assertions.assertEquals("${now.dayOfMonth}.${now.monthValue}.${now.year}", _dateFormatter.format(date))
     }
 }

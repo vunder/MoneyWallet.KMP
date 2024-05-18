@@ -1,0 +1,187 @@
+package ru.alexeystarchikov.moneywallet.accounts
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
+import ru.alexeystarchikov.moneywallet.accounts.presentation.ProjectionContent
+import ru.alexeystarchikov.moneywallet.accounts.presentation.details.accountDetailsNavigation
+import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountEditScreen
+import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupEditScreen
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
+import java.math.BigDecimal
+import java.math.MathContext
+
+@OptIn(ExperimentalMaterial3Api::class)
+fun NavGraphBuilder.accountsNavigation(
+    navController: NavHostController
+) {
+    composable(route = AccountsScreen.AccountsAndGroupsList.route) {
+//        AccountsScreen(
+//            viewModel = accountListViewModel,
+//            groupsViewModel = accountGroupsViewModel,
+//            additionalActions = additionalActions,
+//            onCloseMenu = {}
+//        )
+    }
+
+    composable(
+        route = AccountsScreen.AccountEdit.route + "/{accountId}",
+        arguments = listOf(navArgument("accountId") { type = NavType.StringType })
+    ) { backStackEntry ->
+        val accountId = remember(backStackEntry) {
+            backStackEntry.arguments?.getString("accountId")?.toUUID() ?: emptyGuid()
+        }
+        val viewModel = hiltViewModel<AccountEditViewModel>(backStackEntry)
+        viewModel.setId(accountId)
+
+        var amountDialogValue by remember { mutableStateOf<BigDecimal?>(null) }
+        var amountSetCallback by remember { mutableStateOf<(BigDecimal) -> Unit>({}) }
+        if (amountDialogValue != null) {
+            val amountViewModel: AmountViewModel = hiltViewModel()
+            val currency by viewModel.currency.collectAsState()
+
+            amountViewModel.setup(
+                amountDialogValue!!.round(MathContext(currency.digits * 2)),
+                currency.id,
+                false,
+                NegativeSignUsage.DontCare
+            )
+
+            BasicAlertDialog(onDismissRequest = { amountDialogValue = null }) {
+                AmountSelectDialogContent(
+                    viewModel = amountViewModel,
+                    onDismiss = { amountDialogValue = null },
+                    onAmountSelected = {
+                        amountViewModel.equals()
+                        amountSetCallback(amountViewModel.currentNumber)
+                        amountDialogValue = null
+                    }
+                )
+            }
+        }
+
+        AccountEditScreen(
+            viewModel = viewModel,
+            onAmountClick = {
+                amountDialogValue = viewModel.getBalanceValue()
+                amountSetCallback = viewModel::setBalance
+            },
+            onInterestClick = {
+                amountDialogValue = BigDecimal(viewModel.getInterestRateValue())
+                amountSetCallback = { x -> viewModel.setInterestRateValue(x.toDouble()) }
+            },
+            onCreditLimitClick = {
+                amountDialogValue = viewModel.getCreditLimitValue()
+                amountSetCallback = viewModel::setCreditLimitValue
+            },
+            onOverdraftClick = {
+                amountDialogValue = viewModel.getOverdraftValue()
+                amountSetCallback = viewModel::setOverdraftValue
+            },
+            onGoBack = { navController.popBackStack() }
+        )
+    }
+
+    composable(
+        route = AccountsScreen.AccountGroupEdit.route + "/{accountGroupId}",
+        arguments = listOf(navArgument("accountGroupId") { type = NavType.StringType })
+    ) { backStackEntry ->
+        val accountGroupId = remember(backStackEntry) {
+            backStackEntry.arguments?.getString("accountGroupId")?.toUUID() ?: emptyGuid()
+        }
+        val viewModel = hiltViewModel<AccountGroupEditViewModel>(backStackEntry)
+        viewModel.setGroupId(accountGroupId)
+
+        AccountGroupEditScreen(
+            viewModel = viewModel,
+            onGoBack = { navController.popBackStack() }
+        )
+    }
+
+    composable(
+        route = AccountsScreen.AccountProjection.route + "/{accountId}",
+        arguments = listOf(navArgument("accountId") { type = NavType.StringType })
+    ) { backStackEntry ->
+        val accountId = remember(backStackEntry) {
+            backStackEntry.arguments?.getString("accountId")?.toUUID() ?: emptyGuid()
+        }
+        val viewModel = hiltViewModel<AccountProjectionViewModel>(backStackEntry)
+        viewModel.setAccountId(accountId)
+
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    colors = topAppBarColorsDefault(),
+                    title = {
+                        val accountName by viewModel.accountName.collectAsState()
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(text = stringResource(id = R.string.account_details_projection))
+                            Icon(
+                                Icons.Default.KeyboardDoubleArrowRight,
+                                null,
+                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                modifier = Modifier.padding(horizontal = 4.dp)
+                            )
+                            Text(text = accountName)
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        }
+                    }
+                )
+            }
+        ) { contentPadding ->
+            val monthsCount by viewModel.monthsCount.collectAsState()
+            val factor = remember(monthsCount) {
+                if (monthsCount < 12) (monthsCount - 1).toFloat() else (monthsCount / 12.0f) + 10
+            }
+            val projection by viewModel.projection.collectAsState()
+
+            ProjectionContent(
+                modifier = Modifier.padding(contentPadding),
+                factor = factor,
+                onFactorChanged = viewModel::setFactor,
+                projection = projection
+            )
+        }
+    }
+
+    accountDetailsNavigation(navController = navController)
+}

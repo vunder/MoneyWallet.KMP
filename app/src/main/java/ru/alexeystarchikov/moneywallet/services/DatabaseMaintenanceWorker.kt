@@ -6,10 +6,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import androidx.hilt.work.HiltWorker
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.work.BackoffPolicy
@@ -28,7 +30,6 @@ import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -464,15 +465,19 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             ) != PackageManager.PERMISSION_GRANTED
         ) return
 
-        val activityIntent =
-            AccountDetailsActivity.newIntent(applicationContext, id, type)
+        val deepLinkIntent = Intent(
+            Intent.ACTION_VIEW,
+            "mwapp://account-details/${id.asString()}".toUri(),
+//            applicationContext,
+//            MainActivity::class.java
+        )
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
         val contentIntent = PendingIntent.getActivity(
             applicationContext,
             id.hashCode(),
-            activityIntent,
+            deepLinkIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 

@@ -5,9 +5,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.setMain
-import org.junit.Before
-import org.junit.Rule
 import org.junit.jupiter.api.BeforeEach
+import org.junit.Rule
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -34,7 +33,7 @@ class SynchronizationPreferencesViewModelUnitTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
 
-    @Before
+    @BeforeEach
     fun oneTimeSetup() {
         Dispatchers.setMain(testDispatcher)
     }

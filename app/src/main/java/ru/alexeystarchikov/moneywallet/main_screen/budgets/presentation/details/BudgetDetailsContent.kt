@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import kotlinx.collections.immutable.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
@@ -121,23 +120,5 @@ fun BudgetDetailsContent(
                     )
             }
         }
-//                items(
-//                    count = transactions.itemCount,
-//                    key = { transactions[it]?.id ?: UUID.randomUUID() }
-//                ) { index ->
-//                    transactions[index]?.let { item ->
-//                        TransactionListItem(
-//                            item = item,
-//                            onClick = {
-//                                startActivity(
-//                                    TransactionActivity.newIntent(
-//                                        this@BudgetDetailsActivity,
-//                                        item.id
-//                                    )
-//                                )
-//                            }
-//                        )
-//                    }
-//                }
     }
 }

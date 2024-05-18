@@ -7,14 +7,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.compose.navigation
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
+import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
@@ -25,7 +24,7 @@ fun MainNavigation(
     onGoBack: () -> Unit
 ) {
     NavHost(navController = navController, startDestination = "main") {
-        composable(route = "main") {backStackEntry ->
+        composable(route = "main") { backStackEntry ->
             val mainViewModel = hiltViewModel<MainViewModel>()
             val dashboardVM = hiltViewModel<DashboardViewModel>()
             val scheduleVM = hiltViewModel<ScheduledTransactionsViewModel>()
@@ -44,9 +43,9 @@ fun MainNavigation(
             )
         }
 
-        navigation(route = "budgets", startDestination = Screen.BudgetsList.route) {
-            budgetsNavigation(navController = navController)
-        }
+        accountsNavigation(navController = navController)
+
+        budgetsNavigation(navController = navController)
 
         composable(route = "about") {
             val billingHelper = LocalBillingHelper.current

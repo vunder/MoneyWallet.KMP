@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.useCases
 
-import org.junit.Assert
-import org.junit.Test
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Test
 import java.time.YearMonth
 
 class YearMonthExtensionsUnitTest {
@@ -10,7 +10,7 @@ class YearMonthExtensionsUnitTest {
         val now = YearMonth.of(2023, 10)
         val result = now.backToMonth(12)
 
-        Assert.assertEquals("2022-12", result.toString())
+        Assertions.assertEquals("2022-12", result.toString())
     }
 
     @Test
@@ -18,7 +18,7 @@ class YearMonthExtensionsUnitTest {
         val now = YearMonth.of(2023, 10)
         val result = now.backToMonth(10)
 
-        Assert.assertEquals("2023-10", result.toString())
+        Assertions.assertEquals("2023-10", result.toString())
     }
 
     @Test
@@ -26,7 +26,7 @@ class YearMonthExtensionsUnitTest {
         val now = YearMonth.of(2023, 10)
         val result = now.backToMonth(6)
 
-        Assert.assertEquals("2023-06", result.toString())
+        Assertions.assertEquals("2023-06", result.toString())
     }
 
     @Test
@@ -34,7 +34,7 @@ class YearMonthExtensionsUnitTest {
         val now = YearMonth.of(2023, 12)
         val result = now.backToMonth(1)
 
-        Assert.assertEquals("2023-01", result.toString())
+        Assertions.assertEquals("2023-01", result.toString())
     }
 
     @Test
@@ -42,7 +42,7 @@ class YearMonthExtensionsUnitTest {
         val now = YearMonth.of(2023, 6)
         val result = now.backToMonth(7)
 
-        Assert.assertEquals("2022-07", result.toString())
+        Assertions.assertEquals("2022-07", result.toString())
     }
 
     @Test
@@ -50,6 +50,6 @@ class YearMonthExtensionsUnitTest {
         val now = YearMonth.of(2023, 1)
         val result = now.backToMonth(12)
 
-        Assert.assertEquals("2022-12", result.toString())
+        Assertions.assertEquals("2022-12", result.toString())
     }
 }

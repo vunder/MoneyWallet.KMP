@@ -1,50 +1,45 @@
 package ru.alexeystarchikov.moneywallet.Reports.useCases
 
-import org.junit.Assert
-import org.junit.Before
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.junit.runners.Parameterized
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.MethodSource
 import java.text.SimpleDateFormat
 import java.time.YearMonth
 import java.util.Date
 import java.util.Locale
 
-@RunWith(Parameterized::class)
-class GetFiscalYearRangeUseCaseUnitTest(
-    private val country: String,
-    private val range: String
-) {
+class GetFiscalYearRangeUseCaseUnitTest {
     private lateinit var _sut: GetFiscalYearRangeUseCase
     private lateinit var _now: YearMonth
     private val _dates = arrayOf<Date?>(null, null)
     private val _formatter = SimpleDateFormat("dd.MM.yyyy HH:mm:ss.SSS")
     private val _formatter1 = SimpleDateFormat("dd.MM.yyyy")
 
-    @Before
+    @BeforeEach
     fun setUp() {
         _sut = GetFiscalYearRangeUseCase()
         // October 2023
         _now = YearMonth.of(2023, 10)
     }
 
-    @Test
-    fun `should calculate fiscal year range`() {
+    @ParameterizedTest
+    @MethodSource("data")
+    fun `should calculate fiscal year range`(country: String, range: String) {
         val locale = Locale.getAvailableLocales().firstOrNull { it.country == country }
         if (locale == null)
             println("No locale for country $country")
         _sut(_now, _dates, locale ?: Locale.getDefault())
 
-        Assert.assertEquals(
-            "Fiscal year for country $country",
+        Assertions.assertEquals(
             range,
-            "${_formatter1.format(_dates[0])} - ${_formatter1.format(_dates[1])}"
+            "${_formatter1.format(_dates[0])} - ${_formatter1.format(_dates[1])}",
+            "Fiscal year for country $country"
         )
     }
 
     companion object {
         @JvmStatic
-        @Parameterized.Parameters
         fun data(): List<Array<Any>> =
             listOf(
                 arrayOf("AU", "01.07.2023 - 01.07.2024"),

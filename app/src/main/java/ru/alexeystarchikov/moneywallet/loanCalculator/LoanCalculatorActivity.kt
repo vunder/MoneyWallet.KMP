@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,7 +33,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kizitonwose.calendar.core.nextMonth
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.persistentListOf
@@ -143,9 +143,9 @@ class LoanCalculatorActivity : ComposableActivityBase() {
             )
         }
 
-        val currency by viewModel.mainCurrency.collectAsStateWithLifecycle()
-        val payment by viewModel.payment.collectAsStateWithLifecycle()
-        val price by viewModel.price.collectAsStateWithLifecycle()
+        val currency by viewModel.mainCurrency.collectAsState()
+        val payment by viewModel.payment.collectAsState()
+        val price by viewModel.price.collectAsState()
         val paymentText = remember(currency, payment) {
             currency.amountToText(payment)
         }
@@ -206,7 +206,7 @@ class LoanCalculatorActivity : ComposableActivityBase() {
 
     @Composable
     fun ChartSection(modifier: Modifier = Modifier) {
-        val chartData by viewModel.chartData.collectAsStateWithLifecycle()
+        val chartData by viewModel.chartData.collectAsState()
 
         ChartContent(
             entries = chartData,

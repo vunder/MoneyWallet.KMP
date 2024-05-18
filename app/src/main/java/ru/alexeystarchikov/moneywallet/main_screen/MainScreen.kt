@@ -29,7 +29,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,12 +44,13 @@ import ru.alexeystarchikov.moneywallet.CatalogsActivity
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsScreen
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsAndGroupsScreen
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
@@ -64,6 +64,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.Schedul
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -251,19 +252,50 @@ fun MainScreen(
             }
         }
     ) { innerPaddings ->
+        val localContext = LocalContext.current
         HorizontalPager(state = pagerState, modifier = Modifier.padding(innerPaddings)) { page ->
             when (page) {
                 0 -> DashboardScreen(
                     dashboardViewModel = dashboardViewModel,
                     scheduleViewModel = scheduleViewModel,
-                    budgetsViewModel = budgetsViewModel
+                    budgetsViewModel = budgetsViewModel,
+                    onScheduleClick = {
+                        localContext.startActivity(
+                            ScheduledTransactionHistoryActivity.newIntent(localContext, it)
+                        )
+                    },
+                    onBudgetClick = { navController.navigate(Screen.BudgetDetails.details(it)) }
                 )
 
-                1 -> AccountsScreen(
+                1 -> AccountsAndGroupsScreen(
                     viewModel = accountListViewModel,
                     groupsViewModel = accountGroupsViewModel,
                     additionalActions = additionalActions,
-                    onCloseMenu = { menuExpanded = false }
+                    onCloseMenu = { menuExpanded = false },
+                    onAccountClick = {
+                        navController.navigate(AccountDetailsScreen.Details.details(it))
+                    },
+                    onAccountEdit = {
+                        navController.navigate(
+                            ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountEdit.edit(
+                                it
+                            )
+                        )
+                    },
+                    onAccountProjection = {
+                        navController.navigate(
+                            ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountProjection.projection(
+                                it
+                            )
+                        )
+                    },
+                    onAccountGroupEdit = {
+                        navController.navigate(
+                            ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountGroupEdit.edit(
+                                it
+                            )
+                        )
+                    }
                 )
 
                 2 -> ScheduleScreen(scheduleViewModel)

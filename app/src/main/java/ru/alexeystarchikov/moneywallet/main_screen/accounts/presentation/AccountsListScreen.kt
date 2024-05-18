@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
@@ -28,7 +27,6 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
-import ru.alexeystarchikov.moneywallet.accounts.AccountEditActivity
 import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -37,11 +35,11 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun AccountsListScreen(
     accounts: ImmutableList<AccountUiModel>,
+    onAdd: () -> Unit,
     onClick: (AccountUiModel) -> Unit,
     onLongClick: (AccountUiModel) -> Unit
 ) {
     val lazyListState = rememberLazyListState()
-    val localContext = LocalContext.current
 
     Scaffold(
         floatingActionButton = {
@@ -56,10 +54,7 @@ fun AccountsListScreen(
             }
 
             AnimatedVisibility(visible = fabVisibility) {
-                FloatingActionButton(onClick = {
-                    val transactionIntent = AccountEditActivity.newIntent(localContext)
-                    localContext.startActivity(transactionIntent)
-                }) {
+                FloatingActionButton(onClick = onAdd) {
                     Icon(Icons.Default.Add, null)
                 }
             }
@@ -91,6 +86,7 @@ private fun PreviewAccountsListScreen() {
     AppTheme {
         AccountsListScreen(
             accounts = persistentListOf(),
+            onAdd = {},
             onClick = { },
             onLongClick = { }
         )

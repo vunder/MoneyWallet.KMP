@@ -3,8 +3,8 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
-import org.junit.Before
-import org.junit.Test
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -16,7 +16,7 @@ class ReceiversViewModelUnitTest {
     private lateinit var preferenceAccessorMock: TransactionPreferenceAccessor
     private lateinit var sut: ReceiversViewModel
 
-    @Before
+    @BeforeEach
     fun prepare() {
         val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
         daoMock = Mockito.mock(ReceiverDao::class.java)

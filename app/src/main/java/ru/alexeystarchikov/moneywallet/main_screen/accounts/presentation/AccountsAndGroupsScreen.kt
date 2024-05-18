@@ -15,23 +15,25 @@ import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.accounts.AccountDetailsActivity
-import ru.alexeystarchikov.moneywallet.accounts.AccountEditActivity
-import ru.alexeystarchikov.moneywallet.accounts.AccountGroupEditActivity
-import ru.alexeystarchikov.moneywallet.accounts.AccountProjectionActivity
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+import java.util.UUID
 
 @Composable
-fun AccountsScreen(
+fun AccountsAndGroupsScreen(
     viewModel: AccountListViewModel,
     groupsViewModel: AccountGroupListViewModel,
     additionalActions: SnapshotStateMap<Int, @Composable (ColumnScope.() -> Unit)>,
-    onCloseMenu: () -> Unit
+    onCloseMenu: () -> Unit,
+    onAccountClick: (UUID) -> Unit,
+    onAccountEdit: (UUID) -> Unit,
+    onAccountProjection: (UUID) -> Unit,
+    onAccountGroupEdit: (UUID) -> Unit
 ) {
     val accounts by viewModel.accounts.collectAsState()
     var reorder by remember { mutableStateOf(false) }
@@ -76,7 +78,6 @@ fun AccountsScreen(
         )
     }
 
-    val localContext = LocalContext.current
     var selectedAccount by remember { mutableStateOf<AccountUiModel?>(null) }
     var account2Delete by remember { mutableStateOf<AccountUiModel?>(null) }
     var accountDetails by remember { mutableStateOf<AccountUiModel?>(null) }
@@ -85,22 +86,11 @@ fun AccountsScreen(
             item = selectedAccount!!,
             onDismiss = { selectedAccount = null },
             onProjectionClick = {
-                localContext.startActivity(
-                    AccountProjectionActivity.newIntent(
-                        localContext,
-                        selectedAccount!!.id
-                    )
-                )
+                onAccountProjection(selectedAccount!!.id)
                 selectedAccount = null
             },
             onEditClick = {
-                localContext.startActivity(
-                    AccountEditActivity.newIntent(
-                        localContext,
-                        selectedAccount!!.id,
-                        selectedAccount!!.type
-                    )
-                )
+                onAccountEdit(selectedAccount!!.id)
                 selectedAccount = null
             },
             onDeleteClick = {
@@ -114,6 +104,7 @@ fun AccountsScreen(
         )
     }
     if (account2Delete != null) {
+        val localContext = LocalContext.current
         DeleteAccountDialog(
             accountName = account2Delete!!.name,
             onDismiss = { account2Delete = null },
@@ -133,10 +124,10 @@ fun AccountsScreen(
     if (viewAccounts) {
         AccountsListScreen(
             accounts = accounts,
+            onAdd = { onAccountEdit(emptyGuid()) },
             onClick = {
                 viewModel.setAccountId(it.id)
-                val intent = AccountDetailsActivity.newIntent(localContext, it.id, it.type)
-                localContext.startActivity(intent)
+                onAccountClick(it.id)
             },
             onLongClick = { selectedAccount = it }
         )
@@ -174,25 +165,11 @@ fun AccountsScreen(
 
         AccountGroupsContentScreen(
             groups = groups,
-            onEditClick = {
-                val accountGroupEditIntent =
-                    AccountGroupEditActivity.newIntent(localContext, it)
-                localContext.startActivity(accountGroupEditIntent)
-//                        val activityOptions = ActivityOptionsCompat.makeSceneTransitionAnimation(
-//                            requireActivity(),
-//                            androidx.core.util.Pair(
-//                                view.findViewById(R.id.accounts_group_title),
-//                                "group_name"
-//                            ),
-////            androidx.core.util.Pair(view.findViewById(R.id.accounts_group_title), "accounts"),
-//                        )
-//                        requireContext().startActivity(accountGroupEditIntent, activityOptions.toBundle())
-            },
+            onEditClick = onAccountGroupEdit,
             onDeleteClick = { group2Delete = it },
             onAccountClick = {
                 viewModel.setAccountId(it.id)
-                val intent = AccountDetailsActivity.newIntent(localContext, it.id, it.type)
-                localContext.startActivity(intent)
+                onAccountClick(it.id)
             },
             onAccountLongClick = { selectedAccount = it }
         )

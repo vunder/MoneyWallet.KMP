@@ -47,7 +47,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -124,10 +123,10 @@ class ReportsActivity : ComposableActivityBase() {
             val manager = GlanceAppWidgetManager(applicationContext)
             val glanceId = manager.getGlanceIdBy(widgetId)
             CoroutineScope(Dispatchers.IO).launch {
-                var className: String? = null
-                var config: String? = null
+                var className: String?
+                var config: String?
                 val reports = _viewModel.reports.first()
-                ReportWidget().getAppWidgetState<Preferences>(this@ReportsActivity, glanceId)?.let {
+                ReportWidget().getAppWidgetState<Preferences>(this@ReportsActivity, glanceId).let {
                     className = it[ReportWidget.CLASS_KEY]
                     config = it[ReportWidget.CONFIG_KEY]
                 }
@@ -376,7 +375,7 @@ class ReportsActivity : ComposableActivityBase() {
             startDestination = startDestination
         ) {
             composable(route = Screen.ReportsListScreen.route) {
-                val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+                val selectedReport by _viewModel.selectedReport.collectAsState()
                 if (selectedReport == EmptyReportPresenter)
                     return@composable
 
@@ -395,8 +394,7 @@ class ReportsActivity : ComposableActivityBase() {
                     remember(configurationChangeCounter) { viewModel.needToRefreshReport }
                 if (configurationChanged)
                     viewModel.refreshIfChanged()
-                val reportCalculationProgress by viewModel.progress()
-                    .collectAsStateWithLifecycle()
+                val reportCalculationProgress by viewModel.progress().collectAsState()
 
                 if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
                     // Landscape mode
@@ -461,7 +459,7 @@ class ReportsActivity : ComposableActivityBase() {
             }
 
             composable(route = Screen.ReportTransactionsScreen.route) {
-                val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+                val selectedReport by _viewModel.selectedReport.collectAsState()
                 if (selectedReport == EmptyReportPresenter)
                     return@composable
 
@@ -500,7 +498,7 @@ class ReportsActivity : ComposableActivityBase() {
             startDestination = startDestination
         ) {
             composable(route = Screen.ReportsListScreen.route) {
-                val reports by _viewModel.reports.collectAsStateWithLifecycle()
+                val reports by _viewModel.reports.collectAsState()
 
                 ReportsScreen(
                     reports = reports,
@@ -518,7 +516,7 @@ class ReportsActivity : ComposableActivityBase() {
             }
 
             composable(route = Screen.ReportScreen.route) {
-                val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+                val selectedReport by _viewModel.selectedReport.collectAsState()
                 if (selectedReport == EmptyReportPresenter)
                     return@composable
                 val viewModel =
@@ -549,7 +547,7 @@ class ReportsActivity : ComposableActivityBase() {
             }
 
             composable(route = Screen.ReportSettingsScreen.route) {
-                val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+                val selectedReport by _viewModel.selectedReport.collectAsState()
                 if (selectedReport == EmptyReportPresenter)
                     return@composable
                 val viewModel =
@@ -566,7 +564,7 @@ class ReportsActivity : ComposableActivityBase() {
             }
 
             composable(route = Screen.ReportTransactionsScreen.route) {
-                val selectedReport by _viewModel.selectedReport.collectAsStateWithLifecycle()
+                val selectedReport by _viewModel.selectedReport.collectAsState()
                 if (selectedReport == EmptyReportPresenter)
                     return@composable
                 val viewModel =
