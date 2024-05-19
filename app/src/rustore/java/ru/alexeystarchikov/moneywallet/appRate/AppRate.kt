@@ -24,8 +24,10 @@ class AppRate(
             }
             .addOnFailureListener { throwable ->
                 // There was some problem, continue regardless of the result.
-                CrashesHelper.logError(throwable, "RuStore.Review.requestReviewFlow")
-                AppRatePreferenceHelper.setRemindInterval(context)
+                if (throwable !is RuStoreUserUnauthorizedException) {
+                    CrashesHelper.logError(throwable, "RuStore.Review.requestReviewFlow")
+                    AppRatePreferenceHelper.setRemindInterval(context)
+                }
             }
     }
 }

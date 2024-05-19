@@ -214,7 +214,7 @@ class CategoryDialogFragment : DialogFragment() {
                 parentCategory = binding.categoryParentCategory.selectedItem as? Category
                 if (parentCategory == null) {
                     return null
-                }else if (parentCategory.id == mId) {
+                } else if (parentCategory.id == mId) {
                     binding.categoryTypeGroupLayout.error =
                         getString(R.string.category_same_subcategory_error)
                     return null
