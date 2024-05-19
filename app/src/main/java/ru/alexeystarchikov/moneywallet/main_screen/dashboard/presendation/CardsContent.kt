@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,169 +8,235 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionListActivity
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.ExpenseCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.IncomeCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.TotalCard
 import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun CardsContent(state: DashboardValuesState) {
-    val localContext = LocalContext.current
+fun CardsContent(
+    state: DashboardValuesState,
+    onCardClick: (ReviewType) -> Unit
+) {
+    val configuration = LocalConfiguration.current
 
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth()) {
-            val cardModifier = Modifier
-                .weight(.5f)
-                .padding(8.dp)
-            val di by animateBigDecimal(state.dailyIncome)
-            IncomeCard(
-                modifier = cardModifier,
-                title = state.dailyTitle,
-                value = { state.currency.amountToText(di) },
-                onClick = {
-                    localContext.startActivity(
-                        TransactionListActivity.newIntent(
-                            localContext,
-                            ReviewType.DayIncome
-                        )
-                    )
-                }
-            )
-            val de by animateBigDecimal(state.dailyExpense)
-            ExpenseCard(
-                modifier = cardModifier,
-                title = state.dailyTitle,
-                value = { state.currency.amountToText(de) },
-                onClick = {
-                    localContext.startActivity(
-                        TransactionListActivity.newIntent(
-                            localContext,
-                            ReviewType.DayExpense
-                        )
-                    )
-                }
-            )
-        }
 
-        Row {
-            val cardModifier = Modifier
-                .weight(.5f)
-                .padding(8.dp)
-            val wi by animateBigDecimal(state.weeklyIncome)
-            IncomeCard(
-                modifier = cardModifier,
-                title = stringResource(id = R.string.review_week_text, state.weekNumber),
-                value = { state.currency.amountToText(wi) },
-                onClick = {
-                    localContext.startActivity(
-                        TransactionListActivity.newIntent(
-                            localContext,
-                            ReviewType.WeekIncome
-                        )
-                    )
-                }
-            )
-            val we by animateBigDecimal(state.weeklyExpense)
-            ExpenseCard(
-                modifier = cardModifier,
-                title = stringResource(id = R.string.review_week_text, state.weekNumber),
-                value = { state.currency.amountToText(we) },
-                onClick = {
-                    localContext.startActivity(
-                        TransactionListActivity.newIntent(
-                            localContext,
-                            ReviewType.WeekExpense
-                        )
-                    )
-                }
-            )
+        if (configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+            PortraitCards(state = state, onCardClick = onCardClick)
+        } else {
+            LandscapeCards(state = state, onCardClick = onCardClick)
         }
+    }
+}
 
-        Row {
-            val cardModifier = Modifier
-                .weight(.5f)
-                .padding(8.dp)
-            val mi by animateBigDecimal(state.monthlyIncome)
-            IncomeCard(
-                modifier = cardModifier,
-                title = state.monthTitle,
-                value = { state.currency.amountToText(mi) },
-                onClick = {
-                    localContext.startActivity(
-                        TransactionListActivity.newIntent(
-                            localContext,
-                            ReviewType.MonthIncome
-                        )
-                    )
-                }
-            )
-            val me by animateBigDecimal(state.monthlyExpense)
-            ExpenseCard(
-                modifier = cardModifier,
-                title = state.monthTitle,
-                value = { state.currency.amountToText(me) },
-                onClick = {
-                    localContext.startActivity(
-                        TransactionListActivity.newIntent(
-                            localContext,
-                            ReviewType.MonthExpense
-                        )
-                    )
-                }
-            )
-        }
-
-        if (state.showAnnualValue) {
-            Row {
-                val cardModifier = Modifier
-                    .weight(.5f)
-                    .padding(8.dp)
-                val yi by animateBigDecimal(state.yearlyIncome)
-                IncomeCard(
-                    modifier = cardModifier,
-                    title = state.yearlyTitle,
-                    value = { state.currency.amountToText(yi) },
-                    onClick = {
-                        localContext.startActivity(
-                            TransactionListActivity.newIntent(
-                                localContext,
-                                ReviewType.YearIncome
-                            )
-                        )
-                    }
-                )
-                val ye by animateBigDecimal(state.yearlyExpense)
-                ExpenseCard(
-                    modifier = cardModifier,
-                    title = state.yearlyTitle,
-                    value = { state.currency.amountToText(ye) },
-                    onClick = {
-                        localContext.startActivity(
-                            TransactionListActivity.newIntent(
-                                localContext,
-                                ReviewType.YearExpense
-                            )
-                        )
-                    }
-                )
-            }
-        }
-
-        val t by animateBigDecimal(state.total)
-        TotalCard(
-            modifier = Modifier.padding(8.dp),
-            value = { state.currency.amountToText(t) },
-            onClick = {
-                localContext.startActivity(
-                    TransactionListActivity.newIntent(localContext, ReviewType.Total)
-                )
-            }
+@Composable
+private fun PortraitCards(
+    state: DashboardValuesState,
+    onCardClick: (ReviewType) -> Unit
+) {
+    Row(Modifier.fillMaxWidth()) {
+        val cardModifier = Modifier
+            .weight(.5f)
+            .padding(8.dp)
+        val di by animateBigDecimal(state.dailyIncome)
+        IncomeCard(
+            modifier = cardModifier,
+            title = state.dailyTitle,
+            value = { state.currency.amountToText(di) },
+            onClick = { onCardClick(ReviewType.DayIncome) }
         )
+        val de by animateBigDecimal(state.dailyExpense)
+        ExpenseCard(
+            modifier = cardModifier,
+            title = state.dailyTitle,
+            value = { state.currency.amountToText(de) },
+            onClick = { onCardClick(ReviewType.DayExpense) }
+        )
+    }
+
+    Row {
+        val cardModifier = Modifier
+            .weight(.5f)
+            .padding(8.dp)
+        val wi by animateBigDecimal(state.weeklyIncome)
+        IncomeCard(
+            modifier = cardModifier,
+            title = stringResource(id = R.string.review_week_text, state.weekNumber),
+            value = { state.currency.amountToText(wi) },
+            onClick = { onCardClick(ReviewType.WeekIncome) }
+        )
+        val we by animateBigDecimal(state.weeklyExpense)
+        ExpenseCard(
+            modifier = cardModifier,
+            title = stringResource(id = R.string.review_week_text, state.weekNumber),
+            value = { state.currency.amountToText(we) },
+            onClick = { onCardClick(ReviewType.WeekExpense) }
+        )
+    }
+
+    Row {
+        val cardModifier = Modifier
+            .weight(.5f)
+            .padding(8.dp)
+        val mi by animateBigDecimal(state.monthlyIncome)
+        IncomeCard(
+            modifier = cardModifier,
+            title = state.monthTitle,
+            value = { state.currency.amountToText(mi) },
+            onClick = { onCardClick(ReviewType.MonthIncome) }
+        )
+        val me by animateBigDecimal(state.monthlyExpense)
+        ExpenseCard(
+            modifier = cardModifier,
+            title = state.monthTitle,
+            value = { state.currency.amountToText(me) },
+            onClick = { onCardClick(ReviewType.MonthExpense) }
+        )
+    }
+
+    if (state.showAnnualValue) {
+        Row {
+            val cardModifier = Modifier
+                .weight(.5f)
+                .padding(8.dp)
+            val yi by animateBigDecimal(state.yearlyIncome)
+            IncomeCard(
+                modifier = cardModifier,
+                title = state.yearlyTitle,
+                value = { state.currency.amountToText(yi) },
+                onClick = { onCardClick(ReviewType.YearIncome) }
+            )
+            val ye by animateBigDecimal(state.yearlyExpense)
+            ExpenseCard(
+                modifier = cardModifier,
+                title = state.yearlyTitle,
+                value = { state.currency.amountToText(ye) },
+                onClick = { onCardClick(ReviewType.YearExpense) }
+            )
+        }
+    }
+
+    val t by animateBigDecimal(state.total)
+    TotalCard(
+        modifier = Modifier.padding(8.dp),
+        value = { state.currency.amountToText(t) },
+        onClick = { onCardClick(ReviewType.Total) }
+    )
+}
+
+@Composable
+private fun LandscapeCards(
+    state: DashboardValuesState,
+    onCardClick: (ReviewType) -> Unit
+) {
+    Row(Modifier.fillMaxWidth()) {
+        val cardModifier = Modifier
+            .weight(.5f)
+            .padding(8.dp)
+        val di by animateBigDecimal(state.dailyIncome)
+        IncomeCard(
+            modifier = cardModifier,
+            title = state.dailyTitle,
+            value = { state.currency.amountToText(di) },
+            onClick = { onCardClick(ReviewType.DayIncome) }
+        )
+        val wi by animateBigDecimal(state.weeklyIncome)
+        IncomeCard(
+            modifier = cardModifier,
+            title = stringResource(id = R.string.review_week_text, state.weekNumber),
+            value = { state.currency.amountToText(wi) },
+            onClick = { onCardClick(ReviewType.WeekIncome) }
+        )
+        val mi by animateBigDecimal(state.monthlyIncome)
+        IncomeCard(
+            modifier = cardModifier,
+            title = state.monthTitle,
+            value = { state.currency.amountToText(mi) },
+            onClick = { onCardClick(ReviewType.MonthIncome) }
+        )
+    }
+
+    Row {
+        val cardModifier = Modifier
+            .weight(.5f)
+            .padding(8.dp)
+        val de by animateBigDecimal(state.dailyExpense)
+        ExpenseCard(
+            modifier = cardModifier,
+            title = state.dailyTitle,
+            value = { state.currency.amountToText(de) },
+            onClick = { onCardClick(ReviewType.DayExpense) }
+        )
+        val we by animateBigDecimal(state.weeklyExpense)
+        ExpenseCard(
+            modifier = cardModifier,
+            title = stringResource(id = R.string.review_week_text, state.weekNumber),
+            value = { state.currency.amountToText(we) },
+            onClick = { onCardClick(ReviewType.WeekExpense) }
+        )
+        val me by animateBigDecimal(state.monthlyExpense)
+        ExpenseCard(
+            modifier = cardModifier,
+            title = state.monthTitle,
+            value = { state.currency.amountToText(me) },
+            onClick = { onCardClick(ReviewType.MonthExpense) }
+        )
+    }
+
+    if (state.showAnnualValue) {
+        Row {
+            val cardModifier = Modifier
+                .weight(.5f)
+                .padding(8.dp)
+            val yi by animateBigDecimal(state.yearlyIncome)
+            IncomeCard(
+                modifier = cardModifier,
+                title = state.yearlyTitle,
+                value = { state.currency.amountToText(yi) },
+                onClick = { onCardClick(ReviewType.YearIncome) }
+            )
+            val ye by animateBigDecimal(state.yearlyExpense)
+            ExpenseCard(
+                modifier = cardModifier,
+                title = state.yearlyTitle,
+                value = { state.currency.amountToText(ye) },
+                onClick = { onCardClick(ReviewType.YearExpense) }
+            )
+        }
+    }
+
+    val t by animateBigDecimal(state.total)
+    TotalCard(
+        modifier = Modifier.padding(8.dp),
+        value = { state.currency.amountToText(t) },
+        onClick = { onCardClick(ReviewType.Total) }
+    )
+}
+
+@Preview
+@Composable
+private fun PreviewPortraitCards() {
+    AppTheme {
+        Column {
+            PortraitCards(state = DashboardValuesState.Empty, onCardClick = {})
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLandscapeCards() {
+    AppTheme {
+        Column {
+            LandscapeCards(state = DashboardValuesState.Empty, onCardClick = {})
+        }
     }
 }

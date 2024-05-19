@@ -35,10 +35,10 @@ data class DashboardValuesState(
             History(BigDecimal.ZERO, BigDecimal.ZERO, true),
             Currency.UNKNOWN,
             showAnnualValue = false,
-            dailyTitle = "",
+            dailyTitle = "Jan 1",
             weekNumber = 0,
-            monthTitle = "",
-            yearlyTitle = ""
+            monthTitle = "Jan 2024",
+            yearlyTitle = "2024"
         )
     }
 }

@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
@@ -46,6 +47,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.TransactionListActivity
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
@@ -228,7 +230,17 @@ fun DashboardContent(
             state = lazyListState
         ) {
             item {
-                CardsContent(valuesState)
+                CardsContent(
+                    state = valuesState,
+                    onCardClick = {
+                        localContext.startActivity(
+                            TransactionListActivity.newIntent(
+                                localContext,
+                                it
+                            )
+                        )
+                    }
+                )
             }
 
             if (schedules.isNotEmpty()) {
@@ -291,6 +303,7 @@ fun DashboardContent(
 }
 
 @PreviewLightDark
+@PreviewScreenSizes()
 @Composable
 private fun PreviewDashboardScreen() {
     AppTheme {
