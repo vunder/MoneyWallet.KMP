@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.PopupProperties
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
@@ -28,7 +29,8 @@ fun RowScope.SelectedMoreMenu(
     }
     DropdownMenu(
         expanded = menuExpanded,
-        onDismissRequest = { menuExpanded = false }
+        onDismissRequest = { menuExpanded = false },
+        properties = PopupProperties(dismissOnClickOutside = true, dismissOnBackPress = true)
     ) {
         if (transactionOperations.contains(TransactionOperations.ChangeReceiver))
             DropdownMenuItem(
