@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.database.Cursor
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
+import ru.alexeystarchikov.moneywallet.dao.repositories.BudgetRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CategoryRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.ProjectRepository
@@ -38,6 +40,8 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
 
     val tagDao: TagDao
         get() = mDatabaseInternal.tagDao
+
+    val budgetRepo by lazy { BudgetRepository(mDatabaseInternal.budgetDao) }
 
     val budgetDao: BudgetDao
         get() = mDatabaseInternal.budgetDao
@@ -80,6 +84,7 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
         return mDatabaseInternal.query(query!!)
     }
 
+    @SuppressLint("RestrictedApi")
     fun notifyTableChange(tableName: String) =
         mDatabaseInternal.invalidationTracker.notifyObserversByTableNames(tableName)
 

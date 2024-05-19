@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
@@ -36,7 +35,7 @@ class BudgetsViewModel @Inject constructor(
     private val preferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
     private val _budgetsFlow = combine(
-        database.budgetDao.allObservable,
+        database.budgetRepo.all,
         database.currencyRepo.mainCurrency
     ) { budgets, currency ->
         val today = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }.time
@@ -115,7 +114,6 @@ class BudgetsViewModel @Inject constructor(
             mutableList
         }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     val budgets = _budgetsFlow
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
