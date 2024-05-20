@@ -294,7 +294,10 @@ fun ProjectsSelectDialog(
                 onClick = {
                     onConfirm(
                         if (selectedItems.size != projects.size)
-                            Pair(selectedItems, includeEmptyProjectState)
+                            Pair(
+                                List(selectedItems.size) { selectedItems[it] },
+                                includeEmptyProjectState
+                            )
                         else
                             Pair(null, includeEmptyProjectState)
                     )

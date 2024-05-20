@@ -131,7 +131,7 @@ fun MultipleSelectionDialog(
                 onClick = {
                     onConfirm(
                         if (selectedItems.size != allItems.size)
-                            selectedItems
+                            List(selectedItems.size) { selectedItems[it] }
                         else
                             null
                     )

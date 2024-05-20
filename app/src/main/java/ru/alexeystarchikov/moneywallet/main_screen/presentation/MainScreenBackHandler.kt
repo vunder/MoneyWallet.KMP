@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.presentation
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
@@ -26,18 +27,22 @@ fun MainScreenBackHandler(preferenceAccessor: PreferenceAccessor) {
     val coroutineScope = rememberCoroutineScope()
     val localContext = LocalContext.current
 
-    BackHandler(enabled) {
-        enabled = false
-        coroutineScope.launch {
-            delay(3000)
-            enabled = true
-        }
-        coroutineScope.launch {
-            snackbarHostState.currentSnackbarData?.dismiss()
-            snackbarHostState.showSnackbar(
-                localContext.getString(R.string.prefs_confirmations_app_exit_toast),
-                duration = SnackbarDuration.Short
-            )
+    BackHandler {
+        if (!enabled) {
+            (localContext as? Activity)?.finish()
+        } else {
+            enabled = false
+            coroutineScope.launch {
+                delay(3000)
+                enabled = true
+            }
+            coroutineScope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(
+                    localContext.getString(R.string.prefs_confirmations_app_exit_toast),
+                    duration = SnackbarDuration.Short
+                )
+            }
         }
     }
 }

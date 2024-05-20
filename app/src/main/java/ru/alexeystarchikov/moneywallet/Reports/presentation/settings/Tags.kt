@@ -212,7 +212,10 @@ fun TagsSelectionDialog(
                         if (selectedItems.isEmpty() && noTagsSelectState)
                             Pair(emptyList(), noTagsSelectState)
                         else if (selectedItems.size != allItems.size)
-                            Pair(selectedItems, noTagsSelectState)
+                            Pair(
+                                List(selectedItems.size) { selectedItems[it] },
+                                noTagsSelectState
+                            )
                         else
                             Pair(null, noTagsSelectState)
                     )

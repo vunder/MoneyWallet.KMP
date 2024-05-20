@@ -411,7 +411,10 @@ fun CategoriesSelectDialog(
                 onClick = {
                     onConfirm(
                         if (selectedItems.size != categories.size)
-                            Pair(selectedItems, includeEmptyCategoryState)
+                            Pair(
+                                List(selectedItems.size) { selectedItems[it] },
+                                includeEmptyCategoryState
+                            )
                         else
                             Pair(null, includeEmptyCategoryState)
                     )

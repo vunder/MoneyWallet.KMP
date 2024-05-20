@@ -211,7 +211,10 @@ fun ReceiversSelectDialog(
                 onClick = {
                     onConfirm(
                         if (selectedItems.size != receivers.size)
-                            Pair(selectedItems, includeEmptyReceiverState)
+                            Pair(
+                                List(selectedItems.size) { selectedItems[it] },
+                                includeEmptyReceiverState
+                            )
                         else
                             Pair(null, includeEmptyReceiverState)
                     )
