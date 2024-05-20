@@ -106,13 +106,11 @@ object CrashesHelper {
         response.logParams(properties)
 
         var responseBody = ""
-        if (response.body != null) {
-            try {
-                responseBody = response.body!!.readString()
-                properties["Response body"] = responseBody
-            } catch (e: Exception) {
-                properties["Response body"] = "<Cannot read body>: $e"
-            }
+        try {
+            responseBody = response.body.readString()
+            properties["Response body"] = responseBody
+        } catch (e: Exception) {
+            properties["Response body"] = "<Cannot read body>: $e"
         }
         var requestBody = ""
         if (response.request.body != null) {
