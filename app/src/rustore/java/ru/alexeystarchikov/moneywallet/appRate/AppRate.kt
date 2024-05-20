@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.appRate
 import android.app.Activity
 import android.content.Context
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
 import ru.rustore.sdk.review.RuStoreReviewManagerFactory
 
 class AppRate(
