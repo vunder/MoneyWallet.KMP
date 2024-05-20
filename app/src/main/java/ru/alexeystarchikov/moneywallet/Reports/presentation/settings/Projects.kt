@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -99,7 +100,7 @@ fun SplitProjectsSelectDialog(
     value: Boolean,
     onSelect: (Boolean?) -> Unit
 ) {
-    AlertDialog(onDismissRequest = { onSelect(null) }) {
+    BasicAlertDialog(onDismissRequest = { onSelect(null) }) {
         Card {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(

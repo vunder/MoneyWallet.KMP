@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.presentation.settings
 
 import androidx.collection.mutableObjectListOf
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -149,7 +149,7 @@ fun SplitCategoriesSelectDialog(
     value: Boolean,
     onSelect: (Boolean?) -> Unit
 ) {
-    AlertDialog(onDismissRequest = { onSelect(null) }) {
+    BasicAlertDialog(onDismissRequest = { onSelect(null) }) {
         Card {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
@@ -211,7 +211,7 @@ fun IncludeSubcategoriesSelectDialog(
     value: Boolean,
     onSelect: (Boolean?) -> Unit
 ) {
-    AlertDialog(onDismissRequest = { onSelect(null) }) {
+    BasicAlertDialog(onDismissRequest = { onSelect(null) }) {
         Card {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
@@ -267,7 +267,6 @@ fun IncludeSubcategoriesSelectDialog(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun CategoriesSelectDialog(
     title: String,
@@ -302,7 +301,6 @@ fun CategoriesSelectDialog(
             result.distinctBy { it.id }.sortedBy { it.fullName }
         }
     }
-    var searchActive by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = { onDismiss() },

@@ -37,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Tag
 import java.util.UUID
-import kotlin.math.max
 import kotlin.math.min
 
 @Composable
