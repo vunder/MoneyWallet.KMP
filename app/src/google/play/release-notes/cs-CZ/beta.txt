@@ -1,5 +1,1 @@
-Updated account details UI
-Updated account's projection UI
-Updated account editing UI
-Updated account's group editing UI
 Improved app stability in some cases
