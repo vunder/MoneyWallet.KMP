@@ -59,7 +59,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
-import java.math.MathContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.accountDetailsNavigation(
@@ -438,7 +437,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             onDismiss = { navController.popBackStack() },
             onConfirm = {
                 navController.navigate(AccountDetailsScreen.MatchBalanceAmountDialog.route) {
-                    popUpTo(AccountDetailsScreen.Details.route)
+                    popUpTo(AccountDetailsScreen.Details.route + "/{accountId}")
                 }
             }
         )
@@ -451,10 +450,16 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
         if (account.currency != Currency.UNKNOWN) {
             val amountViewModel = hiltViewModel<AmountViewModel>()
+            val amountValue = account.account.balance?.let {
+                val sv = it.scaleByPowerOfTen(account.currency.digits * 2)
+                val bi = sv.toBigInteger()
+                val nv = BigDecimal(bi).scaleByPowerOfTen(-account.currency.digits * 2).stripTrailingZeros()
+                nv
+            } ?: BigDecimal.ZERO
             amountViewModel.setup(
-                account.account.balance!!.round(MathContext(account.currency.digits * 2)),
+                amountValue,
                 account.currency.id,
-                account.account.balance!! <= BigDecimal.ZERO,
+                amountValue <= BigDecimal.ZERO,
                 NegativeSignUsage.DontCare
             )
             BasicAlertDialog(onDismissRequest = { navController.popBackStack() }) {
@@ -468,7 +473,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                                 amountViewModel.currentNumber
                             )
                         ) {
-                            popUpTo(AccountDetailsScreen.Details.route)
+                            popUpTo(AccountDetailsScreen.Details.route + "/{accountId}")
                         }
                     }
                 )
