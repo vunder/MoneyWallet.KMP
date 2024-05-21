@@ -47,10 +47,11 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                             updateManager
                                 .completeUpdate(AppUpdateOptions.Builder().appUpdateType(AppUpdateType.IMMEDIATE).build())
                                 .addOnFailureListener { throwable ->
-                                    CrashesHelper.logError(
-                                        throwable,
-                                        "RuStore.completeUpdate(DOWNLOADED)"
-                                    )
+                                    if (throwable !is RuStoreConnectionTimeout)
+                                        CrashesHelper.logError(
+                                            throwable,
+                                            "RuStore.completeUpdate(DOWNLOADED)"
+                                        )
                                 }
                         }
                     }

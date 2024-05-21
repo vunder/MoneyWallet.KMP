@@ -94,7 +94,7 @@ class OneDriveApiWrapper(
             @Path("item-id") itemId: String
         ): retrofit2.Response<ResponseBody>
 
-        @POST("drive/root:/{item-path}:/createUploadSession")
+        @POST("me/drive/root:/{item-path}:/createUploadSession")
         suspend fun createUploadSession(
             @Header("AuthHeader") authHeader: String,
             @Path("item-path") path: String,
@@ -114,7 +114,50 @@ class OneDriveApiWrapper(
         suspend fun deleteUploadSession(@Url sessionUrl: String): retrofit2.Response<ResponseBody>
     }
 
-    private val httpClient: OkHttpClient
+    private val httpClient: OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor { chain: Interceptor.Chain ->
+            val authHeader = chain.request().header("AuthHeader")
+                ?: chain.request().header("Authorization")
+                ?: ""
+            val request = chain.request().newBuilder()
+                .removeHeader("AuthHeader")
+                .header("Authorization", authHeader)
+                .build()
+
+            val response = chain.proceed(request)
+
+            when (response.code) {
+                404 -> return@addInterceptor Response.Builder()
+                    .code(200)
+                    .request(request)
+                    .protocol(response.protocol)
+                    .message(response.message)
+                    .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
+                    .build()
+
+                401 -> throw UnauthorizedException()
+
+                416 -> {
+                    // Part upload error
+                    // The uploaded fragment has already been received
+                    // Sending request to get session information
+                    response.close()
+                    val sessionInfoRequest = chain.request().newBuilder()
+                        .removeHeader("AuthHeader")
+                        .header("Authorization", authHeader)
+                        .get()
+                        .build()
+
+                    return@addInterceptor chain.proceed(sessionInfoRequest)
+                }
+
+                else -> if (!response.isSuccessful)
+                    CrashesHelper.logError(response, "OneDriveClientWrapper.request")
+            }
+
+            return@addInterceptor response
+        }
+        .build()
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -193,13 +236,6 @@ class OneDriveApiWrapper(
             content.toRequestBody("text/plain".toMediaType())
         )
 
-    suspend fun upload(
-        parentId: String,
-        filename: String,
-        content: ByteArray
-    ): Item? =
-        service.upload(authHeader, parentId, filename, content.toRequestBody())
-
     suspend fun getContent(itemId: String): ByteArray? {
         val response = service.getContent(authHeader, itemId)
         if (!response.isSuccessful)
@@ -245,50 +281,6 @@ class OneDriveApiWrapper(
     }
 
     init {
-        httpClient = OkHttpClient.Builder()
-            .addInterceptor { chain: Interceptor.Chain ->
-                val authHeader = chain.request().header("AuthHeader")
-                    ?: chain.request().header("Authorization")
-                    ?: ""
-                val request = chain.request().newBuilder()
-                    .removeHeader("AuthHeader")
-                    .header("Authorization", authHeader)
-                    .build()
-
-                val response = chain.proceed(request)
-
-                when (response.code) {
-                    404 -> return@addInterceptor Response.Builder()
-                        .code(200)
-                        .request(request)
-                        .protocol(response.protocol)
-                        .message(response.message)
-                        .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
-                        .build()
-
-                    401 -> throw UnauthorizedException()
-
-                    416 -> {
-                        // Part upload error
-                        // The uploaded fragment has already been received
-                        // Sending request to get session information
-                        response.close()
-                        val sessionInfoRequest = chain.request().newBuilder()
-                            .removeHeader("AuthHeader")
-                            .header("Authorization", authHeader)
-                            .get()
-                            .build()
-
-                        return@addInterceptor chain.proceed(sessionInfoRequest)
-                    }
-
-                    else -> if (!response.isSuccessful)
-                        CrashesHelper.logError(response, "OneDriveClientWrapper.request")
-                }
-
-                return@addInterceptor response
-            }
-            .build()
         val retrofit = Retrofit.Builder()
             .baseUrl(BASE_URL)
             .client(httpClient)

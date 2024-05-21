@@ -32,10 +32,10 @@ fun SkipTemplate(item: HistoryItemModel) {
                 bottom.linkTo(parent.bottom)
             },
             color = MaterialTheme.colorScheme.primary,
-            nodeType = TimelineView.NodeType.SPACER,
+            nodeType = TimelineView.NodeType.MIDDLE,
             nodeSize = 50f,
             isDashed = true,
-            isChecked = true
+            isChecked = false
         )
 
         Column(

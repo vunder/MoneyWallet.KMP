@@ -11,7 +11,7 @@ import java.math.BigDecimal
 
 @Composable
 fun animateBigDecimal(value: History): State<BigDecimal> =
-    if (value.init || value.previous == value.current)
+    if (value.init || value.previous == value.current || value.previous.minus(value.current).abs().toDouble() < 1e-6)
         object : State<BigDecimal> {
             override val value: BigDecimal = value.current
         }

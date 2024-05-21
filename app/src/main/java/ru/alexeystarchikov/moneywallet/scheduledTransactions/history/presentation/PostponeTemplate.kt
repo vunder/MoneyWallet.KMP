@@ -32,7 +32,7 @@ fun PostponeTemplate(item: HistoryItemModel) {
                 bottom.linkTo(parent.bottom)
             },
             color = MaterialTheme.colorScheme.primary,
-            nodeType = TimelineView.NodeType.MIDDLE,
+            nodeType = TimelineView.NodeType.SPACER,
             nodeSize = 50f,
             isDashed = true,
             isChecked = false
