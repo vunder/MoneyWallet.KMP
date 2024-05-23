@@ -30,6 +30,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -296,13 +297,13 @@ fun PreferencesNavigation(
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
             val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
-            val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = emptyList())
-            val categories by categoriesViewModel.categories.collectAsState(initial = emptyList())
+            val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
+            val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
             val selectedId = remember { backStackEntry.arguments?.getString("categoryId")?.toUUID() }
 
             SelectCategoryDialogContent(
-                topCategories = topCategories.toImmutableList(),
-                categories = categories.toImmutableList(),
+                topCategories = topCategories,
+                categories = categories,
                 scrollToItem = selectedId,
                 onQueryChange = { categoriesViewModel.setFilter(it) },
                 onSelected = { category ->
