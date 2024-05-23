@@ -15,7 +15,9 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountL
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 
 fun NavGraphBuilder.transactionEditNavigation(
@@ -90,6 +92,37 @@ fun NavGraphBuilder.transactionEditNavigation(
             searchActive = categoriesViewModel.activateCategorySearch,
             selectedCategory = categoryId,
             selectedAccount = accountId
+        )
+    }
+
+    dialog(
+        route = TransactionEditScreen.ProjectSelectScreen.route + "?projectId={projectId}",
+        arguments = listOf(
+            navArgument("projectId") {
+                type = NavType.StringType
+                nullable = true
+            }
+        )
+    ) { backStackEntry ->
+        val projectId = backStackEntry.arguments?.getString("projectId")?.toUUID()
+
+        val entry =
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
+
+        val projectsViewModel = hiltViewModel<ProjectsViewModel>()
+        val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
+
+        ProjectSelectDialogContent(
+            projects = projects,
+            scrollToItem = projectId,
+            onQueryChange = projectsViewModel::setQuery,
+            onSelected = {
+                projectsViewModel.setLastUsedProjectId(it.id)
+                transactionEditViewModel.project = null
+                navController.popBackStack()
+            },
+            isSearchActive = projectsViewModel.activateProjectSearch
         )
     }
 }

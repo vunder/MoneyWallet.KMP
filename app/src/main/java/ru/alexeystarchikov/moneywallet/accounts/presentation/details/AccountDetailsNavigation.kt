@@ -40,7 +40,7 @@ import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
@@ -327,7 +327,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             val projectsViewModel = hiltViewModel<ProjectsViewModel>()
             val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
 
-            SelectProjectDialogContent(
+            ProjectSelectDialogContent(
                 projects = projects.toImmutableList(),
                 onQueryChange = { projectsViewModel.setQuery(it) },
                 onSelected = { category ->

@@ -36,7 +36,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.UUID
 
 @Composable
-fun SelectProjectDialogContent(
+fun ProjectSelectDialogContent(
     projects: ImmutableList<Project>,
     scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
@@ -121,7 +121,7 @@ private fun ProjectListItem(name: String, onClick: () -> Unit, modifier: Modifie
 @Composable
 private fun PreviewSelectProjectDialogContent() {
     AppTheme {
-        SelectProjectDialogContent(
+        ProjectSelectDialogContent(
             projects = listOf(
                 Project(UUID.randomUUID(), "Name 1"),
                 Project(UUID.randomUUID(), "Name 2"),

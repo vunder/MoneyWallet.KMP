@@ -30,4 +30,12 @@ sealed class TransactionEditScreen(val route: String) {
                 append("&accountId=${accountId.asString()}")
         }
     }
+
+    data object ProjectSelectScreen : TransactionEditScreen("project-select") {
+        fun select(projectId: UUID = emptyGuid()) = buildString {
+            append(route)
+            if (projectId.isNotEmpty())
+                append("?projectId=${projectId.asString()}")
+        }
+    }
 }

@@ -2,8 +2,8 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -27,22 +27,21 @@ class ProjectsViewModel @Inject constructor(
     private val query = MutableStateFlow("")
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val projectsTree: Flow<List<Project>>
-        get() = query.map { it.trim() }
-            .flatMapLatest { query ->
-                database.projectDao.getStructured()
-                    .map { filterProjects(it, query) }
-            }
-            .map { list ->
-                list.map {
-                    Project(
-                        id = it.id,
-                        name = String(CharArray(5 * it.level).apply { fill(' ') }) + it.name,
-                        parentId = it.parentId,
-                        fullName = it.fullName
-                    )
-                }
-            }
+    val projectsTree = query.map { it.trim() }
+        .flatMapLatest { query ->
+            database.projectDao.getStructured()
+                .map { filterProjects(it, query) }
+        }
+        .map { list ->
+            list.map {
+                Project(
+                    id = it.id,
+                    name = String(CharArray(5 * it.level).apply { fill(' ') }) + it.name,
+                    parentId = it.parentId,
+                    fullName = it.fullName
+                )
+            }.toImmutableList()
+        }
 
     fun setQuery(text: String) =
         query.update { text }
