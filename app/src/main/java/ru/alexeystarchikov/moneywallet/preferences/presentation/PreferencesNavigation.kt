@@ -62,7 +62,7 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
@@ -299,18 +299,18 @@ fun PreferencesNavigation(
             val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
             val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
             val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
-            val selectedId = remember { backStackEntry.arguments?.getString("categoryId")?.toUUID() }
+            val selectedId =
+                remember { backStackEntry.arguments?.getString("categoryId")?.toUUID() }
 
-            SelectCategoryDialogContent(
+            CategoryAndAccountSelectDialogContent(
                 topCategories = topCategories,
                 categories = categories,
-                scrollToItem = selectedId,
-                onQueryChange = { categoriesViewModel.setFilter(it) },
-                onSelected = { category ->
+                selectedCategory = selectedId,
+                onFilterChange = categoriesViewModel::setFilter,
+                onCategorySelect = { category ->
                     shortcutEditViewModel.setCategoryId(category.id)
                     navController.popBackStack()
-                },
-                isSearchActive = categoriesViewModel.activateCategorySearch
+                }
             )
         }
 
@@ -325,7 +325,8 @@ fun PreferencesNavigation(
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
 
-            val selectedId = remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
+            val selectedId =
+                remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
             val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
             SelectReceiverDialogContent(
                 receivers = receivers.toImmutableList(),
@@ -362,12 +363,13 @@ fun PreferencesNavigation(
                 type = NavType.StringType
                 nullable = true
             })
-        ) {backStackEntry->
+        ) { backStackEntry ->
             val projectsViewModel = hiltViewModel<ProjectsViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
 
-            val selectedId = remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
+            val selectedId =
+                remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
             val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
             SelectProjectDialogContent(
                 projects = projects.toImmutableList(),
