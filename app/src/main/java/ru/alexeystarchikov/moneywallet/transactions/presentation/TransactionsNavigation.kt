@@ -25,7 +25,7 @@ import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
@@ -203,7 +203,7 @@ fun TransactionsNavigation(
                 val receiversViewModel = hiltViewModel<ReceiversViewModel>()
                 val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
 
-                SelectReceiverDialogContent(
+                ReceiverSelectDialogContent(
                     receivers = receivers.toImmutableList(),
                     onQueryChange = { receiversViewModel.setQuery(it) },
                     onSelected = { receiver ->

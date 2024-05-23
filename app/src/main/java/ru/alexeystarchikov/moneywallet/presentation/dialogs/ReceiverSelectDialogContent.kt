@@ -36,7 +36,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.UUID
 
 @Composable
-fun SelectReceiverDialogContent(
+fun ReceiverSelectDialogContent(
     receivers: ImmutableList<Receiver>,
     scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
@@ -121,7 +121,7 @@ private fun ReceiverListItem(item: Receiver, onClick: () -> Unit, modifier: Modi
 @Composable
 private fun PreviewSelectReceiverDialogContent() {
     AppTheme {
-        SelectReceiverDialogContent(
+        ReceiverSelectDialogContent(
             receivers = listOf(
                 Receiver(UUID.randomUUID(), "Name 1"),
                 Receiver(UUID.randomUUID(), "Name 2"),

@@ -64,7 +64,7 @@ import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.Tra
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 
@@ -328,7 +328,7 @@ fun PreferencesNavigation(
             val selectedId =
                 remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
             val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
-            SelectReceiverDialogContent(
+            ReceiverSelectDialogContent(
                 receivers = receivers.toImmutableList(),
                 scrollToItem = selectedId,
                 onQueryChange = { receiversViewModel.setQuery(it) },
