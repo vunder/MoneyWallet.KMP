@@ -14,29 +14,30 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.TransactionActivity
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
-import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
-import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.DeleteSelectedDialogContent
-import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSelectedAsConfirmedDialogContent
-import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
-import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ChangeTagsDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearProjectDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.ClearTagsDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.DeleteSelectedDialogContent
+import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSelectedAsConfirmedDialogContent
+import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
 @Composable
@@ -220,14 +221,14 @@ fun TransactionsNavigation(
             val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
             val selectedItems by transactionsViewModel.selectedIds.collectAsState()
             var confirmationDialog by remember { mutableStateOf(false) }
-            var selectedCategory by remember { mutableStateOf<Category?>(null) }
+            var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
 
             if (confirmationDialog) {
                 if (selectedCategory == null) {
                     navController.popBackStack()
                 } else {
                     ChangeCategoryDialog(
-                        name = selectedCategory!!.fullName ?: selectedCategory!!.name,
+                        name = selectedCategory!!.fullName,
                         count = selectedItems.size,
                         onConfirm = {
                             navController.popBackStack()
@@ -239,19 +240,19 @@ fun TransactionsNavigation(
             } else {
                 val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
                 val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(
-                    initial = emptyList()
+                    initial = persistentListOf()
                 )
-                val categories by categoriesViewModel.categories.collectAsState(initial = emptyList())
+                val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
 
-                SelectCategoryDialogContent(
-                    topCategories = topCategories.toImmutableList(),
-                    categories = categories.toImmutableList(),
-                    onQueryChange = { categoriesViewModel.setFilter(it) },
-                    onSelected = { category ->
+                CategoryAndAccountSelectDialogContent(
+                    topCategories = topCategories,
+                    categories = categories,
+                    onFilterChange = categoriesViewModel::setFilter,
+                    onCategorySelect = { category ->
                         selectedCategory = category
                         confirmationDialog = true
                     },
-                    isSearchActive = categoriesViewModel.activateCategorySearch
+                    searchActive = categoriesViewModel.activateCategorySearch
                 )
             }
         }
