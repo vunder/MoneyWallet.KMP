@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs
+package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import android.view.KeyEvent
 import androidx.compose.foundation.background

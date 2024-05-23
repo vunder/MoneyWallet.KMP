@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
@@ -35,9 +36,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.Bud
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.BudgetRangeSelector
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
 import java.math.BigDecimal
 
 @SuppressLint("RestrictedApi")

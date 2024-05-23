@@ -30,14 +30,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.preferences.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
@@ -57,11 +56,11 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationLogScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
@@ -350,8 +349,8 @@ fun PreferencesNavigation(
             val accounts by accountListViewModel.accounts.collectAsState()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
-            AccountSelectDialogContent(accounts = accounts) { accountId ->
-                shortcutEditViewModel.setAccountId(accountId)
+            AccountSelectDialogContent(accounts = accounts) { account ->
+                shortcutEditViewModel.setAccountId(account.id)
                 navController.popBackStack()
             }
         }

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs
+package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,11 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,11 +35,10 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSelectDialogContent(
     accounts: ImmutableList<AccountUiModel>,
-    onAccountSelected: (UUID) -> Unit
+    onAccountSelected: (AccountUiModel) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -49,14 +47,12 @@ fun AccountSelectDialogContent(
             .padding(16.dp)
     ) {
         var searchQuery by remember { mutableStateOf("") }
-        SearchBar(
-            query = searchQuery,
-            onQueryChange = { searchQuery = it },
-            onSearch = { searchQuery = it },
-            active = false,
-            onActiveChange = { },
+        TextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
             leadingIcon = { Icon(Icons.Default.Search, null) }
-        ) { }
+        )
 
         Spacer(modifier = Modifier.size(16.dp))
 
@@ -76,13 +72,13 @@ fun AccountSelectDialogContent(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onAccountSelected(item.id) }
+                        .clickable { onAccountSelected(item) }
                         .padding(vertical = 16.dp)
                 ) {
                     Text(
                         modifier = Modifier.weight(1f),
                         text = item.name,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
@@ -90,6 +86,7 @@ fun AccountSelectDialogContent(
                         textAlign = TextAlign.End,
                         color = when {
                             item.balance.value >= BigDecimal.ZERO -> customColors.accountPositiveBalanceColor
+                            item.balance.value.abs().toDouble() < 1e-6 -> customColors.accountPositiveBalanceColor
                             else -> customColors.accountNegativeBalanceColor
                         }
                     )
