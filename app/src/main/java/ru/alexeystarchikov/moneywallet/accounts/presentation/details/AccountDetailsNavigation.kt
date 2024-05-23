@@ -154,7 +154,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.Confirm.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
@@ -170,7 +170,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.Delete.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         val localContext = LocalContext.current
@@ -191,7 +191,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ClearReceiver.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
@@ -207,7 +207,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ChangeReceiver.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
@@ -245,7 +245,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ChangeCategory.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
@@ -287,7 +287,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ClearProject.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
@@ -303,7 +303,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ChangeProject.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
@@ -341,7 +341,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ClearTags.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
@@ -357,7 +357,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ChangeTags.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
@@ -391,7 +391,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.RemoveLocationData.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
@@ -454,7 +454,8 @@ fun NavGraphBuilder.accountDetailsNavigation(
             val amountValue = account.account.balance?.let {
                 val sv = it.scaleByPowerOfTen(account.currency.digits * 2)
                 val bi = sv.toBigInteger()
-                val nv = BigDecimal(bi).scaleByPowerOfTen(-account.currency.digits * 2).stripTrailingZeros()
+                val nv = BigDecimal(bi).scaleByPowerOfTen(-account.currency.digits * 2)
+                    .stripTrailingZeros()
                 nv
             } ?: BigDecimal.ZERO
             amountViewModel.setup(

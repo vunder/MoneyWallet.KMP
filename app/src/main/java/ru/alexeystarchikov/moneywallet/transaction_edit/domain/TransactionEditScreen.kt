@@ -6,6 +6,8 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import java.util.UUID
 
 sealed class TransactionEditScreen(val route: String) {
+    data object EditorScreen : TransactionEditScreen("transaction-edit")
+
     data object AccountSelectScreen : TransactionEditScreen("account-select") {
         fun select(accountId: UUID = emptyGuid()) = buildString {
             append(route)
