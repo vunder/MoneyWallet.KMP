@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsVi
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.transactionEditNavigation
 
 @Composable
 fun MainNavigation(
@@ -62,5 +63,7 @@ fun MainNavigation(
                 onGoBack = onGoBack
             )
         }
+
+        transactionEditNavigation(navController)
     }
 }
