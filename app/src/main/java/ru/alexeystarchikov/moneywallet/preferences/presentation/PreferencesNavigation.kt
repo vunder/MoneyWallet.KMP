@@ -346,15 +346,21 @@ fun PreferencesNavigation(
                 type = NavType.StringType
                 nullable = true
             })
-        ) {
+        ) { backStackEntry ->
+            val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID()
+
             val accountListViewModel = hiltViewModel<AccountListViewModel>()
             val accounts by accountListViewModel.accounts.collectAsState()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
-            AccountSelectDialogContent(accounts = accounts) { account ->
-                shortcutEditViewModel.setAccountId(account.id)
-                navController.popBackStack()
-            }
+            AccountSelectDialogContent(
+                accounts = accounts,
+                onAccountSelected = { account ->
+                    shortcutEditViewModel.setAccountId(account.id)
+                    navController.popBackStack()
+                },
+                selectedAccount = accountId
+            )
         }
 
         dialog(

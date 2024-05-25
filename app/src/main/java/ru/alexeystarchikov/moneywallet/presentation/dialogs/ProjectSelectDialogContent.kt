@@ -81,7 +81,9 @@ fun ProjectSelectDialogContent(
                 LaunchedEffect(projects) {
                     if (projects.isNotEmpty()) {
                         val index = projects.indexOfFirst { i -> i.id == scrollToItem }
-                        lazyListState.scrollToItem(index.coerceAtLeast(0))
+                        if (index >= 0) {
+                            lazyListState.scrollToItem(index)
+                        }
                         scrolled = true
                     }
                 }

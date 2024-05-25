@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -17,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +29,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -38,7 +41,8 @@ import java.util.UUID
 @Composable
 fun AccountSelectDialogContent(
     accounts: ImmutableList<AccountUiModel>,
-    onAccountSelected: (AccountUiModel) -> Unit
+    onAccountSelected: (AccountUiModel) -> Unit,
+    selectedAccount: UUID? = null
 ) {
     Column(
         modifier = Modifier
@@ -56,6 +60,21 @@ fun AccountSelectDialogContent(
 
         Spacer(modifier = Modifier.size(16.dp))
 
+        val lazyListState = rememberLazyListState()
+        if (selectedAccount != null && selectedAccount.isNotEmpty() && searchQuery.isBlank()) {
+            var scrolled by remember { mutableStateOf(false) }
+            if (!scrolled)
+                LaunchedEffect(accounts) {
+                    if (accounts.isNotEmpty()) {
+                        val index = accounts.indexOfFirst { i -> i.id == selectedAccount }
+                        if (index >= 0) {
+                            lazyListState.scrollToItem(index)
+                            scrolled = true
+                        }
+                    }
+                }
+        }
+
         val filteredAccounts = remember(searchQuery, accounts) {
             accounts.filter {
                 searchQuery.isBlank() or it.name.contains(
@@ -64,7 +83,7 @@ fun AccountSelectDialogContent(
                 )
             }
         }
-        LazyColumn {
+        LazyColumn(state = lazyListState, modifier = Modifier.fillMaxWidth()) {
             items(
                 items = filteredAccounts,
                 key = { it.id }
@@ -86,7 +105,9 @@ fun AccountSelectDialogContent(
                         textAlign = TextAlign.End,
                         color = when {
                             item.balance.value >= BigDecimal.ZERO -> customColors.accountPositiveBalanceColor
-                            item.balance.value.abs().toDouble() < 1e-6 -> customColors.accountPositiveBalanceColor
+                            item.balance.value.abs()
+                                .toDouble() < 1e-6 -> customColors.accountPositiveBalanceColor
+
                             else -> customColors.accountNegativeBalanceColor
                         }
                     )
@@ -126,7 +147,8 @@ private fun PreviewAccountSelectDialogContent() {
                     currencyCode = "USD",
                     details = emptyList()
                 ),
-            ).toImmutableList()
-        ) {}
+            ).toImmutableList(),
+            onAccountSelected = {}
+        )
     }
 }

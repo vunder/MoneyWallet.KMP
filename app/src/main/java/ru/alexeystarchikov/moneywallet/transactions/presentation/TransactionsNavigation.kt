@@ -18,9 +18,9 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
@@ -183,7 +183,7 @@ fun TransactionsNavigation(
             val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
             val selectedItems by transactionsViewModel.selectedIds.collectAsState()
             var confirmationDialog by remember { mutableStateOf(false) }
-            var selectedReceiver by remember { mutableStateOf<Receiver?>(null) }
+            var selectedReceiver by remember { mutableStateOf<ReceiverUiModel?>(null) }
 
             if (confirmationDialog) {
                 if (selectedReceiver == null) {

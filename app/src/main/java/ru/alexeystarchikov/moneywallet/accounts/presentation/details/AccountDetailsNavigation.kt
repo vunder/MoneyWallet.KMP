@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewMo
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -211,7 +212,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
-        var selectedReceiver by remember { mutableStateOf<Receiver?>(null) }
+        var selectedReceiver by remember { mutableStateOf<ReceiverUiModel?>(null) }
 
         if (confirmationDialog) {
             if (selectedReceiver == null) {

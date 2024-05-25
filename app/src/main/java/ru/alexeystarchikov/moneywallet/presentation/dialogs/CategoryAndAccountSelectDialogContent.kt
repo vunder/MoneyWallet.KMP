@@ -112,7 +112,7 @@ fun CategoryAndAccountSelectDialogContent(
                     if (accounts.isNotEmpty()) {
                         val index = accounts.indexOfFirst { i -> i.id == selectedAccount }
                         if (index >= 0) {
-                            lazyListState.scrollToItem(index + topCategories.size)
+                            lazyListState.scrollToItem(index + topCategories.size + categories.size)
                             scrolled = true
                         }
                     }

@@ -15,8 +15,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,21 +26,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.UUID
 
 @Composable
 fun ReceiverSelectDialogContent(
-    receivers: ImmutableList<Receiver>,
+    closestReceivers: ImmutableList<ReceiverUiModel> = persistentListOf(),
+    receivers: ImmutableList<ReceiverUiModel>,
     scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
-    onSelected: (Receiver) -> Unit,
+    onSelected: (ReceiverUiModel) -> Unit,
     isSearchActive: Boolean = false
 ) {
     Column(
@@ -59,7 +64,7 @@ fun ReceiverSelectDialogContent(
             }
         }
 
-        OutlinedTextField(
+        TextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focusRequester),
@@ -87,13 +92,23 @@ fun ReceiverSelectDialogContent(
                 }
         }
         LazyColumn(state = lazyListState) {
+            if (searchQuery.isEmpty()) {
+                items(items = closestReceivers) {
+                    DistancedReceiverListItem(
+                        item = it,
+                        onClick = { onSelected(it) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
             items(
                 items = receivers,
                 key = { it.id }
-            ) { item ->
+            ) {
                 ReceiverListItem(
-                    item = item,
-                    onClick = { onSelected(item) },
+                    item = it,
+                    onClick = { onSelected(it) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -102,7 +117,11 @@ fun ReceiverSelectDialogContent(
 }
 
 @Composable
-private fun ReceiverListItem(item: Receiver, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ReceiverListItem(
+    item: ReceiverUiModel,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Row(
         modifier = modifier
             .clickable { onClick() }
@@ -117,18 +136,97 @@ private fun ReceiverListItem(item: Receiver, onClick: () -> Unit, modifier: Modi
     }
 }
 
+@Composable
+private fun DistancedReceiverListItem(
+    item: ReceiverUiModel,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .clickable { onClick() }
+            .padding(vertical = 12.dp)
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = item.name,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = when (item) {
+                is ReceiverUiModel.KmDistancedReceiverUiModel ->
+                    stringResource(id = R.string.receiver_distance_kilometers, item.value)
+
+                is ReceiverUiModel.MDistancedReceiverUiModel ->
+                    stringResource(id = R.string.receiver_distance_meters, item.value)
+
+                else -> ""
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
 @PreviewLightDark
 @Composable
 private fun PreviewSelectReceiverDialogContent() {
     AppTheme {
         ReceiverSelectDialogContent(
             receivers = listOf(
-                Receiver(UUID.randomUUID(), "Name 1"),
-                Receiver(UUID.randomUUID(), "Name 2"),
-                Receiver(UUID.randomUUID(), "Name 3")
+                ReceiverUiModel.SimpleReceiverUiModel(UUID.randomUUID(), "Name 1"),
+                ReceiverUiModel.SimpleReceiverUiModel(UUID.randomUUID(), "Name 2"),
+                ReceiverUiModel.SimpleReceiverUiModel(UUID.randomUUID(), "Name 3")
             ).toImmutableList(),
             onQueryChange = {},
             onSelected = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewReceiverListItem() {
+    AppTheme {
+        ReceiverListItem(
+            item = ReceiverUiModel.SimpleReceiverUiModel(
+                UUID.randomUUID(),
+                "Some receiver"
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewDistancedReceiverListItemKilometers() {
+    AppTheme {
+        DistancedReceiverListItem(
+            item = ReceiverUiModel.KmDistancedReceiverUiModel(
+                UUID.randomUUID(),
+                "Some receiver",
+                1.753
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewDistancedReceiverListItemMeters() {
+    AppTheme {
+        DistancedReceiverListItem(
+            item = ReceiverUiModel.MDistancedReceiverUiModel(
+                UUID.randomUUID(),
+                "Some receiver",
+                14
+            ),
+            onClick = {}
         )
     }
 }
