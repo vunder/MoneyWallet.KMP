@@ -19,7 +19,7 @@ class DatabaseInitializer : Initializer<MoneyWalletDatabase> {
         runBlocking {
             database.currencyRepo.observeAll.first()
             database.accountRepo.allWithCurrency.first()
-            database.budgetRepo.all.first()
+//            database.budgetRepo.all.first()
         }
         return database
     }
