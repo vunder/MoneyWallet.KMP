@@ -464,6 +464,7 @@ dependencies {
     implementation(libs.yandex.authsdk)
 
     //Third-party
+    implementation(libs.accompanist.permissions)
     implementation(libs.stickyheaders)
     implementation(libs.mpandroidchart)
     implementation(libs.colorpicker)

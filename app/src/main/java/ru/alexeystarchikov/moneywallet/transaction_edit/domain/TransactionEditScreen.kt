@@ -38,4 +38,14 @@ sealed class TransactionEditScreen(val route: String) {
                 append("?projectId=${projectId.asString()}")
         }
     }
+
+    data object ReceiverSelectScreen : TransactionEditScreen("receiver-select") {
+        fun select(receiverId: UUID = emptyGuid()) = buildString {
+            append(route)
+            if (receiverId.isNotEmpty())
+                append("?receiverId=${receiverId.asString()}")
+        }
+    }
+
+    data object AddReceiverScreen :TransactionEditScreen("add-receiver")
 }

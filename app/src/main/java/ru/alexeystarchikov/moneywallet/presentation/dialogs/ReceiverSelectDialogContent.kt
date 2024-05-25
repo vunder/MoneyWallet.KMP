@@ -12,8 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -46,7 +48,8 @@ fun ReceiverSelectDialogContent(
     scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
     onSelected: (ReceiverUiModel) -> Unit,
-    isSearchActive: Boolean = false
+    isSearchActive: Boolean = false,
+    onAddReceiver: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -64,18 +67,24 @@ fun ReceiverSelectDialogContent(
             }
         }
 
-        TextField(
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(focusRequester),
-            value = searchQuery,
-            onValueChange = {
-                searchQuery = it
-                onQueryChange(it)
-            },
-            singleLine = true,
-            placeholder = { Icon(Icons.Default.Search, null) }
-        )
+        Row(Modifier.fillMaxWidth()) {
+            TextField(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester),
+                value = searchQuery,
+                onValueChange = {
+                    searchQuery = it
+                    onQueryChange(it)
+                },
+                singleLine = true,
+                placeholder = { Icon(Icons.Default.Search, null) },
+                trailingIcon = if (onAddReceiver != null)
+                    { -> IconButton(onAddReceiver) { Icon(Icons.Default.Add, null) } }
+                else
+                    null
+            )
+        }
 
         Spacer(modifier = Modifier.size(16.dp))
 

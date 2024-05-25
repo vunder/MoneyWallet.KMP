@@ -1,25 +1,39 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
+import android.Manifest
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.rememberMultiplePermissionsState
+import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.collections.immutable.persistentListOf
+import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 
+@OptIn(ExperimentalPermissionsApi::class)
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
@@ -31,15 +45,26 @@ fun NavGraphBuilder.transactionEditNavigation(
                 nullable = true
             }
         )
-    ) {
+    ) { backStackEntry ->
+        val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID()
+
+        val entry =
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
+
         val accountListViewModel = hiltViewModel<AccountListViewModel>()
         val accounts by accountListViewModel.accounts.collectAsState()
 
-        AccountSelectDialogContent(accounts = accounts) {
-            /// TODO: Set transaction's account
-            accountListViewModel.setAccountId(it.id)
-            navController.popBackStack()
-        }
+        AccountSelectDialogContent(
+            accounts = accounts,
+            onAccountSelected = {
+                accountListViewModel.setAccountId(it.id)
+                /// TODO: Set transaction's account
+                transactionEditViewModel.account = null
+                navController.popBackStack()
+            },
+            selectedAccount = accountId
+        )
     }
 
     dialog(
@@ -55,7 +80,6 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             navArgument("showAccounts") {
                 type = NavType.BoolType
-                nullable = true
                 defaultValue = false
             }
         )
@@ -123,6 +147,75 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.popBackStack()
             },
             isSearchActive = projectsViewModel.activateProjectSearch
+        )
+    }
+
+    dialog(
+        route = TransactionEditScreen.ReceiverSelectScreen.route + "?receiverId={receiverId}&canUseLocation={canUseLocation}",
+        arguments = listOf(
+            navArgument("receiverId") {
+                type = NavType.StringType
+                nullable = true
+            },
+            navArgument("canUseLocation") {
+                type = NavType.BoolType
+                defaultValue = false
+            }
+        )
+    ) { backStackEntry ->
+        val receiverId = backStackEntry.arguments?.getString("receiverId")?.toUUID()
+        val canUseLocation = backStackEntry.arguments?.getBoolean("canUseLocation") ?: false
+
+//        val entry =
+//            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+//        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
+
+        val receiversViewModel = hiltViewModel<ReceiversViewModel>()
+        val receivers by receiversViewModel.receivers.collectAsState(initial = persistentListOf())
+
+        val permissions = rememberMultiplePermissionsState(
+            listOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        )
+
+        LaunchedEffect(canUseLocation) {
+            if (canUseLocation && !permissions.allPermissionsGranted)
+                permissions.launchMultiplePermissionRequest()
+        }
+
+        val closestReceivers by receiversViewModel.closestReceivers.collectAsState(initial = persistentListOf())
+
+        ReceiverSelectDialogContent(
+            closestReceivers = closestReceivers,
+            receivers = receivers,
+            scrollToItem = receiverId,
+            onQueryChange = receiversViewModel::setQuery,
+            onSelected = {
+//                transactionEditViewModel.setReceiver(null)
+                navController.popBackStack()
+            },
+            isSearchActive = receiversViewModel.activateReceiverSearch,
+            onAddReceiver = { navController.navigate(TransactionEditScreen.AddReceiverScreen.route) }
+        )
+    }
+
+    dialog(route = TransactionEditScreen.AddReceiverScreen.route) {backStackEntry->
+        val receiversViewModel = hiltViewModel<ReceiversViewModel>()
+//        val entry =
+//            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+//        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
+
+        EditReceiverDialogContent("", "",
+            onConfirm = { name, description ->
+                val receiver = receiversViewModel.add(name, description)
+//                transactionEditViewModel.setReceiver(receiver)
+
+                navController.popBackStack()
+                navController.popBackStack()
+            },
+            onDismiss = { navController.popBackStack() }
         )
     }
 }

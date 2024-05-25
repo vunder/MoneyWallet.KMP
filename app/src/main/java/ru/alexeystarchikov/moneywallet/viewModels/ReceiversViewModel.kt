@@ -76,10 +76,14 @@ class ReceiversViewModel @Inject constructor(
 
     fun setQuery(text: String) = query.update { text }
 
-    fun add(name: String?) {
-        val receiver = Receiver(name!!)
+    fun add(name: String, description: String = ""): Receiver {
+        val receiver = Receiver(
+            name = name,
+            description = description.ifBlank { null }
+        )
         database.receiverDao.add(receiver)
         GlobalBus.post(DataChangeNotification("Receiver", receiver))
+        return receiver
     }
 
     fun delete(receiver: Receiver?) {

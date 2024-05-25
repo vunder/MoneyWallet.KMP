@@ -1,4 +1,5 @@
 [versions]
+accompanist-permissions = "0.35.1-alpha"
 activity-ktx = "1.9.0"
 agconnect-apms = "1.6.2.300"
 agconnect-crash = "1.9.1.301"
@@ -87,6 +88,7 @@ work-runtime-ktx = "2.9.0"
 yandex-authsdk = "3.1.0"
 
 [libraries]
+accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist-permissions" }
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
 agconnect-apms = { module = "com.huawei.agconnect:agconnect-apms", version.ref = "agconnect-apms" }
 agconnect-crash = { module = "com.huawei.agconnect:agconnect-crash", version.ref = "agconnect-crash" }
