@@ -23,6 +23,7 @@ sealed class TransactionEditScreen(val route: String) {
             if (categoryId.isNotEmpty())
                 append("&categoryId=${categoryId.asString()}")
         }
+
         fun account(accountId: UUID = emptyGuid()) = buildString {
             append(route)
             append("?showAccounts=true")
@@ -47,5 +48,6 @@ sealed class TransactionEditScreen(val route: String) {
         }
     }
 
-    data object AddReceiverScreen :TransactionEditScreen("add-receiver")
+    data object AddReceiverScreen : TransactionEditScreen("add-receiver")
+    data object AmountScreen : TransactionEditScreen("transaction-amount")
 }
