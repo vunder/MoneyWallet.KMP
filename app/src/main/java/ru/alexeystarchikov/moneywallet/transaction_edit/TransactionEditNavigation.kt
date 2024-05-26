@@ -38,16 +38,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
     dialog(
-        route = TransactionEditScreen.AccountSelectScreen.route + "?accountId={accountId}",
-        arguments = listOf(
-            navArgument("accountId") {
-                type = NavType.StringType
-                nullable = true
-            }
-        )
-    ) { backStackEntry ->
-        val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID()
-
+        route = TransactionEditScreen.AccountSelectScreen.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
@@ -63,7 +54,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 transactionEditViewModel.account = null
                 navController.popBackStack()
             },
-            selectedAccount = accountId
+            selectedAccount = transactionEditViewModel.account?.id
         )
     }
 
@@ -119,17 +110,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.ProjectSelectScreen.route + "?projectId={projectId}",
-        arguments = listOf(
-            navArgument("projectId") {
-                type = NavType.StringType
-                nullable = true
-            }
-        )
-    ) { backStackEntry ->
-        val projectId = backStackEntry.arguments?.getString("projectId")?.toUUID()
-
+    dialog(route = TransactionEditScreen.ProjectSelectScreen.route ) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
@@ -139,7 +120,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         ProjectSelectDialogContent(
             projects = projects,
-            scrollToItem = projectId,
+            scrollToItem = transactionEditViewModel.project?.id,
             onQueryChange = projectsViewModel::setQuery,
             onSelected = {
                 projectsViewModel.setLastUsedProjectId(it.id)
@@ -150,25 +131,10 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.ReceiverSelectScreen.route + "?receiverId={receiverId}&canUseLocation={canUseLocation}",
-        arguments = listOf(
-            navArgument("receiverId") {
-                type = NavType.StringType
-                nullable = true
-            },
-            navArgument("canUseLocation") {
-                type = NavType.BoolType
-                defaultValue = false
-            }
-        )
-    ) { backStackEntry ->
-        val receiverId = backStackEntry.arguments?.getString("receiverId")?.toUUID()
-        val canUseLocation = backStackEntry.arguments?.getBoolean("canUseLocation") ?: false
-
-//        val entry =
-//            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
-//        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
+    dialog(route = TransactionEditScreen.ReceiverSelectScreen.route) { backStackEntry ->
+        val entry =
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
 
         val receiversViewModel = hiltViewModel<ReceiversViewModel>()
         val receivers by receiversViewModel.receivers.collectAsState(initial = persistentListOf())
@@ -179,7 +145,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 Manifest.permission.ACCESS_COARSE_LOCATION
             )
         )
-
+        val canUseLocation by transactionEditViewModel.canTrackLocation().collectAsState()
         LaunchedEffect(canUseLocation) {
             if (canUseLocation && !permissions.allPermissionsGranted)
                 permissions.launchMultiplePermissionRequest()
@@ -190,10 +156,10 @@ fun NavGraphBuilder.transactionEditNavigation(
         ReceiverSelectDialogContent(
             closestReceivers = closestReceivers,
             receivers = receivers,
-            scrollToItem = receiverId,
+            scrollToItem = transactionEditViewModel.receiver?.id,
             onQueryChange = receiversViewModel::setQuery,
             onSelected = {
-//                transactionEditViewModel.setReceiver(null)
+                transactionEditViewModel.setReceiver(null)
                 navController.popBackStack()
             },
             isSearchActive = receiversViewModel.activateReceiverSearch,
@@ -203,15 +169,14 @@ fun NavGraphBuilder.transactionEditNavigation(
 
     dialog(route = TransactionEditScreen.AddReceiverScreen.route) {backStackEntry->
         val receiversViewModel = hiltViewModel<ReceiversViewModel>()
-//        val entry =
-//            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
-//        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
+        val entry =
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
 
         EditReceiverDialogContent("", "",
             onConfirm = { name, description ->
                 val receiver = receiversViewModel.add(name, description)
-//                transactionEditViewModel.setReceiver(receiver)
-
+                transactionEditViewModel.setReceiver(receiver)
                 navController.popBackStack()
                 navController.popBackStack()
             },
