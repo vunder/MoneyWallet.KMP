@@ -222,7 +222,7 @@ class ReceiptInfoService {
                 val request = chain.request()
                 val response = chain.proceed(request)
 
-                Log.d("responseJson", response.body.readString())
+                Log.d("responseJson", response.body?.readString() ?: "")
                 if (!response.isSuccessful) {
                     logError(response, "ReceiptInfoService -> Interceptor")
                 }

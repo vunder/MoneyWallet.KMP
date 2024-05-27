@@ -212,7 +212,7 @@ class YALWrapperImpl(
                         .build()
                     val response = chain.proceed(request)
 
-                    Log.d("responseJson", response.body.readString())
+                    Log.d("responseJson", response.body?.readString() ?: "")
                     if (!response.isSuccessful) {
                         CrashesHelper.logError(response, "ReceiptInfoService -> Interceptor")
                     }
