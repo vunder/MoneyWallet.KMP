@@ -107,7 +107,7 @@ object CrashesHelper {
 
         var responseBody = ""
         try {
-            responseBody = response.body.readString()
+            responseBody = response.body?.readString() ?: ""
             properties["Response body"] = responseBody
         } catch (e: Exception) {
             properties["Response body"] = "<Cannot read body>: $e"

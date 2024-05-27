@@ -140,6 +140,7 @@ android {
         }
         create("rustore") {
             dimension = "store"
+//            googleMapsApiKey = "2d9db676-29e3-4403-ab70-0aff5092ae1e"
             buildConfigField("String", "MapsApiKey", googleMapsApiKey)
             resValue("string", "maps_api_key", googleMapsApiKey)
 //            buildConfigField "String", "MapsApiKey", RU_STORE_MAPS_TOKEN
