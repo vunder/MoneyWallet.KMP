@@ -470,7 +470,6 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     viewModel = amountViewModel,
                     onDismiss = { navController.popBackStack() },
                     onAmountSelected = {
-                        amountViewModel.equals()
                         navController.navigate(
                             AccountDetailsScreen.MatchBalanceApplyDialog.amount(
                                 amountViewModel.currentNumber

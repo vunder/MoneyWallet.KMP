@@ -22,23 +22,28 @@ import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
+import java.math.BigDecimal
 
 @OptIn(ExperimentalPermissionsApi::class)
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
     dialog(
-        route = TransactionEditScreen.AccountSelectScreen.route) { backStackEntry ->
+        route = TransactionEditScreen.AccountSelectScreen.route
+    ) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
@@ -110,7 +115,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.ProjectSelectScreen.route ) { backStackEntry ->
+    dialog(route = TransactionEditScreen.ProjectSelectScreen.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
@@ -167,7 +172,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.AddReceiverScreen.route) {backStackEntry->
+    dialog(route = TransactionEditScreen.AddReceiverScreen.route) { backStackEntry ->
         val receiversViewModel = hiltViewModel<ReceiversViewModel>()
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
@@ -181,6 +186,30 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.popBackStack()
             },
             onDismiss = { navController.popBackStack() }
+        )
+    }
+
+    dialog(route = TransactionEditScreen.AmountScreen.route) { backStackEntry ->
+        val amountViewModel = hiltViewModel<AmountViewModel>()
+        val entry =
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
+
+        amountViewModel.setup(
+            amount = transactionEditViewModel.amount,
+            currencyId = transactionEditViewModel.account?.currencyId ?: emptyGuid(),
+            isNegative = transactionEditViewModel.category?.isIncome == false
+                    || transactionEditViewModel.amount < BigDecimal.ZERO,
+            signUsage = NegativeSignUsage.DontCare
+        )
+
+        AmountSelectDialogContent(
+            viewModel = amountViewModel,
+            onDismiss = {navController.popBackStack()},
+            onAmountSelected = {
+                transactionEditViewModel.amount = amountViewModel.currentNumber
+                navController.popBackStack()
+            }
         )
     }
 }

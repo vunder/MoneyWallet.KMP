@@ -87,7 +87,6 @@ fun NavGraphBuilder.accountsNavigation(
                     viewModel = amountViewModel,
                     onDismiss = { amountDialogValue = null },
                     onAmountSelected = {
-                        amountViewModel.equals()
                         amountSetCallback(amountViewModel.currentNumber)
                         amountDialogValue = null
                     }

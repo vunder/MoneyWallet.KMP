@@ -58,7 +58,10 @@ fun AmountSelectDialogContent(
         onAdd = { viewModel.plus() },
         onCalculate = { viewModel.equals() },
         onDismiss = onDismiss,
-        onAmountSelected = onAmountSelected
+        onAmountSelected = {
+            viewModel.equals()
+            onAmountSelected()
+        }
     )
 }
 

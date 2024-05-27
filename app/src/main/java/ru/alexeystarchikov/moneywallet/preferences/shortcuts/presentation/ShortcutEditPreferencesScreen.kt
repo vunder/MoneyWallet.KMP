@@ -91,7 +91,6 @@ fun ShortcutEditPreferencesScreen(
                     viewModel = amountViewModel,
                     onDismiss = { amountDialog = false },
                     onAmountSelected = {
-                        amountViewModel.equals()
                         viewModel.setAmount(amountViewModel.currentNumber)
                         amountDialog = false
                     })

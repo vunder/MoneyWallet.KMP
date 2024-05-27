@@ -58,7 +58,6 @@ fun AccountSettingsStageScreen(
                 viewModel = amountViewModel,
                 onDismiss = { amountDialog = false },
                 onAmountSelected = {
-                    amountViewModel.equals()
                     viewModel.setStartBalance(accountName, amountViewModel.currentNumber)
                     amountDialog = false
                 })
