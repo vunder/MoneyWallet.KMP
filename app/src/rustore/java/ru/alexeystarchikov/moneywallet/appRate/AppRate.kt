@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.appRate
 import android.app.Activity
 import android.content.Context
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
 import ru.rustore.sdk.review.RuStoreReviewManagerFactory
 
@@ -25,7 +26,7 @@ class AppRate(
             }
             .addOnFailureListener { throwable ->
                 // There was some problem, continue regardless of the result.
-                if (throwable !is RuStoreUserUnauthorizedException) {
+                if (throwable !is RuStoreUserUnauthorizedException && throwable !is RuStoreNotInstalledException) {
                     CrashesHelper.logError(throwable, "RuStore.Review.requestReviewFlow")
                     AppRatePreferenceHelper.setRemindInterval(context)
                 }
