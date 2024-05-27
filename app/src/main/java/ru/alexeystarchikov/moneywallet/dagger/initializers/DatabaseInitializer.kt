@@ -16,11 +16,11 @@ class DatabaseInitializer : Initializer<MoneyWalletDatabase> {
     override fun create(context: Context): MoneyWalletDatabase {
         Log.d("initializer", "DatabaseInitializer ctor")
         InitializerEntryPoint.resolve(context).inject(this)
-        runBlocking {
-            database.currencyRepo.observeAll.first()
-            database.accountRepo.allWithCurrency.first()
-//            database.budgetRepo.all.first()
-        }
+//        runBlocking {
+//            database.currencyRepo.observeAll.first()
+//            database.accountRepo.allWithCurrency.first()
+////            database.budgetRepo.all.first()
+//        }
         return database
     }
 
