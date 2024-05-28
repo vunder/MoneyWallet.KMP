@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.main_screen
 
 import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -65,9 +64,10 @@ import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     navController: NavHostController,
@@ -207,7 +207,7 @@ fun MainScreen(
                     label = { Text(stringResource(id = R.string.title_review)) },
                     onClick = {
                         coroutineScope.launch {
-                            pagerState.scrollToPage(0)
+                            pagerState.animateScrollToPage(0)
                         }
                     }
                 )
@@ -218,7 +218,7 @@ fun MainScreen(
                     label = { Text(stringResource(id = R.string.title_accounts)) },
                     onClick = {
                         coroutineScope.launch {
-                            pagerState.scrollToPage(1)
+                            pagerState.animateScrollToPage(1)
                         }
                     }
                 )
@@ -229,7 +229,7 @@ fun MainScreen(
                     label = { Text(stringResource(id = R.string.title_schedule)) },
                     onClick = {
                         coroutineScope.launch {
-                            pagerState.scrollToPage(2)
+                            pagerState.animateScrollToPage(2)
                         }
                     }
                 )
@@ -245,7 +245,7 @@ fun MainScreen(
                     label = { Text(stringResource(id = R.string.title_budgets)) },
                     onClick = {
                         coroutineScope.launch {
-                            pagerState.scrollToPage(3)
+                            pagerState.animateScrollToPage(3)
                         }
                     }
                 )
