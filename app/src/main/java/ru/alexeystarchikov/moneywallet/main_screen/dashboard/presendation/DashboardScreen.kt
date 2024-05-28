@@ -21,6 +21,7 @@ fun DashboardScreen(
     dashboardViewModel: DashboardViewModel,
     scheduleViewModel: ScheduledTransactionsViewModel,
     budgetsViewModel: BudgetsViewModel,
+    onAddTransaction: () -> Unit,
     onScheduleClick: (UUID) -> Unit,
     onBudgetClick: (UUID) -> Unit
 ) {
@@ -47,6 +48,7 @@ fun DashboardScreen(
         schedules = filteredSchedules,
         budgets = filteredBudgets,
         hasNoAccounts = dashboardViewModel::noAccounts,
+        onAddTransaction = onAddTransaction,
         needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,
         executeSchedule = scheduleViewModel::execute,
         skipSchedule = scheduleViewModel::skip,

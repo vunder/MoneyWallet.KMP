@@ -65,6 +65,7 @@ fun DashboardContent(
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>,
     hasNoAccounts: () -> Boolean,
+    onAddTransaction: () -> Unit,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
@@ -151,9 +152,7 @@ fun DashboardContent(
                     if (hasNoAccounts()) {
                         noAccountsDialog = true
                     } else {
-
-                        val transactionIntent = TransactionActivity.newIntent(localContext)
-                        localContext.startActivity(transactionIntent)
+                        onAddTransaction()
                     }
                 }) {
                     Icon(Icons.Default.Add, null)
@@ -329,6 +328,7 @@ private fun PreviewDashboardScreen() {
                 )
             ),
             hasNoAccounts = { false },
+            onAddTransaction = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},
             skipSchedule = {},

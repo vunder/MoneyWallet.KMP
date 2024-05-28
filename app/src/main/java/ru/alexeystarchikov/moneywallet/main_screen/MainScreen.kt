@@ -259,6 +259,7 @@ fun MainScreen(
                     dashboardViewModel = dashboardViewModel,
                     scheduleViewModel = scheduleViewModel,
                     budgetsViewModel = budgetsViewModel,
+                    onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) },
                     onScheduleClick = {
                         localContext.startActivity(
                             ScheduledTransactionHistoryActivity.newIntent(localContext, it)
