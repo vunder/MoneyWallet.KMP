@@ -4,6 +4,8 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -106,7 +108,8 @@ class ShortcutEditViewModel @Inject constructor(
 
     val tags get() = savedStateHandle.get<Array<String>>("tags") ?: emptyArray()
     val allTags = database.tagDao.allNamesFlow()
-        .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, emptyList())
+        .map { it.toPersistentList() }
+        .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, persistentListOf())
 
     fun setShortcutId(value: String?) {
         val info = value?.let { provider.getById(it) } ?: return

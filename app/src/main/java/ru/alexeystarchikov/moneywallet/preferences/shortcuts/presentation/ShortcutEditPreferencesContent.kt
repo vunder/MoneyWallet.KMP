@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -19,7 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -47,7 +49,7 @@ fun ShortcutEditPreferencesContent(
     contactSuggestions: ImmutableList<String>,
     onGetContactSuggestions: () -> Unit,
     tags: MutableList<String>,
-    allTags: State<List<String>>
+    allTags: PersistentList<String>
 ) {
     val scrollState = rememberScrollState()
 
@@ -131,7 +133,7 @@ fun ShortcutEditPreferencesContent(
         Spacer(modifier = Modifier.size(8.dp))
         TagsComponent(
             tags = tags,
-            allTags = allTags.value,
+            allTags = allTags,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -162,7 +164,7 @@ private fun PreviewShortcutEditPreferencesContent() {
             onProjectClear = {},
             contactText = remember { mutableStateOf("John Smith") },
             tags = remember { mutableListOf("Foo", "Boo", "Goo") },
-            allTags = remember { mutableStateOf(emptyList()) },
+            allTags = persistentListOf(),
             contactSuggestions = emptyList<String>().toImmutableList(),
             onGetContactSuggestions = {}
         )

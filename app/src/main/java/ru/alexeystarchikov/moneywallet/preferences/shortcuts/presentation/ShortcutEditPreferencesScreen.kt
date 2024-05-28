@@ -56,7 +56,7 @@ fun ShortcutEditPreferencesScreen(
     val memoText = remember { mutableStateOf(viewModel.memoText) }
     val contactText = remember { mutableStateOf(viewModel.contactText) }
     val tags = remember { mutableListOf(*viewModel.tags) }
-    val allTags = viewModel.allTags.collectAsState()
+    val allTags by viewModel.allTags.collectAsState()
 
     val coroutineScope = rememberCoroutineScope()
     Scaffold(floatingActionButton = {
