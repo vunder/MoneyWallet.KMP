@@ -9,6 +9,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -25,7 +26,9 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSe
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
@@ -36,9 +39,16 @@ import java.math.BigDecimal
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
-    dialog(
-        route = TransactionEditScreen.AccountSelectScreen.route
-    ) { backStackEntry ->
+    composable(route = TransactionEditScreen.EditorScreen.route) { backStackEntry ->
+        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(backStackEntry)
+
+        TransactionEditScreen(
+            viewModel = transactionEditViewModel,
+            onGoBack = { navController.popBackStack() }
+        )
+    }
+
+    dialog(route = TransactionEditScreen.AccountSelectScreen.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
@@ -200,7 +210,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         AmountSelectDialogContent(
             viewModel = amountViewModel,
-            onDismiss = {navController.popBackStack()},
+            onDismiss = { navController.popBackStack() },
             onAmountSelected = {
                 transactionEditViewModel.amount = amountViewModel.currentNumber
                 navController.popBackStack()

@@ -1,0 +1,120 @@
+package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TransactionEditScreen(
+    modifier: Modifier = Modifier,
+    viewModel: TransactionEditViewModel1,
+    onGoBack: () -> Unit
+) {
+    val snackbarHostState = LocalSnackbarHostState.current
+
+    val pagerState = rememberPagerState(pageCount = { 3 })
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            TopAppBar(
+                title = {
+                    val editMode by viewModel.editMode.collectAsState()
+                    Text(stringResource(id = if (editMode) R.string.transaction_edit_title else R.string.transaction_create_title))
+                },
+                navigationIcon = {
+                    IconButton(onClick = onGoBack) {
+                        Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { /*TODO*/ }) {
+                        Icon(Icons.Default.LocationOn, null)
+                    }
+                }
+            )
+        },
+        floatingActionButton = {}
+    ) { contentPadding ->
+        Column(modifier = modifier.padding(contentPadding)) {
+            val coroutineScope = rememberCoroutineScope()
+
+            TabRow(selectedTabIndex = pagerState.currentPage) {
+                Tab(
+                    text = { Text(stringResource(id = R.string.transaction_text)) },
+                    selected = pagerState.currentPage == 0,
+                    onClick = {
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(0)
+                        }
+                    }
+                )
+                Tab(
+                    text = { Text(stringResource(id = R.string.splits_text)) },
+                    selected = pagerState.currentPage == 1,
+                    onClick = {
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(1)
+                        }
+                    }
+                )
+                Tab(
+                    text = { Text(stringResource(id = R.string.recurring_text)) },
+                    selected = pagerState.currentPage == 2,
+                    onClick = {
+                        coroutineScope.launch {
+                            pagerState.animateScrollToPage(2)
+                        }
+                    }
+                )
+            }
+
+            HorizontalPager(state = pagerState) { page ->
+                when (page) {
+                    0 -> {
+                        TransactionEditParametersScreen(
+                            viewModel = viewModel,
+                            onCategoryChangeRequest = {},
+                            onReceiverChangeRequest = {},
+                            onAccountSelectRequest = {},
+                            onProjectSelectRequest = {},
+                            onGoBack = onGoBack
+                        )
+                    }
+
+                    1 -> {
+                        TransactionEditSplitScreen()
+                    }
+
+                    2 -> {
+                        TransactionEditRecurringScreen()
+                    }
+                }
+            }
+        }
+    }
+}
