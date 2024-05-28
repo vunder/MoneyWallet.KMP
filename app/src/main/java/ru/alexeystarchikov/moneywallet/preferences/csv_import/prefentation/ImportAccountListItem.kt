@@ -27,7 +27,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.AmountComponent
+import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable

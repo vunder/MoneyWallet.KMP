@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
+package ru.alexeystarchikov.moneywallet.presentation
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

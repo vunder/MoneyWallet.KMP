@@ -1,7 +1,7 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
+package ru.alexeystarchikov.moneywallet.presentation
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -13,38 +13,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun AccountComponent(
-    accountText: String,
-    balanceText: String,
+fun AmountComponent(
+    amountText: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    @StringRes titleResId: Int = R.string.AmountText
 ) {
     Column(modifier = modifier) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                modifier = Modifier
-                    .padding(start = 4.dp)
-                    .weight(1f),
-                text = stringResource(id = R.string.AccountText),
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Light
-            )
-            Text(
-                modifier = Modifier.padding(end = 4.dp),
-                text = balanceText.ifEmpty { "?" },
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Light,
-                textAlign = TextAlign.End
-            )
-        }
+        Text(
+            modifier = Modifier.padding(start = 4.dp),
+            text = stringResource(id = titleResId),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Light
+        )
         Button(
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(
@@ -56,7 +44,7 @@ fun AccountComponent(
             onClick = onClick
         ) {
             Text(
-                text = accountText.ifEmpty { "<account>" },
+                text = amountText,
                 textAlign = TextAlign.Start,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyMedium,
@@ -67,10 +55,10 @@ fun AccountComponent(
     }
 }
 
-@Preview
+@PreviewLightDark
 @Composable
-private fun PreviewAccountComponent() {
+private fun PreviewAmountComponent() {
     AppTheme {
-        AccountComponent("My bank", "$5000.1", {})
+        AmountComponent("$100.43", {})
     }
 }

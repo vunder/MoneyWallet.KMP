@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
+package ru.alexeystarchikov.moneywallet.presentation
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding

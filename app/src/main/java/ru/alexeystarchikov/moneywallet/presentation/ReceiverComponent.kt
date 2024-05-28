@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
+package ru.alexeystarchikov.moneywallet.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,7 +25,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun ProjectComponent(
+fun ReceiverComponent(
     valueText: String?,
     onClick: () -> Unit,
     onClear: () -> Unit,
@@ -34,7 +34,7 @@ fun ProjectComponent(
     Column(modifier = modifier) {
         Text(
             modifier = Modifier.padding(start = 4.dp),
-            text = stringResource(id = R.string.ProjectText),
+            text = stringResource(id = R.string.ReceiverText),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Light
@@ -73,8 +73,8 @@ fun ProjectComponent(
 
 @Preview
 @Composable
-private fun PreviewProjectComponent() {
+private fun PreviewReceiverComponent() {
     AppTheme {
-        ProjectComponent("", {}, {})
+        ReceiverComponent("", {}, {})
     }
 }

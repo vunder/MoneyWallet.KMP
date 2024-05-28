@@ -21,6 +21,14 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
+import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
+import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
+import ru.alexeystarchikov.moneywallet.presentation.ConfirmationComponent
+import ru.alexeystarchikov.moneywallet.presentation.ContactComponent
+import ru.alexeystarchikov.moneywallet.presentation.MemoComponent
+import ru.alexeystarchikov.moneywallet.presentation.ProjectComponent
+import ru.alexeystarchikov.moneywallet.presentation.ReceiverComponent
 import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 

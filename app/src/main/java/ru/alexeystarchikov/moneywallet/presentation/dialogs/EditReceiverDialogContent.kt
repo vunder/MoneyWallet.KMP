@@ -36,14 +36,14 @@ fun EditReceiverDialogContent(
                 TextField(
                     value = name,
                     onValueChange = { name = it },
-                    placeholder = { Text(stringResource(id = R.string.receiver_name)) },
+                    label = { Text(stringResource(id = R.string.receiver_name)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
                 )
                 TextField(
                     value = description,
                     onValueChange = { description = it },
-                    placeholder = { Text(stringResource(id = R.string.receiver_description)) },
+                    label = { Text(stringResource(id = R.string.receiver_description)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
                 )
@@ -67,6 +67,6 @@ fun EditReceiverDialogContent(
 @Composable
 private fun PreviewEditReceiverDialogContent() {
     AppTheme {
-        EditReceiverDialogContent("", "", { _, _ -> }, {})
+        EditReceiverDialogContent("123", "", { _, _ -> }, {})
     }
 }
