@@ -9,13 +9,16 @@ import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
@@ -37,8 +40,6 @@ fun TransactionEditParametersScreen(
     onProjectSelectRequest: (UUID?) -> Unit,
     onGoBack: () -> Unit
 ) {
-//    val shortText = remember { mutableStateOf(viewModel.shortText) }
-//    val longText = remember { mutableStateOf(viewModel.longText) }
 //    val account by viewModel.account.collectAsState(initial = null)
 //    val amountText by viewModel.amountText.collectAsState(initial = "?")
 //    val categoryText by viewModel.categoryText.collectAsState(initial = null)
@@ -86,34 +87,56 @@ fun TransactionEditParametersScreen(
 //            systemContacts = getContacts(localContext).toImmutableList()
 //        }
 //
-//    TransactionEditParametersContent(
-//        modifier = modifier,
-//        shortTitleText = shortText,
-//        longTitleText = longText,
-//        amountText = amountText,
-//        onAmountChangeRequest = {
+    TransactionEditParametersContent(
+        modifier = modifier,
+        date = TransactionDate.Unknown.copy(dateText = "29.05.2024", timeText = "19:08"),
+        onDateClick = {},
+        onTimeClick = {},
+        amountText = "",
+        onAmountChangeRequest = {
 //            amountDialog = true
-//        },
-//        categoryText = categoryText,
-//        onCategoryChangeRequest = { onCategoryChangeRequest(viewModel.getCategoryId()) },
-//        onCategoryClear = { viewModel.setCategoryId(null) },
-//        receiverText = receiverText,
-//        onReceiverChangeRequest = { onReceiverChangeRequest(viewModel.getReceiverId()) },
-//        onReceiverClear = { viewModel.setReceiverId(null) },
-//        accountNameText = account?.account?.name ?: "",
-//        accountBalanceText = account?.currency?.amountToText(
+        },
+        categoryText = "",
+        onCategoryChangeRequest = {
+//            onCategoryChangeRequest(viewModel.getCategoryId())
+                                  },
+        onCategoryClear = {
+//            viewModel.setCategoryId(null)
+                          },
+        receiverText = "",
+        onReceiverChangeRequest = {
+//            onReceiverChangeRequest(viewModel.getReceiverId())
+                                  },
+        onReceiverClear = {
+//            viewModel.setReceiverId(null)
+                          },
+        accountNameText = "",//account?.account?.name ?: "",
+        accountBalanceText = "",
+//        account?.currency?.amountToText(
 //            account?.account?.balance ?: BigDecimal.ZERO
 //        ) ?: "",
-//        onAccountChangeRequest = { onAccountSelectRequest(viewModel.getAccountId()) },
-//        confirmedValue = confirmation,
-//        memoText = memoText,
-//        projectText = projectText,
-//        onProjectChangeRequest = { onProjectSelectRequest(viewModel.getProjectId()) },
-//        onProjectClear = { viewModel.setProjectId(null) },
-//        contactText = contactText,
-//        tags = tags,
-//        allTags = allTags,
-//        contactSuggestions = systemContacts.toImmutableList(),
-//        onGetContactSuggestions = { requestContactsLauncher.launch(Manifest.permission.READ_CONTACTS) }
-//    )
+        onAccountChangeRequest = {
+//            onAccountSelectRequest(viewModel.getAccountId())
+                                 },
+        confirmedValue = remember{ mutableStateOf(false) },
+        memoText = remember {
+            mutableStateOf("")
+        },
+        projectText = "",
+        onProjectChangeRequest = {
+//            onProjectSelectRequest(viewModel.getProjectId())
+                                 },
+        onProjectClear = {
+//            viewModel.setProjectId(null)
+                         },
+        contactText = remember {
+            mutableStateOf("")
+        },
+        tags = remember{ mutableStateListOf() },
+        allTags = persistentListOf(),
+        contactSuggestions = persistentListOf(),
+        onGetContactSuggestions = {
+//            requestContactsLauncher.launch(Manifest.permission.READ_CONTACTS)
+        }
+    )
 }
