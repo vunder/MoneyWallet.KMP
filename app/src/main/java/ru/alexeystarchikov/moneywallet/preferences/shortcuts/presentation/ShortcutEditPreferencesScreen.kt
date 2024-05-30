@@ -55,7 +55,7 @@ fun ShortcutEditPreferencesScreen(
     val confirmation = remember { mutableStateOf(viewModel.isConfirmed) }
     val memoText = remember { mutableStateOf(viewModel.memoText) }
     val contactText = remember { mutableStateOf(viewModel.contactText) }
-    val tags = remember { mutableListOf(*viewModel.tags) }
+    val tags by viewModel.tags.collectAsState()
     val allTags by viewModel.allTags.collectAsState()
 
     val coroutineScope = rememberCoroutineScope()
@@ -142,6 +142,8 @@ fun ShortcutEditPreferencesScreen(
             contactText = contactText,
             tags = tags,
             allTags = allTags,
+            onAddTag = viewModel::addTag,
+            onRemoveTag = viewModel::removeTag,
             contactSuggestions = systemContacts.toImmutableList(),
             onGetContactSuggestions = { requestContactsLauncher.launch(Manifest.permission.READ_CONTACTS) }
         )

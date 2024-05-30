@@ -272,7 +272,7 @@ abstract class TransactionDao {
     abstract operator fun get(id: UUID): Transaction?
 
     @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
-    abstract operator fun get(id: String): Transaction?
+    abstract fun getFlow(id: UUID): Flow<Transaction?>
 
     @Query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID=:id LIMIT 1")
     abstract fun getOther(id: UUID): Transaction?

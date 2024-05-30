@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
@@ -56,8 +55,10 @@ fun ShortcutEditPreferencesContent(
     contactText: MutableState<String>,
     contactSuggestions: ImmutableList<String>,
     onGetContactSuggestions: () -> Unit,
-    tags: MutableList<String>,
-    allTags: PersistentList<String>
+    tags: ImmutableList<String>,
+    allTags: ImmutableList<String>,
+    onAddTag: (String) -> Unit,
+    onRemoveTag: (String) -> Unit
 ) {
     val scrollState = rememberScrollState()
 
@@ -142,6 +143,8 @@ fun ShortcutEditPreferencesContent(
         TagsComponent(
             tags = tags,
             allTags = allTags,
+            onAddTag = onAddTag,
+            onRemoveTag = onRemoveTag,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -171,8 +174,10 @@ private fun PreviewShortcutEditPreferencesContent() {
             onProjectChangeRequest = {},
             onProjectClear = {},
             contactText = remember { mutableStateOf("John Smith") },
-            tags = remember { mutableListOf("Foo", "Boo", "Goo") },
+            tags = persistentListOf("Foo", "Boo", "Goo"),
             allTags = persistentListOf(),
+            onAddTag = {},
+            onRemoveTag = {},
             contactSuggestions = emptyList<String>().toImmutableList(),
             onGetContactSuggestions = {}
         )

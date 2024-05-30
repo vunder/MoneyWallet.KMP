@@ -24,7 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.presentation.AutoCompleteTextField
@@ -33,8 +33,10 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TagsComponent(
-    tags: MutableList<String>,
-    allTags: PersistentList<String>,
+    tags: ImmutableList<String>,
+    allTags: ImmutableList<String>,
+    onAddTag: (String) -> Unit,
+    onRemoveTag: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var text by remember { mutableStateOf("") }
@@ -47,13 +49,13 @@ fun TagsComponent(
             suggestions = allTags - tags.toSet(),
             onQuery = { it.contains(text) },
             onItemClick = {
-                tags.add(text)
+                onAddTag(text)
                 text = ""
             },
             itemContent = { Text(it) },
             onPressEnter = {
                 if (text.isNotEmpty() && !tags.contains(text)) {
-                    tags.add(text)
+                    onAddTag(text)
                     text = ""
                 }
             }
@@ -76,7 +78,7 @@ fun TagsComponent(
                             null,
                             Modifier
                                 .size(InputChipDefaults.AvatarSize)
-                                .clickable { tags.remove(tagText) }
+                                .clickable { onRemoveTag(tagText) }
                         )
                     }
                 )
@@ -90,8 +92,10 @@ fun TagsComponent(
 private fun PreviewTagsComponent() {
     AppTheme {
         TagsComponent(
-            tags = remember { mutableListOf("Bill", "Alice", "John", "Bob", "James") },
-            allTags = persistentListOf()
+            tags = persistentListOf("Bill", "Alice", "John", "Bob", "James"),
+            allTags = persistentListOf(),
+            onAddTag = {},
+            onRemoveTag = {}
         )
     }
 }

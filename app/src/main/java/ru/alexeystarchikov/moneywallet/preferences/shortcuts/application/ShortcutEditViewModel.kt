@@ -5,7 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toPersistentList
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -41,6 +41,7 @@ class ShortcutEditViewModel @Inject constructor(
         .map { it ?: preferenceAccessor.lastUsedAccountId }
     private val categoryIdOrAccountId =
         savedStateHandle.getStateFlow("categoryOrAccount", "category")
+    private val _tags = savedStateHandle.getStateFlow<List<String>>("tags", emptyList())
 
     val shortText get() = savedStateHandle.get<String>("shortText") ?: ""
     val longText get() = savedStateHandle.get<String>("longText") ?: ""
@@ -106,9 +107,11 @@ class ShortcutEditViewModel @Inject constructor(
     val memoText get() = savedStateHandle.get<String>("memo") ?: ""
     val contactText get() = savedStateHandle.get<String>("contact") ?: ""
 
-    val tags get() = savedStateHandle.get<Array<String>>("tags") ?: emptyArray()
+    val tags = _tags
+        .map { it.toImmutableList() }
+        .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, persistentListOf())
     val allTags = database.tagDao.allNamesFlow()
-        .map { it.toPersistentList() }
+        .map { it.toImmutableList() }
         .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, persistentListOf())
 
     fun setShortcutId(value: String?) {
@@ -125,7 +128,7 @@ class ShortcutEditViewModel @Inject constructor(
         savedStateHandle["confirmation"] = info.transaction.isConfirmed
         savedStateHandle["memo"] = info.transaction.memo
         savedStateHandle["contact"] = info.transaction.contact
-        info.tags?.let { savedStateHandle["tags"] = it.toTypedArray() }
+        info.tags?.let { savedStateHandle["tags"] = it }
     }
 
     val amount: BigDecimal
@@ -170,10 +173,10 @@ class ShortcutEditViewModel @Inject constructor(
 
         var id = savedStateHandle.get<String>("id")
         if (id.isNullOrBlank()) {
-            id = provider.add(shortText, longText, transaction, tags.toList())
+            id = provider.add(shortText, longText, transaction, _tags.value)
             provider.pin(id)
         } else {
-            provider.update(id, shortText, longText, transaction, tags.toList())
+            provider.update(id, shortText, longText, transaction, _tags.value)
         }
     }
 
@@ -181,4 +184,12 @@ class ShortcutEditViewModel @Inject constructor(
     fun getCategoryId(): UUID? = savedStateHandle["categoryId"]
     fun getProjectId(): UUID? = savedStateHandle["projectId"]
     fun getAccountId(): UUID? = savedStateHandle["accountId"]
+
+    fun addTag(value: String) {
+        savedStateHandle["tags"] =  _tags.value + listOf(value)
+    }
+
+    fun removeTag(value: String) {
+        savedStateHandle["tags"] = _tags.value - setOf(value)
+    }
 }
