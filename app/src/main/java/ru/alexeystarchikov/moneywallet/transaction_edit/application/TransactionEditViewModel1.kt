@@ -21,7 +21,9 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -63,6 +65,15 @@ class TransactionEditViewModel1 @Inject constructor(
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
 
     fun setId(value: UUID) = savedStateHandle.set("id", value)
+
+    fun setDate(value: LocalDate) {
+        savedStateHandle["date"] = value.atTime(_date.value.toLocalTime())
+    }
+
+    fun setTime(value: LocalTime) {
+        val date = _date.value
+        savedStateHandle["date"] = date.toLocalDate().atTime(value.withSecond(date.second).withNano(date.nano))
+    }
 
     fun addTag(value: String) {
         savedStateHandle["tags"] = _tags.value + listOf(value)
