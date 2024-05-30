@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import android.widget.Space
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,57 +9,28 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.LongTitleEditComponent
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortTitleEditComponent
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesContent
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
@@ -73,7 +42,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ReceiverComponent
 import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TransactionEditParametersContent(
     modifier: Modifier = Modifier,
@@ -96,11 +64,14 @@ fun TransactionEditParametersContent(
     projectText: String?,
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
-    contactText: MutableState<String>,
+    contactText: String,
+    onContactChange: (String) -> Unit,
     contactSuggestions: ImmutableList<String>,
     onGetContactSuggestions: () -> Unit,
-    tags: MutableList<String>,
-    allTags: PersistentList<String>
+    tags: ImmutableList<String>,
+    allTags: ImmutableList<String>,
+    onAddTag: (String) -> Unit,
+    onRemoveTag: (String) -> Unit
 ) {
     val scrollState = rememberScrollState()
 
@@ -211,11 +182,11 @@ fun TransactionEditParametersContent(
         )
         Spacer(modifier = Modifier.size(12.dp))
         ContactComponent(
-            value = contactText.value,
+            value = contactText,
             onChange = {
-                if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.isEmpty())
+                if (contactText.isEmpty() && it.isNotEmpty() && contactSuggestions.isEmpty())
                     onGetContactSuggestions()
-                contactText.value = it
+                onContactChange(it)
             },
             modifier = Modifier.fillMaxWidth(),
             suggestions = contactSuggestions
@@ -224,6 +195,8 @@ fun TransactionEditParametersContent(
         TagsComponent(
             tags = tags,
             allTags = allTags,
+            onAddTag = onAddTag,
+            onRemoveTag = onRemoveTag,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -254,11 +227,14 @@ private fun PreviewTransactionEditParametersContent() {
             projectText = "Home",
             onProjectChangeRequest = {},
             onProjectClear = {},
-            contactText = remember { mutableStateOf("John Smith") },
-            tags = remember { mutableListOf("Foo", "Boo", "Goo") },
+            contactText = "John Smith",
+            onContactChange = {},
+            tags = persistentListOf("Foo", "Boo", "Goo"),
             allTags = persistentListOf(),
             contactSuggestions = emptyList<String>().toImmutableList(),
-            onGetContactSuggestions = {}
+            onGetContactSuggestions = {},
+            onAddTag = {},
+            onRemoveTag = {}
         )
     }
 }
