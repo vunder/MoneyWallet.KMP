@@ -41,7 +41,7 @@ fun TransactionEditParametersScreen(
     viewModel: TransactionEditViewModel1,
     onCategoryChangeRequest: (UUID?) -> Unit,
     onReceiverChangeRequest: (UUID?) -> Unit,
-    onAccountSelectRequest: (UUID?) -> Unit,
+    onAccountSelectRequest: () -> Unit,
     onProjectSelectRequest: (UUID?) -> Unit,
     onGoBack: () -> Unit
 ) {
@@ -174,7 +174,7 @@ fun TransactionEditParametersScreen(
         },
         accountNameText = account.name,
         accountBalanceText = account.balance.text,
-        onAccountChangeRequest = { onAccountSelectRequest(account.id) },
+        onAccountChangeRequest = onAccountSelectRequest,
         confirmedValue = remember { mutableStateOf(false) },
         memoText = remember {
             mutableStateOf("")

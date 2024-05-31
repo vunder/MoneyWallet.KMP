@@ -26,12 +26,14 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionEditScreen(
     modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
+    onAccountSelectRequest: () -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -100,7 +102,7 @@ fun TransactionEditScreen(
                             viewModel = viewModel,
                             onCategoryChangeRequest = {},
                             onReceiverChangeRequest = {},
-                            onAccountSelectRequest = {},
+                            onAccountSelectRequest = onAccountSelectRequest,
                             onProjectSelectRequest = {},
                             onGoBack = onGoBack
                         )

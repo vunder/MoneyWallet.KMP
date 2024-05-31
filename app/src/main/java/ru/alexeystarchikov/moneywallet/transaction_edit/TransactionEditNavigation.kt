@@ -39,11 +39,18 @@ import java.math.BigDecimal
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
-    composable(route = TransactionEditScreen.EditorScreen.route) { backStackEntry ->
+    composable(
+        route = TransactionEditScreen.EditorScreen.route + "/{transactionId}",
+        arguments = listOf(navArgument("transactionId") {
+            type = NavType.StringType
+            nullable = true
+        })
+    ) { backStackEntry ->
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(backStackEntry)
 
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
+            onAccountSelectRequest = { navController.navigate(TransactionEditScreen.AccountSelectScreen.route) },
             onGoBack = { navController.popBackStack() }
         )
     }
@@ -51,7 +58,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     dialog(route = TransactionEditScreen.AccountSelectScreen.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
-        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
+        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(entry)
 
         val accountListViewModel = hiltViewModel<AccountListViewModel>()
         val accounts by accountListViewModel.accounts.collectAsState()
@@ -60,11 +67,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             accounts = accounts,
             onAccountSelected = {
                 accountListViewModel.setAccountId(it.id)
-                /// TODO: Set transaction's account
-                transactionEditViewModel.account = null
+                transactionEditViewModel.accountId = it.id
                 navController.popBackStack()
             },
-            selectedAccount = transactionEditViewModel.account?.id
+            selectedAccount = transactionEditViewModel.accountId
         )
     }
 

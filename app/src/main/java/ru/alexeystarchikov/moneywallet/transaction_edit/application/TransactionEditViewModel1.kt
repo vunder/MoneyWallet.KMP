@@ -111,6 +111,10 @@ class TransactionEditViewModel1 @Inject constructor(
             date.toLocalDate().atTime(value.withSecond(date.second).withNano(date.nano))
     }
 
+    var accountId: UUID
+        get() = savedStateHandle.get<UUID>("account") ?: emptyGuid()
+        set(value) = savedStateHandle.set("account", value)
+
     fun addTag(value: String) {
         savedStateHandle["tags"] = _tags.value + listOf(value)
     }
