@@ -98,31 +98,23 @@ fun CategoryAndAccountSelectDialogContent(
 
         val lazyListState = rememberLazyListState()
         if (selectedCategory != null && selectedCategory.isNotEmpty()) {
-            var scrolled by remember { mutableStateOf(false) }
-            if (!scrolled)
-                LaunchedEffect(categories) {
-                    if (categories.isNotEmpty()) {
-                        if (topCategories.indexOfFirst { i -> i.id == selectedCategory } < 0) {
-                            val index = categories.indexOfFirst { i -> i.id == selectedCategory }
-                            if (index >= 0) {
-                                lazyListState.scrollToItem(index + topCategories.size)
-                                scrolled = true
-                            }
-                        }
+            LaunchedEffect(categories) {
+                if (categories.isNotEmpty() && topCategories.indexOfFirst { i -> i.id == selectedCategory } < 0) {
+                    val index = categories.indexOfFirst { i -> i.id == selectedCategory }
+                    if (index >= 0) {
+                        lazyListState.scrollToItem(index + topCategories.size)
                     }
                 }
+            }
         } else if (selectedAccount != null && selectedAccount.isNotEmpty()) {
-            var scrolled by remember { mutableStateOf(false) }
-            if (!scrolled)
-                LaunchedEffect(accounts) {
-                    if (accounts.isNotEmpty()) {
-                        val index = accounts.indexOfFirst { i -> i.id == selectedAccount }
-                        if (index >= 0) {
-                            lazyListState.scrollToItem(index + topCategories.size + categories.size)
-                            scrolled = true
-                        }
+            LaunchedEffect(topCategories, categories, accounts) {
+                if (accounts.isNotEmpty()) {
+                    val index = accounts.indexOfFirst { i -> i.id == selectedAccount }
+                    if (index >= 0) {
+                        lazyListState.scrollToItem(index + topCategories.size + categories.size)
                     }
                 }
+            }
         }
         val filteredAccounts = remember(accounts, searchQuery) {
             accounts.filter { it.name.contains(searchQuery, ignoreCase = true) }.toImmutableList()
@@ -153,8 +145,9 @@ fun CategoryAndAccountSelectDialogContent(
                     modifier = Modifier.fillMaxWidth(),
                     name = it.name,
                     balance = it.balance.text,
-                    positiveBalance = it.balance.value == BigDecimal.ZERO || it.balance.value.abs()
-                        .toDouble() < 1e-6,
+                    positiveBalance = (it.balance.value == BigDecimal.ZERO
+                            || it.balance.value.abs().toDouble() < 1e-6)
+                            || it.balance.value > BigDecimal.ZERO,
                     onClick = { onAccountSelect(it) }
                 )
             }

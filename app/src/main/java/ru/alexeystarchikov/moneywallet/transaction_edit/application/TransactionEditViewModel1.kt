@@ -183,6 +183,20 @@ class TransactionEditViewModel1 @Inject constructor(
         get() = savedStateHandle.get<UUID>("account") ?: emptyGuid()
         set(value) = savedStateHandle.set("account", value)
 
+    var categoryId: UUID?
+        get() = savedStateHandle.get<UUID>("category")
+        set(value) {
+            savedStateHandle["category"] = value
+            savedStateHandle["other-account"] = null
+        }
+
+    var otherAccountId: UUID?
+        get() = savedStateHandle.get<UUID>("other-account")
+        set(value) {
+            savedStateHandle["other-account"] = value
+            savedStateHandle["category"] = null
+        }
+
     fun clearCategory() {
         savedStateHandle["category"] = null
         savedStateHandle["other-account"] = null

@@ -40,7 +40,7 @@ fun TransactionEditParametersScreen(
     modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
     onAmountChangeRequest: () -> Unit,
-    onCategoryChangeRequest: (UUID?) -> Unit,
+    onCategoryChangeRequest: () -> Unit,
     onReceiverChangeRequest: () -> Unit,
     onAccountSelectRequest: () -> Unit,
     onProjectSelectRequest: () -> Unit
@@ -137,9 +137,7 @@ fun TransactionEditParametersScreen(
         amountText = amountText,
         onAmountChangeRequest = onAmountChangeRequest,
         category = category,
-        onCategoryChangeRequest = {
-//            onCategoryChangeRequest(viewModel.getCategoryId())
-        },
+        onCategoryChangeRequest = onCategoryChangeRequest,
         onCategoryClear = viewModel::clearCategory,
         receiver = receiver,
         onReceiverChangeRequest = onReceiverChangeRequest,

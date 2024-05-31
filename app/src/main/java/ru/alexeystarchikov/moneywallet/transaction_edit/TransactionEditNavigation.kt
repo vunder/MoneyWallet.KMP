@@ -63,6 +63,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
             onAmountChangeRequest = { navController.navigate(TransactionEditScreen.AmountScreen.route) },
+            onTransactionCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategoryTransactionSelectScreen.route) },
+            onSplitCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategorySplitSelectScreen.route) },
             onReceiverChangeRequest = { navController.navigate(TransactionEditScreen.ReceiverSelectScreen.route) },
             onAccountSelectRequest = { navController.navigate(TransactionEditScreen.AccountSelectScreen.route) },
             onGoBack = { navController.popBackStack() }
@@ -87,27 +89,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.CategorySelectScreen.route + "?showAccounts={showAccounts}&categoryId={categoryId}&accountId={accountId}",
-        arguments = listOf(
-            navArgument("categoryId") {
-                type = NavType.StringType
-                nullable = true
-            },
-            navArgument("accountId") {
-                type = NavType.StringType
-                nullable = true
-            },
-            navArgument("showAccounts") {
-                type = NavType.BoolType
-                defaultValue = false
-            }
-        )
-    ) { backStackEntry ->
-        val categoryId = backStackEntry.arguments?.getString("categoryId")?.toUUID()
-        val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID()
-        val showAccounts = backStackEntry.arguments?.getBoolean("showAccounts") ?: false
-
+    dialog(route = TransactionEditScreen.CategoryTransactionSelectScreen.route) { backStackEntry ->
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
 
@@ -121,20 +103,20 @@ fun NavGraphBuilder.transactionEditNavigation(
             topCategories = topCategories,
             categories = categories,
             onFilterChange = categoriesViewModel::setFilter,
-            accounts = if (showAccounts) accounts else persistentListOf(),
+            accounts = accounts,
             onCategorySelect = {
                 categoriesViewModel.setLastUsedCategoryId(it.id)
-//                transactionEditViewModel.setCategory(null)
+                transactionEditViewModel.categoryId = it.id
                 navController.popBackStack()
             },
             onAccountSelect = {
                 categoriesViewModel.setLastUsedTransferAccountId(it.id)
-//                transactionEditViewModel.otherAccount = null
+                transactionEditViewModel.otherAccountId = it.id
                 navController.popBackStack()
             },
             searchActive = categoriesViewModel.activateCategorySearch,
-            selectedCategory = categoryId,
-            selectedAccount = accountId
+            selectedCategory = transactionEditViewModel.categoryId,
+            selectedAccount = transactionEditViewModel.otherAccountId
         )
     }
 
@@ -209,8 +191,6 @@ fun NavGraphBuilder.transactionEditNavigation(
                     TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}",
                     false
                 )
-//                navController.popBackStack()
-//                navController.popBackStack()
             },
             onDismiss = { navController.popBackStack() }
         )
