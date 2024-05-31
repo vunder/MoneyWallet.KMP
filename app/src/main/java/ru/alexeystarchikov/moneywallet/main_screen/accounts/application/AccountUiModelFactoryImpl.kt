@@ -41,10 +41,15 @@ class AccountUiModelFactoryImpl(
                     image = account.image,
                     balance = AccountBalance(
                         account.balance ?: BigDecimal.ZERO,
-                        currency.amountToText(account.balance)
+                        currency.amountToText(account.balance),
+                        currency.isoCode
                     ),
                     available = if (hasCreditLimit)
-                        AccountBalance(available, currency.amountToText(available))
+                        AccountBalance(
+                            available,
+                            currency.amountToText(available),
+                            currency.isoCode
+                        )
                     else
                         AccountBalance.ZERO,
                     creditUsage = if (hasCreditLimit)
@@ -63,7 +68,6 @@ class AccountUiModelFactoryImpl(
                         null,
                     isOpen = account.isOpen,
                     hasProjection = hasProjection,
-                    currencyCode = currency.isoCode,
                     details = details
                 )
             }
@@ -82,15 +86,19 @@ class AccountUiModelFactoryImpl(
                     image = account.image,
                     balance = AccountBalance(
                         balance,
-                        currency.amountToText(account.balance)
+                        currency.amountToText(account.balance),
+                        currency.isoCode
                     ),
                     available = if (hasOverdraft)
-                        AccountBalance(available, currency.amountToText(available))
+                        AccountBalance(
+                            available,
+                            currency.amountToText(available),
+                            currency.isoCode
+                        )
                     else
                         AccountBalance.ZERO,
                     isOpen = account.isOpen,
                     hasProjection = hasProjection,
-                    currencyCode = currency.isoCode,
                     details = details
                 )
             }
@@ -102,11 +110,11 @@ class AccountUiModelFactoryImpl(
                     image = account.image,
                     balance = AccountBalance(
                         account.balance ?: BigDecimal.ZERO,
-                        currency.amountToText(account.balance)
+                        currency.amountToText(account.balance),
+                        currency.isoCode
                     ),
                     isOpen = account.isOpen,
                     hasProjection = hasProjection,
-                    currencyCode = currency.isoCode,
                     details = details,
                     owe = when {
                         balance.abs().toDouble() < 1e-6 -> null
@@ -125,11 +133,11 @@ class AccountUiModelFactoryImpl(
                 image = account.image,
                 balance = AccountBalance(
                     account.balance ?: BigDecimal.ZERO,
-                    currency.amountToText(account.balance)
+                    currency.amountToText(account.balance),
+                    currency.isoCode
                 ),
                 isOpen = account.isOpen,
                 hasProjection = hasProjection,
-                currencyCode = currency.isoCode,
                 details = details
             )
         }

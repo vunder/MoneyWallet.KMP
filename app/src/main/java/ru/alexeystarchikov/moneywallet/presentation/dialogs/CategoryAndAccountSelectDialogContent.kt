@@ -240,18 +240,14 @@ private fun PreviewCategoryAndAccountSelectDialogContent() {
                     "Some account",
                     AccountType.BankAccount,
                     null,
-                    AccountBalance.ZERO,
-                    currencyCode = "CZK",
-                    details = emptyList()
+                    AccountBalance.ZERO
                 ),
                 AccountUiModel.GenericAccountUiModel(
                     UUID.randomUUID(),
                     "My cash",
                     AccountType.Cash,
                     null,
-                    AccountBalance.ZERO,
-                    currencyCode = "CZK",
-                    details = emptyList()
+                    AccountBalance.ZERO
                 )
             ),
             onCategorySelect = {},

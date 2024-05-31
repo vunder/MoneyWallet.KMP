@@ -41,9 +41,7 @@ private fun PreviewAccountSelectDialog() {
                     id = UUID.randomUUID(),
                     name = "My account ${index + 1}",
                     type = AccountType.Cash,
-                    balance = AccountBalance(balance, ((balance.toFloat() * 100).roundToInt() / 100.0).toString()),
-                    currencyCode = "USD",
-                    details = emptyList()
+                    balance = AccountBalance(balance, ((balance.toFloat() * 100).roundToInt() / 100.0).toString())
                 )
             }.toImmutableList(),
             onSelect = {},

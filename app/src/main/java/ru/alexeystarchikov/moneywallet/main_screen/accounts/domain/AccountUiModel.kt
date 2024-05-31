@@ -14,7 +14,6 @@ sealed interface AccountUiModel {
     val balance: AccountBalance
     val isOpen: Boolean
     val hasProjection: Boolean
-    val currencyCode: String
     val details: List<Pair<String, String>>
 
     class GenericAccountUiModel(
@@ -25,8 +24,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
-        override val currencyCode: String,
-        override val details: List<Pair<String, String>>
+        override val details: List<Pair<String, String>> = emptyList()
     ) : AccountUiModel
 
     class CreditCardAccountUiModel(
@@ -36,8 +34,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
-        override val currencyCode: String,
-        override val details: List<Pair<String, String>>,
+        override val details: List<Pair<String, String>> = emptyList(),
         val available: AccountBalance = AccountBalance.ZERO,
         val creditUsage: Float? = null
     ) : AccountUiModel {
@@ -51,8 +48,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
-        override val currencyCode: String,
-        override val details: List<Pair<String, String>>,
+        override val details: List<Pair<String, String>> = emptyList(),
         val available: AccountBalance = AccountBalance.ZERO
     ) : AccountUiModel {
         override val type = AccountType.DebitCard
@@ -65,8 +61,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
-        override val currencyCode: String,
-        override val details: List<Pair<String, String>>,
+        override val details: List<Pair<String, String>> = emptyList(),
         /**
          * false - you owe
          * true - owes you
@@ -85,7 +80,6 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance = AccountBalance.ZERO
         override val isOpen: Boolean = true
         override val hasProjection: Boolean = false
-        override val currencyCode: String = ""
         override val details: List<Pair<String, String>> = emptyList()
     }
 }

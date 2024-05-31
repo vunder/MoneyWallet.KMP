@@ -106,9 +106,7 @@ private fun PreviewDebitCardListItem() {
                 id = UUID.randomUUID(),
                 name = "Some account",
                 balance = AccountBalance(BigDecimal.ONE, "$5"),
-                available = AccountBalance(BigDecimal.TEN, "$500"),
-                currencyCode = "USD",
-                details = emptyList()
+                available = AccountBalance(BigDecimal.TEN, "$500")
             ),
             onClick = {},
             onLongClick = {}
@@ -125,9 +123,7 @@ private fun PreviewClosedDebitCardListItem() {
                 id = UUID.randomUUID(),
                 name = "Some account",
                 balance = AccountBalance.ZERO,
-                isOpen = false,
-                currencyCode = "USD",
-                details = emptyList()
+                isOpen = false
             ),
             onClick = {},
             onLongClick = {}
