@@ -14,6 +14,7 @@ import androidx.navigation.navArgument
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import kotlinx.collections.immutable.persistentListOf
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -26,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialogCo
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
@@ -212,12 +214,15 @@ fun NavGraphBuilder.transactionEditNavigation(
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
         val sourceAccount by transactionEditViewModel.sourceAccount.collectAsState(initial = null)
+        val category by transactionEditViewModel.category.collectAsState()
 
         amountViewModel.setup(
             amount = transactionEditViewModel.amount,
             currencyId = sourceAccount?.currency?.id ?: emptyGuid(),
-            isNegative = /*transactionEditViewModel.category?.isIncome == false
-                    ||*/ transactionEditViewModel.amount < BigDecimal.ZERO,
+            isNegative = category?.let {
+                it is CategoryData.Category && it.value is CategoryUiModel.IncomeCategoryUiModel
+            } == false
+                    || transactionEditViewModel.amount < BigDecimal.ZERO,
             signUsage = NegativeSignUsage.DontCare
         )
 

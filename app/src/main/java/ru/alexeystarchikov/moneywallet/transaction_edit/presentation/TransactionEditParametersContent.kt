@@ -25,12 +25,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
@@ -41,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ProjectComponent
 import ru.alexeystarchikov.moneywallet.presentation.ReceiverComponent
 import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 
 @Composable
 fun TransactionEditParametersContent(
@@ -50,7 +55,7 @@ fun TransactionEditParametersContent(
     onTimeClick: () -> Unit,
     amountText: String,
     onAmountChangeRequest: () -> Unit,
-    categoryText: String?,
+    category: CategoryData?,
     onCategoryChangeRequest: () -> Unit,
     onCategoryClear: () -> Unit,
     receiverText: String?,
@@ -135,7 +140,12 @@ fun TransactionEditParametersContent(
         AmountComponent(amountText = amountText, onClick = onAmountChangeRequest)
         Spacer(modifier = Modifier.size(8.dp))
         CategoryComponent(
-            valueText = categoryText,
+            valueText = when (category) {
+                is CategoryData.Category -> category.value.fullName
+                is CategoryData.Transfer -> "[${category.account.name}]"
+                is CategoryData.Splits -> stringResource(id = R.string.SplitText)
+                else -> stringResource(id = R.string.EmptyText)
+            },
             onClick = onCategoryChangeRequest,
             onClear = onCategoryClear
         )
@@ -213,7 +223,11 @@ private fun PreviewTransactionEditParametersContent() {
             onTimeClick = {},
             amountText = "$100.43",
             onAmountChangeRequest = {},
-            categoryText = "Cat1:Cat2",
+            category = CategoryData.Category(
+                CategoryUiModel.ExpenseCategoryUiModel(
+                    emptyGuid(), "", "", "Cat1:Cat2"
+                )
+            ),
             onCategoryChangeRequest = {},
             onCategoryClear = {},
             receiverText = "Some receiver",

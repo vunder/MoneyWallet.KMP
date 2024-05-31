@@ -8,7 +8,6 @@ import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -17,6 +16,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -36,7 +37,7 @@ import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class, SavedStateHandleSaveableApi::class)
+@OptIn(SavedStateHandleSaveableApi::class)
 @HiltViewModel
 class TransactionEditViewModel1 @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
@@ -66,6 +67,8 @@ class TransactionEditViewModel1 @Inject constructor(
             else
                 allAccounts.firstOrNull { it.account.id == id } ?: allAccounts.first()
         }
+    private val _categoryId = savedStateHandle.getStateFlow<UUID?>("category", null)
+    private val _otherAccountId = savedStateHandle.getStateFlow<UUID?>("other-account", null)
 
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
 
@@ -100,6 +103,45 @@ class TransactionEditViewModel1 @Inject constructor(
     val amountText = combine(_accountFlow, _amount) { account, amount ->
         account.currency.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
+    val category = combine(_categoryId, _otherAccountId) { categoryId, accountId ->
+        if (categoryId != null) {
+            database.categoryDao[categoryId]?.let { category ->
+                CategoryData.Category(
+                    if (category.isIncome)
+                        CategoryUiModel.IncomeCategoryUiModel(
+                            category.id,
+                            category.name,
+                            category.name,
+                            category.fullName ?: ""
+                        )
+                    else
+                        CategoryUiModel.ExpenseCategoryUiModel(
+                            category.id,
+                            category.name,
+                            category.name,
+                            category.fullName ?: ""
+                        )
+                )
+            }
+        } else if (accountId != null) {
+            val otherAccount = database.accountRepo.allWithCurrencyAndBalance.first()
+                .first { it.account.id == accountId }
+            CategoryData.Transfer(
+                AccountUiModel.GenericAccountUiModel(
+                    id = otherAccount.account.id,
+                    name = otherAccount.account.name,
+                    type = otherAccount.account.type,
+                    balance = AccountBalance(
+                        otherAccount.account.balance!!,
+                        otherAccount.currency.amountToText(otherAccount.account.balance)
+                    )
+                )
+            )
+        } else {
+            null
+        }
+    }
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
     var contactText by savedStateHandle.saveable { mutableStateOf("") }
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
@@ -131,6 +173,12 @@ class TransactionEditViewModel1 @Inject constructor(
         get() = savedStateHandle.get<UUID>("account") ?: emptyGuid()
         set(value) = savedStateHandle.set("account", value)
 
+    fun clearCategory() {
+        savedStateHandle["category"] = null
+        savedStateHandle["other-account"] = null
+        /// TODO: Clear splits
+    }
+
     fun addTag(value: String) {
         savedStateHandle["tags"] = _tags.value + listOf(value)
     }
@@ -157,6 +205,10 @@ class TransactionEditViewModel1 @Inject constructor(
                     LocalDateTime.now()
                 savedStateHandle["account"] = transaction?.accountId ?: emptyGuid()
                 savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
+                savedStateHandle["category"] = transaction?.categoryId
+                savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
+                    database.transactionDao[it]?.accountId
+                }
                 contactText = transaction?.contact ?: ""
                 savedStateHandle["tags"] = database.tagDao.getTags(id)
             }

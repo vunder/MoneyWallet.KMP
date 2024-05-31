@@ -107,8 +107,7 @@ fun TransactionEditScreen(
                             onCategoryChangeRequest = {},
                             onReceiverChangeRequest = {},
                             onAccountSelectRequest = onAccountSelectRequest,
-                            onProjectSelectRequest = {},
-                            onGoBack = onGoBack
+                            onProjectSelectRequest = {}
                         )
                     }
 
