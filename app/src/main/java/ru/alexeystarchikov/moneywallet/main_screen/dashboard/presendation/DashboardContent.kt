@@ -47,11 +47,11 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.TransactionListActivity
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
+import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -65,6 +65,7 @@ fun DashboardContent(
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>,
     hasNoAccounts: () -> Boolean,
+    onDashboardTransactions: (ReviewType) -> Unit,
     onAddTransaction: () -> Unit,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
@@ -231,14 +232,7 @@ fun DashboardContent(
             item {
                 CardsContent(
                     state = valuesState,
-                    onCardClick = {
-                        localContext.startActivity(
-                            TransactionListActivity.newIntent(
-                                localContext,
-                                it
-                            )
-                        )
-                    }
+                    onCardClick = onDashboardTransactions
                 )
             }
 
@@ -302,7 +296,7 @@ fun DashboardContent(
 }
 
 @PreviewLightDark
-@PreviewScreenSizes()
+@PreviewScreenSizes
 @Composable
 private fun PreviewDashboardScreen() {
     AppTheme {
@@ -328,6 +322,7 @@ private fun PreviewDashboardScreen() {
                 )
             ),
             hasNoAccounts = { false },
+            onDashboardTransactions = {},
             onAddTransaction = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},

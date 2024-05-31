@@ -461,7 +461,12 @@ object PreferencesHelper {
     private const val APPLICATION_PREFIX = "application."
     private val TAG = PreferencesHelper::class.java.simpleName
 
-    fun restoreValues(activity: Activity, options: List<Option>, database: SupportSQLiteDatabase, dashboardStorage: DashboardTotalsStorage) {
+    fun restoreValues(
+        activity: Activity,
+        options: List<Option>,
+        database: SupportSQLiteDatabase,
+        dashboardStorage: DashboardTotalsStorage
+    ) {
         //Removing custom reports
         activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
             .edit { clear() }
@@ -488,7 +493,7 @@ object PreferencesHelper {
             .edit { clear() }
         val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
         val editor = preferences.edit()
-        //        editor.clear();
+//        editor.clear()
         for ((_, name, value) in options) {
             when (name.lowercase(Locale.getDefault())) {
                 APPLICATION_PREFIX + "theme" -> editor.putString(APP_THEME, value)

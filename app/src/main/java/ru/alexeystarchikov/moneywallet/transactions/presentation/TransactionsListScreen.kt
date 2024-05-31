@@ -83,6 +83,7 @@ fun ListBackHandler(
 @Composable
 fun TransactionsListScreen(
     viewModel: TransactionsListViewModel,
+    onTransactionEdit: (UUID) -> Unit,
     onNavigateBack: () -> Unit,
     onActionOverSelection: (ActionOverSelection) -> Unit
 ) {
@@ -273,7 +274,6 @@ fun TransactionsListScreen(
         }
     ) { innerPaddings ->
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
-        val localContext = LocalContext.current
 
         TransactionsListContent(
             modifier = Modifier
@@ -290,8 +290,7 @@ fun TransactionsListScreen(
 
                     viewModel.triggerSelected(id)
                 } else {
-                    val transactionIntent = TransactionActivity.newIntent(localContext, id)
-                    localContext.startActivity(transactionIntent)
+                    onTransactionEdit(id)
                 }
             },
             onItemLongClick = { id ->

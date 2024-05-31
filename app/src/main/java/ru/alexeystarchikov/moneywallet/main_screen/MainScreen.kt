@@ -65,6 +65,7 @@ import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -259,6 +260,7 @@ fun MainScreen(
                     dashboardViewModel = dashboardViewModel,
                     scheduleViewModel = scheduleViewModel,
                     budgetsViewModel = budgetsViewModel,
+                    onDashboardTransactions = { navController.navigate(TransactionsScreen.List.navigate(it)) },
                     onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) },
                     onScheduleClick = {
                         localContext.startActivity(
