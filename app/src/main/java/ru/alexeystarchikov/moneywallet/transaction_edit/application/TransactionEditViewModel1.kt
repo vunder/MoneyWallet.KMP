@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -69,6 +70,7 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     private val _categoryId = savedStateHandle.getStateFlow<UUID?>("category", null)
     private val _otherAccountId = savedStateHandle.getStateFlow<UUID?>("other-account", null)
+    private val _receiverId = savedStateHandle.getStateFlow<UUID?>("receiver", null)
 
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
 
@@ -142,6 +144,14 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
+    val receiver = _receiverId
+        .map {
+            if (it != null) database.receiverDao[it]?.let { receiver ->
+                ReceiverUiModel.SimpleReceiverUiModel(receiver.id, receiver.name)
+            } else
+                null
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
     var contactText by savedStateHandle.saveable { mutableStateOf("") }
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
@@ -179,6 +189,10 @@ class TransactionEditViewModel1 @Inject constructor(
         /// TODO: Clear splits
     }
 
+    var receiverId: UUID?
+        get() = savedStateHandle.get<UUID>("receiver")
+        set(value) = savedStateHandle.set("receiver", value)
+
     fun addTag(value: String) {
         savedStateHandle["tags"] = _tags.value + listOf(value)
     }
@@ -209,6 +223,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
                     database.transactionDao[it]?.accountId
                 }
+                savedStateHandle["receiver"] = transaction?.receiverId
                 contactText = transaction?.contact ?: ""
                 savedStateHandle["tags"] = database.tagDao.getTags(id)
             }

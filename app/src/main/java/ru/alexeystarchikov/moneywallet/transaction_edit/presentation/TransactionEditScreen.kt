@@ -35,6 +35,7 @@ fun TransactionEditScreen(
     modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
     onAmountChangeRequest: () -> Unit,
+    onReceiverChangeRequest: () -> Unit,
     onAccountSelectRequest: () -> Unit,
     onGoBack: () -> Unit
 ) {
@@ -105,7 +106,7 @@ fun TransactionEditScreen(
                             viewModel = viewModel,
                             onAmountChangeRequest = onAmountChangeRequest,
                             onCategoryChangeRequest = {},
-                            onReceiverChangeRequest = {},
+                            onReceiverChangeRequest = onReceiverChangeRequest,
                             onAccountSelectRequest = onAccountSelectRequest,
                             onProjectSelectRequest = {}
                         )

@@ -33,6 +33,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
@@ -58,7 +59,7 @@ fun TransactionEditParametersContent(
     category: CategoryData?,
     onCategoryChangeRequest: () -> Unit,
     onCategoryClear: () -> Unit,
-    receiverText: String?,
+    receiver: ReceiverUiModel?,
     onReceiverChangeRequest: () -> Unit,
     onReceiverClear: () -> Unit,
     accountNameText: String,
@@ -151,7 +152,7 @@ fun TransactionEditParametersContent(
         )
         Spacer(modifier = Modifier.size(8.dp))
         ReceiverComponent(
-            valueText = receiverText,
+            valueText = receiver?.name ?: stringResource(id = R.string.EmptyText),
             onClick = onReceiverChangeRequest,
             onClear = onReceiverClear
         )
@@ -230,7 +231,7 @@ private fun PreviewTransactionEditParametersContent() {
             ),
             onCategoryChangeRequest = {},
             onCategoryClear = {},
-            receiverText = "Some receiver",
+            receiver = ReceiverUiModel.SimpleReceiverUiModel(emptyGuid(), "Some receiver"),
             onReceiverChangeRequest = {},
             onReceiverClear = {},
             accountNameText = "Bank account",

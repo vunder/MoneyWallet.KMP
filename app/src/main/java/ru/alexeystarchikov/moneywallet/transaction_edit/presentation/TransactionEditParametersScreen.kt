@@ -41,15 +41,15 @@ fun TransactionEditParametersScreen(
     viewModel: TransactionEditViewModel1,
     onAmountChangeRequest: () -> Unit,
     onCategoryChangeRequest: (UUID?) -> Unit,
-    onReceiverChangeRequest: (UUID?) -> Unit,
+    onReceiverChangeRequest: () -> Unit,
     onAccountSelectRequest: () -> Unit,
-    onProjectSelectRequest: (UUID?) -> Unit
+    onProjectSelectRequest: () -> Unit
 ) {
     val date by viewModel.date.collectAsState()
     val account by viewModel.account.collectAsState()
     val amountText by viewModel.amountText.collectAsState()
     val category by viewModel.category.collectAsState()
-//    val receiverText by viewModel.receiverText.collectAsState(initial = null)
+    val receiver by viewModel.receiver.collectAsState()
 //    val projectText by viewModel.projectText.collectAsState(initial = null)
 //    val confirmation = remember { mutableStateOf(viewModel.isConfirmed) }
 //    val memoText = remember { mutableStateOf(viewModel.memoText) }
@@ -141,13 +141,9 @@ fun TransactionEditParametersScreen(
 //            onCategoryChangeRequest(viewModel.getCategoryId())
         },
         onCategoryClear = viewModel::clearCategory,
-        receiverText = "",
-        onReceiverChangeRequest = {
-//            onReceiverChangeRequest(viewModel.getReceiverId())
-        },
-        onReceiverClear = {
-//            viewModel.setReceiverId(null)
-        },
+        receiver = receiver,
+        onReceiverChangeRequest = onReceiverChangeRequest,
+        onReceiverClear = { viewModel.receiverId = null },
         accountNameText = account.name,
         accountBalanceText = account.balance.text,
         onAccountChangeRequest = onAccountSelectRequest,
