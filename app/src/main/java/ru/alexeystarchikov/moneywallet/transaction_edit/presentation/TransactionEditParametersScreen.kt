@@ -46,7 +46,7 @@ fun TransactionEditParametersScreen(
     onGoBack: () -> Unit
 ) {
     val date by viewModel.date.collectAsState()
-//    val account by viewModel.account.collectAsState(initial = null)
+    val account by viewModel.account.collectAsState()
 //    val amountText by viewModel.amountText.collectAsState(initial = "?")
 //    val categoryText by viewModel.categoryText.collectAsState(initial = null)
 //    val receiverText by viewModel.receiverText.collectAsState(initial = null)
@@ -172,14 +172,9 @@ fun TransactionEditParametersScreen(
         onReceiverClear = {
 //            viewModel.setReceiverId(null)
         },
-        accountNameText = "",//account?.account?.name ?: "",
-        accountBalanceText = "",
-//        account?.currency?.amountToText(
-//            account?.account?.balance ?: BigDecimal.ZERO
-//        ) ?: "",
-        onAccountChangeRequest = {
-//            onAccountSelectRequest(viewModel.getAccountId())
-        },
+        accountNameText = account.name,
+        accountBalanceText = account.balance.text,
+        onAccountChangeRequest = { onAccountSelectRequest(account.id) },
         confirmedValue = remember { mutableStateOf(false) },
         memoText = remember {
             mutableStateOf("")

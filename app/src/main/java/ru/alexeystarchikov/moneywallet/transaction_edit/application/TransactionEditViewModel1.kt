@@ -20,7 +20,11 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -44,6 +48,23 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _date = savedStateHandle.getStateFlow("date", LocalDateTime.now())
     private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
     private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+    private val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
+    private val _accountId = savedStateHandle.getStateFlow("account", emptyGuid())
+    private val _accountFlow = _accountId
+        .map {
+            if (it.isEmpty())
+                appPreferenceAccessor.lastUsedAccountId
+            else
+                it
+        }
+        .map { id ->
+            val allAccounts = database.accountRepo.allWithCurrencyAndBalance.first()
+            if (id.isEmpty())
+                allAccounts.firstOrNull { it.account.isOpen } ?: allAccounts.first()
+            else
+                allAccounts.firstOrNull { it.account.id == id } ?: allAccounts.first()
+        }
+
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
 
     val editMode = _id.map { it.isNotEmpty() }
@@ -60,6 +81,20 @@ class TransactionEditViewModel1 @Inject constructor(
             )
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, TransactionDate.Unknown)
+    val account = _accountFlow
+        .map {
+            AccountUiModel.GenericAccountUiModel(
+                id = it.account.id,
+                name = it.account.name,
+                type = it.account.type,
+                balance = AccountBalance(
+                    it.account.balance!!,
+                    it.currency.amountToText(it.account.balance),
+                    it.currency.isoCode
+                )
+            )
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
     var contactText by savedStateHandle.saveable { mutableStateOf("") }
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
@@ -72,7 +107,8 @@ class TransactionEditViewModel1 @Inject constructor(
 
     fun setTime(value: LocalTime) {
         val date = _date.value
-        savedStateHandle["date"] = date.toLocalDate().atTime(value.withSecond(date.second).withNano(date.nano))
+        savedStateHandle["date"] =
+            date.toLocalDate().atTime(value.withSecond(date.second).withNano(date.nano))
     }
 
     fun addTag(value: String) {
@@ -95,6 +131,8 @@ class TransactionEditViewModel1 @Inject constructor(
                         ?.atZone(ZoneId.systemDefault())
                         ?.toLocalDateTime()
                         ?: LocalDateTime.now()
+                savedStateHandle["account"] = transaction?.accountId ?: emptyGuid()
+                savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
                 contactText = transaction?.contact ?: ""
                 savedStateHandle["tags"] = database.tagDao.getTags(id)
             }
