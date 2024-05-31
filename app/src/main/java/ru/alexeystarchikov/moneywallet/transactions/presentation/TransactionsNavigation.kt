@@ -71,15 +71,8 @@ fun NavGraphBuilder.transactionsNavigation(
                         navController.navigate(TransactionsScreen.Delete.route)
 
                     ActionOverSelection.Duplicate -> {
-//                            navController.navigate(TransactionsScreen.Duplicate.route)
+                        navController.navigate(TransactionEditScreen.EditorScreen.duplicate(selectedItems.first()))
                         viewModel.clearSelectedIds()
-                        val transactionIntent =
-                            TransactionActivity.newIntent(
-                                localContext,
-                                transactionId = selectedItems.first(),
-                                duplicate = true
-                            )
-                        localContext.startActivity(transactionIntent)
                     }
 
                     ActionOverSelection.Schedule -> {

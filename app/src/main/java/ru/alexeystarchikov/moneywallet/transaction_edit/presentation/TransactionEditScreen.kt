@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import java.util.UUID
 
@@ -44,6 +45,7 @@ fun TransactionEditScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
+                colors = topAppBarColorsDefault(),
                 title = {
                     val editMode by viewModel.editMode.collectAsState()
                     Text(stringResource(id = if (editMode) R.string.transaction_edit_title else R.string.transaction_create_title))

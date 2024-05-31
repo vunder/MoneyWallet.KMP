@@ -10,6 +10,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -45,6 +46,7 @@ class TransactionEditViewModel1 @Inject constructor(
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
     private val _id = savedStateHandle.getStateFlow("id", emptyGuid())
+    private val _duplicate = savedStateHandle.getStateFlow("duplicate", false)
     private val _date = savedStateHandle.getStateFlow("date", LocalDateTime.now())
     private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
     private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
@@ -67,7 +69,7 @@ class TransactionEditViewModel1 @Inject constructor(
 
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
 
-    val editMode = _id.map { it.isNotEmpty() }
+    val editMode = combine(_id, _duplicate) { id, duplicate -> id.isNotEmpty() && !duplicate }
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val date = _date
@@ -98,7 +100,12 @@ class TransactionEditViewModel1 @Inject constructor(
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
 
-    fun setId(value: UUID) = savedStateHandle.set("id", value)
+    fun setId(value: UUID) {
+        setDuplicate(false)
+        savedStateHandle["id"] = value
+    }
+
+    fun setDuplicate(value: Boolean) = savedStateHandle.set("duplicate", value)
 
     fun setDate(value: LocalDate) {
         savedStateHandle["date"] = value.atTime(_date.value.toLocalTime())
@@ -124,16 +131,20 @@ class TransactionEditViewModel1 @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _id.collect { id ->
+            combine(_id, _duplicate) { id, duplicate ->
+                Pair(id, duplicate)
+            }.collect { (id, duplicate) ->
                 val transaction =
                     if (id.isNotEmpty()) database.transactionDao.getFlow(id).first() else null
 
-                savedStateHandle["date"] =
+                savedStateHandle["date"] = if (!duplicate)
                     transaction?.date
                         ?.toInstant()
                         ?.atZone(ZoneId.systemDefault())
                         ?.toLocalDateTime()
                         ?: LocalDateTime.now()
+                else
+                    LocalDateTime.now()
                 savedStateHandle["account"] = transaction?.accountId ?: emptyGuid()
                 savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
                 contactText = transaction?.contact ?: ""
