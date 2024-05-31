@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

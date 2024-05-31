@@ -136,7 +136,7 @@ fun TransactionEditParametersContent(
             }
         }
 
-        Spacer(modifier = Modifier.size(16.dp))
+        Spacer(modifier = Modifier.size(8.dp))
 
         AmountComponent(amountText = amountText, onClick = onAmountChangeRequest)
         Spacer(modifier = Modifier.size(8.dp))
@@ -162,7 +162,7 @@ fun TransactionEditParametersContent(
             balanceText = accountBalanceText,
             onClick = onAccountChangeRequest
         )
-//        Spacer(modifier = Modifier.size(12.dp))
+//        Spacer(modifier = Modifier.size(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -179,19 +179,19 @@ fun TransactionEditParametersContent(
 //                modifier = Modifier.padding(vertical = 8.dp)
 //            )
         }
-//        Spacer(modifier = Modifier.size(12.dp))
+//        Spacer(modifier = Modifier.size(8.dp))
         MemoComponent(
             value = memoText.value,
             onChange = { memoText.value = it },
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(modifier = Modifier.size(12.dp))
+        Spacer(modifier = Modifier.size(8.dp))
         ProjectComponent(
             valueText = projectText,
             onClick = onProjectChangeRequest,
             onClear = onProjectClear
         )
-        Spacer(modifier = Modifier.size(12.dp))
+        Spacer(modifier = Modifier.size(8.dp))
         ContactComponent(
             value = contactText,
             onChange = {
