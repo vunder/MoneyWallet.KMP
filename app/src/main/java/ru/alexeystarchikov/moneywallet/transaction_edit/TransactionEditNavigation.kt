@@ -40,13 +40,16 @@ fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
     composable(
-        route = TransactionEditScreen.EditorScreen.route + "/{transactionId}",
+        route = TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}",
         arguments = listOf(navArgument("transactionId") {
             type = NavType.StringType
             nullable = true
         })
     ) { backStackEntry ->
+        val transactionId = backStackEntry.arguments?.getString("transactionId")?.toUUID() ?: emptyGuid()
+
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(backStackEntry)
+        transactionEditViewModel.setId(transactionId)
 
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
@@ -57,7 +60,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
     dialog(route = TransactionEditScreen.AccountSelectScreen.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(entry)
 
         val accountListViewModel = hiltViewModel<AccountListViewModel>()
@@ -96,7 +99,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val showAccounts = backStackEntry.arguments?.getBoolean("showAccounts") ?: false
 
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
 
         val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
@@ -128,7 +131,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
     dialog(route = TransactionEditScreen.ProjectSelectScreen.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
 
         val projectsViewModel = hiltViewModel<ProjectsViewModel>()
@@ -149,7 +152,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
     dialog(route = TransactionEditScreen.ReceiverSelectScreen.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
 
         val receiversViewModel = hiltViewModel<ReceiversViewModel>()
@@ -186,7 +189,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     dialog(route = TransactionEditScreen.AddReceiverScreen.route) { backStackEntry ->
         val receiversViewModel = hiltViewModel<ReceiversViewModel>()
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
 
         EditReceiverDialogContent("", "",
@@ -203,7 +206,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     dialog(route = TransactionEditScreen.AmountScreen.route) { backStackEntry ->
         val amountViewModel = hiltViewModel<AmountViewModel>()
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "/{transactionId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}") }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel>(entry)
 
         amountViewModel.setup(
