@@ -12,8 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -59,7 +61,8 @@ fun CategoryAndAccountSelectDialogContent(
     onAccountSelect: (AccountUiModel) -> Unit = {},
     searchActive: Boolean = false,
     selectedCategory: UUID? = null,
-    selectedAccount: UUID? = null
+    selectedAccount: UUID? = null,
+    onAddCategory: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -88,6 +91,10 @@ fun CategoryAndAccountSelectDialogContent(
             },
             singleLine = true,
             placeholder = { Icon(Icons.Default.Search, null) },
+            trailingIcon = if (onAddCategory != null)
+                { -> IconButton(onAddCategory) { Icon(Icons.Default.Add, null) } }
+            else
+                null,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent
