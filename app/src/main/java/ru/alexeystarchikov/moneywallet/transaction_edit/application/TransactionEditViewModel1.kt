@@ -89,8 +89,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 type = it.account.type,
                 balance = AccountBalance(
                     it.account.balance!!,
-                    it.currency.amountToText(it.account.balance),
-                    it.currency.isoCode
+                    it.currency.amountToText(it.account.balance)
                 )
             )
         }

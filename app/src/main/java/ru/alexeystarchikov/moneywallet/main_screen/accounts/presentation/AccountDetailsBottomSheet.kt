@@ -54,7 +54,7 @@ fun AccountDetailsBottomSheet(
                 overflow = TextOverflow.Ellipsis,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                text = "${item.name} [${item.balance.currencyCode}]"
+                text = "${item.name} [${item.currencyCode}]"
             )
         }
         BottomSheetDivider()

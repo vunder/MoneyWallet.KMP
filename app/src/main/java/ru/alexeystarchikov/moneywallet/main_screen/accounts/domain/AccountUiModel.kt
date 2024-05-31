@@ -14,6 +14,7 @@ sealed interface AccountUiModel {
     val balance: AccountBalance
     val isOpen: Boolean
     val hasProjection: Boolean
+    val currencyCode: String
     val details: List<Pair<String, String>>
 
     class GenericAccountUiModel(
@@ -24,6 +25,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val currencyCode: String = "",
         override val details: List<Pair<String, String>> = emptyList()
     ) : AccountUiModel
 
@@ -34,6 +36,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val currencyCode: String = "",
         override val details: List<Pair<String, String>> = emptyList(),
         val available: AccountBalance = AccountBalance.ZERO,
         val creditUsage: Float? = null
@@ -48,6 +51,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val currencyCode: String = "",
         override val details: List<Pair<String, String>> = emptyList(),
         val available: AccountBalance = AccountBalance.ZERO
     ) : AccountUiModel {
@@ -61,6 +65,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val currencyCode: String = "",
         override val details: List<Pair<String, String>> = emptyList(),
         /**
          * false - you owe
@@ -80,6 +85,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance = AccountBalance.ZERO
         override val isOpen: Boolean = true
         override val hasProjection: Boolean = false
+        override val currencyCode: String = ""
         override val details: List<Pair<String, String>> = emptyList()
     }
 }
