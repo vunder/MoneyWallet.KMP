@@ -96,6 +96,10 @@ class TransactionEditViewModel1 @Inject constructor(
             )
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
+    val sourceAccount = _accountFlow
+    val amountText = combine(_accountFlow, _amount) { account, amount ->
+        account.currency.amountToText(amount)
+    }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
     var contactText by savedStateHandle.saveable { mutableStateOf("") }
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
@@ -116,6 +120,12 @@ class TransactionEditViewModel1 @Inject constructor(
         savedStateHandle["date"] =
             date.toLocalDate().atTime(value.withSecond(date.second).withNano(date.nano))
     }
+
+    var amount: BigDecimal
+        get() = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO
+        set(value) {
+            savedStateHandle["amount"] = value
+        }
 
     var accountId: UUID
         get() = savedStateHandle.get<UUID>("account") ?: emptyGuid()

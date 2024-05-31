@@ -61,6 +61,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
+            onAmountChangeRequest = { navController.navigate(TransactionEditScreen.AmountScreen.route) },
             onAccountSelectRequest = { navController.navigate(TransactionEditScreen.AccountSelectScreen.route) },
             onGoBack = { navController.popBackStack() }
         )
@@ -209,13 +210,14 @@ fun NavGraphBuilder.transactionEditNavigation(
     dialog(route = TransactionEditScreen.AmountScreen.route) {
         val amountViewModel = hiltViewModel<AmountViewModel>()
         val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel>(navController.previousBackStackEntry!!)
+            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
+        val sourceAccount by transactionEditViewModel.sourceAccount.collectAsState(initial = null)
 
         amountViewModel.setup(
             amount = transactionEditViewModel.amount,
-            currencyId = transactionEditViewModel.account?.currencyId ?: emptyGuid(),
-            isNegative = transactionEditViewModel.category?.isIncome == false
-                    || transactionEditViewModel.amount < BigDecimal.ZERO,
+            currencyId = sourceAccount?.currency?.id ?: emptyGuid(),
+            isNegative = /*transactionEditViewModel.category?.isIncome == false
+                    ||*/ transactionEditViewModel.amount < BigDecimal.ZERO,
             signUsage = NegativeSignUsage.DontCare
         )
 

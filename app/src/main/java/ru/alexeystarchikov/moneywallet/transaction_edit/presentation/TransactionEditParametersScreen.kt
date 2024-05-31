@@ -39,6 +39,7 @@ import java.util.UUID
 fun TransactionEditParametersScreen(
     modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
+    onAmountChangeRequest: () -> Unit,
     onCategoryChangeRequest: (UUID?) -> Unit,
     onReceiverChangeRequest: (UUID?) -> Unit,
     onAccountSelectRequest: () -> Unit,
@@ -47,7 +48,7 @@ fun TransactionEditParametersScreen(
 ) {
     val date by viewModel.date.collectAsState()
     val account by viewModel.account.collectAsState()
-//    val amountText by viewModel.amountText.collectAsState(initial = "?")
+    val amountText by viewModel.amountText.collectAsState()
 //    val categoryText by viewModel.categoryText.collectAsState(initial = null)
 //    val receiverText by viewModel.receiverText.collectAsState(initial = null)
 //    val projectText by viewModel.projectText.collectAsState(initial = null)
@@ -55,26 +56,6 @@ fun TransactionEditParametersScreen(
 //    val memoText = remember { mutableStateOf(viewModel.memoText) }
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
     val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
-
-//    var amountDialog by remember { mutableStateOf(false) }
-//    if (amountDialog) {
-//        val amountViewModel = hiltViewModel<AmountViewModel>()
-//        amountViewModel.setup(
-//            viewModel.amount,
-//            account?.currency?.id ?: emptyGuid(),
-//            viewModel.amount <= BigDecimal.ZERO,
-//            NegativeSignUsage.DontCare
-//        )
-//        BasicAlertDialog(onDismissRequest = { amountDialog = false }) {
-//            AmountSelectDialogContent(
-//                viewModel = amountViewModel,
-//                onDismiss = { amountDialog = false },
-//                onAmountSelected = {
-//                    viewModel.setAmount(amountViewModel.currentNumber)
-//                    amountDialog = false
-//                })
-//        }
-//    }
 
     val localContext = LocalContext.current
     var systemContacts by remember {
@@ -154,10 +135,8 @@ fun TransactionEditParametersScreen(
         date = date,
         onDateClick = { requestDate = true },
         onTimeClick = { requestTime = true },
-        amountText = "",
-        onAmountChangeRequest = {
-//            amountDialog = true
-        },
+        amountText = amountText,
+        onAmountChangeRequest = onAmountChangeRequest,
         categoryText = "",
         onCategoryChangeRequest = {
 //            onCategoryChangeRequest(viewModel.getCategoryId())

@@ -34,6 +34,7 @@ import java.util.UUID
 fun TransactionEditScreen(
     modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
+    onAmountChangeRequest: () -> Unit,
     onAccountSelectRequest: () -> Unit,
     onGoBack: () -> Unit
 ) {
@@ -102,6 +103,7 @@ fun TransactionEditScreen(
                     0 -> {
                         TransactionEditParametersScreen(
                             viewModel = viewModel,
+                            onAmountChangeRequest = onAmountChangeRequest,
                             onCategoryChangeRequest = {},
                             onReceiverChangeRequest = {},
                             onAccountSelectRequest = onAccountSelectRequest,
