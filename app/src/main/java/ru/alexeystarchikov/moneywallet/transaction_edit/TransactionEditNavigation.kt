@@ -23,7 +23,7 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Categor
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
@@ -183,7 +183,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(entry)
 
-        EditReceiverDialogContent("", "",
+        EditReceiverDialog("", "",
             onConfirm = { name, description ->
                 val receiver = receiversViewModel.add(name, description)
                 transactionEditViewModel.receiverId = receiver.id

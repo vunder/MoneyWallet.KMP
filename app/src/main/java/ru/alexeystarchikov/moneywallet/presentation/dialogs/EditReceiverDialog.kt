@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun EditReceiverDialogContent(
+fun EditReceiverDialog(
     n: String,
     d: String,
     onConfirm: (String, String) -> Unit,
@@ -65,8 +65,8 @@ fun EditReceiverDialogContent(
 
 @PreviewLightDark
 @Composable
-private fun PreviewEditReceiverDialogContent() {
+private fun PreviewEditReceiverDialog() {
     AppTheme {
-        EditReceiverDialogContent("123", "", { _, _ -> }, {})
+        EditReceiverDialog("123", "", { _, _ -> }, {})
     }
 }
