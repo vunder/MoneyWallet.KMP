@@ -190,6 +190,23 @@ class TransactionEditViewModel1 @Inject constructor(
             savedStateHandle["other-account"] = null
         }
 
+    val preferredCategoryId = if (categoryId == null && otherAccountId == null) {
+        appPreferenceAccessor.lastUsedCategoryId.let {
+            if (it.isEmpty())
+                null
+            else
+                it
+        }
+    } else categoryId
+    val preferredAccountId = if (categoryId == null && otherAccountId == null) {
+        appPreferenceAccessor.lastUsedTransferAccountId.let {
+            if (it.isEmpty())
+                null
+            else
+                it
+        }
+    } else categoryId
+
     var otherAccountId: UUID?
         get() = savedStateHandle.get<UUID>("other-account")
         set(value) {

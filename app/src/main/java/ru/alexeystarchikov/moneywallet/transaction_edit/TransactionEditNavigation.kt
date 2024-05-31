@@ -116,8 +116,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.popBackStack()
             },
             searchActive = categoriesViewModel.activateCategorySearch,
-            selectedCategory = transactionEditViewModel.categoryId,
-            selectedAccount = transactionEditViewModel.otherAccountId,
+            selectedCategory = transactionEditViewModel.preferredCategoryId,
+            selectedAccount = transactionEditViewModel.preferredAccountId,
             onAddCategory = { navController.navigate(TransactionEditScreen.AddCategoryScreen.route) }
         )
     }

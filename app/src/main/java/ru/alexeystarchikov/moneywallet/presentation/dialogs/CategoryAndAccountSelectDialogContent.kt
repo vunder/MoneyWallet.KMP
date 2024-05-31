@@ -185,7 +185,9 @@ private fun AccountItem(
         Text(
             text = balance,
             textAlign = TextAlign.End,
-            color = if (positiveBalance) customColors.accountPositiveBalanceColor else customColors.accountNegativeBalanceColor
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = if (positiveBalance) customColors.accountPositiveBalanceColor else customColors.accountNegativeBalanceColor
+            )
         )
     }
 }
