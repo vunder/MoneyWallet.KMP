@@ -32,7 +32,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -163,39 +162,6 @@ fun CategoryAndAccountSelectDialogContent(
 }
 
 @Composable
-private fun CategoryItem(
-    modifier: Modifier,
-    name: String,
-    isIncome: Boolean,
-    emphasize: Boolean,
-    onClick: () -> Unit
-) {
-    Row(modifier = modifier
-        .clickable { onClick() }
-        .padding(vertical = 12.dp)) {
-        val fontSize = MaterialTheme.typography.bodyMedium.fontSize
-        Text(
-            modifier = Modifier.weight(1f),
-            text = name,
-            maxLines = 1,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal,
-                fontSize = if (emphasize) fontSize * 1.2 else fontSize
-            )
-        )
-        Text(
-            text = stringResource(id = if (isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = if (isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor,
-                fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal,
-                fontSize = if (emphasize) fontSize * 1.2 else fontSize
-            )
-        )
-    }
-}
-
-@Composable
 private fun AccountItem(
     modifier: Modifier,
     name: String,
@@ -262,58 +228,6 @@ private fun PreviewCategoryAndAccountSelectDialogContent() {
             selectedCategory = null,
             selectedAccount = null
         )
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun PreviewIncomeCategory() {
-    AppTheme {
-        CategoryItem(
-            modifier = Modifier,
-            name = "Salary",
-            isIncome = true,
-            emphasize = false,
-            onClick = {})
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun PreviewExpenseCategory() {
-    AppTheme {
-        CategoryItem(
-            modifier = Modifier,
-            name = "     Mobile phone",
-            isIncome = false,
-            emphasize = false,
-            onClick = {})
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun PreviewTopIncomeCategory() {
-    AppTheme {
-        CategoryItem(
-            modifier = Modifier,
-            name = "Salary",
-            isIncome = true,
-            emphasize = true,
-            onClick = {})
-    }
-}
-
-@PreviewLightDark
-@Composable
-private fun PreviewTopExpenseCategory() {
-    AppTheme {
-        CategoryItem(
-            modifier = Modifier,
-            name = "     Mobile phone",
-            isIncome = false,
-            emphasize = true,
-            onClick = {})
     }
 }
 

@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Categor
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditCategoryDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
@@ -89,7 +90,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.CategoryTransactionSelectScreen.route) { backStackEntry ->
+    dialog(route = TransactionEditScreen.CategoryTransactionSelectScreen.route) {
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
 
@@ -116,7 +117,32 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             searchActive = categoriesViewModel.activateCategorySearch,
             selectedCategory = transactionEditViewModel.categoryId,
-            selectedAccount = transactionEditViewModel.otherAccountId
+            selectedAccount = transactionEditViewModel.otherAccountId,
+            onAddCategory = { navController.navigate(TransactionEditScreen.AddCategoryScreen.route) }
+        )
+    }
+
+    dialog(route = TransactionEditScreen.AddCategoryScreen.route) { backStackEntry ->
+        val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
+        val entry = remember(backStackEntry) {
+            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}")
+        }
+        val transactionEditViewModel =
+            hiltViewModel<TransactionEditViewModel1>(entry)
+        val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
+
+        EditCategoryDialog(
+            "", "", null, null,
+            categories,
+            onConfirm = { name, description, income, parent ->
+                val category = categoriesViewModel.add(name, description, income, parent)
+                transactionEditViewModel.categoryId = category.id
+                navController.popBackStack(
+                    TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}",
+                    false
+                )
+            },
+            onDismiss = { navController.popBackStack() }
         )
     }
 

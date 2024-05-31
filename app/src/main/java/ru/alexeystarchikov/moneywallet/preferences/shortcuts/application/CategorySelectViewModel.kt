@@ -10,11 +10,14 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.UUID
 import javax.inject.Inject
 
@@ -111,4 +114,22 @@ class CategorySelectViewModel @Inject constructor(
 
     val activateCategorySearch
         get() = transactionPreferenceAccessor.activateCategorySearch
+
+    fun add(
+        name: String,
+        description: String,
+        income: Boolean,
+        parent: CategoryUiModel?
+    ): Category {
+        val category = Category(
+            name = name,
+            description = description.ifBlank { null },
+            isIncome = income,
+            fullName = if (parent != null) "${parent.fullName}:$name" else name,
+            parentId = parent?.id
+        )
+        database.categoryDao.add(category)
+        GlobalBus.post(DataChangeNotification("Category", category))
+        return category
+    }
 }
