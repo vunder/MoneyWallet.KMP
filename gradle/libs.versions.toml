@@ -16,7 +16,6 @@ com-google-android-gms-play-services-location = "21.3.0"
 composable-timeline-view = "0.6"
 compose-bom = "2024.05.00"
 compose-calendar = "2.5.1"
-compose-dialogs = "1.3.0"
 compose-investigator = "1.5.11-0.2.1"
 constraintlayout = "2.1.4"
 constraintlayout-compose = "1.0.1"
@@ -121,9 +120,6 @@ biometric = { module = "androidx.biometric:biometric", version.ref = "biometric"
 colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpicker" }
 composabletimelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }
 compose-calendar = { module = "com.kizitonwose.calendar:compose", version.ref = "compose-calendar" }
-compose-dialogs-calendar = { module = "com.maxkeppeler.sheets-compose-dialogs:calendar", version.ref = "compose-dialogs" }
-compose-dialogs-color = { module = "com.maxkeppeler.sheets-compose-dialogs:color", version.ref = "compose-dialogs" }
-compose-dialogs-core = { module = "com.maxkeppeler.sheets-compose-dialogs:core", version.ref = "compose-dialogs" }
 constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
 constraintlayout-solver = { module = "androidx.constraintlayout:constraintlayout-solver", version.ref = "constraintlayout-solver" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }

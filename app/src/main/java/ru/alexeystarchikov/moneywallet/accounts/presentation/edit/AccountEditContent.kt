@@ -18,6 +18,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
@@ -25,7 +27,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,13 +48,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
-import com.maxkeppeler.sheets.calendar.CalendarDialog
-import com.maxkeppeler.sheets.calendar.models.CalendarConfig
-import com.maxkeppeler.sheets.calendar.models.CalendarSelection
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
@@ -59,6 +60,8 @@ import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.time.LocalDate
+import java.time.ZoneOffset
+import java.util.Date
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -338,22 +341,69 @@ fun AccountEditContent(
         }
 
         AnimatedVisibility(visible = type == AccountType.Deposit) {
-            val startDateRangeState = rememberUseCaseState(visible = false)
-            val endDateRangeState = rememberUseCaseState(visible = false)
-            CalendarDialog(
-                state = startDateRangeState,
-                selection = CalendarSelection.Date(selectedDate = startDate.date) {
-                    onStartDateChange(it)
-                },
-                config = CalendarConfig(monthSelection = true, yearSelection = true)
-            )
-            CalendarDialog(
-                state = endDateRangeState,
-                selection = CalendarSelection.Date(selectedDate = endDate.date) {
-                    onEndDateChange(it)
-                },
-                config = CalendarConfig(monthSelection = true, yearSelection = true)
-            )
+            var requestStartDate by remember { mutableStateOf(false) }
+            var requestEndDate by remember { mutableStateOf(false) }
+
+            if (requestStartDate) {
+                val dateState =
+                    rememberDatePickerState(initialSelectedDateMillis = startDate.date.toDateWithoutTime().time)
+                DatePickerDialog(
+                    onDismissRequest = { requestStartDate = false },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                requestStartDate = false
+                                onStartDateChange(
+                                    Date(dateState.selectedDateMillis ?: 0)
+                                        .toInstant()
+                                        .atZone(ZoneOffset.UTC)
+                                        .toLocalDate()
+                                )
+                            },
+                            enabled = dateState.selectedDateMillis != null
+                        ) {
+                            Text(stringResource(id = R.string.dialog_ok))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { requestStartDate = false }) {
+                            Text(stringResource(id = R.string.dialog_cancel))
+                        }
+                    }
+                ) {
+                    DatePicker(state = dateState)
+                }
+            }
+            if (requestEndDate) {
+                val dateState =
+                    rememberDatePickerState(initialSelectedDateMillis = endDate.date.toDateWithoutTime().time)
+                DatePickerDialog(
+                    onDismissRequest = { requestEndDate = false },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                requestEndDate = false
+                                onEndDateChange(
+                                    Date(dateState.selectedDateMillis ?: 0)
+                                        .toInstant()
+                                        .atZone(ZoneOffset.UTC)
+                                        .toLocalDate()
+                                )
+                            },
+                            enabled = dateState.selectedDateMillis != null
+                        ) {
+                            Text(stringResource(id = R.string.dialog_ok))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { requestEndDate = false }) {
+                            Text(stringResource(id = R.string.dialog_cancel))
+                        }
+                    }
+                ) {
+                    DatePicker(state = dateState)
+                }
+            }
 
             Column(modifier = Modifier.fillMaxWidth()) {
                 Spacer(Modifier.size(16.dp))
@@ -374,7 +424,7 @@ fun AccountEditContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { startDateRangeState.show() }
+                        .clickable { requestStartDate = true }
                 ) {
                     Text(
                         text = stringResource(id = R.string.account_deposit_start_date),
@@ -394,7 +444,7 @@ fun AccountEditContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { endDateRangeState.show() }
+                        .clickable { requestEndDate = true }
                 ) {
                     Text(
                         text = stringResource(id = R.string.account_details_deposit_end_date),

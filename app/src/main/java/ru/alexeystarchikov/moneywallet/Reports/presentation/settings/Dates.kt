@@ -11,6 +11,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -28,15 +31,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
-import com.maxkeppeler.sheets.calendar.CalendarDialog
-import com.maxkeppeler.sheets.calendar.models.CalendarConfig
-import com.maxkeppeler.sheets.calendar.models.CalendarSelection
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import java.text.DateFormat
 import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.Date
 
 @Composable
@@ -80,8 +81,8 @@ fun DatesSelectDialog(
         R.string.report_settings_dates_custom,
         R.string.report_settings_dates_all_the_time
     )
-    val startDateRangeState = rememberUseCaseState(visible = false)
-    val endDateRangeState = rememberUseCaseState(visible = false)
+    var requestStartDate by remember { mutableStateOf(false) }
+    var requestEndDate by remember { mutableStateOf(false) }
 
     var startDateState by remember { mutableStateOf(startDate) }
     var endDateState by remember { mutableStateOf(endDate) }
@@ -133,7 +134,7 @@ fun DatesSelectDialog(
                     ) {
                         Row(
                             modifier = Modifier
-                                .clickable { startDateRangeState.show() }
+                                .clickable { requestStartDate = true }
                                 .align(Alignment.Bottom)
                         ) {
                             Text(
@@ -144,7 +145,7 @@ fun DatesSelectDialog(
                         }
                         Row(
                             modifier = Modifier
-                                .clickable { endDateRangeState.show() }
+                                .clickable { requestEndDate = true }
                                 .align(Alignment.Bottom)
                         ) {
                             Text(
@@ -155,20 +156,61 @@ fun DatesSelectDialog(
                         }
                     }
 
-                    CalendarDialog(
-                        state = startDateRangeState,
-                        selection = CalendarSelection.Date(selectedDate = startDateState) {
-                            startDateState = it
-                        },
-                        config = CalendarConfig(monthSelection = true, yearSelection = true)
-                    )
-                    CalendarDialog(
-                        state = endDateRangeState,
-                        selection = CalendarSelection.Date(selectedDate = endDateState) {
-                            endDateState = it
-                        },
-                        config = CalendarConfig(monthSelection = true, yearSelection = true)
-                    )
+                    if (requestStartDate) {
+                        val dateState = rememberDatePickerState(initialSelectedDateMillis = startDateState.toDateWithoutTime().time)
+                        DatePickerDialog(
+                            onDismissRequest = { requestStartDate = false },
+                            confirmButton = {
+                                TextButton(
+                                    onClick = {
+                                        requestStartDate = false
+                                        startDateState = Date(dateState.selectedDateMillis ?: 0)
+                                                .toInstant()
+                                                .atZone(ZoneOffset.UTC)
+                                                .toLocalDate()
+                                    },
+                                    enabled = dateState.selectedDateMillis != null
+                                ) {
+                                    Text(stringResource(id = R.string.dialog_ok))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { requestStartDate = false }) {
+                                    Text(stringResource(id = R.string.dialog_cancel))
+                                }
+                            }
+                        ) {
+                            DatePicker(state = dateState)
+                        }
+                    }
+                    if (requestEndDate) {
+                        val dateState =
+                            rememberDatePickerState(initialSelectedDateMillis = endDateState.toDateWithoutTime().time)
+                        DatePickerDialog(
+                            onDismissRequest = { requestEndDate = false },
+                            confirmButton = {
+                                TextButton(
+                                    onClick = {
+                                        requestEndDate = false
+                                        endDateState = Date(dateState.selectedDateMillis ?: 0)
+                                            .toInstant()
+                                            .atZone(ZoneOffset.UTC)
+                                            .toLocalDate()
+                                    },
+                                    enabled = dateState.selectedDateMillis != null
+                                ) {
+                                    Text(stringResource(id = R.string.dialog_ok))
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = { requestEndDate = false }) {
+                                    Text(stringResource(id = R.string.dialog_cancel))
+                                }
+                            }
+                        ) {
+                            DatePicker(state = dateState)
+                        }
+                    }
                 }
             }
         },
