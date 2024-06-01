@@ -36,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
@@ -68,7 +67,8 @@ fun TransactionEditParametersContent(
     accountBalanceText: String,
     onAccountChangeRequest: () -> Unit,
     confirmedValue: MutableState<Boolean>,
-    memoText: MutableState<String>,
+    memoText: String,
+    onMemoChange: (String) -> Unit,
     project: ProjectData?,
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
@@ -183,8 +183,8 @@ fun TransactionEditParametersContent(
         }
 //        Spacer(modifier = Modifier.size(8.dp))
         MemoComponent(
-            value = memoText.value,
-            onChange = { memoText.value = it },
+            value = memoText,
+            onChange = onMemoChange,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.size(8.dp))
@@ -244,7 +244,8 @@ private fun PreviewTransactionEditParametersContent() {
             accountBalanceText = "$45612.12",
             onAccountChangeRequest = {},
             confirmedValue = remember { mutableStateOf(false) },
-            memoText = remember { mutableStateOf("Some memo\nNew line") },
+            memoText = "Some memo\nNew line",
+            onMemoChange = {},
             project = ProjectData.Project("Home"),
             onProjectChangeRequest = {},
             onProjectClear = {},

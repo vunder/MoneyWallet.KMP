@@ -51,7 +51,6 @@ fun TransactionEditParametersScreen(
     val receiver by viewModel.receiver.collectAsState()
     val project by viewModel.project.collectAsState()
 //    val confirmation = remember { mutableStateOf(viewModel.isConfirmed) }
-//    val memoText = remember { mutableStateOf(viewModel.memoText) }
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
     val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
 
@@ -145,9 +144,8 @@ fun TransactionEditParametersScreen(
         accountBalanceText = account.balance.text,
         onAccountChangeRequest = onAccountSelectRequest,
         confirmedValue = remember { mutableStateOf(false) },
-        memoText = remember {
-            mutableStateOf("")
-        },
+        memoText = viewModel.memoText,
+        onMemoChange = {viewModel.memoText = it},
         project = project,
         onProjectChangeRequest = onProjectSelectRequest,
         onProjectClear = { viewModel.projectId = null },

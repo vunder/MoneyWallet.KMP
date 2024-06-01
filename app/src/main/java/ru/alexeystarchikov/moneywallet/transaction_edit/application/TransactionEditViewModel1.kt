@@ -162,6 +162,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 null
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
+    var memoText by savedStateHandle.saveable { mutableStateOf("") }
     var contactText by savedStateHandle.saveable { mutableStateOf("") }
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
@@ -282,6 +283,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 }
                 savedStateHandle["receiver"] = transaction?.receiverId
                 savedStateHandle["project"] = transaction?.projectId
+                memoText = transaction?.memo ?: ""
                 contactText = transaction?.contact ?: ""
                 savedStateHandle["tags"] = database.tagDao.getTags(id)
             }
