@@ -8,7 +8,6 @@ amazon-appstore-sdk = "3.0.4"
 android-billing-ktx = "7.0.0"
 android-maps-utils = "3.8.2"
 appcenter = "5.0.4"
-appcompat = "1.6.1"
 biometric = "1.1.0"
 collection-ktx = "1.4.0"
 colorpicker = "1.1.0"
@@ -56,7 +55,7 @@ kotlin-coroutines-okhttp = "1.0"
 kotlin-csv-jvm = "1.9.3"
 kotlin-ksp = "1.9.24-1.0.20"
 kotlinx-collections-immutable = "0.3.7"
-lifecycle = "2.8.0"
+lifecycle = "2.8.1"
 material = "1.10.0"
 mockk = "1.13.11"
 mp-android-chart = "3.1.0"
@@ -117,7 +116,6 @@ androidx-navigation-compose = { module = "androidx.navigation:navigation-compose
 androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }
 appcenter-crashes = { module = "com.microsoft.appcenter:appcenter-crashes", version.ref = "appcenter" }
-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 billingclient-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "android-billing-ktx" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpicker" }

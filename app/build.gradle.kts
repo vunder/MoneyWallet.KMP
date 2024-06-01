@@ -336,7 +336,6 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.recyclerview)
     implementation(libs.recyclerview.selection)
-    implementation(libs.appcompat)
     implementation(libs.preference.ktx)
     implementation(libs.exifinterface)
     implementation(libs.work.runtime.ktx)
