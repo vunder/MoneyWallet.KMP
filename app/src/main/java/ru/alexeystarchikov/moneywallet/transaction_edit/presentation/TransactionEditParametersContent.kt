@@ -66,7 +66,8 @@ fun TransactionEditParametersContent(
     accountNameText: String,
     accountBalanceText: String,
     onAccountChangeRequest: () -> Unit,
-    confirmedValue: MutableState<Boolean>,
+    confirmedValue: Boolean,
+    onConfirmedChange: (Boolean) -> Unit,
     memoText: String,
     onMemoChange: (String) -> Unit,
     project: ProjectData?,
@@ -171,8 +172,8 @@ fun TransactionEditParametersContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             ConfirmationComponent(
-                value = confirmedValue.value,
-                onChange = { confirmedValue.value = it },
+                value = confirmedValue,
+                onChange = onConfirmedChange,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
 //            UseLocationComponent(
@@ -243,7 +244,8 @@ private fun PreviewTransactionEditParametersContent() {
             accountNameText = "Bank account",
             accountBalanceText = "$45612.12",
             onAccountChangeRequest = {},
-            confirmedValue = remember { mutableStateOf(false) },
+            confirmedValue = false,
+            onConfirmedChange = {},
             memoText = "Some memo\nNew line",
             onMemoChange = {},
             project = ProjectData.Project("Home"),
