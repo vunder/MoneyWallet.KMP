@@ -18,9 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -45,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.presentation.MemoComponent
 import ru.alexeystarchikov.moneywallet.presentation.ProjectComponent
 import ru.alexeystarchikov.moneywallet.presentation.ReceiverComponent
 import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
+import ru.alexeystarchikov.moneywallet.presentation.UseLocationComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
@@ -68,6 +66,8 @@ fun TransactionEditParametersContent(
     onAccountChangeRequest: () -> Unit,
     confirmedValue: Boolean,
     onConfirmedChange: (Boolean) -> Unit,
+    useLocation: Boolean,
+    onUseLocationChange: (Boolean) -> Unit,
     memoText: String,
     onMemoChange: (String) -> Unit,
     project: ProjectData?,
@@ -176,11 +176,11 @@ fun TransactionEditParametersContent(
                 onChange = onConfirmedChange,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
-//            UseLocationComponent(
-//                value = useLocationValue.value,
-//                onChange = { useLocationValue.value = it },
-//                modifier = Modifier.padding(vertical = 8.dp)
-//            )
+            UseLocationComponent(
+                value = useLocation,
+                onChange = onUseLocationChange,
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
         }
 //        Spacer(modifier = Modifier.size(8.dp))
         MemoComponent(
@@ -246,6 +246,8 @@ private fun PreviewTransactionEditParametersContent() {
             onAccountChangeRequest = {},
             confirmedValue = false,
             onConfirmedChange = {},
+            useLocation = true,
+            onUseLocationChange = {},
             memoText = "Some memo\nNew line",
             onMemoChange = {},
             project = ProjectData.Project("Home"),

@@ -144,6 +144,8 @@ fun TransactionEditParametersScreen(
         onAccountChangeRequest = onAccountSelectRequest,
         confirmedValue = viewModel.confirmed,
         onConfirmedChange = { viewModel.confirmed = it },
+        useLocation = viewModel.useLocation,
+        onUseLocationChange = { viewModel.useLocation = it },
         memoText = viewModel.memoText,
         onMemoChange = { viewModel.memoText = it },
         project = project,

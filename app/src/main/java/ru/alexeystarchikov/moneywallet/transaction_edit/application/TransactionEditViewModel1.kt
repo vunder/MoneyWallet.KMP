@@ -163,6 +163,7 @@ class TransactionEditViewModel1 @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
     var confirmed by savedStateHandle.saveable { mutableStateOf(false) }
+    var useLocation by savedStateHandle.saveable { mutableStateOf(false) }
     var memoText by savedStateHandle.saveable { mutableStateOf("") }
     var contactText by savedStateHandle.saveable { mutableStateOf("") }
     val tags = _tags.map { it.toImmutableList() }
