@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -20,15 +19,15 @@ import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.components.CircleIconButton
 import androidx.glance.appwidget.provideContent
+import androidx.glance.background
 import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
-import androidx.glance.layout.padding
-import androidx.glance.layout.size
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
@@ -54,7 +53,8 @@ class ReportWidget : GlanceAppWidget() {
             GlanceTheme {
                 Log.d("", "GlanceTheme $id")
                 Box(
-                    modifier = GlanceModifier.fillMaxSize(),
+                    modifier = GlanceModifier.fillMaxSize()
+                        .background(GlanceTheme.colors.widgetBackground),
                     contentAlignment = Alignment.TopEnd
                 ) {
                     Column(
@@ -82,19 +82,15 @@ class ReportWidget : GlanceAppWidget() {
                         )
                     }
 
-                    Image(
-                        modifier = GlanceModifier
-                            .size((25 + 8).dp)
-                            .clickable(
-                                actionStartActivity<ReportWidgetConfigureActivity>(
-                                    actionParametersOf(
-                                        ActionParameters.Key<Int>(AppWidgetManager.EXTRA_APPWIDGET_ID) to widgetId,
-                                    )
-                                )
+                    CircleIconButton(
+                        imageProvider = ImageProvider(R.drawable.ic_settings_black_24dp),
+                        contentDescription = null,
+                        backgroundColor = GlanceTheme.colors.widgetBackground,
+                        onClick = actionStartActivity<ReportWidgetConfigureActivity>(
+                            actionParametersOf(
+                                ActionParameters.Key<Int>(AppWidgetManager.EXTRA_APPWIDGET_ID) to widgetId,
                             )
-                            .padding(top = 4.dp, end = 4.dp),
-                        provider = ImageProvider(R.drawable.ic_settings_black_24dp),
-                        contentDescription = null
+                        )
                     )
                 }
             }
@@ -115,6 +111,5 @@ class ReportWidget : GlanceAppWidget() {
         val CLASS_KEY = stringPreferencesKey("CLASS_KEY")
         val NAME_KEY = stringPreferencesKey("NAME_KEY")
         val VIEW_TYPE_KEY = intPreferencesKey("VIEW_TYPE_KEY")
-        val BACKGROUND_COLOR_KEY = intPreferencesKey("BACKGROUND_COLOR_KEY")
     }
 }

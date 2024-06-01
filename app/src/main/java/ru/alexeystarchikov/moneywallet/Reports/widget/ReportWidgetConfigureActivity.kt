@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -32,8 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -47,12 +44,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
-import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
-import com.maxkeppeler.sheets.color.ColorDialog
-import com.maxkeppeler.sheets.color.models.ColorConfig
-import com.maxkeppeler.sheets.color.models.ColorSelection
-import com.maxkeppeler.sheets.color.models.ColorSelectionMode
-import com.maxkeppeler.sheets.color.models.SingleColor
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
@@ -62,7 +53,6 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
-import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListWidget
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import javax.inject.Inject
 
@@ -106,7 +96,6 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
         var className by remember { mutableStateOf("") }
         var config by remember { mutableStateOf<String?>(null) }
         var viewMode by remember { mutableIntStateOf(-1) }
-        var backgroundColor by remember { mutableStateOf(Color.Transparent) }
 
         val reportsList by viewModel.reports.collectAsState()
         val reports = remember(reportsList) {
@@ -143,26 +132,12 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
             className = preferences[ReportWidget.CLASS_KEY] ?: ""
             config = preferences[ReportWidget.CONFIG_KEY]
             viewMode = preferences[ReportWidget.VIEW_TYPE_KEY] ?: 0
-            preferences[AccountsListWidget.BACKGROUND_COLOR_KEY]?.let { color ->
-                backgroundColor = Color(color)
-            }
             selectedReportItem =
                 reports.firstOrNull { it.presenter.reportType.name == className && it.presenter.configName == config }
                     ?.apply {
                         viewMode = this.verifyMode(viewMode)
                     }
         }
-
-        val colorState = rememberUseCaseState(visible = false)
-        ColorDialog(
-            state = colorState,
-            selection = ColorSelection(
-                selectedColor = SingleColor(backgroundColor.toArgb()),
-                onSelectColor = { backgroundColor = Color(it) },
-                onSelectNone = { backgroundColor = Color.Transparent }
-            ),
-            config = ColorConfig(displayMode = ColorSelectionMode.CUSTOM)
-        )
 
         Scaffold(
             topBar = {
@@ -171,12 +146,6 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                     colors = topAppBarColorsDefault(),
                     title = { Text(stringResource(id = R.string.widget_report_title)) },
                     actions = {
-                        IconButton(onClick = { colorState.show() }) {
-                            Icon(
-                                Icons.Default.Colorize,
-                                stringResource(id = R.string.widget_accounts_change_background_color)
-                            )
-                        }
                         IconButton(
                             enabled = selectedReportItem != null,
                             onClick = {
@@ -199,12 +168,6 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                                         it[ReportWidget.CLASS_KEY] =
                                             selectedReportItem!!.presenter.reportType.name
                                         it[ReportWidget.VIEW_TYPE_KEY] = viewMode
-                                        if (backgroundColor != Color.Transparent) {
-                                            it[AccountsListWidget.BACKGROUND_COLOR_KEY] =
-                                                backgroundColor.toArgb()
-                                        } else {
-                                            it.remove(AccountsListWidget.BACKGROUND_COLOR_KEY)
-                                        }
                                     }
 
                                     launchReportUpdater(
@@ -237,7 +200,6 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(contentPadding)
-                    .background(color = backgroundColor)
             ) {
                 if (customReports.isNotEmpty()) {
                     stickyHeader {

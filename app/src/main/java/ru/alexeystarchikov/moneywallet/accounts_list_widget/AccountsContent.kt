@@ -37,12 +37,12 @@ fun AccountsContent(
             Row(
                 modifier = GlanceModifier
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp, vertical = 2.dp)
                     .clickable(
                         actionRunCallback<OpenAccountDetailsAction>(
                             actionParametersOf(OpenAccountDetailsAction.ACCOUNT_ID to account.id)
                         )
-                    ),
+                    )
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
@@ -72,7 +72,7 @@ fun AccountsContent(
                         text = account.name,
                         style = TextStyle(
                             fontSize = 12.sp,
-                            color = GlanceTheme.colors.onBackground
+                            color = GlanceTheme.colors.onSurface
                         ),
                         maxLines = 1
                     )
@@ -80,7 +80,7 @@ fun AccountsContent(
                         text = account.balance,
                         style = TextStyle(
                             fontSize = 13.sp,
-                            color = GlanceTheme.colors.onBackground
+                            color = GlanceTheme.colors.onSurface
                         ),
                         maxLines = 1
                     )

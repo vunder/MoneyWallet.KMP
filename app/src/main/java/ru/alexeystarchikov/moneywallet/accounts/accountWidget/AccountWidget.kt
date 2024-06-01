@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -117,11 +116,7 @@ class AccountWidget : GlanceAppWidget() {
 //        .background(ColorProvider(Color(ColorUtils.setAlphaComponent(GlanceTheme.colors.primaryContainer.getColor(
 //            LocalContext.current).value.toInt(), 200))))
 //                .background(ColorProvider(Color(LocalContext.current.getResourceColor(R.attr.colorPrimary))))
-        .background(
-            GlanceTheme.colors.onPrimary.getColor(LocalContext.current).let { color ->
-                Color(color.red, color.green, color.blue, 0.7f)
-            }
-        )
+        .background(GlanceTheme.colors.widgetBackground)
         .padding(6.dp)
         .clickable(
             actionRunCallback<OpenAccountDetailsAction>(
@@ -133,7 +128,7 @@ class AccountWidget : GlanceAppWidget() {
 
     @Composable
     private fun getTextColor() = //GlanceTheme.colors.background
-        GlanceTheme.colors.onBackground
+        GlanceTheme.colors.onSurface
 //        ColorProvider(Color(LocalContext.current.getResourceColor(android.R.attr.textColorPrimaryInverse)))
 
     @Composable

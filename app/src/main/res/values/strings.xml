@@ -935,7 +935,6 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <!-- Accounts widget -->
     <string name="widget_accounts_label">List of accounts</string>
     <string name="widget_accounts_title">Accounts widget config</string>
-    <string name="widget_accounts_change_background_color">Change background color</string>
     <string name="widget_accounts_not_more_than_tree">You cannot select more than three accounts</string>
     <string name="widget_accounts_not_less_than_one">You cannot select less than one account</string>
 

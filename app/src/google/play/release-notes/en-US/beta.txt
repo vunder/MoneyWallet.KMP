@@ -1,2 +1,3 @@
 Updated transaction edit UI
+Using current device theme colors for widgets background
 Improved app stability in some cases
