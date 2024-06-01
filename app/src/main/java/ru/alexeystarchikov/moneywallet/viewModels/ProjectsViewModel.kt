@@ -46,10 +46,12 @@ class ProjectsViewModel @Inject constructor(
     fun setQuery(text: String) =
         query.update { text }
 
-    fun add(name: String) {
-        val project = Project(name)
+    fun add(name: String, description: String, parent: Project?): Project {
+        val project = Project(name, parent)
+        project.description = description.ifBlank { null }
         database.projectDao.add(project)
         GlobalBus.post(DataChangeNotification("Project", project))
+        return project
     }
 
     fun update(project: Project) {

@@ -38,6 +38,7 @@ fun TransactionEditScreen(
     onSplitCategoryChangeRequest: () -> Unit,
     onReceiverChangeRequest: () -> Unit,
     onAccountSelectRequest: () -> Unit,
+    onProjectSelectRequest: () -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -109,7 +110,7 @@ fun TransactionEditScreen(
                             onCategoryChangeRequest = onTransactionCategoryChangeRequest,
                             onReceiverChangeRequest = onReceiverChangeRequest,
                             onAccountSelectRequest = onAccountSelectRequest,
-                            onProjectSelectRequest = {}
+                            onProjectSelectRequest = onProjectSelectRequest
                         )
                     }
 

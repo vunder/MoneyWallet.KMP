@@ -12,8 +12,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -43,7 +45,8 @@ fun ProjectSelectDialogContent(
     scrollToItem: UUID? = null,
     onQueryChange: (String) -> Unit,
     onSelected: (Project) -> Unit,
-    isSearchActive: Boolean = false
+    isSearchActive: Boolean = false,
+    onAddProject: (() -> Unit)? = null
 ) {
     Column(
         modifier = Modifier
@@ -72,6 +75,10 @@ fun ProjectSelectDialogContent(
             },
             singleLine = true,
             placeholder = { Icon(Icons.Default.Search, null) },
+            trailingIcon = if (onAddProject != null)
+                { -> IconButton(onAddProject) { Icon(Icons.Default.Add, null) } }
+            else
+                null,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent

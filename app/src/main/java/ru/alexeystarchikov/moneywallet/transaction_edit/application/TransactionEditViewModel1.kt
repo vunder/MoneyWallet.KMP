@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -71,6 +72,7 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _categoryId = savedStateHandle.getStateFlow<UUID?>("category", null)
     private val _otherAccountId = savedStateHandle.getStateFlow<UUID?>("other-account", null)
     private val _receiverId = savedStateHandle.getStateFlow<UUID?>("receiver", null)
+    private val _projectId = savedStateHandle.getStateFlow<UUID?>("project", null)
 
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
 
@@ -152,6 +154,14 @@ class TransactionEditViewModel1 @Inject constructor(
                 null
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
+    val project = _projectId
+        .map {
+            if (it != null) database.projectDao[it]?.let { project ->
+                ProjectData.Project(project.fullName ?: project.name)
+            } else
+                null
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
     var contactText by savedStateHandle.saveable { mutableStateOf("") }
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
@@ -190,22 +200,24 @@ class TransactionEditViewModel1 @Inject constructor(
             savedStateHandle["other-account"] = null
         }
 
-    val preferredCategoryId = if (categoryId == null && otherAccountId == null) {
-        appPreferenceAccessor.lastUsedCategoryId.let {
-            if (it.isEmpty())
-                null
-            else
-                it
-        }
-    } else categoryId
-    val preferredAccountId = if (categoryId == null && otherAccountId == null) {
-        appPreferenceAccessor.lastUsedTransferAccountId.let {
-            if (it.isEmpty())
-                null
-            else
-                it
-        }
-    } else categoryId
+    val preferredCategoryId
+        get() = if (categoryId == null && otherAccountId == null) {
+            appPreferenceAccessor.lastUsedCategoryId.let {
+                if (it.isEmpty())
+                    null
+                else
+                    it
+            }
+        } else categoryId
+    val preferredAccountId
+        get() = if (categoryId == null && otherAccountId == null) {
+            appPreferenceAccessor.lastUsedTransferAccountId.let {
+                if (it.isEmpty())
+                    null
+                else
+                    it
+            }
+        } else categoryId
 
     var otherAccountId: UUID?
         get() = savedStateHandle.get<UUID>("other-account")
@@ -223,6 +235,20 @@ class TransactionEditViewModel1 @Inject constructor(
     var receiverId: UUID?
         get() = savedStateHandle.get<UUID>("receiver")
         set(value) = savedStateHandle.set("receiver", value)
+
+    var projectId: UUID?
+        get() = savedStateHandle.get<UUID>("project")
+        set(value) = savedStateHandle.set("project", value)
+
+    val preferredProjectId
+        get() = if (projectId == null) {
+            appPreferenceAccessor.lastUsedProjectId.let {
+                if (it.isEmpty())
+                    null
+                else
+                    it
+            }
+        } else projectId
 
     fun addTag(value: String) {
         savedStateHandle["tags"] = _tags.value + listOf(value)
@@ -255,6 +281,7 @@ class TransactionEditViewModel1 @Inject constructor(
                     database.transactionDao[it]?.accountId
                 }
                 savedStateHandle["receiver"] = transaction?.receiverId
+                savedStateHandle["project"] = transaction?.projectId
                 contactText = transaction?.contact ?: ""
                 savedStateHandle["tags"] = database.tagDao.getTags(id)
             }

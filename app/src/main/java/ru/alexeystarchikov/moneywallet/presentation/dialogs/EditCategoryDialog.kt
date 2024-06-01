@@ -162,7 +162,7 @@ fun EditCategoryDialog(
                     .padding(8.dp)
                     .alpha(if (type == 2) 1f else .4f),
                 horizontalArrangement = Arrangement.SpaceBetween
-                ) {
+            ) {
                 Text(
                     text = parent?.name ?: "",
                     maxLines = 1,
@@ -180,7 +180,11 @@ fun EditCategoryDialog(
                     Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
                 }
             }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, scrollState = scrollState) {
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                scrollState = scrollState
+            ) {
                 categories.forEach { category ->
                     CategoryItem(
                         modifier = Modifier

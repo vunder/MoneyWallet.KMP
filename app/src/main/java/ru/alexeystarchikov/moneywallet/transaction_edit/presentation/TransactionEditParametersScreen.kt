@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionE
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Date
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,7 +49,7 @@ fun TransactionEditParametersScreen(
     val amountText by viewModel.amountText.collectAsState()
     val category by viewModel.category.collectAsState()
     val receiver by viewModel.receiver.collectAsState()
-//    val projectText by viewModel.projectText.collectAsState(initial = null)
+    val project by viewModel.project.collectAsState()
 //    val confirmation = remember { mutableStateOf(viewModel.isConfirmed) }
 //    val memoText = remember { mutableStateOf(viewModel.memoText) }
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
@@ -149,13 +148,9 @@ fun TransactionEditParametersScreen(
         memoText = remember {
             mutableStateOf("")
         },
-        projectText = "",
-        onProjectChangeRequest = {
-//            onProjectSelectRequest(viewModel.getProjectId())
-        },
-        onProjectClear = {
-//            viewModel.setProjectId(null)
-        },
+        project = project,
+        onProjectChangeRequest = onProjectSelectRequest,
+        onProjectClear = { viewModel.projectId = null },
         contactText = viewModel.contactText,
         onContactChange = { viewModel.contactText = it },
         tags = tags,

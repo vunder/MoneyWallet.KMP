@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
@@ -47,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ReceiverComponent
 import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 
 @Composable
 fun TransactionEditParametersContent(
@@ -67,7 +69,7 @@ fun TransactionEditParametersContent(
     onAccountChangeRequest: () -> Unit,
     confirmedValue: MutableState<Boolean>,
     memoText: MutableState<String>,
-    projectText: String?,
+    project: ProjectData?,
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
     contactText: String,
@@ -187,7 +189,11 @@ fun TransactionEditParametersContent(
         )
         Spacer(modifier = Modifier.size(8.dp))
         ProjectComponent(
-            valueText = projectText,
+            valueText = when (project) {
+                is ProjectData.Project -> project.fullName
+                is ProjectData.Splits -> stringResource(id = R.string.SplitText)
+                else -> stringResource(id = R.string.EmptyText)
+            },
             onClick = onProjectChangeRequest,
             onClear = onProjectClear
         )
@@ -239,7 +245,7 @@ private fun PreviewTransactionEditParametersContent() {
             onAccountChangeRequest = {},
             confirmedValue = remember { mutableStateOf(false) },
             memoText = remember { mutableStateOf("Some memo\nNew line") },
-            projectText = "Home",
+            project = ProjectData.Project("Home"),
             onProjectChangeRequest = {},
             onProjectClear = {},
             contactText = "John Smith",
