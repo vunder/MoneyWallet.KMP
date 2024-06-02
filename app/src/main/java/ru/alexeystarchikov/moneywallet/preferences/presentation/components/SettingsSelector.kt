@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,7 +54,7 @@ fun <T> SettingsSelector(
 
     // conditional visibility in dependence to state
     if (isDialogShown) {
-        AlertDialog(onDismissRequest = {
+        BasicAlertDialog(onDismissRequest = {
             // dismiss the dialog on touch outside
             isDialogShown = false
         }) {
