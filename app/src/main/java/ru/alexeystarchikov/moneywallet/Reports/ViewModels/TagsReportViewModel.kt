@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
@@ -131,18 +130,13 @@ class TagsReportViewModel @Inject constructor(
         applyCategoriesFilter(transactionsConditions, "t")
         applyProjectsFilter(transactionsConditions, "t")
         applyConfirmationFilter(transactionsConditions, "t")
-        val transactionsQuery =
-            "SELECT t.*, EXISTS(SELECT 1 FROM Split WHERE ParentTransactionTransactionID=t.TransactionID) as HasSplits, (TransactionLocation.TransactionLocationID IS NOT NULL) as HasLocation, EXISTS(SELECT 1 FROM TransactionImage WHERE ParentTransactionTransactionID=t.TransactionID) as HasImages, Account.Name AS AccountName, Account.Type AS AccountType, Account.CurrencyCurrencyID AS AccountCurrencyID, Receiver.Name AS ReceiverName, Category.FullName AS CategoryName, Project.FullName AS ProjectName, OtherAccount.Name AS OtherAccountName, OtherAccount.Type AS OtherAccountType FROM `Transaction` t " +
-                    "LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID JOIN Account ON Account.AccountID=t.AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID " +
-                    "JOIN TagTransaction ON TagTransaction.TransactionId=`t`.TransactionID " +
-                    "WHERE $transactionsConditions ORDER BY t.Date DESC"
 
-        //Date range
         val dates = arrayOfNulls<Date>(2)
         getDateRange(dates)
-        return SimpleSQLiteQuery(
-            transactionsQuery,
-            arrayOf(
+
+        return database.transactionDao.createTransactionsDetailsQuery(
+            "SELECT t.TransactionID FROM `Transaction` t JOIN TagTransaction ON TagTransaction.TransactionId=t.TransactionID WHERE $transactionsConditions",
+            listOf(
                 chartItem.Id.asString(),
                 DateTypeConverter.toString(dates[0]),
                 DateTypeConverter.toString(dates[1])
