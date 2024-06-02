@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -46,7 +47,8 @@ class TransactionEditViewModel1 @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val memoProcessor: MemoProcessor
+    private val memoProcessor: MemoProcessor,
+    private val locationObserver: LocationObserver
 ) : ViewModel() {
     private val _id = savedStateHandle.getStateFlow("id", emptyGuid())
     private val _duplicate = savedStateHandle.getStateFlow("duplicate", false)
