@@ -79,8 +79,8 @@ private fun ChartItemRow(
             .fillMaxWidth()
             .clickable(
                 onClick = { onClick(item) },
-                interactionSource = remember { MutableInteractionSource() },
-                indication = rememberRipple(bounded = true)
+//                interactionSource = remember { MutableInteractionSource() },
+//                indication = rememberRipple(bounded = true)
             )
             .padding(8.dp),
         verticalAlignment = Alignment.Bottom

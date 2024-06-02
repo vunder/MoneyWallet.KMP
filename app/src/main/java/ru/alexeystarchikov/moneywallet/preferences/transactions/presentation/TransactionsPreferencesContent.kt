@@ -613,7 +613,7 @@ private fun FnsLoginDialog(login: MutableState<String?>, password: MutableState<
             onValueChange = { password.value = it.ifBlank { null } },
             keyboardOptions = KeyboardOptions.Default.copy(
                 keyboardType = KeyboardType.Password,
-                autoCorrect = false
+                autoCorrectEnabled = false
             ),
             visualTransformation = PasswordVisualTransformation()
         )

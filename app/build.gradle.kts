@@ -398,6 +398,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.material3.adaptive.navigation.suite.android)
     implementation(libs.androidx.compose.material3.windowssizeclass)
     implementation(libs.androidx.compose.animation.graphics)
     // Android Studio Preview support

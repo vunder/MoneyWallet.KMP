@@ -121,9 +121,9 @@ class DatabasePreferencesViewModel @Inject constructor(
             }
         }
 
-    suspend fun initCloudStorage(activity: Activity): Boolean {
+    suspend fun initCloudStorage(activity: Activity, forceSignIn: Boolean = true): Boolean {
         val channel = Channel<Boolean>()
-        authenticator.initialize(activity, true)
+        authenticator.initialize(activity, forceSignIn)
         CoroutineScope(Dispatchers.IO + Job()).launch {
             authenticator.state
                 .filter { it.isDeterministic() }

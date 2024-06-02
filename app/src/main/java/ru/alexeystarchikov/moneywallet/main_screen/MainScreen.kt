@@ -19,12 +19,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -84,236 +83,247 @@ fun MainScreen(
         remember { mutableStateMapOf<Int, @Composable ColumnScope.() -> Unit>() }
 
     var menuExpanded by remember { mutableStateOf(false) }
-    Scaffold(
+    val coroutineScope = rememberCoroutineScope()
+    NavigationSuiteScaffold(
         modifier = Modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
-        topBar = {
-            TopAppBar(
-                colors = topAppBarColorsDefault(),
-                title = { Text(text = stringResource(id = R.string.app_name)) },
-                actions = {
-                    val localContext = LocalContext.current
-
-                    // QR Code scan
-                    if (pagerState.currentPage == 0)
-                        ScanQrButtonComponent(viewModel)
-                    // Sync
-                    SyncButtonComponent(viewModel)
-                    // List/Groups for accounts
-                    AnimatedVisibility(visible = pagerState.currentPage == 1) {
-                        val showAccounts by accountListViewModel.showAccounts.collectAsState()
-
-                        IconButton(onClick = {
-                            accountListViewModel.setViewGroups(showAccounts)
-                        }) {
-                            Icon(
-                                if (showAccounts) Icons.Default.Folder else Icons.AutoMirrored.Filled.FormatListBulleted,
-                                stringResource(id = if (showAccounts) R.string.account_group_view_groups else R.string.account_group_view_accounts)
-                            )
-                        }
+        navigationSuiteItems = {
+            item(
+                selected = pagerState.currentPage == 0,
+                alwaysShowLabel = false,
+                icon = { Icon(Icons.Default.Dashboard, null) },
+                label = { Text(stringResource(id = R.string.title_review)) },
+                onClick = {
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(0)
                     }
-                    // Menu
-                    IconButton(onClick = { menuExpanded = true }) {
-                        Icon(Icons.Default.MoreVert, null)
+                }
+            )
+            item(
+                selected = pagerState.currentPage == 1,
+                alwaysShowLabel = false,
+                icon = { Icon(Icons.AutoMirrored.Default.List, null) },
+                label = { Text(stringResource(id = R.string.title_accounts)) },
+                onClick = {
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(1)
                     }
-                    DropdownMenu(
-                        expanded = menuExpanded,
-                        onDismissRequest = { menuExpanded = false }) {
-                        DropdownMenuItem(
-                            text = { ContextMenuText(stringResource(id = R.string.title_activity_reports)) },
-                            onClick = {
-                                menuExpanded = false
-                                val reportsIntent =
-                                    Intent(localContext, ReportsActivity::class.java)
-                                localContext.startActivity(reportsIntent)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { ContextMenuText(stringResource(id = R.string.title_activity_currencies)) },
-                            onClick = {
-                                menuExpanded = false
-                                val currenciesIntent =
-                                    Intent(localContext, CurrencyListActivity::class.java)
-                                localContext.startActivity(currenciesIntent)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { ContextMenuText(stringResource(id = R.string.prefs_activity_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                val settingsIntent =
-                                    Intent(localContext, SettingsActivity::class.java)
-                                localContext.startActivity(settingsIntent)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { ContextMenuText(stringResource(id = R.string.catalogs_activity_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                val catalogsIntent =
-                                    Intent(localContext, CatalogsActivity::class.java)
-                                localContext.startActivity(catalogsIntent)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { ContextMenuText(stringResource(id = R.string.loan_calculator_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                val loanCalculatorIntent =
-                                    LoanCalculatorActivity.newIntent(localContext)
-                                localContext.startActivity(loanCalculatorIntent)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { ContextMenuText(stringResource(id = R.string.calendar_view_title)) },
-                            onClick = {
-                                menuExpanded = false
-                                val calendarIntent =
-                                    Intent(localContext, CalendarViewActivity::class.java)
-                                localContext.startActivity(calendarIntent)
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { ContextMenuText(stringResource(id = R.string.transactions_on_map)) },
-                            onClick = {
-                                menuExpanded = false
-                                localContext.startActivity(
-                                    Intent(
-                                        localContext,
-                                        MapViewActivity::class.java
-                                    )
-                                )
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { ContextMenuText(stringResource(id = R.string.prefs_about)) },
-                            onClick = {
-                                menuExpanded = false
-                                navController.navigate("about")
-                            }
-                        )
-                        // Other actions
-                        additionalActions[pagerState.currentPage]?.invoke(this)
+                }
+            )
+            item(
+                selected = pagerState.currentPage == 2,
+                alwaysShowLabel = false,
+                icon = { Icon(Icons.Default.Schedule, null) },
+                label = { Text(stringResource(id = R.string.title_schedule)) },
+                onClick = {
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(2)
+                    }
+                }
+            )
+            item(
+                selected = pagerState.currentPage == 3,
+                alwaysShowLabel = false,
+                icon = {
+                    Icon(
+                        painterResource(id = R.drawable.ic_account_balance_wallet_black_24dp),
+                        null
+                    )
+                },
+                label = { Text(stringResource(id = R.string.title_budgets)) },
+                onClick = {
+                    coroutineScope.launch {
+                        pagerState.animateScrollToPage(3)
                     }
                 }
             )
         },
-        bottomBar = {
-            val coroutineScope = rememberCoroutineScope()
-            NavigationBar {
-                NavigationBarItem(
-                    selected = pagerState.currentPage == 0,
-                    alwaysShowLabel = false,
-                    icon = { Icon(Icons.Default.Dashboard, null) },
-                    label = { Text(stringResource(id = R.string.title_review)) },
-                    onClick = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(0)
-                        }
-                    }
-                )
-                NavigationBarItem(
-                    selected = pagerState.currentPage == 1,
-                    alwaysShowLabel = false,
-                    icon = { Icon(Icons.AutoMirrored.Default.List, null) },
-                    label = { Text(stringResource(id = R.string.title_accounts)) },
-                    onClick = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(1)
-                        }
-                    }
-                )
-                NavigationBarItem(
-                    selected = pagerState.currentPage == 2,
-                    alwaysShowLabel = false,
-                    icon = { Icon(Icons.Default.Schedule, null) },
-                    label = { Text(stringResource(id = R.string.title_schedule)) },
-                    onClick = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(2)
-                        }
-                    }
-                )
-                NavigationBarItem(
-                    selected = pagerState.currentPage == 3,
-                    alwaysShowLabel = false,
-                    icon = {
-                        Icon(
-                            painterResource(id = R.drawable.ic_account_balance_wallet_black_24dp),
-                            null
-                        )
-                    },
-                    label = { Text(stringResource(id = R.string.title_budgets)) },
-                    onClick = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(3)
-                        }
-                    }
-                )
-            }
-        }
-    ) { innerPaddings ->
-        val localContext = LocalContext.current
-        HorizontalPager(state = pagerState, modifier = Modifier.padding(innerPaddings)) { page ->
-            when (page) {
-                0 -> DashboardScreen(
-                    dashboardViewModel = dashboardViewModel,
-                    scheduleViewModel = scheduleViewModel,
-                    budgetsViewModel = budgetsViewModel,
-                    onDashboardTransactions = { navController.navigate(TransactionsScreen.List.navigate(it)) },
-                    onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) },
-                    onScheduleClick = {
-                        localContext.startActivity(
-                            ScheduledTransactionHistoryActivity.newIntent(localContext, it)
-                        )
-                    },
-                    onBudgetClick = { navController.navigate(Screen.BudgetDetails.details(it)) }
-                )
+    ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
+            topBar = {
+                TopAppBar(
+                    colors = topAppBarColorsDefault(),
+                    title = { Text(text = stringResource(id = R.string.app_name)) },
+                    actions = {
+                        val localContext = LocalContext.current
 
-                1 -> AccountsAndGroupsScreen(
-                    viewModel = accountListViewModel,
-                    groupsViewModel = accountGroupsViewModel,
-                    additionalActions = additionalActions,
-                    onCloseMenu = { menuExpanded = false },
-                    onAccountClick = {
-                        navController.navigate(AccountDetailsScreen.Details.details(it))
-                    },
-                    onAccountEdit = {
-                        navController.navigate(
-                            ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountEdit.edit(
-                                it
+                        // QR Code scan
+                        if (pagerState.currentPage == 0)
+                            ScanQrButtonComponent(viewModel)
+                        // Sync
+                        SyncButtonComponent(viewModel)
+                        // List/Groups for accounts
+                        AnimatedVisibility(visible = pagerState.currentPage == 1) {
+                            val showAccounts by accountListViewModel.showAccounts.collectAsState()
+
+                            IconButton(onClick = {
+                                accountListViewModel.setViewGroups(showAccounts)
+                            }) {
+                                Icon(
+                                    if (showAccounts) Icons.Default.Folder else Icons.AutoMirrored.Filled.FormatListBulleted,
+                                    stringResource(id = if (showAccounts) R.string.account_group_view_groups else R.string.account_group_view_accounts)
+                                )
+                            }
+                        }
+                        // Menu
+                        IconButton(onClick = { menuExpanded = true }) {
+                            Icon(Icons.Default.MoreVert, null)
+                        }
+                        DropdownMenu(
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false }) {
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.title_activity_reports)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    val reportsIntent =
+                                        Intent(localContext, ReportsActivity::class.java)
+                                    localContext.startActivity(reportsIntent)
+                                }
                             )
-                        )
-                    },
-                    onAccountProjection = {
-                        navController.navigate(
-                            ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountProjection.projection(
-                                it
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.title_activity_currencies)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    val currenciesIntent =
+                                        Intent(localContext, CurrencyListActivity::class.java)
+                                    localContext.startActivity(currenciesIntent)
+                                }
                             )
-                        )
-                    },
-                    onAccountGroupEdit = {
-                        navController.navigate(
-                            ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountGroupEdit.edit(
-                                it
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.prefs_activity_title)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    val settingsIntent =
+                                        Intent(localContext, SettingsActivity::class.java)
+                                    localContext.startActivity(settingsIntent)
+                                }
                             )
-                        )
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.catalogs_activity_title)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    val catalogsIntent =
+                                        Intent(localContext, CatalogsActivity::class.java)
+                                    localContext.startActivity(catalogsIntent)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.loan_calculator_title)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    val loanCalculatorIntent =
+                                        LoanCalculatorActivity.newIntent(localContext)
+                                    localContext.startActivity(loanCalculatorIntent)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.calendar_view_title)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    val calendarIntent =
+                                        Intent(localContext, CalendarViewActivity::class.java)
+                                    localContext.startActivity(calendarIntent)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.transactions_on_map)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    localContext.startActivity(
+                                        Intent(
+                                            localContext,
+                                            MapViewActivity::class.java
+                                        )
+                                    )
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.prefs_about)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    navController.navigate("about")
+                                }
+                            )
+                            // Other actions
+                            additionalActions[pagerState.currentPage]?.invoke(this)
+                        }
                     }
                 )
+            },
+        ) { innerPaddings ->
+            val localContext = LocalContext.current
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.padding(innerPaddings)
+            ) { page ->
+                when (page) {
+                    0 -> DashboardScreen(
+                        dashboardViewModel = dashboardViewModel,
+                        scheduleViewModel = scheduleViewModel,
+                        budgetsViewModel = budgetsViewModel,
+                        onDashboardTransactions = {
+                            navController.navigate(
+                                TransactionsScreen.List.navigate(
+                                    it
+                                )
+                            )
+                        },
+                        onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) },
+                        onScheduleClick = {
+                            localContext.startActivity(
+                                ScheduledTransactionHistoryActivity.newIntent(localContext, it)
+                            )
+                        },
+                        onBudgetClick = { navController.navigate(Screen.BudgetDetails.details(it)) }
+                    )
 
-                2 -> ScheduleScreen(scheduleViewModel)
-                else -> BudgetListScreen(
-                    viewModel = budgetsViewModel,
-                    onDetails = { navController.navigate(Screen.BudgetDetails.details(it)) },
-                    onAdd = { navController.navigate(Screen.BudgetEdit.route) },
-                    onEdit = { navController.navigate(Screen.BudgetEdit.edit(it)) },
-                    onDelete = { id, name ->
-                        navController.navigate(Screen.BudgetDelete.delete(id, name))
-                    },
-                    additionalActions = additionalActions,
-                    onCloseMenu = { menuExpanded = false }
-                )
+                    1 -> AccountsAndGroupsScreen(
+                        viewModel = accountListViewModel,
+                        groupsViewModel = accountGroupsViewModel,
+                        additionalActions = additionalActions,
+                        onCloseMenu = { menuExpanded = false },
+                        onAccountClick = {
+                            navController.navigate(AccountDetailsScreen.Details.details(it))
+                        },
+                        onAccountEdit = {
+                            navController.navigate(
+                                ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountEdit.edit(
+                                    it
+                                )
+                            )
+                        },
+                        onAccountProjection = {
+                            navController.navigate(
+                                ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountProjection.projection(
+                                    it
+                                )
+                            )
+                        },
+                        onAccountGroupEdit = {
+                            navController.navigate(
+                                ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountGroupEdit.edit(
+                                    it
+                                )
+                            )
+                        }
+                    )
 
+                    2 -> ScheduleScreen(scheduleViewModel)
+                    else -> BudgetListScreen(
+                        viewModel = budgetsViewModel,
+                        onDetails = { navController.navigate(Screen.BudgetDetails.details(it)) },
+                        onAdd = { navController.navigate(Screen.BudgetEdit.route) },
+                        onEdit = { navController.navigate(Screen.BudgetEdit.edit(it)) },
+                        onDelete = { id, name ->
+                            navController.navigate(Screen.BudgetDelete.delete(id, name))
+                        },
+                        additionalActions = additionalActions,
+                        onCloseMenu = { menuExpanded = false }
+                    )
+
+                }
             }
         }
     }
