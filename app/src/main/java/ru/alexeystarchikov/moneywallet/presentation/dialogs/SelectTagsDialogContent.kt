@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -45,6 +48,7 @@ fun SelectTagsDialogContent(
     onDismiss: () -> Unit
 ) {
     val selectedState = remember { mutableStateListOf(*selected.toTypedArray()) }
+    val heightDp = LocalConfiguration.current.screenHeightDp.dp
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -73,7 +77,11 @@ fun SelectTagsDialogContent(
             }
         }
 
-        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(heightDp - 150.dp)
+        ) {
             items(
                 items = tagsToRender,
                 key = { it }
@@ -102,7 +110,9 @@ fun SelectTagsDialogContent(
                         modifier = Modifier.padding(start = 16.dp),
                         color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 18.sp,
-                        text = tag
+                        text = tag,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }

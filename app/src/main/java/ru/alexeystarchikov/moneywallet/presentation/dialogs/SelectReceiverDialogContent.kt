@@ -112,7 +112,9 @@ private fun ReceiverListItem(item: Receiver, onClick: () -> Unit, modifier: Modi
             modifier = Modifier.weight(1f),
             text = item.name,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
