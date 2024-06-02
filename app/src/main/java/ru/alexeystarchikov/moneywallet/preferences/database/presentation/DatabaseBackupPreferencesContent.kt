@@ -5,19 +5,25 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,6 +45,8 @@ import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
@@ -55,6 +63,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -91,9 +100,23 @@ fun DatabaseBackupPreferencesContent() {
         icon = { Icon(Icons.Default.CloudUpload, null) }
     ) {
         val authProvider = viewModel.authProvider.collectAsState()
-        AutoBackupProviderComponent(
+        val signedIn = viewModel.signedIn.collectAsState()
+        val activity = LocalContext.current as Activity
+
+        BackupProviderComponent(
             value = authProvider,
-            onChange = viewModel::setAuthProvider
+            onChange = viewModel::setAuthProvider,
+            signInState = signedIn,
+            onSignOut = {
+                CoroutineScope(Dispatchers.IO).launch {
+                    viewModel.cloudSignOut()
+                }
+            },
+            onNeedToSignIn = {
+                coroutineScope.launch {
+                    viewModel.initCloudStorage(activity)
+                }
+            }
         )
 
         BackupComponent {
@@ -220,17 +243,41 @@ fun AutoBackupComponent(
 }
 
 @Composable
-fun AutoBackupProviderComponent(
+fun BackupProviderComponent(
     value: State<AuthProvider>,
-    onChange: (AuthProvider) -> Unit
+    onChange: (AuthProvider) -> Unit,
+    signInState: State<AuthState?>,
+    onSignOut: () -> Unit,
+    onNeedToSignIn: () -> Unit
 ) {
     val providerValues = AuthProvider.entries.associateWith { it.name }.toPersistentMap()
-    SettingsSelector(
-        name = stringResource(id = R.string.prefs_sync_provider),
-        state = value,
-        items = providerValues,
-        onSave = onChange
-    )
+    Box {
+        SettingsSelector(
+            name = stringResource(id = R.string.prefs_sync_provider),
+            state = value,
+            items = providerValues,
+            onSave = onChange
+        )
+
+        var calledSignIn by remember { mutableStateOf(false) }
+        if (signInState.value == AuthState.SignedIn) {
+            TextButton(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(16.dp),
+                onClick = onSignOut
+            ) {
+                Icon(Icons.AutoMirrored.Filled.ExitToApp, null)
+                Spacer(Modifier.size(4.dp))
+                Text(text = stringResource(id = R.string.prefs_sync_sign_out))
+            }
+        } else if (signInState.value == AuthState.None && !calledSignIn) {
+            LaunchedEffect(Unit) {
+                calledSignIn = true
+                onNeedToSignIn()
+            }
+        }
+    }
 }
 
 @Composable
@@ -360,22 +407,28 @@ private fun PreviewAutoBackupComponent() {
 
 @PreviewLightDark
 @Composable
-private fun PreviewAutoBackupProviderComponent_Microsoft() {
+private fun PreviewBackupProviderComponent_Microsoft() {
     AppTheme {
-        AutoBackupProviderComponent(
+        BackupProviderComponent(
             value = remember { mutableStateOf(AuthProvider.Microsoft) },
-            onChange = {}
+            onChange = {},
+            signInState = remember { mutableStateOf(AuthState.SignedIn) },
+            onSignOut = {},
+            onNeedToSignIn = {}
         )
     }
 }
 
 @PreviewLightDark
 @Composable
-private fun PreviewAutoBackupProviderComponent_Yandex() {
+private fun PreviewBackupProviderComponent_Yandex() {
     AppTheme {
-        AutoBackupProviderComponent(
+        BackupProviderComponent(
             value = remember { mutableStateOf(AuthProvider.Yandex) },
-            onChange = {}
+            onChange = {},
+            signInState = remember { mutableStateOf(AuthState.SignedIn) },
+            onSignOut = {},
+            onNeedToSignIn = {}
         )
     }
 }

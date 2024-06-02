@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.database.application
 import android.app.Activity
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,7 +20,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
@@ -88,6 +91,11 @@ class DatabasePreferencesViewModel @Inject constructor(
                 SharingStarted.Lazily,
                 preferenceAccessor.autoBackupAuthProvider
             )
+    val signedIn = authenticator.state
+        .onEach {
+            Log.d("", "sign-in state=$it")
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     fun setAuthProvider(value: AuthProvider) {
         preferenceAccessor.autoBackupAuthProvider = value
@@ -127,6 +135,8 @@ class DatabasePreferencesViewModel @Inject constructor(
 
         return channel.receive()
     }
+
+    suspend fun cloudSignOut() = authenticator.signOut().firstOrNull()
 
     fun launchDatabaseBackup(context: Context) {
         BackupWorker.cancelAllSingle(context)
@@ -339,8 +349,12 @@ class DatabasePreferencesViewModel @Inject constructor(
         ).show()
     }
 
-    val extendedPreferences
-        get() = appPreferenceAccessor.extendedPreferences
+    val extendedPreferences = appPreferenceAccessor.extendedPreferencesFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            appPreferenceAccessor.extendedPreferences
+        )
 
     fun resetAccountsBalance() {
         database.openHelper.writableDatabase.execSQL("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID)")

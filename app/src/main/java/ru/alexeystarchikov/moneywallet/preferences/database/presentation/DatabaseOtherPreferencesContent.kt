@@ -126,7 +126,8 @@ fun DatabaseOtherPreferencesContent() {
             ResetDatabaseComponent { showDatabaseResetDialog = true }
         }
 
-        if (viewModel.extendedPreferences) {
+        val extendedPreferences by viewModel.extendedPreferences.collectAsState()
+        if (extendedPreferences) {
             val coroutineScope = rememberCoroutineScope()
             val snackBar = LocalSnackbarHostState.current
 
