@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -150,7 +151,8 @@ private fun AmountSelectDialogContentInternal(
                 text = historyText,
                 maxLines = 1,
                 modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.End
+                textAlign = TextAlign.End,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
         item(span = { GridItemSpan(4) }) {
@@ -159,7 +161,8 @@ private fun AmountSelectDialogContentInternal(
                 maxLines = 1,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End,
-                fontSize = 25.sp
+                fontSize = 25.sp,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
 
@@ -225,7 +228,7 @@ private fun OperationButton(text: String, onClick: () -> Unit) {
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
     ) {
-        ButtonText(text)
+        ButtonText(text, color = MaterialTheme.colorScheme.onSecondary)
     }
 }
 
@@ -235,7 +238,7 @@ private fun BackspaceButton(onClick: () -> Unit) {
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.outline)
     ) {
-        ButtonText("&lt;")
+        ButtonText("&lt;", color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -245,7 +248,7 @@ private fun ClearButton(onClick: () -> Unit) {
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.tertiary)
     ) {
-        ButtonText("C")
+        ButtonText("C", color = MaterialTheme.colorScheme.onTertiary)
     }
 }
 
@@ -255,12 +258,13 @@ private fun EqualsButton(onClick: () -> Unit) {
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
     ) {
-        ButtonText("&#61;")
+        ButtonText("&#61;", color = MaterialTheme.colorScheme.onPrimary)
     }
 }
 
 @Composable
-private fun ButtonText(text: String) = Text(text.parseAsHtml().toString())
+private fun ButtonText(text: String, color: Color? = null) =
+    Text(text = text.parseAsHtml().toString(), color = color ?: MaterialTheme.colorScheme.onSurface)
 
 @PreviewLightDark
 @Composable
