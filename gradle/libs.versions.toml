@@ -112,14 +112,12 @@ androidx-glance-material3 = { module = "androidx.glance:glance-material3", versi
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hilt-android" }
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hilt-android" }
 androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hilt-android" }
-androidx-material3-adaptive-navigation-suite = { module = "androidx.compose.material3:material3-adaptive-navigation-suite" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation-compose" }
 androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }
 appcenter-crashes = { module = "com.microsoft.appcenter:appcenter-crashes", version.ref = "appcenter" }
 billingclient-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "android-billing-ktx" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
-colorpicker = { module = "com.jaredrummler:colorpicker", version.ref = "colorpicker" }
 composabletimelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }
 compose-calendar = { module = "com.kizitonwose.calendar:compose", version.ref = "compose-calendar" }
 constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }

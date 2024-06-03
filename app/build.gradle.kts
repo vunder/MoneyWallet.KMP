@@ -468,7 +468,6 @@ dependencies {
     implementation(libs.accompanist.permissions)
     implementation(libs.stickyheaders)
     implementation(libs.mpandroidchart)
-    implementation(libs.colorpicker)
     implementation(libs.kotlin.csv.jvm)
     implementation(libs.compose.calendar)
     implementation(libs.composabletimelineview)

@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.presentation.settings
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,14 +15,15 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +32,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -86,7 +90,7 @@ fun getReportAtLeastOneReceiverSettingsValue(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReceiversSelectDialog(
     title: String,
@@ -104,67 +108,71 @@ fun ReceiversSelectDialog(
     var includeEmptyReceiverState by remember { mutableStateOf(includeEmptyReceiver) }
 
     var searchText by rememberSaveable { mutableStateOf("") }
-    var searchActive by rememberSaveable { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
-        title = {
-            Column {
-                Text(title)
+        title = { Text(title) },
+        text = {
+            LazyColumn(modifier = Modifier.fillMaxWidth()) {
+                stickyHeader {
+                    Column(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                        Row {
+                            Button(onClick = { selectedItems.addAll(receivers.map { it.id }) }) {
+                                Text(stringResource(id = R.string.report_settings_check_all))
+                            }
+                            Button(
+                                modifier = Modifier.padding(start = 8.dp),
+                                onClick = { selectedItems.clear() }) {
+                                Text(stringResource(id = R.string.report_settings_uncheck_all))
+                            }
+                        }
 
-                Row {
-                    Button(onClick = { selectedItems.addAll(receivers.map { it.id }) }) {
-                        Text(stringResource(id = R.string.report_settings_check_all))
-                    }
-                    Button(
-                        modifier = Modifier.padding(start = 8.dp),
-                        onClick = { selectedItems.clear() }) {
-                        Text(stringResource(id = R.string.report_settings_uncheck_all))
+                        TextField(
+                            value = searchText,
+                            onValueChange = { searchText = it },
+                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                            trailingIcon = {
+                                val hasClear by remember(searchText) {
+                                    derivedStateOf { searchText.isNotEmpty() }
+                                }
+                                if (hasClear) {
+                                    IconButton(onClick = { searchText = "" }) {
+                                        Icon(Icons.Default.Clear, contentDescription = null)
+                                    }
+                                }
+                            },
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent
+                            )
+                        )
+
+                        if (canHasEmptyReceiver)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp)
+                                    .selectable(
+                                        selected = includeEmptyReceiverState,
+                                        onClick = { includeEmptyReceiverState = !includeEmptyReceiverState },
+                                        role = Role.Checkbox
+                                    )
+                                    .padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Checkbox(
+                                    checked = includeEmptyReceiverState,
+                                    onCheckedChange = null
+                                )
+                                Text(
+                                    modifier = Modifier.padding(start = 16.dp),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    text = stringResource(id = R.string.report_settings_receivers_include_empty_receiver)
+                                )
+                            }
                     }
                 }
 
-                SearchBar(
-                    query = searchText,
-                    onQueryChange = { searchText = it },
-                    onSearch = {},
-                    active = false,
-                    onActiveChange = { searchActive = it },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    trailingIcon = {
-                        IconButton(onClick = { searchText = "" }) {
-                            Icon(Icons.Default.Clear, contentDescription = null)
-                        }
-                    }
-                ) { }
-
-                if (canHasEmptyReceiver)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = includeEmptyReceiverState,
-                                onClick = {
-                                    includeEmptyReceiverState = !includeEmptyReceiverState
-                                },
-                                role = Role.Checkbox
-                            )
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = includeEmptyReceiverState,
-                            onCheckedChange = null
-                        )
-                        Text(
-                            modifier = Modifier.padding(start = 16.dp),
-                            style = MaterialTheme.typography.bodyMedium,
-                            text = stringResource(id = R.string.report_settings_receivers_include_empty_receiver)
-                        )
-                    }
-            }
-        },
-        text = {
-            LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 items(
                     items = receivers.filter { it.name.contains(searchText, true) },
                     key = { it.id }) { item ->
