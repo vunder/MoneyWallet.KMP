@@ -1,4 +1,5 @@
 [versions]
+adaptive = "1.0.0-beta02"
 accompanist-permissions = "0.35.1-alpha"
 activity-ktx = "1.9.0"
 agconnect-apms = "1.6.2.300"
@@ -93,13 +94,13 @@ agconnect-apms = { module = "com.huawei.agconnect:agconnect-apms", version.ref =
 agconnect-crash = { module = "com.huawei.agconnect:agconnect-crash", version.ref = "agconnect-crash" }
 amazon-appstore-sdk = { module = "com.amazon.device:amazon-appstore-sdk", version.ref = "amazon-appstore-sdk" }
 android-maps-utils = { module = "com.google.maps.android:android-maps-utils", version.ref = "android-maps-utils" }
+androidx-adaptive = { module = "androidx.compose.material3.adaptive:adaptive", version.ref = "adaptive" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
 androidx-collection-ktx = { module = "androidx.collection:collection-ktx", version.ref = "collection-ktx" }
 androidx-compose-animation-graphics = { group = "androidx.compose.animation", name = "animation-graphics" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
 androidx-compose-material-icons-extended = { group = "androidx.compose.material", name = "material-icons-extended" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
-androidx-compose-material3-windowssizeclass = { group = "androidx.compose.material3", name = "material3-window-size-class" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 androidx-compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }

@@ -345,7 +345,7 @@ dependencies {
     implementation(libs.paging.runtime.ktx)
     implementation(libs.paging.compose)
     implementation(libs.startup.runtime)
-//    implementation("androidx.window:window:1.2.0-beta04")
+    implementation(libs.androidx.adaptive)
 
     //Lifecycle
     implementation(libs.lifecycle.runtime.ktx)
@@ -399,7 +399,6 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.material3.adaptive.navigation.suite.android)
-    implementation(libs.androidx.compose.material3.windowssizeclass)
     implementation(libs.androidx.compose.animation.graphics)
     // Android Studio Preview support
     implementation(libs.androidx.compose.ui.tooling.preview)
