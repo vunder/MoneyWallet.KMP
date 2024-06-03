@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 import android.Manifest
 import android.content.Context
 import android.provider.ContactsContract
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -15,25 +13,31 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
+import com.google.accompanist.permissions.shouldShowRationale
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import java.time.LocalTime
 import java.time.ZoneId
+import java.util.Calendar
 import java.util.Date
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 fun TransactionEditParametersScreen(
     modifier: Modifier = Modifier,
@@ -53,21 +57,43 @@ fun TransactionEditParametersScreen(
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
     val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
 
+    var askedForContacts by rememberSaveable { mutableStateOf(false) }
+    val contactsPermission = rememberPermissionState(permission = Manifest.permission.READ_CONTACTS)
+    var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(key1 = askedForContacts) {
+        if (viewModel.useContacts && askedForContacts && !contactsPermission.status.isGranted && contactsPermission.status.shouldShowRationale)
+            showContactsRationalDialog = true
+    }
+    if (showContactsRationalDialog) {
+        AlertDialog(
+            title = { Text(stringResource(id = R.string.dialog_permissions_contacts_request_title)) },
+            text = { Text(stringResource(id = R.string.dialog_permissions_contacts_request_message)) },
+            onDismissRequest = { showContactsRationalDialog = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    showContactsRationalDialog = false
+                    contactsPermission.launchPermissionRequest()
+                }) {
+                    Text(stringResource(id = R.string.dialog_permissions_request))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showContactsRationalDialog = false }) {
+                    Text(stringResource(id = R.string.dialog_permissions_deny))
+                }
+            }
+        )
+    }
+
     val localContext = LocalContext.current
-    var systemContacts by remember {
+    val systemContacts by remember(contactsPermission.status) {
         mutableStateOf(
-            if (localContext.isPermissionGranted(Manifest.permission.READ_CONTACTS))
+            if (contactsPermission.status.isGranted)
                 getContacts(localContext)
             else
                 persistentListOf()
         )
     }
-    val requestContactsLauncher =
-        rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) {
-            if (!it)
-                return@rememberLauncherForActivityResult
-            systemContacts = getContacts(localContext)
-        }
 
     var requestDate by remember { mutableStateOf(false) }
     if (requestDate) {
@@ -100,9 +126,10 @@ fun TransactionEditParametersScreen(
 
     var requestTime by remember { mutableStateOf(false) }
     if (requestTime) {
+        val calendar = Calendar.getInstance().apply { time = date.value }
         val timeState = rememberTimePickerState(
-            initialHour = date.value.hours,
-            initialMinute = date.value.minutes,
+            initialHour = calendar[Calendar.HOUR_OF_DAY],
+            initialMinute = calendar[Calendar.MINUTE],
         )
         AlertDialog(
 //            title = {},
@@ -158,7 +185,7 @@ fun TransactionEditParametersScreen(
         onAddTag = viewModel::addTag,
         onRemoveTag = viewModel::removeTag,
         contactSuggestions = systemContacts,
-        onGetContactSuggestions = { requestContactsLauncher.launch(Manifest.permission.READ_CONTACTS) }
+        onGetContactSuggestions = { askedForContacts = true }
     )
 }
 

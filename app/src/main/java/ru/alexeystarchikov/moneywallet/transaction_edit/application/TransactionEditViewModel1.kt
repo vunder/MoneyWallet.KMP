@@ -263,6 +263,8 @@ class TransactionEditViewModel1 @Inject constructor(
         savedStateHandle["tags"] = _tags.value - setOf(value)
     }
 
+    val useContacts = transactionPreferenceAccessor.useContacts
+
     init {
         viewModelScope.launch {
             combine(_id, _duplicate) { id, duplicate ->
