@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.presentation
 
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,7 +39,8 @@ fun ReportViewScreen(
     navController: NavController,
     viewModel: CustomReportViewModel
 ) {
-    var reportViewPresenter by rememberSaveable(viewModel.javaClass.name) {
+    Log.d("", "viewModel.javaClass.name=${viewModel.javaClass.name}")
+    var reportViewPresenter by remember(viewModel.javaClass.name) {
         mutableStateOf(
             when {
                 viewModel.hasLineView() -> ReportViewPresenter.LineChartView
