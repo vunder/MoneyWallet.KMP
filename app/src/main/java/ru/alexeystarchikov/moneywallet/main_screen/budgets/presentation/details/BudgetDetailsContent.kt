@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
 import java.util.UUID
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BudgetDetailsContent(
     modifier: Modifier = Modifier,
@@ -101,7 +99,7 @@ fun BudgetDetailsContent(
                     TransactionsGroupDayHeader(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .animateItemPlacement(),
+                            .animateItem(),
                         text = item.text
                     )
 
@@ -110,12 +108,12 @@ fun BudgetDetailsContent(
                         item = item,
                         onClick = { onTransactionClick(item.id) },
                         modifier = Modifier
-                            .animateItemPlacement()
+                            .animateItem()
                     )
 
                 else ->
                     Text(
-                        modifier = Modifier.animateItemPlacement(),
+                        modifier = Modifier.animateItem(),
                         text = "TRANSACTION PLACEHOLDER"
                     )
             }

@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemCom
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
-@OptIn(FlowPreview::class, ExperimentalFoundationApi::class)
+@OptIn(FlowPreview::class)
 @Composable
 fun AccountsListScreen(
     accounts: ImmutableList<AccountUiModel>,
@@ -70,7 +69,7 @@ fun AccountsListScreen(
                 AccountItemComponent(
                     modifier = Modifier
                         .padding(16.dp)
-                        .animateItemPlacement(),
+                        .animateItem(),
                     item = it,
                     onClick = { onClick(it) },
                     onLongClick = { onLongClick(it) }

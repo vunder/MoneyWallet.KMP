@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,7 +57,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.Date
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, FlowPreview::class)
+@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
 fun DashboardContent(
     valuesState: DashboardValuesState,
@@ -243,7 +242,7 @@ fun DashboardContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         text = stringResource(id = R.string.title_schedule),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -256,7 +255,7 @@ fun DashboardContent(
                     ScheduleItem(
                         modifier = Modifier
                             .padding(bottom = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         item = it,
                         onClick = { onScheduleClick(it.id) },
                         onLingClick = { contextMenuSchedule = it }
@@ -270,7 +269,7 @@ fun DashboardContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         text = stringResource(id = R.string.title_budgets),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -283,7 +282,7 @@ fun DashboardContent(
                     BudgetItem(
                         modifier = Modifier
                             .padding(vertical = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         name = it.name,
                         balance = it.balanceText,
                         percent = it.percent,
