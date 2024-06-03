@@ -169,6 +169,7 @@ fun ReportItem(
             modifier = Modifier
                 .padding(start = 8.dp),
             maxLines = 1,
+            softWrap = false,
             fontSize = 24.sp,
             text = presenter.name,
             color = MaterialTheme.colorScheme.onSurface
@@ -176,7 +177,6 @@ fun ReportItem(
         Text(
             modifier = Modifier
                 .padding(start = 8.dp),
-            maxLines = 1,
             fontSize = 16.sp,
             text = presenter.description ?: "",
             color = MaterialTheme.colorScheme.onSurface
