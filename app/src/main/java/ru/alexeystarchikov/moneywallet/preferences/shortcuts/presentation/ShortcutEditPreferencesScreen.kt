@@ -15,15 +15,22 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
+import com.google.accompanist.permissions.shouldShowRationale
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -31,11 +38,12 @@ import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 fun ShortcutEditPreferencesScreen(
     viewModel: ShortcutEditViewModel,
@@ -97,21 +105,33 @@ fun ShortcutEditPreferencesScreen(
             }
         }
 
-        val localContext = LocalContext.current
-        var systemContacts by remember {
-            mutableStateOf(
-                if (localContext.isPermissionGranted(Manifest.permission.READ_CONTACTS))
-                    getContacts(localContext)
-                else
-                    emptyList()
+        var askedForContacts by rememberSaveable { mutableStateOf(false) }
+        val contactsPermission = rememberPermissionState(permission = Manifest.permission.READ_CONTACTS)
+        var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(key1 = askedForContacts) {
+            if (viewModel.useContacts && askedForContacts && !contactsPermission.status.isGranted && contactsPermission.status.shouldShowRationale)
+                showContactsRationalDialog = true
+        }
+        if (showContactsRationalDialog) {
+            ContactsPermissionRationaleDialog(
+                onDismiss = { showContactsRationalDialog = false },
+                onRequest = {
+                    showContactsRationalDialog = false
+                    contactsPermission.launchPermissionRequest()
+                },
+                onDeny = { showContactsRationalDialog = false }
             )
         }
-        val requestContactsLauncher =
-            rememberLauncherForActivityResult(contract = ActivityResultContracts.RequestPermission()) {
-                if (!it)
-                    return@rememberLauncherForActivityResult
-                systemContacts = getContacts(localContext).toImmutableList()
-            }
+
+        val localContext = LocalContext.current
+        val systemContacts by remember(contactsPermission.status) {
+            mutableStateOf(
+                if (contactsPermission.status.isGranted)
+                    getContacts(localContext)
+                else
+                    persistentListOf()
+            )
+        }
 
         ShortcutEditPreferencesContent(
             modifier = Modifier
@@ -145,7 +165,7 @@ fun ShortcutEditPreferencesScreen(
             onAddTag = viewModel::addTag,
             onRemoveTag = viewModel::removeTag,
             contactSuggestions = systemContacts.toImmutableList(),
-            onGetContactSuggestions = { requestContactsLauncher.launch(Manifest.permission.READ_CONTACTS) }
+            onGetContactSuggestions = { askedForContacts = true }
         )
     }
 }

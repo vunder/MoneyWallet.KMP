@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -34,6 +35,7 @@ class ShortcutEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
+    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val provider: ShortcutsProvider
 ) : ViewModel() {
     //    private val categoryId = savedStateHandle.getStateFlow<UUID?>("categoryId", null)
@@ -192,4 +194,6 @@ class ShortcutEditViewModel @Inject constructor(
     fun removeTag(value: String) {
         savedStateHandle["tags"] = _tags.value - setOf(value)
     }
+
+    val useContacts = transactionPreferenceAccessor.useContacts
 }

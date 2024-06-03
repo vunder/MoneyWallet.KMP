@@ -31,6 +31,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import java.time.LocalTime
 import java.time.ZoneId
@@ -65,23 +66,13 @@ fun TransactionEditParametersScreen(
             showContactsRationalDialog = true
     }
     if (showContactsRationalDialog) {
-        AlertDialog(
-            title = { Text(stringResource(id = R.string.dialog_permissions_contacts_request_title)) },
-            text = { Text(stringResource(id = R.string.dialog_permissions_contacts_request_message)) },
-            onDismissRequest = { showContactsRationalDialog = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    showContactsRationalDialog = false
-                    contactsPermission.launchPermissionRequest()
-                }) {
-                    Text(stringResource(id = R.string.dialog_permissions_request))
-                }
+        ContactsPermissionRationaleDialog(
+            onDismiss = { showContactsRationalDialog = false },
+            onRequest = {
+                showContactsRationalDialog = false
+                contactsPermission.launchPermissionRequest()
             },
-            dismissButton = {
-                TextButton(onClick = { showContactsRationalDialog = false }) {
-                    Text(stringResource(id = R.string.dialog_permissions_deny))
-                }
-            }
+            onDeny = { showContactsRationalDialog = false }
         )
     }
 
