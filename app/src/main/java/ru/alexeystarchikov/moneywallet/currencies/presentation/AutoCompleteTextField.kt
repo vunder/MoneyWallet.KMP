@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,7 +69,7 @@ fun <T> AutoCompleteTextField(
                     .fillMaxWidth()
                     .onKeyEvent {
                         if ((it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER
-                            || it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) && onPressEnter != null
+                                    || it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) && onPressEnter != null
                         ) {
                             onPressEnter.invoke()
                             true
@@ -83,14 +85,24 @@ fun <T> AutoCompleteTextField(
                 singleLine = true,
                 keyboardOptions = keyboardOptions,
                 isError = hasError,
-                supportingText = {
-                    if (hasError)
-                        Text(text = errorText)
-                },
+                supportingText = if (hasError)
+                    { -> Text(text = errorText) }
+                else
+                    null,
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent
-                )
+                ),
+                trailingIcon = {
+                    val hasClear by remember(value) {
+                        derivedStateOf { value.isNotEmpty() }
+                    }
+                    if (hasClear) {
+                        IconButton(onClick = { onValueChange("") }) {
+                            Icon(Icons.Default.Clear, null)
+                        }
+                    }
+                }
             )
         }
         if (opened && filteredSuggestions.isNotEmpty()) {
