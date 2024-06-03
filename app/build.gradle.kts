@@ -471,7 +471,6 @@ dependencies {
     implementation(libs.compose.calendar)
     implementation(libs.composabletimelineview)
     implementation(libs.kotlinx.collections.immutable)
-    implementation(libs.androidx.collection.ktx)
     // FlowBus
     implementation(libs.flowbus)
     implementation(libs.flowbus.android)
@@ -485,7 +484,6 @@ dependencies {
     implementation(libs.retrofit2.kotlinx.serialization.converter)
     implementation(libs.okhttp)
 //    implementation("com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2")
-    implementation(libs.okhttp.urlconnection)
     implementation(libs.kotlin.coroutines.okhttp)
 
     //AppCenter
