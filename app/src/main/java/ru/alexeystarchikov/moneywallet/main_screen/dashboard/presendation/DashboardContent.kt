@@ -232,7 +232,7 @@ fun DashboardContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
-                            .animateItem(),
+                            .animateItemPlacement(),
                         text = stringResource(id = R.string.title_schedule),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -245,7 +245,7 @@ fun DashboardContent(
                     ScheduleItem(
                         modifier = Modifier
                             .padding(bottom = 8.dp)
-                            .animateItem(),
+                            .animateItemPlacement(),
                         item = it,
                         onClick = { onScheduleClick(it.id) },
                         onLingClick = { contextMenuSchedule = it }
@@ -259,7 +259,7 @@ fun DashboardContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp)
-                            .animateItem(),
+                            .animateItemPlacement(),
                         text = stringResource(id = R.string.title_budgets),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -272,7 +272,7 @@ fun DashboardContent(
                     BudgetItem(
                         modifier = Modifier
                             .padding(vertical = 8.dp)
-                            .animateItem(),
+                            .animateItemPlacement(),
                         name = it.name,
                         balance = it.balanceText,
                         percent = it.percent,

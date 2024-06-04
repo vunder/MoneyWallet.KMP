@@ -280,7 +280,7 @@ fun ScheduleContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 55.dp)
-                            .animateItem(),
+                            .animateItemPlacement(),
                         text = stringResource(id = R.string.recurring_no_items),
                         style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp),
                         textAlign = TextAlign.Center
