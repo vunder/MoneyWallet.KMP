@@ -18,6 +18,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -64,9 +67,9 @@ fun TransactionEditParametersContent(
     accountNameText: String,
     accountBalanceText: String,
     onAccountChangeRequest: () -> Unit,
-    confirmedValue: Boolean,
+    confirmedValue: State<Boolean>,
     onConfirmedChange: (Boolean) -> Unit,
-    useLocation: Boolean,
+    useLocation: State<Boolean>,
     onUseLocationChange: (Boolean) -> Unit,
     memoText: String,
     onMemoChange: (String) -> Unit,
@@ -244,9 +247,9 @@ private fun PreviewTransactionEditParametersContent() {
             accountNameText = "Bank account",
             accountBalanceText = "$45612.12",
             onAccountChangeRequest = {},
-            confirmedValue = false,
+            confirmedValue = remember { mutableStateOf(false) },
             onConfirmedChange = {},
-            useLocation = true,
+            useLocation = remember { mutableStateOf(true) },
             onUseLocationChange = {},
             memoText = "Some memo\nNew line",
             onMemoChange = {},

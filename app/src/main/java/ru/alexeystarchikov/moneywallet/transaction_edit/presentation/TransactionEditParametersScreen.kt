@@ -55,6 +55,8 @@ fun TransactionEditParametersScreen(
     val category by viewModel.category.collectAsState()
     val receiver by viewModel.receiver.collectAsState()
     val project by viewModel.project.collectAsState()
+    val confirmed = viewModel.confirmed.collectAsState()
+    val useLocation = viewModel.useLocation.collectAsState()
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
     val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
 
@@ -160,10 +162,10 @@ fun TransactionEditParametersScreen(
         accountNameText = account.name,
         accountBalanceText = account.balance.text,
         onAccountChangeRequest = onAccountSelectRequest,
-        confirmedValue = viewModel.confirmed,
-        onConfirmedChange = { viewModel.confirmed = it },
-        useLocation = viewModel.useLocation,
-        onUseLocationChange = { viewModel.useLocation = it },
+        confirmedValue = confirmed,
+        onConfirmedChange = viewModel::setConfirmed,
+        useLocation = useLocation,
+        onUseLocationChange = viewModel::setUseLocation,
         memoText = viewModel.memoText,
         onMemoChange = { viewModel.memoText = it },
         project = project,

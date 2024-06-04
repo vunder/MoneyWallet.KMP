@@ -7,6 +7,9 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -18,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun ConfirmationComponent(
-    value: Boolean,
+    value: State<Boolean>,
     onChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -26,13 +29,13 @@ fun ConfirmationComponent(
         modifier = modifier
 //            .padding(start = 8.dp)
             .selectable(
-                selected = value,
-                onClick = { onChange(!value) },
+                selected = value.value,
+                onClick = { onChange(!value.value) },
                 role = Role.Checkbox
             )
             .padding(vertical = 8.dp)
     ) {
-        Checkbox(checked = value, onCheckedChange = null)
+        Checkbox(checked = value.value, onCheckedChange = null)
         Text(
             modifier = Modifier
                 .padding(start = 8.dp)
@@ -48,6 +51,6 @@ fun ConfirmationComponent(
 @Composable
 private fun PreviewConfirmationComponent() {
     AppTheme {
-        ConfirmationComponent(false, {})
+        ConfirmationComponent(remember { mutableStateOf(false) }, {})
     }
 }

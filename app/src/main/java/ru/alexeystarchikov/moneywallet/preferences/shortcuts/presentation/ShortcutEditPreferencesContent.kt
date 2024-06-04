@@ -106,7 +106,7 @@ fun ShortcutEditPreferencesContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             ConfirmationComponent(
-                value = confirmedValue.value,
+                value = confirmedValue,
                 onChange = { confirmedValue.value = it },
                 modifier = Modifier.padding(vertical = 8.dp)
             )

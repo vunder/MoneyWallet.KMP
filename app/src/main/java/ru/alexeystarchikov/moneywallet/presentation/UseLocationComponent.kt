@@ -7,6 +7,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -18,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun UseLocationComponent(
-    value: Boolean,
+    value: State<Boolean>,
     onChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -26,8 +29,8 @@ fun UseLocationComponent(
         modifier = modifier
 //            .padding(start = 8.dp)
             .selectable(
-                selected = value,
-                onClick = { onChange(!value) },
+                selected = value.value,
+                onClick = { onChange(!value.value) },
                 role = Role.Switch
             )
             .padding(vertical = 8.dp)
@@ -40,7 +43,7 @@ fun UseLocationComponent(
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyMedium
         )
-        Switch(checked = value, onCheckedChange = null)
+        Switch(checked = value.value, onCheckedChange = null)
     }
 }
 
@@ -48,6 +51,6 @@ fun UseLocationComponent(
 @Composable
 private fun PreviewUseLocationComponent() {
     AppTheme {
-        UseLocationComponent(false, {})
+        UseLocationComponent(remember { mutableStateOf(false) }, {})
     }
 }

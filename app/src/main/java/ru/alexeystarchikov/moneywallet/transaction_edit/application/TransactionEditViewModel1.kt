@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -75,7 +76,8 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _otherAccountId = savedStateHandle.getStateFlow<UUID?>("other-account", null)
     private val _receiverId = savedStateHandle.getStateFlow<UUID?>("receiver", null)
     private val _projectId = savedStateHandle.getStateFlow<UUID?>("project", null)
-
+    private val _confirmed = savedStateHandle.getStateFlow("confirmed", false)
+    private val _useLocation = savedStateHandle.getStateFlow("use-location", false)
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
 
     val editMode = combine(_id, _duplicate) { id, duplicate -> id.isNotEmpty() && !duplicate }
@@ -164,8 +166,8 @@ class TransactionEditViewModel1 @Inject constructor(
                 null
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
-    var confirmed by savedStateHandle.saveable { mutableStateOf(false) }
-    var useLocation by savedStateHandle.saveable { mutableStateOf(false) }
+    val confirmed = _confirmed
+    val useLocation = _useLocation
     var memoText by savedStateHandle.saveable { mutableStateOf("") }
     var contactText by savedStateHandle.saveable { mutableStateOf("") }
     val tags = _tags.map { it.toImmutableList() }
@@ -255,6 +257,9 @@ class TransactionEditViewModel1 @Inject constructor(
             }
         } else projectId
 
+    fun setUseLocation(value: Boolean) = savedStateHandle.set("use-location", value)
+    fun setConfirmed(value: Boolean) = savedStateHandle.set("confirmed", value)
+
     fun addTag(value: String) {
         savedStateHandle["tags"] = _tags.value + listOf(value)
     }
@@ -289,7 +294,8 @@ class TransactionEditViewModel1 @Inject constructor(
                 }
                 savedStateHandle["receiver"] = transaction?.receiverId
                 savedStateHandle["project"] = transaction?.projectId
-                confirmed = transaction?.isConfirmed ?: false
+                savedStateHandle["use-location"] = false
+                savedStateHandle["confirmed"] = transaction?.isConfirmed ?: false
                 memoText = transaction?.memo ?: ""
                 contactText = transaction?.contact ?: ""
                 savedStateHandle["tags"] = database.tagDao.getTags(id)
