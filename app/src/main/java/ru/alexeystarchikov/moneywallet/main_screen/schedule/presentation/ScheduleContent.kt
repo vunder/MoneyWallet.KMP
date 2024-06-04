@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,12 +26,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -42,9 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
@@ -62,7 +56,7 @@ import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTr
 import java.util.Date
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, FlowPreview::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun ScheduleContent(
     schedules: ImmutableList<ScheduleGroup>,
@@ -71,7 +65,7 @@ fun ScheduleContent(
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
     postponeSchedule: (UUID, Date) -> Unit,
-    deleteSchedule:(UUID)->Unit
+    deleteSchedule: (UUID) -> Unit
 ) {
     val localContext = LocalContext.current
     var noAccountsDialog by remember { mutableStateOf(false) }
@@ -151,27 +145,16 @@ fun ScheduleContent(
 
     Scaffold(
         floatingActionButton = {
-            var fabVisibility by remember { mutableStateOf(true) }
-            LaunchedEffect(Unit) {
-                snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
-                    .onEach { fabVisibility = false }
-                    .debounce(500)
-                    .onEach { fabVisibility = true }
-                    .collect {}
-            }
-
-            AnimatedVisibility(visible = fabVisibility) {
-                FloatingActionButton(onClick = {
-                    if (hasNoAccounts()) {
-                        noAccountsDialog = true
-                    } else {
-                        val scheduleIntent =
-                            TransactionActivity.newScheduledIntent(localContext, emptyGuid())
-                        localContext.startActivity(scheduleIntent)
-                    }
-                }) {
-                    Icon(Icons.Default.Add, null)
+            FloatingActionButton(onClick = {
+                if (hasNoAccounts()) {
+                    noAccountsDialog = true
+                } else {
+                    val scheduleIntent =
+                        TransactionActivity.newScheduledIntent(localContext, emptyGuid())
+                    localContext.startActivity(scheduleIntent)
                 }
+            }) {
+                Icon(Icons.Default.Add, null)
             }
         }
     ) { innerPaddings ->
@@ -328,7 +311,7 @@ fun ScheduleContent(
                                 )
                             localContext.startActivity(scheduledTransactionIntent)
                         },
-                        onLongClick = { contextMenuSchedule = it}
+                        onLongClick = { contextMenuSchedule = it }
                     )
                 }
             }

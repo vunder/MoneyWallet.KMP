@@ -112,41 +112,7 @@ abstract class TransactionDao {
     ): DataSource.Factory<Int, TransactionDetails> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
-
-        val query = SimpleSQLiteQuery("""
-    WITH
-        TrdIds AS (SELECT DISTINCT TransactionID FROM (SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC)),
-        TrnTags AS (SELECT tt.TransactionId, t.Name FROM TagTransaction tt JOIN Tags t ON t.Id=tt.TagId WHERE tt.TransactionID IN TrdIds)
-
-    SELECT
-    	t.*,
-        EXISTS(SELECT 1 FROM Split WHERE ParentTransactionTransactionID=t.TransactionID) as HasSplits,
-        (TransactionLocation.TransactionLocationID IS NOT NULL) as HasLocation,
-        EXISTS(SELECT 1 FROM TransactionImage WHERE ParentTransactionTransactionID=t.TransactionID) as HasImages,
-        Account.Name AS AccountName,
-        Account.Type AS AccountType,
-        Account.CurrencyCurrencyID AS AccountCurrencyID,
-        Receiver.Name AS ReceiverName,
-        Category.FullName AS CategoryName,
-        Project.FullName AS ProjectName,
-        OtherAccount.Name AS OtherAccountName,
-        OtherAccount.Type AS OtherAccountType,
-        (SELECT group_concat(Name,'|') FROM TrnTags WHERE TrnTags.TransactionID=t.TransactionID) AS Tags
-    FROM `Transaction` t
-    JOIN TrdIds ON TrdIds.TransactionID=t.TransactionID
-    LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID
-    JOIN Account ON Account.AccountID=t.AccountAccountID
-    LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID
-    LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID
-    LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
-    LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID
-    LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
-    ORDER BY t.Date DESC
-            """,
-            parameters.toTypedArray()
-        )
-
-        return getTransactionsDetails(query)
+        return getTransactionsDetails(createTransactionsDetailsQuery("SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody", parameters))
     }
 
     fun getSumForAccount(
@@ -319,9 +285,16 @@ abstract class TransactionDao {
     ): DataSource.Factory<Int, TransactionDetails> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters, startMonth)
-        val query = SimpleSQLiteQuery("""
+        return getTransactionsDetails(createTransactionsDetailsQuery("SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody", parameters))
+    }
+
+    fun createTransactionsDetailsQuery(
+        sqlBody: String,
+        parameters: List<Any>
+    ): SimpleSQLiteQuery = SimpleSQLiteQuery(
+            """
     WITH
-        TrdIds AS (SELECT DISTINCT TransactionID FROM (SELECT `Transaction`.* FROM `Transaction` $sqlBody ORDER BY Date DESC)),
+        TrdIds AS (SELECT DISTINCT TransactionID FROM ($sqlBody)),
         TrnTags AS (SELECT tt.TransactionId, t.Name FROM TagTransaction tt JOIN Tags t ON t.Id=tt.TagId WHERE tt.TransactionID IN TrdIds)
 
     SELECT
@@ -351,9 +324,6 @@ abstract class TransactionDao {
             """,
             parameters.toTypedArray()
         )
-
-        return getTransactionsDetails(query)
-    }
 
     fun getReviewSum(
         reviewType: ReviewType,
@@ -525,23 +495,12 @@ abstract class TransactionDao {
     abstract fun maxDate(): Date?
 
     @RawQuery(observedEntities = [Transaction::class])
-    abstract fun getTransactions(query: SupportSQLiteQuery): DataSource.Factory<Int, Transaction>
-
-    @RawQuery(observedEntities = [Transaction::class])
     abstract fun getTransactionsFlow(query: SupportSQLiteQuery): Flow<List<Transaction>>
 
     fun sumTransactions(ids: Iterable<UUID>): BigDecimal {
         val query = String.format(
             "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
             currencyRateStatement,
-            ids.joinToString(",") { "'${it.asString()}'" }
-        )
-        return sumTransactions(SimpleSQLiteQuery(query))
-    }
-
-    fun sumTransactionsForAccount(ids: Iterable<UUID>): BigDecimal {
-        val query = String.format(
-            "SELECT total(Amount) FROM `Transaction` WHERE TransactionID IN (%s)",
             ids.joinToString(",") { "'${it.asString()}'" }
         )
         return sumTransactions(SimpleSQLiteQuery(query))
@@ -558,42 +517,14 @@ abstract class TransactionDao {
     @RawQuery(observedEntities = [Transaction::class])
     abstract fun countTransactionsLive(query: SupportSQLiteQuery): Flow<Int>
 
-    @Query("SELECT * FROM `Transaction` WHERE date(Date)=date(:date) ORDER BY Date")
-    abstract fun getTransactions(date: String?): List<Transaction>
-
     @RawQuery(observedEntities = [TransactionWithLocation::class])
     abstract fun getList(query: SupportSQLiteQuery): Flow<List<TransactionWithLocation>>
 
-    @androidx.room.Transaction
-    @TypeConverters(DateTypeConverter::class)
-    @Query("""
-SELECT
-    t.*,
-    EXISTS(SELECT 1 FROM Split WHERE ParentTransactionTransactionID=t.TransactionID) as HasSplits,
-    (TransactionLocation.TransactionLocationID IS NOT NULL) as HasLocation,
-    EXISTS(SELECT 1 FROM TransactionImage WHERE ParentTransactionTransactionID=t.TransactionID) as HasImages,
-    Account.Name AS AccountName,
-    Account.Type AS AccountType,
-    Account.CurrencyCurrencyID AS AccountCurrencyID,
-    Receiver.Name AS ReceiverName,
-    Category.FullName AS CategoryName,
-    Project.FullName AS ProjectName,
-    OtherAccount.Name AS OtherAccountName,
-    OtherAccount.Type AS OtherAccountType,
-    (SELECT group_concat(Tags.Name,'|') FROM TagTransaction JOIN Tags ON Tags.Id=TagTransaction.TagId WHERE TagTransaction.TransactionID=t.TransactionID) AS Tags
-FROM `Transaction` t
-LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID
-JOIN Account ON Account.AccountID=t.AccountAccountID
-LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID
-LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID
-LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
-LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID
-LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
-WHERE
-    date(t.Date)=date(:date)
-ORDER BY t.Date
-""")
-    abstract fun getTransactionsDetails(date: Date): Flow<List<TransactionDetails>>
+    fun getTransactionsDetails(date: Date): Flow<List<TransactionDetails>> {
+        return getTransactionsDetailsList(
+            createTransactionsDetailsQuery("SELECT TransactionID FROM `Transaction` t WHERE date(t.Date)=date(?)", listOf(DateTypeConverter.toString(date)))
+        )
+    }
 
     @RawQuery(observedEntities = [TransactionDetails::class])
     abstract fun getTransactionsDetails(query: SupportSQLiteQuery): DataSource.Factory<Int, TransactionDetails>
