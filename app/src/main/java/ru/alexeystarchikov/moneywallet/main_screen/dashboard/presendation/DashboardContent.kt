@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,12 +24,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -42,9 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.TransactionListActivity
@@ -58,7 +51,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.Date
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class, FlowPreview::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardContent(
     valuesState: DashboardValuesState,
@@ -137,27 +130,16 @@ fun DashboardContent(
 
     Scaffold(
         floatingActionButton = {
-            var fabVisibility by remember { mutableStateOf(true) }
-            LaunchedEffect(Unit) {
-                snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
-                    .onEach { fabVisibility = false }
-                    .debounce(500)
-                    .onEach { fabVisibility = true }
-                    .collect {}
-            }
+            FloatingActionButton(onClick = {
+                if (hasNoAccounts()) {
+                    noAccountsDialog = true
+                } else {
 
-            AnimatedVisibility(visible = fabVisibility) {
-                FloatingActionButton(onClick = {
-                    if (hasNoAccounts()) {
-                        noAccountsDialog = true
-                    } else {
-
-                        val transactionIntent = TransactionActivity.newIntent(localContext)
-                        localContext.startActivity(transactionIntent)
-                    }
-                }) {
-                    Icon(Icons.Default.Add, null)
+                    val transactionIntent = TransactionActivity.newIntent(localContext)
+                    localContext.startActivity(transactionIntent)
                 }
+            }) {
+                Icon(Icons.Default.Add, null)
             }
         }
     ) { innerPaddings ->
@@ -250,7 +232,7 @@ fun DashboardContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         text = stringResource(id = R.string.title_schedule),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -263,7 +245,7 @@ fun DashboardContent(
                     ScheduleItem(
                         modifier = Modifier
                             .padding(bottom = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         item = it,
                         onClick = { onScheduleClick(it.id) },
                         onLingClick = { contextMenuSchedule = it }
@@ -277,7 +259,7 @@ fun DashboardContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         text = stringResource(id = R.string.title_budgets),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -290,7 +272,7 @@ fun DashboardContent(
                     BudgetItem(
                         modifier = Modifier
                             .padding(vertical = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         name = it.name,
                         balance = it.balanceText,
                         percent = it.percent,
@@ -303,7 +285,7 @@ fun DashboardContent(
 }
 
 @PreviewLightDark
-@PreviewScreenSizes()
+@PreviewScreenSizes
 @Composable
 private fun PreviewDashboardScreen() {
     AppTheme {
