@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
+import android.location.Location
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -8,10 +9,13 @@ import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -41,7 +45,7 @@ import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
-@OptIn(SavedStateHandleSaveableApi::class)
+@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class TransactionEditViewModel1 @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
@@ -78,6 +82,8 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _projectId = savedStateHandle.getStateFlow<UUID?>("project", null)
     private val _confirmed = savedStateHandle.getStateFlow("confirmed", false)
     private val _useLocation = savedStateHandle.getStateFlow("use-location", false)
+    private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
+    private val _location = savedStateHandle.getStateFlow<Location?>("location", null)
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
 
     val editMode = combine(_id, _duplicate) { id, duplicate -> id.isNotEmpty() && !duplicate }
@@ -258,6 +264,7 @@ class TransactionEditViewModel1 @Inject constructor(
         } else projectId
 
     fun setUseLocation(value: Boolean) = savedStateHandle.set("use-location", value)
+    fun setCanTrackLocation(value: Boolean) = savedStateHandle.set("can-track-location", value)
     fun setConfirmed(value: Boolean) = savedStateHandle.set("confirmed", value)
 
     fun addTag(value: String) {
@@ -294,12 +301,20 @@ class TransactionEditViewModel1 @Inject constructor(
                 }
                 savedStateHandle["receiver"] = transaction?.receiverId
                 savedStateHandle["project"] = transaction?.projectId
-                savedStateHandle["use-location"] = false
+                savedStateHandle["use-location"] = transactionPreferenceAccessor.useLocationByDefault && id.isEmpty()
+                savedStateHandle["can-track-location"] = false
                 savedStateHandle["confirmed"] = transaction?.isConfirmed ?: false
                 memoText = transaction?.memo ?: ""
                 contactText = transaction?.contact ?: ""
                 savedStateHandle["tags"] = database.tagDao.getTags(id)
             }
+        }
+
+        viewModelScope.launch {
+            combine(_canTrackLocation, _useLocation) {track, use -> track && use }
+                .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
+                .filterNotNull()
+                .collect { savedStateHandle["location"] = it }
         }
     }
 }

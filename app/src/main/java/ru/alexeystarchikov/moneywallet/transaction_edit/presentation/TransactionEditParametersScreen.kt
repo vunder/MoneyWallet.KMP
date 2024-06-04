@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
 import kotlinx.collections.immutable.ImmutableList
@@ -32,6 +33,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import java.time.LocalTime
 import java.time.ZoneId
@@ -59,6 +61,31 @@ fun TransactionEditParametersScreen(
     val useLocation = viewModel.useLocation.collectAsState()
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
     val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
+
+    var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
+    val locationPermission = rememberMultiplePermissionsState(
+        permissions = listOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ),
+        onPermissionsResult = { viewModel.setCanTrackLocation(it.values.contains(true)) }
+    )
+    LaunchedEffect(Unit) {
+        if (locationPermission.permissions.all { !it.status.isGranted } && locationPermission.shouldShowRationale) {
+            showLocationRationalDialog = true
+        } else if (locationPermission.permissions.any { it.status.isGranted })
+            viewModel.setCanTrackLocation(true)
+    }
+    if (showLocationRationalDialog) {
+        LocationPermissionRationaleDialog(
+            onDismiss = { showLocationRationalDialog = false },
+            onRequest = {
+                showLocationRationalDialog = false
+                locationPermission.launchMultiplePermissionRequest()
+            },
+            onDeny = { showLocationRationalDialog = false }
+        )
+    }
 
     var askedForContacts by rememberSaveable { mutableStateOf(false) }
     val contactsPermission = rememberPermissionState(permission = Manifest.permission.READ_CONTACTS)
