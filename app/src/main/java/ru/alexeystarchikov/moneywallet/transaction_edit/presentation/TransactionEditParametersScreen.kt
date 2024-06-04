@@ -51,7 +51,7 @@ fun TransactionEditParametersScreen(
     onAccountSelectRequest: () -> Unit,
     onProjectSelectRequest: () -> Unit
 ) {
-    val date by viewModel.date.collectAsState()
+    val date = viewModel.date.collectAsState()
     val account by viewModel.account.collectAsState()
     val amountText by viewModel.amountText.collectAsState()
     val category by viewModel.category.collectAsState()
@@ -117,7 +117,7 @@ fun TransactionEditParametersScreen(
 
     var requestDate by remember { mutableStateOf(false) }
     if (requestDate) {
-        val dateState = rememberDatePickerState(initialSelectedDateMillis = date.value.time)
+        val dateState = rememberDatePickerState(initialSelectedDateMillis = date.value.value.time)
         DatePickerDialog(
             onDismissRequest = { requestDate = false },
             confirmButton = {
@@ -146,7 +146,7 @@ fun TransactionEditParametersScreen(
 
     var requestTime by remember { mutableStateOf(false) }
     if (requestTime) {
-        val calendar = Calendar.getInstance().apply { time = date.value }
+        val calendar = Calendar.getInstance().apply { time = date.value.value }
         val timeState = rememberTimePickerState(
             initialHour = calendar[Calendar.HOUR_OF_DAY],
             initialMinute = calendar[Calendar.MINUTE],

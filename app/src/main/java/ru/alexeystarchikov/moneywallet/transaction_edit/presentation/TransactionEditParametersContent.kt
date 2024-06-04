@@ -53,7 +53,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 @Composable
 fun TransactionEditParametersContent(
     modifier: Modifier = Modifier,
-    date: TransactionDate,
+    date: State<TransactionDate>,
     onDateClick: () -> Unit,
     onTimeClick: () -> Unit,
     amountText: String,
@@ -96,50 +96,8 @@ fun TransactionEditParametersContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            val c = MaterialTheme.colorScheme.onSurface
-            Row(
-                modifier = Modifier
-                    .focusable(true)
-                    .clickable { onDateClick() }
-                    .drawBehind {
-                        this.drawLine(
-                            c,
-                            Offset(0f, drawContext.size.height),
-                            Offset(drawContext.size.width, drawContext.size.height),
-                            strokeWidth = 2.5f
-                        )
-                    },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Default.DateRange, null)
-                Spacer(Modifier.size(2.dp))
-                Text(
-                    text = date.dateText,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Row(
-                modifier = Modifier
-                    .focusable(true)
-                    .clickable { onTimeClick() }
-                    .drawBehind {
-                        this.drawLine(
-                            c,
-                            Offset(0f, drawContext.size.height),
-                            Offset(drawContext.size.width, drawContext.size.height),
-                            strokeWidth = 2.5f
-                        )
-                    },
-
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Default.AccessTime, null)
-                Spacer(Modifier.size(2.dp))
-                Text(
-                    text = date.timeText,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            DateComponent(date, onDateClick)
+            TimeComponent(date, onTimeClick)
         }
 
         Spacer(modifier = Modifier.size(8.dp))
@@ -229,7 +187,14 @@ fun TransactionEditParametersContent(
 private fun PreviewTransactionEditParametersContent() {
     AppTheme {
         TransactionEditParametersContent(
-            date = TransactionDate.Unknown.copy(dateText = "29.05.2024", timeText = "18:55"),
+            date = remember {
+                mutableStateOf(
+                    TransactionDate.Unknown.copy(
+                        dateText = "29.05.2024",
+                        timeText = "18:55"
+                    )
+                )
+            },
             onDateClick = {},
             onTimeClick = {},
             amountText = "$100.43",
