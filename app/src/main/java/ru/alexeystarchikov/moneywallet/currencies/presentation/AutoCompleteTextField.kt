@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +39,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun <T> AutoCompleteTextField(
     label: String,
-    value: String,
+    value: State<String>,
     onValueChange: (String) -> Unit,
     suggestions: List<T>,
     onQuery: (T) -> Boolean,
@@ -50,7 +51,7 @@ fun <T> AutoCompleteTextField(
     errorText: String = "",
     onPressEnter: (() -> Unit)? = null
 ) {
-    val filteredSuggestions = remember(value) {
+    val filteredSuggestions = remember(value.value) {
         suggestions.filter { onQuery(it) }
     }
     var opened by remember { mutableStateOf(false) }
@@ -77,7 +78,7 @@ fun <T> AutoCompleteTextField(
                             false
                     },
                 label = { Text(text = label) },
-                value = value,
+                value = value.value,
                 onValueChange = {
                     opened = view.isFocused
                     onValueChange(it)
@@ -95,7 +96,7 @@ fun <T> AutoCompleteTextField(
                 ),
                 trailingIcon = {
                     val hasClear by remember(value) {
-                        derivedStateOf { value.isNotEmpty() }
+                        derivedStateOf { value.value.isNotEmpty() }
                     }
                     if (hasClear) {
                         IconButton(onClick = { onValueChange("") }) {

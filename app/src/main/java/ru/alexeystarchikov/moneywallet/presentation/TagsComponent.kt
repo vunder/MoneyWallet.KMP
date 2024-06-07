@@ -16,10 +16,8 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -39,24 +37,25 @@ fun TagsComponent(
     onRemoveTag: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var text by remember { mutableStateOf("") }
+    val text = remember { mutableStateOf("") }
     Column(modifier = modifier) {
         AutoCompleteTextField(
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(id = R.string.transaction_editor_field_tags),
             value = text,
-            onValueChange = { text = it },
+            onValueChange = { text.value = it },
             suggestions = allTags - tags.toSet(),
-            onQuery = { it.contains(text) },
+            onQuery = { it.contains(text.value) },
             onItemClick = {
-                onAddTag(text)
-                text = ""
+                onAddTag(text.value)
+                text.value = ""
             },
             itemContent = { Text(it) },
             onPressEnter = {
-                if (text.isNotEmpty() && !tags.contains(text)) {
-                    onAddTag(text)
-                    text = ""
+                val v = text.value
+                if (v.isNotEmpty() && !tags.contains(v)) {
+                    onAddTag(v)
+                    text.value = ""
                 }
             }
         )

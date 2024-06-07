@@ -118,7 +118,7 @@ fun ShortcutEditPreferencesContent(
         }
 //        Spacer(modifier = Modifier.size(12.dp))
         MemoComponent(
-            value = memoText.value,
+            value = memoText,
             onChange = { memoText.value = it },
             modifier = Modifier.fillMaxWidth()
         )
@@ -130,7 +130,7 @@ fun ShortcutEditPreferencesContent(
         )
         Spacer(modifier = Modifier.size(12.dp))
         ContactComponent(
-            value = contactText.value,
+            value = contactText,
             onChange = {
                 if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.isEmpty())
                     onGetContactSuggestions()

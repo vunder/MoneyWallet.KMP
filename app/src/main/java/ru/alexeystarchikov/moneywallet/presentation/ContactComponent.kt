@@ -24,7 +24,7 @@ fun ContactComponent(
     AutoCompleteTextField(
         modifier = modifier,
         label = stringResource(id = R.string.ContactText),
-        value = value.value,
+        value = value,
         onValueChange = onChange,
         suggestions = suggestions,
         onQuery = { true },

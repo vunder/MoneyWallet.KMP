@@ -120,7 +120,7 @@ fun CurrencyScreen(
             AutoCompleteTextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(id = R.string.currency_name),
-                value = name.value,
+                value = name,
                 onValueChange = {
                     emptyNameError = it.isBlank()
                     onNameChange(it)
@@ -155,7 +155,7 @@ fun CurrencyScreen(
             AutoCompleteTextField(
                 modifier = Modifier.fillMaxWidth(),
                 label = stringResource(id = R.string.currency_iso_code),
-                value = isoCode.value,
+                value = isoCode,
                 onValueChange = {
                     emptyIsoCodeError = it.isBlank()
                     onIsoCodeChange(it.uppercase())
