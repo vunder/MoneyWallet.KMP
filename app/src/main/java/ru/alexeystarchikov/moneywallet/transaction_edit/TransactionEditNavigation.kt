@@ -66,11 +66,13 @@ fun NavGraphBuilder.transactionEditNavigation(
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
             onAmountChangeRequest = { navController.navigate(TransactionEditScreen.AmountScreen.route) },
+            onAmountSplitChangeRequest = { navController.navigate(TransactionEditScreen.AmountSplitScreen.route) },
             onTransactionCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategoryTransactionSelectScreen.route) },
             onSplitCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategorySplitSelectScreen.route) },
             onReceiverChangeRequest = { navController.navigate(TransactionEditScreen.ReceiverSelectScreen.route) },
             onAccountSelectRequest = { navController.navigate(TransactionEditScreen.AccountSelectScreen.route) },
             onProjectSelectRequest = { navController.navigate(TransactionEditScreen.ProjectSelectScreen.route) },
+            onSplitProjectSelectRequest = { navController.navigate(TransactionEditScreen.ProjectSplitSelectScreen.route) },
             onGoBack = { navController.popBackStack() }
         )
     }
@@ -228,7 +230,8 @@ fun NavGraphBuilder.transactionEditNavigation(
     }
 
     dialog(route = TransactionEditScreen.AddReceiverScreen.route) { backStackEntry ->
-        val receiversViewModel = hiltViewModel<ReceiversViewModel>(navController.previousBackStackEntry!!)
+        val receiversViewModel =
+            hiltViewModel<ReceiversViewModel>(navController.previousBackStackEntry!!)
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}")
         }

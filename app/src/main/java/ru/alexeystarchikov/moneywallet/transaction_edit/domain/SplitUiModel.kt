@@ -1,0 +1,16 @@
+package ru.alexeystarchikov.moneywallet.transaction_edit.domain
+
+import androidx.compose.runtime.Immutable
+import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
+import java.util.UUID
+
+@Immutable
+data class SplitUiModel(
+    val id: UUID,
+    val category: CategoryUiModel? = null,
+    val project: ProjectUiModel? = null,
+    val amount: Amount,
+    val memo: String = ""
+)

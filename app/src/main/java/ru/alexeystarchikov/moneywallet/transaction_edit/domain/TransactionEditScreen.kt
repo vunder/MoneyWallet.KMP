@@ -26,8 +26,10 @@ sealed class TransactionEditScreen(val route: String) {
     data object AddCategoryScreen : TransactionEditScreen("add-category")
     data object CategorySplitSelectScreen : TransactionEditScreen("category-select-split")
     data object ProjectSelectScreen : TransactionEditScreen("project-select")
+    data object ProjectSplitSelectScreen : TransactionEditScreen("project-select-split")
     data object AddProjectScreen : TransactionEditScreen("add-project")
     data object ReceiverSelectScreen : TransactionEditScreen("receiver-select")
     data object AddReceiverScreen : TransactionEditScreen("add-receiver")
     data object AmountScreen : TransactionEditScreen("transaction-amount")
+    data object AmountSplitScreen : TransactionEditScreen("split-amount")
 }

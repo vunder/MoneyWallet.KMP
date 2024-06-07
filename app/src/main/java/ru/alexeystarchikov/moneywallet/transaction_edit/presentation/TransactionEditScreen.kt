@@ -34,11 +34,13 @@ fun TransactionEditScreen(
     modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
     onAmountChangeRequest: () -> Unit,
+    onAmountSplitChangeRequest: () -> Unit,
     onTransactionCategoryChangeRequest: () -> Unit,
     onSplitCategoryChangeRequest: () -> Unit,
     onReceiverChangeRequest: () -> Unit,
     onAccountSelectRequest: () -> Unit,
     onProjectSelectRequest: () -> Unit,
+    onSplitProjectSelectRequest: () -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -115,7 +117,7 @@ fun TransactionEditScreen(
                     }
 
                     1 -> {
-                        TransactionEditSplitScreen()
+                        TransactionEditSplitScreen(viewModel = viewModel)
                     }
 
                     2 -> {
