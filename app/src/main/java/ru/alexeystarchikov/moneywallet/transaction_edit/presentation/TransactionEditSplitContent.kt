@@ -10,6 +10,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -31,7 +34,7 @@ import java.util.UUID
 @Composable
 fun TransactionEditSplitContent(
     modifier: Modifier = Modifier,
-    transactionAmount: Amount,
+    transactionAmount: State<String>,
     splits: ImmutableList<SplitUiModel>
 ) {
     Column(modifier = modifier) {
@@ -43,7 +46,7 @@ fun TransactionEditSplitContent(
                     style = MaterialTheme.typography.bodyLarge
                 )
                 Text(
-                    text = transactionAmount.text,
+                    text = transactionAmount.value,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.bodyLarge
                 )
@@ -113,7 +116,7 @@ fun TransactionEditSplitContent(
 private fun PreviewTransactionEditSplitContent() {
     AppTheme {
         TransactionEditSplitContent(
-            transactionAmount = Amount.IncomeAmount("$745.12", BigDecimal.TEN),
+            transactionAmount = remember { mutableStateOf("$745.12") },
             splits = persistentListOf(
                 SplitUiModel(
                     id = UUID.randomUUID(),

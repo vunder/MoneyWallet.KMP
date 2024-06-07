@@ -59,6 +59,8 @@ fun TransactionEditParametersScreen(
     val project by viewModel.project.collectAsState()
     val confirmed = viewModel.confirmed.collectAsState()
     val useLocation = viewModel.useLocation.collectAsState()
+    val memo = viewModel.memoText.collectAsState()
+    val contact = viewModel.contactText.collectAsState()
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
     val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
 
@@ -193,13 +195,13 @@ fun TransactionEditParametersScreen(
         onConfirmedChange = viewModel::setConfirmed,
         useLocation = useLocation,
         onUseLocationChange = viewModel::setUseLocation,
-        memoText = viewModel.memoText,
-        onMemoChange = { viewModel.memoText = it },
+        memoText = memo,
+        onMemoChange = viewModel::setMemo,
         project = project,
         onProjectChangeRequest = onProjectSelectRequest,
         onProjectClear = { viewModel.projectId = null },
-        contactText = viewModel.contactText,
-        onContactChange = { viewModel.contactText = it },
+        contactText = contact,
+        onContactChange = viewModel::setContact,
         tags = tags,
         allTags = allTags,
         onAddTag = viewModel::addTag,

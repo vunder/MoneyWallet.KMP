@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,20 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -71,12 +61,12 @@ fun TransactionEditParametersContent(
     onConfirmedChange: (Boolean) -> Unit,
     useLocation: State<Boolean>,
     onUseLocationChange: (Boolean) -> Unit,
-    memoText: String,
+    memoText: State<String>,
     onMemoChange: (String) -> Unit,
     project: ProjectData?,
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
-    contactText: String,
+    contactText: State<String>,
     onContactChange: (String) -> Unit,
     contactSuggestions: ImmutableList<String>,
     onGetContactSuggestions: () -> Unit,
@@ -163,7 +153,7 @@ fun TransactionEditParametersContent(
         ContactComponent(
             value = contactText,
             onChange = {
-                if (contactText.isEmpty() && it.isNotEmpty() && contactSuggestions.isEmpty())
+                if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.isEmpty())
                     onGetContactSuggestions()
                 onContactChange(it)
             },
@@ -216,12 +206,12 @@ private fun PreviewTransactionEditParametersContent() {
             onConfirmedChange = {},
             useLocation = remember { mutableStateOf(true) },
             onUseLocationChange = {},
-            memoText = "Some memo\nNew line",
+            memoText = remember { mutableStateOf("Some memo\nNew line") },
             onMemoChange = {},
             project = ProjectData.Project("Home"),
             onProjectChangeRequest = {},
             onProjectClear = {},
-            contactText = "John Smith",
+            contactText = remember { mutableStateOf("John Smith") },
             onContactChange = {},
             tags = persistentListOf("Foo", "Boo", "Goo"),
             allTags = persistentListOf(),

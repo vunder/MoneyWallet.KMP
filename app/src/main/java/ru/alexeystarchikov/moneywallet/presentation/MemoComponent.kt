@@ -5,6 +5,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -15,14 +18,14 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun MemoComponent(
-    value: String,
+    value: State<String>,
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     TextField(
         modifier = modifier,
         label = { Text(stringResource(id = R.string.MemoText)) },
-        value = value,
+        value = value.value,
         onValueChange = onChange,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         colors = TextFieldDefaults.colors(
@@ -36,6 +39,9 @@ fun MemoComponent(
 @Composable
 private fun PreviewMemoComponent() {
     AppTheme {
-        MemoComponent("Transaction memo 04.03.2024", {})
+        MemoComponent(
+            remember { mutableStateOf("Transaction memo 04.03.2024") },
+            {}
+        )
     }
 }

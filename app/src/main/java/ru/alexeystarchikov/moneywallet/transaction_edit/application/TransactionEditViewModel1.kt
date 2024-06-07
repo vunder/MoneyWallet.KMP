@@ -56,6 +56,7 @@ class TransactionEditViewModel1 @Inject constructor(
     private val locationObserver: LocationObserver
 ) : ViewModel() {
     private val _id = savedStateHandle.getStateFlow("id", emptyGuid())
+    private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
     private val _duplicate = savedStateHandle.getStateFlow("duplicate", false)
     private val _date = savedStateHandle.getStateFlow("date", LocalDateTime.now())
     private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
@@ -84,6 +85,8 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _useLocation = savedStateHandle.getStateFlow("use-location", false)
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _location = savedStateHandle.getStateFlow<Location?>("location", null)
+    private val _memo = savedStateHandle.getStateFlow("memo", "")
+    private val _contact = savedStateHandle.getStateFlow("contact", "")
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
 
     val editMode = combine(_id, _duplicate) { id, duplicate -> id.isNotEmpty() && !duplicate }
@@ -174,8 +177,8 @@ class TransactionEditViewModel1 @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
     val confirmed = _confirmed
     val useLocation = _useLocation
-    var memoText by savedStateHandle.saveable { mutableStateOf("") }
-    var contactText by savedStateHandle.saveable { mutableStateOf("") }
+    val memoText = _memo
+    val contactText = _contact
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
 
@@ -186,31 +189,40 @@ class TransactionEditViewModel1 @Inject constructor(
 
     fun setDuplicate(value: Boolean) = savedStateHandle.set("duplicate", value)
 
+    private fun changed() = savedStateHandle.set("changed", true)
+
     fun setDate(value: LocalDate) {
         savedStateHandle["date"] = value.atTime(_date.value.toLocalTime())
+        changed()
     }
 
     fun setTime(value: LocalTime) {
         val date = _date.value
         savedStateHandle["date"] =
             date.toLocalDate().atTime(value.withSecond(date.second).withNano(date.nano))
+        changed()
     }
 
     var amount: BigDecimal
         get() = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO
         set(value) {
             savedStateHandle["amount"] = value
+            changed()
         }
 
     var accountId: UUID
         get() = savedStateHandle.get<UUID>("account") ?: emptyGuid()
-        set(value) = savedStateHandle.set("account", value)
+        set(value) {
+            savedStateHandle["account"] = value
+            changed()
+        }
 
     var categoryId: UUID?
         get() = savedStateHandle.get<UUID>("category")
         set(value) {
             savedStateHandle["category"] = value
             savedStateHandle["other-account"] = null
+            changed()
         }
 
     val preferredCategoryId
@@ -237,21 +249,29 @@ class TransactionEditViewModel1 @Inject constructor(
         set(value) {
             savedStateHandle["other-account"] = value
             savedStateHandle["category"] = null
+            changed()
         }
 
     fun clearCategory() {
         savedStateHandle["category"] = null
         savedStateHandle["other-account"] = null
+        changed()
         /// TODO: Clear splits
     }
 
     var receiverId: UUID?
         get() = savedStateHandle.get<UUID>("receiver")
-        set(value) = savedStateHandle.set("receiver", value)
+        set(value) {
+            savedStateHandle["receiver"] = value
+            changed()
+        }
 
     var projectId: UUID?
         get() = savedStateHandle.get<UUID>("project")
-        set(value) = savedStateHandle.set("project", value)
+        set(value) {
+            savedStateHandle["project"] = value
+            changed()
+        }
 
     val preferredProjectId
         get() = if (projectId == null) {
@@ -263,16 +283,35 @@ class TransactionEditViewModel1 @Inject constructor(
             }
         } else projectId
 
-    fun setUseLocation(value: Boolean) = savedStateHandle.set("use-location", value)
+    fun setUseLocation(value: Boolean) {
+        savedStateHandle["use-location"] = value
+        changed()
+    }
+
     fun setCanTrackLocation(value: Boolean) = savedStateHandle.set("can-track-location", value)
-    fun setConfirmed(value: Boolean) = savedStateHandle.set("confirmed", value)
+    fun setConfirmed(value: Boolean) {
+        savedStateHandle.set("confirmed", value)
+        changed()
+    }
+
+    fun setMemo(value: String) {
+        savedStateHandle["memo"] = value
+        changed()
+    }
+
+    fun setContact(value: String) {
+        savedStateHandle["contact"] = value
+        changed()
+    }
 
     fun addTag(value: String) {
         savedStateHandle["tags"] = _tags.value + listOf(value)
+        changed()
     }
 
     fun removeTag(value: String) {
         savedStateHandle["tags"] = _tags.value - setOf(value)
+        changed()
     }
 
     val useContacts = transactionPreferenceAccessor.useContacts
@@ -301,17 +340,18 @@ class TransactionEditViewModel1 @Inject constructor(
                 }
                 savedStateHandle["receiver"] = transaction?.receiverId
                 savedStateHandle["project"] = transaction?.projectId
-                savedStateHandle["use-location"] = transactionPreferenceAccessor.useLocationByDefault && id.isEmpty()
+                savedStateHandle["use-location"] =
+                    transactionPreferenceAccessor.useLocationByDefault && id.isEmpty()
                 savedStateHandle["can-track-location"] = false
                 savedStateHandle["confirmed"] = transaction?.isConfirmed ?: false
-                memoText = transaction?.memo ?: ""
-                contactText = transaction?.contact ?: ""
+                savedStateHandle["memo"] = transaction?.memo ?: ""
+                savedStateHandle["contact"] = transaction?.contact ?: ""
                 savedStateHandle["tags"] = database.tagDao.getTags(id)
             }
         }
 
         viewModelScope.launch {
-            combine(_canTrackLocation, _useLocation) {track, use -> track && use }
+            combine(_canTrackLocation, _useLocation) { track, use -> track && use }
                 .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
                 .filterNotNull()
                 .collect { savedStateHandle["location"] = it }
