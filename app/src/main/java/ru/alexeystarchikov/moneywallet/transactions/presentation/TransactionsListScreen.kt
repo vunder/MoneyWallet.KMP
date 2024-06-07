@@ -168,7 +168,7 @@ fun TransactionsListScreen(
                                 )
                             }
                         } else if (!searchMode) {
-                            Text(text = stringResource(id = getTitleResId))
+                            Text(text = stringResource(id = getTitleResId), softWrap = false)
                         }
                         AnimatedVisibility(visible = searchMode) {
                             val searchText by viewModel.searchText.collectAsState()
