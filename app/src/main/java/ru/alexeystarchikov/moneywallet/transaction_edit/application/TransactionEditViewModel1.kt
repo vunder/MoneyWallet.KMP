@@ -1,15 +1,14 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import android.location.Location
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
-import androidx.lifecycle.viewmodel.compose.saveable
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -34,6 +33,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalanc
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -45,7 +46,7 @@ import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
-@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class TransactionEditViewModel1 @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
@@ -290,7 +291,7 @@ class TransactionEditViewModel1 @Inject constructor(
 
     fun setCanTrackLocation(value: Boolean) = savedStateHandle.set("can-track-location", value)
     fun setConfirmed(value: Boolean) {
-        savedStateHandle.set("confirmed", value)
+        savedStateHandle["confirmed"] = value
         changed()
     }
 
@@ -315,6 +316,38 @@ class TransactionEditViewModel1 @Inject constructor(
     }
 
     val useContacts = transactionPreferenceAccessor.useContacts
+
+    /**
+     * Splits
+     */
+    private val _splits = MutableStateFlow<List<SplitUiModel>>(emptyList())
+    val splits = _splits
+        .map { it.toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
+
+    val splitsSum = combine(_accountFlow, _amount, _splits) { account, amount, splits ->
+        val sum = splits.sumOf { it.amount.value }
+
+        //Calculating extra
+        val extra = amount.subtract(sum)
+        val hasExtra = extra != BigDecimal.ZERO && extra.abs() > BigDecimal.valueOf(1e-6)
+
+        val exceeded = (amount > BigDecimal.ZERO && hasExtra && extra < BigDecimal.ZERO
+                || amount < BigDecimal.ZERO && hasExtra && extra > BigDecimal.ZERO)
+
+        when {
+            !hasExtra -> SplitSumAmount.Normal(account.currency.amountToText(sum))
+            exceeded -> SplitSumAmount.Exceed(
+                account.currency.amountToText(sum),
+                account.currency.amountToText(extra)
+            )
+
+            else -> SplitSumAmount.NotAssigned(
+                account.currency.amountToText(sum),
+                account.currency.amountToText(extra)
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), SplitSumAmount.Normal(""))
 
     init {
         viewModelScope.launch {
