@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -23,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -114,6 +116,7 @@ fun TransactionEditScreen(
                 when (page) {
                     0 -> {
                         TransactionEditParametersScreen(
+                            modifier = Modifier.fillMaxSize(),
                             viewModel = viewModel,
                             onAmountChangeRequest = onAmountChangeRequest,
                             onCategoryChangeRequest = onTransactionCategoryChangeRequest,
@@ -124,11 +127,16 @@ fun TransactionEditScreen(
                     }
 
                     1 -> {
-                        TransactionEditSplitScreen(viewModel = viewModel)
+                        TransactionEditSplitScreen(
+                            modifier = Modifier.fillMaxSize().padding(16.dp),
+                            viewModel = viewModel
+                        )
                     }
 
                     2 -> {
-                        TransactionEditRecurringScreen()
+                        TransactionEditRecurringScreen(
+                            modifier = Modifier.fillMaxSize()
+                        )
                     }
                 }
             }
