@@ -29,10 +29,11 @@ fun TimeComponent(
     onClick: () -> Unit
 ) {
     val c = MaterialTheme.colorScheme.onSurface
+    val clickModifier = remember { Modifier.clickable { onClick() } }
     Row(
         modifier = Modifier
             .focusable(true)
-            .clickable { onClick() }
+            .then(clickModifier)
             .drawBehind {
                 this.drawLine(
                     c,

@@ -78,7 +78,7 @@ fun TransactionEditSplitContent(
             }
         }
         LazyColumn {
-            items(items = splits) {
+            items(items = splits, key = { it.id }) {
                 Column(modifier = Modifier.padding(vertical = 16.dp)) {
                     Text(
                         text = it.category?.fullName ?: stringResource(id = R.string.EmptyText),
