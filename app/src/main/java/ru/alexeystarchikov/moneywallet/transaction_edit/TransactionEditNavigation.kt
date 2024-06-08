@@ -1,9 +1,13 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import android.Manifest
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -12,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -27,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSe
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditCategoryDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditProjectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
@@ -73,6 +79,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onAccountSelectRequest = { navController.navigate(TransactionEditScreen.AccountSelectScreen.route) },
             onProjectSelectRequest = { navController.navigate(TransactionEditScreen.ProjectSelectScreen.route) },
             onSplitProjectSelectRequest = { navController.navigate(TransactionEditScreen.ProjectSplitSelectScreen.route) },
+            onAddSplit = { navController.navigate(TransactionEditScreen.SplitEditScreen.route) },
             onGoBack = { navController.popBackStack() }
         )
     }
@@ -201,17 +208,30 @@ fun NavGraphBuilder.transactionEditNavigation(
         val receiversViewModel = hiltViewModel<ReceiversViewModel>()
         val receivers by receiversViewModel.receivers.collectAsState(initial = persistentListOf())
 
-        val permissions = rememberMultiplePermissionsState(
-            listOf(
+        var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
+        val locationPermission = rememberMultiplePermissionsState(
+            permissions = listOf(
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
-            )
+            ),
+            onPermissionsResult = { transactionEditViewModel.setCanTrackLocation(it.values.contains(true)) }
         )
-//        val canUseLocation by transactionEditViewModel.canTrackLocation().collectAsState()
-//        LaunchedEffect(canUseLocation) {
-//            if (canUseLocation && !permissions.allPermissionsGranted)
-//                permissions.launchMultiplePermissionRequest()
-//        }
+        LaunchedEffect(Unit) {
+            if (locationPermission.permissions.all { !it.status.isGranted } && locationPermission.shouldShowRationale) {
+                showLocationRationalDialog = true
+            } else if (locationPermission.permissions.any { it.status.isGranted })
+                transactionEditViewModel.setCanTrackLocation(true)
+        }
+        if (showLocationRationalDialog) {
+            LocationPermissionRationaleDialog(
+                onDismiss = { showLocationRationalDialog = false },
+                onRequest = {
+                    showLocationRationalDialog = false
+                    locationPermission.launchMultiplePermissionRequest()
+                },
+                onDeny = { showLocationRationalDialog = false }
+            )
+        }
 
         val closestReceivers by receiversViewModel.closestReceivers.collectAsState(initial = persistentListOf())
 
