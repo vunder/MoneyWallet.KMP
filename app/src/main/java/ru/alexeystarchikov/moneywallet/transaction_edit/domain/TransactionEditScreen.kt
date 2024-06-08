@@ -32,4 +32,5 @@ sealed class TransactionEditScreen(val route: String) {
     data object AddReceiverScreen : TransactionEditScreen("add-receiver")
     data object AmountScreen : TransactionEditScreen("transaction-amount")
     data object AmountSplitScreen : TransactionEditScreen("split-amount")
+    data object SplitEditScreen : TransactionEditScreen("split-edit")
 }

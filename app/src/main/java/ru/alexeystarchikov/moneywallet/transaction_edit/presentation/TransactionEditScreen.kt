@@ -6,6 +6,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -41,6 +42,7 @@ fun TransactionEditScreen(
     onAccountSelectRequest: () -> Unit,
     onProjectSelectRequest: () -> Unit,
     onSplitProjectSelectRequest: () -> Unit,
+    onAddSplit: () -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -64,6 +66,11 @@ fun TransactionEditScreen(
                 actions = {
                     IconButton(onClick = { /*TODO*/ }) {
                         Icon(Icons.Default.LocationOn, null)
+                    }
+                    if (pagerState.currentPage == 1) {
+                        IconButton(onClick = onAddSplit) {
+                            Icon(Icons.Default.Add, stringResource(id = R.string.new_item))
+                        }
                     }
                 }
             )

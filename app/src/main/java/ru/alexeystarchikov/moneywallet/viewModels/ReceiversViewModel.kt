@@ -2,12 +2,15 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import me.kosert.flowbus.GlobalBus
@@ -31,6 +34,7 @@ class ReceiversViewModel @Inject constructor(
     private val locationObserver: LocationObserver
 ) : ViewModel() {
     private val query = MutableStateFlow("")
+    private val _useLocation = MutableStateFlow(false)
 
     val receivers = query
         .flatMapLatest {
@@ -47,16 +51,19 @@ class ReceiversViewModel @Inject constructor(
 
     val closestReceivers = query
         .filter { it.isBlank() }
-        .flatMapLatest { locationObserver.locations }
-        .filterNotNull()
+        .flatMapLatest { _useLocation }
+        .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
         .map { location ->
-            database.receiverDao.getClosestReceivers(location.latitude, location.latitude)
+            if (location == null)
+                return@map persistentListOf<ReceiverUiModel>()
+
+            return@map database.receiverDao.getClosestReceivers(location.latitude, location.longitude)
                 .map {
                     val distance = getDistanceInMeters(
                         it.latitude,
                         it.longitude,
                         location.latitude,
-                        location.latitude
+                        location.longitude
                     )
                     if (distance < 1200)
                         ReceiverUiModel.MDistancedReceiverUiModel(
@@ -94,6 +101,8 @@ class ReceiversViewModel @Inject constructor(
 
     val activateReceiverSearch
         get() = preferenceAccessor.activateReceiverSearch
+
+    fun setUseLocation(value: Boolean) = _useLocation.update { value }
 
     private fun getDistanceInMeters(
         lat1: Double,

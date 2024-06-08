@@ -1,13 +1,9 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
-import android.Manifest
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -15,11 +11,9 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.combine
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -32,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSe
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditCategoryDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditProjectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
@@ -44,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
 
-@OptIn(ExperimentalPermissionsApi::class)
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
@@ -208,31 +200,13 @@ fun NavGraphBuilder.transactionEditNavigation(
         val receiversViewModel = hiltViewModel<ReceiversViewModel>()
         val receivers by receiversViewModel.receivers.collectAsState(initial = persistentListOf())
 
-        var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
-        val locationPermission = rememberMultiplePermissionsState(
-            permissions = listOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ),
-            onPermissionsResult = { transactionEditViewModel.setCanTrackLocation(it.values.contains(true)) }
-        )
         LaunchedEffect(Unit) {
-            if (locationPermission.permissions.all { !it.status.isGranted } && locationPermission.shouldShowRationale) {
-                showLocationRationalDialog = true
-            } else if (locationPermission.permissions.any { it.status.isGranted })
-                transactionEditViewModel.setCanTrackLocation(true)
+            combine(
+                transactionEditViewModel.useLocation,
+                transactionEditViewModel.canTrackLocation
+            ) { p1, p2 -> p1 && p2 }
+                .collect { receiversViewModel.setUseLocation(it) }
         }
-        if (showLocationRationalDialog) {
-            LocationPermissionRationaleDialog(
-                onDismiss = { showLocationRationalDialog = false },
-                onRequest = {
-                    showLocationRationalDialog = false
-                    locationPermission.launchMultiplePermissionRequest()
-                },
-                onDeny = { showLocationRationalDialog = false }
-            )
-        }
-
         val closestReceivers by receiversViewModel.closestReceivers.collectAsState(initial = persistentListOf())
 
         ReceiverSelectDialogContent(
@@ -250,8 +224,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     }
 
     dialog(route = TransactionEditScreen.AddReceiverScreen.route) { backStackEntry ->
-        val receiversViewModel =
-            hiltViewModel<ReceiversViewModel>(navController.previousBackStackEntry!!)
+        val receiversViewModel = hiltViewModel<ReceiversViewModel>()
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}")
         }

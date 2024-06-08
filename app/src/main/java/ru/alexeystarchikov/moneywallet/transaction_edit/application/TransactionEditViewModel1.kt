@@ -178,6 +178,7 @@ class TransactionEditViewModel1 @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
     val confirmed = _confirmed
     val useLocation = _useLocation
+    val canTrackLocation = _canTrackLocation
     val memoText = _memo
     val contactText = _contact
     val tags = _tags.map { it.toImmutableList() }
