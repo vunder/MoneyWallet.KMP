@@ -5,8 +5,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
@@ -24,7 +27,14 @@ fun MainNavigation(
     onGoBack: () -> Unit
 ) {
     NavHost(navController = navController, startDestination = "main") {
-        composable(route = "main") { backStackEntry ->
+        composable(
+            route = "main",
+            arguments = listOf(navArgument("tab") {
+                type = NavType.StringType
+                defaultValue = ""
+            }),
+            deepLinks = listOf(navDeepLink { uriPattern = "mwapp://main/{tab}" })
+        ) { backStackEntry ->
             val mainViewModel = hiltViewModel<MainViewModel>()
             val dashboardVM = hiltViewModel<DashboardViewModel>()
             val scheduleVM = hiltViewModel<ScheduledTransactionsViewModel>()
@@ -39,7 +49,8 @@ fun MainNavigation(
                 scheduleViewModel = scheduleVM,
                 budgetsViewModel = budgetsVM,
                 accountListViewModel = accountsVM,
-                accountGroupsViewModel = accountGroupsVM
+                accountGroupsViewModel = accountGroupsVM,
+                activeTab = backStackEntry.arguments?.getString("tab") ?: ""
             )
         }
 

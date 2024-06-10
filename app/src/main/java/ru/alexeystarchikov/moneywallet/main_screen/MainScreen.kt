@@ -27,6 +27,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -76,9 +77,14 @@ fun MainScreen(
     scheduleViewModel: ScheduledTransactionsViewModel,
     budgetsViewModel: BudgetsViewModel,
     accountListViewModel: AccountListViewModel,
-    accountGroupsViewModel: AccountGroupListViewModel
+    accountGroupsViewModel: AccountGroupListViewModel,
+    activeTab: String
 ) {
     val pagerState = rememberPagerState(pageCount = { 4 })
+    LaunchedEffect(activeTab) {
+        if (activeTab == "schedule")
+            pagerState.scrollToPage(2)
+    }
     val additionalActions =
         remember { mutableStateMapOf<Int, @Composable ColumnScope.() -> Unit>() }
 
