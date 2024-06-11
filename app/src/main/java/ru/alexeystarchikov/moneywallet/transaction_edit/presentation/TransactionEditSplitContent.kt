@@ -1,10 +1,14 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
@@ -30,15 +34,21 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
 import java.util.UUID
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TransactionEditSplitContent(
     modifier: Modifier = Modifier,
     transactionAmount: State<String>,
     sumAmount: State<SplitSumAmount>,
-    splits: ImmutableList<SplitUiModel>
+    splits: ImmutableList<SplitUiModel>,
+    onSplitClick: (SplitUiModel) -> Unit,
+    onSplitLongClick: (SplitUiModel) -> Unit,
 ) {
     Column(modifier = modifier) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             AmountInSplitsComponent(transactionAmount)
 
             Column(horizontalAlignment = Alignment.End) {
@@ -46,9 +56,19 @@ fun TransactionEditSplitContent(
                 SplitSumComponent(sumAmount)
             }
         }
+        Spacer(Modifier.size(8.dp))
         LazyColumn {
             items(items = splits, key = { it.id }) {
-                Column(modifier = Modifier.padding(vertical = 16.dp).animateItem()) {
+                val click = Modifier.combinedClickable(
+                    onClick = { onSplitClick(it) },
+                    onLongClick = { onSplitLongClick(it) }
+                )
+                Column(
+                    modifier = Modifier
+                        .then(click)
+                        .padding(vertical = 16.dp)
+                        .animateItem()
+                ) {
                     Text(
                         text = if (it.category is CategoryUiModel.Empty) stringResource(id = R.string.EmptyText) else it.category.fullName,
                         maxLines = 1,
@@ -123,7 +143,9 @@ private fun PreviewTransactionEditSplitContent() {
                     project = ProjectUiModel(UUID.randomUUID(), "Kids"),
                     memo = "Sweets"
                 )
-            )
+            ),
+            onSplitClick = {},
+            onSplitLongClick = {}
         )
     }
 }

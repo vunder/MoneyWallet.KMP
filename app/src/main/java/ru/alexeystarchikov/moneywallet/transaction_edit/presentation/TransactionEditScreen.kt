@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,6 +43,7 @@ fun TransactionEditScreen(
     onAccountSelectRequest: () -> Unit,
     onProjectSelectRequest: () -> Unit,
     onAddSplit: () -> Unit,
+    onEditSplit: (SplitUiModel) -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -126,7 +128,8 @@ fun TransactionEditScreen(
                     1 -> {
                         TransactionEditSplitScreen(
                             modifier = Modifier.fillMaxSize().padding(16.dp),
-                            viewModel = viewModel
+                            viewModel = viewModel,
+                            onSplitClick = onEditSplit
                         )
                     }
 

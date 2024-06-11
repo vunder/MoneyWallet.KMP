@@ -42,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
+import java.util.UUID
 
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
@@ -84,6 +85,9 @@ fun NavGraphBuilder.transactionEditNavigation(
             onProjectSelectRequest = { navController.navigate(TransactionEditScreen.ProjectSelectScreen.route) },
             onAddSplit = {
                 navController.navigate(TransactionEditScreen.SplitEditScreen.new(sourceAccount.value?.currency?.id))
+            },
+            onEditSplit = {
+                navController.navigate(TransactionEditScreen.SplitEditScreen.edit(it, sourceAccount.value?.currency?.id))
             },
             onGoBack = {
                 (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
@@ -287,11 +291,16 @@ fun NavGraphBuilder.transactionEditNavigation(
     }
 
     dialog(
-        route = TransactionEditScreen.SplitEditScreen.route + "?e={edit}&cid={category}&pid={project}&cur={currency}&a={amount}&m={memo}",
+        route = TransactionEditScreen.SplitEditScreen.route + "?e={edit}&sid={split}&cid={category}&pid={project}&cur={currency}&a={amount}&m={memo}",
         arguments = listOf(
             navArgument("edit") {
                 type = NavType.BoolType
                 defaultValue = false
+            },
+            navArgument("split") {
+                type = NavType.StringType
+                defaultValue = null
+                nullable = true
             },
             navArgument("category") {
                 type = NavType.StringType
@@ -321,6 +330,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     ) { backStackEntry ->
         val edit = backStackEntry.arguments?.getBoolean("edit") ?: false
+        val splitId = backStackEntry.arguments?.getString("split")?.toUUID() ?: UUID.randomUUID()
         val categoryId = backStackEntry.arguments?.getString("category")?.toUUID()
         val projectId = backStackEntry.arguments?.getString("project")?.toUUID()
         val currencyId = backStackEntry.arguments?.getString("currency")?.toUUID()
@@ -372,14 +382,13 @@ fun NavGraphBuilder.transactionEditNavigation(
             onDismiss = { navController.popBackStack() },
             onSave = {
                 val categoryValue = splitEditViewModel.category.value
-                if (!edit) {
-                    transactionEditViewModel.addSplit(
-                        if (categoryValue !is CategoryUiModel.Empty) categoryValue.id else null,
-                        splitEditViewModel.project.value?.id,
-                        splitEditViewModel.amount.value,
-                        splitEditViewModel.memo.value
-                    )
-                }
+                transactionEditViewModel.addSplit(
+                    splitId,
+                    if (categoryValue !is CategoryUiModel.Empty) categoryValue.id else null,
+                    splitEditViewModel.project.value?.id,
+                    splitEditViewModel.amount.value,
+                    splitEditViewModel.memo.value
+                )
                 navController.popBackStack()
             }
         )

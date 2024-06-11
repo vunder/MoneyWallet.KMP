@@ -348,7 +348,7 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), SplitSumAmount.Normal(""))
 
-    fun addSplit(categoryId: UUID?, projectId: UUID?, amount: BigDecimal, memo: String) {
+    fun addSplit(splitId: UUID, categoryId: UUID?, projectId: UUID?, amount: BigDecimal, memo: String) {
         viewModelScope.launch {
             val category = categoryId?.let { database.categoryDao[it] }
             val project = projectId?.let { database.projectDao[it] }
@@ -358,7 +358,7 @@ class TransactionEditViewModel1 @Inject constructor(
                     SplitDataModel(
                         SplitState.Add,
                         SplitUiModel(
-                            UUID.randomUUID(),
+                            splitId,
                             categoryUiModelFactory.from(category),
                             project?.let { ProjectUiModel(it.id, it.fullName ?: it.name) },
                             if (amount > BigDecimal.ZERO || amount.abs().toDouble() < 1e-6)
@@ -370,6 +370,7 @@ class TransactionEditViewModel1 @Inject constructor(
                     )
                 )
             }
+            changed()
         }
     }
 

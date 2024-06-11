@@ -1,7 +1,8 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
+import android.net.Uri
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import java.util.UUID
@@ -57,9 +58,34 @@ sealed class TransactionEditScreen(val route: String) {
     data object SplitEditScreen : TransactionEditScreen("split-edit") {
         fun new(currencyId: UUID?) = buildString {
             append(route)
-            if (currencyId!=null) {
+            if (currencyId != null) {
                 append("?cur=")
                 append(currencyId.asString())
+            }
+        }
+
+        fun edit(split: SplitUiModel, currencyId: UUID?) = buildString {
+            append(route)
+            append("?e=true")
+            append("&sid=")
+            append(split.id.asString())
+            if (split.category !is CategoryUiModel.Empty) {
+                append("&cid=")
+                append(split.category.id.asString())
+            }
+            if (split.project != null) {
+                append("&pid=")
+                append(split.project.id.asString())
+            }
+            if (currencyId != null) {
+                append("&cur=")
+                append(currencyId.asString())
+            }
+            append("&a=")
+            append(Uri.encode("${split.amount.value.unscaledValue()}|${split.amount.value.scale()}"))
+            if (split.memo.isNotBlank()) {
+                append("&m=")
+                append(split.memo)
             }
         }
     }
