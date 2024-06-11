@@ -22,12 +22,13 @@ fun AccountConsiderComponent(
     onValueChange: (Boolean) -> Unit
 ) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .selectable(
                 role = Role.Switch,
                 selected = value,
                 onClick = { onValueChange(!value) }
-            ),
+            )
+            .then(modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Switch(checked = value, onCheckedChange = null)

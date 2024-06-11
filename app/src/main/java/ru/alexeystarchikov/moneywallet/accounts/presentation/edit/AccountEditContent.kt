@@ -209,16 +209,14 @@ fun AccountEditContent(
             color = MaterialTheme.colorScheme.onSurface
         )
         if (!isNew) {
-            Spacer(Modifier.size(8.dp))
             AccountOpenComponent(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 value = isOpen,
                 onValueChange = onOpenChange
             )
         }
-        Spacer(Modifier.size(8.dp))
         AccountConsiderComponent(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             value = consider,
             onValueChange = onConsiderChange
         )
