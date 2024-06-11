@@ -41,7 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
@@ -273,6 +275,7 @@ fun TransactionsListScreen(
             }
         }
     ) { innerPaddings ->
+        val haptics = LocalHapticFeedback.current
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
 
         TransactionsListContent(
@@ -294,6 +297,7 @@ fun TransactionsListScreen(
                 }
             },
             onItemLongClick = { id ->
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 if (selectedState.contains(id))
                     selectedState.remove(id)
                 else
