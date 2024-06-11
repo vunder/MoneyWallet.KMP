@@ -46,7 +46,8 @@ fun AccountImage(item: AccountUiModel, dbSize: Int = 64) {
             modifier = Modifier.size(dbSize.dp),
             painter = painterResource(id = item.type.getImageResource()),
             contentScale = ContentScale.Fit,
-            contentDescription = null
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
         )
     }
 }
