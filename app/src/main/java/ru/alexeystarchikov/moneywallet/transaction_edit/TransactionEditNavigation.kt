@@ -326,11 +326,14 @@ fun NavGraphBuilder.transactionEditNavigation(
         val memoValue = backStackEntry.arguments?.getString("memo") ?: ""
 
         val splitEditViewModel = hiltViewModel<SplitEditViewModel>(backStackEntry)
-        splitEditViewModel.setCategoryId(categoryId)
-        splitEditViewModel.setProjectId(projectId)
-        splitEditViewModel.setCurrencyId(currencyId)
-        splitEditViewModel.setAmount(amount)
-        splitEditViewModel.setMemo(memoValue)
+        if (!backStackEntry.savedStateHandle.contains("foo")) {
+            splitEditViewModel.setCategoryId(categoryId)
+            splitEditViewModel.setProjectId(projectId)
+            splitEditViewModel.setCurrencyId(currencyId)
+            splitEditViewModel.setAmount(amount)
+            splitEditViewModel.setMemo(memoValue)
+            backStackEntry.savedStateHandle["foo"] = true
+        }
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
 
@@ -401,13 +404,14 @@ fun NavGraphBuilder.transactionEditNavigation(
         val amountViewModel = hiltViewModel<AmountViewModel>()
         val splitEditViewModel =
             hiltViewModel<SplitEditViewModel>(navController.previousBackStackEntry!!)
-        val amount by splitEditViewModel.amount.collectAsState()
+        val amount by splitEditViewModel.amount.collectAsState(BigDecimal.ZERO)
         val currencyId by splitEditViewModel.currencyId.collectAsState(initial = null)
+        val category by splitEditViewModel.category.collectAsState()
 
         amountViewModel.setup(
             amount = amount,
             currencyId = currencyId ?: emptyGuid(),
-            isNegative = amount < BigDecimal.ZERO,
+            isNegative = category !is CategoryUiModel.IncomeCategoryUiModel || amount < BigDecimal.ZERO,
             signUsage = NegativeSignUsage.DontCare
         )
 

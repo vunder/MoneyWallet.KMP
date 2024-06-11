@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,7 +37,7 @@ fun ShortcutEditPreferencesContent(
     modifier: Modifier = Modifier,
     shortTitleText: MutableState<String>,
     longTitleText: MutableState<String>,
-    amountText: String,
+    amountText: State<String>,
     onAmountChangeRequest: () -> Unit,
     categoryText: String?,
     onCategoryChangeRequest: () -> Unit,
@@ -157,7 +158,7 @@ private fun PreviewShortcutEditPreferencesContent() {
         ShortcutEditPreferencesContent(
             shortTitleText = remember { mutableStateOf("Short") },
             longTitleText = remember { mutableStateOf("Long long long") },
-            amountText = "$100.43",
+            amountText = remember { mutableStateOf("$100.43") },
             onAmountChangeRequest = {},
             categoryText = "Cat1:Cat2",
             onCategoryChangeRequest = {},

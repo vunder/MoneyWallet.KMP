@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
@@ -42,7 +44,9 @@ class SplitEditViewModel @Inject constructor(
         savedStateHandle.set("curId", value ?: database.currencyDao.main()?.id)
 
     fun setCurrencyId(value: UUIDTypeConverter) = savedStateHandle.set("curId", value)
-    fun setAmount(value: BigDecimal) = savedStateHandle.set("a", value)
+    fun setAmount(value: BigDecimal) {
+        savedStateHandle.set("a", value)
+    }
     fun setMemo(value: String) = savedStateHandle.set("m", value)
 
     val category = _cid.map { database.categoryDao[it] }

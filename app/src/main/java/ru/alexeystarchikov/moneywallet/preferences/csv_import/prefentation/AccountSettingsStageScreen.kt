@@ -90,7 +90,7 @@ fun AccountSettingsStageScreen(
                 onCurrencyChange = { viewModel.setAccountCurrency(item.sourceName, it) },
                 description = item.description,
                 onDescriptionChange = { viewModel.setAccountDescription(item.sourceName, it) },
-                balanceText = item.currency.amountToText(item.startBalance),
+                balanceText = remember { mutableStateOf(item.currency.amountToText(item.startBalance)) },
                 onBalanceClick = {
                     accountName = item.sourceName
                     amountCurrency = item.currency.id

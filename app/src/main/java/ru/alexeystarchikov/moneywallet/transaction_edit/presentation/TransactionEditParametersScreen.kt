@@ -53,7 +53,7 @@ fun TransactionEditParametersScreen(
 ) {
     val date = viewModel.date.collectAsState()
     val account by viewModel.account.collectAsState()
-    val amountText by viewModel.amountText.collectAsState()
+    val amountText = viewModel.amountText.collectAsState()
     val category by viewModel.category.collectAsState()
     val receiver by viewModel.receiver.collectAsState()
     val project by viewModel.project.collectAsState()

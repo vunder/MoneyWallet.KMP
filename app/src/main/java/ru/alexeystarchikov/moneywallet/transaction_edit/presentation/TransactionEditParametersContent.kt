@@ -46,7 +46,7 @@ fun TransactionEditParametersContent(
     date: State<TransactionDate>,
     onDateClick: () -> Unit,
     onTimeClick: () -> Unit,
-    amountText: String,
+    amountText: State<String>,
     onAmountChangeRequest: () -> Unit,
     category: CategoryData?,
     onCategoryChangeRequest: () -> Unit,
@@ -187,7 +187,7 @@ private fun PreviewTransactionEditParametersContent() {
             },
             onDateClick = {},
             onTimeClick = {},
-            amountText = "$100.43",
+            amountText = remember { mutableStateOf("$100.43") },
             onAmountChangeRequest = {},
             category = CategoryData.Category(
                 CategoryUiModel.ExpenseCategoryUiModel(

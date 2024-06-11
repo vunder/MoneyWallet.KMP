@@ -9,6 +9,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -20,7 +23,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun AmountComponent(
-    amountText: String,
+    amountText: State<String>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     @StringRes titleResId: Int = R.string.AmountText
@@ -44,7 +47,7 @@ fun AmountComponent(
             onClick = onClick
         ) {
             Text(
-                text = amountText,
+                text = amountText.value,
                 textAlign = TextAlign.Start,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyMedium,
@@ -59,6 +62,6 @@ fun AmountComponent(
 @Composable
 private fun PreviewAmountComponent() {
     AppTheme {
-        AmountComponent("$100.43", {})
+        AmountComponent(remember { mutableStateOf("$100.43") }, {})
     }
 }
