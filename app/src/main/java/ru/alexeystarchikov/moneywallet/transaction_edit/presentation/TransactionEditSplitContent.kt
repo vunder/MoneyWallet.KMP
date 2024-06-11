@@ -48,9 +48,9 @@ fun TransactionEditSplitContent(
         }
         LazyColumn {
             items(items = splits, key = { it.id }) {
-                Column(modifier = Modifier.padding(vertical = 16.dp)) {
+                Column(modifier = Modifier.padding(vertical = 16.dp).animateItem()) {
                     Text(
-                        text = it.category?.fullName ?: stringResource(id = R.string.EmptyText),
+                        text = if (it.category is CategoryUiModel.Empty) stringResource(id = R.string.EmptyText) else it.category.fullName,
                         maxLines = 1,
                         softWrap = false,
                         fontSize = 24.sp

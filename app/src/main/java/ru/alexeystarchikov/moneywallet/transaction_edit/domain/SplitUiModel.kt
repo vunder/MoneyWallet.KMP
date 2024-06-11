@@ -9,7 +9,7 @@ import java.util.UUID
 @Immutable
 data class SplitUiModel(
     val id: UUID,
-    val category: CategoryUiModel? = null,
+    val category: CategoryUiModel = CategoryUiModel.Empty,
     val project: ProjectUiModel? = null,
     val amount: Amount,
     val memo: String = ""

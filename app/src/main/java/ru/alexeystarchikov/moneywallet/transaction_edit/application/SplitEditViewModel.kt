@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
 import java.math.BigDecimal
 import java.util.UUID
@@ -19,7 +20,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SplitEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val categoryUiModelFactory: CategoryUiModelFactory
 ) : ViewModel() {
     private val _cid = savedStateHandle.getStateFlow<UUID?>("cid", null)
     private val _pid = savedStateHandle.getStateFlow<UUID?>("pid", null)
@@ -44,14 +46,7 @@ class SplitEditViewModel @Inject constructor(
     fun setMemo(value: String) = savedStateHandle.set("m", value)
 
     val category = _cid.map { database.categoryDao[it] }
-        .map {
-            if (it == null)
-                return@map CategoryUiModel.Empty
-            if (it.isIncome)
-                CategoryUiModel.IncomeCategoryUiModel(it.id, it.name, it.name, it.fullName ?: "")
-            else
-                CategoryUiModel.ExpenseCategoryUiModel(it.id, it.name, it.name, it.fullName ?: "")
-        }
+        .map { categoryUiModelFactory.from(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), CategoryUiModel.Empty)
 
     val project = _pid.map { database.projectDao[it] }

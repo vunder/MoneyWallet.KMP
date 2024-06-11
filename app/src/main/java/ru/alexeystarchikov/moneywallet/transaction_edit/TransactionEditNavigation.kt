@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
-import android.app.Activity
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -372,7 +371,15 @@ fun NavGraphBuilder.transactionEditNavigation(
             onMemoChange = splitEditViewModel::setMemo,
             onDismiss = { navController.popBackStack() },
             onSave = {
-                ///TODO: Add split to TransactionEditViewModel1
+                val categoryValue = splitEditViewModel.category.value
+                if (!edit) {
+                    transactionEditViewModel.addSplit(
+                        if (categoryValue !is CategoryUiModel.Empty) categoryValue.id else null,
+                        splitEditViewModel.project.value?.id,
+                        splitEditViewModel.amount.value,
+                        splitEditViewModel.memo.value
+                    )
+                }
                 navController.popBackStack()
             }
         )

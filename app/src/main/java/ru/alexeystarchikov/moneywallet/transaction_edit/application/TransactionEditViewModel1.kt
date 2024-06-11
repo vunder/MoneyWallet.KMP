@@ -17,12 +17,15 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -33,6 +36,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalanc
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
@@ -54,7 +59,8 @@ class TransactionEditViewModel1 @Inject constructor(
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
-    private val locationObserver: LocationObserver
+    private val locationObserver: LocationObserver,
+    private val categoryUiModelFactory: CategoryUiModelFactory
 ) : ViewModel() {
     private val _id = savedStateHandle.getStateFlow("id", emptyGuid())
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
@@ -124,22 +130,7 @@ class TransactionEditViewModel1 @Inject constructor(
     val category = combine(_categoryId, _otherAccountId) { categoryId, accountId ->
         if (categoryId != null) {
             database.categoryDao[categoryId]?.let { category ->
-                CategoryData.Category(
-                    if (category.isIncome)
-                        CategoryUiModel.IncomeCategoryUiModel(
-                            category.id,
-                            category.name,
-                            category.name,
-                            category.fullName ?: ""
-                        )
-                    else
-                        CategoryUiModel.ExpenseCategoryUiModel(
-                            category.id,
-                            category.name,
-                            category.name,
-                            category.fullName ?: ""
-                        )
-                )
+                CategoryData.Category(categoryUiModelFactory.from(category))
             }
         } else if (accountId != null) {
             val otherAccount = database.accountRepo.allWithCurrencyAndBalance.first()
@@ -193,7 +184,7 @@ class TransactionEditViewModel1 @Inject constructor(
     fun setDuplicate(value: Boolean) = savedStateHandle.set("duplicate", value)
 
     private fun changed() = savedStateHandle.set("changed", true)
-    fun discardChanges() =  savedStateHandle.set("changed", false)
+    fun discardChanges() = savedStateHandle.set("changed", false)
 
     fun setDate(value: LocalDate) {
         savedStateHandle["date"] = value.atTime(_date.value.toLocalTime())
@@ -323,12 +314,17 @@ class TransactionEditViewModel1 @Inject constructor(
     /**
      * Splits
      */
-    private val _splits = MutableStateFlow<List<SplitUiModel>>(emptyList())
+    private val _splits = MutableStateFlow<List<SplitDataModel>>(emptyList())
     val splits = _splits
-        .map { it.toImmutableList() }
+        .map { list ->
+            list
+                .filter { it.state != SplitState.Delete }
+                .map { it.item }
+                .toImmutableList()
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
-    val splitsSum = combine(_accountFlow, _amount, _splits) { account, amount, splits ->
+    val splitsSum = combine(_accountFlow, _amount, splits) { account, amount, splits ->
         val sum = splits.sumOf { it.amount.value }
 
         //Calculating extra
@@ -347,10 +343,35 @@ class TransactionEditViewModel1 @Inject constructor(
 
             else -> SplitSumAmount.NotAssigned(
                 account.currency.amountToText(sum),
-                account.currency.amountToText(extra)
+                account.currency.amountToText(extra.abs())
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), SplitSumAmount.Normal(""))
+
+    fun addSplit(categoryId: UUID?, projectId: UUID?, amount: BigDecimal, memo: String) {
+        viewModelScope.launch {
+            val category = categoryId?.let { database.categoryDao[it] }
+            val project = projectId?.let { database.projectDao[it] }
+            val currency = _accountFlow.first().currency
+            _splits.update { value ->
+                value + listOf(
+                    SplitDataModel(
+                        SplitState.Add,
+                        SplitUiModel(
+                            UUID.randomUUID(),
+                            categoryUiModelFactory.from(category),
+                            project?.let { ProjectUiModel(it.id, it.fullName ?: it.name) },
+                            if (amount > BigDecimal.ZERO || amount.abs().toDouble() < 1e-6)
+                                Amount.IncomeAmount(currency.amountToText(amount), amount)
+                            else
+                                Amount.ExpenseAmount(currency.amountToText(amount), amount),
+                            memo
+                        )
+                    )
+                )
+            }
+        }
+    }
 
     init {
         viewModelScope.launch {
