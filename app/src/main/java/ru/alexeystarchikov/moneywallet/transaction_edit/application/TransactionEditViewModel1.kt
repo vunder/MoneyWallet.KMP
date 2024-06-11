@@ -183,6 +183,7 @@ class TransactionEditViewModel1 @Inject constructor(
     val contactText = _contact
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
+    val hasChanges = _hasChanges
 
     fun setId(value: UUID) {
         setDuplicate(false)
@@ -192,6 +193,7 @@ class TransactionEditViewModel1 @Inject constructor(
     fun setDuplicate(value: Boolean) = savedStateHandle.set("duplicate", value)
 
     private fun changed() = savedStateHandle.set("changed", true)
+    fun discardChanges() =  savedStateHandle.set("changed", false)
 
     fun setDate(value: LocalDate) {
         savedStateHandle["date"] = value.atTime(_date.value.toLocalTime())
