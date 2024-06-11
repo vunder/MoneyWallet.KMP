@@ -338,7 +338,7 @@ class TransactionEditViewModel1 @Inject constructor(
             !hasExtra -> SplitSumAmount.Normal(account.currency.amountToText(sum))
             exceeded -> SplitSumAmount.Exceed(
                 account.currency.amountToText(sum),
-                account.currency.amountToText(extra)
+                account.currency.amountToText(extra.abs())
             )
 
             else -> SplitSumAmount.NotAssigned(
