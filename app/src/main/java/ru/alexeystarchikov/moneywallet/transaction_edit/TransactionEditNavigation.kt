@@ -28,14 +28,18 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditProjectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.SplitEditDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
+import java.math.BigInteger
+import java.util.UUID
 
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
@@ -60,18 +64,18 @@ fun NavGraphBuilder.transactionEditNavigation(
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(backStackEntry)
         transactionEditViewModel.setId(transactionId)
         transactionEditViewModel.setDuplicate(duplicate)
+        val sourceAccount = transactionEditViewModel.sourceAccount.collectAsState(initial = null)
 
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
             onAmountChangeRequest = { navController.navigate(TransactionEditScreen.AmountScreen.route) },
-            onAmountSplitChangeRequest = { navController.navigate(TransactionEditScreen.AmountSplitScreen.route) },
             onTransactionCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategoryTransactionSelectScreen.route) },
-            onSplitCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategorySplitSelectScreen.route) },
             onReceiverChangeRequest = { navController.navigate(TransactionEditScreen.ReceiverSelectScreen.route) },
             onAccountSelectRequest = { navController.navigate(TransactionEditScreen.AccountSelectScreen.route) },
             onProjectSelectRequest = { navController.navigate(TransactionEditScreen.ProjectSelectScreen.route) },
-            onSplitProjectSelectRequest = { navController.navigate(TransactionEditScreen.ProjectSplitSelectScreen.route) },
-            onAddSplit = { navController.navigate(TransactionEditScreen.SplitEditScreen.route) },
+            onAddSplit = {
+                navController.navigate(TransactionEditScreen.SplitEditScreen.new(sourceAccount.value?.currency?.id))
+            },
             onGoBack = { navController.popBackStack() }
         )
     }
@@ -266,6 +270,152 @@ fun NavGraphBuilder.transactionEditNavigation(
             onDismiss = { navController.popBackStack() },
             onAmountSelected = {
                 transactionEditViewModel.amount = amountViewModel.currentNumber
+                navController.popBackStack()
+            }
+        )
+    }
+
+    dialog(
+        route = TransactionEditScreen.SplitEditScreen.route + "?e={edit}&sid={split}&cid={category}&pid={project}&cur={currency}&a={amount}&m={memo}",
+        arguments = listOf(
+            navArgument("edit") {
+                type = NavType.BoolType
+                defaultValue = false
+            },
+            navArgument("split") {
+                type = NavType.StringType
+                defaultValue = null
+                nullable = true
+            },
+            navArgument("category") {
+                type = NavType.StringType
+                defaultValue = null
+                nullable = true
+            },
+            navArgument("project") {
+                type = NavType.StringType
+                defaultValue = null
+                nullable = true
+            },
+            navArgument("currency") {
+                type = NavType.StringType
+                defaultValue = null
+                nullable = true
+            },
+            navArgument("amount") {
+                type = NavType.StringType
+                defaultValue = null
+                nullable = true
+            },
+            navArgument("memo") {
+                type = NavType.StringType
+                defaultValue = null
+                nullable = true
+            }
+        )
+    ) { backStackEntry ->
+        val edit = backStackEntry.arguments?.getBoolean("edit") ?: false
+        val splitId = backStackEntry.arguments?.getString("split")?.toUUID() ?: UUID.randomUUID()
+        val categoryId = backStackEntry.arguments?.getString("category")?.toUUID()
+        val projectId = backStackEntry.arguments?.getString("project")?.toUUID()
+        val currencyId = backStackEntry.arguments?.getString("currency")?.toUUID()
+        val amount = backStackEntry.arguments?.getString("amount")?.let {
+            val parts = it.split('|')
+            BigDecimal(BigInteger(parts[0]), parts[1].toInt())
+        } ?: BigDecimal.ZERO
+        val memoValue = backStackEntry.arguments?.getString("memo") ?: ""
+
+        val splitEditViewModel = hiltViewModel<SplitEditViewModel>(backStackEntry)
+        splitEditViewModel.setCategoryId(categoryId)
+        splitEditViewModel.setProjectId(projectId)
+        splitEditViewModel.setCurrencyId(currencyId)
+        splitEditViewModel.setAmount(amount)
+        splitEditViewModel.setMemo(memoValue)
+        val transactionEditViewModel =
+            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
+
+        val category = splitEditViewModel.category.collectAsState()
+        val project = splitEditViewModel.project.collectAsState()
+        val amountText = splitEditViewModel.amountText.collectAsState()
+        val memo = splitEditViewModel.memo.collectAsState()
+
+        SplitEditDialogContent(
+            isNew = !edit,
+            category,
+            onCategoryClick = {
+                navController.navigate(
+                    TransactionEditScreen.CategorySplitSelectScreen.route(
+                        category.value.id
+                    )
+                )
+            },
+            onCategoryClear = { splitEditViewModel.setCategoryId(null) },
+            project,
+            onProjectClick = {
+                navController.navigate(
+                    TransactionEditScreen.ProjectSplitSelectScreen.route(project.value?.id)
+                )
+            },
+            onProjectClear = { splitEditViewModel.setProjectId(null) },
+            amount = amountText,
+            onAmountClick = { navController.navigate(TransactionEditScreen.AmountSplitScreen.route) },
+            memo,
+            onMemoChange = splitEditViewModel::setMemo,
+            onDismiss = { navController.popBackStack() },
+            onSave = {
+                ///TODO: Add split to TransactionEditViewModel1
+                navController.popBackStack()
+            }
+        )
+    }
+
+    dialog(
+        route = TransactionEditScreen.CategorySplitSelectScreen.route + "?category={category}",
+        arguments = listOf(navArgument("category") {
+            type = NavType.StringType
+            defaultValue = null
+            nullable = true
+        })
+    ) { backStackEntry ->
+        val categoryId = backStackEntry.arguments?.getString("category")?.toUUID()
+
+        val splitEditViewModel =
+            hiltViewModel<SplitEditViewModel>(navController.previousBackStackEntry!!)
+
+        val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
+        val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
+
+        CategoryAndAccountSelectDialogContent(
+            categories = categories,
+            onFilterChange = categoriesViewModel::setFilter,
+            onCategorySelect = {
+                splitEditViewModel.setCategoryId(it.id, it is CategoryUiModel.IncomeCategoryUiModel)
+                navController.popBackStack()
+            },
+            searchActive = categoriesViewModel.activateCategorySearch,
+            selectedCategory = categoryId,
+        )
+    }
+
+    dialog(route = TransactionEditScreen.AmountSplitScreen.route) {
+        val amountViewModel = hiltViewModel<AmountViewModel>()
+        val splitEditViewModel =
+            hiltViewModel<SplitEditViewModel>(navController.previousBackStackEntry!!)
+        val amount by splitEditViewModel.amount.collectAsState()
+        val currencyId by splitEditViewModel.currencyId.collectAsState(initial = null)
+
+        amountViewModel.setup(
+            amount = amount,
+            currencyId = currencyId ?: emptyGuid(),
+            isNegative = amount < BigDecimal.ZERO,
+            signUsage = NegativeSignUsage.DontCare
+        )
+
+        AmountSelectDialogContent(
+            viewModel = amountViewModel,
+            onDismiss = { navController.popBackStack() },
+            onAmountSelected = {
+                splitEditViewModel.setAmount(amountViewModel.currentNumber)
                 navController.popBackStack()
             }
         )

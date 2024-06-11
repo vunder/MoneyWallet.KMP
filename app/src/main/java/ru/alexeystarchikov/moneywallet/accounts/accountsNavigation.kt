@@ -50,15 +50,6 @@ import java.math.MathContext
 fun NavGraphBuilder.accountsNavigation(
     navController: NavHostController
 ) {
-    composable(route = AccountsScreen.AccountsAndGroupsList.route) {
-//        AccountsScreen(
-//            viewModel = accountListViewModel,
-//            groupsViewModel = accountGroupsViewModel,
-//            additionalActions = additionalActions,
-//            onCloseMenu = {}
-//        )
-    }
-
     composable(
         route = AccountsScreen.AccountEdit.route + "/{accountId}",
         arguments = listOf(navArgument("accountId") { type = NavType.StringType })

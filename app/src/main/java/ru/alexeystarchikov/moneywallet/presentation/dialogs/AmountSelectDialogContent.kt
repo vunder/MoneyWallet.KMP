@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import android.view.KeyEvent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,26 +46,42 @@ fun AmountSelectDialogContent(
 ) {
     val history by viewModel.history().collectAsState()
     val currentNumber by viewModel.currentNumberText().collectAsState()
-    AmountSelectDialogContentInternal(
-        historyText = history,
-        resultText = currentNumber,
-        hasDecimals = viewModel.canHaveDecimalsFlow,
-        onDigit = { viewModel.inputNumber(it) },
-        onSeparator = { viewModel.separator() },
-        onSignChange = { viewModel.sign() },
-        onClear = { viewModel.reset() },
-        onBackspace = { viewModel.back() },
-        onDivide = { viewModel.divide() },
-        onMultiply = { viewModel.multiply() },
-        onSubtract = { viewModel.minus() },
-        onAdd = { viewModel.plus() },
-        onCalculate = { viewModel.equals() },
-        onDismiss = onDismiss,
-        onAmountSelected = {
-            viewModel.equals()
-            onAmountSelected()
+
+    Surface {
+        Column(Modifier.padding(16.dp)) {
+            AmountSelectDialogContentInternal(
+                historyText = history,
+                resultText = currentNumber,
+                hasDecimals = viewModel.canHaveDecimalsFlow,
+                onDigit = { viewModel.inputNumber(it) },
+                onSeparator = { viewModel.separator() },
+                onSignChange = { viewModel.sign() },
+                onClear = { viewModel.reset() },
+                onBackspace = { viewModel.back() },
+                onDivide = { viewModel.divide() },
+                onMultiply = { viewModel.multiply() },
+                onSubtract = { viewModel.minus() },
+                onAdd = { viewModel.plus() },
+                onCalculate = { viewModel.equals() },
+                onDismiss = onDismiss,
+                onAmountSelected = {
+                    viewModel.equals()
+                    onAmountSelected()
+                }
+            )
+
+            Spacer(Modifier.size(16.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.dialog_cancel)) }
+
+                TextButton(onClick = onAmountSelected) { Text(stringResource(id = R.string.dialog_ok)) }
+            }
         }
-    )
+    }
 }
 
 @Composable
@@ -89,8 +107,6 @@ private fun AmountSelectDialogContentInternal(
     LazyVerticalGrid(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(top = 16.dp, start = 16.dp, end = 16.dp)
             .onKeyEvent { event ->
                 if (event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN)
                     return@onKeyEvent false
@@ -197,13 +213,6 @@ private fun AmountSelectDialogContentInternal(
 
         item(span = { GridItemSpan(4) }) {
             Spacer(modifier = Modifier.size(16.dp))
-        }
-        item {}
-        item(span = { GridItemSpan(2) }) {
-            TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.dialog_cancel)) }
-        }
-        item {
-            TextButton(onClick = onAmountSelected) { Text(stringResource(id = R.string.dialog_ok)) }
         }
     }
 

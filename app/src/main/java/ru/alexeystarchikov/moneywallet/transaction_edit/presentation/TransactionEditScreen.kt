@@ -37,13 +37,10 @@ fun TransactionEditScreen(
     modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
     onAmountChangeRequest: () -> Unit,
-    onAmountSplitChangeRequest: () -> Unit,
     onTransactionCategoryChangeRequest: () -> Unit,
-    onSplitCategoryChangeRequest: () -> Unit,
     onReceiverChangeRequest: () -> Unit,
     onAccountSelectRequest: () -> Unit,
     onProjectSelectRequest: () -> Unit,
-    onSplitProjectSelectRequest: () -> Unit,
     onAddSplit: () -> Unit,
     onGoBack: () -> Unit
 ) {
