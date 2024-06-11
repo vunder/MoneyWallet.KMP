@@ -400,6 +400,34 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
+    dialog(
+        route = TransactionEditScreen.ProjectSplitSelectScreen.route + "?project={project}",
+        arguments = listOf(navArgument("project") {
+            type = NavType.StringType
+            defaultValue = null
+            nullable = true
+        })
+    ) { backStackEntry ->
+        val projectId = backStackEntry.arguments?.getString("project")?.toUUID()
+
+        val splitEditViewModel =
+            hiltViewModel<SplitEditViewModel>(navController.previousBackStackEntry!!)
+
+        val projectsViewModel = hiltViewModel<ProjectsViewModel>()
+        val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
+
+        ProjectSelectDialogContent(
+            projects = projects,
+            scrollToItem = projectId,
+            onQueryChange = projectsViewModel::setQuery,
+            onSelected = {
+                splitEditViewModel.setProjectId(it.id)
+                navController.popBackStack()
+            },
+            isSearchActive = projectsViewModel.activateProjectSearch
+        )
+    }
+
     dialog(route = TransactionEditScreen.AmountSplitScreen.route) {
         val amountViewModel = hiltViewModel<AmountViewModel>()
         val splitEditViewModel =
