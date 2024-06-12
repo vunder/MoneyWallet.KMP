@@ -217,6 +217,7 @@ class TransactionEditViewModel1 @Inject constructor(
         set(value) {
             savedStateHandle["category"] = value
             savedStateHandle["other-account"] = null
+            clearSplits()
             changed()
         }
 
@@ -244,14 +245,15 @@ class TransactionEditViewModel1 @Inject constructor(
         set(value) {
             savedStateHandle["other-account"] = value
             savedStateHandle["category"] = null
+            clearSplits()
             changed()
         }
 
     fun clearCategory() {
         savedStateHandle["category"] = null
         savedStateHandle["other-account"] = null
+        clearSplits()
         changed()
-        /// TODO: Clear splits
     }
 
     var receiverId: UUID?
@@ -265,6 +267,7 @@ class TransactionEditViewModel1 @Inject constructor(
         get() = savedStateHandle.get<UUID>("project")
         set(value) {
             savedStateHandle["project"] = value
+            clearSplits()
             changed()
         }
 
@@ -372,7 +375,8 @@ class TransactionEditViewModel1 @Inject constructor(
                                         ProjectUiModel(p.id, p.fullName ?: p.name)
                                     },
                                     amount = if (amount > BigDecimal.ZERO
-                                        || amount.abs().toDouble() < 1e-6)
+                                        || amount.abs().toDouble() < 1e-6
+                                    )
                                         Amount.IncomeAmount(currency.amountToText(amount), amount)
                                     else
                                         Amount.ExpenseAmount(currency.amountToText(amount), amount),
@@ -424,6 +428,16 @@ class TransactionEditViewModel1 @Inject constructor(
             } else {
                 list
             }
+        }
+    }
+
+    private fun clearSplits() {
+        _splits.update { list ->
+            if (list.isNotEmpty() && list.any { it.state != SplitState.Delete })
+                changed()
+            list
+                .filter { it.state == SplitState.Add }
+                .map { it.copy(state = SplitState.Delete) }
         }
     }
 
