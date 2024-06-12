@@ -385,13 +385,16 @@ class TransactionEditViewModel1 @Inject constructor(
             val listItem = list.find { it.item.id == item.id }
             if (listItem != null) {
                 if (listItem.state == SplitState.Add) {
+                    changed()
                     list - setOf(listItem)
                 } else {
                     list.map {
-                        if (it.item.id == item.id)
+                        if (it.item.id == item.id) {
+                            changed()
                             it.copy(state = SplitState.Delete, item = item)
-                        else
+                        } else {
                             it
+                        }
                     }
                 }
             } else {
@@ -431,6 +434,29 @@ class TransactionEditViewModel1 @Inject constructor(
                 savedStateHandle["memo"] = transaction?.memo ?: ""
                 savedStateHandle["contact"] = transaction?.contact ?: ""
                 savedStateHandle["tags"] = database.tagDao.getTags(id)
+                if (transaction != null) {
+                    val splits = database.transactionDao.getSplits(id)
+                    _splits.update { _ ->
+                        splits.map {
+                            val c =
+                                if (it.categoryId != null) database.categoryDao[it.categoryId] else null
+                            val p =
+                                if (it.projectId != null) database.projectDao[it.projectId] else null
+                            SplitDataModel(
+                                state = SplitState.NoChanges,
+                                item = SplitUiModel(
+                                    id = it.id,
+                                    category = categoryUiModelFactory.from(c),
+                                    project = if (p != null)
+                                        ProjectUiModel(p.id, p.fullName ?: p.name)
+                                    else
+                                        null,
+                                    amount = Amount.ExpenseAmount("", it.amount)
+                                )
+                            )
+                        }
+                    }
+                }
             }
         }
 

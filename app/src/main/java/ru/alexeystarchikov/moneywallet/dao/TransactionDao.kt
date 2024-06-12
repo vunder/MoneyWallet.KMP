@@ -250,7 +250,7 @@ abstract class TransactionDao {
     abstract fun hasSplits(transactionId: UUID): Boolean
 
     @Query("SELECT * FROM Split WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun getSplits(transactionId: UUID): MutableList<Split>
+    abstract fun getSplits(transactionId: UUID): List<Split>
 
     @Query("SELECT * FROM Split WHERE SplitID=:splitId")
     abstract fun getSplit(splitId: UUID): Split?

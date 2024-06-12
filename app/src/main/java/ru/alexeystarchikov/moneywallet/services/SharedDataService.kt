@@ -717,7 +717,7 @@ class SharedDataService(
         if (oldModel.Splits != null || newModel.Splits != null) {
             var syncStateConsistency = true
             val resolvedSplits: MutableList<Split> = ArrayList()
-            val presentSplits = mDatabase.transactionDao.getSplits(oldTransaction.id)
+            val presentSplits = mDatabase.transactionDao.getSplits(oldTransaction.id).toMutableList()
             val oldSplits: MutableList<Split> = ArrayList()
             if (oldModel.Splits != null) {
                 for (splitModel in oldModel.Splits!!) {
