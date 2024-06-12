@@ -421,17 +421,20 @@ fun NavGraphBuilder.transactionEditNavigation(
             hiltViewModel<SplitEditViewModel>(navController.previousBackStackEntry!!)
 
         val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
+        val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
         val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
 
         CategoryAndAccountSelectDialogContent(
+            topCategories = topCategories,
             categories = categories,
             onFilterChange = categoriesViewModel::setFilter,
             onCategorySelect = {
+                categoriesViewModel.setLastUsedCategoryId(it.id)
                 splitEditViewModel.setCategoryId(it.id, it is CategoryUiModel.IncomeCategoryUiModel)
                 navController.popBackStack()
             },
             searchActive = categoriesViewModel.activateCategorySearch,
-            selectedCategory = categoryId,
+            selectedCategory = categoryId ?: categoriesViewModel.lastUsedCategoryId,
         )
     }
 
@@ -453,9 +456,10 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         ProjectSelectDialogContent(
             projects = projects,
-            scrollToItem = projectId,
+            scrollToItem = projectId ?: projectsViewModel.lastUsedProjectId,
             onQueryChange = projectsViewModel::setQuery,
             onSelected = {
+                projectsViewModel.setLastUsedProjectId(it.id)
                 splitEditViewModel.setProjectId(it.id)
                 navController.popBackStack()
             },

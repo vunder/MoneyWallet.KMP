@@ -81,6 +81,8 @@ class ProjectsViewModel @Inject constructor(
         preferenceAccessor.lastUsedProjectId = value
     }
 
+    val lastUsedProjectId get() = preferenceAccessor.lastUsedProjectId
+
     private fun updateFullNameOnDelete(project: Project, parentProject: Project?) {
         for (subProject in database.projectDao.getSubProjects(project.id)) {
             val prefix =

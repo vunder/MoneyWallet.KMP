@@ -86,6 +86,8 @@ class CategorySelectViewModel @Inject constructor(
         preferenceAccessor.lastUsedCategoryId = value
     }
 
+    val lastUsedCategoryId get() = preferenceAccessor.lastUsedCategoryId
+
     fun setLastUsedTransferAccountId(value: UUID) {
         preferenceAccessor.resetLastUsedCategory()
         preferenceAccessor.lastUsedTransferAccountId = value
