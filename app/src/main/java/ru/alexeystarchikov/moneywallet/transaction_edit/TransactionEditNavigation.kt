@@ -48,9 +48,9 @@ fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
     composable(
-        route = TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}&account={account}",
+        route = TransactionEditScreen.EditorScreen.route + "?transaction={transactionId}&duplicate={duplicate}&account={account}",
         arguments = listOf(
-            navArgument("transactionId") {
+            navArgument("transaction") {
                 type = NavType.StringType
                 nullable = true
             },

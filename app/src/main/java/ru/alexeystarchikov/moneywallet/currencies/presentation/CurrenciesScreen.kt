@@ -48,7 +48,7 @@ fun CurrenciesScreen(
     onNavigateBack: () -> Unit
 ) {
     val navController = rememberNavController()
-    val lifeCycleOwner = LocalLifecycleOwner.current
+    val lifeCycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val snackbarHostState = remember { SnackbarHostState() }
     val viewModel = hiltViewModel<CurrencyListViewModel>()
 

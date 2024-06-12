@@ -11,13 +11,13 @@ sealed class TransactionEditScreen(val route: String) {
     data object EditorScreen : TransactionEditScreen("transaction-edit") {
         fun edit(transactionId: UUID) = buildString {
             append(route)
-            append("?transactionId=")
+            append("?transaction=")
             append(transactionId.asString())
         }
 
         fun duplicate(transactionId: UUID) = buildString {
             append(route)
-            append("?transactionId=")
+            append("?transaction=")
             append(transactionId.asString())
             append("&duplicate=true")
         }

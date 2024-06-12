@@ -48,7 +48,8 @@ fun NavGraphBuilder.transactionsNavigation(
         route = TransactionsScreen.List.route + "/{reviewType}",
         arguments = listOf(navArgument("reviewType") { type = NavType.StringType })
     ) { backStackEntry ->
-        val reviewType = ReviewType.valueOf(backStackEntry.arguments?.getString("reviewType") ?: "Total")
+        val reviewType =
+            ReviewType.valueOf(backStackEntry.arguments?.getString("reviewType") ?: "Total")
 
         val viewModel = hiltViewModel<TransactionsListViewModel>()
         viewModel.setReviewType(reviewType)
@@ -71,7 +72,11 @@ fun NavGraphBuilder.transactionsNavigation(
                         navController.navigate(TransactionsScreen.Delete.route)
 
                     ActionOverSelection.Duplicate -> {
-                        navController.navigate(TransactionEditScreen.EditorScreen.duplicate(selectedItems.first()))
+                        navController.navigate(
+                            TransactionEditScreen.EditorScreen.duplicate(
+                                selectedItems.first()
+                            )
+                        )
                         viewModel.clearSelectedIds()
                     }
 
@@ -111,7 +116,8 @@ fun NavGraphBuilder.transactionsNavigation(
                     ActionOverSelection.RemoveLocationData ->
                         navController.navigate(TransactionsScreen.RemoveLocationData.route)
                 }
-            }
+            },
+            onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) }
         )
     }
 
