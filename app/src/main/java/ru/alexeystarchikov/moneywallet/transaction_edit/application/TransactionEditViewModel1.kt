@@ -431,6 +431,8 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }
 
+    val hasSplits get() = _splits.value.any { it.state != SplitState.Delete }
+
     private fun clearSplits() {
         _splits.update { list ->
             if (list.isNotEmpty() && list.any { it.state != SplitState.Delete })

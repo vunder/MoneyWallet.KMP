@@ -175,6 +175,27 @@ fun TransactionEditParametersScreen(
         )
     }
 
+    var actionToClearSplits by remember { mutableStateOf<(() -> Unit)?>(null) }
+    if (actionToClearSplits != null) {
+        AlertDialog(
+            text = { Text(stringResource(id = R.string.splits_reset_ask)) },
+            onDismissRequest = { actionToClearSplits = null },
+            confirmButton = {
+                TextButton(onClick = {
+                    actionToClearSplits?.invoke()
+                    actionToClearSplits = null
+                }) {
+                    Text(stringResource(id = R.string.dialog_yes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { actionToClearSplits = null }) {
+                    Text(stringResource(id = R.string.dialog_no))
+                }
+            }
+        )
+    }
+
     TransactionEditParametersContent(
         modifier = modifier,
         date = date,
@@ -183,8 +204,18 @@ fun TransactionEditParametersScreen(
         amountText = amountText,
         onAmountChangeRequest = onAmountChangeRequest,
         category = category,
-        onCategoryChangeRequest = onCategoryChangeRequest,
-        onCategoryClear = viewModel::clearCategory,
+        onCategoryChangeRequest = {
+            if (viewModel.hasSplits)
+                actionToClearSplits = onCategoryChangeRequest
+            else
+                onCategoryChangeRequest()
+        },
+        onCategoryClear = {
+            if (viewModel.hasSplits)
+                actionToClearSplits = viewModel::clearCategory
+            else
+                viewModel.clearCategory()
+        },
         receiver = receiver,
         onReceiverChangeRequest = onReceiverChangeRequest,
         onReceiverClear = { viewModel.receiverId = null },
@@ -198,8 +229,18 @@ fun TransactionEditParametersScreen(
         memoText = memo,
         onMemoChange = viewModel::setMemo,
         project = project,
-        onProjectChangeRequest = onProjectSelectRequest,
-        onProjectClear = { viewModel.projectId = null },
+        onProjectChangeRequest = {
+            if (viewModel.hasSplits)
+                actionToClearSplits = onProjectSelectRequest
+            else
+                onProjectSelectRequest()
+        },
+        onProjectClear = {
+            if (viewModel.hasSplits)
+                actionToClearSplits = { viewModel.projectId = null }
+            else
+                viewModel.projectId = null
+        },
         contactText = contact,
         onContactChange = viewModel::setContact,
         tags = tags,
