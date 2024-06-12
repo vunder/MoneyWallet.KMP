@@ -348,7 +348,7 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), SplitSumAmount.Normal(""))
 
-    fun addSplit(
+    fun editSplit(
         splitId: UUID,
         categoryId: UUID?,
         projectId: UUID?,
@@ -360,21 +360,45 @@ class TransactionEditViewModel1 @Inject constructor(
             val project = projectId?.let { database.projectDao[it] }
             val currency = _accountFlow.first().currency
             _splits.update { value ->
-                value + listOf(
-                    SplitDataModel(
-                        SplitState.Add,
-                        SplitUiModel(
-                            splitId,
-                            categoryUiModelFactory.from(category),
-                            project?.let { ProjectUiModel(it.id, it.fullName ?: it.name) },
-                            if (amount > BigDecimal.ZERO || amount.abs().toDouble() < 1e-6)
-                                Amount.IncomeAmount(currency.amountToText(amount), amount)
-                            else
-                                Amount.ExpenseAmount(currency.amountToText(amount), amount),
-                            memo
+                val existing = value.firstOrNull { it.item.id == splitId }
+                if (existing != null) {
+                    value.map {
+                        if (it == existing)
+                            it.copy(
+                                state = if (it.state != SplitState.Add) SplitState.Edit else SplitState.Add,
+                                item = it.item.copy(
+                                    category = categoryUiModelFactory.from(category),
+                                    project = project?.let { p ->
+                                        ProjectUiModel(p.id, p.fullName ?: p.name)
+                                    },
+                                    amount = if (amount > BigDecimal.ZERO
+                                        || amount.abs().toDouble() < 1e-6)
+                                        Amount.IncomeAmount(currency.amountToText(amount), amount)
+                                    else
+                                        Amount.ExpenseAmount(currency.amountToText(amount), amount),
+                                    memo = memo
+                                )
+                            )
+                        else
+                            it
+                    }
+                } else {
+                    value + listOf(
+                        SplitDataModel(
+                            SplitState.Add,
+                            SplitUiModel(
+                                splitId,
+                                categoryUiModelFactory.from(category),
+                                project?.let { ProjectUiModel(it.id, it.fullName ?: it.name) },
+                                if (amount > BigDecimal.ZERO || amount.abs().toDouble() < 1e-6)
+                                    Amount.IncomeAmount(currency.amountToText(amount), amount)
+                                else
+                                    Amount.ExpenseAmount(currency.amountToText(amount), amount),
+                                memo
+                            )
                         )
                     )
-                )
+                }
             }
             changed()
         }

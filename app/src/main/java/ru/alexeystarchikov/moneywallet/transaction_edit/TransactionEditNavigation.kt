@@ -395,7 +395,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onDismiss = { navController.popBackStack() },
             onSave = {
                 val categoryValue = splitEditViewModel.category.value
-                transactionEditViewModel.addSplit(
+                transactionEditViewModel.editSplit(
                     splitId,
                     if (categoryValue !is CategoryUiModel.Empty) categoryValue.id else null,
                     splitEditViewModel.project.value?.id,
