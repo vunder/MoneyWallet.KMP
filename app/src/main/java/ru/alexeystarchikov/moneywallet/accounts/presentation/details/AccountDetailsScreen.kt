@@ -100,6 +100,7 @@ fun ListBackHandler(
 fun AccountDetailsScreen(
     modifier: Modifier = Modifier,
     viewModel: AccountDetailsViewModel,
+    onAddTransaction: (UUID) -> Unit,
     onNavigateBack: () -> Unit,
     onActionOverSelection: (ActionOverSelection) -> Unit,
     onMatchBalance: () -> Unit,
@@ -323,10 +324,7 @@ fun AccountDetailsScreen(
             }
 
             AnimatedVisibility(visible = fabVisibility) {
-                FloatingActionButton(onClick = {
-                    val transactionIntent = TransactionActivity.newIntent(localContext)
-                    localContext.startActivity(transactionIntent)
-                }) {
+                FloatingActionButton(onClick = { onAddTransaction(account.id) }) {
                     Icon(Icons.Default.Add, stringResource(id = R.string.transaction_create_title))
                 }
             }

@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSe
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeCategoryDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeProjectDialog
@@ -81,6 +82,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
         AccountDetailsScreen(
             viewModel = viewModel,
+            onAddTransaction = {
+                navController.navigate(TransactionEditScreen.EditorScreen.toAccount(it))
+            },
             onNavigateBack = { navController.popBackStack() },
             onActionOverSelection = {
                 when (it) {
@@ -91,15 +95,10 @@ fun NavGraphBuilder.accountDetailsNavigation(
                         navController.navigate(AccountDetailsScreen.Delete.route)
 
                     ActionOverSelection.Duplicate -> {
-//                            navController.navigate(AccountDetailsScreen.Duplicate.route)
+                        navController.navigate(
+                            TransactionEditScreen.EditorScreen.duplicate(selectedItems.first())
+                        )
                         viewModel.clearSelectedIds()
-                        val transactionIntent =
-                            TransactionActivity.newIntent(
-                                localContext,
-                                transactionId = selectedItems.first(),
-                                duplicate = true
-                            )
-                        localContext.startActivity(transactionIntent)
                     }
 
                     ActionOverSelection.Schedule -> {

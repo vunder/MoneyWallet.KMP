@@ -21,6 +21,12 @@ sealed class TransactionEditScreen(val route: String) {
             append(transactionId.asString())
             append("&duplicate=true")
         }
+
+        fun toAccount(accountId: UUID) = buildString {
+            append(route)
+            append("?account=")
+            append(accountId.asString())
+        }
     }
 
     data object AccountSelectScreen : TransactionEditScreen("account-select")

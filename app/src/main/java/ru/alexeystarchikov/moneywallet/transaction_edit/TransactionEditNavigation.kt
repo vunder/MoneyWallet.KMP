@@ -48,7 +48,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
     composable(
-        route = TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}",
+        route = TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}&account={account}",
         arguments = listOf(
             navArgument("transactionId") {
                 type = NavType.StringType
@@ -57,16 +57,22 @@ fun NavGraphBuilder.transactionEditNavigation(
             navArgument("duplicate") {
                 type = NavType.BoolType
                 defaultValue = false
+            },
+            navArgument("account") {
+                type = NavType.StringType
+                defaultValue = null
             }
         )
     ) { backStackEntry ->
         val transactionId =
             backStackEntry.arguments?.getString("transactionId")?.toUUID() ?: emptyGuid()
         val duplicate = backStackEntry.arguments?.getBoolean("duplicate") ?: false
+        val accountId = backStackEntry.arguments?.getString("account")?.toUUID()
 
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(backStackEntry)
         transactionEditViewModel.setId(transactionId)
         transactionEditViewModel.setDuplicate(duplicate)
+        accountId?.let { transactionEditViewModel.accountId = it }
         val sourceAccount = transactionEditViewModel.sourceAccount.collectAsState(initial = null)
         val hasChanges = transactionEditViewModel.hasChanges.collectAsState()
         val localContext = LocalContext.current
