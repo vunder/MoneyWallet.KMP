@@ -69,6 +69,16 @@ sealed class TransactionEditScreen(val route: String) {
             append("?e=true")
             append("&sid=")
             append(split.id.asString())
+            appendParams(split, currencyId)
+        }
+
+        fun duplicate(split: SplitUiModel, currencyId: UUID?) = buildString {
+            append(route)
+            append("?e=false")
+            appendParams(split, currencyId)
+        }
+
+        private fun StringBuilder.appendParams(split: SplitUiModel, currencyId: UUID?) {
             if (split.category !is CategoryUiModel.Empty) {
                 append("&cid=")
                 append(split.category.id.asString())

@@ -1,8 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,6 +17,8 @@ fun TransactionEditSplitScreen(
     modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
     onSplitClick: (SplitUiModel) -> Unit,
+    onSplitDelete: (SplitUiModel) -> Unit,
+    onSplitDuplicate: (SplitUiModel) -> Unit,
 ) {
     val amount = viewModel.amountText.collectAsState()
     val splits by viewModel.splits.collectAsState()
@@ -27,13 +26,13 @@ fun TransactionEditSplitScreen(
 
     var splitBottomSheet by remember { mutableStateOf<SplitUiModel?>(null) }
     val haptics = LocalHapticFeedback.current
-    DropdownMenu(
-        expanded = splitBottomSheet != null,
-        onDismissRequest = { splitBottomSheet = null }
-    ) {
-        DropdownMenuItem(text = { Text("edit") }, onClick = { /*TODO*/ })
-        DropdownMenuItem(text = { Text("delete") }, onClick = { /*TODO*/ })
-        DropdownMenuItem(text = { Text("duplicate") }, onClick = { /*TODO*/ })
+    if (splitBottomSheet != null) {
+        SplitBottomSheet(
+            onDismiss = { splitBottomSheet = null },
+            onEdit = { onSplitClick(splitBottomSheet!!) },
+            onDelete = { onSplitDelete(splitBottomSheet!!) },
+            onDuplicate = { onSplitDuplicate(splitBottomSheet!!) }
+        )
     }
 
     TransactionEditSplitContent(

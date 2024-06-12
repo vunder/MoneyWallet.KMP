@@ -87,7 +87,20 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigate(TransactionEditScreen.SplitEditScreen.new(sourceAccount.value?.currency?.id))
             },
             onEditSplit = {
-                navController.navigate(TransactionEditScreen.SplitEditScreen.edit(it, sourceAccount.value?.currency?.id))
+                navController.navigate(
+                    TransactionEditScreen.SplitEditScreen.edit(
+                        it,
+                        sourceAccount.value?.currency?.id
+                    )
+                )
+            },
+            onDuplicateSplit = {
+                navController.navigate(
+                    TransactionEditScreen.SplitEditScreen.duplicate(
+                        it,
+                        sourceAccount.value?.currency?.id
+                    )
+                )
             },
             onGoBack = {
                 (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()

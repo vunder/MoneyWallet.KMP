@@ -348,7 +348,13 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), SplitSumAmount.Normal(""))
 
-    fun addSplit(splitId: UUID, categoryId: UUID?, projectId: UUID?, amount: BigDecimal, memo: String) {
+    fun addSplit(
+        splitId: UUID,
+        categoryId: UUID?,
+        projectId: UUID?,
+        amount: BigDecimal,
+        memo: String
+    ) {
         viewModelScope.launch {
             val category = categoryId?.let { database.categoryDao[it] }
             val project = projectId?.let { database.projectDao[it] }
@@ -371,6 +377,26 @@ class TransactionEditViewModel1 @Inject constructor(
                 )
             }
             changed()
+        }
+    }
+
+    fun deleteSplit(item: SplitUiModel) {
+        _splits.update { list ->
+            val listItem = list.find { it.item.id == item.id }
+            if (listItem != null) {
+                if (listItem.state == SplitState.Add) {
+                    list - setOf(listItem)
+                } else {
+                    list.map {
+                        if (it.item.id == item.id)
+                            it.copy(state = SplitState.Delete, item = item)
+                        else
+                            it
+                    }
+                }
+            } else {
+                list
+            }
         }
     }
 

@@ -44,6 +44,7 @@ fun TransactionEditScreen(
     onProjectSelectRequest: () -> Unit,
     onAddSplit: () -> Unit,
     onEditSplit: (SplitUiModel) -> Unit,
+    onDuplicateSplit: (SplitUiModel) -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -129,7 +130,9 @@ fun TransactionEditScreen(
                         TransactionEditSplitScreen(
                             modifier = Modifier.fillMaxSize().padding(16.dp),
                             viewModel = viewModel,
-                            onSplitClick = onEditSplit
+                            onSplitClick = onEditSplit,
+                            onSplitDelete = viewModel::deleteSplit,
+                            onSplitDuplicate = onDuplicateSplit
                         )
                     }
 
