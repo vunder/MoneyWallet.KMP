@@ -96,6 +96,16 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _contact = savedStateHandle.getStateFlow("contact", "")
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
 
+    private val _splits = MutableStateFlow<List<SplitDataModel>>(emptyList())
+    val splits = _splits
+        .map { list ->
+            list
+                .filter { it.state != SplitState.Delete }
+                .map { it.item }
+                .toImmutableList()
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
+
     val editMode = combine(_id, _duplicate) { id, duplicate -> id.isNotEmpty() && !duplicate }
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
@@ -127,8 +137,10 @@ class TransactionEditViewModel1 @Inject constructor(
     val amountText = combine(_accountFlow, _amount) { account, amount ->
         account.currency.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
-    val category = combine(_categoryId, _otherAccountId) { categoryId, accountId ->
-        if (categoryId != null) {
+    val category = combine(_categoryId, _otherAccountId, splits) { categoryId, accountId, splits ->
+        if (splits.isNotEmpty())
+            CategoryData.Splits()
+        else if (categoryId != null) {
             database.categoryDao[categoryId]?.let { category ->
                 CategoryData.Category(categoryUiModelFactory.from(category))
             }
@@ -150,7 +162,7 @@ class TransactionEditViewModel1 @Inject constructor(
             null
         }
     }
-        .stateIn(viewModelScope, SharingStarted.Lazily, null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
     val receiver = _receiverId
         .map {
             if (it != null) database.receiverDao[it]?.let { receiver ->
@@ -158,15 +170,16 @@ class TransactionEditViewModel1 @Inject constructor(
             } else
                 null
         }
-        .stateIn(viewModelScope, SharingStarted.Lazily, null)
-    val project = _projectId
-        .map {
-            if (it != null) database.projectDao[it]?.let { project ->
-                ProjectData.Project(project.fullName ?: project.name)
-            } else
-                null
-        }
-        .stateIn(viewModelScope, SharingStarted.Lazily, null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
+    val project = combine(_projectId, splits) { projectId, splits ->
+        if (splits.isNotEmpty())
+            ProjectData.Splits()
+        else if (projectId != null) database.projectDao[projectId]?.let { project ->
+            ProjectData.Project(project.fullName ?: project.name)
+        } else
+            null
+    }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
     val confirmed = _confirmed
     val useLocation = _useLocation
     val canTrackLocation = _canTrackLocation
@@ -317,16 +330,6 @@ class TransactionEditViewModel1 @Inject constructor(
     /**
      * Splits
      */
-    private val _splits = MutableStateFlow<List<SplitDataModel>>(emptyList())
-    val splits = _splits
-        .map { list ->
-            list
-                .filter { it.state != SplitState.Delete }
-                .map { it.item }
-                .toImmutableList()
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
-
     val splitsSum = combine(_accountFlow, _amount, splits) { account, amount, splits ->
         val sum = splits.sumOf { it.amount.value }
 
