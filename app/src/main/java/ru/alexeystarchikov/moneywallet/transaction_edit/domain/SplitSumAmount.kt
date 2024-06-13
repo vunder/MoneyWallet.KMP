@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
-import ru.alexeystarchikov.moneywallet.domain.Amount
+import java.math.BigDecimal
 
 /**
  * Splits sum amount
@@ -14,10 +14,15 @@ sealed class SplitSumAmount(val amount: String) {
     /**
      * Split sum exceeds the transaction's amount
      */
-    class Exceed(value: String, val extra: String) : SplitSumAmount(value)
+    class Exceed(value: String, val extra: String, val extraValue: BigDecimal = BigDecimal.ZERO) :
+        SplitSumAmount(value)
 
     /**
      * Split sum is less that the transaction's amount
      */
-    class NotAssigned(value: String, val extra: String) : SplitSumAmount(value)
+    class NotAssigned(
+        value: String,
+        val extra: String,
+        val extraValue: BigDecimal = BigDecimal.ZERO
+    ) : SplitSumAmount(value)
 }

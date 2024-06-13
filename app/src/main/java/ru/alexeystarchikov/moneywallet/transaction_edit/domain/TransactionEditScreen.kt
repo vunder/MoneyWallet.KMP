@@ -5,10 +5,13 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import java.math.BigDecimal
 import java.util.UUID
 
 sealed class TransactionEditScreen(val route: String) {
     data object EditorScreen : TransactionEditScreen("transaction-edit") {
+        val routeTemplate = "$route?transaction={transactionId}&duplicate={duplicate}&account={account}"
+
         fun edit(transactionId: UUID) = buildString {
             append(route)
             append("?transaction=")
@@ -62,11 +65,19 @@ sealed class TransactionEditScreen(val route: String) {
     data object AmountScreen : TransactionEditScreen("transaction-amount")
     data object AmountSplitScreen : TransactionEditScreen("split-amount")
     data object SplitEditScreen : TransactionEditScreen("split-edit") {
-        fun new(currencyId: UUID?) = buildString {
+        fun new(currencyId: UUID?, amount: BigDecimal? = null) = buildString {
             append(route)
             if (currencyId != null) {
                 append("?cur=")
                 append(currencyId.asString())
+            }
+            if (amount != null) {
+                if (currencyId != null)
+                    append("&")
+                else
+                    append("?")
+                append("a=")
+                append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
             }
         }
 

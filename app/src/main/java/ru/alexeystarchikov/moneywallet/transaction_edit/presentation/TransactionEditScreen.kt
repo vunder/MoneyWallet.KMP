@@ -9,10 +9,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -23,6 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -30,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,7 +82,24 @@ fun TransactionEditScreen(
                 }
             )
         },
-        floatingActionButton = {}
+        floatingActionButton = {
+            val coroutineScope = rememberCoroutineScope()
+            val localContext = LocalContext.current
+
+            FloatingActionButton(onClick = {
+                if (viewModel.splitsSum.value !is SplitSumAmount.Normal) {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = localContext.getString(R.string.split_sum_not_matches_transaction),
+                            duration = SnackbarDuration.Long,
+                            withDismissAction = true
+                        )
+                    }
+                }
+            }) {
+                Icon(Icons.Default.Save, stringResource(id = R.string.dialog_save))
+            }
+        }
     ) { contentPadding ->
         Column(modifier = modifier.padding(contentPadding)) {
             val coroutineScope = rememberCoroutineScope()
@@ -128,7 +150,9 @@ fun TransactionEditScreen(
 
                     1 -> {
                         TransactionEditSplitScreen(
-                            modifier = Modifier.fillMaxSize().padding(16.dp),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(16.dp),
                             viewModel = viewModel,
                             onSplitClick = onEditSplit,
                             onSplitDelete = viewModel::deleteSplit,

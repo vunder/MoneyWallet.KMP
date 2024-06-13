@@ -47,7 +47,7 @@ fun SplitNotAssignedComponent(value: State<SplitSumAmount>) {
                 )
                 Spacer(Modifier.size(4.dp))
                 Text(
-                    text = v.amount,
+                    text = v.extra,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.bodyLarge
                 )

@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.SplitEditDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.TransactionEditBackHandler
@@ -48,7 +49,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
     composable(
-        route = TransactionEditScreen.EditorScreen.route + "?transaction={transactionId}&duplicate={duplicate}&account={account}",
+        route = TransactionEditScreen.EditorScreen.routeTemplate,
         arguments = listOf(
             navArgument("transaction") {
                 type = NavType.StringType
@@ -61,6 +62,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             navArgument("account") {
                 type = NavType.StringType
                 defaultValue = null
+                nullable = true
             }
         )
     ) { backStackEntry ->
@@ -90,7 +92,17 @@ fun NavGraphBuilder.transactionEditNavigation(
             onAccountSelectRequest = { navController.navigate(TransactionEditScreen.AccountSelectScreen.route) },
             onProjectSelectRequest = { navController.navigate(TransactionEditScreen.ProjectSelectScreen.route) },
             onAddSplit = {
-                navController.navigate(TransactionEditScreen.SplitEditScreen.new(sourceAccount.value?.currency?.id))
+                val amount = when (val splitsSum = transactionEditViewModel.splitsSum.value) {
+                    is SplitSumAmount.Exceed -> splitsSum.extraValue
+                    is SplitSumAmount.NotAssigned -> splitsSum.extraValue
+                    else -> null
+                }
+                navController.navigate(
+                    TransactionEditScreen.SplitEditScreen.new(
+                        sourceAccount.value?.currency?.id,
+                        amount
+                    )
+                )
             },
             onEditSplit = {
                 navController.navigate(
@@ -167,7 +179,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     dialog(route = TransactionEditScreen.AddCategoryScreen.route) { backStackEntry ->
         val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}")
+            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
         }
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(entry)
@@ -180,7 +192,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 val category = categoriesViewModel.add(name, description, income, parent)
                 transactionEditViewModel.categoryId = category.id
                 navController.popBackStack(
-                    TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}",
+                    TransactionEditScreen.EditorScreen.routeTemplate,
                     false
                 )
             },
@@ -212,7 +224,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     dialog(route = TransactionEditScreen.AddProjectScreen.route) { backStackEntry ->
         val projectsViewModel = hiltViewModel<ProjectsViewModel>()
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}")
+            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
         }
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(entry)
         val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
@@ -223,7 +235,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 val project = projectsViewModel.add(name, description, parent)
                 transactionEditViewModel.projectId = project.id
                 navController.popBackStack(
-                    TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}",
+                    TransactionEditScreen.EditorScreen.routeTemplate,
                     false
                 )
             },
@@ -264,7 +276,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     dialog(route = TransactionEditScreen.AddReceiverScreen.route) { backStackEntry ->
         val receiversViewModel = hiltViewModel<ReceiversViewModel>()
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}")
+            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
         }
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(entry)
@@ -274,7 +286,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 val receiver = receiversViewModel.add(name, description)
                 transactionEditViewModel.receiverId = receiver.id
                 navController.popBackStack(
-                    TransactionEditScreen.EditorScreen.route + "?transactionId={transactionId}&duplicate={duplicate}",
+                    TransactionEditScreen.EditorScreen.routeTemplate,
                     false
                 )
             },

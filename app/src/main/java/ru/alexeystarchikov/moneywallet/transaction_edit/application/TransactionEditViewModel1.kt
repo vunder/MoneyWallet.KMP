@@ -341,15 +341,17 @@ class TransactionEditViewModel1 @Inject constructor(
                 || amount < BigDecimal.ZERO && hasExtra && extra > BigDecimal.ZERO)
 
         when {
-            !hasExtra -> SplitSumAmount.Normal(account.currency.amountToText(sum))
+            splits.isEmpty() || !hasExtra -> SplitSumAmount.Normal(account.currency.amountToText(sum))
             exceeded -> SplitSumAmount.Exceed(
                 account.currency.amountToText(sum),
-                account.currency.amountToText(extra.abs())
+                account.currency.amountToText(extra.abs()),
+                extra
             )
 
             else -> SplitSumAmount.NotAssigned(
                 account.currency.amountToText(sum),
-                account.currency.amountToText(extra.abs())
+                account.currency.amountToText(extra.abs()),
+                extra
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), SplitSumAmount.Normal(""))
