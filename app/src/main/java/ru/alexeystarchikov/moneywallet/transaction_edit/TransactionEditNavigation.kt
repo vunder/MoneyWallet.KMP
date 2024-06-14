@@ -611,9 +611,11 @@ fun NavGraphBuilder.transactionEditNavigation(
             onDestAmountChange = viewModel::updateAmount,
             onConfirm = {
                 transactionEditViewModel.confirmTransfer(viewModel.destAmount().value)
-                navController.navigateUp()
+                // Popping current and transaction edit
+                navController.popBackStack()
+                navController.popBackStack()
             },
-            onDismiss = { navController.navigateUp() }
+            onDismiss = { navController.popBackStack() }
         )
 
         RefreshCurrencyRateState(refreshState)

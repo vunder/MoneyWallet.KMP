@@ -69,6 +69,7 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
     private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     private val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
+    private val _destAmount = savedStateHandle.getStateFlow("dest-amount", BigDecimal.ZERO)
     private val _accountId = savedStateHandle.getStateFlow("account", emptyGuid())
     private val _accountFlow = _accountId
         .map {
@@ -459,7 +460,8 @@ class TransactionEditViewModel1 @Inject constructor(
     }
 
     fun confirmTransfer(destAmount: BigDecimal) {
-
+        savedStateHandle["dest-amount"] = destAmount
+        save()
     }
 
     init {
@@ -480,6 +482,11 @@ class TransactionEditViewModel1 @Inject constructor(
                     LocalDateTime.now()
                 savedStateHandle["account"] = transaction?.accountId ?: emptyGuid()
                 savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
+                if (transaction?.otherTransactionId != null) {
+                    database.transactionDao[transaction.otherTransactionId!!]?.let {
+                        savedStateHandle["dest-amount"] = it.amount
+                    }
+                }
                 savedStateHandle["category"] = transaction?.categoryId
                 savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
                     database.transactionDao[it]?.accountId
