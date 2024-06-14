@@ -140,6 +140,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             onGoBack = {
                 (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
+                    ?: navController.navigateUp()
             }
         )
     }
@@ -609,10 +610,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             destAmount = destAmountText,
             onDestAmountChange = viewModel::updateAmount,
             onConfirm = {
-//                transactionEditViewModel.confirmTransfer(viewModel.destAmount().value)
-                navController.popBackStack()
+                transactionEditViewModel.confirmTransfer(viewModel.destAmount().value)
+                navController.navigateUp()
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navController.navigateUp() }
         )
 
         RefreshCurrencyRateState(refreshState)

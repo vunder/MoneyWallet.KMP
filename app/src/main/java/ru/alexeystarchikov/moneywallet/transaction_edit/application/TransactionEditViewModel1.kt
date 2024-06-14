@@ -458,6 +458,10 @@ class TransactionEditViewModel1 @Inject constructor(
         //
     }
 
+    fun confirmTransfer(destAmount: BigDecimal) {
+
+    }
+
     init {
         viewModelScope.launch {
             combine(_id, _duplicate) { id, duplicate ->
