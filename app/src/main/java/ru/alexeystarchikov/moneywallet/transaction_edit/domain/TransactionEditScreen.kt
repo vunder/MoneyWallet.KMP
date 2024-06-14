@@ -10,7 +10,8 @@ import java.util.UUID
 
 sealed class TransactionEditScreen(val route: String) {
     data object EditorScreen : TransactionEditScreen("transaction-edit") {
-        val routeTemplate = "$route?transaction={transactionId}&duplicate={duplicate}&account={account}"
+        val routeTemplate =
+            "$route?transaction={transactionId}&duplicate={duplicate}&account={account}"
 
         fun edit(transactionId: UUID) = buildString {
             append(route)
@@ -113,6 +114,27 @@ sealed class TransactionEditScreen(val route: String) {
             if (split.memo.isNotBlank()) {
                 append("&m=")
                 append(split.memo)
+            }
+        }
+    }
+
+    data object CurrencyTransfer : TransactionEditScreen("currency-transfer") {
+        fun transfer(
+            sourceAccountId: UUID,
+            amount: BigDecimal,
+            destAccountId: UUID,
+            result: BigDecimal? = null
+        ) = buildString {
+            append(route)
+            append('/')
+            append(sourceAccountId.asString())
+            append('/')
+            append("${amount.unscaledValue()}|${amount.scale()}")
+            append('/')
+            append(destAccountId.asString())
+            if (result != null) {
+                append("?result=")
+                append("${result.unscaledValue()}|${result.scale()}")
             }
         }
     }

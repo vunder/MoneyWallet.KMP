@@ -1,11 +1,15 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -16,7 +20,9 @@ import androidx.navigation.navArgument
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.combine
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -30,11 +36,14 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditProjectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTransferViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.CurrencyTransferDialogContent
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.RefreshCurrencyRateState
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.SplitEditDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.TransactionEditBackHandler
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.TransactionEditScreen
@@ -117,6 +126,15 @@ fun NavGraphBuilder.transactionEditNavigation(
                     TransactionEditScreen.SplitEditScreen.duplicate(
                         it,
                         sourceAccount.value?.currency?.id
+                    )
+                )
+            },
+            onCurrencyTransfer = {
+                navController.navigate(
+                    TransactionEditScreen.CurrencyTransfer.transfer(
+                        sourceAccountId = transactionEditViewModel.accountId,
+                        destAccountId = transactionEditViewModel.otherAccountId ?: emptyGuid(),
+                        amount = transactionEditViewModel.amount
                     )
                 )
             },
@@ -358,7 +376,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 defaultValue = null
                 nullable = true
             }
-        )
+        ),
+        dialogProperties = DialogProperties(dismissOnClickOutside = false)
     ) { backStackEntry ->
         val edit = backStackEntry.arguments?.getBoolean("edit") ?: false
         val splitId = backStackEntry.arguments?.getString("split")?.toUUID() ?: UUID.randomUUID()
@@ -508,5 +527,94 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.popBackStack()
             }
         )
+    }
+
+    dialog(
+        route = TransactionEditScreen.CurrencyTransfer.route + "/{source}/{amount}/{dest}?result={result}",
+        arguments = listOf(
+            navArgument("source") {
+                type = NavType.StringType
+            },
+            navArgument("dest") {
+                type = NavType.StringType
+            },
+            navArgument("amount") {
+                type = NavType.StringType
+            },
+            navArgument("result") {
+                type = NavType.StringType
+                nullable = true
+            }
+        ),
+        dialogProperties = DialogProperties(dismissOnClickOutside = false)
+    ) { backStackEntry ->
+        val sourceId = backStackEntry.arguments?.getString("source")?.toUUID()
+        val destId = backStackEntry.arguments?.getString("dest")?.toUUID()
+        val amount = backStackEntry.arguments?.getString("amount")?.let {
+            val parts = it.split('|')
+            BigDecimal(BigInteger(parts[0]), parts[1].toInt())
+        }
+        val result = backStackEntry.arguments?.getString("result")?.let {
+            val parts = it.split('|')
+            BigDecimal(BigInteger(parts[0]), parts[1].toInt())
+        }
+
+        if (sourceId == null || destId == null || amount == null) {
+            val snackbarHostState = LocalSnackbarHostState.current
+            LaunchedEffect(Unit) {
+                snackbarHostState.showSnackbar("Cannot process with wrong transfer arguments")
+                CrashesHelper.logError(
+                    Throwable("wrong transfer"),
+                    "currency-transfer-navigation",
+                    mutableMapOf(
+                        "sourceId" to (backStackEntry.arguments?.getString("source") ?: ""),
+                        "destId" to (backStackEntry.arguments?.getString("dest") ?: ""),
+                        "amount" to (backStackEntry.arguments?.getString("amount") ?: "")
+                    )
+                )
+            }
+            navController.popBackStack()
+        }
+
+        val viewModel = hiltViewModel<CurrencyTransferViewModel>()
+
+        if (!backStackEntry.savedStateHandle.contains("foo")) {
+            viewModel.init(amount!!, sourceId!!, destId!!, result)
+            backStackEntry.savedStateHandle["foo"] = true
+        }
+
+        val transactionEditViewModel =
+            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
+
+        val sourceCode = viewModel.currencyCode().collectAsState()
+        val destCode = viewModel.rateCode().collectAsState()
+        val rateText = viewModel.rateText().collectAsState()
+        val sourceAmountText = viewModel.sourceAmountText().collectAsState(initial = "")
+        val sourceCurrency = viewModel.sourceCurrency.collectAsState()
+        val destCurrency = viewModel.destCurrency.collectAsState()
+        val destAmountText = viewModel.destAmountText().collectAsState(initial = "")
+        val refreshState = viewModel.refreshRateState.collectAsState()
+
+        CurrencyTransferDialogContent(
+            modifier = Modifier.padding(16.dp),
+            sourceCode =  sourceCode,
+            destCode = destCode,
+            rate = rateText,
+            onRateChange = viewModel::updateRate,
+            onRateRefresh = viewModel::refreshRate,
+            refreshRateState = refreshState,
+            sourceCurrency = sourceCurrency,
+            destCurrency = destCurrency,
+            sourceAmount =sourceAmountText,
+            destAmount = destAmountText,
+            onDestAmountChange = viewModel::updateAmount,
+            onConfirm = {
+//                transactionEditViewModel.confirmTransfer(viewModel.destAmount().value)
+                navController.popBackStack()
+            },
+            onDismiss = { navController.popBackStack() }
+        )
+
+        RefreshCurrencyRateState(refreshState)
     }
 }

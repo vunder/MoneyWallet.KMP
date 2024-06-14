@@ -448,6 +448,16 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }
 
+    /**
+     * Save transaction
+     */
+    var isCurrencyTransfer: Boolean = false
+        private set
+
+    fun save() {
+        //
+    }
+
     init {
         viewModelScope.launch {
             combine(_id, _duplicate) { id, duplicate ->
@@ -510,6 +520,19 @@ class TransactionEditViewModel1 @Inject constructor(
                 .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
                 .filterNotNull()
                 .collect { savedStateHandle["location"] = it }
+        }
+
+        viewModelScope.launch {
+            combine(_accountFlow, _otherAccountId) { account, otherId ->
+                if (otherId == null) {
+                    false
+                } else {
+                    val otherCurrency = database.currencyDao.getForAccount(otherId)
+                    otherCurrency?.id != account.currency.id
+                }
+            }.collect {
+                isCurrencyTransfer = it
+            }
         }
     }
 }

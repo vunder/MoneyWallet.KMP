@@ -50,6 +50,7 @@ fun TransactionEditScreen(
     onAddSplit: () -> Unit,
     onEditSplit: (SplitUiModel) -> Unit,
     onDuplicateSplit: (SplitUiModel) -> Unit,
+    onCurrencyTransfer: () -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -94,7 +95,12 @@ fun TransactionEditScreen(
                             duration = SnackbarDuration.Long,
                             withDismissAction = true
                         )
+                        pagerState.animateScrollToPage(1)
                     }
+                } else if (viewModel.isCurrencyTransfer) {
+                    onCurrencyTransfer()
+                } else {
+                    viewModel.save()
                 }
             }) {
                 Icon(Icons.Default.Save, stringResource(id = R.string.dialog_save))

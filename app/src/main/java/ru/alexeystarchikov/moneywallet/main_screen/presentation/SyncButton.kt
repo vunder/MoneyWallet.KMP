@@ -7,17 +7,22 @@ import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalAnimationGraphicsApi::class)
 @Composable
 fun SyncButton(
+    modifier: Modifier = Modifier,
     enabled: Boolean,
     isRunning: Boolean,
     onClick: () -> Unit
 ) {
     IconButton(
+        modifier = modifier,
         enabled = enabled,
         onClick = onClick
     ) {
@@ -32,3 +37,12 @@ fun SyncButton(
         )
     }
 }
+
+@Preview
+@Composable
+private fun PreviewSyncButton() {
+    AppTheme {
+        SyncButton(enabled = true, isRunning = false, onClick = {})
+    }
+}
+
