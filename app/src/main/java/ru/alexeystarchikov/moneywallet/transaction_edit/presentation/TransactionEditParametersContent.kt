@@ -66,6 +66,9 @@ fun TransactionEditParametersContent(
     project: ProjectData?,
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
+    numberText: State<String>,
+    onNumberChange: (String) -> Unit,
+    onGenerateNumber: () -> Unit,
     contactText: State<String>,
     onContactChange: (String) -> Unit,
     contactSuggestions: ImmutableList<String>,
@@ -150,6 +153,8 @@ fun TransactionEditParametersContent(
             onClear = onProjectClear
         )
         Spacer(modifier = Modifier.size(8.dp))
+        NumberComponent(value = numberText, onChange = onNumberChange, onGenerate = onGenerateNumber)
+        Spacer(modifier = Modifier.size(8.dp))
         ContactComponent(
             value = contactText,
             onChange = {
@@ -211,6 +216,9 @@ private fun PreviewTransactionEditParametersContent() {
             project = ProjectData.Project("Home"),
             onProjectChangeRequest = {},
             onProjectClear = {},
+            numberText = remember { mutableStateOf("123") },
+            onNumberChange = {},
+            onGenerateNumber = {},
             contactText = remember { mutableStateOf("John Smith") },
             onContactChange = {},
             tags = persistentListOf("Foo", "Boo", "Goo"),

@@ -55,7 +55,7 @@ fun TransactionEditScreen(
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
 
-    val pagerState = rememberPagerState(pageCount = { 3 })
+    val pagerState = rememberPagerState(pageCount = { 2 })
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -168,7 +168,8 @@ fun TransactionEditScreen(
 
                     2 -> {
                         TransactionEditRecurringScreen(
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
+                            viewModel = viewModel
                         )
                     }
                 }

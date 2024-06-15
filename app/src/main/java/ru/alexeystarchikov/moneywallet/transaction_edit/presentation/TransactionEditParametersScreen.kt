@@ -61,6 +61,7 @@ fun TransactionEditParametersScreen(
     val useLocation = viewModel.useLocation.collectAsState()
     val memo = viewModel.memoText.collectAsState()
     val contact = viewModel.contactText.collectAsState()
+    val number = viewModel.numberText.collectAsState()
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
     val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
 
@@ -241,6 +242,9 @@ fun TransactionEditParametersScreen(
             else
                 viewModel.projectId = null
         },
+        numberText = number,
+        onNumberChange = viewModel::setNumber,
+        onGenerateNumber = viewModel::generateNumber,
         contactText = contact,
         onContactChange = viewModel::setContact,
         tags = tags,

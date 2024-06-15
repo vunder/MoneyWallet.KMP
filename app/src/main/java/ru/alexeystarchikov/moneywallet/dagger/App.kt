@@ -53,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.services.notifications.models.UpdateAllWidgetsNotification
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import java.lang.ref.WeakReference
@@ -405,6 +406,11 @@ open class App : Application(),
         mEventsReceiver
             .subscribe<SyncNotification> {
                 mDatabase.notifyTableChange(it.tableName)
+            }
+
+        mEventsReceiver
+            .subscribe<UpdateAllWidgetsNotification> {
+                WidgetHelper.updateAllWidgets(this)
             }
     }
 

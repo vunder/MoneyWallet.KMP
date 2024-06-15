@@ -20,10 +20,12 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
@@ -35,6 +37,13 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.models.Split
+import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.services.notifications.models.UpdateAllWidgetsNotification
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
@@ -70,7 +79,7 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
     private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     private val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
-    private val _destAmount = savedStateHandle.getStateFlow("dest-amount", BigDecimal.ZERO)
+    private val _otherAmount = savedStateHandle.getStateFlow("other-amount", BigDecimal.ZERO)
     private val _accountId = savedStateHandle.getStateFlow("account", emptyGuid())
     private val _accountFlow = _accountId
         .map {
@@ -96,6 +105,7 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _location = savedStateHandle.getStateFlow<Location?>("location", null)
     private val _memo = savedStateHandle.getStateFlow("memo", "")
+    private val _number = savedStateHandle.getStateFlow("number", "")
     private val _contact = savedStateHandle.getStateFlow("contact", "")
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
 
@@ -187,6 +197,7 @@ class TransactionEditViewModel1 @Inject constructor(
     val useLocation = _useLocation
     val canTrackLocation = _canTrackLocation
     val memoText = _memo
+    val numberText = _number
     val contactText = _contact
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
@@ -316,6 +327,28 @@ class TransactionEditViewModel1 @Inject constructor(
     fun setContact(value: String) {
         savedStateHandle["contact"] = value
         changed()
+    }
+
+    fun setNumber(value: String) {
+        savedStateHandle["number"] = value
+        changed()
+    }
+
+    fun generateNumber() {
+        setNumber(getNextNumber(_accountId.value))
+    }
+
+    private fun getNextNumber(accountId: UUID): String {
+        val numberText = database.transactionDao.getLatestNumber(accountId)
+        if (!numberText.isNullOrBlank()) {
+            try {
+                val number = numberText.toInt() + 1
+                return number.toString()
+            } catch (ignored: NumberFormatException) {
+            }
+            return numberText
+        }
+        return "1"
     }
 
     fun addTag(value: String) {
@@ -458,12 +491,382 @@ class TransactionEditViewModel1 @Inject constructor(
         private set
 
     fun save() {
-        //
+        val mIsScheduledTransaction = false
+        val mEditAndExecute = false
+        val mTransactionId = _id.value
+        val mIsDuplicate = _duplicate.value
+        val isEditMode =
+            mTransactionId.isNotEmpty() && !mIsDuplicate// && !editAndExecute && !schedule
+
+        database.runInTransaction {
+            val oldTransaction =
+                if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) database.transactionDao[mTransactionId] else null
+            val oldTransactionNotification = ModelFactory.toNotification(database, oldTransaction)
+            val transactionId: UUID
+            val flag = _useLocation.value
+            val useLocation =
+                mEditAndExecute && flag || !mIsScheduledTransaction && (flag || isEditMode)//_editMode.value)
+            if (transactionPreferenceAccessor.autoCorrectAmount) {
+                category.value?.let {
+                    amount =
+                        if (it is CategoryData.Category && it.value is CategoryUiModel.IncomeCategoryUiModel) {
+                            amount.abs()
+                        } else {
+                            amount.abs().negate()
+                        }
+                }
+            }
+            if (!mIsScheduledTransaction || mEditAndExecute) {
+                transactionId = saveTransaction()
+                saveSplits(transactionId)
+            } else {
+                TODO("Not implemented")
+//                transactionId = saveScheduledTransaction()
+//                saveScheduledSplits(transactionId)
+            }
+            if (!mIsScheduledTransaction || mEditAndExecute) {
+                val transaction = database.transactionDao[transactionId]
+                //updating location
+//                if (mTransactionLocation != null) {
+//                    if (mTransactionLocation!!.id.isNotEmpty()) {
+//                        //updating existing location
+//                        database.transactionDao.update(mTransactionLocation!!)
+//                        if (transaction!!.otherTransactionId != null) {
+//                            database.transactionDao.getLocation(transaction.id)?.let { location ->
+//                                val otherLocation =
+//                                    database.transactionDao.getLocation(transaction.otherTransactionId!!)
+//                                if (otherLocation != null) {
+//                                    // Update location for other transaction by changing ids
+//                                    location.id = otherLocation.id
+//                                    location.transactionId = otherLocation.transactionId
+//                                    database.transactionDao.update(location)
+//                                } else {
+//                                    // Add location to other transaction by changing ids
+//                                    location.id = emptyGuid()
+//                                    location.transactionId = transaction.otherTransactionId!!
+//                                    database.transactionDao.add(location)
+//                                }
+//                            }
+//                        }
+//                    } else {
+//                        //there was no location before
+//                        mTransactionLocation!!.transactionId = transactionId
+//                        database.transactionDao.add(mTransactionLocation!!)
+//                        if (transaction!!.otherTransactionId != null) {
+//                            val otherLocation = database.transactionDao.getLocation(transactionId)
+//                            otherLocation!!.id = emptyGuid()
+//                            otherLocation.transactionId = transaction.otherTransactionId!!
+//                            database.transactionDao.add(otherLocation)
+//                        }
+//                    }
+//                } else if (useLocation && mLocation != null && !shouldRemoveLocation) {
+//                    mTransactionLocation = TransactionLocation()
+//                    mTransactionLocation!!.transactionId = transactionId
+//                    mTransactionLocation!!.latitude = mLocation!!.latitude
+//                    mTransactionLocation!!.longitude = mLocation!!.longitude
+//                    mTransactionLocation!!.accuracy = mLocation!!.accuracy.toDouble()
+//                    if (mLocation!!.hasAltitude()) {
+//                        mTransactionLocation!!.altitude = mLocation!!.altitude
+//                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+//                            if (mLocation!!.hasVerticalAccuracy()) {
+//                                mTransactionLocation!!.altitudeAccuracy =
+//                                    mLocation!!.verticalAccuracyMeters.toDouble()
+//                            }
+//                        }
+//                    }
+//                    mTransactionLocation!!.locationSource = when (mLocation!!.provider) {
+//                        LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite
+//                        LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular
+//                        "fused" -> LocationSourceEnum.Unknown
+//                        else -> LocationSourceEnum.Unknown
+//                    }
+//                    database.transactionDao.add(mTransactionLocation!!)
+//                    if (transaction!!.otherTransactionId != null) {
+//                        mTransactionLocation!!.transactionId = transaction.otherTransactionId!!
+//                        database.transactionDao.add(mTransactionLocation!!)
+//                    }
+//                } else if (shouldRemoveLocation) {
+//                    database.transactionDao.removeLocation(mTransactionId)
+//                }
+//
+//                //Updating images
+//                saveImages(transaction!!.id)
+//                if (transaction.otherTransactionId != null) {
+//                    saveImages(transaction.otherTransactionId!!)
+//                }
+                val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+                GlobalBus.post(
+                    TransactionNotificationPair(
+                        oldTransactionNotification,
+                        newTransactionNotification
+                    )
+                )
+            }
+
+            ///TODO: Schedule processing
+//            if (mIsScheduledTransaction) {
+//                val id = if (mEditAndExecute) mTransactionId else transactionId
+//                val scheduledTransaction =
+//                    mDatabase.scheduledTransactionDao[id] ?: return@runInTransaction
+//                val otherScheduledTransaction = mDatabase.scheduledTransactionDao.getOther(id)
+//                var scheduledSplits: MutableList<ScheduledSplit> = ArrayList()
+//                if (mEditAndExecute) {
+//                    for ((_, amount1, projectId, categoryId, memo) in mDatabase.transactionDao.getSplits(
+//                        transactionId
+//                    )) {
+//                        val scheduledSplit = ScheduledSplit()
+//                        scheduledSplit.amount = amount1
+//                        scheduledSplit.categoryId = categoryId
+//                        scheduledSplit.projectId = projectId
+//                        scheduledSplit.memo = memo
+//                        scheduledSplit.transactionId = mTransactionId
+//                        scheduledSplits.add(scheduledSplit)
+//                    }
+//                    scheduledTransaction.skip(mDatabase, otherScheduledTransaction)
+//                } else {
+//                    scheduledSplits =
+//                        mDatabase.scheduledTransactionDao.getSplits(id).toMutableList()
+//                }
+//
+//                //Updating history
+//                val editMode =
+//                    if (mEditAndExecute) ScheduleEditHistory.EditAndExecute else if (mTransactionId.isNotEmpty()) ScheduleEditHistory.Edit else ScheduleEditHistory.Create
+//                if (mEditAndExecute) {
+//                    mDatabase.transactionDao[transactionId]?.let { transaction ->
+//                        scheduledTransaction.accountId = transaction.accountId
+//                        scheduledTransaction.amount = transaction.amount
+//                        scheduledTransaction.memo = transaction.memo
+//                        scheduledTransaction.contact = transaction.contact
+//                        scheduledTransaction.receiverId = transaction.receiverId
+//                        scheduledTransaction.categoryId = transaction.categoryId
+//                        scheduledTransaction.projectId = transaction.projectId
+//                        scheduledTransaction.isConfirmed = transaction.isConfirmed
+//                        scheduledTransaction.number = transaction.number
+//                        if (otherScheduledTransaction != null && transaction.otherTransactionId != null)
+//                            mDatabase.transactionDao[transaction.otherTransactionId!!]?.let { otherTransaction ->
+//                                otherScheduledTransaction.accountId = otherTransaction.accountId
+//                                otherScheduledTransaction.amount = otherTransaction.amount
+//                                otherScheduledTransaction.memo = otherTransaction.memo
+//                                otherScheduledTransaction.contact = otherTransaction.contact
+//                                otherScheduledTransaction.receiverId = otherTransaction.receiverId
+//                                otherScheduledTransaction.categoryId = otherTransaction.categoryId
+//                                otherScheduledTransaction.projectId = otherTransaction.projectId
+//                                otherScheduledTransaction.isConfirmed = otherTransaction.isConfirmed
+//                                otherScheduledTransaction.number = otherTransaction.number
+//                            }
+//                    }
+//                }
+//                scheduledTransaction.updateHistory(
+//                    mDatabase,
+//                    otherScheduledTransaction,
+//                    scheduledSplits,
+//                    editMode,
+//                    increaseTime = false
+//                )
+//                if (mEditAndExecute && scheduledTransaction.isNothingToExecute()) {
+//                    scheduledTransaction.updateHistory(
+//                        mDatabase,
+//                        otherScheduledTransaction,
+//                        scheduledSplits,
+//                        ScheduleEditHistory.NothingToExecute,
+//                        increaseTime = true
+//                    )
+//                }
+//            }
+            //        mHasChangedData.setValue(false);
+        }
     }
 
     fun confirmTransfer(destAmount: BigDecimal) {
-        savedStateHandle["dest-amount"] = destAmount
+        savedStateHandle["other-amount"] = destAmount
         save()
+    }
+
+    private fun saveTransaction(): UUID {
+        //updating balance
+        ///TODO: mEditAndExecute
+        var accountBalance = account.value.balance.value
+        var otherAccountBalance = _otherAccountId.value?.let { database.accountDao.getBalance(it) }
+        if (_id.value.isNotEmpty()) {// && !mEditAndExecute) {
+            val oldTransaction = database.transactionDao[_id.value]
+            if (oldTransaction!!.accountId != _accountId.value) {
+                //Changed transaction account
+                val oldAccount = database.accountDao[oldTransaction.accountId]
+                if (oldAccount!!.balance == null) {
+                    oldAccount.balance = database.accountDao.getBalance(oldAccount.id)
+                }
+                oldAccount.balance = oldAccount.balance!!.subtract(oldTransaction.amount)
+                database.accountDao.update(oldAccount)
+            } else {
+                //The same account
+                accountBalance = accountBalance.subtract(oldTransaction.amount)
+            }
+            if (oldTransaction.otherTransactionId != null) {
+                //Edited transfer - need to update other account balance
+                val oldOtherTransaction =
+                    database.transactionDao[oldTransaction.otherTransactionId!!]
+                if (oldOtherTransaction != null) {
+                    if (oldOtherTransaction.accountId != _otherAccountId.value) {
+                        database.accountDao[oldOtherTransaction.accountId]?.let {
+                            it.balance = database.accountDao.getBalance(it.id)
+                                .subtract(oldOtherTransaction.amount)
+                            database.accountDao.update(it)
+                        }
+                    } else {
+                        otherAccountBalance =
+                            otherAccountBalance?.subtract(oldOtherTransaction.amount)
+                    }
+                    if (_otherAccountId.value == null) {
+                        //removing transaction when changing transfer to transaction
+                        oldOtherTransaction.otherTransactionId =
+                            null //preventing removal of initial transaction
+                        database.transactionDao.removeTransaction(oldOtherTransaction)
+                        oldTransaction.otherTransactionId = null
+                        database.transactionDao.update(oldTransaction)
+                    }
+                }
+            }
+        }
+        accountBalance = accountBalance.add(_amount.value)
+        database.accountDao.updateBalance(_accountId.value, accountBalance)
+        var otherTransaction: Transaction? = null
+        if (_otherAccountId.value != null) {
+            otherTransaction =
+                    ///TODO: mEditAndExecute
+                if (_id.value.isNotEmpty())// && !mEditAndExecute)
+                    database.transactionDao.getOther(_id.value) ?: Transaction()
+                else
+                    Transaction()
+            //            otherTransaction.setReceiverId(null);
+            otherTransaction.receiverId = _receiverId.value
+            otherTransaction.date = date.value.value
+            otherTransaction.accountId = _otherAccountId.value!!
+//            if (mOtherAccount!!.currencyId != mCurrency!!.id) {
+            if (database.currencyDao.getForAccount(_otherAccountId.value!!)?.isoCode != account.value.currencyCode) {
+                val otherAmount = (_otherAmount.value ?: _amount.value).abs()
+                    .multiply(BigDecimal.valueOf(_amount.value.negate().signum().toLong()))
+                otherTransaction.amount = otherAmount
+            } else {
+                otherTransaction.amount = _amount.value.negate()
+            }
+            otherTransaction.categoryId = null
+            otherTransaction.projectId = _projectId.value
+            otherTransaction.isConfirmed = _confirmed.value
+            otherTransaction.memo = _memo.value.trim { it <= ' ' }.ifBlank { null }
+            otherTransaction.contact = _contact.value.ifBlank { null }
+            otherAccountBalance = otherAccountBalance?.add(otherTransaction.amount)
+            database.accountDao.updateBalance(_otherAccountId.value!!, otherAccountBalance!!)
+        }
+        //Saving transaction
+        val transaction =
+            ///TODO: mEditAndExecute
+            if (_id.value.isNotEmpty())// && !mEditAndExecute)
+                database.transactionDao[_id.value]
+            else
+                Transaction()
+
+        transaction!!.apply {
+            date = this@TransactionEditViewModel1.date.value.value
+            receiverId = _receiverId.value
+            amount = _amount.value
+            accountId = _accountId.value
+            categoryId = _categoryId.value
+            projectId = _projectId.value
+            isConfirmed = _confirmed.value
+            number = _number.value.ifBlank { null }
+            memo = _memo.value.trim { it <= ' ' }.ifBlank { null }
+            contact = _contact.value.ifBlank { null }
+        }
+        if (transaction.id.isNotEmpty()) {
+            database.transactionDao.update(transaction)
+        } else {
+            database.transactionDao.add(transaction)
+        }
+        processTransactionTags(transaction.id)
+        //Saving other transaction
+        if (otherTransaction != null) {
+            if (otherTransaction.id.isNotEmpty()) {
+                database.transactionDao.update(otherTransaction)
+            } else {
+                //Created new other transaction, making link
+                otherTransaction.otherTransactionId = transaction.id
+                database.transactionDao.add(otherTransaction)
+                transaction.otherTransactionId = otherTransaction.id
+                database.transactionDao.update(transaction)
+            }
+            processTransactionTags(otherTransaction.id)
+        } else if (_id.value.isNotEmpty()) {// && !mEditAndExecute) { ///TODO: mEditAndExecute
+            transaction.otherTransactionId = null
+            database.transactionDao.update(transaction)
+        }
+        GlobalBus.post(UpdateAllWidgetsNotification())
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
+        if (otherTransaction != null) {
+            GlobalBus.post(DataChangeNotification("Transaction", otherTransaction))
+        }
+        return transaction.id
+    }
+
+    private fun processTransactionTags(transactionId: UUID) {
+        val tagsToSave: Set<String> = HashSet(_tags.value)
+        val currentTags = database.tagDao.getTags(transactionId)
+        //Removing tags
+        for (tag in currentTags) {
+            if (!tagsToSave.contains(tag)) {
+                database.tagDao.removeTag(transactionId, tag)
+                //Removing unused tags
+//                if (mDatabase.getTagDao().isTagNotUsing(tag)) {
+//                    mDatabase.getTagDao().removeTag(tag);
+//                }
+            }
+        }
+        //Adding new tags
+        val allTags = database.tagDao.allTags
+        for (tag in tagsToSave) {
+            if (!currentTags.contains(tag)) {
+                if (!allTags.contains(tag)) database.tagDao.add(Tag(tag))
+                database.tagDao.addTag(transactionId, tag)
+            }
+        }
+    }
+
+    private fun saveSplits(transactionId: UUID) {
+        val dao = database.transactionDao
+        for (split in _splits.value) {
+            val entity = when (split.state) {
+                SplitState.Add -> {
+                    Split(
+                        amount = split.item.amount.value,
+                        projectId = split.item.project?.id,
+                        categoryId = if (split.item.category !is CategoryUiModel.Empty) split.item.category.id else null,
+                        memo = split.item.memo.trim { it <= ' ' }.ifBlank { null },
+                        transactionId = transactionId
+                    ).apply { dao.add(this) }
+                }
+
+                SplitState.Edit ->
+                    dao.getSplit(split.item.id)?.let { entity ->
+                        entity.amount = split.item.amount.value
+                        entity.projectId = split.item.project?.id
+                        entity.categoryId = if (split.item.category !is CategoryUiModel.Empty)
+                            split.item.category.id
+                        else
+                            null
+                        entity.memo = split.item.memo.trim { it <= ' ' }.ifBlank { null }
+                        dao.update(entity)
+                        entity
+                    }
+
+                SplitState.Delete ->
+                    dao.getSplit(split.item.id)?.let { entity ->
+                        dao.remove(entity)
+                        entity
+                    }
+
+                else -> null
+            }
+            entity?.let { GlobalBus.post(DataChangeNotification("Split", it)) }
+        }
     }
 
     init {
@@ -486,7 +889,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
                 if (transaction?.otherTransactionId != null) {
                     database.transactionDao[transaction.otherTransactionId!!]?.let {
-                        savedStateHandle["dest-amount"] = it.amount
+                        savedStateHandle["other-amount"] = it.amount
                     }
                 }
                 savedStateHandle["category"] = transaction?.categoryId
@@ -500,6 +903,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 savedStateHandle["can-track-location"] = false
                 savedStateHandle["confirmed"] = transaction?.isConfirmed ?: false
                 savedStateHandle["memo"] = transaction?.memo ?: ""
+                savedStateHandle["number"] = transaction?.number ?: ""
                 savedStateHandle["contact"] = transaction?.contact ?: ""
                 savedStateHandle["tags"] = database.tagDao.getTags(id)
                 if (transaction != null) {
