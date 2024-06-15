@@ -598,7 +598,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         CurrencyTransferDialogContent(
             modifier = Modifier.padding(16.dp),
-            sourceCode =  sourceCode,
+            sourceCode = sourceCode,
             destCode = destCode,
             rate = rateText,
             onRateChange = viewModel::updateRate,
@@ -606,7 +606,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             refreshRateState = refreshState,
             sourceCurrency = sourceCurrency,
             destCurrency = destCurrency,
-            sourceAmount =sourceAmountText,
+            sourceAmount = sourceAmountText,
             destAmount = destAmountText,
             onDestAmountChange = viewModel::updateAmount,
             onConfirm = {

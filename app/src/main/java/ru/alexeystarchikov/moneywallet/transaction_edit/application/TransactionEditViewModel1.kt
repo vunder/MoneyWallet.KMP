@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -85,6 +86,7 @@ class TransactionEditViewModel1 @Inject constructor(
             else
                 allAccounts.firstOrNull { it.account.id == id } ?: allAccounts.first()
         }
+        .onEach { it.currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals) }
     private val _categoryId = savedStateHandle.getStateFlow<UUID?>("category", null)
     private val _otherAccountId = savedStateHandle.getStateFlow<UUID?>("other-account", null)
     private val _receiverId = savedStateHandle.getStateFlow<UUID?>("receiver", null)
