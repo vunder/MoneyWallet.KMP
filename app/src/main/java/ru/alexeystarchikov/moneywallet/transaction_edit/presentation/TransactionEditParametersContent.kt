@@ -59,6 +59,7 @@ fun TransactionEditParametersContent(
     onAccountChangeRequest: () -> Unit,
     confirmedValue: State<Boolean>,
     onConfirmedChange: (Boolean) -> Unit,
+    canChangeUseLocation: State<Boolean>,
     useLocation: State<Boolean>,
     onUseLocationChange: (Boolean) -> Unit,
     memoText: State<String>,
@@ -130,11 +131,13 @@ fun TransactionEditParametersContent(
                 onChange = onConfirmedChange,
                 modifier = Modifier.padding(vertical = 8.dp)
             )
-            UseLocationComponent(
-                value = useLocation,
-                onChange = onUseLocationChange,
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
+            if (canChangeUseLocation.value) {
+                UseLocationComponent(
+                    value = useLocation,
+                    onChange = onUseLocationChange,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            }
         }
 //        Spacer(modifier = Modifier.size(8.dp))
         MemoComponent(
@@ -209,6 +212,7 @@ private fun PreviewTransactionEditParametersContent() {
             onAccountChangeRequest = {},
             confirmedValue = remember { mutableStateOf(false) },
             onConfirmedChange = {},
+            canChangeUseLocation = remember { mutableStateOf(true) },
             useLocation = remember { mutableStateOf(true) },
             onUseLocationChange = {},
             memoText = remember { mutableStateOf("Some memo\nNew line") },

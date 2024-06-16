@@ -58,6 +58,7 @@ fun TransactionEditParametersScreen(
     val receiver by viewModel.receiver.collectAsState()
     val project by viewModel.project.collectAsState()
     val confirmed = viewModel.confirmed.collectAsState()
+    val canChangeUseLocation = viewModel.canChangeUseLocation.collectAsState()
     val useLocation = viewModel.useLocation.collectAsState()
     val memo = viewModel.memoText.collectAsState()
     val contact = viewModel.contactText.collectAsState()
@@ -225,6 +226,7 @@ fun TransactionEditParametersScreen(
         onAccountChangeRequest = onAccountSelectRequest,
         confirmedValue = confirmed,
         onConfirmedChange = viewModel::setConfirmed,
+        canChangeUseLocation = canChangeUseLocation,
         useLocation = useLocation,
         onUseLocationChange = viewModel::setUseLocation,
         memoText = memo,

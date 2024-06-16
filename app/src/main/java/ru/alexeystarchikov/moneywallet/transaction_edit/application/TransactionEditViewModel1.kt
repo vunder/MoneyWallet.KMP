@@ -195,6 +195,8 @@ class TransactionEditViewModel1 @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
     val confirmed = _confirmed
     val useLocation = _useLocation
+    val canChangeUseLocation = combine(editMode, _canTrackLocation) { edit, track -> !edit && track }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
     val canChangeLocation = combine(_useLocation, _canTrackLocation) { p1, p2 -> p1 && p2 }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
 
@@ -313,10 +315,7 @@ class TransactionEditViewModel1 @Inject constructor(
             }
         } else projectId
 
-    fun setUseLocation(value: Boolean) {
-        savedStateHandle["use-location"] = value
-        changed()
-    }
+    fun setUseLocation(value: Boolean) = savedStateHandle.set("use-location", value)
 
     fun setCanTrackLocation(value: Boolean) = savedStateHandle.set("can-track-location", value)
 
