@@ -153,15 +153,15 @@ fun TransactionEditScreen(
                         }
                     }
                 )
-                Tab(
-                    text = { Text(stringResource(id = R.string.recurring_text)) },
-                    selected = pagerState.currentPage == 2,
-                    onClick = {
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(2)
-                        }
-                    }
-                )
+//                Tab(
+//                    text = { Text(stringResource(id = R.string.recurring_text)) },
+//                    selected = pagerState.currentPage == 2,
+//                    onClick = {
+//                        coroutineScope.launch {
+//                            pagerState.animateScrollToPage(2)
+//                        }
+//                    }
+//                )
             }
 
             HorizontalPager(state = pagerState) { page ->
@@ -190,12 +190,12 @@ fun TransactionEditScreen(
                         )
                     }
 
-                    2 -> {
-                        TransactionEditRecurringScreen(
-                            modifier = Modifier.fillMaxSize(),
-                            viewModel = viewModel
-                        )
-                    }
+//                    2 -> {
+//                        TransactionEditRecurringScreen(
+//                            modifier = Modifier.fillMaxSize(),
+//                            viewModel = viewModel
+//                        )
+//                    }
                 }
             }
         }
