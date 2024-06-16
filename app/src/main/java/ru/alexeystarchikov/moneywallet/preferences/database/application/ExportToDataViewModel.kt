@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
 import android.content.Context
-import android.text.format.DateFormat
 import android.util.Log
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
@@ -53,7 +52,7 @@ class ExportToDataViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle,
     private val accountModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
@@ -92,7 +91,7 @@ class ExportToDataViewModel @Inject constructor(
     fun setSelectedAccount(value: AccountUiModel) =
         _selectedAccount.update { value }
 
-    var startDate by savedStateHandle.saveable {
+    var startDate: LocalDate by savedStateHandle.saveable {
         val initial = if (database.transactionDao.noTransactions())
             LocalDate.now()
         else
@@ -101,7 +100,7 @@ class ExportToDataViewModel @Inject constructor(
         mutableStateOf(initial)
     }
 
-    var endDate by savedStateHandle.saveable {
+    var endDate: LocalDate by savedStateHandle.saveable {
         val initial = if (database.transactionDao.noTransactions())
             LocalDate.now()
         else
@@ -242,12 +241,11 @@ class ExportToDataViewModel @Inject constructor(
             } catch (e: Exception) {
                 job.cancel()
                 File(exportFolder, filename).delete()
-                val dateFormat = DateFormat.getDateFormat(context)
                 val properties = mutableMapOf<String, String>(
                     "Source" to "CsvExport",
                     "AllAccounts" to java.lang.Boolean.toString(allAccounts),
-                    "startDate" to dateFormat.format(startDate),
-                    "endDate" to dateFormat.format(endDate),
+                    "startDate" to startDate.toString(),
+                    "endDate" to endDate.toString(),
                     "Filename" to filename,
                     "ExportDateFormat" to preferenceAccessor.exportDateFormat,
                     "ExportDecimalSeparator" to preferenceAccessor.exportDecimalSeparator,
@@ -349,12 +347,11 @@ class ExportToDataViewModel @Inject constructor(
             } catch (e: Exception) {
                 job.cancel()
                 File(exportFolder, filename).delete()
-                val dateFormat = DateFormat.getDateFormat(context)
                 val properties = mutableMapOf<String, String>(
                     "Source" to "ExcelExport",
                     "AllAccounts" to java.lang.Boolean.toString(allAccounts),
-                    "startDate" to dateFormat.format(startDate),
-                    "endDate" to dateFormat.format(endDate),
+                    "startDate" to startDate.toString(),
+                    "endDate" to endDate.toString(),
                     "Filename" to filename
                 )
                 CrashesHelper.logError(e, properties)
