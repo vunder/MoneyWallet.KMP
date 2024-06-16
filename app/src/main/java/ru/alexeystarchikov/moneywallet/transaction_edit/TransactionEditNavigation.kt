@@ -19,7 +19,6 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.flow.combine
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -270,10 +269,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val receivers by receiversViewModel.receivers.collectAsState(initial = persistentListOf())
 
         LaunchedEffect(Unit) {
-            combine(
-                transactionEditViewModel.useLocation,
-                transactionEditViewModel.canTrackLocation
-            ) { p1, p2 -> p1 && p2 }
+            transactionEditViewModel.canChangeLocation
                 .collect { receiversViewModel.setUseLocation(it) }
         }
         val closestReceivers by receiversViewModel.closestReceivers.collectAsState(initial = persistentListOf())

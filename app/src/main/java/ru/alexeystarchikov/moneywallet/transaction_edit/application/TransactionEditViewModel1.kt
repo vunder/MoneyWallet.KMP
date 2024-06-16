@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
-import android.location.Location
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -37,14 +38,17 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UpdateAllWidgetsNotification
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
@@ -103,7 +107,8 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _confirmed = savedStateHandle.getStateFlow("confirmed", false)
     private val _useLocation = savedStateHandle.getStateFlow("use-location", false)
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
-    private val _location = savedStateHandle.getStateFlow<Location?>("location", null)
+    private val _locationData =
+        savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
     private val _memo = savedStateHandle.getStateFlow("memo", "")
     private val _number = savedStateHandle.getStateFlow("number", "")
     private val _contact = savedStateHandle.getStateFlow("contact", "")
@@ -195,7 +200,10 @@ class TransactionEditViewModel1 @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
     val confirmed = _confirmed
     val useLocation = _useLocation
-    val canTrackLocation = _canTrackLocation
+    val canChangeLocation = combine(_useLocation, _canTrackLocation) { p1, p2 -> p1 && p2 }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+
+    fun getLocationData() = _locationData.value
     val memoText = _memo
     val numberText = _number
     val contactText = _contact
@@ -314,6 +322,12 @@ class TransactionEditViewModel1 @Inject constructor(
     }
 
     fun setCanTrackLocation(value: Boolean) = savedStateHandle.set("can-track-location", value)
+
+    fun setManualLocation(latitude: Double, longitude: Double) {
+        savedStateHandle["location-data"] = LocationData.ManualValue(latitude, longitude)
+        changed()
+    }
+
     fun setConfirmed(value: Boolean) {
         savedStateHandle["confirmed"] = value
         changed()
@@ -495,17 +509,12 @@ class TransactionEditViewModel1 @Inject constructor(
         val mEditAndExecute = false
         val mTransactionId = _id.value
         val mIsDuplicate = _duplicate.value
-        val isEditMode =
-            mTransactionId.isNotEmpty() && !mIsDuplicate// && !editAndExecute && !schedule
 
         database.runInTransaction {
             val oldTransaction =
                 if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) database.transactionDao[mTransactionId] else null
             val oldTransactionNotification = ModelFactory.toNotification(database, oldTransaction)
             val transactionId: UUID
-            val flag = _useLocation.value
-            val useLocation =
-                mEditAndExecute && flag || !mIsScheduledTransaction && (flag || isEditMode)//_editMode.value)
             if (transactionPreferenceAccessor.autoCorrectAmount) {
                 category.value?.let {
                     amount =
@@ -527,73 +536,15 @@ class TransactionEditViewModel1 @Inject constructor(
             if (!mIsScheduledTransaction || mEditAndExecute) {
                 val transaction = database.transactionDao[transactionId]
                 //updating location
-//                if (mTransactionLocation != null) {
-//                    if (mTransactionLocation!!.id.isNotEmpty()) {
-//                        //updating existing location
-//                        database.transactionDao.update(mTransactionLocation!!)
-//                        if (transaction!!.otherTransactionId != null) {
-//                            database.transactionDao.getLocation(transaction.id)?.let { location ->
-//                                val otherLocation =
-//                                    database.transactionDao.getLocation(transaction.otherTransactionId!!)
-//                                if (otherLocation != null) {
-//                                    // Update location for other transaction by changing ids
-//                                    location.id = otherLocation.id
-//                                    location.transactionId = otherLocation.transactionId
-//                                    database.transactionDao.update(location)
-//                                } else {
-//                                    // Add location to other transaction by changing ids
-//                                    location.id = emptyGuid()
-//                                    location.transactionId = transaction.otherTransactionId!!
-//                                    database.transactionDao.add(location)
-//                                }
-//                            }
-//                        }
-//                    } else {
-//                        //there was no location before
-//                        mTransactionLocation!!.transactionId = transactionId
-//                        database.transactionDao.add(mTransactionLocation!!)
-//                        if (transaction!!.otherTransactionId != null) {
-//                            val otherLocation = database.transactionDao.getLocation(transactionId)
-//                            otherLocation!!.id = emptyGuid()
-//                            otherLocation.transactionId = transaction.otherTransactionId!!
-//                            database.transactionDao.add(otherLocation)
-//                        }
-//                    }
-//                } else if (useLocation && mLocation != null && !shouldRemoveLocation) {
-//                    mTransactionLocation = TransactionLocation()
-//                    mTransactionLocation!!.transactionId = transactionId
-//                    mTransactionLocation!!.latitude = mLocation!!.latitude
-//                    mTransactionLocation!!.longitude = mLocation!!.longitude
-//                    mTransactionLocation!!.accuracy = mLocation!!.accuracy.toDouble()
-//                    if (mLocation!!.hasAltitude()) {
-//                        mTransactionLocation!!.altitude = mLocation!!.altitude
-//                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-//                            if (mLocation!!.hasVerticalAccuracy()) {
-//                                mTransactionLocation!!.altitudeAccuracy =
-//                                    mLocation!!.verticalAccuracyMeters.toDouble()
-//                            }
-//                        }
-//                    }
-//                    mTransactionLocation!!.locationSource = when (mLocation!!.provider) {
-//                        LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite
-//                        LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular
-//                        "fused" -> LocationSourceEnum.Unknown
-//                        else -> LocationSourceEnum.Unknown
-//                    }
-//                    database.transactionDao.add(mTransactionLocation!!)
-//                    if (transaction!!.otherTransactionId != null) {
-//                        mTransactionLocation!!.transactionId = transaction.otherTransactionId!!
-//                        database.transactionDao.add(mTransactionLocation!!)
-//                    }
-//                } else if (shouldRemoveLocation) {
-//                    database.transactionDao.removeLocation(mTransactionId)
-//                }
-//
-//                //Updating images
-//                saveImages(transaction!!.id)
-//                if (transaction.otherTransactionId != null) {
-//                    saveImages(transaction.otherTransactionId!!)
-//                }
+                saveLocation(transactionId)
+                if (transaction?.otherTransactionId != null)
+                    saveLocation(transaction.otherTransactionId!!)
+
+                //Updating images
+                saveImages(transactionId)
+                if (transaction?.otherTransactionId != null) {
+                    saveImages(transaction.otherTransactionId!!)
+                }
                 val newTransactionNotification = ModelFactory.toNotification(database, transaction)
                 GlobalBus.post(
                     TransactionNotificationPair(
@@ -869,6 +820,51 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }
 
+    private fun saveLocation(transactionId: UUID) {
+        val oldLocation = database.transactionDao.getLocation(transactionId)
+            ?: TransactionLocation(transactionId = transactionId)
+        when (val locationData = _locationData.value) {
+            is LocationData.Removed,
+            is LocationData.NoLocation -> database.transactionDao.removeLocation(
+                transactionId
+            )
+
+            else -> {
+                oldLocation.apply {
+                    if (locationData is LocationData.ManualValue) {
+                        latitude = locationData.lat
+                        longitude = locationData.lon
+                        accuracy = .0
+                        altitude = null
+                        altitudeAccuracy = null
+                        locationSource = LocationSourceEnum.Manual
+                    } else if (locationData is LocationData.Value) {
+                        latitude = locationData.lat
+                        longitude = locationData.lon
+                        accuracy = locationData.acc
+                        altitude = locationData.alt
+                        altitudeAccuracy = locationData.altAcc
+                        locationSource = LocationSourceEnum.parse(locationData.source)
+                    }
+                }
+                if (oldLocation.id.isEmpty())
+                    database.transactionDao.add(oldLocation)
+                else
+                    database.transactionDao.update(oldLocation)
+            }
+        }
+    }
+
+    private fun saveImages(transactionId: UUID) {
+//        for (image in images2Add) {
+//            image.transactionId = transactionId
+//            mDatabase.transactionDao.add(image)
+//        }
+//        for (image in images2Delete) {
+//            mDatabase.transactionDao.remove(image)
+//        }
+    }
+
     init {
         viewModelScope.launch {
             combine(_id, _duplicate) { id, duplicate ->
@@ -905,7 +901,6 @@ class TransactionEditViewModel1 @Inject constructor(
                 savedStateHandle["memo"] = transaction?.memo ?: ""
                 savedStateHandle["number"] = transaction?.number ?: ""
                 savedStateHandle["contact"] = transaction?.contact ?: ""
-                savedStateHandle["tags"] = database.tagDao.getTags(id)
                 if (transaction != null) {
                     val splits = database.transactionDao.getSplits(id)
                     _splits.update { _ ->
@@ -928,15 +923,38 @@ class TransactionEditViewModel1 @Inject constructor(
                             )
                         }
                     }
+                    savedStateHandle["tags"] = database.tagDao.getTags(id)
+                    savedStateHandle["location-data"] =
+                        database.transactionDao.getLocation(id)?.let { LocationData.from(it) }
+                            ?: LocationData.NoLocation
                 }
             }
         }
 
         viewModelScope.launch {
-            combine(_canTrackLocation, _useLocation) { track, use -> track && use }
+            combine(
+                editMode,
+                _locationData.map { it is LocationData.Removed }
+                    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+            ) { editMode, removed -> !editMode && !removed }
+                .onEach { Log.d("TransactionEditViewModel1", "onEach combine $it") }
+                .filter { it }
+                .flatMapLatest { canChangeLocation }
+                .onEach {
+                    if (!it)
+                        savedStateHandle["location-data"] = LocationData.NoLocation
+                    Log.d("TransactionEditViewModel1", "onEach filter $it")
+                }
+                .combine(_locationData.map { it is LocationData.ManualValue }
+                    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+                ) { autoCollect, isManual -> autoCollect && !isManual }
                 .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
+                .onEach { Log.d("TransactionEditViewModel1", "onEach location $it") }
                 .filterNotNull()
-                .collect { savedStateHandle["location"] = it }
+                .collect {
+                    Log.d("TransactionEditViewModel1", "provider=${it.provider}")
+                    savedStateHandle["location-data"] = LocationData.from(it)
+                }
         }
 
         viewModelScope.launch {
@@ -950,6 +968,10 @@ class TransactionEditViewModel1 @Inject constructor(
             }.collect {
                 isCurrencyTransfer = it
             }
+        }
+
+        viewModelScope.launch {
+            _locationData.collect { Log.d("TransactionEditViewModel1", "LocationData=$it") }
         }
     }
 }

@@ -29,11 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 
@@ -72,9 +75,30 @@ fun TransactionEditScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { /*TODO*/ }) {
-                        Icon(Icons.Default.LocationOn, null)
-                    }
+                    val localContext = LocalContext.current
+                    val canChangeLocation by viewModel.canChangeLocation.collectAsState()
+                    if (canChangeLocation)
+                        IconButton(onClick = {
+                            val (latitude, longitude) = when (val state =
+                                viewModel.getLocationData()) {
+                                is LocationData.Value -> state.lat to state.lon
+                                is LocationData.ManualValue -> state.lat to state.lon
+                                else -> null to null
+                            }
+                            val dialog = LocationSelectionDialogFragmentBase.newInstance(
+                                latitude,
+                                longitude,
+                            )
+                            dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
+                                viewModel.setManualLocation(lat, lon)
+                            }
+                            dialog.show(
+                                (localContext as FragmentActivity).supportFragmentManager,
+                                "LocationSelectionDialog"
+                            )
+                        }) {
+                            Icon(Icons.Default.LocationOn, null)
+                        }
                     if (pagerState.currentPage == 1) {
                         IconButton(onClick = onAddSplit) {
                             Icon(Icons.Default.Add, stringResource(id = R.string.new_item))
