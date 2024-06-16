@@ -141,6 +141,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     )
                 )
             },
+            onTransactionImages = { navController.navigate(TransactionEditScreen.TransactionImagesScreen.route) },
             onGoBack = {
                 (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
                     ?: navController.navigateUp()
@@ -619,5 +620,10 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
 
         RefreshCurrencyRateState(refreshState)
+    }
+
+    composable(route = TransactionEditScreen.TransactionImagesScreen.route) {
+        val transactionEditViewModel =
+            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
     }
 }

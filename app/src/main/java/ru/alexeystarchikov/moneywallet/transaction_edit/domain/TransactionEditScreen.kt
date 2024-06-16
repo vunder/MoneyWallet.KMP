@@ -138,4 +138,6 @@ sealed class TransactionEditScreen(val route: String) {
             }
         }
     }
+
+    data object TransactionImagesScreen : TransactionEditScreen("transaction-images")
 }

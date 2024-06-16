@@ -9,7 +9,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -24,7 +27,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -39,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionE
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
+import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,6 +61,7 @@ fun TransactionEditScreen(
     onEditSplit: (SplitUiModel) -> Unit,
     onDuplicateSplit: (SplitUiModel) -> Unit,
     onCurrencyTransfer: () -> Unit,
+    onTransactionImages: () -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -103,6 +111,25 @@ fun TransactionEditScreen(
                         IconButton(onClick = onAddSplit) {
                             Icon(Icons.Default.Add, stringResource(id = R.string.new_item))
                         }
+                    }
+
+                    var showDropDown by remember { mutableStateOf(false) }
+                    IconButton(onClick = { showDropDown = true }) {
+                        Icon(Icons.Default.MoreVert, null)
+                    }
+                    DropdownMenu(
+                        expanded = showDropDown,
+                        onDismissRequest = { showDropDown = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = {
+                                ContextMenuText(stringResource(id = R.string.transaction_editor_images))
+                            },
+                            onClick = {
+                                showDropDown = false
+                                onTransactionImages()
+                            }
+                        )
                     }
                 }
             )
