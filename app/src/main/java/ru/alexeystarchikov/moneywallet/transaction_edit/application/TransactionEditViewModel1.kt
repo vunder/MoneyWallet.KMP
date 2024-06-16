@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
@@ -86,12 +87,6 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _otherAmount = savedStateHandle.getStateFlow("other-amount", BigDecimal.ZERO)
     private val _accountId = savedStateHandle.getStateFlow("account", emptyGuid())
     private val _accountFlow = _accountId
-        .map {
-            if (it.isEmpty())
-                appPreferenceAccessor.lastUsedAccountId
-            else
-                it
-        }
         .map { id ->
             val allAccounts = database.accountRepo.allWithCurrencyAndBalance.first()
             if (id.isEmpty())
@@ -247,6 +242,8 @@ class TransactionEditViewModel1 @Inject constructor(
             changed()
         }
 
+    fun setDefaultAccountId(value: UUID) = savedStateHandle.set("account", value)
+
     var categoryId: UUID?
         get() = savedStateHandle.get<UUID>("category")
         set(value) {
@@ -349,7 +346,9 @@ class TransactionEditViewModel1 @Inject constructor(
     }
 
     fun generateNumber() {
-        setNumber(getNextNumber(_accountId.value))
+        viewModelScope.launch {
+            setNumber(getNextNumber(_accountId.first()))
+        }
     }
 
     private fun getNextNumber(accountId: UUID): String {
@@ -638,7 +637,7 @@ class TransactionEditViewModel1 @Inject constructor(
         ///TODO: mEditAndExecute
         var accountBalance = account.value.balance.value
         var otherAccountBalance = _otherAccountId.value?.let { database.accountDao.getBalance(it) }
-        if (_id.value.isNotEmpty()) {// && !mEditAndExecute) {
+        if (editMode.value) {// && !mEditAndExecute) {
             val oldTransaction = database.transactionDao[_id.value]
             if (oldTransaction!!.accountId != _accountId.value) {
                 //Changed transaction account
@@ -684,7 +683,7 @@ class TransactionEditViewModel1 @Inject constructor(
         if (_otherAccountId.value != null) {
             otherTransaction =
                     ///TODO: mEditAndExecute
-                if (_id.value.isNotEmpty())// && !mEditAndExecute)
+                if (editMode.value)// && !mEditAndExecute)
                     database.transactionDao.getOther(_id.value) ?: Transaction()
                 else
                     Transaction()
@@ -711,7 +710,7 @@ class TransactionEditViewModel1 @Inject constructor(
         //Saving transaction
         val transaction =
             ///TODO: mEditAndExecute
-            if (_id.value.isNotEmpty())// && !mEditAndExecute)
+            if (editMode.value)// && !mEditAndExecute)
                 database.transactionDao[_id.value]
             else
                 Transaction()
@@ -746,7 +745,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 database.transactionDao.update(transaction)
             }
             processTransactionTags(otherTransaction.id)
-        } else if (_id.value.isNotEmpty()) {// && !mEditAndExecute) { ///TODO: mEditAndExecute
+        } else if (editMode.value) {// && !mEditAndExecute) { ///TODO: mEditAndExecute
             transaction.otherTransactionId = null
             database.transactionDao.update(transaction)
         }
@@ -881,7 +880,12 @@ class TransactionEditViewModel1 @Inject constructor(
                         ?: LocalDateTime.now()
                 else
                     LocalDateTime.now()
-                savedStateHandle["account"] = transaction?.accountId ?: emptyGuid()
+                savedStateHandle["account"] = transaction?.accountId
+                    ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
+                        database.accountDao.firstOpenId()
+                            ?: database.accountDao.first()?.id
+                            ?: emptyGuid()
+                    }
                 savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
                 if (transaction?.otherTransactionId != null) {
                     database.transactionDao[transaction.otherTransactionId!!]?.let {
@@ -899,7 +903,12 @@ class TransactionEditViewModel1 @Inject constructor(
                 savedStateHandle["can-track-location"] = false
                 savedStateHandle["confirmed"] = transaction?.isConfirmed ?: false
                 savedStateHandle["memo"] = transaction?.memo ?: ""
-                savedStateHandle["number"] = transaction?.number ?: ""
+                savedStateHandle["number"] = if (!duplicate && transaction != null)
+                    transaction.number ?: ""
+                else if (transactionPreferenceAccessor.generateTransactionNumber)
+                    getNextNumber(_accountId.first())
+                else
+                    ""
                 savedStateHandle["contact"] = transaction?.contact ?: ""
                 if (transaction != null) {
                     val splits = database.transactionDao.getSplits(id)

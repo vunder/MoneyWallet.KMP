@@ -11,6 +11,9 @@ fun UUID.isEmpty(): Boolean = this == emptyGuid()
 
 fun UUID.isNotEmpty(): Boolean = this != emptyGuid()
 
+inline fun UUID.ifEmpty(defaultValue: () -> UUID) =
+    if (isEmpty()) defaultValue() else this
+
 fun UUID.asString() = UUIDTypeConverter.fromUUID(this)!!
 
 fun String.toUUID() = UUIDTypeConverter.toUUID(this)!!

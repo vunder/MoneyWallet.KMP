@@ -80,9 +80,13 @@ fun NavGraphBuilder.transactionEditNavigation(
         val accountId = backStackEntry.arguments?.getString("account")?.toUUID()
 
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(backStackEntry)
+        if (!backStackEntry.savedStateHandle.contains("foo")) {
+            accountId?.let { transactionEditViewModel.setDefaultAccountId(it) }
+            backStackEntry.savedStateHandle["foo"] = true
+        }
         transactionEditViewModel.setId(transactionId)
         transactionEditViewModel.setDuplicate(duplicate)
-        accountId?.let { transactionEditViewModel.accountId = it }
+
         val sourceAccount = transactionEditViewModel.sourceAccount.collectAsState(initial = null)
         val hasChanges = transactionEditViewModel.hasChanges.collectAsState()
         val localContext = LocalContext.current
