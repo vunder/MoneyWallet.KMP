@@ -8,6 +8,7 @@ import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 
+@Parcelize
 sealed interface LocationData : Parcelable {
     @Parcelize
     data object NoLocation : LocationData

@@ -46,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.RefreshCurr
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.SplitEditDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.TransactionEditBackHandler
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.TransactionImagesScreen
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
@@ -625,5 +626,10 @@ fun NavGraphBuilder.transactionEditNavigation(
     composable(route = TransactionEditScreen.TransactionImagesScreen.route) {
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
+
+        TransactionImagesScreen(
+            viewModel = transactionEditViewModel,
+            onGoBack = { navController.navigateUp() }
+        )
     }
 }

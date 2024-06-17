@@ -44,7 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -114,7 +114,7 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
         if (selectedImages.size > images.size)
             return
 
-        val orientation = LocalContext.current.resources.configuration.orientation
+        val orientation = LocalConfiguration.current.orientation
         LazyVerticalGrid(
             columns = GridCells.Fixed(count = if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4)
         ) {

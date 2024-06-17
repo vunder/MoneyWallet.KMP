@@ -33,7 +33,9 @@ import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -43,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.TransactionImage
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -55,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -65,6 +69,7 @@ import java.time.format.FormatStyle
 import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.math.min
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -108,6 +113,7 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _number = savedStateHandle.getStateFlow("number", "")
     private val _contact = savedStateHandle.getStateFlow("contact", "")
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
+    private val _images = savedStateHandle.getStateFlow("images", emptyList<TransactionImageData>())
 
     private val _splits = MutableStateFlow<List<SplitDataModel>>(emptyList())
     val splits = _splits
@@ -195,8 +201,9 @@ class TransactionEditViewModel1 @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
     val confirmed = _confirmed
     val useLocation = _useLocation
-    val canChangeUseLocation = combine(editMode, _canTrackLocation) { edit, track -> !edit && track }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+    val canChangeUseLocation =
+        combine(editMode, _canTrackLocation) { edit, track -> !edit && track }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
     val canChangeLocation = combine(_useLocation, _canTrackLocation) { p1, p2 -> p1 && p2 }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
 
@@ -207,6 +214,10 @@ class TransactionEditViewModel1 @Inject constructor(
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
     val hasChanges = _hasChanges
+    val images = _images
+        .map { list -> list.filter { it !is TransactionImageData.Remove } }
+        .map { it.toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
     fun setId(value: UUID) {
         setDuplicate(false)
@@ -493,6 +504,49 @@ class TransactionEditViewModel1 @Inject constructor(
             list
                 .filter { it.state == SplitState.Add }
                 .map { it.copy(state = SplitState.Delete) }
+        }
+    }
+
+    /**
+     * Images
+     */
+    fun addImage(bytes: ByteArray) {
+        Log.d("", "Adding new image")
+        val image = TransactionImageData.Add(bytes, "")
+        savedStateHandle["images"] = _images.value + listOf(image)
+        changed()
+    }
+
+    fun deleteImages(images: List<TransactionImageData>) {
+        savedStateHandle["images"] = _images.value.mapNotNull {
+            if (!images.contains(it))
+                it
+            else when (it) {
+                is TransactionImageData.Remove -> it
+                is TransactionImageData.Image -> {
+                    TransactionImageData.Remove(it.id)
+                    changed()
+                }
+
+                is TransactionImageData.Add -> null
+            }
+        }
+    }
+
+    private fun saveImages(transactionId: UUID) {
+        _images.value.forEach { image ->
+            when (image) {
+                is TransactionImageData.Add -> database.transactionDao.add(
+                    TransactionImage(
+                        transactionId = transactionId,
+                        image = image.data,
+                        note = image.note.ifBlank { null }
+                    )
+                )
+
+                is TransactionImageData.Remove -> database.transactionDao.removeImage(image.id)
+                else -> {}
+            }
         }
     }
 
@@ -853,14 +907,40 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }
 
-    private fun saveImages(transactionId: UUID) {
-//        for (image in images2Add) {
-//            image.transactionId = transactionId
-//            mDatabase.transactionDao.add(image)
-//        }
-//        for (image in images2Delete) {
-//            mDatabase.transactionDao.remove(image)
-//        }
+    private fun readImages(transactionId: UUID): List<TransactionImageData> {
+        val images = ArrayList<TransactionImageData>()
+        val cursor = database.query(
+            "SELECT TransactionImageID, length(Image), Note FROM TransactionImage WHERE ParentTransactionTransactionID=?",
+            arrayOf(transactionId.asString())
+        )
+        while (cursor.moveToNext()) {
+            val id = cursor.getUUID(0)!!
+            val image = TransactionImageData.Image(
+                id = id,
+                data = readImage(id, cursor.getInt(1)),
+                note = cursor.getString(2)
+            )
+            images.add(image)
+        }
+        return images
+    }
+
+    private fun readImage(imageId: UUID, size: Int): ByteArray {
+        //Reading with 1Mb buffer
+        val image = ByteArray(size)
+        var start = 0
+        while (start < size) {
+            val length = min(1024 * 1024, size - start)
+            val cursor = database.query(
+                "SELECT substr(Image,?,?) FROM TransactionImage WHERE TransactionImageID=?",
+                arrayOf(start + 1, length, imageId.asString())
+            )
+            cursor.moveToNext()
+            val blob = cursor.getBlob(0)
+            System.arraycopy(blob, 0, image, start, blob.size)
+            start += length
+        }
+        return image
     }
 
     init {
@@ -932,9 +1012,13 @@ class TransactionEditViewModel1 @Inject constructor(
                         }
                     }
                     savedStateHandle["tags"] = database.tagDao.getTags(id)
-                    savedStateHandle["location-data"] =
-                        database.transactionDao.getLocation(id)?.let { LocationData.from(it) }
-                            ?: LocationData.NoLocation
+                    if (!duplicate) {
+                        savedStateHandle["location-data"] =
+                            database.transactionDao.getLocation(id)?.let { LocationData.from(it) }
+                                ?: LocationData.NoLocation
+
+                        savedStateHandle["images"] = readImages(id)
+                    }
                 }
             }
         }

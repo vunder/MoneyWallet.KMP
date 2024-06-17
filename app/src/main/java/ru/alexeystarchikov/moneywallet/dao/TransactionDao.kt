@@ -96,6 +96,9 @@ abstract class TransactionDao {
     @Delete
     abstract fun remove(image: TransactionImage)
 
+    @Query("DELETE FROM `TransactionImage` WHERE TransactionImageID=:imageId")
+    abstract fun removeImage(imageId: UUID)
+
     @Query("DELETE FROM `Transaction` WHERE TransactionID=:transactionId")
     abstract fun removeTransaction(transactionId: UUID)
 
