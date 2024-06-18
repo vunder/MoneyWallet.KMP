@@ -368,17 +368,17 @@ dependencies {
     // Hilt For instrumentation tests
     androidTestImplementation(libs.hilt.android.testing)
     // Hilt For local unit tests
-    testImplementation(libs.google.hilt.android.testing)
+    testImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
 
     // Unit tests
     testImplementation(libs.androidx.core.testing)
     testImplementation(libs.androidx.runner)
     testImplementation(libs.junit.jupiter.api)
-    androidTestImplementation(libs.jupiter.junit.jupiter.api)
+    androidTestImplementation(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testImplementation(libs.junit.jupiter.params)
-    androidTestImplementation(libs.jupiter.junit.jupiter.params)
+    androidTestImplementation(libs.junit.jupiter.params)
     testRuntimeOnly(libs.junit.vintage.engine)
     testImplementation(libs.junit.platform.launcher)
     testImplementation(libs.kotlinx.coroutines.test)
