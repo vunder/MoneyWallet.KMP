@@ -67,6 +67,17 @@ fun TransactionEditScreen(
     val snackbarHostState = LocalSnackbarHostState.current
 
     val pagerState = rememberPagerState(pageCount = { 2 })
+    val showLocationRemoveDialog = remember { mutableStateOf(false) }
+    LocationRemoveDialog(
+        visibleState = showLocationRemoveDialog,
+        onConfirm = {
+            showLocationRemoveDialog.value = false
+            viewModel.removeLocation()
+        },
+        onDismiss = {
+            showLocationRemoveDialog.value = false
+        }
+    )
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -122,14 +133,39 @@ fun TransactionEditScreen(
                         onDismissRequest = { showDropDown = false }
                     ) {
                         DropdownMenuItem(
-                            text = {
-                                ContextMenuText(stringResource(id = R.string.transaction_editor_images))
-                            },
+                            text = { ContextMenuText(stringResource(id = R.string.transaction_editor_images)) },
                             onClick = {
                                 showDropDown = false
                                 onTransactionImages()
                             }
                         )
+                        val canSetLocation by viewModel.canSetLocation.collectAsState()
+                        if (canSetLocation) {
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.transaction_set_location_for_existing_transaction)) },
+                                onClick = {
+                                    showDropDown = false
+                                    val dialog = LocationSelectionDialogFragmentBase.newInstance()
+                                    dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
+                                        viewModel.setManualLocation(lat, lon)
+                                    }
+                                    dialog.show(
+                                        (localContext as FragmentActivity).supportFragmentManager,
+                                        "LocationSelectionDialog"
+                                    )
+                                }
+                            )
+                        }
+                        val canRemoveLocation by viewModel.canRemoveLocation.collectAsState()
+                        if (canRemoveLocation) {
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.transaction_remove_location)) },
+                                onClick = {
+                                    showDropDown = false
+                                    showLocationRemoveDialog.value = true
+                                }
+                            )
+                        }
                     }
                 }
             )

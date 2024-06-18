@@ -11,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -200,14 +201,7 @@ class TransactionEditViewModel1 @Inject constructor(
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
     val confirmed = _confirmed
-    val useLocation = _useLocation
-    val canChangeUseLocation =
-        combine(editMode, _canTrackLocation) { edit, track -> !edit && track }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
-    val canChangeLocation = combine(_useLocation, _canTrackLocation) { p1, p2 -> p1 && p2 }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
 
-    fun getLocationData() = _locationData.value
     val memoText = _memo
     val numberText = _number
     val contactText = _contact
@@ -218,6 +212,34 @@ class TransactionEditViewModel1 @Inject constructor(
         .map { list -> list.filter { it !is TransactionImageData.Remove } }
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
+
+    /**
+     * Location
+     */
+    val useLocation = _useLocation
+    val canChangeUseLocation =
+        combine(editMode, _canTrackLocation) { edit, track -> !edit && track }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+    val canChangeLocation = combine(_useLocation, _canTrackLocation) { p1, p2 -> p1 && p2 }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+
+    fun getLocationData() = _locationData.value
+    val canSetLocation = combine(
+        editMode,
+        _locationData.map { it is LocationData.NoLocation }.distinctUntilChanged()
+    ) { editMode, hasLocation -> editMode && hasLocation }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+    val canRemoveLocation = combine(
+        editMode,
+        _locationData.map { it is LocationData.Value || it is LocationData.ManualValue }
+            .distinctUntilChanged()
+    ) { editMode, hasLocation -> editMode && hasLocation }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+
+    fun removeLocation() {
+        savedStateHandle["location-data"] = LocationData.Removed
+        changed()
+    }
 
     fun setId(value: UUID) {
         setDuplicate(false)
