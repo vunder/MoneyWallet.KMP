@@ -50,9 +50,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -131,7 +133,8 @@ fun TransactionImagesScreen(
         onResizeSmall = {
             imageResizeDialog.value = false
 
-            val bytes = doResize(bitmapToResize.value!!, IMAGE_RECOMMENDED_SIZE, bitmapRotation.intValue)
+            val bytes =
+                doResize(bitmapToResize.value!!, IMAGE_RECOMMENDED_SIZE, bitmapRotation.intValue)
             currentImageSize.intValue = bytes.size
             imageResizeDoneDialog.value = true
             viewModel.addImage(bytes)
@@ -156,7 +159,7 @@ fun TransactionImagesScreen(
     TransactionImageResizeDoneDialog(
         visibleState = imageResizeDoneDialog,
         currentSize = currentImageSize,
-        onDismiss = {imageResizeDoneDialog.value = false}
+        onDismiss = { imageResizeDoneDialog.value = false }
     )
 
     Scaffold(
@@ -250,6 +253,7 @@ fun TransactionImagesScreen(
 
         val configuration = LocalConfiguration.current
         val orientation = remember(configuration) { configuration.orientation }
+        val haptics = LocalHapticFeedback.current
         LazyVerticalGrid(
             modifier = Modifier.padding(contentPadding),
             columns = GridCells.Fixed(count = if (orientation == Configuration.ORIENTATION_PORTRAIT) 2 else 4)
@@ -263,6 +267,7 @@ fun TransactionImagesScreen(
                     isSelected = selectedImages.contains(image),
                     onClick = {
                         if (selectedImages.isNotEmpty()) {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             if (selectedImages.contains(image))
                                 selectedImages.remove(image)
                             else
@@ -272,9 +277,8 @@ fun TransactionImagesScreen(
                         }
                     },
                     onLongClick = {
-                        if (selectedImages.isEmpty()) {
-                            selectedImages.add(image)
-                        }
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        selectedImages.add(image)
                     }
                 )
             }

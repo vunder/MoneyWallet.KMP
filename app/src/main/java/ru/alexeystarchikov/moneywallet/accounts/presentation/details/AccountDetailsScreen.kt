@@ -46,7 +46,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,7 +59,6 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -101,6 +99,7 @@ fun AccountDetailsScreen(
     modifier: Modifier = Modifier,
     viewModel: AccountDetailsViewModel,
     onAddTransaction: (UUID) -> Unit,
+    onEditTransaction: (UUID) -> Unit,
     onNavigateBack: () -> Unit,
     onActionOverSelection: (ActionOverSelection) -> Unit,
     onMatchBalance: () -> Unit,
@@ -291,7 +290,7 @@ fun AccountDetailsScreen(
                         }
 
                         // Account menu
-                        AccountDetainsMenu(
+                        AccountDetailsMenu(
                             hasProjection = account.hasProjection,
                             onMatchBalance = onMatchBalance,
                             onProjection = onProjection,
@@ -337,7 +336,6 @@ fun AccountDetailsScreen(
         }
 
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
-        val localContext = LocalContext.current
         val haptics = LocalHapticFeedback.current
 
         AccountDetailsContent(
@@ -355,8 +353,7 @@ fun AccountDetailsScreen(
 
                     viewModel.triggerSelected(id)
                 } else {
-                    val transactionIntent = TransactionActivity.newIntent(localContext, id)
-                    localContext.startActivity(transactionIntent)
+                    onEditTransaction(id)
                 }
             },
             onItemLongClick = { id ->

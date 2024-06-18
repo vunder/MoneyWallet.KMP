@@ -85,6 +85,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
             onAddTransaction = {
                 navController.navigate(TransactionEditScreen.EditorScreen.toAccount(it))
             },
+            onEditTransaction = {
+                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+            },
             onNavigateBack = { navController.popBackStack() },
             onActionOverSelection = {
                 when (it) {

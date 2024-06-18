@@ -16,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
 @Composable
-fun AccountDetainsMenu(
+fun AccountDetailsMenu(
     hasProjection: Boolean,
     onMatchBalance: () -> Unit,
     onProjection: () -> Unit,
