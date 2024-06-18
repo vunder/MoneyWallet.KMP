@@ -220,14 +220,29 @@ class TransactionEditViewModel1 @Inject constructor(
     val canChangeUseLocation =
         combine(editMode, _canTrackLocation) { edit, track -> !edit && track }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
-    val canChangeLocation = combine(_useLocation, _canTrackLocation) { p1, p2 -> p1 && p2 }
+
+    /**
+     * Wherever can changes location value to a manual from map:
+     *   - new transaction with ability to add location data (location permission is explicitly assumed)
+     *   - edit transaction with location permission and having some location value
+     */
+    val canChangeLocation = combine(
+        editMode,
+        _useLocation,
+        _canTrackLocation,
+        _locationData
+    ) { editMode, useLocation, canTrack, data ->
+        (!editMode && useLocation && canTrack)
+                || (editMode && canTrack && (data is LocationData.ManualValue || data is LocationData.Value))
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
 
     fun getLocationData() = _locationData.value
     val canSetLocation = combine(
         editMode,
+        _canTrackLocation,
         _locationData.map { it is LocationData.NoLocation }.distinctUntilChanged()
-    ) { editMode, hasLocation -> editMode && hasLocation }
+    ) { editMode, hasLocation, canTrack -> editMode && hasLocation && canTrack }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
     val canRemoveLocation = combine(
         editMode,
@@ -700,6 +715,7 @@ class TransactionEditViewModel1 @Inject constructor(
 //            }
             //        mHasChangedData.setValue(false);
         }
+        discardChanges()
     }
 
     fun confirmTransfer(destAmount: BigDecimal) {
@@ -1001,7 +1017,6 @@ class TransactionEditViewModel1 @Inject constructor(
                 savedStateHandle["project"] = transaction?.projectId
                 savedStateHandle["use-location"] =
                     transactionPreferenceAccessor.useLocationByDefault && id.isEmpty()
-                savedStateHandle["can-track-location"] = false
                 savedStateHandle["confirmed"] = transaction?.isConfirmed ?: false
                 savedStateHandle["memo"] = transaction?.memo ?: ""
                 savedStateHandle["number"] = if (!duplicate && transaction != null)
@@ -1053,7 +1068,7 @@ class TransactionEditViewModel1 @Inject constructor(
             ) { editMode, removed -> !editMode && !removed }
                 .onEach { Log.d("TransactionEditViewModel1", "onEach combine $it") }
                 .filter { it }
-                .flatMapLatest { canChangeLocation }
+                .flatMapLatest { combine(editMode, useLocation) { p1, p2 -> p1 && p2 } }
                 .onEach {
                     if (!it)
                         savedStateHandle["location-data"] = LocationData.NoLocation
