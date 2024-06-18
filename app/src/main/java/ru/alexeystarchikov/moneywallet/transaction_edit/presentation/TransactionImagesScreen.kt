@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import android.content.DialogInterface
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
@@ -40,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,14 +57,18 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.exifinterface.media.ExifInterface
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,16 +83,81 @@ fun TransactionImagesScreen(
         derivedStateOf { selectedImages.size > 0 }
     }
     val deleteImagesDialog = remember { mutableStateOf(false) }
+    val imageResizeDialog = remember { mutableStateOf(false) }
+    val currentImageSize = remember { mutableIntStateOf(0) }
+    val bitmapToResize = remember { mutableStateOf<Bitmap?>(null) }
+    val bitmapRotation = remember { mutableIntStateOf(0) }
+    val imageResizeDoneDialog = remember { mutableStateOf(false) }
 
     val localContext = LocalContext.current
-    val picturePickerObserver = rememberLauncherForActivityResult(contract = ActivityResultContracts.PickVisualMedia()) {uri->
-        if (uri == null)
-            return@rememberLauncherForActivityResult
+    val picturePickerObserver =
+        rememberLauncherForActivityResult(contract = ActivityResultContracts.PickVisualMedia()) { uri ->
+            if (uri == null)
+                return@rememberLauncherForActivityResult
 
-        localContext.contentResolver.openInputStream(uri).use { stream ->
-            stream?.readBytes()?.let { viewModel.addImage(it) }
+            val bitmap = localContext.contentResolver.openInputStream(uri).use {
+                BitmapFactory.decodeStream(it)
+            }
+            val rotation = localContext.contentResolver.openInputStream(uri).use {
+                if (it == null)
+                    return@use 0
+                val exif = ExifInterface(it)
+                val exifRotation = exif.getAttributeInt(
+                    ExifInterface.TAG_ORIENTATION,
+                    ExifInterface.ORIENTATION_NORMAL
+                )
+                exifRotation.exifToDegrees()
+            }
+            bitmap?.let {
+                val bytes = bitmapToJPEGByteArray(it)
+                if (bytes != null) {
+                    if (bytes.size > IMAGE_RECOMMENDED_SIZE) {
+                        //Need to reduce size
+                        currentImageSize.intValue = bytes.size
+                        bitmapToResize.value = bitmap
+                        bitmapRotation.intValue = rotation
+                        imageResizeDialog.value = true
+                    } else {
+                        bitmap.recycle()
+                        viewModel.addImage(bytes)
+                    }
+                }
+            }
         }
-    }
+
+    TransactionImageResizeDialog(
+        visibleState = imageResizeDialog,
+        currentSize = currentImageSize,
+        onResizeSmall = {
+            imageResizeDialog.value = false
+
+            val bytes = doResize(bitmapToResize.value!!, IMAGE_RECOMMENDED_SIZE, bitmapRotation.intValue)
+            currentImageSize.intValue = bytes.size
+            imageResizeDoneDialog.value = true
+            viewModel.addImage(bytes)
+
+            bitmapToResize.value?.recycle()
+        },
+        onResizeBig = {
+            imageResizeDialog.value = false
+
+            val bytes = doResize(bitmapToResize.value!!, IMAGE_MAX_SIZE, bitmapRotation.intValue)
+            currentImageSize.intValue = bytes.size
+            imageResizeDoneDialog.value = true
+            viewModel.addImage(bytes)
+
+            bitmapToResize.value?.recycle()
+        },
+        onDismiss = {
+            imageResizeDialog.value = false
+            bitmapToResize.value?.recycle()
+        }
+    )
+    TransactionImageResizeDoneDialog(
+        visibleState = imageResizeDoneDialog,
+        currentSize = currentImageSize,
+        onDismiss = {imageResizeDoneDialog.value = false}
+    )
 
     Scaffold(
         modifier = modifier,
@@ -258,3 +329,63 @@ private fun ImageItem(
             )
     }
 }
+
+private fun Int.exifToDegrees(): Int =
+    when (this) {
+        ExifInterface.ORIENTATION_ROTATE_90 -> {
+            90
+        }
+
+        ExifInterface.ORIENTATION_ROTATE_180 -> {
+            180
+        }
+
+        ExifInterface.ORIENTATION_ROTATE_270 -> {
+            270
+        }
+
+        else -> 0
+    }
+
+private fun bitmapToJPEGByteArray(bitmap: Bitmap): ByteArray? {
+    return try {
+        val stream = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)
+        val bytes = stream.toByteArray()
+        stream.close()
+        bytes
+    } catch (e: IOException) {
+        CrashesHelper.logError(e, "TransactionImagesFragment.bitmapToJPEGByteArray")
+        null
+    }
+}
+
+private fun doResize(bitmap: Bitmap, desiredSize: Int, rotation: Int): ByteArray {
+    var bytes: ByteArray?
+    var scale = 0.9f
+    do {
+        //Reducing by 10% until we'd fix image size limit
+        val reducedBitmap = reduceSize(bitmap, scale, rotation)
+        bytes = bitmapToJPEGByteArray(reducedBitmap)
+        reducedBitmap.recycle()
+        scale *= 0.9f
+    } while (bytes!!.size > desiredSize)
+    bitmap.recycle()
+    return bytes
+}
+
+private fun reduceSize(bitmap: Bitmap, scale: Float, rotation: Int): Bitmap {
+    val width = bitmap.width
+    val height = bitmap.height
+    // CREATE A MATRIX FOR THE MANIPULATION
+    val matrix = Matrix()
+    // RESIZE THE BIT MAP
+    matrix.postScale(scale, scale)
+    if (rotation != 0) matrix.postRotate(rotation.toFloat())
+
+    // "RECREATE" THE NEW BITMAP
+    return Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, false)
+}
+
+const val IMAGE_MAX_SIZE = 1024 * 1024 //1Mb
+const val IMAGE_RECOMMENDED_SIZE = 200 * 1024 //200Kb
