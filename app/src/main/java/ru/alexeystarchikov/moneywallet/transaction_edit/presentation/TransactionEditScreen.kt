@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -116,7 +117,7 @@ fun TransactionEditScreen(
                                 "LocationSelectionDialog"
                             )
                         }) {
-                            Icon(Icons.Default.LocationOn, null)
+                            Icon(Icons.Default.LocationOn, stringResource(id = R.string.transaction_set_location))
                         }
                     if (pagerState.currentPage == 1) {
                         IconButton(onClick = onAddSplit) {
@@ -145,7 +146,15 @@ fun TransactionEditScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.transaction_set_location_for_existing_transaction)) },
                                 onClick = {
                                     showDropDown = false
-                                    val dialog = LocationSelectionDialogFragmentBase.newInstance()
+                                    val (lat, lon) = when (val d = viewModel.getLocationData()) {
+                                        is LocationData.ManualValue -> d.lat to  d.lon
+                                        is LocationData.Value -> d.lat to  d.lon
+                                        else -> null to null
+                                    }
+                                    val dialog = LocationSelectionDialogFragmentBase.newInstance(
+                                        latitude = lat,
+                                        longitude = lon
+                                    )
                                     dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
                                         viewModel.setManualLocation(lat, lon)
                                     }
@@ -188,6 +197,10 @@ fun TransactionEditScreen(
                     onCurrencyTransfer()
                 } else {
                     viewModel.save()
+                    coroutineScope.launch {
+                        delay(50)
+                        onGoBack()
+                    }
                 }
             }) {
                 Icon(Icons.Default.Save, stringResource(id = R.string.dialog_save))
