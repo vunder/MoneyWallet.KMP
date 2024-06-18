@@ -34,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -99,25 +98,28 @@ fun TransactionEditScreen(
                     val canChangeLocation by viewModel.canChangeLocation.collectAsState()
                     if (canChangeLocation)
                         IconButton(onClick = {
-                            val (latitude, longitude) = when (val state =
+                            val (transactionLatitude, transactionLongitude) = when (val state =
                                 viewModel.getLocationData()) {
                                 is LocationData.Value -> state.lat to state.lon
                                 is LocationData.ManualValue -> state.lat to state.lon
                                 else -> null to null
                             }
                             val dialog = LocationSelectionDialogFragmentBase.newInstance(
-                                latitude,
-                                longitude,
+                                latitude = transactionLatitude,
+                                longitude = transactionLongitude,
                             )
-                            dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
-                                viewModel.setManualLocation(lat, lon)
+                            dialog.setOnLocationSelectionDialogListener { lt, ln ->
+                                viewModel.setManualLocation(lt, ln)
                             }
                             dialog.show(
                                 (localContext as FragmentActivity).supportFragmentManager,
                                 "LocationSelectionDialog"
                             )
                         }) {
-                            Icon(Icons.Default.LocationOn, stringResource(id = R.string.transaction_set_location))
+                            Icon(
+                                Icons.Default.LocationOn,
+                                stringResource(id = R.string.transaction_set_location)
+                            )
                         }
                     if (pagerState.currentPage == 1) {
                         IconButton(onClick = onAddSplit) {
@@ -146,17 +148,17 @@ fun TransactionEditScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.transaction_set_location_for_existing_transaction)) },
                                 onClick = {
                                     showDropDown = false
-                                    val (lat, lon) = when (val d = viewModel.getLocationData()) {
-                                        is LocationData.ManualValue -> d.lat to  d.lon
-                                        is LocationData.Value -> d.lat to  d.lon
+                                    val (transactionLatitude, transactionLongitude) = when (val d = viewModel.getLocationData()) {
+                                        is LocationData.ManualValue -> d.lat to d.lon
+                                        is LocationData.Value -> d.lat to d.lon
                                         else -> null to null
                                     }
                                     val dialog = LocationSelectionDialogFragmentBase.newInstance(
-                                        latitude = lat,
-                                        longitude = lon
+                                        latitude = transactionLatitude,
+                                        longitude = transactionLongitude
                                     )
-                                    dialog.setOnLocationSelectionDialogListener { lat: Double, lon: Double ->
-                                        viewModel.setManualLocation(lat, lon)
+                                    dialog.setOnLocationSelectionDialogListener { lt, ln ->
+                                        viewModel.setManualLocation(lt, ln)
                                     }
                                     dialog.show(
                                         (localContext as FragmentActivity).supportFragmentManager,
@@ -256,9 +258,7 @@ fun TransactionEditScreen(
 
                     1 -> {
                         TransactionEditSplitScreen(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(16.dp),
+                            modifier = Modifier.fillMaxSize(),
                             viewModel = viewModel,
                             onSplitClick = onEditSplit,
                             onSplitDelete = viewModel::deleteSplit,

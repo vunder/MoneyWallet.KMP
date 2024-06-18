@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 import android.Manifest
 import android.content.Context
 import android.provider.ContactsContract
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
@@ -199,7 +201,7 @@ fun TransactionEditParametersScreen(
     }
 
     TransactionEditParametersContent(
-        modifier = modifier,
+        modifier = modifier.padding(16.dp),
         date = date,
         onDateClick = { requestDate = true },
         onTimeClick = { requestTime = true },

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 
@@ -36,7 +38,7 @@ fun TransactionEditSplitScreen(
     }
 
     TransactionEditSplitContent(
-        modifier = modifier,
+        modifier = modifier.padding(16.dp),
         transactionAmount = amount,
         sumAmount = splitsSum,
         splits = splits,

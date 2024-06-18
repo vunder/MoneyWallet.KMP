@@ -84,7 +84,6 @@ fun TransactionEditParametersContent(
     Column(
         modifier = modifier
             .verticalScroll(scrollState)
-            .padding(16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

@@ -1016,7 +1016,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 savedStateHandle["receiver"] = transaction?.receiverId
                 savedStateHandle["project"] = transaction?.projectId
                 savedStateHandle["use-location"] =
-                    transactionPreferenceAccessor.useLocationByDefault && id.isEmpty()
+                    transactionPreferenceAccessor.useLocationByDefault
                 savedStateHandle["confirmed"] = transaction?.isConfirmed ?: false
                 savedStateHandle["memo"] = transaction?.memo ?: ""
                 savedStateHandle["number"] = if (!duplicate && transaction != null)
@@ -1063,12 +1063,13 @@ class TransactionEditViewModel1 @Inject constructor(
         viewModelScope.launch {
             combine(
                 editMode,
+                _duplicate,
                 _locationData.map { it is LocationData.Removed }
                     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
-            ) { editMode, removed -> !editMode && !removed }
+            ) { editMode, duplicate, removed -> (!editMode || duplicate) && !removed }
                 .onEach { Log.d("TransactionEditViewModel1", "onEach combine $it") }
                 .filter { it }
-                .flatMapLatest { combine(editMode, _useLocation) { p1, p2 -> p1 && p2 } }
+                .flatMapLatest { combine(editMode, _duplicate, _useLocation) { p1, p2, p3 -> (!p1 || p2) && p3 } }
                 .onEach {
                     if (!it)
                         savedStateHandle["location-data"] = LocationData.NoLocation
