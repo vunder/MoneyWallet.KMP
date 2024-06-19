@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet
 
 import android.Manifest
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -341,14 +340,5 @@ class MainActivity : ComposableActivityBase() {
         lifecycleScope.launch {
             appUpdateCheck.checkForUpdate(activity)
         }
-    }
-
-    companion object {
-        private const val SELECTED_TAB_ID = "SELECTED_TAB_ID"
-
-        fun scrollToScheduleIntent(context: Context) =
-            Intent(context, MainActivity::class.java).apply {
-                putExtra(SELECTED_TAB_ID, 2)
-            }
     }
 }

@@ -5,14 +5,19 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequest
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -291,7 +296,10 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
                 )
             }
             // Create an Intent for the activity you want to start
-            val resultIntent = MainActivity.scrollToScheduleIntent(applicationContext)
+            val resultIntent = Intent(Intent.ACTION_VIEW).apply {
+                setData(Uri.parse("mwapp://main/schedule"))
+                setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
             // Create the TaskStackBuilder and add the intent, which inflates the back stack
             val stackBuilder = TaskStackBuilder.create(applicationContext)
             stackBuilder.addNextIntentWithParentStack(resultIntent)
