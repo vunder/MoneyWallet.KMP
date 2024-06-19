@@ -54,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.services.notifications.models.UpdateAllWidgetsNotification
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import java.lang.ref.WeakReference
@@ -411,7 +410,12 @@ open class App : Application(),
 
 //        mEventsReceiver
 //            .subscribe<UpdateAllWidgetsNotification> {
-//                WidgetHelper.updateAllWidgets(this)
+//                //Report widgets
+//                val ids = AppWidgetManager.getInstance(this)
+//                    .getAppWidgetIds(ComponentName(this, ReportWidget::class.java))
+//                for (id in ids) {
+//                    ReportWidgetConfigureActivity.launchReportUpdater(this, id)
+//                }
 //            }
     }
 
