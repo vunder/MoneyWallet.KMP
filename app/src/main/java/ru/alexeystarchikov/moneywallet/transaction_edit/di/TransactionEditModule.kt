@@ -1,0 +1,21 @@
+package ru.alexeystarchikov.moneywallet.transaction_edit.di
+
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.components.ViewModelComponent
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitDataModelFactoryImpl
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
+
+@Module
+@InstallIn(ViewModelComponent::class)
+class TransactionEditModule {
+    @Provides
+//    @ViewModelScoped
+    fun provideSplitDataModelFactory(
+        database: MoneyWalletDatabase,
+        categoryUiModelFactory: CategoryUiModelFactory
+    ): SplitDataModelFactory = SplitDataModelFactoryImpl(database, categoryUiModelFactory)
+}

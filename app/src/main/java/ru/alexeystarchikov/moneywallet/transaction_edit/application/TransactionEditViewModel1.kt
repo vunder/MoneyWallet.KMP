@@ -34,12 +34,14 @@ import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
@@ -56,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
@@ -81,7 +84,8 @@ class TransactionEditViewModel1 @Inject constructor(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
     private val locationObserver: LocationObserver,
-    private val categoryUiModelFactory: CategoryUiModelFactory
+    private val categoryUiModelFactory: CategoryUiModelFactory,
+    private val splitDataModelFactory: SplitDataModelFactory
 ) : ViewModel() {
     private val _id = savedStateHandle.getStateFlow("id", emptyGuid())
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
@@ -92,6 +96,7 @@ class TransactionEditViewModel1 @Inject constructor(
     private val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
     private val _otherAmount = savedStateHandle.getStateFlow("other-amount", BigDecimal.ZERO)
     private val _accountId = savedStateHandle.getStateFlow("account", emptyGuid())
+    private val _accountChanged = savedStateHandle.getStateFlow("account-changed", false)
     private val _accountFlow = _accountId
         .map { id ->
             val allAccounts = database.accountRepo.allWithCurrencyAndBalance.first()
@@ -289,6 +294,7 @@ class TransactionEditViewModel1 @Inject constructor(
         get() = savedStateHandle.get<UUID>("account") ?: emptyGuid()
         set(value) {
             savedStateHandle["account"] = value
+            savedStateHandle["account-changed"] = true
             changed()
         }
 
@@ -341,9 +347,89 @@ class TransactionEditViewModel1 @Inject constructor(
     var receiverId: UUID?
         get() = savedStateHandle.get<UUID>("receiver")
         set(value) {
+            if (value != null && _receiverId.value == null && transactionPreferenceAccessor.transactionAutoFill && !editMode.value) {
+                ///TODO: && !mIsScheduledTransaction
+                fillReceiverData(value)
+            }
             savedStateHandle["receiver"] = value
             changed()
         }
+
+    private fun fillReceiverData(receiverId: UUID) {
+        val transaction = database.transactionDao.getLatestTransactionForReceiver(receiverId)
+        if (transaction != null) {
+            val helper = AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFields)
+            //Account
+            if (!_accountChanged.value && (helper.allFields() || helper.account())) {
+                if (_accountId.value != transaction.accountId) {
+                    setNumber("")
+                }
+                this.accountId = transaction.accountId
+            }
+            //Amount
+            if (_amount.value.compareTo(BigDecimal.ZERO) == 0 && (helper.allFields() || helper.amount())) {
+                amount = transaction.amount
+            }
+            val interrupt =
+                _categoryId.value != null || _otherAccountId.value != null || _projectId.value != null || _contact.value.isNotBlank() || _memo.value.isNotBlank()
+            if (!interrupt) {
+                if (!hasSplits) {
+                    //Category
+                    if (helper.allFields() || helper.category()) {
+                        if (transaction.categoryId != null && _categoryId.value == null) {
+                            this.categoryId = transaction.categoryId
+                            if (transactionPreferenceAccessor.autoCorrectAmount) {
+                                val c = category.value
+                                amount =
+                                    if (c is CategoryData.Category && c.value is CategoryUiModel.IncomeCategoryUiModel) {
+                                        amount.abs()
+                                    } else {
+                                        amount.abs().negate()
+                                    }
+                            }
+                        } else if (transaction.otherTransactionId != null && _otherAccountId.value == null) {
+                            val otherTransaction =
+                                database.transactionDao[transaction.otherTransactionId!!]
+                            otherAccountId = otherTransaction?.accountId
+                        }
+                    }
+                    //Project
+                    if (_projectId.value == null && transaction.projectId != null && (helper.allFields() || helper.project())) {
+                        this.projectId = transaction.projectId
+                    }
+                    //Splits
+                    if (helper.allFields() || helper.splits()) {
+                        val splits = database.transactionDao.getSplits(transaction.id)
+                        if (splits.isNotEmpty()) {
+                            clearSplits()
+                            _splits.update {
+                                splits.map {
+                                    splitDataModelFactory.from(
+                                        it,
+                                        SplitState.Add
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+                //Memo
+                if (transaction.memo != null && !transaction.memo.isNullOrBlank() && (helper.allFields() || helper.memo())) {
+                    setMemo(transaction.memo.removeLineBreaks() ?: "")
+                }
+                //Contact
+                if (transaction.contact != null && !transaction.contact.isNullOrBlank() && (helper.allFields() || helper.contact())) {
+                    setContact(transaction.contact ?: "")
+                }
+                //Images
+                val localImages = readImages(transaction.id)
+                savedStateHandle["images"] =
+                    localImages.map { it as TransactionImageData.Image }.map {
+                        TransactionImageData.Add(it.data, it.note)
+                    }
+            }
+        }
+    }
 
     var projectId: UUID?
         get() = savedStateHandle.get<UUID>("project")
@@ -1018,7 +1104,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 savedStateHandle["use-location"] =
                     transactionPreferenceAccessor.useLocationByDefault
                 savedStateHandle["confirmed"] = transaction?.isConfirmed ?: false
-                savedStateHandle["memo"] = transaction?.memo ?: ""
+                savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
                 savedStateHandle["number"] = if (!duplicate && transaction != null)
                     transaction.number ?: ""
                 else if (transactionPreferenceAccessor.generateTransactionNumber)
@@ -1028,27 +1114,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 savedStateHandle["contact"] = transaction?.contact ?: ""
                 if (transaction != null) {
                     val splits = database.transactionDao.getSplits(id)
-                    _splits.update { _ ->
-                        splits.map {
-                            val c =
-                                if (it.categoryId != null) database.categoryDao[it.categoryId] else null
-                            val p =
-                                if (it.projectId != null) database.projectDao[it.projectId] else null
-                            SplitDataModel(
-                                state = SplitState.NoChanges,
-                                item = SplitUiModel(
-                                    id = it.id,
-                                    category = categoryUiModelFactory.from(c),
-                                    project = if (p != null)
-                                        ProjectUiModel(p.id, p.fullName ?: p.name)
-                                    else
-                                        null,
-                                    amount = Amount.ExpenseAmount("", it.amount),
-                                    memo = it.memo ?: ""
-                                )
-                            )
-                        }
-                    }
+                    _splits.update { splits.map(splitDataModelFactory::from) }
                     savedStateHandle["tags"] = database.tagDao.getTags(id)
                     if (!duplicate) {
                         savedStateHandle["location-data"] =
@@ -1070,7 +1136,13 @@ class TransactionEditViewModel1 @Inject constructor(
             ) { editMode, duplicate, removed -> (!editMode || duplicate) && !removed }
                 .onEach { Log.d("TransactionEditViewModel1", "onEach combine $it") }
                 .filter { it }
-                .flatMapLatest { combine(editMode, _duplicate, _useLocation) { p1, p2, p3 -> (!p1 || p2) && p3 } }
+                .flatMapLatest {
+                    combine(
+                        editMode,
+                        _duplicate,
+                        _useLocation
+                    ) { p1, p2, p3 -> (!p1 || p2) && p3 }
+                }
                 .onEach {
                     if (!it)
                         savedStateHandle["location-data"] = LocationData.NoLocation

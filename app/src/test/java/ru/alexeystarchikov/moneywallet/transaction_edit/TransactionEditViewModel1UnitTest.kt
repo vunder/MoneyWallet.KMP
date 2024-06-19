@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import java.math.BigDecimal
 import java.util.UUID
 
@@ -39,6 +40,8 @@ class TransactionEditViewModel1UnitTest {
     private lateinit var categoryUiModelFactoryMock: CategoryUiModelFactory
     private lateinit var accountDaoMock: AccountDao
     private lateinit var tagDaoMock: TagDao
+    private lateinit var splitDataModelFactoryMock: SplitDataModelFactory
+
     private lateinit var sut: TransactionEditViewModel1
 
     @get:Rule
@@ -87,6 +90,8 @@ class TransactionEditViewModel1UnitTest {
         }
         val databaseMock = MoneyWalletDatabase(dbMock)
 
+        splitDataModelFactoryMock = mockk<SplitDataModelFactory>()
+
         sut = TransactionEditViewModel1(
             savedStateHandle,
             databaseMock,
@@ -94,7 +99,8 @@ class TransactionEditViewModel1UnitTest {
             appPreferenceAccessorMock,
             memoProcessorMock,
             locationObserverMock,
-            categoryUiModelFactoryMock
+            categoryUiModelFactoryMock,
+            splitDataModelFactoryMock
         )
     }
 
