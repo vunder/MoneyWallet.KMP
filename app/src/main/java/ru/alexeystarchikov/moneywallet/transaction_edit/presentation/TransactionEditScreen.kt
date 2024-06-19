@@ -25,14 +25,18 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.delay
@@ -46,6 +50,9 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+
+val TransactionEditFocusRequester =
+    staticCompositionLocalOf<FocusRequester> { error("No FocusRequester provided") }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -152,7 +159,8 @@ fun TransactionEditScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.transaction_set_location_for_existing_transaction)) },
                                 onClick = {
                                     showDropDown = false
-                                    val (transactionLatitude, transactionLongitude) = when (val d = viewModel.getLocationData()) {
+                                    val (transactionLatitude, transactionLongitude) = when (val d =
+                                        viewModel.getLocationData()) {
                                         is LocationData.ManualValue -> d.lat to d.lon
                                         is LocationData.Value -> d.lat to d.lon
                                         else -> null to null
@@ -244,6 +252,11 @@ fun TransactionEditScreen(
 //                        }
 //                    }
 //                )
+            }
+
+            val focusManager = LocalFocusManager.current
+            LaunchedEffect(pagerState.currentPage) {
+                focusManager.clearFocus()
             }
 
             HorizontalPager(state = pagerState) { page ->
