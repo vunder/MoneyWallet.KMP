@@ -10,7 +10,7 @@ plugins {
     alias(libs.plugins.googlePublish)
     alias(libs.plugins.huaweiPublish)
 
-//    alias(libs.plugins.composeInvestigator)
+    alias(libs.plugins.composeInvestigator) apply false
 }
 
 val taskName = gradle.startParameter.taskNames.toString()
