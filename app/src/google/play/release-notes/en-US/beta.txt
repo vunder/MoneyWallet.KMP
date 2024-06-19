@@ -1,4 +1,5 @@
 Updated transaction edit UI
 Using current device theme colors for widgets background
+Using system configuration icon for accounts and report widgets
 Fixed app crashes when exporting data
 Improved app stability in some cases

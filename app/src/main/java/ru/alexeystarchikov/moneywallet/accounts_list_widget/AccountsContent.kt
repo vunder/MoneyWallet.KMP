@@ -42,7 +42,7 @@ fun AccountsContent(
                             actionParametersOf(OpenAccountDetailsAction.ACCOUNT_ID to account.id)
                         )
                     )
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                    .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
