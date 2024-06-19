@@ -86,7 +86,11 @@ fun TransactionEditScreen(
                 colors = topAppBarColorsDefault(),
                 title = {
                     val editMode by viewModel.editMode.collectAsState()
-                    Text(stringResource(id = if (editMode) R.string.transaction_edit_title else R.string.transaction_create_title))
+                    Text(
+                        text = stringResource(id = if (editMode) R.string.transaction_edit_title else R.string.transaction_create_title),
+                        maxLines = 1,
+                        softWrap = false
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
