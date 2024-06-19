@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,7 +51,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.Date
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardContent(
     valuesState: DashboardValuesState,
