@@ -62,7 +62,7 @@ fun NewReportDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(id = R.string.cancel))
+                Text(text = stringResource(id = R.string.dialog_cancel))
             }
         },
         confirmButton = {

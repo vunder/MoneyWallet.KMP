@@ -72,12 +72,12 @@ fun SharedDataSubscribersComponent(
                     subscribersSelector = false
                     onItemsChanged(selected)
                 }) {
-                    Text(stringResource(id = R.string.ok))
+                    Text(stringResource(id = R.string.dialog_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { subscribersSelector = false }) {
-                    Text(stringResource(id = R.string.cancel))
+                    Text(stringResource(id = R.string.dialog_cancel))
                 }
             }
         )

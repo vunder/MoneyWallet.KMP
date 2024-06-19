@@ -3,13 +3,11 @@ package ru.alexeystarchikov.moneywallet.accounts_list_widget
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Colorize
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -22,13 +20,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.GlanceId
@@ -36,12 +30,6 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.maxkeppeker.sheets.core.models.base.rememberUseCaseState
-import com.maxkeppeler.sheets.color.ColorDialog
-import com.maxkeppeler.sheets.color.models.ColorConfig
-import com.maxkeppeler.sheets.color.models.ColorSelection
-import com.maxkeppeler.sheets.color.models.ColorSelectionMode
-import com.maxkeppeler.sheets.color.models.SingleColor
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -95,7 +83,6 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
 //        }
 
         val viewModel = viewModel<AccountsListWidgetViewModel>()
-        var backgroundColor by remember { mutableStateOf(Color.Transparent) }
         val selectedItems = remember { mutableStateListOf<UUID>() }
 
         LaunchedEffect(Unit) {
@@ -109,22 +96,8 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
                     selectedItems.addAll(accounts.map { it.id.toUUID() })
                 }
             }
-            preferences[AccountsListWidget.BACKGROUND_COLOR_KEY]?.let { color ->
-                backgroundColor = Color(color)
-            }
         }
         val accounts by viewModel.accounts.collectAsState(initial = emptyList())
-
-        val colorState = rememberUseCaseState(visible = false)
-        ColorDialog(
-            state = colorState,
-            selection = ColorSelection(
-                selectedColor = SingleColor(backgroundColor.toArgb()),
-                onSelectColor = { backgroundColor = Color(it) },
-                onSelectNone = { backgroundColor = Color.Transparent }
-            ),
-            config = ColorConfig(displayMode = ColorSelectionMode.CUSTOM)
-        )
 
         Scaffold(
             topBar = {
@@ -133,12 +106,6 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
                     colors = topAppBarColorsDefault(),
                     title = { Text(stringResource(id = R.string.widget_accounts_label)) },
                     actions = {
-                        IconButton(onClick = { colorState.show() }) {
-                            Icon(
-                                Icons.Default.Colorize,
-                                stringResource(id = R.string.widget_accounts_change_background_color)
-                            )
-                        }
                         IconButton(
                             enabled = selectedItems.isNotEmpty(),
                             onClick = {
@@ -147,12 +114,6 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
                                         this@AccountsListConfigureActivity,
                                         glanceId
                                     ) { preferences ->
-                                        if (backgroundColor != Color.Transparent) {
-                                            preferences[AccountsListWidget.BACKGROUND_COLOR_KEY] =
-                                                backgroundColor.toArgb()
-                                        } else {
-                                            preferences.remove(AccountsListWidget.BACKGROUND_COLOR_KEY)
-                                        }
                                         preferences[AccountsListWidget.ACCOUNTS_LIST_KEY] =
                                             Json.encodeToString(
                                                 accounts
@@ -198,7 +159,6 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(contentPadding)
-                    .background(color = backgroundColor)
             ) {
                 items(accounts) {
                     AccountsListWidgetItem(

@@ -25,11 +25,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
-import androidx.compose.material3.windowsizeclass.WindowSizeClass
-import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
-import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,19 +36,21 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.window.core.layout.WindowHeightSizeClass
+import androidx.window.core.layout.WindowWidthSizeClass
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineScope
@@ -137,16 +135,15 @@ class ReportsActivity : ComposableActivityBase() {
         }
     }
 
-    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     @Composable
     override fun ScreenContent() {
         val widgetId = intent?.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
             AppWidgetManager.INVALID_APPWIDGET_ID
         )
-        val windowSizeClass = calculateWindowSizeClass(this)
+        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
-            && (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded || windowSizeClass.heightSizeClass == WindowHeightSizeClass.Expanded)
+            && (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED)
         ) {
             // Tablet mode, selecting report
             LaunchedEffect(true) {
@@ -156,12 +153,12 @@ class ReportsActivity : ComposableActivityBase() {
 
         val launchedFromWidget = widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
 
-        ScreenContent(windowSizeClass, launchedFromWidget)
+        ScreenContent(launchedFromWidget)
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    fun ScreenContent(windowSizeClass: WindowSizeClass, launchedFromWidget: Boolean) {
+    fun ScreenContent(launchedFromWidget: Boolean) {
         val navController = rememberNavController()
         var newReportDialogOpened by remember { mutableStateOf(false) }
         val selectedReport by _viewModel.selectedReport.collectAsState()
@@ -174,7 +171,8 @@ class ReportsActivity : ComposableActivityBase() {
             }
         }
 
-        if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded || windowSizeClass.heightSizeClass == WindowHeightSizeClass.Expanded) {
+        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+        if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED) {
             // Tablet, landscape
             val viewModel = remember(selectedReport.reportType.name, selectedReport.configName) {
                 Log.d(
@@ -247,7 +245,7 @@ class ReportsActivity : ComposableActivityBase() {
                 ReportsTabletNavigation(
                     navController = navController,
                     startDestination = Screen.ReportsListScreen.route,
-                    windowSizeClass = windowSizeClass,
+                    widthExpanded = windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED,
                     modifier = Modifier.padding(innerPaddings),
                 )
             }
@@ -366,7 +364,7 @@ class ReportsActivity : ComposableActivityBase() {
     fun ReportsTabletNavigation(
         navController: NavHostController,
         startDestination: String,
-        windowSizeClass: WindowSizeClass,
+        widthExpanded: Boolean,
         modifier: Modifier = Modifier,
     ) {
         NavHost(
@@ -396,7 +394,7 @@ class ReportsActivity : ComposableActivityBase() {
                     viewModel.refreshIfChanged()
                 val reportCalculationProgress by viewModel.progress().collectAsState()
 
-                if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) {
+                if (widthExpanded) {
                     // Landscape mode
                     Row(modifier = Modifier.fillMaxSize()) {
                         Column(

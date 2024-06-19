@@ -10,7 +10,7 @@ plugins {
     alias(libs.plugins.googlePublish)
     alias(libs.plugins.huaweiPublish)
 
-//    alias(libs.plugins.composeInvestigator)
+    alias(libs.plugins.composeInvestigator) apply false
 }
 
 val taskName = gradle.startParameter.taskNames.toString()
@@ -336,7 +336,6 @@ dependencies {
     implementation(libs.datastore.preferences)
     implementation(libs.recyclerview)
     implementation(libs.recyclerview.selection)
-    implementation(libs.appcompat)
     implementation(libs.preference.ktx)
     implementation(libs.exifinterface)
     implementation(libs.work.runtime.ktx)
@@ -346,7 +345,7 @@ dependencies {
     implementation(libs.paging.runtime.ktx)
     implementation(libs.paging.compose)
     implementation(libs.startup.runtime)
-//    implementation("androidx.window:window:1.2.0-beta04")
+    implementation(libs.androidx.adaptive)
 
     //Lifecycle
     implementation(libs.lifecycle.runtime.ktx)
@@ -369,17 +368,17 @@ dependencies {
     // Hilt For instrumentation tests
     androidTestImplementation(libs.hilt.android.testing)
     // Hilt For local unit tests
-    testImplementation(libs.google.hilt.android.testing)
+    testImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
 
     // Unit tests
     testImplementation(libs.androidx.core.testing)
     testImplementation(libs.androidx.runner)
     testImplementation(libs.junit.jupiter.api)
-    androidTestImplementation(libs.jupiter.junit.jupiter.api)
+    androidTestImplementation(libs.junit.jupiter.api)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testImplementation(libs.junit.jupiter.params)
-    androidTestImplementation(libs.jupiter.junit.jupiter.params)
+    androidTestImplementation(libs.junit.jupiter.params)
     testRuntimeOnly(libs.junit.vintage.engine)
     testImplementation(libs.junit.platform.launcher)
     testImplementation(libs.kotlinx.coroutines.test)
@@ -399,7 +398,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.compose.material3.windowssizeclass)
+    implementation(libs.androidx.material3.adaptive.navigation.suite.android)
     implementation(libs.androidx.compose.animation.graphics)
     // Android Studio Preview support
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -465,21 +464,16 @@ dependencies {
     implementation(libs.yandex.authsdk)
 
     //Third-party
+    implementation(libs.accompanist.permissions)
     implementation(libs.stickyheaders)
     implementation(libs.mpandroidchart)
-    implementation(libs.colorpicker)
     implementation(libs.kotlin.csv.jvm)
     implementation(libs.compose.calendar)
     implementation(libs.composabletimelineview)
     implementation(libs.kotlinx.collections.immutable)
-    implementation(libs.androidx.collection.ktx)
     // FlowBus
     implementation(libs.flowbus)
     implementation(libs.flowbus.android)
-    // Compose helpers
-    implementation(libs.compose.dialogs.core)
-    implementation(libs.compose.dialogs.color)
-    implementation(libs.compose.dialogs.calendar)
     // Compose reorder
     implementation(libs.reorderable)
 
@@ -490,7 +484,6 @@ dependencies {
     implementation(libs.retrofit2.kotlinx.serialization.converter)
     implementation(libs.okhttp)
 //    implementation("com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2")
-    implementation(libs.okhttp.urlconnection)
     implementation(libs.kotlin.coroutines.okhttp)
 
     //AppCenter
