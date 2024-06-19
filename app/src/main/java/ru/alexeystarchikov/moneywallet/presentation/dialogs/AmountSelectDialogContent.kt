@@ -78,7 +78,10 @@ fun AmountSelectDialogContent(
             ) {
                 TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.dialog_cancel)) }
 
-                TextButton(onClick = onAmountSelected) { Text(stringResource(id = R.string.dialog_ok)) }
+                TextButton(onClick = {
+                    viewModel.equals()
+                    onAmountSelected()
+                }) { Text(stringResource(id = R.string.dialog_ok)) }
             }
         }
     }
