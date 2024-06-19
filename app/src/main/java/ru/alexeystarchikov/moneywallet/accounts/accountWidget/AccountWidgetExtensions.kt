@@ -58,7 +58,7 @@ suspend fun Context.updateAccountWidgets(accounts: List<AccountWithCurrency>) {
 }
 
 suspend fun Context.updateAccountWidget(account: Account, currency: Currency) {
-    Log.d("account widget", "updateAll")
+    Log.d("account widget", "update some")
     val manager = GlanceAppWidgetManager(this)
     val widget = AccountWidget()
     val glanceIds = manager.getGlanceIds(widget.javaClass)

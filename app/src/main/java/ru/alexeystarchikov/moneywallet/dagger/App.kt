@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
+import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -408,10 +409,10 @@ open class App : Application(),
                 mDatabase.notifyTableChange(it.tableName)
             }
 
-        mEventsReceiver
-            .subscribe<UpdateAllWidgetsNotification> {
-                WidgetHelper.updateAllWidgets(this)
-            }
+//        mEventsReceiver
+//            .subscribe<UpdateAllWidgetsNotification> {
+//                WidgetHelper.updateAllWidgets(this)
+//            }
     }
 
     private fun unsubscribe(fullUnsubscribe: Boolean = true) {
@@ -445,6 +446,8 @@ open class App : Application(),
                 .filter { tempSet.contains(it.account.id) }
             this@App.applicationContext.updateAccountWidgets(accounts)
         }
+        //AccountBalance widgets
+        AccountsListUpdateWorker.launchOnce(this)
     }
 
     private fun triggerWidgetsOnAppUpdate(context: Context) {
