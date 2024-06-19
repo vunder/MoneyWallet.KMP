@@ -1,1 +1,2 @@
+Fixed issues with dashboard values update after running app from background
 Improved app stability in some cases
