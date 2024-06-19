@@ -1043,7 +1043,8 @@ class TransactionEditViewModel1 @Inject constructor(
                                         ProjectUiModel(p.id, p.fullName ?: p.name)
                                     else
                                         null,
-                                    amount = Amount.ExpenseAmount("", it.amount)
+                                    amount = Amount.ExpenseAmount("", it.amount),
+                                    memo = it.memo ?: ""
                                 )
                             )
                         }
