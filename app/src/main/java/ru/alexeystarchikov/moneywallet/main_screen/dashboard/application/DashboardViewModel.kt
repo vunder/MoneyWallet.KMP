@@ -16,9 +16,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
@@ -36,25 +36,20 @@ import javax.inject.Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
-    private val mDatabase: MoneyWalletDatabase,
-    private val mSavedStateHandle: SavedStateHandle,
-    private val preferenceAccessor: PreferenceAccessor,
+    private val database: MoneyWalletDatabase,
+    private val savedStateHandle: SavedStateHandle,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
     private val _valuesState = MutableStateFlow(DashboardValuesState.Empty)
-    private val _currentDate = mSavedStateHandle.getStateFlow(
+    private val _currentDate = savedStateHandle.getStateFlow(
         "Date",
         LocalDate.now()
     ).onEach { Log.d("ViewModel", "DashboardViewModel _currentDate=$it") }
 
-    private val _valuesResetFlow =
-        combine(_currentDate, appPreferenceAccessor.yearlyDashboardValuesMonthFlow)
-        { _, _ -> updateValues(forceUpdate = false) }
-
     private val _initialDashboardState = combine(
-        mDatabase.currencyRepo.mainCurrency,
+        database.currencyRepo.mainCurrency,
         transactionPreferenceAccessor.preserveDecimalsFlow,
         appPreferenceAccessor.yearlyDashboardValuesFlow
     ) { currency, preserveDecimals, showYearlyValues ->
@@ -64,7 +59,6 @@ class DashboardViewModel @Inject constructor(
             showAnnualValue = showYearlyValues
         )
     }
-        .flatMapLatest { state -> _valuesResetFlow.map { state } }
         .map { state ->
             val calendar = Calendar.getInstance(Locale.getDefault())
             val dailyText =
@@ -140,11 +134,9 @@ class DashboardViewModel @Inject constructor(
             DashboardValuesState.Empty.copy(showAnnualValue = appPreferenceAccessor.yearlyDashboardValues)
         )
 
-    fun noAccounts() = !mDatabase.accountDao.hasItems()
+    fun noAccounts() = !database.accountDao.hasItems()
 
-    fun triggerDate() {
-        mSavedStateHandle["Date"] = LocalDate.now()
-    }
+    fun triggerDate() = savedStateHandle.set("Date", LocalDate.now())
 
     private suspend fun updateValues(forceUpdate: Boolean) {
         dashboardStorage.update { accessor ->
@@ -173,7 +165,7 @@ class DashboardViewModel @Inject constructor(
                     || calendar.time.before(reviewHelper.dayStart)
                     || calendar.time.after(reviewHelper.dayEnd)
                 ) {
-                    mDatabase.query(
+                    database.query(
                         incomesQuery.toString(),
                         arrayOf(
                             DateTypeConverter.toString(reviewHelper.dayStart),
@@ -185,7 +177,7 @@ class DashboardViewModel @Inject constructor(
                             accessor.updateDailyIncome { value }
                         }
                     }
-                    mDatabase.query(
+                    database.query(
                         expensesQuery.toString(),
                         arrayOf(
                             DateTypeConverter.toString(reviewHelper.dayStart),
@@ -202,7 +194,7 @@ class DashboardViewModel @Inject constructor(
                     || calendar.time.before(reviewHelper.weekStart)
                     || calendar.time.after(reviewHelper.weekEnd)
                 ) {
-                    mDatabase.query(
+                    database.query(
                         incomesQuery.toString(),
                         arrayOf(
                             DateTypeConverter.toString(reviewHelper.weekStart),
@@ -214,7 +206,7 @@ class DashboardViewModel @Inject constructor(
                             accessor.updateWeeklyIncome { value }
                         }
                     }
-                    mDatabase.query(
+                    database.query(
                         expensesQuery.toString(),
                         arrayOf(
                             DateTypeConverter.toString(reviewHelper.weekStart),
@@ -231,7 +223,7 @@ class DashboardViewModel @Inject constructor(
                     || calendar.time.before(reviewHelper.monthStart)
                     || calendar.time.after(reviewHelper.monthEnd)
                 ) {
-                    mDatabase.query(
+                    database.query(
                         incomesQuery.toString(),
                         arrayOf(
                             DateTypeConverter.toString(reviewHelper.monthStart),
@@ -243,7 +235,7 @@ class DashboardViewModel @Inject constructor(
                             accessor.updateMonthlyIncome { value }
                         }
                     }
-                    mDatabase.query(
+                    database.query(
                         expensesQuery.toString(),
                         arrayOf(
                             DateTypeConverter.toString(reviewHelper.monthStart),
@@ -260,7 +252,7 @@ class DashboardViewModel @Inject constructor(
                     || calendar.time.before(reviewHelper.yearStart)
                     || calendar.time.after(reviewHelper.yearEnd)
                 ) {
-                    mDatabase.query(
+                    database.query(
                         incomesQuery.toString(),
                         arrayOf(
                             DateTypeConverter.toString(reviewHelper.yearStart),
@@ -272,7 +264,7 @@ class DashboardViewModel @Inject constructor(
                             accessor.updateYearlyIncome { value }
                         }
                     }
-                    mDatabase.query(
+                    database.query(
                         expensesQuery.toString(),
                         arrayOf(
                             DateTypeConverter.toString(reviewHelper.yearStart),
@@ -296,13 +288,20 @@ class DashboardViewModel @Inject constructor(
                         "INNER JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID " +
                         "WHERE Account.ConsiderBalance=1 " +
                         "GROUP BY AccountAccountID)"
-                mDatabase.query(totalBalanceQuery, null).use { cursor ->
+                database.query(totalBalanceQuery, null).use { cursor ->
                     if (cursor.moveToNext()) {
                         val value = BigDecimal.valueOf(cursor.getDouble(0))
                         accessor.updateTotal { value }
                     }
                 }
             }
+        }
+    }
+
+    init {
+        viewModelScope.launch {
+            combine(_currentDate, appPreferenceAccessor.yearlyDashboardValuesMonthFlow) { _, _ -> }
+                .collect { updateValues(forceUpdate = false) }
         }
     }
 }
