@@ -281,8 +281,6 @@ You cannot control any notification preferences from here</string>
     <string name="prefs_database_check_title">Run database check</string>
     <string name="prefs_database_check_description">Runs database integrity check manually in addition to the automatic run</string>
     <string name="prefs_database_check_not_available_without_accounts">Database check not available since there are no accounts</string>
-    <string name="prefs_shared_data">Shared data</string>
-    <string name="prefs_shared_data_description">Sharing data via cloud</string>
     <string name="prefs_database_backup_select_target_title">Send database backup to…</string>
     <string-array name="prefs_database_backup_target">
         <item>cloud storage</item>
@@ -351,11 +349,6 @@ All data is aggregated by user ID and cannot be associated with any specific per
         <item>8 hodin</item>
     </string-array>
     <string name="prefs_sync_auto_wifi_only">Používat pouze Wi-Fi</string>
-    <string name="prefs_sync_shared_data_warning_message">You have Shared Data feature enabled. In case one of Shared Data subscribers is synchronizing with this device then you may have data duplication. To avoid that you need either disable Shared Data feature or reconfigure it to remove device from the list of subscribers</string>
-    <string name="prefs_sync_shared_data_warning_title">Shared Data feature is enabled</string>
-    <string name="prefs_sync_shared_data_warning_disable">Disable Shared Data</string>
-    <string name="prefs_sync_shared_data_warning_leave">Leave as is</string>
-    <string name="prefs_sync_shared_data_warning_reconfigure">Open configuration</string>
     <string name="prefs_sync_button">Synchronize</string>
     <string name="prefs_sync_button_description">Run database sync right now</string>
     <string name="prefs_sync_button_progress">Sync is in progress…</string>
@@ -368,7 +361,6 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_sync_notifications_show_only_with_results_summary">Keep notification only if there were data to synchronize</string>
     <string name="prefs_purchase">Purchase</string>
     <string name="prefs_purchase_description">Unlock all features</string>
-    <string name="prefs_purchase_unlock_shared_data">You can purchase additional product to unlock shared data</string>
     <string name="prefs_purchase_unlock_title">Tato možnost není dostupná ve free verzi</string>
     <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
     <string name="prefs_purchase_google_sign_in">Sign-in</string>
@@ -497,31 +489,6 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %1$.2fKb</string>
     <string name="prefs_database_shrink_in_progress">Database shrink operation is already in progress</string>
     <string name="prefs_database_shrink_complete">File size reduced by %1$.2fKb</string>
-    <string name="prefs_shared_data_data_processing">Shared data - data processing</string>
-    <string name="prefs_shared_data_data_processing_message">None of the information entered by the user is used as advertising and is not transferred to third parties</string>
-    <string name="prefs_shared_data_cloud_provider">Cloud provider</string>
-    <string name="prefs_shared_data_cloud_provider_sign_out">Sign-out</string>
-    <string name="prefs_shared_data_cloud_provider_sign_out_ask">After signing out from OneDrive account data share will be unavailable</string>
-    <string name="prefs_shared_data_settings">Shared data settings</string>
-    <string name="prefs_shared_data_configure">Configure shared data</string>
-    <string name="prefs_shared_data_configure_description">Shared data configuration parameters</string>
-    <string name="prefs_shared_data_messages_not_signed_in">Not signed in</string>
-    <string name="prefs_shared_data_messages_no_subscribers">No subscribers</string>
-    <string name="prefs_shared_data_messages_sync_disabled">Shared data disabled</string>
-    <string name="prefs_shared_data_dialog_device_name">Device name</string>
-    <string name="prefs_shared_data_dialog_subscribers">Subscribers</string>
-    <string name="prefs_shared_data_dialog_wifi_only">Použít pouze Wi-Fi</string>
-    <string name="prefs_shared_data_dialog_wifi_only_on">Use Wi-Fi connection only to share data</string>
-    <string name="prefs_shared_data_dialog_wifi_only_off">Use any connection to share data</string>
-    <string name="prefs_shared_data_message_title">Shared data:</string>
-    <string name="prefs_shared_data_sending_and_receiving_data">Sending and Receiving…</string>
-    <string name="prefs_shared_data_sending_data">Sending…</string>
-    <string name="prefs_shared_data_receiving_data">Receiving…</string>
-    <string name="prefs_shared_data_sync_warning_message">You have Synchronization feature enabled. In case one of Shared Data subscribers will synchronize with this device then you may have data duplication. To avoid that you need either disable Synchronization, or do not use Shared Data or make sure that the list of subscribers will not contains any device with enable Synchronization feature</string>
-    <string name="prefs_shared_data_sync_warning_title">Synchronization feature is enabled</string>
-    <string name="prefs_shared_data_sync_warning_leave">Continue with Shared Data</string>
-    <string name="prefs_shared_data_sync_warning_go_back">Do not use Shared Data</string>
-    <string name="prefs_shared_data_sync_warning_reconfigure">Reconfigure Synchronization</string>
     <!-- Scanning receipts settings -->
     <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
     <string name="prefs_trn_show_scan_icon">Show QR-code scan icon</string>
