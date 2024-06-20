@@ -25,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -55,7 +56,7 @@ import java.util.UUID
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun DashboardContent(
-    valuesState: DashboardValuesState,
+    valuesState: State<DashboardValuesState>,
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>,
     hasNoAccounts: () -> Boolean,
@@ -291,7 +292,7 @@ fun DashboardContent(
 private fun PreviewDashboardScreen() {
     AppTheme {
         DashboardContent(
-            valuesState = DashboardValuesState.Empty,
+            valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
             schedules = persistentListOf(
                 ScheduleUiModel(id = UUID.randomUUID()),
                 ScheduleUiModel(id = UUID.randomUUID()),

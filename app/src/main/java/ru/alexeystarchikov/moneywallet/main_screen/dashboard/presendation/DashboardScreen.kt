@@ -40,7 +40,7 @@ fun DashboardScreen(
             .filter { it.date.value < calendar.time }
             .toImmutableList()
     }
-    val dashboardValues by dashboardViewModel.totalValues.collectAsState()
+    val dashboardValues = dashboardViewModel.totalValues.collectAsState()
 
     DashboardContent(
         valuesState = dashboardValues,
