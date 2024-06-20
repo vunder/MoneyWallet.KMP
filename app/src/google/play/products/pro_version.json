@@ -6,11 +6,11 @@
   },
   "listings": {
     "ru-RU": {
-      "description": "Функция обмена данными между устройствами для отправки данных об изменениях в платежах\nЭкспорт в CSV и Excel\nИмпорт из CSV",
+      "description": "Экспорт в CSV и Excel\nИмпорт из CSV",
       "title": "Разблокировать все функции приложения"
     },
     "en-US": {
-      "description": "Enable Shared Data feature that allows to exchange information about changes in payments between several devices\nExport data to CSV and Excel\nCSV import",
+      "description": "Export data to CSV and Excel\nCSV import",
       "title": "Unlock all application features"
     }
   },
