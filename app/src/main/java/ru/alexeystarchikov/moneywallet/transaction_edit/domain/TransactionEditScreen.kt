@@ -113,7 +113,7 @@ sealed class TransactionEditScreen(val route: String) {
             append(Uri.encode("${split.amount.value.unscaledValue()}|${split.amount.value.scale()}"))
             if (split.memo.isNotBlank()) {
                 append("&m=")
-                append(split.memo)
+                append(Uri.encode(split.memo))
             }
         }
     }
