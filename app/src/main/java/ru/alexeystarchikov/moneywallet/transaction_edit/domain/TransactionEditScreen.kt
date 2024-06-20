@@ -129,12 +129,12 @@ sealed class TransactionEditScreen(val route: String) {
             append('/')
             append(sourceAccountId.asString())
             append('/')
-            append("${amount.unscaledValue()}|${amount.scale()}")
+            append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
             append('/')
             append(destAccountId.asString())
             if (result != null) {
                 append("?result=")
-                append("${result.unscaledValue()}|${result.scale()}")
+                append(Uri.encode("${result.unscaledValue()}|${result.scale()}"))
             }
         }
     }
