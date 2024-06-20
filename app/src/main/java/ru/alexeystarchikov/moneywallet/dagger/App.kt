@@ -87,7 +87,7 @@ open class App : Application(),
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
 
-    @Inject
+//    @Inject
     lateinit var mWrapper: CloudService
 
     @Inject

@@ -6,9 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
 import android.util.Log
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.material3.SnackbarHostState
@@ -25,8 +23,6 @@ import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.GlobalBus
-import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
@@ -44,8 +40,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
-import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataReceivingNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.SharedDataSendingNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import java.util.Date
 import javax.inject.Inject
@@ -78,7 +72,6 @@ class MainActivity : ComposableActivityBase() {
     lateinit var dashboardStorage: DashboardTotalsStorage
 
     //    private lateinit var viewPager: ViewPager2
-    private val mEventsReceiver = EventsReceiver()
     private lateinit var billingHelper: BillingHelper
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -93,16 +86,6 @@ class MainActivity : ComposableActivityBase() {
     }
 
     override fun onSettingContent(savedInstanceState: Bundle?) {
-        GlobalBus.post(SharedDataSendingNotification(false))
-        GlobalBus.post(SharedDataReceivingNotification(false))
-
-        mEventsReceiver.subscribe<SharedDataSendingNotification> {
-            onSharedDataSendingNotification(it)
-        }
-        mEventsReceiver.subscribe<SharedDataReceivingNotification> {
-            onSharedDataReceivingNotification(it)
-        }
-
         PreferencesHelper.fillDefaultValues(applicationContext, database)
 
         if (!appStoreCheck.checkCurrentStore(this)) {
@@ -280,58 +263,6 @@ class MainActivity : ComposableActivityBase() {
 //        super.onSaveInstanceState(outState)
 //        outState.putInt(SELECTED_TAB_ID, viewPager.currentItem)
 //    }
-
-    override fun onResume() {
-        super.onResume()
-
-        sharedDataTitle = getString(R.string.prefs_shared_data_message_title)
-        sharedDataSendingAndReceiving =
-            getString(R.string.prefs_shared_data_sending_and_receiving_data)
-        sharedDataSending = getString(R.string.prefs_shared_data_sending_data)
-        sharedDataReceiving = getString(R.string.prefs_shared_data_receiving_data)
-    }
-
-    private var sending = false
-    private var receiving = false
-    private var sharedDataTitle: String = ""
-    private var sharedDataSendingAndReceiving: String = ""
-    private var sharedDataReceiving: String = ""
-    private var sharedDataSending: String = ""
-
-    private fun onSharedDataSendingNotification(syncNotification: SharedDataSendingNotification) {
-        sending = syncNotification.active
-        refreshSharedDataNotification()
-    }
-
-    private fun onSharedDataReceivingNotification(syncNotification: SharedDataReceivingNotification) {
-        receiving = syncNotification.active
-        refreshSharedDataNotification()
-    }
-
-    private var sharedDataToast: Toast? = null
-
-    private fun refreshSharedDataNotification() {
-        var message = ""
-        if (receiving && sending) {
-            message = sharedDataSendingAndReceiving
-        } else if (receiving) {
-            message += sharedDataReceiving
-        } else if (sending) {
-            message += sharedDataSending
-        }
-        if (message.isNotBlank()) {
-            val mainHandler = Handler(mainLooper)
-            mainHandler.post {
-                if (sharedDataToast == null)
-                    sharedDataToast = Toast.makeText(applicationContext, "", Toast.LENGTH_SHORT)
-                sharedDataToast?.setText("$sharedDataTitle $message")
-                sharedDataToast?.show()
-            }
-        } else {
-//            sharedDataToast?.cancel()
-            sharedDataToast = null
-        }
-    }
 
     private fun checkForUpdate(activity: Activity) {
         if (BuildConfig.DEBUG)
