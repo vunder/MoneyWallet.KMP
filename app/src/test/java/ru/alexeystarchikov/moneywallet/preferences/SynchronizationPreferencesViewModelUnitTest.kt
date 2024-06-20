@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.setMain
 import org.junit.Rule
 import org.junit.jupiter.api.BeforeEach
-import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
@@ -38,12 +38,12 @@ class SynchronizationPreferencesViewModelUnitTest {
 
     @BeforeEach
     fun setup() {
-        prefsAccessor = Mockito.mock(PreferenceAccessor::class.java)
-        appPrefsAccessor = Mockito.mock(ApplicationPreferenceAccessor::class.java)
-        wdb = Mockito.mock(WorkDatabase::class.java)
-        authWrapper = Mockito.mock(AuthLayerWrapper::class.java)
-        licenseService = Mockito.mock(LicenseService::class.java)
-        purchaseService = Mockito.mock(PurchaseService::class.java)
+        prefsAccessor = mockk<PreferenceAccessor>()
+        appPrefsAccessor = mockk<ApplicationPreferenceAccessor>()
+        wdb = mockk<WorkDatabase>()
+        authWrapper = mockk<AuthLayerWrapper>()
+        licenseService = mockk<LicenseService>()
+        purchaseService = mockk<PurchaseService>()
 
         sut = SynchronizationPreferencesViewModel(
             prefsAccessor,

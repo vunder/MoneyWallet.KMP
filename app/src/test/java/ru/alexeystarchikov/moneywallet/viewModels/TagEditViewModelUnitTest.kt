@@ -1,12 +1,16 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.setMain
 import org.junit.Rule
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TagDao
@@ -16,16 +20,23 @@ import java.util.UUID
 @ExperimentalCoroutinesApi
 class TagEditViewModelUnitTest {
     private lateinit var viewModel: TagEditViewModel
-    private lateinit var tagDao: TagDao
+    private lateinit var tagDaoMock: TagDao
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
 
+    private val testDispatcher = UnconfinedTestDispatcher()
+
     @BeforeEach
     fun setup() {
-        tagDao = Mockito.mock(TagDao::class.java)
-        val internalMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
-        Mockito.`when`(internalMock.tagDao).thenReturn(tagDao)
+        Dispatchers.setMain(testDispatcher)
+
+        tagDaoMock = mockk<TagDao> {
+            every { hasTag(any()) } returns false
+        }
+        val internalMock = mockk<MoneyWalletDatabaseInternal> {
+            every { tagDao } returns tagDaoMock
+        }
         val databaseMock = MoneyWalletDatabase(internalMock)
         viewModel = TagEditViewModel(databaseMock)
     }
@@ -81,8 +92,9 @@ class TagEditViewModelUnitTest {
     @Test
     fun shouldNotBeAbleToSaveWhenTagExists() {
         val id = UUID.randomUUID()
-        Mockito.`when`(tagDao[id]).thenReturn(Tag(id, "Foo"))
-        Mockito.`when`(tagDao.hasTag("Boo")).thenReturn(true)
+        every { tagDaoMock[id] } returns Tag(id, "Foo")
+        every { tagDaoMock.hasTag("Boo") } returns true
+
         viewModel.edit(id)
         viewModel.setTagName("Boo")
         Assertions.assertFalse(viewModel.canSave.value)
@@ -91,8 +103,9 @@ class TagEditViewModelUnitTest {
     @Test
     fun shouldBeAbleToSaveWhenTagNotExists() {
         val id = UUID.randomUUID()
-        Mockito.`when`(tagDao[id]).thenReturn(Tag(id, "Foo"))
-        Mockito.`when`(tagDao.hasTag("Boo")).thenReturn(false)
+        every { tagDaoMock[id] } returns Tag(id, "Foo")
+        every { tagDaoMock.hasTag("Boo") } returns false
+
         viewModel.edit(id)
         viewModel.setTagName("Boo")
         Assertions.assertTrue(viewModel.canSave.value)

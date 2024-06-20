@@ -1,25 +1,23 @@
 package ru.alexeystarchikov.moneywallet.data
 
 import android.content.Context
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.Mock
-import org.mockito.Mockito
-import org.mockito.MockitoAnnotations
 import ru.alexeystarchikov.moneywallet.R
 import java.util.Calendar
 import java.util.Date
 
 class MemoProcessorImplUnitTest {
-    @Mock
     lateinit var mMockContext: Context
     private lateinit var mDate: Date
     private lateinit var sut: MemoProcessorImpl
 
     @BeforeEach
     fun setup() {
-        MockitoAnnotations.initMocks(this)
+        mMockContext = mockk<Context>(relaxed = true)
         val mCalendar = Calendar.getInstance()
         mCalendar[2017, 9, 13, 20, 39] = 17
         mDate = mCalendar.time
@@ -28,8 +26,8 @@ class MemoProcessorImplUnitTest {
 
     @Test
     fun replaceTemplate_day() {
-        Mockito.`when`(mMockContext.getString(R.string.template_day))
-            .thenReturn("day")
+        every { mMockContext.getString(R.string.template_day) } returns "day"
+
         Assertions.assertEquals("some 13 value", sut.processTemplates("some {DAY} value", mDate))
     }
 
@@ -46,8 +44,8 @@ class MemoProcessorImplUnitTest {
 
     @Test
     fun replaceTemplate_year() {
-        Mockito.`when`(mMockContext.getString(R.string.template_year))
-            .thenReturn("Y")
+        every { mMockContext.getString(R.string.template_year) } returns "Y"
+
         Assertions.assertEquals("some 2017 value", sut.processTemplates("some {YEAR} value", mDate))
         Assertions.assertEquals("some 2017 value", sut.processTemplates("some {y} value", mDate))
     }

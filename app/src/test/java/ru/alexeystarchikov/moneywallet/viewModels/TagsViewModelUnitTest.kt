@@ -1,11 +1,13 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TagDao
@@ -16,12 +18,14 @@ class TagsViewModelUnitTest {
 
     @BeforeEach
     fun prepare() {
-        val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
-        daoMock = Mockito.mock(TagDao::class.java)
-        Mockito.`when`(daoMock.observeAll()).thenReturn(flowOf(emptyList()))
-        Mockito.`when`(daoMock.queryAll(Mockito.anyString())).thenReturn(flowOf(emptyList()))
-        Mockito.`when`(daoMock.allTagsFlow).thenReturn(flowOf(emptyList()))
-        Mockito.`when`(dbMock.tagDao).thenReturn(daoMock)
+        daoMock = mockk<TagDao> {
+            every { observeAll() } returns flowOf(emptyList())
+            every { queryAll(any<String>()) } returns flowOf(emptyList())
+            every { allTagsFlow } returns flowOf(emptyList())
+        }
+        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+            every { tagDao } returns daoMock
+        }
         sut = TagsViewModel(MoneyWalletDatabase(dbMock))
     }
 
@@ -30,7 +34,7 @@ class TagsViewModelUnitTest {
         runBlocking {
             sut.tags.firstOrNull()
         }
-        Mockito.verify(daoMock, Mockito.atLeast(1)).observeAll()
+        verify { daoMock.observeAll() }
     }
 
     @Test
@@ -39,8 +43,8 @@ class TagsViewModelUnitTest {
             sut.setQuery("foo")
             sut.tags.firstOrNull()
         }
-        Mockito.verify(daoMock, Mockito.never()).observeAll()
-        Mockito.verify(daoMock, Mockito.atLeast(1)).queryAll("foo")
+        verify(exactly = 0) { daoMock.observeAll() }
+        verify { daoMock.queryAll("foo") }
     }
 
     @Test
@@ -50,6 +54,6 @@ class TagsViewModelUnitTest {
             sut.setQuery("")
             sut.tags.firstOrNull()
         }
-        Mockito.verify(daoMock, Mockito.atLeast(1)).observeAll()
+        verify { daoMock.observeAll() }
     }
 }
