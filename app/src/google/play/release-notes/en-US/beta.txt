@@ -1,2 +1,3 @@
 Fixed issues with dashboard values update after running app from background
+Removed feature Shared Data
 Improved app stability in some cases
