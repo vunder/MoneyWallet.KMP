@@ -4,12 +4,13 @@ import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
+import io.mockk.verify
+import io.mockk.verifyAll
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
@@ -24,18 +25,19 @@ class ReceiversViewModelUnitTest {
 
     @BeforeEach
     fun prepare() {
-        val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
-        daoMock = Mockito.mock(ReceiverDao::class.java)
-        Mockito.`when`(daoMock.all).thenReturn(flowOf(emptyList()))
-        Mockito.`when`(daoMock.getAll(Mockito.anyString())).thenReturn(flowOf(emptyList()))
-        Mockito.`when`(dbMock.receiverDao).thenReturn(daoMock)
+        daoMock = mockk<ReceiverDao> {
+            every { all } returns flowOf(emptyList())
+            every { getAll(any<String>()) } returns flowOf(emptyList())
+        }
+        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+            every { receiverDao } returns daoMock
+        }
 
-        preferenceAccessorMock = Mockito.mock(TransactionPreferenceAccessor::class.java)
+        preferenceAccessorMock = mockk<TransactionPreferenceAccessor>()
 
         locationObserver = mockk<LocationObserver>()
         every { locationObserver.locations } returns flowOf(null)
         every { locationObserver setProperty "checkLastKnowLocation" value any<Boolean>() } just runs
-
 
         sut = ReceiversViewModel(MoneyWalletDatabase(dbMock), preferenceAccessorMock, locationObserver)
     }
@@ -45,8 +47,8 @@ class ReceiversViewModelUnitTest {
         runBlocking {
             sut.receivers.firstOrNull()
         }
-        Mockito.verify(daoMock, Mockito.only()).all
-        Mockito.verifyNoMoreInteractions(daoMock)
+
+        verifyAll { daoMock.all }
     }
 
     @Test
@@ -55,9 +57,9 @@ class ReceiversViewModelUnitTest {
             sut.setQuery("foo")
             sut.receivers.firstOrNull()
         }
-        Mockito.verify(daoMock, Mockito.never()).all
-        Mockito.verify(daoMock, Mockito.only()).getAll("foo")
-        Mockito.verifyNoMoreInteractions(daoMock)
+
+        verify(exactly = 0) { daoMock.all }
+        verifyAll { daoMock.getAll("foo") }
     }
 
     @Test
@@ -67,7 +69,7 @@ class ReceiversViewModelUnitTest {
             sut.setQuery("")
             sut.receivers.firstOrNull()
         }
-        Mockito.verify(daoMock, Mockito.only()).all
-        Mockito.verifyNoMoreInteractions(daoMock)
+
+        verifyAll { daoMock.all }
     }
 }

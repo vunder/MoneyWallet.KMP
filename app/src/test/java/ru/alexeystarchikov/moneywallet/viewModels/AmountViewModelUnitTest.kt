@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import androidx.lifecycle.SavedStateHandle
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -13,8 +15,6 @@ import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.rules.TestRule
-import org.mockito.Mockito
-import ru.alexeystarchikov.moneywallet.any
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -40,11 +40,13 @@ class AmountViewModelUnitTest {
 
         currency = Currency(digits = 2)
 
-        daoMock = Mockito.mock(CurrencyDao::class.java)
-        Mockito.`when`(daoMock.get(any(UUID::class.java))).thenReturn(currency)
+        daoMock = mockk<CurrencyDao> {
+            every { get(any<UUID>()) } returns currency
+        }
 
-        val dbMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
-        Mockito.`when`(dbMock.currencyDao).thenReturn(daoMock)
+        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+            every { currencyDao } returns daoMock
+        }
 
         viewModel = AmountViewModel(MoneyWalletDatabase(dbMock), SavedStateHandle())
         viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)

@@ -1,9 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.SharedPreferences
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.jupiter.api.*
-import org.mockito.ArgumentMatchers
-import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import java.text.DateFormat
 import java.util.*
@@ -14,19 +14,21 @@ class ReportConfigurationUnitTest {
 
     @BeforeEach
     fun setup() {
-        mPreferences = Mockito.mock(SharedPreferences::class.java)
+        mPreferences = mockk<SharedPreferences> {
+            every { registerOnSharedPreferenceChangeListener(any()) } returns Unit
+        }
         mConfiguration = ReportConfiguration(mPreferences)
     }
 
     @Test
     fun isAllTheTime_true() {
-        Mockito.`when`(
+        every {
             mPreferences.getInt(
-                ArgumentMatchers.contains(ReportConfiguration.DateRangeName),
-                ArgumentMatchers.anyInt()
+                ReportConfiguration.DateRangeName,
+                any<Int>()
             )
-        )
-            .thenReturn(ReportDateRange.AllTheTime.ordinal)
+        } returns ReportDateRange.AllTheTime.ordinal
+
         Assumptions.assumeTrue(
             mConfiguration.isAllTheTime(ReportDateRange.AllTheTime),
             "for AllTheTime should returns True"
@@ -35,13 +37,13 @@ class ReportConfigurationUnitTest {
 
     @Test
     fun isAllTheTime_Months3_false() {
-        Mockito.`when`(
+        every {
             mPreferences.getInt(
-                ArgumentMatchers.eq(ReportConfiguration.DateRangeName),
-                ArgumentMatchers.anyInt()
+                ReportConfiguration.DateRangeName,
+                any<Int>()
             )
-        )
-            .thenReturn(ReportDateRange.Months3.ordinal)
+        } returns ReportDateRange.Months3.ordinal
+
         Assumptions.assumeFalse(
             mConfiguration.isAllTheTime(ReportDateRange.Months3),
             "for Months3 should returns False"
@@ -50,13 +52,15 @@ class ReportConfigurationUnitTest {
 
     @Test
     fun isAllTheTime_Custom_false() {
-        Mockito.`when`(
+        every {
             mPreferences.getInt(
-                ArgumentMatchers.eq(ReportConfiguration.DateRangeName),
-                ArgumentMatchers.anyInt()
+                ReportConfiguration.DateRangeName,
+                any<Int>()
             )
-        )
-            .thenReturn(ReportDateRange.Custom.ordinal)
+        } returns ReportDateRange.Custom.ordinal
+        every { mPreferences.contains(ReportConfiguration.DateRangeStartName) } returns false
+        every { mPreferences.contains(ReportConfiguration.DateRangeEndName) } returns false
+
         Assumptions.assumeFalse(
             mConfiguration.isAllTheTime(ReportDateRange.Custom),
             "for Custom should returns False"
@@ -65,31 +69,21 @@ class ReportConfigurationUnitTest {
 
     @Test
     fun dateRange_Custom() {
-        Mockito.`when`(
+        every {
             mPreferences.getInt(
-                ArgumentMatchers.contains(ReportConfiguration.DateRangeName),
-                ArgumentMatchers.anyInt()
+                ReportConfiguration.DateRangeName,
+                any<Int>()
             )
-        )
-            .thenReturn(ReportDateRange.Custom.ordinal)
-        Mockito.`when`(mPreferences.contains(ArgumentMatchers.eq(ReportConfiguration.DateRangeStartName)))
-            .thenReturn(true)
-        Mockito.`when`(
-            mPreferences.getString(
-                ArgumentMatchers.eq(ReportConfiguration.DateRangeStartName),
-                ArgumentMatchers.anyString()
-            )
-        )
-            .thenReturn("2017-04-23T00:00:00")
-        Mockito.`when`(mPreferences.contains(ArgumentMatchers.eq(ReportConfiguration.DateRangeEndName)))
-            .thenReturn(true)
-        Mockito.`when`(
-            mPreferences.getString(
-                ArgumentMatchers.eq(ReportConfiguration.DateRangeEndName),
-                ArgumentMatchers.anyString()
-            )
-        )
-            .thenReturn("2018-02-16T23:59:59.999")
+        } returns ReportDateRange.Custom.ordinal
+
+        every { mPreferences.contains(ReportConfiguration.DateRangeStartName) } returns true
+        every {
+            mPreferences.getString(ReportConfiguration.DateRangeStartName, any<String>())
+        } returns "2017-04-23T00:00:00"
+        every { mPreferences.contains(ReportConfiguration.DateRangeEndName) } returns true
+        every {
+            mPreferences.getString(ReportConfiguration.DateRangeEndName, any<String>())
+        } returns "2018-02-16T23:59:59.999"
         val dates = arrayOfNulls<Date>(2)
         mConfiguration.getDateRange(dates, ReportDateRange.Months3)
         val calendar = Calendar.getInstance(Locale.getDefault())

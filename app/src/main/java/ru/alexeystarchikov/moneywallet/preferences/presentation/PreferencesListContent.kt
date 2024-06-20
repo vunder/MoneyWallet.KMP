@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.outlined.Info
@@ -28,8 +27,8 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.Calendar
 import java.util.Locale
@@ -129,14 +128,6 @@ fun PreferencesListContent(
             icon = { Icon(Icons.Default.Sync, null) }
         ) {
             onScreenClick(PreferenceScreen.Synchronization)
-        }
-
-        SettingsClickable(
-            name = stringResource(id = R.string.prefs_shared_data),
-            description = stringResource(id = R.string.prefs_shared_data_description),
-            icon = { Icon(Icons.Default.Share, null) }
-        ) {
-            onScreenClick(PreferenceScreen.SharedData)
         }
 
         if (extendedPreferences)

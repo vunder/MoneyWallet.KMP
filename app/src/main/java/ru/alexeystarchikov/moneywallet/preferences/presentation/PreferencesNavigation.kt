@@ -51,7 +51,6 @@ import ru.alexeystarchikov.moneywallet.preferences.security.application.Security
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesScreen
-import ru.alexeystarchikov.moneywallet.preferences.shared_data.presentation.SharedDataPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
@@ -105,7 +104,6 @@ fun PreferencesNavigation(
                     "transactions_preferences" -> navController.navigate(PrefsScreen.TransactionsScreen.route)
                     "sync_preferences" -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
                     "database_preferences" -> navController.navigate(PrefsScreen.DatabaseScreen.route)
-                    "shared_data_preferences" -> navController.navigate(PrefsScreen.SharedDataScreen.route)
                 }
             }
         }
@@ -130,15 +128,6 @@ fun PreferencesNavigation(
                     PreferenceScreen.Confirmations -> navController.navigate(PrefsScreen.ConfirmationsScreen.route)
                     PreferenceScreen.Database -> navController.navigate(PrefsScreen.DatabaseScreen.route)
                     PreferenceScreen.Synchronization -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
-                    PreferenceScreen.SharedData -> {
-                        if (isProVersion)
-                            navController.navigate(PrefsScreen.SharedDataScreen.route)
-                        else
-                            navController.navigate(
-                                PrefsScreen.UnavailableInFreeVersionScreen.feature("shared-data")
-                            )
-                    }
-
                     PreferenceScreen.Notifications -> navController.navigate(PrefsScreen.NotificationsScreen.route)
                     PreferenceScreen.Analytics -> navController.navigate(PrefsScreen.AnalyticsScreen.route)
                     PreferenceScreen.AppAbout -> navController.navigate(PrefsScreen.AboutScreen.route)
@@ -429,20 +418,6 @@ fun PreferencesNavigation(
             SynchronizationLogScreen()
         }
 
-        composable(route = PrefsScreen.SharedDataScreen.route) {
-            SharedDataPreferencesScreen(
-                isSyncEnabled = viewModel.isSyncEnabled,
-                isProVersion = viewModel.isProVersionValue,
-                onGoBack = {
-                    navController.popBackStack()
-                },
-                onGotoSync = {
-                    navController.popBackStack()
-                    navController.navigate(PrefsScreen.SynchronizationScreen.route)
-                }
-            )
-        }
-
         composable(route = PrefsScreen.NotificationsScreen.route) {
             NotificationsPreferencesContent()
         }
@@ -478,7 +453,6 @@ fun PreferencesNavigation(
                     textAlign = TextAlign.Center,
                     text = stringResource(
                         id = when (featureName) {
-                            "shared-data" -> R.string.prefs_purchase_unlock_title
                             "csv-export" -> R.string.prefs_database_export_csv_title
                             "excel-export" -> R.string.prefs_database_export_excel_title
                             "csv-import" -> R.string.prefs_purchase_unlock_title
@@ -492,11 +466,10 @@ fun PreferencesNavigation(
                     textAlign = TextAlign.Justify,
                     text = stringResource(
                         id = when (featureName) {
-                            "shared-data" -> R.string.prefs_purchase_unlock_shared_data
                             "csv-export" -> R.string.prefs_database_export_csv_not_available
                             "excel-export" -> R.string.prefs_database_export_excel_not_available
                             "csv-import" -> R.string.prefs_database_import_from_csv_not_available_in_free_version
-                            else -> R.string.prefs_purchase_unlock_shared_data
+                            else -> 0
                         }
                     )
                 )

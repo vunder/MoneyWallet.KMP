@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dagger.modules
 
-import android.app.Application
 import android.content.Context
 import dagger.Module
 import dagger.Provides
@@ -20,9 +19,6 @@ import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.application.ScreenLoggerImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
-import ru.alexeystarchikov.moneywallet.cloud.CloudService
-import ru.alexeystarchikov.moneywallet.cloud.CloudServiceWrapper
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -40,15 +36,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 class InternalInfrastructureModule {
-    @Provides
-    @Singleton
-    fun provideOneDriveService(
-        application: Application,
-        @Named("OneDrive") authenticator: AuthLayerWrapper
-    ): CloudService {
-        return CloudServiceWrapper(application as App, authenticator)
-    }
-
     @Provides
     @Singleton
     @Named("OneDrive")

@@ -9,15 +9,12 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequest
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -26,22 +23,18 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
-import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.TransactionModel.Companion.toTransactionModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.execute
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
-import ru.alexeystarchikov.moneywallet.services.SharedDataService.Companion.saveToCache
-import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.util.Calendar
 import java.util.Date
@@ -110,11 +103,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         for (scheduledTransaction in schedules) {
             if (tomorrow.before(scheduledTransaction.nextPayDate) || !scheduledTransaction.isExecuteAutomatically) continue
             val id = scheduledTransaction.execute(database, memoProcessor, automatically = true)
-            val transactionNotification = toNotification(database, database.transactionDao[id])!!
-            if (PreferencesHelper.getSharedDataEnabled(applicationContext)) {
-                val newTransaction = toTransactionModel(transactionNotification)
-                saveToCache(applicationContext, null, newTransaction)
-            }
+            val transactionNotification = ModelFactory.toNotification(database, database.transactionDao[id])!!
             GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
             notifyAutoExecutedTransaction(id, database)
         }

@@ -379,7 +379,6 @@ dependencies {
     testRuntimeOnly(libs.junit.jupiter.engine)
     testImplementation(libs.junit.jupiter.params)
     androidTestImplementation(libs.junit.jupiter.params)
-    testRuntimeOnly(libs.junit.vintage.engine)
     testImplementation(libs.junit.platform.launcher)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockk)

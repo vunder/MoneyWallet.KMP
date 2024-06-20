@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -12,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.Rule
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions
-import org.mockito.Mockito
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -26,7 +27,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 class LoanCalculatorViewModelUnitTest {
     private lateinit var viewModel: LoanCalculatorViewModel
     private lateinit var preferenceAccessor: TransactionPreferenceAccessor
-    private val mainCurrency = Currency()
+    private val mainCurrency = Currency(isMain = true)
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
@@ -38,16 +39,18 @@ class LoanCalculatorViewModelUnitTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
 
-        val daoMock = Mockito.mock(CurrencyDao::class.java)
-        Mockito.`when`(daoMock.mainCurrency()).thenReturn(flowOf(mainCurrency))
-        val internalMock = Mockito.mock(MoneyWalletDatabaseInternal::class.java)
-        Mockito.`when`(internalMock.currencyDao).thenReturn(daoMock)
-        Mockito.`when`(internalMock.accountDao).thenReturn(Mockito.mock(AccountDao::class.java))
-        Mockito.`when`(internalMock.categoryDao).thenReturn(Mockito.mock(CategoryDao::class.java))
-        Mockito.`when`(internalMock.projectDao).thenReturn(Mockito.mock(ProjectDao::class.java))
+        val daoMock = mockk<CurrencyDao> {
+            every { observeAll() } returns flowOf(listOf( mainCurrency))
+        }
+        val internalMock = mockk<MoneyWalletDatabaseInternal> {
+            every { currencyDao } returns daoMock
+            every { accountDao } returns mockk<AccountDao>()
+            every { categoryDao } returns mockk<CategoryDao>()
+            every { projectDao } returns mockk<ProjectDao>()
+        }
         val databaseMock = MoneyWalletDatabase(internalMock)
 
-        preferenceAccessor = Mockito.mock(TransactionPreferenceAccessor::class.java)
+        preferenceAccessor = mockk<TransactionPreferenceAccessor>()
 
         viewModel = LoanCalculatorViewModel(databaseMock, preferenceAccessor)
     }

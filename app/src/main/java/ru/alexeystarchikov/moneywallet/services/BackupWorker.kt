@@ -417,7 +417,7 @@ class BackupWorker @AssistedInject constructor(
             Date().time.toInt(),
             Intent(applicationContext, SignInHandlerActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                putExtra(SignInHandlerActivity.SHARED_DATA_SIGN_IN, true)
+                putExtra(SignInHandlerActivity.BACKUP_SIGN_IN, true)
                 putExtra(SignInHandlerActivity.ACTION_AFTER, SignInHandlerActivity.BACKUP)
                 putExtra(SignInHandlerActivity.NOTIFICATION_GROUP, "sign-in-error")
             },
