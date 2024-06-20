@@ -1,3 +1,4 @@
 Fixed issues with dashboard values update after running app from background
 Removed feature Shared Data
+Fixed amount change state when viewing scheduled transaction history
 Improved app stability in some cases

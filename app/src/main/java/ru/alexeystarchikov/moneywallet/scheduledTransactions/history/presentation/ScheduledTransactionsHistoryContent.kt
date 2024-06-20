@@ -18,7 +18,16 @@ fun ScheduledTransactionsHistoryContent(
             count = data.itemCount,
             key = { data[it]?.id ?: UUID.randomUUID() }) {
             val item = data[it]!!
-            val prevItem = if (it < (data.itemCount - 1)) data[it + 1]!! else null
+            var prevItem = if (it < (data.itemCount - 1)) data[it + 1] else null
+            if (prevItem != null && item.editMode.requireHistory()) {
+                var index = it + 1
+                while (index < data.itemCount && data[index]?.editMode != ScheduleEditHistory.Create && data[index]?.editMode != ScheduleEditHistory.Edit)
+                    ++index
+                val dataEditItem = if (index < data.itemCount) data[index] else null
+                dataEditItem?.let { pi ->
+                    prevItem = prevItem?.copy(amount = pi.amount, amountText = pi.amountText)
+                }
+            }
 
             when (item.editMode) {
                 ScheduleEditHistory.Create -> CreateTemplate(item = item)
