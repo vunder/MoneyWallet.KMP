@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -22,7 +23,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun CardsContent(
-    state: DashboardValuesState,
+    state: State<DashboardValuesState>,
     onCardClick: (ReviewType) -> Unit
 ) {
     val configuration = LocalConfiguration.current
@@ -30,9 +31,9 @@ fun CardsContent(
     Column(Modifier.fillMaxWidth()) {
 
         if (configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-            PortraitCards(state = state, onCardClick = onCardClick)
+            PortraitCards(state = state.value, onCardClick = onCardClick)
         } else {
-            LandscapeCards(state = state, onCardClick = onCardClick)
+            LandscapeCards(state = state.value, onCardClick = onCardClick)
         }
     }
 }
