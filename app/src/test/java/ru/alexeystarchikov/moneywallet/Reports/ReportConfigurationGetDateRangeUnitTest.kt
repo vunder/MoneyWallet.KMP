@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.content.SharedPreferences
-import org.junit.jupiter.api.*
-import org.mockito.ArgumentMatchers
-import org.mockito.Mockito
+import io.mockk.every
+import io.mockk.mockk
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 
 class ReportConfigurationGetDateRangeUnitTest {
@@ -12,7 +14,9 @@ class ReportConfigurationGetDateRangeUnitTest {
 
     @BeforeEach
     fun setup() {
-        mPreferences = Mockito.mock(SharedPreferences::class.java)
+        mPreferences = mockk<SharedPreferences> {
+            every { registerOnSharedPreferenceChangeListener(any()) } returns Unit
+        }
         mConfiguration = ReportConfiguration(mPreferences)
     }
 
@@ -30,13 +34,12 @@ class ReportConfigurationGetDateRangeUnitTest {
         data.forEach {
             val mInput = it.key
             val mExpected = it.value
-            Mockito.`when`(
-                mPreferences.getInt(
-                    ArgumentMatchers.contains(ReportConfiguration.DateRangeName),
-                    ArgumentMatchers.anyInt()
-                )
-            )
-                .thenReturn(mInput)
+            every {
+                mPreferences.getInt(ReportConfiguration.DateRangeName, any<Int>())
+            } returns mInput
+            every { mPreferences.contains(ReportConfiguration.DateRangeStartName) } returns false
+            every { mPreferences.contains(ReportConfiguration.DateRangeEndName) } returns false
+
             Assertions.assertEquals(
                 mExpected,
                 mConfiguration.getDateRange(mExpected),

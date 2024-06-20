@@ -4,13 +4,17 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filter
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.cloud.CloudService
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -28,11 +32,11 @@ class SignInHandlerActivity : AppCompatActivity() {
     lateinit var authWrapper: AuthLayerWrapper
 
     @Inject
-    @Named("OneDrive")
-    lateinit var oneDriveAuth: AuthLayerWrapper
+    @Named("GenericCloudStorageAuthenticator")
+    lateinit var backupAuthenticator: AuthLayerWrapper
 
     @Inject
-    lateinit var cloudService: CloudService
+    lateinit var cloudStorageFactory: CloudStorageFactory
 
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
@@ -71,25 +75,26 @@ class SignInHandlerActivity : AppCompatActivity() {
                         )
                     }
                 BACKUP ->
-                    oneDriveAuth.wrapInitialize {
+                    backupAuthenticator.wrapInitialize {
                         BackupWorker.launchOnce(
                             this@SignInHandlerActivity,
-                            oneDriveAuth.authHeader
+                            backupAuthenticator.authHeader
                         )
                     }
             }
             intent?.removeExtra(SIGN_IN_ID)
         }
 
-        if (intent?.extras?.getBoolean(SHARED_DATA_SIGN_IN, false) == true) {
+        if (intent?.extras?.getBoolean(BACKUP_SIGN_IN, false) == true) {
             CoroutineScope(Dispatchers.IO + Job()).launch {
-                cloudService.signOut()
-                if (cloudService.init()) {
-                    val quota = cloudService.getQuota()
+                backupAuthenticator.signOut()
+                if (backupAuthenticator.initialize(this@SignInHandlerActivity, true)) {
+                    val wrapper =  cloudStorageFactory.getStorage(backupAuthenticator.authHeader)
+                    val quota = wrapper.getQuota()
                     quota.checkQuotaAndShowDialog(this@SignInHandlerActivity) { finish() }
                 }
             }
-            intent?.removeExtra(SHARED_DATA_SIGN_IN)
+            intent?.removeExtra(BACKUP_SIGN_IN)
         }
     }
 
@@ -119,7 +124,7 @@ class SignInHandlerActivity : AppCompatActivity() {
         const val SCHEDULE_SYNC = "SCHEDULE_SYNC"
         const val SYNC_REPLACE_DATA_FROM_SERVER = "SYNC_REPLACE_DATA_FROM_SERVER"
         const val SYNC_NORMAL = "SYNC_NORMAL"
-        const val SHARED_DATA_SIGN_IN = "SHARED_DATA_SIGN_IN"
+        const val BACKUP_SIGN_IN = "BACKUP_SIGN_IN"
         const val NOTIFICATION_ID = "NOTIFICATION_ID"
         const val NOTIFICATION_GROUP = "NOTIFICATION_GROUP"
         const val ACTION_AFTER = "ACTION_AFTER"

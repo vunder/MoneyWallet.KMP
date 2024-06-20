@@ -3,7 +3,7 @@ Features:
  * list of accounts of different types (Cash, Bank account, Credit cards and others) with customizable icons
  * list of transactions
  * splits in transactions
- * share data between several devices
+ * synchronize data between several devices
  * hierarchical editable category list
  * multi currencies
  * transfer between accounts
@@ -12,4 +12,5 @@ Features:
  * database backup/restore (Microsoft OneDrive)
 
 Free-version limitations:
- - no shared data feature
+ - no data export (CSV/Excel)
+ - no data import from Excel

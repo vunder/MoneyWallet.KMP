@@ -8,7 +8,6 @@ sealed class PreferenceScreen {
     data object Confirmations : PreferenceScreen()
     data object Database : PreferenceScreen()
     data object Synchronization : PreferenceScreen()
-    data object SharedData : PreferenceScreen()
     data object Notifications : PreferenceScreen()
     data object Analytics : PreferenceScreen()
     data object AppAbout : PreferenceScreen()
@@ -27,7 +26,6 @@ sealed class PreferenceScreen {
                 "Confirmations" -> Confirmations
                 "Database" -> Database
                 "Synchronization" -> Synchronization
-                "SharedData" -> SharedData
                 "Notifications" -> Notifications
                 "Analytics" -> Analytics
                 "AppAbout" -> AppAbout

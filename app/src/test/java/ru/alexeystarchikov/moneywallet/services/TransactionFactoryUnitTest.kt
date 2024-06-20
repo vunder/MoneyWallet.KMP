@@ -1,11 +1,10 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import io.mockk.every
+import io.mockk.mockk
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.mockito.AdditionalAnswers.returnsFirstArg
-import org.mockito.Mockito
-import ru.alexeystarchikov.moneywallet.any
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduledTransaction
@@ -19,9 +18,9 @@ class TransactionFactoryUnitTest {
 
     @BeforeEach
     fun setup() {
-        memoProcessor = Mockito.mock(MemoProcessor::class.java)
-        Mockito.`when`(memoProcessor.processTemplates(Mockito.anyString(), any(Date::class.java)))
-            .then(returnsFirstArg<String>())
+        memoProcessor = mockk<MemoProcessor> {
+            every { processTemplates(any<String>(), any<Date>()) } answers { firstArg() }
+        }
     }
 
     @Test

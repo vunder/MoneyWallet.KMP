@@ -1,17 +1,16 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.setMain
-import org.junit.jupiter.api.BeforeEach
 import org.junit.Rule
-import org.mockito.Mockito
+import org.junit.jupiter.api.BeforeEach
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.SharedDataPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
@@ -21,7 +20,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 class SynchronizationPreferencesViewModelUnitTest {
     lateinit var prefsAccessor: PreferenceAccessor
     lateinit var appPrefsAccessor: ApplicationPreferenceAccessor
-    lateinit var sharedDataPrefsAccessor: SharedDataPreferenceAccessor
     lateinit var wdb: WorkDatabase
     lateinit var authWrapper: AuthLayerWrapper
     lateinit var licenseService: LicenseService
@@ -40,13 +38,12 @@ class SynchronizationPreferencesViewModelUnitTest {
 
     @BeforeEach
     fun setup() {
-        prefsAccessor = Mockito.mock(PreferenceAccessor::class.java)
-        appPrefsAccessor = Mockito.mock(ApplicationPreferenceAccessor::class.java)
-        sharedDataPrefsAccessor = Mockito.mock(SharedDataPreferenceAccessor::class.java)
-        wdb = Mockito.mock(WorkDatabase::class.java)
-        authWrapper = Mockito.mock(AuthLayerWrapper::class.java)
-        licenseService = Mockito.mock(LicenseService::class.java)
-        purchaseService = Mockito.mock(PurchaseService::class.java)
+        prefsAccessor = mockk<PreferenceAccessor>()
+        appPrefsAccessor = mockk<ApplicationPreferenceAccessor>()
+        wdb = mockk<WorkDatabase>()
+        authWrapper = mockk<AuthLayerWrapper>()
+        licenseService = mockk<LicenseService>()
+        purchaseService = mockk<PurchaseService>()
 
         sut = SynchronizationPreferencesViewModel(
             prefsAccessor,
@@ -54,7 +51,6 @@ class SynchronizationPreferencesViewModelUnitTest {
             wdb,
             authWrapper,
             licenseService,
-            sharedDataPrefsAccessor,
             purchaseService
         )
     }

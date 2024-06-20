@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
@@ -163,7 +162,6 @@ fun SynchronizationPreferencesContent(
 
             val syncEnabled = viewModel.syncEnabled.collectAsState()
             var showDataUsage by remember { mutableStateOf(false) }
-            var showSharedDataWarning by remember { mutableStateOf(false) }
             SyncEnabledComponent(
                 state = syncEnabled,
                 enabled = hasLicense
@@ -175,8 +173,6 @@ fun SynchronizationPreferencesContent(
                     if (prefs.getLong("ever_asked", 0L) == 0L) {
                         showDataUsage = true
                     }
-                } else if (viewModel.sharedDataEnabled) {
-                    showSharedDataWarning = true
                 }
             }
             if (showDataUsage) {
@@ -184,11 +180,7 @@ fun SynchronizationPreferencesContent(
                     title = { Text(stringResource(id = R.string.prefs_sync_data_processing)) },
                     text = { Text(stringResource(id = R.string.prefs_sync_data_processing_message)) },
                     confirmButton = {
-                        TextButton(onClick = {
-                            showDataUsage = false
-                            if (viewModel.sharedDataEnabled)
-                                showSharedDataWarning = true
-                        }) {
+                        TextButton(onClick = { showDataUsage = false }) {
                             Text(stringResource(id = R.string.dialog_ok))
                         }
                     },
@@ -200,35 +192,6 @@ fun SynchronizationPreferencesContent(
                         showDataUsage = false
                     }
                 )
-            }
-            if (showSharedDataWarning) {
-                BasicAlertDialog(
-                    onDismissRequest = { showSharedDataWarning = false },
-                    properties = DialogProperties(dismissOnBackPress = false)
-                ) {
-                    Text(stringResource(id = R.string.prefs_sync_shared_data_warning_title))
-                    Text(stringResource(id = R.string.prefs_sync_shared_data_warning_message))
-
-                    TextButton(onClick = {
-                        viewModel.disableSharedData()
-                        showSharedDataWarning = false
-                    }) {
-                        Text(stringResource(id = R.string.prefs_sync_shared_data_warning_disable))
-                    }
-                    TextButton(onClick = { showSharedDataWarning = false }) {
-                        Text(stringResource(id = R.string.prefs_sync_shared_data_warning_leave))
-                    }
-                    TextButton(onClick = {
-                        (localContext as? Activity)?.intent?.apply {
-                            putExtra("navigateTo", "shared_data_preferences")
-                            // Additional flag to disable "sync enabled check" dialog
-                            putExtra("fromSync", true)
-                        }
-                        onGoBack()
-                    }) {
-                        Text(stringResource(id = R.string.prefs_sync_shared_data_warning_reconfigure))
-                    }
-                }
             }
 
             if (syncEnabled.value && hasLicense) {

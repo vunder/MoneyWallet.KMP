@@ -17,11 +17,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.SharedDataPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.purchaseProVersion
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
@@ -48,7 +47,6 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     @Named("GenericSync")
     private val authWrapper: AuthLayerWrapper,
     private val licenseService: LicenseService,
-    private val sharedDataPreferenceAccessor: SharedDataPreferenceAccessor,
     private val purchaseService: PurchaseService
 ) : ViewModel() {
     val latestStatusFlow = workDb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
@@ -248,12 +246,6 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     }
 
     suspend fun resetLicense(context: Context) = licenseService.resetSavedLicense(context)
-
-    val sharedDataEnabled get() = sharedDataPreferenceAccessor.enabled
-
-    fun disableSharedData() {
-        sharedDataPreferenceAccessor.enabled = false
-    }
 
     val isProVersion get() = preferenceAccessor.isProVersion
 

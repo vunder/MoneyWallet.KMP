@@ -80,10 +80,6 @@ object PreferencesHelper {
     const val EXPORT_GROUP_SEPARATOR = "export_group_separator"
     const val EXPORT_DATE_FORMAT = "export_date_format"
     const val EXPORT_FIELDS_ORDER = "export_fields_order"
-    const val SHARED_DATA_ENABLED = "shared_data_enabled"
-    const val SHARED_DATA_SUBSCRIBERS = "shared_data_subscribers"
-    const val SHARED_DATA_DEVICE_NAME = "shared_data_device_name"
-    const val SHARED_DATA_WIFI_ONLY = "sync_use_wifi_only"
     const val TRANSACTION_DATE_FORMAT = "transaction_date_format"
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"
@@ -122,10 +118,10 @@ object PreferencesHelper {
     @SuppressLint("HardwareIds")
     fun fillDefaultValues(context: Context, database: MoneyWalletDatabase) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        if (sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, null).isNullOrBlank()) {
+        if (sharedPreferences.getString("shared_data_device_name", null).isNullOrBlank()) {
             sharedPreferences.edit {
                 putString(
-                    SHARED_DATA_DEVICE_NAME,
+                    "shared_data_device_name",
                     Settings.Secure.getString(
                         context.contentResolver,
                         Settings.Secure.ANDROID_ID
@@ -255,9 +251,9 @@ object PreferencesHelper {
                 remove("sync_enabled")
                 remove("sync_subscribers")
                 remove("sync_device_name")
-                putBoolean(SHARED_DATA_ENABLED, enabled)
-                putString(SHARED_DATA_SUBSCRIBERS, subscribers)
-                putString(SHARED_DATA_DEVICE_NAME, deviceName)
+                putBoolean("shared_data_enabled", enabled)
+                putString("shared_data_subscribers", subscribers)
+                putString("shared_data_device_name", deviceName)
             }
         }
         if (version < 7) {
@@ -265,9 +261,9 @@ object PreferencesHelper {
                 "ru.alexeystarchikov.moneywallet.Cloud.OneDriveClientWrapper",
                 Context.MODE_PRIVATE
             )
-            if (!sharedPreferences.getString(SHARED_DATA_DEVICE_NAME, "").isNullOrBlank() &&
+            if (!sharedPreferences.getString("shared_data_device_name", "").isNullOrBlank() &&
                 !oneDrivePrefs.getBoolean("Registered", false) &&
-                sharedPreferences.getBoolean(SHARED_DATA_ENABLED, false)
+                sharedPreferences.getBoolean("shared_data_enabled", false)
             ) {
                 oneDrivePrefs.edit { putBoolean("Registered", true) }
             }
@@ -1109,14 +1105,6 @@ object PreferencesHelper {
 
     fun getTransactionDateFormat(context: Context): String =
         getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
-
-    fun getSharedDataEnabled(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(SHARED_DATA_ENABLED, false)
-
-    fun setShowHiddenAccounts(context: Context, value: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
 
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         preferences.edit {
