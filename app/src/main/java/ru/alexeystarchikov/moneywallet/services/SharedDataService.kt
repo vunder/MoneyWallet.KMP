@@ -121,11 +121,11 @@ class SharedDataService(
     }
 
     private fun onTransactionNotification(pair: TransactionNotificationPair) {
-        if (!PreferencesHelper.getSharedDataEnabled(mApp)
-            || (pair.first?.FromSync == true)
-            || (pair.second?.FromSync == true)
-        )
-            return
+//        if (!PreferencesHelper.getSharedDataEnabled(mApp)
+//            || (pair.first?.FromSync == true)
+//            || (pair.second?.FromSync == true)
+//        )
+//            return
 
         val oldTransaction =
             if (pair.first != null) TransactionModel.toTransactionModel(pair.first) else null
@@ -145,7 +145,7 @@ class SharedDataService(
     }
 
     private fun querySend() {
-        if (!PreferencesHelper.getSharedDataEnabled(mApp)) return
+//        if (!PreferencesHelper.getSharedDataEnabled(mApp)) return
         if (mCalendarForSend == null && mWrapper.isRegistered) {
             sendCache()
         } else {
@@ -177,7 +177,7 @@ class SharedDataService(
     }
 
     private fun queryReceive() {
-        if (!PreferencesHelper.getSharedDataEnabled(mApp)) return
+//        if (!PreferencesHelper.getSharedDataEnabled(mApp)) return
         if (mCalendarForReceive == null && mWrapper.isRegistered) {
             receiveCache()
         } else {
@@ -195,8 +195,8 @@ class SharedDataService(
     }
 
     private fun sendCache() {
-        if (!PreferencesHelper.getSharedDataEnabled(mApp))
-            return
+//        if (!PreferencesHelper.getSharedDataEnabled(mApp))
+//            return
 
         if (!mWrapper.isNetworkEnabled) {
             if (!mSending.get())
@@ -286,8 +286,8 @@ class SharedDataService(
     }
 
     private fun receiveCache() {
-        if (!PreferencesHelper.getSharedDataEnabled(mApp))
-            return
+//        if (!PreferencesHelper.getSharedDataEnabled(mApp))
+//            return
 
         if (!mWrapper.isNetworkEnabled) {
             if (!mReceiving.get())

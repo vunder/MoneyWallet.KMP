@@ -1110,14 +1110,6 @@ object PreferencesHelper {
     fun getTransactionDateFormat(context: Context): String =
         getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
 
-    fun getSharedDataEnabled(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(SHARED_DATA_ENABLED, false)
-
-    fun setShowHiddenAccounts(context: Context, value: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context)
-            .edit { putBoolean(SHOW_CLOSED_ACCOUNTS, value) }
-
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         preferences.edit {
             if (uuid == null || uuid.isEmpty())

@@ -36,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
-import ru.alexeystarchikov.moneywallet.cloud.CloudService
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
@@ -48,7 +47,6 @@ import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
-import ru.alexeystarchikov.moneywallet.services.SharedDataService
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
@@ -69,7 +67,6 @@ open class App : Application(),
 
     private var mActivity: WeakReference<Activity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
-    private var sharedDataService: SharedDataService? = null
     private var activitiesRunning = 0
     private val mSyncFlow = MutableSharedFlow<Long>()
     private val transactionChangeFlow = MutableSharedFlow<Long>()
@@ -86,9 +83,6 @@ open class App : Application(),
 
     @Inject
     lateinit var mDatabase: MoneyWalletDatabase
-
-//    @Inject
-    lateinit var mWrapper: CloudService
 
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
@@ -149,8 +143,6 @@ open class App : Application(),
             .unregisterOnSharedPreferenceChangeListener(this)
         super.onTerminate()
 
-        sharedDataService?.destroy()
-        sharedDataService = null
         mTransactionsWatcherService?.destroy()
         mTransactionsWatcherService = null
         unregisterActivityLifecycleCallbacks(this)
@@ -212,11 +204,6 @@ open class App : Application(),
             mTransactionsWatcherService =
                 TransactionsWatcherService(mDatabase, appPreferenceAccessor, dashboardTotalsStorage)
         }
-        if (sharedDataService == null) {
-            sharedDataService = SharedDataService(this, mDatabase, mWrapper)
-        } else if (activitiesRunning == 0) {
-            sharedDataService?.restart()
-        }
         if (runReviewCheck) {
             createRateAppReminder(activity)
         }
@@ -241,8 +228,6 @@ open class App : Application(),
         if (mActivity?.get() == activity) {
             mActivity?.clear()
         }
-        if (activitiesRunning == 0)
-            sharedDataService?.stop()
     }
 
     override fun onActivityStopped(activity: Activity) {
