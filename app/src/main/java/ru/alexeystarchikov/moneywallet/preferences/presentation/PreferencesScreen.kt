@@ -23,7 +23,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.launch
@@ -66,7 +65,7 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                     title = {
                         var toolbarTextResource by remember { mutableIntStateOf(R.string.prefs_activity_title) }
 
-                        val lifeCycleOwner = LocalLifecycleOwner.current
+                        val lifeCycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
                         LaunchedEffect(lifeCycleOwner.lifecycle) {
                             navController.currentBackStackEntryFlow.collect { entry ->
                                 toolbarTextResource = when (entry.destination.route) {
@@ -77,7 +76,6 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
                                     PrefsScreen.ConfirmationsScreen.route -> R.string.prefs_confirmations
                                     PrefsScreen.DatabaseScreen.route -> R.string.prefs_database
                                     PrefsScreen.SynchronizationScreen.route, PrefsScreen.SynchronizationLogScreen.route -> R.string.prefs_sync
-                                    PrefsScreen.SharedDataScreen.route -> R.string.prefs_shared_data
                                     PrefsScreen.NotificationsScreen.route -> R.string.prefs_notifications
                                     PrefsScreen.AnalyticsScreen.route -> R.string.prefs_app_analytics
                                     PrefsScreen.AboutScreen.route -> R.string.prefs_about
