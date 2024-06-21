@@ -134,11 +134,13 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
             },
             onCurrencyTransfer = {
+                val otherAmount = transactionEditViewModel.otherAmount
                 navController.navigate(
                     TransactionEditScreen.CurrencyTransfer.transfer(
                         sourceAccountId = transactionEditViewModel.accountId,
                         destAccountId = transactionEditViewModel.otherAccountId ?: emptyGuid(),
-                        amount = transactionEditViewModel.amount
+                        amount = transactionEditViewModel.amount,
+                        result = if (otherAmount == BigDecimal.ZERO) null else otherAmount
                     )
                 )
             },
