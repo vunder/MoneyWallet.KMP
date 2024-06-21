@@ -37,7 +37,7 @@ import java.util.Calendar
 import java.util.Locale
 
 @Composable
-fun ApplicationPreferencesContent() {
+fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
     val localContext = LocalContext.current
     val viewModel = hiltViewModel<ApplicationPreferencesViewModel>()
     val theme = viewModel.theme.collectAsState()
@@ -47,7 +47,7 @@ fun ApplicationPreferencesContent() {
     val transactionOperations by viewModel.transactionOperations.collectAsState()
     val extendedPreferences = viewModel.extendedPreferences.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize()) {
         ThemeComponent(
             value = theme,
             onChange = {

@@ -68,7 +68,7 @@ import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import java.util.Locale
 
 @Composable
-fun TransactionsPreferencesContent() {
+fun TransactionsPreferencesContent(modifier: Modifier = Modifier) {
     val localContext = LocalContext.current
     val viewModel = hiltViewModel<TransactionsPreferencesViewModel>()
     val preserveDecimals = viewModel.preserveDecimals.collectAsState()
@@ -108,7 +108,7 @@ fun TransactionsPreferencesContent() {
     }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
     ) {

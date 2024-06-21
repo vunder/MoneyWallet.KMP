@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
@@ -25,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesListC
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
 
 fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
     navigation(route = PrefsScreen.Root.route, startDestination = PrefsScreen.ListScreen.route) {
@@ -110,6 +112,24 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     },
                     onChangePin = { navController.navigate(PrefsScreen.SecurityPinEnterScreen.change()) }
                 )
+            }
+        }
+
+        composable(route = PrefsScreen.ApplicationScreen.route) {
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_application),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                ApplicationPreferencesContent(Modifier.padding(innerPaddings))
+            }
+        }
+
+        composable(route = PrefsScreen.TransactionsScreen.route) {
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_transactions),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                TransactionsPreferencesContent(Modifier.padding(innerPaddings))
             }
         }
     }

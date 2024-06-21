@@ -197,13 +197,13 @@ fun PreferencesNavigation(
             )
         }
 
-        composable(route = PrefsScreen.ApplicationScreen.route) {
-            ApplicationPreferencesContent()
-        }
-
-        composable(route = PrefsScreen.TransactionsScreen.route) {
-            TransactionsPreferencesContent()
-        }
+//        composable(route = PrefsScreen.ApplicationScreen.route) {
+//            ApplicationPreferencesContent()
+//        }
+//
+//        composable(route = PrefsScreen.TransactionsScreen.route) {
+//            TransactionsPreferencesContent()
+//        }
 
         composable(route = PrefsScreen.ShortcutsScreen.route) { backStackEntry ->
             val shortcutsViewmodel = hiltViewModel<ShortcutsViewModel>(backStackEntry)
