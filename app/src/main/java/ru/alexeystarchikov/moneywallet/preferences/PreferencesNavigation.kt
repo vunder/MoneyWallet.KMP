@@ -17,12 +17,15 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
+import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.confirmations.presentation.ConfirmationsPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.database.presentation.DatabasePreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.presentation.NotificationsPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferenceScaffold
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesListContent
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
@@ -30,6 +33,8 @@ import ru.alexeystarchikov.moneywallet.preferences.security.presentation.Securit
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationLogScreen
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
 
 fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
@@ -181,6 +186,71 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                             PrefsScreen.UnavailableInFreeVersionScreen.feature(it)
                         )
                     }
+                )
+            }
+        }
+
+        composable(route = PrefsScreen.SynchronizationScreen.route) {
+            val syncViewModel = hiltViewModel<SynchronizationPreferencesViewModel>()
+
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_sync),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                SynchronizationPreferencesContent(
+                    modifier = Modifier.padding(innerPaddings),
+                    viewModel = syncViewModel,
+                    onLogScreen = { navController.navigate(PrefsScreen.SynchronizationLogScreen.route) },
+                    onGoBack = { navController.navigateUp() }
+                )
+            }
+        }
+
+        composable(route = PrefsScreen.SynchronizationLogScreen.route) {
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_sync),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                SynchronizationLogScreen(Modifier.padding(innerPaddings))
+            }
+        }
+
+        composable(route = PrefsScreen.NotificationsScreen.route) {
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_notifications),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                NotificationsPreferencesContent(Modifier.padding(innerPaddings))
+            }
+        }
+
+        composable(route = PrefsScreen.AnalyticsScreen.route) {
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_app_analytics),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                AnalyticsContent(Modifier.padding(innerPaddings))
+            }
+        }
+
+        composable(route = PrefsScreen.AboutScreen.route) {
+            val viewModel = hiltViewModel<PreferencesViewModel>(navController.previousBackStackEntry!!)
+
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_about),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                val isProVersion by viewModel.isProVersion.collectAsState()
+                val proVersionStatus by viewModel.proVersionStatus.collectAsState()
+                val billingHelper = LocalBillingHelper.current
+
+                AppAboutContent(
+                    modifier = Modifier.padding(innerPaddings),
+                    isProVersion = isProVersion,
+                    purchaseStatus = proVersionStatus,
+                    isRussian = viewModel.isRussian,
+                    onRequestPurchase = { billingHelper.purchaseProVersion() },
+                    onRestorePurchase = { billingHelper.checkPurchase() }
                 )
             }
         }

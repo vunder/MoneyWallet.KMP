@@ -407,35 +407,35 @@ fun PreferencesNavigation(
             }
         }
 
-        composable(route = PrefsScreen.SynchronizationScreen.route) {
-            SynchronizationPreferencesContent(
-                syncViewModel,
-                onLogScreen = { navController.navigate(PrefsScreen.SynchronizationLogScreen.route) },
-                onGoBack = onNavigateBack
-            )
-        }
-
-        composable(route = PrefsScreen.SynchronizationLogScreen.route) {
-            SynchronizationLogScreen()
-        }
-
-        composable(route = PrefsScreen.NotificationsScreen.route) {
-            NotificationsPreferencesContent()
-        }
-
-        composable(route = PrefsScreen.AnalyticsScreen.route) {
-            AnalyticsContent()
-        }
-
-        composable(route = PrefsScreen.AboutScreen.route) {
-            AppAboutContent(
-                isProVersion = isProVersion,
-                purchaseStatus = proVersionStatus,
-                isRussian = viewModel.isRussian,
-                onRequestPurchase = { billingHelper.purchaseProVersion() },
-                onRestorePurchase = { billingHelper.checkPurchase() }
-            )
-        }
+//        composable(route = PrefsScreen.SynchronizationScreen.route) {
+//            SynchronizationPreferencesContent(
+//                syncViewModel,
+//                onLogScreen = { navController.navigate(PrefsScreen.SynchronizationLogScreen.route) },
+//                onGoBack = onNavigateBack
+//            )
+//        }
+//
+//        composable(route = PrefsScreen.SynchronizationLogScreen.route) {
+//            SynchronizationLogScreen()
+//        }
+//
+//        composable(route = PrefsScreen.NotificationsScreen.route) {
+//            NotificationsPreferencesContent()
+//        }
+//
+//        composable(route = PrefsScreen.AnalyticsScreen.route) {
+//            AnalyticsContent()
+//        }
+//
+//        composable(route = PrefsScreen.AboutScreen.route) {
+//            AppAboutContent(
+//                isProVersion = isProVersion,
+//                purchaseStatus = proVersionStatus,
+//                isRussian = viewModel.isRussian,
+//                onRequestPurchase = { billingHelper.purchaseProVersion() },
+//                onRestorePurchase = { billingHelper.checkPurchase() }
+//            )
+//        }
 
         dialog(
             route = PrefsScreen.UnavailableInFreeVersionScreen.route + "?feature={feature}",
