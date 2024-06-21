@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet.preferences.transactions.presentation
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Checklist
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,6 +27,7 @@ fun TransactionTemplateFieldsComponent(
             TransactionTemplateFields.Tags to stringResource(id = R.string.transaction_editor_field_tags),
         ),
         selected = value.split().toPersistentList(),
+        icon = { Icon(Icons.Default.Checklist, null) },
         onSave = {
             onChange(
                 if (it.isEmpty())

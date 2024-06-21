@@ -76,9 +76,7 @@ private fun PreviewAccountSelectComponent() {
                 id = UUID.randomUUID(),
                 name = "My account",
                 type = AccountType.Cash,
-                balance = AccountBalance(BigDecimal(103.2), "$103.2"),
-                details = emptyList(),
-                currencyCode = ""
+                balance = AccountBalance(BigDecimal(103.2), "$103.2")
             ),
             accounts = persistentListOf(),
             onSelect = {}

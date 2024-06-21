@@ -59,7 +59,7 @@ fun ProjectionContent(
                     ProjectionHeader(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .animateItemPlacement(),
+                            .animateItem(),
                         date = header.date,
                         amount = header.amount,
                         total = header.balance
@@ -70,7 +70,7 @@ fun ProjectionContent(
                     ProjectionItem(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .animateItemPlacement(),
+                            .animateItem(),
                         item = i
                     )
                 }

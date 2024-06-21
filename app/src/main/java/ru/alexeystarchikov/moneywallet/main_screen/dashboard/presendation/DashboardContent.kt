@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,24 +41,26 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
-import ru.alexeystarchikov.moneywallet.TransactionListActivity
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
+import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.Date
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardContent(
     valuesState: State<DashboardValuesState>,
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>,
     hasNoAccounts: () -> Boolean,
+    onDashboardTransactions: (ReviewType) -> Unit,
+    onAddTransaction: () -> Unit,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
@@ -136,9 +137,7 @@ fun DashboardContent(
                 if (hasNoAccounts()) {
                     noAccountsDialog = true
                 } else {
-
-                    val transactionIntent = TransactionActivity.newIntent(localContext)
-                    localContext.startActivity(transactionIntent)
+                    onAddTransaction()
                 }
             }) {
                 Icon(Icons.Default.Add, null)
@@ -216,14 +215,7 @@ fun DashboardContent(
             item {
                 CardsContent(
                     state = valuesState,
-                    onCardClick = {
-                        localContext.startActivity(
-                            TransactionListActivity.newIntent(
-                                localContext,
-                                it
-                            )
-                        )
-                    }
+                    onCardClick = onDashboardTransactions
                 )
             }
 
@@ -234,7 +226,7 @@ fun DashboardContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         text = stringResource(id = R.string.title_schedule),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -247,7 +239,7 @@ fun DashboardContent(
                     ScheduleItem(
                         modifier = Modifier
                             .padding(bottom = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         item = it,
                         onClick = { onScheduleClick(it.id) },
                         onLingClick = { contextMenuSchedule = it }
@@ -261,7 +253,7 @@ fun DashboardContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         text = stringResource(id = R.string.title_budgets),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
@@ -274,7 +266,7 @@ fun DashboardContent(
                     BudgetItem(
                         modifier = Modifier
                             .padding(vertical = 8.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         name = it.name,
                         balance = it.balanceText,
                         percent = it.percent,
@@ -313,6 +305,8 @@ private fun PreviewDashboardScreen() {
                 )
             ),
             hasNoAccounts = { false },
+            onDashboardTransactions = {},
+            onAddTransaction = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},
             skipSchedule = {},

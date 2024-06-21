@@ -1,0 +1,68 @@
+package ru.alexeystarchikov.moneywallet.transaction_edit.application
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
+import java.math.BigDecimal
+import java.util.UUID
+import javax.inject.Inject
+
+@HiltViewModel
+class SplitEditViewModel @Inject constructor(
+    private val savedStateHandle: SavedStateHandle,
+    private val database: MoneyWalletDatabase,
+    private val categoryUiModelFactory: CategoryUiModelFactory
+) : ViewModel() {
+    private val _cid = savedStateHandle.getStateFlow<UUID?>("cid", null)
+    private val _pid = savedStateHandle.getStateFlow<UUID?>("pid", null)
+    private val _curId = savedStateHandle.getStateFlow<UUID?>("curId", null)
+    private val _amount = savedStateHandle.getStateFlow("a", BigDecimal.ZERO)
+    private val _memo = savedStateHandle.getStateFlow("m", "")
+
+    fun setCategoryId(value: UUID?, isIncome: Boolean? = null) {
+        savedStateHandle["cid"] = value
+        if (isIncome == true) {
+            savedStateHandle["a"] = _amount.value.abs()
+        } else if (isIncome == false) {
+            savedStateHandle["a"] = _amount.value.abs().negate()
+        }
+    }
+
+    fun setProjectId(value: UUID?) = savedStateHandle.set("pid", value)
+    fun setCurrencyId(value: UUID?) =
+        savedStateHandle.set("curId", value ?: database.currencyDao.main()?.id)
+
+    fun setAmount(value: BigDecimal) = savedStateHandle.set("a", value)
+    fun setMemo(value: String) = savedStateHandle.set("m", value)
+
+    val category = _cid.map { database.categoryDao[it] }
+        .map { categoryUiModelFactory.from(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), CategoryUiModel.Empty)
+
+    val project = _pid.map { database.projectDao[it] }
+        .map {
+            if (it == null)
+                return@map null
+            ProjectUiModel(it.id, it.fullName ?: it.name)
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
+
+    private val _currency = _curId.map { if (it != null) database.currencyDao[it] else null }
+    val currencyId = _curId
+    val amount = _amount
+    val amountText = combine(_amount, _currency.filterNotNull()) { amount, currency ->
+        currency.amountToText(amount)
+    }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
+    val memo = _memo
+}

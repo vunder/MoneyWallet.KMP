@@ -96,6 +96,9 @@ abstract class TransactionDao {
     @Delete
     abstract fun remove(image: TransactionImage)
 
+    @Query("DELETE FROM `TransactionImage` WHERE TransactionImageID=:imageId")
+    abstract fun removeImage(imageId: UUID)
+
     @Query("DELETE FROM `Transaction` WHERE TransactionID=:transactionId")
     abstract fun removeTransaction(transactionId: UUID)
 
@@ -237,6 +240,9 @@ abstract class TransactionDao {
     @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
     abstract operator fun get(id: UUID): Transaction?
 
+    @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
+    abstract fun getFlow(id: UUID): Flow<Transaction?>
+
     @Query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID=:id LIMIT 1")
     abstract fun getOther(id: UUID): Transaction?
 
@@ -247,7 +253,7 @@ abstract class TransactionDao {
     abstract fun hasSplits(transactionId: UUID): Boolean
 
     @Query("SELECT * FROM Split WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun getSplits(transactionId: UUID): MutableList<Split>
+    abstract fun getSplits(transactionId: UUID): List<Split>
 
     @Query("SELECT * FROM Split WHERE SplitID=:splitId")
     abstract fun getSplit(splitId: UUID): Split?

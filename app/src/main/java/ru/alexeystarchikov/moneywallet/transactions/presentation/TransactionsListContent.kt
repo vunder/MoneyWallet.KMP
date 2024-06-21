@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.transactions.presentation
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
 import java.util.UUID
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TransactionsListContent(
     transactions: LazyPagingItems<TransactionUiModel>,
@@ -79,7 +77,7 @@ fun TransactionsListContent(
                         TransactionsGroupDayHeader(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .animateItemPlacement(),
+                                .animateItem(),
                             text = item.text
                         )
 
@@ -89,14 +87,14 @@ fun TransactionsListContent(
                             onClick = { onItemClick(item.id) },
                             onLongClick = { onItemLongClick(item.id) },
                             modifier = Modifier
-                                .animateItemPlacement()
+                                .animateItem()
                                 .padding(horizontal = 10.dp),
                             isSelected = selectedItems.contains(item.id)
                         )
 
                     else ->
                         Text(
-                            modifier = Modifier.animateItemPlacement(),
+                            modifier = Modifier.animateItem(),
                             text = "TRANSACTION PLACEHOLDER"
                         )
                 }

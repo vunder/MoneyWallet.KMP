@@ -85,7 +85,7 @@ fun ReportsScreen(
         if (customReports.isNotEmpty())
             stickyHeader {
                 ReportGroupHeader(
-                    modifier = Modifier.fillMaxWidth().animateItemPlacement(),
+                    modifier = Modifier.fillMaxWidth().animateItem(),
                     groupName = stringResource(id = R.string.reports_group_custom)
                 )
             }
@@ -93,10 +93,10 @@ fun ReportsScreen(
             count = customReports.size,
             key = { customReports[it].reportType.name + customReports[it].configName }
         ) {
+            Modifier
+                .fillMaxWidth()
             ReportItem(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .animateItemPlacement(),
+                modifier = Modifier.animateItem(),
                 presenter = customReports[it],
                 onClick = { presenter -> onSelectReport(presenter) },
                 onShowMenu = { presenter ->
@@ -121,7 +121,7 @@ fun ReportsScreen(
             ReportItem(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .animateItemPlacement(),
+                    .animateItem(),
                 presenter = standardReports[it],
                 onClick = { presenter -> onSelectReport(presenter) },
                 onShowMenu = { presenter ->
@@ -169,6 +169,7 @@ fun ReportItem(
             modifier = Modifier
                 .padding(start = 8.dp),
             maxLines = 1,
+            softWrap = false,
             fontSize = 24.sp,
             text = presenter.name,
             color = MaterialTheme.colorScheme.onSurface
@@ -176,7 +177,6 @@ fun ReportItem(
         Text(
             modifier = Modifier
                 .padding(start = 8.dp),
-            maxLines = 1,
             fontSize = 16.sp,
             text = presenter.description ?: "",
             color = MaterialTheme.colorScheme.onSurface

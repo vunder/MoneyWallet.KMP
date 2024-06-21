@@ -27,7 +27,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
 
@@ -58,7 +58,6 @@ fun AccountSettingsStageScreen(
                 viewModel = amountViewModel,
                 onDismiss = { amountDialog = false },
                 onAmountSelected = {
-                    amountViewModel.equals()
                     viewModel.setStartBalance(accountName, amountViewModel.currentNumber)
                     amountDialog = false
                 })
@@ -91,7 +90,7 @@ fun AccountSettingsStageScreen(
                 onCurrencyChange = { viewModel.setAccountCurrency(item.sourceName, it) },
                 description = item.description,
                 onDescriptionChange = { viewModel.setAccountDescription(item.sourceName, it) },
-                balanceText = item.currency.amountToText(item.startBalance),
+                balanceText = remember { mutableStateOf(item.currency.amountToText(item.startBalance)) },
                 onBalanceClick = {
                     accountName = item.sourceName
                     amountCurrency = item.currency.id

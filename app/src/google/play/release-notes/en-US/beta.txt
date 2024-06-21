@@ -1,3 +1,7 @@
+Updated transaction edit UI
+Using current device theme colors for widgets background
+Using system configuration icon for accounts and report widgets
+Fixed app crashes when exporting data
 Fixed issues with dashboard values update after running app from background
 Removed feature Shared Data
 Fixed amount change state when viewing scheduled transaction history

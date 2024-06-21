@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.exifinterface.media.ExifInterface
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -52,8 +53,7 @@ fun AccountEditScreen(
     onOverdraftClick: () -> Unit,
     onGoBack: () -> Unit
 ) {
-    // val snackbarHostState = LocalSnackbarHostState.current
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = LocalSnackbarHostState.current
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },

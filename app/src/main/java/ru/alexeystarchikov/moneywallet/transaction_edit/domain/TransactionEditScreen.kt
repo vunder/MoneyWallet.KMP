@@ -1,0 +1,143 @@
+package ru.alexeystarchikov.moneywallet.transaction_edit.domain
+
+import android.net.Uri
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import java.math.BigDecimal
+import java.util.UUID
+
+sealed class TransactionEditScreen(val route: String) {
+    data object EditorScreen : TransactionEditScreen("transaction-edit") {
+        val routeTemplate =
+            "$route?transaction={transactionId}&duplicate={duplicate}&account={account}"
+
+        fun edit(transactionId: UUID) = buildString {
+            append(route)
+            append("?transaction=")
+            append(transactionId.asString())
+        }
+
+        fun duplicate(transactionId: UUID) = buildString {
+            append(route)
+            append("?transaction=")
+            append(transactionId.asString())
+            append("&duplicate=true")
+        }
+
+        fun toAccount(accountId: UUID) = buildString {
+            append(route)
+            append("?account=")
+            append(accountId.asString())
+        }
+    }
+
+    data object AccountSelectScreen : TransactionEditScreen("account-select")
+    data object CategoryTransactionSelectScreen :
+        TransactionEditScreen("category-select-transaction")
+
+    data object AddCategoryScreen : TransactionEditScreen("add-category")
+    data object CategorySplitSelectScreen : TransactionEditScreen("category-select-split") {
+        fun route(id: UUID) = buildString {
+            append(route)
+            if (id.isNotEmpty()) {
+                append("?category=")
+                append(id.asString())
+            }
+        }
+    }
+
+    data object ProjectSelectScreen : TransactionEditScreen("project-select")
+
+    data object ProjectSplitSelectScreen : TransactionEditScreen("project-select-split") {
+        fun route(id: UUID?) = buildString {
+            append(route)
+            if (id != null && id.isEmpty()) {
+                append("?project=")
+                append(id.asString())
+            }
+        }
+    }
+
+    data object AddProjectScreen : TransactionEditScreen("add-project")
+    data object ReceiverSelectScreen : TransactionEditScreen("receiver-select")
+    data object AddReceiverScreen : TransactionEditScreen("add-receiver")
+    data object AmountScreen : TransactionEditScreen("transaction-amount")
+    data object AmountSplitScreen : TransactionEditScreen("split-amount")
+    data object SplitEditScreen : TransactionEditScreen("split-edit") {
+        fun new(currencyId: UUID?, amount: BigDecimal? = null) = buildString {
+            append(route)
+            if (currencyId != null) {
+                append("?cur=")
+                append(currencyId.asString())
+            }
+            if (amount != null) {
+                if (currencyId != null)
+                    append("&")
+                else
+                    append("?")
+                append("a=")
+                append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
+            }
+        }
+
+        fun edit(split: SplitUiModel, currencyId: UUID?) = buildString {
+            append(route)
+            append("?e=true")
+            append("&sid=")
+            append(split.id.asString())
+            appendParams(split, currencyId)
+        }
+
+        fun duplicate(split: SplitUiModel, currencyId: UUID?) = buildString {
+            append(route)
+            append("?e=false")
+            appendParams(split, currencyId)
+        }
+
+        private fun StringBuilder.appendParams(split: SplitUiModel, currencyId: UUID?) {
+            if (split.category !is CategoryUiModel.Empty) {
+                append("&cid=")
+                append(split.category.id.asString())
+            }
+            if (split.project != null) {
+                append("&pid=")
+                append(split.project.id.asString())
+            }
+            if (currencyId != null) {
+                append("&cur=")
+                append(currencyId.asString())
+            }
+            append("&a=")
+            append(Uri.encode("${split.amount.value.unscaledValue()}|${split.amount.value.scale()}"))
+            if (split.memo.isNotBlank()) {
+                append("&m=")
+                append(Uri.encode(split.memo))
+            }
+        }
+    }
+
+    data object CurrencyTransfer : TransactionEditScreen("currency-transfer") {
+        fun transfer(
+            sourceAccountId: UUID,
+            amount: BigDecimal,
+            destAccountId: UUID,
+            result: BigDecimal? = null
+        ) = buildString {
+            append(route)
+            append('/')
+            append(sourceAccountId.asString())
+            append('/')
+            append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
+            append('/')
+            append(destAccountId.asString())
+            if (result != null) {
+                append("?result=")
+                append(Uri.encode("${result.unscaledValue()}|${result.scale()}"))
+            }
+        }
+    }
+
+    data object TransactionImagesScreen : TransactionEditScreen("transaction-images")
+}

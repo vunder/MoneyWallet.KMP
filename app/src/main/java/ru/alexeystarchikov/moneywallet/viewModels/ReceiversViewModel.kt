@@ -2,47 +2,127 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.Flow
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import javax.inject.Inject
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ReceiversViewModel @Inject constructor(
-    private val mDatabase: MoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor
+    private val database: MoneyWalletDatabase,
+    private val preferenceAccessor: TransactionPreferenceAccessor,
+    private val locationObserver: LocationObserver
 ) : ViewModel() {
     private val query = MutableStateFlow("")
+    private val _useLocation = MutableStateFlow(false)
 
-    val receivers: Flow<List<Receiver>>
-        get() = query
-            .flatMapLatest {
-                if (it.isBlank())
-                    mDatabase.receiverDao.all
-                else
-                    mDatabase.receiverDao.getAll(it)
-            }
+    val receivers = query
+        .flatMapLatest {
+            if (it.isBlank())
+                database.receiverDao.all
+            else
+                database.receiverDao.getAll(it)
+        }
+        .map { list ->
+            list.map {
+                ReceiverUiModel.SimpleReceiverUiModel(it.id, it.name)
+            }.toImmutableList()
+        }
+
+    val closestReceivers = query
+        .filter { it.isBlank() }
+        .flatMapLatest { _useLocation }
+        .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
+        .map { location ->
+            if (location == null)
+                return@map persistentListOf<ReceiverUiModel>()
+
+            return@map database.receiverDao.getClosestReceivers(location.latitude, location.longitude)
+                .map {
+                    val distance = getDistanceInMeters(
+                        it.latitude,
+                        it.longitude,
+                        location.latitude,
+                        location.longitude
+                    )
+                    if (distance < 1200)
+                        ReceiverUiModel.MDistancedReceiverUiModel(
+                            it.id,
+                            it.name ?: "",
+                            distance.toInt()
+                        )
+                    else
+                        ReceiverUiModel.KmDistancedReceiverUiModel(
+                            it.id,
+                            it.name ?: "",
+                            distance / 1000.0
+                        )
+                }
+                .toImmutableList()
+        }
 
     fun setQuery(text: String) = query.update { text }
 
-    fun add(name: String?) {
-        val receiver = Receiver(name!!)
-        mDatabase.receiverDao.add(receiver)
+    fun add(name: String, description: String = ""): Receiver {
+        val receiver = Receiver(
+            name = name,
+            description = description.ifBlank { null }
+        )
+        database.receiverDao.add(receiver)
         GlobalBus.post(DataChangeNotification("Receiver", receiver))
+        return receiver
     }
 
     fun delete(receiver: Receiver?) {
         //Удаляем получателя из базы
-        mDatabase.receiverDao.delete(receiver!!)
+        database.receiverDao.delete(receiver!!)
         GlobalBus.post(DataChangeNotification("Receiver", receiver))
     }
 
     val activateReceiverSearch
         get() = preferenceAccessor.activateReceiverSearch
+
+    fun setUseLocation(value: Boolean) = _useLocation.update { value }
+
+    private fun getDistanceInMeters(
+        lat1: Double,
+        lon1: Double,
+        lat2: Double,
+        lon2: Double
+    ): Double {
+        val r = 6371e3 // metres
+        val f1 = lat1 * Math.PI / 180 // φ, λ in radians
+        val f2 = lat2 * Math.PI / 180
+        val df = (lat2 - lat1) * Math.PI / 180
+        val dl = (lon2 - lon1) * Math.PI / 180
+        val a = sin(df / 2) * sin(df / 2) +
+                cos(f1) * cos(f2) *
+                sin(dl / 2) * sin(dl / 2)
+        val c = 2 * atan2(sqrt(a), sqrt(1 - a))
+        return r * c // in metres
+    }
+
+    init {
+        locationObserver.checkLastKnowLocation = true
+    }
 }

@@ -119,6 +119,9 @@ abstract class AccountDao {
     @Query("SELECT * FROM Account LIMIT 1")
     abstract fun first(): Account?
 
+    @Query("SELECT AccountID FROM Account WHERE IsOpen=1 ORDER BY Name LIMIT 1")
+    abstract fun firstOpenId(): UUID?
+
     @Transaction
     @Query("SELECT * FROM Account LIMIT 1")
     abstract fun firstWithCurrency(): AccountWithCurrency?

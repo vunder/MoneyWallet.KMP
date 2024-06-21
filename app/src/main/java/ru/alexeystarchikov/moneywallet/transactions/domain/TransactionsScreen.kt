@@ -1,7 +1,16 @@
 package ru.alexeystarchikov.moneywallet.transactions.domain
 
+import ru.alexeystarchikov.moneywallet.models.ReviewType
+
 sealed class TransactionsScreen(val route: String) {
-    data object List : TransactionsScreen("transactions-list")
+    data object List : TransactionsScreen("transactions-list") {
+        fun navigate(reviewType: ReviewType) = buildString {
+            append(route)
+            append('/')
+            append(reviewType)
+        }
+    }
+
     data object Confirm : TransactionsScreen("transactions-confirm")
     data object Delete : TransactionsScreen("transactions-delete")
     data object Duplicate : TransactionsScreen("transactions-duplicate")

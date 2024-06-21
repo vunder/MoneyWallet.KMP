@@ -114,7 +114,7 @@ fun DatabaseBackupPreferencesContent() {
             },
             onNeedToSignIn = {
                 coroutineScope.launch {
-                    viewModel.initCloudStorage(activity)
+                    viewModel.initCloudStorage(activity, false)
                 }
             }
         )

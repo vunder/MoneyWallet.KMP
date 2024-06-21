@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
+import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -391,6 +392,16 @@ open class App : Application(),
             .subscribe<SyncNotification> {
                 mDatabase.notifyTableChange(it.tableName)
             }
+
+//        mEventsReceiver
+//            .subscribe<UpdateAllWidgetsNotification> {
+//                //Report widgets
+//                val ids = AppWidgetManager.getInstance(this)
+//                    .getAppWidgetIds(ComponentName(this, ReportWidget::class.java))
+//                for (id in ids) {
+//                    ReportWidgetConfigureActivity.launchReportUpdater(this, id)
+//                }
+//            }
     }
 
     private fun unsubscribe(fullUnsubscribe: Boolean = true) {
@@ -424,6 +435,8 @@ open class App : Application(),
                 .filter { tempSet.contains(it.account.id) }
             this@App.applicationContext.updateAccountWidgets(accounts)
         }
+        //AccountBalance widgets
+        AccountsListUpdateWorker.launchOnce(this)
     }
 
     private fun triggerWidgetsOnAppUpdate(context: Context) {

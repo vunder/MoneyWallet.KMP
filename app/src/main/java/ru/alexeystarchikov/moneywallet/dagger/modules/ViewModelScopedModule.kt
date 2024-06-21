@@ -5,7 +5,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.scopes.ViewModelScoped
+import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
@@ -25,9 +27,14 @@ class ViewModelScopedModule {
 
     @Provides
     @ViewModelScoped
-    fun provideAccountUiModelFactoryImpl(
+    fun provideAccountUiModelFactory(
         database: MoneyWalletDatabase,
         accountDetailsUseCaseFactory: AccountDetailsUseCaseFactory
     ): AccountUiModelFactory =
         AccountUiModelFactoryImpl(database, accountDetailsUseCaseFactory)
+
+    @Provides
+    @ViewModelScoped
+    fun provideCategoryUiModelFactory(): CategoryUiModelFactory =
+        CategoryUiModelFactoryImpl()
 }

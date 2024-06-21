@@ -4,6 +4,8 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -32,6 +35,7 @@ class ShortcutEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
+    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val provider: ShortcutsProvider
 ) : ViewModel() {
     //    private val categoryId = savedStateHandle.getStateFlow<UUID?>("categoryId", null)
@@ -39,6 +43,7 @@ class ShortcutEditViewModel @Inject constructor(
         .map { it ?: preferenceAccessor.lastUsedAccountId }
     private val categoryIdOrAccountId =
         savedStateHandle.getStateFlow("categoryOrAccount", "category")
+    private val _tags = savedStateHandle.getStateFlow<List<String>>("tags", emptyList())
 
     val shortText get() = savedStateHandle.get<String>("shortText") ?: ""
     val longText get() = savedStateHandle.get<String>("longText") ?: ""
@@ -104,9 +109,12 @@ class ShortcutEditViewModel @Inject constructor(
     val memoText get() = savedStateHandle.get<String>("memo") ?: ""
     val contactText get() = savedStateHandle.get<String>("contact") ?: ""
 
-    val tags get() = savedStateHandle.get<Array<String>>("tags") ?: emptyArray()
+    val tags = _tags
+        .map { it.toImmutableList() }
+        .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, persistentListOf())
     val allTags = database.tagDao.allNamesFlow()
-        .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, emptyList())
+        .map { it.toImmutableList() }
+        .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, persistentListOf())
 
     fun setShortcutId(value: String?) {
         val info = value?.let { provider.getById(it) } ?: return
@@ -122,7 +130,7 @@ class ShortcutEditViewModel @Inject constructor(
         savedStateHandle["confirmation"] = info.transaction.isConfirmed
         savedStateHandle["memo"] = info.transaction.memo
         savedStateHandle["contact"] = info.transaction.contact
-        info.tags?.let { savedStateHandle["tags"] = it.toTypedArray() }
+        info.tags?.let { savedStateHandle["tags"] = it }
     }
 
     val amount: BigDecimal
@@ -167,10 +175,10 @@ class ShortcutEditViewModel @Inject constructor(
 
         var id = savedStateHandle.get<String>("id")
         if (id.isNullOrBlank()) {
-            id = provider.add(shortText, longText, transaction, tags.toList())
+            id = provider.add(shortText, longText, transaction, _tags.value)
             provider.pin(id)
         } else {
-            provider.update(id, shortText, longText, transaction, tags.toList())
+            provider.update(id, shortText, longText, transaction, _tags.value)
         }
     }
 
@@ -178,4 +186,14 @@ class ShortcutEditViewModel @Inject constructor(
     fun getCategoryId(): UUID? = savedStateHandle["categoryId"]
     fun getProjectId(): UUID? = savedStateHandle["projectId"]
     fun getAccountId(): UUID? = savedStateHandle["accountId"]
+
+    fun addTag(value: String) {
+        savedStateHandle["tags"] =  _tags.value + listOf(value)
+    }
+
+    fun removeTag(value: String) {
+        savedStateHandle["tags"] = _tags.value - setOf(value)
+    }
+
+    val useContacts = transactionPreferenceAccessor.useContacts
 }

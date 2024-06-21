@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,12 +21,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.input.ImeAction
@@ -35,7 +39,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun <T> AutoCompleteTextField(
     label: String,
-    value: String,
+    value: State<String>,
     onValueChange: (String) -> Unit,
     suggestions: List<T>,
     onQuery: (T) -> Boolean,
@@ -47,7 +51,7 @@ fun <T> AutoCompleteTextField(
     errorText: String = "",
     onPressEnter: (() -> Unit)? = null
 ) {
-    val filteredSuggestions = remember(value) {
+    val filteredSuggestions = remember(value.value) {
         suggestions.filter { onQuery(it) }
     }
     var opened by remember { mutableStateOf(false) }
@@ -66,7 +70,7 @@ fun <T> AutoCompleteTextField(
                     .fillMaxWidth()
                     .onKeyEvent {
                         if ((it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER
-                            || it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) && onPressEnter != null
+                                    || it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) && onPressEnter != null
                         ) {
                             onPressEnter.invoke()
                             true
@@ -74,7 +78,7 @@ fun <T> AutoCompleteTextField(
                             false
                     },
                 label = { Text(text = label) },
-                value = value,
+                value = value.value,
                 onValueChange = {
                     opened = view.isFocused
                     onValueChange(it)
@@ -82,9 +86,23 @@ fun <T> AutoCompleteTextField(
                 singleLine = true,
                 keyboardOptions = keyboardOptions,
                 isError = hasError,
-                supportingText = {
-                    if (hasError)
-                        Text(text = errorText)
+                supportingText = if (hasError)
+                    { -> Text(text = errorText) }
+                else
+                    null,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent
+                ),
+                trailingIcon = {
+                    val hasClear by remember(value) {
+                        derivedStateOf { value.value.isNotEmpty() }
+                    }
+                    if (hasClear) {
+                        IconButton(onClick = { onValueChange("") }) {
+                            Icon(Icons.Default.Clear, null)
+                        }
+                    }
                 }
             )
         }

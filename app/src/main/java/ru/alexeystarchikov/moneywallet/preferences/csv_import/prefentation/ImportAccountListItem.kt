@@ -14,6 +14,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -27,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.AmountComponent
+import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -46,7 +49,7 @@ fun ImportAccountListItem(
     onCurrencyChange: (Currency) -> Unit,
     description: String,
     onDescriptionChange: (String) -> Unit,
-    balanceText: String,
+    balanceText: State<String>,
     onBalanceClick: () -> Unit,
     account: Account,
     onAccountChange: (Account) -> Unit
@@ -143,7 +146,7 @@ private fun PreviewNewAccount() {
             accountType = AccountType.Loan,
             currency = Currency.UNKNOWN,
             description = "",
-            balanceText = "$10.12",
+            balanceText = remember { mutableStateOf("$10.12") },
             currencies = emptyList<Currency>().toImmutableList(),
             accounts = emptyList<Account>().toImmutableList(),
             onBalanceClick = {},
@@ -170,7 +173,7 @@ private fun PreviewExistingAccount() {
             accountType = AccountType.Loan,
             currency = Currency.UNKNOWN,
             description = "",
-            balanceText = "$0",
+            balanceText = remember { mutableStateOf("$0") },
             currencies = emptyList<Currency>().toImmutableList(),
             accounts = emptyList<Account>().toImmutableList(),
             onBalanceClick = {},
@@ -197,7 +200,7 @@ private fun PreviewNoExistingAccounts() {
             accountType = AccountType.Loan,
             currency = Currency.UNKNOWN,
             description = "",
-            balanceText = "0.12p.",
+            balanceText = remember { mutableStateOf("0.12p.") },
             currencies = emptyList<Currency>().toImmutableList(),
             accounts = emptyList<Account>().toImmutableList(),
             onBalanceClick = {},

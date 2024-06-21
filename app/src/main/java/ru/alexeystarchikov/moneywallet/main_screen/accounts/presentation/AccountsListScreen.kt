@@ -48,7 +48,7 @@ fun AccountsListScreen(
                 AccountItemComponent(
                     modifier = Modifier
                         .padding(16.dp)
-                        .animateItemPlacement(),
+                        .animateItem(),
                     item = it,
                     onClick = { onClick(it) },
                     onLongClick = { onLongClick(it) }

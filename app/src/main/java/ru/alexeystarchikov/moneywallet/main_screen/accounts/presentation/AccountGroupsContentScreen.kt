@@ -23,7 +23,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -72,6 +73,8 @@ fun AccountGroupsContentScreen(
             }
         }
     ) { innerPaddings ->
+        val haptics = LocalHapticFeedback.current
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -84,7 +87,7 @@ fun AccountGroupsContentScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 55.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         text = stringResource(id = R.string.account_group_no_items),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 30.sp),
                         textAlign = TextAlign.Center
@@ -104,10 +107,13 @@ fun AccountGroupsContentScreen(
                     AccountItemComponent(
                         modifier = Modifier
                             .padding(16.dp)
-                            .animateItemPlacement(),
+                            .animateItem(),
                         item = it,
                         onClick = { onAccountClick(it) },
-                        onLongClick = { onAccountLongClick(it) }
+                        onLongClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onAccountLongClick(it)
+                        }
                     )
                 }
             }

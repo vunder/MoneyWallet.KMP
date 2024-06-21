@@ -30,6 +30,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -55,14 +56,14 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationLogScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 
@@ -285,20 +286,20 @@ fun PreferencesNavigation(
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
             val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
-            val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = emptyList())
-            val categories by categoriesViewModel.categories.collectAsState(initial = emptyList())
-            val selectedId = remember { backStackEntry.arguments?.getString("categoryId")?.toUUID() }
+            val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
+            val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
+            val selectedId =
+                remember { backStackEntry.arguments?.getString("categoryId")?.toUUID() }
 
-            SelectCategoryDialogContent(
-                topCategories = topCategories.toImmutableList(),
-                categories = categories.toImmutableList(),
-                scrollToItem = selectedId,
-                onQueryChange = { categoriesViewModel.setFilter(it) },
-                onSelected = { category ->
+            CategoryAndAccountSelectDialogContent(
+                topCategories = topCategories,
+                categories = categories,
+                selectedCategory = selectedId,
+                onFilterChange = categoriesViewModel::setFilter,
+                onCategorySelect = { category ->
                     shortcutEditViewModel.setCategoryId(category.id)
                     navController.popBackStack()
-                },
-                isSearchActive = categoriesViewModel.activateCategorySearch
+                }
             )
         }
 
@@ -313,9 +314,10 @@ fun PreferencesNavigation(
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
 
-            val selectedId = remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
+            val selectedId =
+                remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
             val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
-            SelectReceiverDialogContent(
+            ReceiverSelectDialogContent(
                 receivers = receivers.toImmutableList(),
                 scrollToItem = selectedId,
                 onQueryChange = { receiversViewModel.setQuery(it) },
@@ -333,15 +335,21 @@ fun PreferencesNavigation(
                 type = NavType.StringType
                 nullable = true
             })
-        ) {
+        ) { backStackEntry ->
+            val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID()
+
             val accountListViewModel = hiltViewModel<AccountListViewModel>()
             val accounts by accountListViewModel.accounts.collectAsState()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
-            AccountSelectDialogContent(accounts = accounts) { accountId ->
-                shortcutEditViewModel.setAccountId(accountId)
-                navController.popBackStack()
-            }
+            AccountSelectDialogContent(
+                accounts = accounts,
+                onAccountSelected = { account ->
+                    shortcutEditViewModel.setAccountId(account.id)
+                    navController.popBackStack()
+                },
+                selectedAccount = accountId
+            )
         }
 
         dialog(
@@ -350,14 +358,15 @@ fun PreferencesNavigation(
                 type = NavType.StringType
                 nullable = true
             })
-        ) {backStackEntry->
+        ) { backStackEntry ->
             val projectsViewModel = hiltViewModel<ProjectsViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
 
-            val selectedId = remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
+            val selectedId =
+                remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
             val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
-            SelectProjectDialogContent(
+            ProjectSelectDialogContent(
                 projects = projects.toImmutableList(),
                 scrollToItem = selectedId,
                 onQueryChange = { projectsViewModel.setQuery(it) },

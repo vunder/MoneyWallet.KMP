@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -47,14 +48,12 @@ class ReportUpdateWorker @AssistedInject constructor(
         var className: String
         var config: String
         var mode: Int
-        var backgroundColor: Int
 
         ReportWidget().getAppWidgetState<Preferences>(applicationContext, glanceId).let {
             name = it[ReportWidget.NAME_KEY] ?: ""
             className = it[ReportWidget.CLASS_KEY] ?: ""
             config = it[ReportWidget.CONFIG_KEY] ?: ""
             mode = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
-            backgroundColor = it[ReportWidget.BACKGROUND_COLOR_KEY] ?: android.graphics.Color.TRANSPARENT
         }
 
         if (className.isBlank() || mode < 0) return Result.failure()
@@ -65,7 +64,10 @@ class ReportUpdateWorker @AssistedInject constructor(
             return Result.failure()
         }
         try {
-            val ctor = clazz.getConstructor(MoneyWalletDatabase::class.java, TransactionPreferenceAccessor::class.java)
+            val ctor = clazz.getConstructor(
+                MoneyWalletDatabase::class.java,
+                TransactionPreferenceAccessor::class.java
+            )
             val vm = ctor.newInstance(mDatabase, preferenceAccessor)
             val reportPresenter = ReportPresenter(clazz, name, "", config)
             vm.setPresenter(reportPresenter, applicationContext)
@@ -95,12 +97,13 @@ class ReportUpdateWorker @AssistedInject constructor(
             val imageHeight = inputData.getInt("height", 100) * 2
             bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
-            if (backgroundColor != 0) {
-                val fill = Paint()
-                fill.style = Paint.Style.FILL
-                fill.color = backgroundColor
-                canvas.drawRect(0f, 0f, imageWidth.toFloat(), imageHeight.toFloat(), fill)
-            }
+
+            // Background fill color
+            val fill = Paint()
+            fill.style = Paint.Style.FILL
+            fill.color = Color.TRANSPARENT
+            canvas.drawRect(0f, 0f, imageWidth.toFloat(), imageHeight.toFloat(), fill)
+
             val render = try {
                 renderClazz.getConstructor().newInstance()
             } catch (e: IllegalAccessException) {

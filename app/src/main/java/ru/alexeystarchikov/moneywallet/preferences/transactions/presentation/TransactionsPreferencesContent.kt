@@ -12,8 +12,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,16 +56,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
-import java.lang.StringBuilder
 import java.util.Locale
 
 @Composable
@@ -159,20 +165,23 @@ fun TransactionsPreferencesContent() {
                 onChange = viewModel::setUseLocationByDefault
             )
 
-            ActivateReceiverSearchComponent(
-                value = activateReceiverSearch,
-                onChange = viewModel::setActivateReceiverSearch
-            )
+            SettingsGroup(name = stringResource(id = R.string.search)) {
 
-            ActivateCategorySearchComponent(
-                value = activateCategorySearch,
-                onChange = viewModel::setActivateCategorySearch
-            )
+                ActivateReceiverSearchComponent(
+                    value = activateReceiverSearch,
+                    onChange = viewModel::setActivateReceiverSearch
+                )
 
-            ActivateProjectSearchComponent(
-                value = activateProjectSearch,
-                onChange = viewModel::setActivateProjectSearch
-            )
+                ActivateCategorySearchComponent(
+                    value = activateCategorySearch,
+                    onChange = viewModel::setActivateCategorySearch
+                )
+
+                ActivateProjectSearchComponent(
+                    value = activateProjectSearch,
+                    onChange = viewModel::setActivateProjectSearch
+                )
+            }
 
             UseContactsComponent(
                 value = useContacts,
@@ -277,6 +286,7 @@ fun ShowTimeComponent(
         name = stringResource(id = R.string.prefs_trn_view_show_time),
         description = stringResource(id = R.string.prefs_trn_view_show_time_description),
         state = value,
+        icon = Icons.Default.AccessTime,
         onClick = { onChange(!value.value) }
     )
 }
@@ -293,6 +303,7 @@ fun DateFormatComponent(
         name = stringResource(id = R.string.prefs_trn_view_date_format),
         description = names[values.indexOf(value.value).coerceAtLeast(0)],
         state = value,
+        icon = { Icon(Icons.Default.DateRange, null) },
         items = values
             .mapIndexed { index, s -> Pair(s, names[index]) }
             .associate { it }
@@ -400,6 +411,7 @@ fun UseLocationByDefaultComponent(
     SettingsSwitch(
         name = stringResource(id = R.string.prefs_trn_default_location_usage),
         state = value,
+        icon = Icons.Default.LocationOn,
         onClick = { onChange(!value.value) }
     )
 }
@@ -448,6 +460,7 @@ fun UseContactsComponent(
     SettingsSwitch(
         name = stringResource(id = R.string.prefs_trn_use_contacts),
         state = value,
+        icon = Icons.Default.Contacts,
         onClick = { onChange(!value.value) }
     )
 }
@@ -460,6 +473,7 @@ fun AutoGenerateTransactionNumberComponent(
     SettingsSwitch(
         name = stringResource(id = R.string.prefs_trn_autogenerate_number),
         description = stringResource(id = R.string.prefs_trn_autogenerate_number_summary),
+        icon = Icons.Default.Numbers,
         state = value,
         onClick = { onChange(!value.value) }
     )

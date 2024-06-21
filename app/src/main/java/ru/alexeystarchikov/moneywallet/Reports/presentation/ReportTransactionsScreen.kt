@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.presentation
 
 import android.util.Log
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -15,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
 import java.util.UUID
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReportTransactionsScreen(
     transactions: LazyPagingItems<TransactionUiModel>,
@@ -46,7 +44,7 @@ fun ReportTransactionsScreen(
                     TransactionsGroupDayHeader(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .animateItemPlacement(),
+                            .animateItem(),
                         text = item.text
                     )
 
@@ -55,12 +53,12 @@ fun ReportTransactionsScreen(
                         item = item,
                         onClick = { onClick(item.id) },
                         modifier = Modifier
-                            .animateItemPlacement()
+                            .animateItem()
                     )
 
                 else ->
                     Text(
-                        modifier = Modifier.animateItemPlacement(),
+                        modifier = Modifier.animateItem(),
                         text = "TRANSACTION PLACEHOLDER"
                     )
             }

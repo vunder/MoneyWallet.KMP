@@ -4,8 +4,6 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import java.util.UUID
 
 sealed class AccountsScreen(val route: String) {
-    data object AccountsAndGroupsList : AccountsScreen("account-and-account-group-list")
-
     data object AccountEdit : AccountsScreen("account-edit") {
         fun edit(accountId: UUID) = buildString {
             append(route)

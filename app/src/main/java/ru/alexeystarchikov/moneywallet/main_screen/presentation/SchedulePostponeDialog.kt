@@ -60,13 +60,35 @@ fun SchedulePostponeDialog(date: Date, onDismiss: () -> Unit, onConfirm: (Date) 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(id = R.string.schedule_postpone_title)) },
         text = {
+            val click0 = remember {
+                Modifier.combinedClickable(
+                    role = Role.RadioButton,
+                    onClick = { option = 0 }
+                )
+            }
+            val click1 = remember {
+                Modifier.combinedClickable(
+                    role = Role.RadioButton,
+                    onClick = { option = 1 }
+                )
+            }
+            val click2 = remember {
+                Modifier.combinedClickable(
+                    role = Role.RadioButton,
+                    onClick = { option = 2 }
+                )
+            }
+            val click3 = remember {
+                Modifier.combinedClickable(
+                    role = Role.RadioButton,
+                    onClick = { option = 3 }
+                )
+            }
             Column {
                 Row(
                     modifier = Modifier
-                        .combinedClickable(
-                            role = Role.RadioButton,
-                            onClick = { option = 0 }
-                        )
+                        .fillMaxWidth()
+                        .then(click0)
                         .padding(8.dp)
                 ) {
                     RadioButton(selected = option == 0, onClick = null)
@@ -79,10 +101,8 @@ fun SchedulePostponeDialog(date: Date, onDismiss: () -> Unit, onConfirm: (Date) 
 
                 Row(
                     modifier = Modifier
-                        .combinedClickable(
-                            role = Role.RadioButton,
-                            onClick = { option = 1 }
-                        )
+                        .fillMaxWidth()
+                        .then(click1)
                         .padding(8.dp)
                 ) {
                     RadioButton(selected = option == 1, onClick = null)
@@ -95,10 +115,8 @@ fun SchedulePostponeDialog(date: Date, onDismiss: () -> Unit, onConfirm: (Date) 
 
                 Row(
                     modifier = Modifier
-                        .combinedClickable(
-                            role = Role.RadioButton,
-                            onClick = { option = 2 }
-                        )
+                        .fillMaxWidth()
+                        .then(click2)
                         .padding(8.dp)
                 ) {
                     RadioButton(selected = option == 2, onClick = null)
@@ -111,10 +129,8 @@ fun SchedulePostponeDialog(date: Date, onDismiss: () -> Unit, onConfirm: (Date) 
 
                 Row(
                     modifier = Modifier
-                        .combinedClickable(
-                            role = Role.RadioButton,
-                            onClick = { option = 3 }
-                        )
+                        .fillMaxWidth()
+                        .then(click3)
                         .padding(8.dp)
                 ) {
                     RadioButton(selected = option == 3, onClick = null)

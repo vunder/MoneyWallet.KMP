@@ -165,9 +165,9 @@ fun DatesSelectDialog(
                                     onClick = {
                                         requestStartDate = false
                                         startDateState = Date(dateState.selectedDateMillis ?: 0)
-                                            .toInstant()
-                                            .atZone(ZoneOffset.UTC)
-                                            .toLocalDate()
+                                                .toInstant()
+                                                .atZone(ZoneOffset.UTC)
+                                                .toLocalDate()
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {

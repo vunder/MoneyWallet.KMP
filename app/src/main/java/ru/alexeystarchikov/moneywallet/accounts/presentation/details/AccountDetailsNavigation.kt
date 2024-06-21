@@ -21,27 +21,29 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
-import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectCategoryDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectProjectDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectReceiverDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeCategoryDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeProjectDialog
@@ -80,6 +82,12 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
         AccountDetailsScreen(
             viewModel = viewModel,
+            onAddTransaction = {
+                navController.navigate(TransactionEditScreen.EditorScreen.toAccount(it))
+            },
+            onEditTransaction = {
+                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+            },
             onNavigateBack = { navController.popBackStack() },
             onActionOverSelection = {
                 when (it) {
@@ -90,15 +98,10 @@ fun NavGraphBuilder.accountDetailsNavigation(
                         navController.navigate(AccountDetailsScreen.Delete.route)
 
                     ActionOverSelection.Duplicate -> {
-//                            navController.navigate(AccountDetailsScreen.Duplicate.route)
+                        navController.navigate(
+                            TransactionEditScreen.EditorScreen.duplicate(selectedItems.first())
+                        )
                         viewModel.clearSelectedIds()
-                        val transactionIntent =
-                            TransactionActivity.newIntent(
-                                localContext,
-                                transactionId = selectedItems.first(),
-                                duplicate = true
-                            )
-                        localContext.startActivity(transactionIntent)
                     }
 
                     ActionOverSelection.Schedule -> {
@@ -153,7 +156,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.Confirm.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
@@ -169,7 +172,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.Delete.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         val localContext = LocalContext.current
@@ -190,7 +193,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ClearReceiver.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
@@ -206,11 +209,11 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ChangeReceiver.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
-        var selectedReceiver by remember { mutableStateOf<Receiver?>(null) }
+        var selectedReceiver by remember { mutableStateOf<ReceiverUiModel?>(null) }
 
         if (confirmationDialog) {
             if (selectedReceiver == null) {
@@ -230,7 +233,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             val receiversViewModel = hiltViewModel<ReceiversViewModel>()
             val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
 
-            SelectReceiverDialogContent(
+            ReceiverSelectDialogContent(
                 receivers = receivers.toImmutableList(),
                 onQueryChange = { receiversViewModel.setQuery(it) },
                 onSelected = { receiver ->
@@ -244,18 +247,18 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ChangeCategory.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
-        var selectedCategory by remember { mutableStateOf<Category?>(null) }
+        var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
 
         if (confirmationDialog) {
             if (selectedCategory == null) {
                 navController.popBackStack()
             } else {
                 ChangeCategoryDialog(
-                    name = selectedCategory!!.fullName ?: selectedCategory!!.name,
+                    name = selectedCategory!!.fullName,
                     count = selectedItems.size,
                     onConfirm = {
                         navController.popBackStack()
@@ -267,26 +270,26 @@ fun NavGraphBuilder.accountDetailsNavigation(
         } else {
             val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
             val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(
-                initial = emptyList()
+                initial = persistentListOf()
             )
-            val categories by categoriesViewModel.categories.collectAsState(initial = emptyList())
+            val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
 
-            SelectCategoryDialogContent(
-                topCategories = topCategories.toImmutableList(),
-                categories = categories.toImmutableList(),
-                onQueryChange = { categoriesViewModel.setFilter(it) },
-                onSelected = { category ->
+            CategoryAndAccountSelectDialogContent(
+                topCategories = topCategories,
+                categories = categories,
+                onFilterChange = categoriesViewModel::setFilter,
+                onCategorySelect = { category ->
                     selectedCategory = category
                     confirmationDialog = true
                 },
-                isSearchActive = categoriesViewModel.activateCategorySearch
+                searchActive = categoriesViewModel.activateCategorySearch
             )
         }
     }
 
     dialog(route = AccountDetailsScreen.ClearProject.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
@@ -302,7 +305,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ChangeProject.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
@@ -326,7 +329,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             val projectsViewModel = hiltViewModel<ProjectsViewModel>()
             val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
 
-            SelectProjectDialogContent(
+            ProjectSelectDialogContent(
                 projects = projects.toImmutableList(),
                 onQueryChange = { projectsViewModel.setQuery(it) },
                 onSelected = { category ->
@@ -340,7 +343,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ClearTags.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
@@ -356,7 +359,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.ChangeTags.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
@@ -390,7 +393,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
     dialog(route = AccountDetailsScreen.RemoveLocationData.route) { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route+"/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel = hiltViewModel<AccountDetailsViewModel>(entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
 
@@ -453,7 +456,8 @@ fun NavGraphBuilder.accountDetailsNavigation(
             val amountValue = account.account.balance?.let {
                 val sv = it.scaleByPowerOfTen(account.currency.digits * 2)
                 val bi = sv.toBigInteger()
-                val nv = BigDecimal(bi).scaleByPowerOfTen(-account.currency.digits * 2).stripTrailingZeros()
+                val nv = BigDecimal(bi).scaleByPowerOfTen(-account.currency.digits * 2)
+                    .stripTrailingZeros()
                 nv
             } ?: BigDecimal.ZERO
             amountViewModel.setup(
@@ -467,7 +471,6 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     viewModel = amountViewModel,
                     onDismiss = { navController.popBackStack() },
                     onAmountSelected = {
-                        amountViewModel.equals()
                         navController.navigate(
                             AccountDetailsScreen.MatchBalanceApplyDialog.amount(
                                 amountViewModel.currentNumber

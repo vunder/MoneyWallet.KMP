@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
+import ru.alexeystarchikov.moneywallet.models.ReviewType
 import java.math.BigDecimal
 import java.util.Calendar
 import java.util.Locale
@@ -21,6 +22,8 @@ fun DashboardScreen(
     dashboardViewModel: DashboardViewModel,
     scheduleViewModel: ScheduledTransactionsViewModel,
     budgetsViewModel: BudgetsViewModel,
+    onDashboardTransactions: (ReviewType) -> Unit,
+    onAddTransaction: () -> Unit,
     onScheduleClick: (UUID) -> Unit,
     onBudgetClick: (UUID) -> Unit
 ) {
@@ -47,6 +50,8 @@ fun DashboardScreen(
         schedules = filteredSchedules,
         budgets = filteredBudgets,
         hasNoAccounts = dashboardViewModel::noAccounts,
+        onDashboardTransactions = onDashboardTransactions,
+        onAddTransaction = onAddTransaction,
         needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,
         executeSchedule = scheduleViewModel::execute,
         skipSchedule = scheduleViewModel::skip,

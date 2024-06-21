@@ -19,7 +19,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
+import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
+import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
+import ru.alexeystarchikov.moneywallet.presentation.ConfirmationComponent
+import ru.alexeystarchikov.moneywallet.presentation.ContactComponent
+import ru.alexeystarchikov.moneywallet.presentation.MemoComponent
+import ru.alexeystarchikov.moneywallet.presentation.ProjectComponent
+import ru.alexeystarchikov.moneywallet.presentation.ReceiverComponent
+import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -27,7 +37,7 @@ fun ShortcutEditPreferencesContent(
     modifier: Modifier = Modifier,
     shortTitleText: MutableState<String>,
     longTitleText: MutableState<String>,
-    amountText: String,
+    amountText: State<String>,
     onAmountChangeRequest: () -> Unit,
     categoryText: String?,
     onCategoryChangeRequest: () -> Unit,
@@ -46,8 +56,10 @@ fun ShortcutEditPreferencesContent(
     contactText: MutableState<String>,
     contactSuggestions: ImmutableList<String>,
     onGetContactSuggestions: () -> Unit,
-    tags: MutableList<String>,
-    allTags: State<List<String>>
+    tags: ImmutableList<String>,
+    allTags: ImmutableList<String>,
+    onAddTag: (String) -> Unit,
+    onRemoveTag: (String) -> Unit
 ) {
     val scrollState = rememberScrollState()
 
@@ -95,7 +107,7 @@ fun ShortcutEditPreferencesContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             ConfirmationComponent(
-                value = confirmedValue.value,
+                value = confirmedValue,
                 onChange = { confirmedValue.value = it },
                 modifier = Modifier.padding(vertical = 8.dp)
             )
@@ -107,7 +119,7 @@ fun ShortcutEditPreferencesContent(
         }
 //        Spacer(modifier = Modifier.size(12.dp))
         MemoComponent(
-            value = memoText.value,
+            value = memoText,
             onChange = { memoText.value = it },
             modifier = Modifier.fillMaxWidth()
         )
@@ -119,7 +131,7 @@ fun ShortcutEditPreferencesContent(
         )
         Spacer(modifier = Modifier.size(12.dp))
         ContactComponent(
-            value = contactText.value,
+            value = contactText,
             onChange = {
                 if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.isEmpty())
                     onGetContactSuggestions()
@@ -131,7 +143,9 @@ fun ShortcutEditPreferencesContent(
         Spacer(modifier = Modifier.size(8.dp))
         TagsComponent(
             tags = tags,
-            allTags = allTags.value,
+            allTags = allTags,
+            onAddTag = onAddTag,
+            onRemoveTag = onRemoveTag,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -144,7 +158,7 @@ private fun PreviewShortcutEditPreferencesContent() {
         ShortcutEditPreferencesContent(
             shortTitleText = remember { mutableStateOf("Short") },
             longTitleText = remember { mutableStateOf("Long long long") },
-            amountText = "$100.43",
+            amountText = remember { mutableStateOf("$100.43") },
             onAmountChangeRequest = {},
             categoryText = "Cat1:Cat2",
             onCategoryChangeRequest = {},
@@ -161,8 +175,10 @@ private fun PreviewShortcutEditPreferencesContent() {
             onProjectChangeRequest = {},
             onProjectClear = {},
             contactText = remember { mutableStateOf("John Smith") },
-            tags = remember { mutableListOf("Foo", "Boo", "Goo") },
-            allTags = remember { mutableStateOf(emptyList()) },
+            tags = persistentListOf("Foo", "Boo", "Goo"),
+            allTags = persistentListOf(),
+            onAddTag = {},
+            onRemoveTag = {},
             contactSuggestions = emptyList<String>().toImmutableList(),
             onGetContactSuggestions = {}
         )

@@ -87,7 +87,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
             lifecycleScope.launch {
                 repeatOnLifecycle(Lifecycle.State.STARTED) {
                     viewModel.receivers.collect {
-                        adapter.setItems(it)
+//                        adapter.setItems(it)
                         if (_currentId != null) {
                             val positionIndex = it.indexOfFirst { r -> r.id == _currentId }
                             if (positionIndex >= 0)

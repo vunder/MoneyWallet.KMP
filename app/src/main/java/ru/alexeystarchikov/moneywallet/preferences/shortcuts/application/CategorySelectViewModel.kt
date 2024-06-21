@@ -9,17 +9,17 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.UUID
 import javax.inject.Inject
-import kotlin.math.max
-import kotlin.math.min
 
 @OptIn(FlowPreview::class)
 @HiltViewModel
@@ -33,38 +33,51 @@ class CategorySelectViewModel @Inject constructor(
 
     val topFrequentCategories = filter
         .map { if (it.isEmpty()) database.categoryDao.topFrequentCategories else emptyList() }
-        .map { it.toImmutableList() }
+        .map { list ->
+            list.map {
+                if (it.isIncome)
+                    CategoryUiModel.IncomeCategoryUiModel(
+                        it.id,
+                        it.name,
+                        it.name,
+                        it.fullName ?: ""
+                    )
+                else
+                    CategoryUiModel.ExpenseCategoryUiModel(
+                        it.id,
+                        it.name,
+                        it.name,
+                        it.fullName ?: ""
+                    )
+            }.toImmutableList()
+        }
 
     val categories = combine(database.categoryDao.getStructured(), filter) { categories, filter ->
         filterCategories(categories, filter)
-    }.map { it.toImmutableList() }
-
-    val accounts
-        get() = combine(
-            database.accountRepo.allWithCurrency.map { it.toMutableList() },
-            preferenceAccessor.accountsOrderFlow,
-            preferenceAccessor.showClosedAccountsFlow
-        ) { accounts, order, showClosed ->
-            if (order.isNotEmpty()) {
-                for ((index, id) in order.withIndex()) {
-                    accounts.find { it.account.id == id }?.let {
-                        val newIndex = max(0, min(index, accounts.size - 1))
-                        accounts.remove(it)
-                        accounts.add(newIndex, it)
-                    }
-                }
-            }
-            accounts.filter { showClosed || it.account.isOpen }
+    }
+        .map { list ->
+            list.map {
+                val name = String.format(
+                    "%s%s",
+                    String(CharArray(it.level * 5)).replace('\u0000', ' '),
+                    it.name
+                )
+                if (it.isIncome)
+                    CategoryUiModel.IncomeCategoryUiModel(
+                        it.id,
+                        name,
+                        it.name,
+                        it.fullName ?: ""
+                    )
+                else
+                    CategoryUiModel.ExpenseCategoryUiModel(
+                        it.id,
+                        name,
+                        it.name,
+                        it.fullName ?: ""
+                    )
+            }.toImmutableList()
         }
-            .onEach {
-                it
-                    .filter { account -> account.hasNoCurrency() }
-                    .forEach { account -> account.currency = Currency.UNKNOWN }
-            }
-            .combine(filter) {accounts, filter ->
-                accounts.filter { it.account.name.contains(filter, true) }
-            }
-            .map { it.toImmutableList() }
 
     fun setFilter(value: String) = _filterFlow.update { value }
 
@@ -72,6 +85,8 @@ class CategorySelectViewModel @Inject constructor(
         preferenceAccessor.resetLastUsedTransferAccount()
         preferenceAccessor.lastUsedCategoryId = value
     }
+
+    val lastUsedCategoryId get() = preferenceAccessor.lastUsedCategoryId
 
     fun setLastUsedTransferAccountId(value: UUID) {
         preferenceAccessor.resetLastUsedCategory()
@@ -101,4 +116,22 @@ class CategorySelectViewModel @Inject constructor(
 
     val activateCategorySearch
         get() = transactionPreferenceAccessor.activateCategorySearch
+
+    fun add(
+        name: String,
+        description: String,
+        income: Boolean,
+        parent: CategoryUiModel?
+    ): Category {
+        val category = Category(
+            name = name,
+            description = description.ifBlank { null },
+            isIncome = income,
+            fullName = if (parent != null) "${parent.fullName}:$name" else name,
+            parentId = parent?.id
+        )
+        database.categoryDao.add(category)
+        GlobalBus.post(DataChangeNotification("Category", category))
+        return category
+    }
 }

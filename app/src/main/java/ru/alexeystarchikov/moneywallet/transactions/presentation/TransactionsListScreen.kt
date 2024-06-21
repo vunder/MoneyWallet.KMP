@@ -21,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -41,7 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
@@ -49,8 +49,8 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
@@ -83,10 +83,12 @@ fun ListBackHandler(
 @Composable
 fun TransactionsListScreen(
     viewModel: TransactionsListViewModel,
+    onTransactionEdit: (UUID) -> Unit,
     onNavigateBack: () -> Unit,
-    onActionOverSelection: (ActionOverSelection) -> Unit
+    onActionOverSelection: (ActionOverSelection) -> Unit,
+    onAddTransaction: () -> Unit
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = LocalSnackbarHostState.current
     val selectedState = remember { mutableStateListOf<UUID>() }
     val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
     var searchMode by remember { mutableStateOf(viewModel.hasSearchText) }
@@ -167,7 +169,7 @@ fun TransactionsListScreen(
                                 )
                             }
                         } else if (!searchMode) {
-                            Text(text = stringResource(id = getTitleResId))
+                            Text(text = stringResource(id = getTitleResId), softWrap = false)
                         }
                         AnimatedVisibility(visible = searchMode) {
                             val searchText by viewModel.searchText.collectAsState()
@@ -252,7 +254,6 @@ fun TransactionsListScreen(
             )
         },
         floatingActionButton = {
-            val localContext = LocalContext.current
             var fabVisibility by remember { mutableStateOf(true) }
             LaunchedEffect(Unit) {
                 snapshotFlow { transactionsListState.firstVisibleItemScrollOffset }
@@ -263,17 +264,14 @@ fun TransactionsListScreen(
             }
 
             AnimatedVisibility(visible = fabVisibility) {
-                FloatingActionButton(onClick = {
-                    val transactionIntent = TransactionActivity.newIntent(localContext)
-                    localContext.startActivity(transactionIntent)
-                }) {
+                FloatingActionButton(onClick = onAddTransaction) {
                     Icon(Icons.Default.Add, null)
                 }
             }
         }
     ) { innerPaddings ->
+        val haptics = LocalHapticFeedback.current
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
-        val localContext = LocalContext.current
 
         TransactionsListContent(
             modifier = Modifier
@@ -290,11 +288,11 @@ fun TransactionsListScreen(
 
                     viewModel.triggerSelected(id)
                 } else {
-                    val transactionIntent = TransactionActivity.newIntent(localContext, id)
-                    localContext.startActivity(transactionIntent)
+                    onTransactionEdit(id)
                 }
             },
             onItemLongClick = { id ->
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 if (selectedState.contains(id))
                     selectedState.remove(id)
                 else

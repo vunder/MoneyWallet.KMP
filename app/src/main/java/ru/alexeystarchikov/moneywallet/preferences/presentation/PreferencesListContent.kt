@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -124,7 +125,7 @@ fun PreferencesListContent(
         SettingsClickable(
             name = stringResource(id = R.string.prefs_sync),
             description = syncSummary,
-            icon = { Icon(painterResource(id = R.drawable.ic_sync_black_24dp), null) }
+            icon = { Icon(Icons.Default.Sync, null) }
         ) {
             onScreenClick(PreferenceScreen.Synchronization)
         }

@@ -40,7 +40,7 @@ import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupE
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
@@ -50,15 +50,6 @@ import java.math.MathContext
 fun NavGraphBuilder.accountsNavigation(
     navController: NavHostController
 ) {
-    composable(route = AccountsScreen.AccountsAndGroupsList.route) {
-//        AccountsScreen(
-//            viewModel = accountListViewModel,
-//            groupsViewModel = accountGroupsViewModel,
-//            additionalActions = additionalActions,
-//            onCloseMenu = {}
-//        )
-    }
-
     composable(
         route = AccountsScreen.AccountEdit.route + "/{accountId}",
         arguments = listOf(navArgument("accountId") { type = NavType.StringType })
@@ -87,7 +78,6 @@ fun NavGraphBuilder.accountsNavigation(
                     viewModel = amountViewModel,
                     onDismiss = { amountDialogValue = null },
                     onAmountSelected = {
-                        amountViewModel.equals()
                         amountSetCallback(amountViewModel.currentNumber)
                         amountDialogValue = null
                     }
