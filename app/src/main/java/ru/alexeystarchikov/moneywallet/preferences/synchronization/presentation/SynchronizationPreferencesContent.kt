@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.LocalSubscriptionHelper
 import ru.alexeystarchikov.moneywallet.R
@@ -44,17 +43,6 @@ fun SynchronizationPreferencesContent(
     val snackbarHostState = LocalSnackbarHostState.current
     val localContext = LocalContext.current
     val subscriptionHelper = LocalSubscriptionHelper.current
-
-    LaunchedEffect(Unit) {
-        (localContext as? Activity)?.intent?.let { intent ->
-            if (intent.extras?.getString("action") == "ResetLicense") {
-                intent.removeExtra("action")
-                runBlocking {
-                    viewModel.resetLicense(localContext)
-                }
-            }
-        }
-    }
 
     Column(
         modifier = modifier

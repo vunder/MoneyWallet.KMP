@@ -471,6 +471,8 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                 .setMessage(R.string.receipt_no_fns_login_message)
                 .setPositiveButton(R.string.prefs_trn_scan_receipt_fns_login) { _, _ ->
                     startActivity(Intent(requireContext(), SettingsActivity::class.java).apply {
+                        // Deep link mwapp://prefs/transactions_preferences
+                        // or navigate to PrefsScreen.TransactionsScreen.route
                         putExtra("navigateTo", "transactions_preferences")
                         putExtra("scrollTo", "fns_login_key")
                     })

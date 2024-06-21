@@ -35,6 +35,7 @@ import androidx.navigation.navDeepLink
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -212,7 +213,12 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        composable(route = PrefsScreen.TransactionsScreen.route) {
+        composable(
+            route = PrefsScreen.TransactionsScreen.route,
+            deepLinks = listOf(navDeepLink {
+                uriPattern = "mwapp://prefs/transactions_preferences"
+            })
+        ) {
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_transactions),
                 onGoBack = { navController.navigateUp() }
@@ -472,8 +478,46 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        composable(route = PrefsScreen.SynchronizationScreen.route) {
+        composable(
+            route = PrefsScreen.SynchronizationScreen.route,
+            deepLinks = listOf(
+                navDeepLink {
+                    uriPattern =
+                        "mwapp://prefs/sync_preferences?action={action}&notificationId={notificationId}"
+                }
+            ),
+            arguments = listOf(
+                navArgument("action") {
+                    type = NavType.StringType
+                    defaultValue = null
+                    nullable = true
+                },
+                navArgument("notificationId") {
+                    type = NavType.StringType
+                    defaultValue = null
+                    nullable = true
+                }
+            )
+        ) {
             val syncViewModel = hiltViewModel<SynchronizationPreferencesViewModel>()
+            val action = it.arguments?.getString("action")
+            val notificationId = it.arguments?.getString("notificationId")?.toInt()
+            val localContext = LocalContext.current
+
+            LaunchedEffect(Unit) {
+                if (action == "ResetLicense") {
+                    runBlocking {
+                        syncViewModel.resetLicense(localContext)
+                    }
+                }
+            }
+
+            LaunchedEffect(Unit) {
+                if (notificationId != null) {
+                    val notificationManager = NotificationManagerCompat.from(localContext)
+                    notificationManager.cancel(notificationId)
+                }
+            }
 
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_sync),
