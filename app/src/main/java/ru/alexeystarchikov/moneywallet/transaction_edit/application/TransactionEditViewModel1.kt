@@ -290,6 +290,9 @@ class TransactionEditViewModel1 @Inject constructor(
             changed()
         }
 
+    val otherAmount: BigDecimal
+        get() = savedStateHandle.get<BigDecimal>("other-amount") ?: BigDecimal.ZERO
+
     var accountId: UUID
         get() = savedStateHandle.get<UUID>("account") ?: emptyGuid()
         set(value) {
