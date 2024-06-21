@@ -20,7 +20,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
@@ -54,7 +53,7 @@ fun ShortcutEditPreferencesContent(
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
     contactText: MutableState<String>,
-    contactSuggestions: ImmutableList<String>,
+    contactSuggestions: State<ImmutableList<String>>,
     onGetContactSuggestions: () -> Unit,
     tags: ImmutableList<String>,
     allTags: ImmutableList<String>,
@@ -133,7 +132,7 @@ fun ShortcutEditPreferencesContent(
         ContactComponent(
             value = contactText,
             onChange = {
-                if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.isEmpty())
+                if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.value.isEmpty())
                     onGetContactSuggestions()
                 contactText.value = it
             },
@@ -179,7 +178,7 @@ private fun PreviewShortcutEditPreferencesContent() {
             allTags = persistentListOf(),
             onAddTag = {},
             onRemoveTag = {},
-            contactSuggestions = emptyList<String>().toImmutableList(),
+            contactSuggestions = remember { mutableStateOf(persistentListOf()) },
             onGetContactSuggestions = {}
         )
     }

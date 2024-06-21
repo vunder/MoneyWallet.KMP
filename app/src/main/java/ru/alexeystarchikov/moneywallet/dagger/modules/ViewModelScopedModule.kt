@@ -1,13 +1,17 @@
 package ru.alexeystarchikov.moneywallet.dagger.modules
 
+import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
+import ru.alexeystarchikov.moneywallet.application.SystemContactsProviderImpl
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
@@ -37,4 +41,9 @@ class ViewModelScopedModule {
     @ViewModelScoped
     fun provideCategoryUiModelFactory(): CategoryUiModelFactory =
         CategoryUiModelFactoryImpl()
+
+    @Provides
+    @ViewModelScoped
+    fun provideSystemContactsProvider(@ApplicationContext context: Context): SystemContactsProvider =
+        SystemContactsProviderImpl(context)
 }

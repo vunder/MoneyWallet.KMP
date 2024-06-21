@@ -20,7 +20,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
@@ -72,7 +71,7 @@ fun TransactionEditParametersContent(
     onGenerateNumber: () -> Unit,
     contactText: State<String>,
     onContactChange: (String) -> Unit,
-    contactSuggestions: ImmutableList<String>,
+    contactSuggestions: State<ImmutableList<String>>,
     onGetContactSuggestions: () -> Unit,
     tags: ImmutableList<String>,
     allTags: ImmutableList<String>,
@@ -160,7 +159,7 @@ fun TransactionEditParametersContent(
         ContactComponent(
             value = contactText,
             onChange = {
-                if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.isEmpty())
+                if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.value.isEmpty())
                     onGetContactSuggestions()
                 onContactChange(it)
             },
@@ -226,7 +225,7 @@ private fun PreviewTransactionEditParametersContent() {
             onContactChange = {},
             tags = persistentListOf("Foo", "Boo", "Goo"),
             allTags = persistentListOf(),
-            contactSuggestions = emptyList<String>().toImmutableList(),
+            contactSuggestions = remember { mutableStateOf(persistentListOf()) },
             onGetContactSuggestions = {},
             onAddTag = {},
             onRemoveTag = {}

@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
@@ -85,7 +86,8 @@ class TransactionEditViewModel1 @Inject constructor(
     private val memoProcessor: MemoProcessor,
     private val locationObserver: LocationObserver,
     private val categoryUiModelFactory: CategoryUiModelFactory,
-    private val splitDataModelFactory: SplitDataModelFactory
+    private val splitDataModelFactory: SplitDataModelFactory,
+    private val contactsReader: SystemContactsProvider
 ) : ViewModel() {
     private val _id = savedStateHandle.getStateFlow("id", emptyGuid())
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
@@ -117,6 +119,7 @@ class TransactionEditViewModel1 @Inject constructor(
         savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
     private val _memo = savedStateHandle.getStateFlow("memo", "")
     private val _number = savedStateHandle.getStateFlow("number", "")
+    private val _canReadContacts = savedStateHandle.getStateFlow("can-read-contacts", false)
     private val _contact = savedStateHandle.getStateFlow("contact", "")
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
     private val _images = savedStateHandle.getStateFlow("images", emptyList<TransactionImageData>())
@@ -210,6 +213,14 @@ class TransactionEditViewModel1 @Inject constructor(
     val memoText = _memo
     val numberText = _number
     val contactText = _contact
+    private val _systemContacts = _canReadContacts
+        .filter { it }
+        .map { contactsReader.getContacts() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
+    val contacts = combine(_systemContacts, _contact) {contacts, contact ->
+        contacts.filter { it.contains(contact, ignoreCase = true) }.toImmutableList()
+    }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
     val hasChanges = _hasChanges
@@ -469,6 +480,8 @@ class TransactionEditViewModel1 @Inject constructor(
         savedStateHandle["memo"] = value
         changed()
     }
+
+    fun setCanReadContacts(value: Boolean) = savedStateHandle.set("can-read-contacts", value)
 
     fun setContact(value: String) {
         savedStateHandle["contact"] = value
