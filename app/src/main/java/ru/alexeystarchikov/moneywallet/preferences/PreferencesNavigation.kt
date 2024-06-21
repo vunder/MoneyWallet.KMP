@@ -18,9 +18,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -29,6 +31,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
@@ -420,13 +423,43 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        composable(route = PrefsScreen.DatabaseScreen.route) {
+        composable(
+            route = PrefsScreen.DatabaseScreen.route,
+            deepLinks = listOf(navDeepLink {
+                uriPattern =
+                    "mwapp://prefs/database_preferences?scrollTo={scrollTo}&notificationId={notificationId}"
+            }),
+            arguments = listOf(
+                navArgument("scrollTo") {
+                    type = NavType.StringType
+                    defaultValue = null
+                    nullable = true
+                },
+                navArgument("notificationId") {
+                    type = NavType.StringType
+                    defaultValue = null
+                    nullable = true
+                }
+            )
+        ) {
+            val scrollTo = it.arguments?.getString("scrollTo") ?: ""
+            val notificationId = it.arguments?.getString("notificationId")?.toInt()
+            val localContext = LocalContext.current
+
+            LaunchedEffect(Unit) {
+                if (notificationId != null) {
+                    val notificationManager = NotificationManagerCompat.from(localContext)
+                    notificationManager.cancel(notificationId)
+                }
+            }
+
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_database),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 DatabasePreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
+                    destination = scrollTo,
                     onNavigateToImport = {
                         navController.navigate(PrefsScreen.DatabaseCsvImportScreen.route)
                     },

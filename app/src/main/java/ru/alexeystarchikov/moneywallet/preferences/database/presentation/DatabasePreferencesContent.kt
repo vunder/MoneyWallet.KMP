@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
-import android.app.Activity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,29 +14,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 
 @Composable
 fun DatabasePreferencesContent(
     modifier: Modifier = Modifier,
+    destination: String = "",
     onNavigateToImport: () -> Unit,
     onPurchaseDialog: (String) -> Unit
 ) {
-    val localContext = LocalContext.current
     val scrollState = rememberScrollState()
     var savedBackupsItemPosition by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(Unit) {
-        (localContext as? Activity)?.intent?.let {
-            if (it.extras?.containsKey("scrollTo") == true) {
-                val destination = it.extras?.getString("scrollTo", "")
-                it.removeExtra("scrollTo")
-                if (destination == "saved_backups") {
-                    delay(200)
-                    scrollState.animateScrollTo(savedBackupsItemPosition.toInt())
-                }
-            }
+        if (destination == "saved_backups") {
+            delay(200)
+            scrollState.animateScrollTo(savedBackupsItemPosition.toInt())
         }
     }
 

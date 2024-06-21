@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
@@ -16,15 +17,59 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
-import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.migrations.*
+import ru.alexeystarchikov.moneywallet.dao.migrations.Indices
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration10
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration11
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration12
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration13
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration14
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration15
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration16
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration17
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration18
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration19
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration2
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration6
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration7
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration8
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration9
+import ru.alexeystarchikov.moneywallet.dao.migrations.Triggers
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
+import ru.alexeystarchikov.moneywallet.models.AccountsGroup
+import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.BudgetAccount
+import ru.alexeystarchikov.moneywallet.models.BudgetCategory
+import ru.alexeystarchikov.moneywallet.models.BudgetProject
+import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
+import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.CurrencyRate
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.IdReference
+import ru.alexeystarchikov.moneywallet.models.Option
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.Split
+import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.models.TagTransaction
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.TransactionImage
+import ru.alexeystarchikov.moneywallet.models.TransactionLocation
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
+import ru.alexeystarchikov.moneywallet.models.Version
 import java.io.File
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 import kotlin.random.Random
 
 const val DB_VERSION = 19
@@ -208,9 +253,9 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                         dbFile.delete()
                     }
 
-                    val intent = Intent(context, MainActivity::class.java).apply {
-                        putExtra("navigateTo", "database_preferences")
-                        putExtra("scrollTo", "saved_backups")
+                    val notificationId = Random.nextInt()
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://prefs/database_preferences?scrollTo=saved_backups&notificationId=$notificationId")).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
                     }
                     val contentIntent = PendingIntent.getActivity(
                         context,
@@ -227,7 +272,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                         ) == PackageManager.PERMISSION_GRANTED
                     )
                         NotificationManagerCompat.from(context)
-                            .notify(Random.nextInt(), notificationBuilder.build())
+                            .notify(notificationId, notificationBuilder.build())
 
                     return createInstance(context, databaseName)
                 }
