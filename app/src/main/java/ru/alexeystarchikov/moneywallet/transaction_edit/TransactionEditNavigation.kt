@@ -275,7 +275,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val receivers by receiversViewModel.receivers.collectAsState(initial = persistentListOf())
 
         LaunchedEffect(Unit) {
-            transactionEditViewModel.canChangeLocation
+            transactionEditViewModel.canChangeUseLocation
                 .collect { receiversViewModel.setUseLocation(it) }
         }
         val closestReceivers by receiversViewModel.closestReceivers.collectAsState(initial = persistentListOf())
