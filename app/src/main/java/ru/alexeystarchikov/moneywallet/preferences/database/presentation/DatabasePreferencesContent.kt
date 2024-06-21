@@ -20,6 +20,7 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun DatabasePreferencesContent(
+    modifier: Modifier = Modifier,
     onNavigateToImport: () -> Unit,
     onPurchaseDialog: (String) -> Unit
 ) {
@@ -41,7 +42,7 @@ fun DatabasePreferencesContent(
     }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .verticalScroll(scrollState)
     ) {

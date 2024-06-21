@@ -379,22 +379,22 @@ fun PreferencesNavigation(
             )
         }
 
-        composable(route = PrefsScreen.ConfirmationsScreen.route) {
-            ConfirmationsPreferencesContent()
-        }
-
-        composable(route = PrefsScreen.DatabaseScreen.route) {
-            DatabasePreferencesContent(
-                onNavigateToImport = {
-                    navController.navigate(PrefsScreen.DatabaseCsvImportScreen.route)
-                },
-                onPurchaseDialog = {
-                    navController.navigate(
-                        PrefsScreen.UnavailableInFreeVersionScreen.feature(it)
-                    )
-                }
-            )
-        }
+//        composable(route = PrefsScreen.ConfirmationsScreen.route) {
+//            ConfirmationsPreferencesContent()
+//        }
+//
+//        composable(route = PrefsScreen.DatabaseScreen.route) {
+//            DatabasePreferencesContent(
+//                onNavigateToImport = {
+//                    navController.navigate(PrefsScreen.DatabaseCsvImportScreen.route)
+//                },
+//                onPurchaseDialog = {
+//                    navController.navigate(
+//                        PrefsScreen.UnavailableInFreeVersionScreen.feature(it)
+//                    )
+//                }
+//            )
+//        }
 
         composable(route = PrefsScreen.DatabaseCsvImportScreen.route) {
             if (viewModel.isProVersionValue)

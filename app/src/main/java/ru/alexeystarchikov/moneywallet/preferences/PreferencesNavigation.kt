@@ -19,6 +19,8 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.confirmations.presentation.ConfirmationsPreferencesContent
+import ru.alexeystarchikov.moneywallet.preferences.database.presentation.DatabasePreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferenceScaffold
@@ -152,6 +154,34 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                             PrefsScreen.ShortcutEditScreen.edit(shortcutId)
                     )
                 }
+            }
+        }
+
+        composable(route = PrefsScreen.ConfirmationsScreen.route) {
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_confirmations),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                ConfirmationsPreferencesContent(Modifier.padding(innerPaddings))
+            }
+        }
+
+        composable(route = PrefsScreen.DatabaseScreen.route) {
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_database),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                DatabasePreferencesContent(
+                    modifier = Modifier.padding(innerPaddings),
+                    onNavigateToImport = {
+                        navController.navigate(PrefsScreen.DatabaseCsvImportScreen.route)
+                    },
+                    onPurchaseDialog = {
+                        navController.navigate(
+                            PrefsScreen.UnavailableInFreeVersionScreen.feature(it)
+                        )
+                    }
+                )
             }
         }
     }
