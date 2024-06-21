@@ -216,14 +216,24 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         composable(
             route = PrefsScreen.TransactionsScreen.route,
             deepLinks = listOf(navDeepLink {
-                uriPattern = "mwapp://prefs/transactions_preferences"
+                uriPattern = "mwapp://prefs/transactions_preferences?scrollTo={scrollTo}"
+            }),
+            arguments = listOf(navArgument("scrollTo") {
+                type = NavType.StringType
+                defaultValue = null
+                nullable = true
             })
         ) {
+            val scrollTo = it.arguments?.getString("scrollTo") ?: ""
+
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_transactions),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
-                TransactionsPreferencesContent(Modifier.padding(innerPaddings))
+                TransactionsPreferencesContent(
+                    modifier = Modifier.padding(innerPaddings),
+                    destination = scrollTo
+                )
             }
         }
 
