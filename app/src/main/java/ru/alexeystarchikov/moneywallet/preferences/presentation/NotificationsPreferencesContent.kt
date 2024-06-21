@@ -30,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 
 @Composable
-fun NotificationsPreferencesContent() {
+fun NotificationsPreferencesContent(modifier: Modifier = Modifier) {
     val localContext = LocalContext.current
     val notificationsManager = NotificationManagerCompat.from(localContext)
     val notifications = remember { mutableStateOf(notificationsManager.areNotificationsEnabled()) }
@@ -44,7 +44,7 @@ fun NotificationsPreferencesContent() {
     val databaseErrors =
         notificationsManager.getNotificationChannel(MoneyWalletDatabaseInternal.CHANNEL_ID)
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth()) {
         SettingsGroup(name = stringResource(id = R.string.prefs_notifications_help)) {}
 
         PrefsDivider()

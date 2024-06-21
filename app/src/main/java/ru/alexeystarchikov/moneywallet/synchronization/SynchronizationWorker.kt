@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.core.app.ActivityCompat
@@ -53,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
-import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -970,11 +970,10 @@ class SynchronizationWorker @AssistedInject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val purchaseIntent = Intent(applicationContext, SettingsActivity::class.java).apply {
-            putExtra("navigateTo", "sync_preferences")
-            putExtra("action", "ResetLicense")
-            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
-        }
+        val purchaseIntent =
+            Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://prefs/sync_preferences?action=ResetLicense&notificationId=$notificationId")).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
         // Create the TaskStackBuilder and add the intent, which inflates the back stack
         val purchaseStackBuilder = TaskStackBuilder.create(applicationContext)
         purchaseStackBuilder.addNextIntentWithParentStack(purchaseIntent)

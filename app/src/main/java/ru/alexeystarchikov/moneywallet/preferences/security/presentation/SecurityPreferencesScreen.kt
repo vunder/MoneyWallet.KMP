@@ -21,8 +21,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun SecurityPreferencesScreen(
+    modifier: Modifier = Modifier,
     viewModel: SecurityPreferencesViewModel,
     onSecurityEnableChanged: (Boolean) -> Unit,
     onChangePin: () -> Unit
@@ -45,7 +46,7 @@ fun SecurityPreferencesScreen(
         remember { biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) }
     val coroutineScope = rememberCoroutineScope()
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize()) {
         PasswordProtectionComponent(
             value = passwordProtection,
             onChange = onSecurityEnableChanged

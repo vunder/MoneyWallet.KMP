@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun PinInputComponent(
+    modifier: Modifier = Modifier,
     mode: PinInputMode,
     onPinInput: (String) -> Unit,
     showBiometricButton: Boolean,
@@ -51,7 +52,7 @@ fun PinInputComponent(
         focusRequester.requestFocus()
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize()) {
         Spacer(modifier = Modifier.height(40.dp))
         Text(
             modifier = Modifier.fillMaxWidth(),

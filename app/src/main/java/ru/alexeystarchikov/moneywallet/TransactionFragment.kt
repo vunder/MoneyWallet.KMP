@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -49,7 +50,6 @@ import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.models.Split
-import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.services.retry
@@ -470,9 +470,10 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                 .setTitle(R.string.receipt_no_fns_login_title)
                 .setMessage(R.string.receipt_no_fns_login_message)
                 .setPositiveButton(R.string.prefs_trn_scan_receipt_fns_login) { _, _ ->
-                    startActivity(Intent(requireContext(), SettingsActivity::class.java).apply {
-                        putExtra("navigateTo", "transactions_preferences")
-                        putExtra("scrollTo", "fns_login_key")
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://prefs/transactions_preferences?scrollTo=fns_login_key")).apply {
+                        // Deep link mwapp://prefs/transactions_preferences
+                        // or navigate to PrefsScreen.TransactionsScreen.route
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
                     })
                 }
                 .setNegativeButton(R.string.dialog_cancel, null)

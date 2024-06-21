@@ -12,7 +12,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -24,13 +23,13 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun AnalyticsContent() {
+fun AnalyticsContent(modifier: Modifier = Modifier) {
     val viewModel = hiltViewModel<AnalyticsPreferencesViewModel>()
     val crashReports = viewModel.crashReports.collectAsState()
     val autoSendCrashReports = viewModel.autoSendCrashReports.collectAsState()
     val sendAnalytics = viewModel.sendAnalytics.collectAsState()
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize()) {
         Icons.Default.BugReport
         SettingsGroup(
             name = stringResource(id = R.string.prefs_app_analytics_crashes),

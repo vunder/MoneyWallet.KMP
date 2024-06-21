@@ -28,11 +28,11 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
-import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.text.DateFormat
@@ -43,13 +43,13 @@ import java.util.UUID
 import kotlin.math.abs
 
 @Composable
-fun SynchronizationLogScreen() {
+fun SynchronizationLogScreen(modifier: Modifier = Modifier) {
     val snackbarHostState = LocalSnackbarHostState.current
     val viewModel: SynchronizationLogViewModel = hiltViewModel()
     val logItems = viewModel.log.collectAsLazyPagingItems()
     val coroutineScope = rememberCoroutineScope()
 
-    SynchronizationLogContent(logItems = logItems) { id ->
+    SynchronizationLogContent(modifier = Modifier, logItems = logItems) { id ->
         coroutineScope.launch {
             val syncResult = viewModel.getSyncResult(id)
             if (syncResult.isNotBlank()) {
@@ -65,12 +65,12 @@ fun SynchronizationLogScreen() {
 
 @Composable
 fun SynchronizationLogContent(
+    modifier: Modifier = Modifier,
     logItems: LazyPagingItems<Work>,
     onItemClick: (UUID) -> Unit
 ) {
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier = modifier.fillMaxSize()
     ) {
         val format = DateFormat.getDateTimeInstance()
         items(
@@ -129,7 +129,7 @@ private fun LogItem(data: Work, dateFormatProvider: (Date) -> String, onClick: (
 private fun PreviewSynchronizationLogContent() {
     AppTheme {
         SynchronizationLogContent(
-            flowOf(PagingData.from(
+            logItems = flowOf(PagingData.from(
                 listOf(
                     Work(UUID.randomUUID(), type = LaunchType.Periodical),
                     Work(UUID.randomUUID(), type = LaunchType.Manual),

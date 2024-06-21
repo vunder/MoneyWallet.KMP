@@ -38,6 +38,7 @@ import java.util.UUID
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 fun ShortcutEditPreferencesScreen(
+    modifier: Modifier = Modifier,
     viewModel: ShortcutEditViewModel,
     onCategoryChangeRequest: (UUID?) -> Unit,
     onReceiverChangeRequest: (UUID?) -> Unit,
@@ -60,24 +61,26 @@ fun ShortcutEditPreferencesScreen(
     val allTags by viewModel.allTags.collectAsState()
 
     val coroutineScope = rememberCoroutineScope()
-    Scaffold(floatingActionButton = {
-        FloatingActionButton(onClick = {
-            if (shortText.value.isEmpty() || longText.value.isEmpty())
-                return@FloatingActionButton
+    Scaffold(
+        modifier = modifier,
+        floatingActionButton = {
+            FloatingActionButton(onClick = {
+                if (shortText.value.isEmpty() || longText.value.isEmpty())
+                    return@FloatingActionButton
 
-            coroutineScope.launch {
-                viewModel.saveShortcut(
-                    shortText.value,
-                    longText.value,
-                    memoText.value,
-                    contactText.value
-                )
-                onGoBack()
+                coroutineScope.launch {
+                    viewModel.saveShortcut(
+                        shortText.value,
+                        longText.value,
+                        memoText.value,
+                        contactText.value
+                    )
+                    onGoBack()
+                }
+            }) {
+                Icon(Icons.Default.Save, null)
             }
-        }) {
-            Icon(Icons.Default.Save, null)
-        }
-    }) { padding ->
+        }) { padding ->
         var amountDialog by remember { mutableStateOf(false) }
         if (amountDialog) {
             val amountViewModel = hiltViewModel<AmountViewModel>()
@@ -99,7 +102,8 @@ fun ShortcutEditPreferencesScreen(
         }
 
         var askedForContacts by rememberSaveable { mutableStateOf(false) }
-        val contactsPermission = rememberPermissionState(permission = Manifest.permission.READ_CONTACTS)
+        val contactsPermission =
+            rememberPermissionState(permission = Manifest.permission.READ_CONTACTS)
         var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(contactsPermission) {
             viewModel.setCanReadContacts(contactsPermission.status.isGranted)

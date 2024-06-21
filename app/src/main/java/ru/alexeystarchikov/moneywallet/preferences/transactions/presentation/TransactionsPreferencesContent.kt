@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.transactions.presentation
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,7 +67,10 @@ import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import java.util.Locale
 
 @Composable
-fun TransactionsPreferencesContent() {
+fun TransactionsPreferencesContent(
+    modifier: Modifier = Modifier,
+    destination: String = ""
+) {
     val localContext = LocalContext.current
     val viewModel = hiltViewModel<TransactionsPreferencesViewModel>()
     val preserveDecimals = viewModel.preserveDecimals.collectAsState()
@@ -95,20 +97,14 @@ fun TransactionsPreferencesContent() {
     var fnsLoginItemPosition by remember { mutableFloatStateOf(0f) }
 
     LaunchedEffect(Unit) {
-        (localContext as? Activity)?.intent?.let {
-            if (it.extras?.containsKey("scrollTo") == true) {
-                val destination = it.extras?.getString("scrollTo", "")
-                it.removeExtra("scrollTo")
-                if (destination == "fns_login_key") {
-                    delay(200)
-                    scrollState.animateScrollTo(fnsLoginItemPosition.toInt())
-                }
-            }
+        if (destination == "fns_login_key") {
+            delay(200)
+            scrollState.animateScrollTo(fnsLoginItemPosition.toInt())
         }
     }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
     ) {

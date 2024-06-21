@@ -17,13 +17,13 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun ConfirmationsPreferencesContent() {
+fun ConfirmationsPreferencesContent(modifier: Modifier = Modifier) {
     val viewModel = hiltViewModel<ConfirmationsPreferencesViewModel>()
     val exitConfirmation = viewModel.exitConfirmation.collectAsState()
     val scheduledTransactionExecution = viewModel.scheduledTransactionExecution.collectAsState()
     val confirmChangesCancellation = viewModel.confirmChangesCancellation.collectAsState()
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth()) {
         ExitConfirmationComponent(
             value = exitConfirmation,
             onChange = viewModel::setExitConfirmation

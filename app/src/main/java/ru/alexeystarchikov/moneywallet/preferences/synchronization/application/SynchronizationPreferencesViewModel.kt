@@ -9,6 +9,7 @@ import com.mimetis.dotmim.sync.SyncResult
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -25,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.preferences.purchaseProVersion
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncStatus
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SynchronizationWorkerConfigurator
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -37,6 +39,7 @@ import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Named
+import kotlin.math.pow
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -47,7 +50,8 @@ class SynchronizationPreferencesViewModel @Inject constructor(
     @Named("GenericSync")
     private val authWrapper: AuthLayerWrapper,
     private val licenseService: LicenseService,
-    private val purchaseService: PurchaseService
+    private val purchaseService: PurchaseService,
+    private val syncWorkerConfigurator: SynchronizationWorkerConfigurator
 ) : ViewModel() {
     val latestStatusFlow = workDb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
         .filterNotNull()
@@ -249,7 +253,7 @@ class SynchronizationPreferencesViewModel @Inject constructor(
 
     val isProVersion get() = preferenceAccessor.isProVersion
 
-     fun getLicenseViaProVersion(context: Context) {
+    fun getLicenseViaProVersion(context: Context) {
         viewModelScope.launch {
             purchaseProVersion(
                 context,
@@ -259,6 +263,23 @@ class SynchronizationPreferencesViewModel @Inject constructor(
             )
             // Update license
             refreshLicenseStatus(context)
+        }
+    }
+
+    init {
+        viewModelScope.launch {
+            combine(
+                preferenceAccessor.syncEnabledFlow,
+                preferenceAccessor.autoSyncEnabledFlow,
+                preferenceAccessor.autoSyncPeriodFlow,
+                preferenceAccessor.autoSyncWifiOnlyFlow
+            ) { enabled, autoSync, period, wifiOnly ->
+                if (enabled && autoSync) {
+                    syncWorkerConfigurator.runPeriodically(2.0.pow(period.value), wifiOnly)
+                } else {
+                    syncWorkerConfigurator.cancelPeriodical()
+                }
+            }.collect {}
         }
     }
 }

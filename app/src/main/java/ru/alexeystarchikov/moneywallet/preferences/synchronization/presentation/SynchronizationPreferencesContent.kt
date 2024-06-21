@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,18 +25,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.LocalSubscriptionHelper
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.LocalSubscriptionHelper
-import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import java.util.Date
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SynchronizationPreferencesContent(
+    modifier: Modifier = Modifier,
     viewModel: SynchronizationPreferencesViewModel,
     onLogScreen: () -> Unit,
     onGoBack: () -> Unit
@@ -46,19 +44,8 @@ fun SynchronizationPreferencesContent(
     val localContext = LocalContext.current
     val subscriptionHelper = LocalSubscriptionHelper.current
 
-    LaunchedEffect(Unit) {
-        (localContext as? Activity)?.intent?.let { intent ->
-            if (intent.extras?.getString("action") == "ResetLicense") {
-                intent.removeExtra("action")
-                runBlocking {
-                    viewModel.resetLicense(localContext)
-                }
-            }
-        }
-    }
-
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {

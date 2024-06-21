@@ -22,7 +22,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.EventsReceiver
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
@@ -32,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
@@ -41,12 +41,16 @@ import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHa
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Named
 
 val LocalBillingHelper =
     staticCompositionLocalOf<BillingHelper> { error("No BillingHelper provided") }
+val LocalSubscriptionHelper =
+    staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
 val LocalSnackbarHostState =
     staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState provided") }
 
@@ -71,8 +75,14 @@ class MainActivity : ComposableActivityBase() {
     @Inject
     lateinit var dashboardStorage: DashboardTotalsStorage
 
-    //    private lateinit var viewPager: ViewPager2
+    @Inject
+    lateinit var purchaseService: PurchaseService
+
+    @Inject
+    lateinit var licenseService: LicenseService
+
     private lateinit var billingHelper: BillingHelper
+    private lateinit var subscriptionHelper: SubscriptionHelper
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -80,6 +90,7 @@ class MainActivity : ComposableActivityBase() {
         super.onActivityResult(requestCode, resultCode, data)
 
         billingHelper.onActivityResult(requestCode, data)
+        subscriptionHelper.onActivityResult(requestCode, data)
 
         // HMS Scan Kit result for QR-code scan
         onScanActivityResult(this, requestCode, resultCode, data, preferenceAccessor.isProVersion)
@@ -155,8 +166,16 @@ class MainActivity : ComposableActivityBase() {
                 preferenceAccessor.fulfillProVersion(it)
             }
         }
-        if (savedInstanceState == null)
+        subscriptionHelper = SubscriptionHelper(
+            purchaseService = purchaseService,
+            licenseService = licenseService,
+            authWrapper = authWrapper,
+            scope = lifecycleScope
+        )
+        if (savedInstanceState == null) {
             billingHelper.onNewIntent(intent)
+            subscriptionHelper.onNewIntent(intent)
+        }
 
         if (preferenceAccessor.syncEnabled) {
             authWrapper.initialize(this, false)
@@ -217,6 +236,7 @@ class MainActivity : ComposableActivityBase() {
 
         addOnNewIntentListener { intent ->
             billingHelper.onNewIntent(intent)
+            subscriptionHelper.onNewIntent(intent)
         }
     }
 
@@ -245,6 +265,7 @@ class MainActivity : ComposableActivityBase() {
 
         CompositionLocalProvider(
             LocalBillingHelper provides billingHelper,
+            LocalSubscriptionHelper provides subscriptionHelper,
             LocalSnackbarHostState provides snackbarHostState
         ) {
             MainScreenBackHandler(preferenceAccessor)
@@ -258,11 +279,6 @@ class MainActivity : ComposableActivityBase() {
             )
         }
     }
-
-//    override fun onSaveInstanceState(outState: Bundle) {
-//        super.onSaveInstanceState(outState)
-//        outState.putInt(SELECTED_TAB_ID, viewPager.currentItem)
-//    }
 
     private fun checkForUpdate(activity: Activity) {
         if (BuildConfig.DEBUG)

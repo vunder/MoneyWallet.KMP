@@ -64,11 +64,6 @@
                 android:resource="@xml/shortcuts" />
         </activity>
         <activity android:name=".currencies.CurrencyListActivity" android:exported="false" />
-        <activity
-            android:name=".preferences.SettingsActivity"
-            android:exported="true"
-            android:label="@string/prefs_activity_title"
-            android:parentActivityName=".MainActivity"/>
         <activity android:name=".TransactionActivity" android:exported="true" />
 
         <activity
