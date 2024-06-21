@@ -48,8 +48,8 @@ fun CurrencyTransferDialogContent(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Surface(modifier) {
-        Column {
+    Surface {
+        Column(modifier) {
             Text(
                 text = stringResource(id = R.string.currency_transfer),
                 style = MaterialTheme.typography.titleLarge
@@ -88,7 +88,7 @@ fun CurrencyTransferDialogContent(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(text = sourceCode.value)
                     TextField(
-                        modifier = Modifier.width(150.dp),
+                        modifier = Modifier.width(100.dp),
                         value = "1",
                         onValueChange = {},
                         readOnly = true,
@@ -102,7 +102,7 @@ fun CurrencyTransferDialogContent(
                 Text("=")
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextField(
-                        modifier = Modifier.width(150.dp),
+                        modifier = Modifier.width(100.dp),
                         value = rate.value,
                         onValueChange = onRateChange,
                         colors = TextFieldDefaults.colors(
@@ -127,7 +127,7 @@ fun CurrencyTransferDialogContent(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(text = sourceCurrency.value.code)
                     TextField(
-                        modifier = Modifier.width(150.dp),
+                        modifier = Modifier.width(100.dp),
                         value = sourceAmount.value,
                         onValueChange = {},
                         readOnly = true,
@@ -141,7 +141,7 @@ fun CurrencyTransferDialogContent(
                 Text("=")
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextField(
-                        modifier = Modifier.width(150.dp),
+                        modifier = Modifier.width(100.dp),
                         value = destAmount.value,
                         onValueChange = onDestAmountChange,
                         colors = TextFieldDefaults.colors(
