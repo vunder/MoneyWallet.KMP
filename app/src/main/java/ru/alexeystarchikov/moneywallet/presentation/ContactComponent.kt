@@ -19,15 +19,15 @@ fun ContactComponent(
     value: State<String>,
     onChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    suggestions: ImmutableList<String>
+    suggestions: State<ImmutableList<String>>
 ) {
     AutoCompleteTextField(
         modifier = modifier,
         label = stringResource(id = R.string.ContactText),
         value = value,
         onValueChange = onChange,
-        suggestions = suggestions,
-        onQuery = { true },
+        suggestions = suggestions.value,
+        onQuery = { it.contains(value.value, ignoreCase = true) },
         onItemClick = onChange,
         itemContent = { Text(it) }
     )
@@ -46,7 +46,18 @@ private fun PreviewContactComponent() {
         ContactComponent(
             remember { mutableStateOf("John Smith") },
             {},
-            suggestions = persistentListOf("aaa", "aa", "a2", "a b", "bbb", "ccc")
+            suggestions = remember {
+                mutableStateOf(
+                    persistentListOf(
+                        "aaa",
+                        "aa",
+                        "a2",
+                        "a b",
+                        "bbb",
+                        "ccc"
+                    )
+                )
+            }
         )
     }
 }

@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -120,7 +121,8 @@ class TransactionEditViewModel1UnitTest {
             memoProcessorMock,
             locationObserverMock,
             categoryUiModelFactoryMock,
-            splitDataModelFactoryMock
+            splitDataModelFactoryMock,
+            mockk<SystemContactsProvider>()
         )
     }
 
@@ -249,6 +251,7 @@ class TransactionEditViewModel1UnitTest {
                 sut.setId(UUID.randomUUID())
                 sut.setDuplicate(true)
             }
+
             @Test
 
             fun `canChangeLocation should be false when duplicating transaction, cannot track and using location data`() =
@@ -339,13 +342,18 @@ class TransactionEditViewModel1UnitTest {
     @Nested
     inner class OtherAmount {
         @Test
-        fun `should set other-amount to transaction amount when changing category to transfer`() = runTest {
-            val value = BigDecimal(45.76)
-            sut.amount = value
-            sut.otherAccountId = UUID.randomUUID()
+        fun `should set other-amount to transaction amount when changing category to transfer`() =
+            runTest {
+                val value = BigDecimal(45.76)
+                sut.amount = value
+                sut.otherAccountId = UUID.randomUUID()
 
-            Assertions.assertEquals(value, savedStateHandle.get<BigDecimal>("other-amount"), "should set other amount")
-        }
+                Assertions.assertEquals(
+                    value,
+                    savedStateHandle.get<BigDecimal>("other-amount"),
+                    "should set other amount"
+                )
+            }
 
         @Test
         fun `should set other-amount to zero when setting category`() = runTest {
@@ -353,7 +361,11 @@ class TransactionEditViewModel1UnitTest {
             sut.otherAccountId = UUID.randomUUID()
             sut.categoryId = UUID.randomUUID()
 
-            Assertions.assertEquals(BigDecimal.ZERO, savedStateHandle.get<BigDecimal>("other-amount"), "should reset other amount")
+            Assertions.assertEquals(
+                BigDecimal.ZERO,
+                savedStateHandle.get<BigDecimal>("other-amount"),
+                "should reset other amount"
+            )
         }
     }
 }

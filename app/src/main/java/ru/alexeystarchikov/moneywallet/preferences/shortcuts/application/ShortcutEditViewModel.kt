@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -11,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -36,7 +39,8 @@ class ShortcutEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
-    private val provider: ShortcutsProvider
+    private val provider: ShortcutsProvider,
+    private val contactsReader: SystemContactsProvider
 ) : ViewModel() {
     //    private val categoryId = savedStateHandle.getStateFlow<UUID?>("categoryId", null)
     private val accountId = savedStateHandle.getStateFlow<UUID?>("accountId", null)
@@ -108,6 +112,11 @@ class ShortcutEditViewModel @Inject constructor(
     val isConfirmed get() = savedStateHandle.get<Boolean>("confirmation") ?: false
     val memoText get() = savedStateHandle.get<String>("memo") ?: ""
     val contactText get() = savedStateHandle.get<String>("contact") ?: ""
+    private val _canReadContacts = savedStateHandle.getStateFlow("can-read-contacts", false)
+    val systemContacts = _canReadContacts
+        .filter { it }
+        .map { contactsReader.getContacts().toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
     val tags = _tags
         .map { it.toImmutableList() }
@@ -194,6 +203,8 @@ class ShortcutEditViewModel @Inject constructor(
     fun removeTag(value: String) {
         savedStateHandle["tags"] = _tags.value - setOf(value)
     }
+
+    fun setCanReadContacts(value: Boolean) = savedStateHandle.set("can-read-contacts", value)
 
     val useContacts = transactionPreferenceAccessor.useContacts
 }

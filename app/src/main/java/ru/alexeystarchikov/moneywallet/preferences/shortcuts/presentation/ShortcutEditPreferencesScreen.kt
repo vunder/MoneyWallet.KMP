@@ -1,10 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
 import android.Manifest
-import android.content.Context
-import android.provider.ContactsContract
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -24,17 +20,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
@@ -63,6 +55,7 @@ fun ShortcutEditPreferencesScreen(
     val confirmation = remember { mutableStateOf(viewModel.isConfirmed) }
     val memoText = remember { mutableStateOf(viewModel.memoText) }
     val contactText = remember { mutableStateOf(viewModel.contactText) }
+    val contacts = viewModel.systemContacts.collectAsState()
     val tags by viewModel.tags.collectAsState()
     val allTags by viewModel.allTags.collectAsState()
 
@@ -108,7 +101,10 @@ fun ShortcutEditPreferencesScreen(
         var askedForContacts by rememberSaveable { mutableStateOf(false) }
         val contactsPermission = rememberPermissionState(permission = Manifest.permission.READ_CONTACTS)
         var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(key1 = askedForContacts) {
+        LaunchedEffect(contactsPermission) {
+            viewModel.setCanReadContacts(contactsPermission.status.isGranted)
+        }
+        LaunchedEffect(askedForContacts) {
             if (viewModel.useContacts && askedForContacts && !contactsPermission.status.isGranted && contactsPermission.status.shouldShowRationale)
                 showContactsRationalDialog = true
         }
@@ -120,16 +116,6 @@ fun ShortcutEditPreferencesScreen(
                     contactsPermission.launchPermissionRequest()
                 },
                 onDeny = { showContactsRationalDialog = false }
-            )
-        }
-
-        val localContext = LocalContext.current
-        val systemContacts by remember(contactsPermission.status) {
-            mutableStateOf(
-                if (contactsPermission.status.isGranted)
-                    getContacts(localContext)
-                else
-                    persistentListOf()
             )
         }
 
@@ -164,24 +150,8 @@ fun ShortcutEditPreferencesScreen(
             allTags = allTags,
             onAddTag = viewModel::addTag,
             onRemoveTag = viewModel::removeTag,
-            contactSuggestions = systemContacts.toImmutableList(),
+            contactSuggestions = contacts,
             onGetContactSuggestions = { askedForContacts = true }
         )
     }
 }
-
-private fun getContacts(context: Context): List<String> =
-    context.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, null, null, null, null)
-        .use { cursor ->
-            val contacts = ArrayList<String>()
-            val colIndex =
-                cursor?.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME) ?: -1
-            if ((cursor?.count ?: 0) > 0 && colIndex >= 0) {
-                while (cursor!!.moveToNext()) {
-                    cursor.getString(colIndex)?.let { name ->
-                        contacts.add(name)
-                    }
-                }
-            }
-            contacts.distinct()
-        }

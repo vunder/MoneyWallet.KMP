@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import android.Manifest
-import android.content.Context
-import android.provider.ContactsContract
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
@@ -22,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -30,9 +27,7 @@ import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
@@ -63,6 +58,7 @@ fun TransactionEditParametersScreen(
     val canChangeUseLocation = viewModel.canChangeUseLocation.collectAsState()
     val useLocation = viewModel.useLocation.collectAsState()
     val memo = viewModel.memoText.collectAsState()
+    val contacts = viewModel.systemContacts.collectAsState()
     val contact = viewModel.contactText.collectAsState()
     val number = viewModel.numberText.collectAsState()
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
@@ -96,6 +92,9 @@ fun TransactionEditParametersScreen(
     var askedForContacts by rememberSaveable { mutableStateOf(false) }
     val contactsPermission = rememberPermissionState(permission = Manifest.permission.READ_CONTACTS)
     var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(contactsPermission) {
+        viewModel.setCanReadContacts(contactsPermission.status.isGranted)
+    }
     LaunchedEffect(key1 = askedForContacts) {
         if (viewModel.useContacts && askedForContacts && !contactsPermission.status.isGranted && contactsPermission.status.shouldShowRationale)
             showContactsRationalDialog = true
@@ -108,16 +107,6 @@ fun TransactionEditParametersScreen(
                 contactsPermission.launchPermissionRequest()
             },
             onDeny = { showContactsRationalDialog = false }
-        )
-    }
-
-    val localContext = LocalContext.current
-    val systemContacts by remember(contactsPermission.status) {
-        mutableStateOf(
-            if (contactsPermission.status.isGranted)
-                getContacts(localContext)
-            else
-                persistentListOf()
         )
     }
 
@@ -255,23 +244,7 @@ fun TransactionEditParametersScreen(
         allTags = allTags,
         onAddTag = viewModel::addTag,
         onRemoveTag = viewModel::removeTag,
-        contactSuggestions = systemContacts,
+        contactSuggestions = contacts,
         onGetContactSuggestions = { askedForContacts = true }
     )
 }
-
-private fun getContacts(context: Context): ImmutableList<String> =
-    context.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, null, null, null, null)
-        .use { cursor ->
-            val contacts = ArrayList<String>()
-            val colIndex =
-                cursor?.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME) ?: -1
-            if ((cursor?.count ?: 0) > 0 && colIndex >= 0) {
-                while (cursor!!.moveToNext()) {
-                    cursor.getString(colIndex)?.let { name ->
-                        contacts.add(name)
-                    }
-                }
-            }
-            contacts.distinct().toImmutableList()
-        }
