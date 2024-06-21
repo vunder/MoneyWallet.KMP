@@ -50,6 +50,8 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.NotificationsPre
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferenceScaffold
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesListContent
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
+import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
@@ -150,6 +152,50 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                             navController.navigate(PrefsScreen.SecurityPinEnterScreen.askPinToDisable())
                     },
                     onChangePin = { navController.navigate(PrefsScreen.SecurityPinEnterScreen.change()) }
+                )
+            }
+        }
+
+        composable(
+            route = PrefsScreen.SecurityPinEnterScreen.route + "?mode={mode}",
+            arguments = listOf(navArgument("mode") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val securityScreenEntry =
+                remember(backStackEntry) { navController.getBackStackEntry(PrefsScreen.SecurityScreen.route) }
+            val securityPreferencesViewModel =
+                hiltViewModel<SecurityPreferencesViewModel>(securityScreenEntry)
+
+            val mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: "")
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_security),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                PinEnterScreen(
+                    modifier = Modifier.padding(innerPaddings),
+                    mode = mode,
+                    isCorrect = securityPreferencesViewModel::isCorrectPin,
+                    onEnter = {
+                        if (it.isNotBlank()) {
+                            when (mode) {
+                                PinEnterMode.Create -> {
+                                    securityPreferencesViewModel.setPin(it)
+                                    securityPreferencesViewModel.setPasswordProtection(true)
+                                }
+
+                                PinEnterMode.AskToDisable -> {
+                                    securityPreferencesViewModel.setPasswordProtection(false)
+                                    securityPreferencesViewModel.setUseBiometric(false)
+                                }
+
+                                PinEnterMode.Update ->
+                                    securityPreferencesViewModel.setPin(it)
+
+                                else -> {}
+                            }
+                        }
+                        navController.popBackStack()
+                    },
+                    useBiometrics = securityPreferencesViewModel.useBiometricValue
                 )
             }
         }
@@ -441,7 +487,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         }
 
         composable(route = PrefsScreen.AboutScreen.route) {
-            val viewModel = hiltViewModel<PreferencesViewModel>(navController.previousBackStackEntry!!)
+            val viewModel =
+                hiltViewModel<PreferencesViewModel>(navController.previousBackStackEntry!!)
 
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_about),

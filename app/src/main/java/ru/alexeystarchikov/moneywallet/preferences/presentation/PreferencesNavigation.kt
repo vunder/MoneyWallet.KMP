@@ -159,43 +159,43 @@ fun PreferencesNavigation(
 //            )
 //        }
 
-        composable(
-            route = PrefsScreen.SecurityPinEnterScreen.route + "?mode={mode}",
-            arguments = listOf(navArgument("mode") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val securityScreenEntry =
-                remember(backStackEntry) { navController.getBackStackEntry(PrefsScreen.SecurityScreen.route) }
-            val securityPreferencesViewModel =
-                hiltViewModel<SecurityPreferencesViewModel>(securityScreenEntry)
-
-            val mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: "")
-            PinEnterScreen(
-                mode = mode,
-                isCorrect = securityPreferencesViewModel::isCorrectPin,
-                onEnter = {
-                    if (it.isNotBlank()) {
-                        when (mode) {
-                            PinEnterMode.Create -> {
-                                securityPreferencesViewModel.setPin(it)
-                                securityPreferencesViewModel.setPasswordProtection(true)
-                            }
-
-                            PinEnterMode.AskToDisable -> {
-                                securityPreferencesViewModel.setPasswordProtection(false)
-                                securityPreferencesViewModel.setUseBiometric(false)
-                            }
-
-                            PinEnterMode.Update ->
-                                securityPreferencesViewModel.setPin(it)
-
-                            else -> {}
-                        }
-                    }
-                    navController.popBackStack()
-                },
-                useBiometrics = securityPreferencesViewModel.useBiometricValue
-            )
-        }
+//        composable(
+//            route = PrefsScreen.SecurityPinEnterScreen.route + "?mode={mode}",
+//            arguments = listOf(navArgument("mode") { type = NavType.StringType })
+//        ) { backStackEntry ->
+//            val securityScreenEntry =
+//                remember(backStackEntry) { navController.getBackStackEntry(PrefsScreen.SecurityScreen.route) }
+//            val securityPreferencesViewModel =
+//                hiltViewModel<SecurityPreferencesViewModel>(securityScreenEntry)
+//
+//            val mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: "")
+//            PinEnterScreen(
+//                mode = mode,
+//                isCorrect = securityPreferencesViewModel::isCorrectPin,
+//                onEnter = {
+//                    if (it.isNotBlank()) {
+//                        when (mode) {
+//                            PinEnterMode.Create -> {
+//                                securityPreferencesViewModel.setPin(it)
+//                                securityPreferencesViewModel.setPasswordProtection(true)
+//                            }
+//
+//                            PinEnterMode.AskToDisable -> {
+//                                securityPreferencesViewModel.setPasswordProtection(false)
+//                                securityPreferencesViewModel.setUseBiometric(false)
+//                            }
+//
+//                            PinEnterMode.Update ->
+//                                securityPreferencesViewModel.setPin(it)
+//
+//                            else -> {}
+//                        }
+//                    }
+//                    navController.popBackStack()
+//                },
+//                useBiometrics = securityPreferencesViewModel.useBiometricValue
+//            )
+//        }
 
 //        composable(route = PrefsScreen.ApplicationScreen.route) {
 //            ApplicationPreferencesContent()

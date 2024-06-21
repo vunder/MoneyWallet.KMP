@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.fragment.app.FragmentActivity
@@ -21,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinInputMode
 
 @Composable
 fun PinEnterScreen(
+    modifier: Modifier = Modifier,
     mode: PinEnterMode,
     isCorrect: (String) -> Boolean,
     onEnter: (String) -> Unit,
@@ -65,6 +67,7 @@ fun PinEnterScreen(
             var newPinConfirmedValue by remember { mutableStateOf("") }
 
             PinInputComponent(
+                modifier = modifier,
                 mode = pinMode,
                 onPinInput = {
                     keyboardController?.hide()
@@ -100,6 +103,7 @@ fun PinEnterScreen(
             }
 
             PinInputComponent(
+                modifier = modifier,
                 mode = PinInputMode.Enter,
                 onPinInput = {
                     if (isCorrect(it))
@@ -130,6 +134,7 @@ fun PinEnterScreen(
             var newPinConfirmedValue by remember { mutableStateOf("") }
 
             PinInputComponent(
+                modifier = modifier,
                 mode = pinMode,
                 onPinInput = {
                     keyboardController?.hide()
@@ -174,6 +179,7 @@ fun PinEnterScreen(
             }
 
             PinInputComponent(
+                modifier = modifier,
                 mode = PinInputMode.Enter,
                 onPinInput = {
                     if (isCorrect(it))
