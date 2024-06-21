@@ -217,167 +217,167 @@ fun PreferencesNavigation(
 //            }
 //        }
 
-        composable(
-            route = PrefsScreen.ShortcutEditScreen.route + "?shortcutId={shortcutId}",
-            arguments = listOf(navArgument("shortcutId") {
-                type = NavType.StringType
-                nullable = true
-            })
-        ) { backStackEntry ->
-            val shortcutId = backStackEntry.arguments?.getString("shortcutId")
-            val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(backStackEntry)
-            shortcutEditViewModel.setShortcutId(shortcutId)
-            val shortcutsViewmodel =
-                hiltViewModel<ShortcutsViewModel>(navController.previousBackStackEntry!!)
-
-            ShortcutEditPreferencesScreen(
-                viewModel = shortcutEditViewModel,
-                onCategoryChangeRequest = {
-                    navController.navigate(
-                        if (it != null)
-                            PrefsScreen.CategorySelectScreen.selected(it)
-                        else
-                            PrefsScreen.CategorySelectScreen.route
-                    )
-                },
-                onReceiverChangeRequest = {
-                    navController.navigate(
-                        if (it != null)
-                            PrefsScreen.ReceiverSelectScreen.selected(it)
-                        else
-                            PrefsScreen.ReceiverSelectScreen.route
-                    )
-                },
-                onAccountSelectRequest = {
-                    navController.navigate(
-                        if (it != null)
-                            PrefsScreen.AccountSelectScreen.selected(it)
-                        else
-                            PrefsScreen.AccountSelectScreen.route
-                    )
-                },
-                onProjectSelectRequest = {
-                    navController.navigate(
-                        if (it != null)
-                            PrefsScreen.ProjectSelectScreen.selected(it)
-                        else
-                            PrefsScreen.ProjectSelectScreen.route
-                    )
-                },
-                onGoBack = {
-                    shortcutsViewmodel.refreshList()
-                    navController.popBackStack()
-                }
-            )
-        }
-
-        dialog(
-            route = PrefsScreen.CategorySelectScreen.route + "?categoryId={categoryId}&accountId={accountId}",
-            arguments = listOf(
-                navArgument("categoryId") {
-                    type = NavType.StringType
-                    nullable = true
-                },
-                navArgument("accountId") {
-                    type = NavType.StringType
-                    nullable = true
-                }
-            )
-        ) { backStackEntry ->
-            val shortcutEditViewModel: ShortcutEditViewModel =
-                hiltViewModel(navController.previousBackStackEntry!!)
-            val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
-            val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
-            val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
-            val selectedId =
-                remember { backStackEntry.arguments?.getString("categoryId")?.toUUID() }
-
-            CategoryAndAccountSelectDialogContent(
-                topCategories = topCategories,
-                categories = categories,
-                selectedCategory = selectedId,
-                onFilterChange = categoriesViewModel::setFilter,
-                onCategorySelect = { category ->
-                    shortcutEditViewModel.setCategoryId(category.id)
-                    navController.popBackStack()
-                }
-            )
-        }
-
-        dialog(
-            route = PrefsScreen.ReceiverSelectScreen.route + "?receiverId={receiverId}",
-            arguments = listOf(navArgument("receiverId") {
-                type = NavType.StringType
-                nullable = true
-            })
-        ) { backStackEntry ->
-            val receiversViewModel = hiltViewModel<ReceiversViewModel>()
-            val shortcutEditViewModel: ShortcutEditViewModel =
-                hiltViewModel(navController.previousBackStackEntry!!)
-
-            val selectedId =
-                remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
-            val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
-            ReceiverSelectDialogContent(
-                receivers = receivers.toImmutableList(),
-                scrollToItem = selectedId,
-                onQueryChange = { receiversViewModel.setQuery(it) },
-                onSelected = { receiver ->
-                    shortcutEditViewModel.setReceiverId(receiver.id)
-                    navController.popBackStack()
-                },
-                isSearchActive = receiversViewModel.activateReceiverSearch
-            )
-        }
-
-        dialog(
-            route = PrefsScreen.AccountSelectScreen.route + "?accountId={accountId}",
-            arguments = listOf(navArgument("accountId") {
-                type = NavType.StringType
-                nullable = true
-            })
-        ) { backStackEntry ->
-            val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID()
-
-            val accountListViewModel = hiltViewModel<AccountListViewModel>()
-            val accounts by accountListViewModel.accounts.collectAsState()
-            val shortcutEditViewModel: ShortcutEditViewModel =
-                hiltViewModel(navController.previousBackStackEntry!!)
-            AccountSelectDialogContent(
-                accounts = accounts,
-                onAccountSelected = { account ->
-                    shortcutEditViewModel.setAccountId(account.id)
-                    navController.popBackStack()
-                },
-                selectedAccount = accountId
-            )
-        }
-
-        dialog(
-            route = PrefsScreen.ProjectSelectScreen.route + "?projectId={projectId}",
-            arguments = listOf(navArgument("projectId") {
-                type = NavType.StringType
-                nullable = true
-            })
-        ) { backStackEntry ->
-            val projectsViewModel = hiltViewModel<ProjectsViewModel>()
-            val shortcutEditViewModel: ShortcutEditViewModel =
-                hiltViewModel(navController.previousBackStackEntry!!)
-
-            val selectedId =
-                remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
-            val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
-            ProjectSelectDialogContent(
-                projects = projects.toImmutableList(),
-                scrollToItem = selectedId,
-                onQueryChange = { projectsViewModel.setQuery(it) },
-                onSelected = { project ->
-                    shortcutEditViewModel.setProjectId(project.id)
-                    navController.popBackStack()
-                },
-                isSearchActive = projectsViewModel.activateProjectSearch
-            )
-        }
+//        composable(
+//            route = PrefsScreen.ShortcutEditScreen.route + "?shortcutId={shortcutId}",
+//            arguments = listOf(navArgument("shortcutId") {
+//                type = NavType.StringType
+//                nullable = true
+//            })
+//        ) { backStackEntry ->
+//            val shortcutId = backStackEntry.arguments?.getString("shortcutId")
+//            val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(backStackEntry)
+//            shortcutEditViewModel.setShortcutId(shortcutId)
+//            val shortcutsViewmodel =
+//                hiltViewModel<ShortcutsViewModel>(navController.previousBackStackEntry!!)
+//
+//            ShortcutEditPreferencesScreen(
+//                viewModel = shortcutEditViewModel,
+//                onCategoryChangeRequest = {
+//                    navController.navigate(
+//                        if (it != null)
+//                            PrefsScreen.CategorySelectScreen.selected(it)
+//                        else
+//                            PrefsScreen.CategorySelectScreen.route
+//                    )
+//                },
+//                onReceiverChangeRequest = {
+//                    navController.navigate(
+//                        if (it != null)
+//                            PrefsScreen.ReceiverSelectScreen.selected(it)
+//                        else
+//                            PrefsScreen.ReceiverSelectScreen.route
+//                    )
+//                },
+//                onAccountSelectRequest = {
+//                    navController.navigate(
+//                        if (it != null)
+//                            PrefsScreen.AccountSelectScreen.selected(it)
+//                        else
+//                            PrefsScreen.AccountSelectScreen.route
+//                    )
+//                },
+//                onProjectSelectRequest = {
+//                    navController.navigate(
+//                        if (it != null)
+//                            PrefsScreen.ProjectSelectScreen.selected(it)
+//                        else
+//                            PrefsScreen.ProjectSelectScreen.route
+//                    )
+//                },
+//                onGoBack = {
+//                    shortcutsViewmodel.refreshList()
+//                    navController.popBackStack()
+//                }
+//            )
+//        }
+//
+//        dialog(
+//            route = PrefsScreen.CategorySelectScreen.route + "?categoryId={categoryId}&accountId={accountId}",
+//            arguments = listOf(
+//                navArgument("categoryId") {
+//                    type = NavType.StringType
+//                    nullable = true
+//                },
+//                navArgument("accountId") {
+//                    type = NavType.StringType
+//                    nullable = true
+//                }
+//            )
+//        ) { backStackEntry ->
+//            val shortcutEditViewModel: ShortcutEditViewModel =
+//                hiltViewModel(navController.previousBackStackEntry!!)
+//            val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
+//            val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
+//            val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
+//            val selectedId =
+//                remember { backStackEntry.arguments?.getString("categoryId")?.toUUID() }
+//
+//            CategoryAndAccountSelectDialogContent(
+//                topCategories = topCategories,
+//                categories = categories,
+//                selectedCategory = selectedId,
+//                onFilterChange = categoriesViewModel::setFilter,
+//                onCategorySelect = { category ->
+//                    shortcutEditViewModel.setCategoryId(category.id)
+//                    navController.popBackStack()
+//                }
+//            )
+//        }
+//
+//        dialog(
+//            route = PrefsScreen.ReceiverSelectScreen.route + "?receiverId={receiverId}",
+//            arguments = listOf(navArgument("receiverId") {
+//                type = NavType.StringType
+//                nullable = true
+//            })
+//        ) { backStackEntry ->
+//            val receiversViewModel = hiltViewModel<ReceiversViewModel>()
+//            val shortcutEditViewModel: ShortcutEditViewModel =
+//                hiltViewModel(navController.previousBackStackEntry!!)
+//
+//            val selectedId =
+//                remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
+//            val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
+//            ReceiverSelectDialogContent(
+//                receivers = receivers.toImmutableList(),
+//                scrollToItem = selectedId,
+//                onQueryChange = { receiversViewModel.setQuery(it) },
+//                onSelected = { receiver ->
+//                    shortcutEditViewModel.setReceiverId(receiver.id)
+//                    navController.popBackStack()
+//                },
+//                isSearchActive = receiversViewModel.activateReceiverSearch
+//            )
+//        }
+//
+//        dialog(
+//            route = PrefsScreen.AccountSelectScreen.route + "?accountId={accountId}",
+//            arguments = listOf(navArgument("accountId") {
+//                type = NavType.StringType
+//                nullable = true
+//            })
+//        ) { backStackEntry ->
+//            val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID()
+//
+//            val accountListViewModel = hiltViewModel<AccountListViewModel>()
+//            val accounts by accountListViewModel.accounts.collectAsState()
+//            val shortcutEditViewModel: ShortcutEditViewModel =
+//                hiltViewModel(navController.previousBackStackEntry!!)
+//            AccountSelectDialogContent(
+//                accounts = accounts,
+//                onAccountSelected = { account ->
+//                    shortcutEditViewModel.setAccountId(account.id)
+//                    navController.popBackStack()
+//                },
+//                selectedAccount = accountId
+//            )
+//        }
+//
+//        dialog(
+//            route = PrefsScreen.ProjectSelectScreen.route + "?projectId={projectId}",
+//            arguments = listOf(navArgument("projectId") {
+//                type = NavType.StringType
+//                nullable = true
+//            })
+//        ) { backStackEntry ->
+//            val projectsViewModel = hiltViewModel<ProjectsViewModel>()
+//            val shortcutEditViewModel: ShortcutEditViewModel =
+//                hiltViewModel(navController.previousBackStackEntry!!)
+//
+//            val selectedId =
+//                remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
+//            val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
+//            ProjectSelectDialogContent(
+//                projects = projects.toImmutableList(),
+//                scrollToItem = selectedId,
+//                onQueryChange = { projectsViewModel.setQuery(it) },
+//                onSelected = { project ->
+//                    shortcutEditViewModel.setProjectId(project.id)
+//                    navController.popBackStack()
+//                },
+//                isSearchActive = projectsViewModel.activateProjectSearch
+//            )
+//        }
 
 //        composable(route = PrefsScreen.ConfirmationsScreen.route) {
 //            ConfirmationsPreferencesContent()
