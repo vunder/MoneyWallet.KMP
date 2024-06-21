@@ -34,11 +34,12 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.LocalBillingHelper
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
-import ru.alexeystarchikov.moneywallet.preferences.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
@@ -114,49 +115,49 @@ fun PreferencesNavigation(
         navController = navController,
         startDestination = PrefsScreen.ListScreen.route
     ) {
-        composable(route = PrefsScreen.ListScreen.route) {
-            PreferencesListContent(
-                syncStatus = syncStatus,
-                extendedPreferences = extendedPreferences,
-                showPurchase = !isProVersion
-            ) {
-                when (it) {
-                    PreferenceScreen.Security -> navController.navigate(PrefsScreen.SecurityScreen.route)
-                    PreferenceScreen.Application -> navController.navigate(PrefsScreen.ApplicationScreen.route)
-                    PreferenceScreen.Transactions -> navController.navigate(PrefsScreen.TransactionsScreen.route)
-                    PreferenceScreen.Shortcuts -> navController.navigate(PrefsScreen.ShortcutsScreen.route)
-                    PreferenceScreen.Confirmations -> navController.navigate(PrefsScreen.ConfirmationsScreen.route)
-                    PreferenceScreen.Database -> navController.navigate(PrefsScreen.DatabaseScreen.route)
-                    PreferenceScreen.Synchronization -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
-                    PreferenceScreen.Notifications -> navController.navigate(PrefsScreen.NotificationsScreen.route)
-                    PreferenceScreen.Analytics -> navController.navigate(PrefsScreen.AnalyticsScreen.route)
-                    PreferenceScreen.AppAbout -> navController.navigate(PrefsScreen.AboutScreen.route)
-                    PreferenceScreen.Purchase -> {
-                        if (viewModel.isProVersionValue)
-                            coroutineScope.launch {
-                                snackbarHostState.showSnackbar("Already bought this")
-                            }
-                        else
-                            billingHelper.purchaseProVersion()
-                    }
-                }
-            }
-        }
+//        composable(route = PrefsScreen.ListScreen.route) {
+//            PreferencesListContent(
+//                syncStatus = syncStatus,
+//                extendedPreferences = extendedPreferences,
+//                showPurchase = !isProVersion
+//            ) {
+//                when (it) {
+//                    PreferenceScreen.Security -> navController.navigate(PrefsScreen.SecurityScreen.route)
+//                    PreferenceScreen.Application -> navController.navigate(PrefsScreen.ApplicationScreen.route)
+//                    PreferenceScreen.Transactions -> navController.navigate(PrefsScreen.TransactionsScreen.route)
+//                    PreferenceScreen.Shortcuts -> navController.navigate(PrefsScreen.ShortcutsScreen.route)
+//                    PreferenceScreen.Confirmations -> navController.navigate(PrefsScreen.ConfirmationsScreen.route)
+//                    PreferenceScreen.Database -> navController.navigate(PrefsScreen.DatabaseScreen.route)
+//                    PreferenceScreen.Synchronization -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
+//                    PreferenceScreen.Notifications -> navController.navigate(PrefsScreen.NotificationsScreen.route)
+//                    PreferenceScreen.Analytics -> navController.navigate(PrefsScreen.AnalyticsScreen.route)
+//                    PreferenceScreen.AppAbout -> navController.navigate(PrefsScreen.AboutScreen.route)
+//                    PreferenceScreen.Purchase -> {
+//                        if (viewModel.isProVersionValue)
+//                            coroutineScope.launch {
+//                                snackbarHostState.showSnackbar("Already bought this")
+//                            }
+//                        else
+//                            billingHelper.purchaseProVersion()
+//                    }
+//                }
+//            }
+//        }
 
-        composable(route = PrefsScreen.SecurityScreen.route) { backStackEntry ->
-            val securityPreferencesViewModel =
-                hiltViewModel<SecurityPreferencesViewModel>(backStackEntry)
-            SecurityPreferencesScreen(
-                viewModel = securityPreferencesViewModel,
-                onSecurityEnableChanged = { enableSecurity ->
-                    if (enableSecurity)
-                        navController.navigate(PrefsScreen.SecurityPinEnterScreen.setupNewPin())
-                    else
-                        navController.navigate(PrefsScreen.SecurityPinEnterScreen.askPinToDisable())
-                },
-                onChangePin = { navController.navigate(PrefsScreen.SecurityPinEnterScreen.change()) }
-            )
-        }
+//        composable(route = PrefsScreen.SecurityScreen.route) { backStackEntry ->
+//            val securityPreferencesViewModel =
+//                hiltViewModel<SecurityPreferencesViewModel>(backStackEntry)
+//            SecurityPreferencesScreen(
+//                viewModel = securityPreferencesViewModel,
+//                onSecurityEnableChanged = { enableSecurity ->
+//                    if (enableSecurity)
+//                        navController.navigate(PrefsScreen.SecurityPinEnterScreen.setupNewPin())
+//                    else
+//                        navController.navigate(PrefsScreen.SecurityPinEnterScreen.askPinToDisable())
+//                },
+//                onChangePin = { navController.navigate(PrefsScreen.SecurityPinEnterScreen.change()) }
+//            )
+//        }
 
         composable(
             route = PrefsScreen.SecurityPinEnterScreen.route + "?mode={mode}",

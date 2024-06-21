@@ -5,6 +5,7 @@ import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import java.util.UUID
 
 sealed class PrefsScreen(val route: String) {
+    data object Root : PrefsScreen("prefs-root")
     data object ListScreen : PrefsScreen("prefs-list")
     data object SecurityScreen : PrefsScreen("prefs-security")
     data object SecurityPinEnterScreen : PrefsScreen("prefs-security-pin-enter") {

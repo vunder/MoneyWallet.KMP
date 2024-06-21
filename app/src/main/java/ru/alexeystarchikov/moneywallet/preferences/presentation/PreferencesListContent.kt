@@ -20,7 +20,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.BuildConfig
@@ -35,6 +34,7 @@ import java.util.Locale
 
 @Composable
 fun PreferencesListContent(
+    modifier: Modifier = Modifier,
     syncStatus: SyncStatus?,
     extendedPreferences: Boolean,
     showPurchase: Boolean,
@@ -43,7 +43,7 @@ fun PreferencesListContent(
     val scrollState = rememberScrollState()
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .verticalScroll(scrollState)
     ) {

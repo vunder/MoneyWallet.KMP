@@ -14,10 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
-import ru.alexeystarchikov.moneywallet.preferences.presentation.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
 import java.io.FileNotFoundException
 
 @Composable

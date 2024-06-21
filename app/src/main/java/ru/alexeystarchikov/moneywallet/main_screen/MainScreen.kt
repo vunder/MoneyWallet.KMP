@@ -61,7 +61,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButtonCompon
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.ScheduleScreen
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
-import ru.alexeystarchikov.moneywallet.preferences.SettingsActivity
+import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
@@ -201,9 +201,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.prefs_activity_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    val settingsIntent =
-                                        Intent(localContext, SettingsActivity::class.java)
-                                    localContext.startActivity(settingsIntent)
+                                    navController.navigate(PrefsScreen.Root.route)
                                 }
                             )
                             DropdownMenuItem(

@@ -8,7 +8,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -21,18 +20,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.compose.rememberNavController
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
-val LocalSnackbarHostState =
-    staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState provided") }
+//val LocalSnackbarHostState =
+//    staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState provided") }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,22 +36,24 @@ fun PreferencesScreen(onNavigateBack: () -> Unit) {
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val billingHelper = LocalBillingHelper.current
+//    val billingHelper = LocalBillingHelper.current
     val scope = rememberCoroutineScope()
-    LaunchedEffect(true) {
-        billingHelper.showErrorHandler = { errorMessage ->
-            snackbarHostState.currentSnackbarData?.dismiss()
-            scope.launch {
-                snackbarHostState.showSnackbar(
-                    message = errorMessage,
-                    duration = SnackbarDuration.Long,
-                    withDismissAction = true
-                )
-            }
-        }
-    }
+//    LaunchedEffect(true) {
+//        billingHelper.showErrorHandler = { errorMessage ->
+//            snackbarHostState.currentSnackbarData?.dismiss()
+//            scope.launch {
+//                snackbarHostState.showSnackbar(
+//                    message = errorMessage,
+//                    duration = SnackbarDuration.Long,
+//                    withDismissAction = true
+//                )
+//            }
+//        }
+//    }
 
-    CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
+    CompositionLocalProvider(
+//        LocalSnackbarHostState provides snackbarHostState
+    ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },

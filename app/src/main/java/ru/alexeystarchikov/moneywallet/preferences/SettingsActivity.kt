@@ -28,10 +28,10 @@ import javax.inject.Inject
 import javax.inject.Named
 import kotlin.math.pow
 
-val LocalBillingHelper =
-    staticCompositionLocalOf<BillingHelper> { error("No BillingHelper provided") }
-val LocalSubscriptionHelper =
-    staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
+//val LocalBillingHelper =
+//    staticCompositionLocalOf<BillingHelper> { error("No BillingHelper provided") }
+//val LocalSubscriptionHelper =
+//    staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
 
 @AndroidEntryPoint
 class SettingsActivity :
@@ -104,8 +104,8 @@ class SettingsActivity :
     @Composable
     override fun ScreenContent() {
         CompositionLocalProvider(
-            LocalBillingHelper provides billingHelper!!,
-            LocalSubscriptionHelper provides subscriptionHelper!!
+//            LocalBillingHelper provides billingHelper!!,
+//            LocalSubscriptionHelper provides subscriptionHelper!!
         ) {
             PreferencesScreen(
                 onNavigateBack = { onBackPressedDispatcher.onBackPressed() }
