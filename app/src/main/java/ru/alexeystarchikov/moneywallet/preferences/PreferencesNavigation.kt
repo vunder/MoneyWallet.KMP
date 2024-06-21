@@ -252,7 +252,12 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 hiltViewModel<ShortcutsViewModel>(navController.previousBackStackEntry!!)
 
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_security),
+                title = stringResource(
+                    id = if (shortcutId.isNullOrBlank())
+                        R.string.prefs_shortcuts_create
+                    else
+                        R.string.prefs_shortcuts_edit
+                ),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 ShortcutEditPreferencesScreen(
