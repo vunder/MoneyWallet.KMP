@@ -58,7 +58,7 @@ fun TransactionEditParametersScreen(
     val canChangeUseLocation = viewModel.canChangeUseLocation.collectAsState()
     val useLocation = viewModel.useLocation.collectAsState()
     val memo = viewModel.memoText.collectAsState()
-    val contacts = viewModel.contacts.collectAsState()
+    val contacts = viewModel.systemContacts.collectAsState()
     val contact = viewModel.contactText.collectAsState()
     val number = viewModel.numberText.collectAsState()
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())

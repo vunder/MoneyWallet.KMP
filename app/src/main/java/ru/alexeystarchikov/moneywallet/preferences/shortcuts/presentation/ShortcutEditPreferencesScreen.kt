@@ -55,7 +55,7 @@ fun ShortcutEditPreferencesScreen(
     val confirmation = remember { mutableStateOf(viewModel.isConfirmed) }
     val memoText = remember { mutableStateOf(viewModel.memoText) }
     val contactText = remember { mutableStateOf(viewModel.contactText) }
-    val contacts = viewModel.contacts.collectAsState()
+    val contacts = viewModel.systemContacts.collectAsState()
     val tags by viewModel.tags.collectAsState()
     val allTags by viewModel.allTags.collectAsState()
 

@@ -27,7 +27,7 @@ fun ContactComponent(
         value = value,
         onValueChange = onChange,
         suggestions = suggestions.value,
-        onQuery = { true },
+        onQuery = { it.contains(value.value, ignoreCase = true) },
         onItemClick = onChange,
         itemContent = { Text(it) }
     )

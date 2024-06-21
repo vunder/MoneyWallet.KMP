@@ -213,13 +213,9 @@ class TransactionEditViewModel1 @Inject constructor(
     val memoText = _memo
     val numberText = _number
     val contactText = _contact
-    private val _systemContacts = _canReadContacts
+    val systemContacts = _canReadContacts
         .filter { it }
-        .map { contactsReader.getContacts() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
-    val contacts = combine(_systemContacts, _contact) {contacts, contact ->
-        contacts.filter { it.contains(contact, ignoreCase = true) }.toImmutableList()
-    }
+        .map { contactsReader.getContacts().toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }

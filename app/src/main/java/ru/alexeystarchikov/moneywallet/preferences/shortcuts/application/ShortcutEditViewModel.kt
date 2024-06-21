@@ -113,13 +113,9 @@ class ShortcutEditViewModel @Inject constructor(
     val memoText get() = savedStateHandle.get<String>("memo") ?: ""
     val contactText get() = savedStateHandle.get<String>("contact") ?: ""
     private val _canReadContacts = savedStateHandle.getStateFlow("can-read-contacts", false)
-    private val _systemContacts = _canReadContacts
+    val systemContacts = _canReadContacts
         .filter { it }
-        .map { contactsReader.getContacts() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
-    val contacts = combine(_systemContacts, savedStateHandle.getStateFlow("contact", "")) {contacts, contact ->
-        contacts.filter { it.contains(contact, ignoreCase = true) }.toImmutableList()
-    }
+        .map { contactsReader.getContacts().toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
     val tags = _tags
