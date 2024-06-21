@@ -396,16 +396,16 @@ fun PreferencesNavigation(
 //            )
 //        }
 
-        composable(route = PrefsScreen.DatabaseCsvImportScreen.route) {
-            if (viewModel.isProVersionValue)
-                CsvImportScreen { navController.popBackStack() }
-            else {
-                navController.popBackStack()
-                navController.navigate(
-                    PrefsScreen.UnavailableInFreeVersionScreen.feature("csv-import")
-                )
-            }
-        }
+//        composable(route = PrefsScreen.DatabaseCsvImportScreen.route) {
+//            if (viewModel.isProVersionValue)
+//                CsvImportScreen { navController.popBackStack() }
+//            else {
+//                navController.popBackStack()
+//                navController.navigate(
+//                    PrefsScreen.UnavailableInFreeVersionScreen.feature("csv-import")
+//                )
+//            }
+//        }
 
 //        composable(route = PrefsScreen.SynchronizationScreen.route) {
 //            SynchronizationPreferencesContent(
@@ -437,59 +437,59 @@ fun PreferencesNavigation(
 //            )
 //        }
 
-        dialog(
-            route = PrefsScreen.UnavailableInFreeVersionScreen.route + "?feature={feature}",
-            arguments = listOf(navArgument("feature") {
-                type = NavType.StringType
-                nullable = true
-            })
-        ) { backStackEntry ->
-            val featureName = backStackEntry.arguments?.getString("feature")
-            Column(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(16.dp)
-            ) {
-                Text(
-                    textAlign = TextAlign.Center,
-                    text = stringResource(
-                        id = when (featureName) {
-                            "csv-export" -> R.string.prefs_database_export_csv_title
-                            "excel-export" -> R.string.prefs_database_export_excel_title
-                            "csv-import" -> R.string.prefs_purchase_unlock_title
-                            else -> R.string.prefs_purchase_unlock_title
-                        }
-                    ),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                Spacer(modifier = Modifier.size(16.dp))
-                Text(
-                    textAlign = TextAlign.Justify,
-                    text = stringResource(
-                        id = when (featureName) {
-                            "csv-export" -> R.string.prefs_database_export_csv_not_available
-                            "excel-export" -> R.string.prefs_database_export_excel_not_available
-                            "csv-import" -> R.string.prefs_database_import_from_csv_not_available_in_free_version
-                            else -> 0
-                        }
-                    )
-                )
-                Spacer(modifier = Modifier.size(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround
-                ) {
-                    TextButton(onClick = {
-                        navController.popBackStack()
-                        billingHelper.purchaseProVersion()
-                    }) {
-                        Text(text = stringResource(id = R.string.dialog_purchase))
-                    }
-                    TextButton(onClick = { navController.popBackStack() }) {
-                        Text(text = stringResource(id = R.string.dialog_cancel))
-                    }
-                }
-            }
-        }
+//        dialog(
+//            route = PrefsScreen.UnavailableInFreeVersionScreen.route + "?feature={feature}",
+//            arguments = listOf(navArgument("feature") {
+//                type = NavType.StringType
+//                nullable = true
+//            })
+//        ) { backStackEntry ->
+//            val featureName = backStackEntry.arguments?.getString("feature")
+//            Column(
+//                modifier = Modifier
+//                    .background(MaterialTheme.colorScheme.background)
+//                    .padding(16.dp)
+//            ) {
+//                Text(
+//                    textAlign = TextAlign.Center,
+//                    text = stringResource(
+//                        id = when (featureName) {
+//                            "csv-export" -> R.string.prefs_database_export_csv_title
+//                            "excel-export" -> R.string.prefs_database_export_excel_title
+//                            "csv-import" -> R.string.prefs_purchase_unlock_title
+//                            else -> R.string.prefs_purchase_unlock_title
+//                        }
+//                    ),
+//                    style = MaterialTheme.typography.headlineSmall,
+//                )
+//                Spacer(modifier = Modifier.size(16.dp))
+//                Text(
+//                    textAlign = TextAlign.Justify,
+//                    text = stringResource(
+//                        id = when (featureName) {
+//                            "csv-export" -> R.string.prefs_database_export_csv_not_available
+//                            "excel-export" -> R.string.prefs_database_export_excel_not_available
+//                            "csv-import" -> R.string.prefs_database_import_from_csv_not_available_in_free_version
+//                            else -> 0
+//                        }
+//                    )
+//                )
+//                Spacer(modifier = Modifier.size(8.dp))
+//                Row(
+//                    modifier = Modifier.fillMaxWidth(),
+//                    horizontalArrangement = Arrangement.SpaceAround
+//                ) {
+//                    TextButton(onClick = {
+//                        navController.popBackStack()
+//                        billingHelper.purchaseProVersion()
+//                    }) {
+//                        Text(text = stringResource(id = R.string.dialog_purchase))
+//                    }
+//                    TextButton(onClick = { navController.popBackStack() }) {
+//                        Text(text = stringResource(id = R.string.dialog_cancel))
+//                    }
+//                }
+//            }
+//        }
     }
 }

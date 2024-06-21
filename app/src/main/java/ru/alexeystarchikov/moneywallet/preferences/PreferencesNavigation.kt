@@ -1,18 +1,33 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
+import androidx.navigation.navArgument
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -22,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.Analyt
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.confirmations.presentation.ConfirmationsPreferencesContent
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation.CsvImportScreen
 import ru.alexeystarchikov.moneywallet.preferences.database.presentation.DatabasePreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
@@ -206,6 +222,15 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
+        composable(route = PrefsScreen.DatabaseCsvImportScreen.route) {
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_security),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                CsvImportScreen(Modifier.padding(innerPaddings)) { navController.navigateUp() }
+            }
+        }
+
         composable(route = PrefsScreen.SynchronizationLogScreen.route) {
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_sync),
@@ -252,6 +277,63 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     onRequestPurchase = { billingHelper.purchaseProVersion() },
                     onRestorePurchase = { billingHelper.checkPurchase() }
                 )
+            }
+        }
+
+        dialog(
+            route = PrefsScreen.UnavailableInFreeVersionScreen.route + "?feature={feature}",
+            arguments = listOf(navArgument("feature") {
+                type = NavType.StringType
+                nullable = true
+            })
+        ) { backStackEntry ->
+            val billingHelper = LocalBillingHelper.current
+            val featureName = backStackEntry.arguments?.getString("feature")
+
+            Column(
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(16.dp)
+            ) {
+                Text(
+                    textAlign = TextAlign.Center,
+                    text = stringResource(
+                        id = when (featureName) {
+                            "csv-export" -> R.string.prefs_database_export_csv_title
+                            "excel-export" -> R.string.prefs_database_export_excel_title
+                            "csv-import" -> R.string.prefs_purchase_unlock_title
+                            else -> R.string.prefs_purchase_unlock_title
+                        }
+                    ),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Spacer(modifier = Modifier.size(16.dp))
+                Text(
+                    textAlign = TextAlign.Justify,
+                    text = stringResource(
+                        id = when (featureName) {
+                            "csv-export" -> R.string.prefs_database_export_csv_not_available
+                            "excel-export" -> R.string.prefs_database_export_excel_not_available
+                            "csv-import" -> R.string.prefs_database_import_from_csv_not_available_in_free_version
+                            else -> 0
+                        }
+                    )
+                )
+                Spacer(modifier = Modifier.size(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceAround
+                ) {
+                    TextButton(onClick = {
+                        navController.popBackStack()
+                        billingHelper.purchaseProVersion()
+                    }) {
+                        Text(text = stringResource(id = R.string.dialog_purchase))
+                    }
+                    TextButton(onClick = { navController.popBackStack() }) {
+                        Text(text = stringResource(id = R.string.dialog_cancel))
+                    }
+                }
             }
         }
     }

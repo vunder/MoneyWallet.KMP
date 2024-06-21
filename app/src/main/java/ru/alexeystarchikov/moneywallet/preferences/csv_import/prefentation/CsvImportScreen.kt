@@ -21,7 +21,10 @@ import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportCo
 import java.io.FileNotFoundException
 
 @Composable
-fun CsvImportScreen(onBack: () -> Unit) {
+fun CsvImportScreen(
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit
+) {
     val viewModel = hiltViewModel<CsvImportViewModel>()
 
     val hasPrev by viewModel.hasPrev.collectAsState()
@@ -41,10 +44,10 @@ fun CsvImportScreen(onBack: () -> Unit) {
     val stage by viewModel.stage.collectAsState()
 
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        val modifier = remember {
+        val localModifier = remember {
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
@@ -96,7 +99,7 @@ fun CsvImportScreen(onBack: () -> Unit) {
                 val coroutineScope = rememberCoroutineScope()
 
                 WelcomeAndFileSelectStageContent(
-                    modifier = modifier,
+                    modifier = localModifier,
                     onUriSelected = { uri ->
                         try {
                             localContext.contentResolver.openInputStream(uri).use { inputStream ->
@@ -118,13 +121,13 @@ fun CsvImportScreen(onBack: () -> Unit) {
             }
 
             CsvImportConfigurationStep.FileParameters ->
-                FileParametersStageScreen(viewModel, modifier)
+                FileParametersStageScreen(viewModel, localModifier)
 
             CsvImportConfigurationStep.AccountSettings ->
-                AccountSettingsStageScreen(viewModel, modifier)
+                AccountSettingsStageScreen(viewModel, localModifier)
 
             CsvImportConfigurationStep.ImportProgress ->
-                ImportProgressStageScreen(viewModel, modifier)
+                ImportProgressStageScreen(viewModel, localModifier)
 
             CsvImportConfigurationStep.Finish -> {}
         }
