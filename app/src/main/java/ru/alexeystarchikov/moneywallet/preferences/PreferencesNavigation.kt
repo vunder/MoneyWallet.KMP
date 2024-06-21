@@ -25,6 +25,8 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferenceScaffo
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesListContent
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesScreen
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.TransactionsPreferencesContent
 
@@ -130,6 +132,26 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 TransactionsPreferencesContent(Modifier.padding(innerPaddings))
+            }
+        }
+
+        composable(route = PrefsScreen.ShortcutsScreen.route) { backStackEntry ->
+            val shortcutsViewmodel = hiltViewModel<ShortcutsViewModel>(backStackEntry)
+            PreferenceScaffold(
+                title = stringResource(id = R.string.prefs_shortcuts),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                ShortcutsPreferencesScreen(
+                    modifier = Modifier.padding(innerPaddings),
+                    viewModel = shortcutsViewmodel
+                ) { shortcutId ->
+                    navController.navigate(
+                        if (shortcutId.isNullOrEmpty())
+                            PrefsScreen.ShortcutEditScreen.route
+                        else
+                            PrefsScreen.ShortcutEditScreen.edit(shortcutId)
+                    )
+                }
             }
         }
     }

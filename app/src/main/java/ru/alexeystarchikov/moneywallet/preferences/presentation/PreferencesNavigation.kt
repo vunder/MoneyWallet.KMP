@@ -205,17 +205,17 @@ fun PreferencesNavigation(
 //            TransactionsPreferencesContent()
 //        }
 
-        composable(route = PrefsScreen.ShortcutsScreen.route) { backStackEntry ->
-            val shortcutsViewmodel = hiltViewModel<ShortcutsViewModel>(backStackEntry)
-            ShortcutsPreferencesScreen(shortcutsViewmodel) { shortcutId ->
-                navController.navigate(
-                    if (shortcutId.isNullOrEmpty())
-                        PrefsScreen.ShortcutEditScreen.route
-                    else
-                        PrefsScreen.ShortcutEditScreen.edit(shortcutId)
-                )
-            }
-        }
+//        composable(route = PrefsScreen.ShortcutsScreen.route) { backStackEntry ->
+//            val shortcutsViewmodel = hiltViewModel<ShortcutsViewModel>(backStackEntry)
+//            ShortcutsPreferencesScreen(shortcutsViewmodel) { shortcutId ->
+//                navController.navigate(
+//                    if (shortcutId.isNullOrEmpty())
+//                        PrefsScreen.ShortcutEditScreen.route
+//                    else
+//                        PrefsScreen.ShortcutEditScreen.edit(shortcutId)
+//                )
+//            }
+//        }
 
         composable(
             route = PrefsScreen.ShortcutEditScreen.route + "?shortcutId={shortcutId}",

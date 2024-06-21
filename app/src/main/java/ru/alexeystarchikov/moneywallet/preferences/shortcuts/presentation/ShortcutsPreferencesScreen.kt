@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 
 @Composable
 fun ShortcutsPreferencesScreen(
+    modifier: Modifier = Modifier,
     viewModel: ShortcutsViewModel,
     onNavigate: (String?) -> Unit
 ) {
@@ -28,6 +29,7 @@ fun ShortcutsPreferencesScreen(
     var itemToRemove by remember { mutableStateOf<ShortcutData?>(null) }
 
     Scaffold(
+        modifier = modifier,
         floatingActionButton = {
             FloatingActionButton(onClick = {
                 onNavigate(null)
