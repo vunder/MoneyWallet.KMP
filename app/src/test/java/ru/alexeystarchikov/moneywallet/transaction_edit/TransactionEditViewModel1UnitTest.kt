@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TagDao
@@ -49,6 +50,7 @@ class TransactionEditViewModel1UnitTest {
     private lateinit var accountDaoMock: AccountDao
     private lateinit var tagDaoMock: TagDao
     private lateinit var transactionDaoMock: TransactionDao
+    private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var splitDataModelFactoryMock: SplitDataModelFactory
 
     private lateinit var sut: TransactionEditViewModel1
@@ -96,11 +98,15 @@ class TransactionEditViewModel1UnitTest {
         transactionDaoMock = mockk<TransactionDao> {
             every { getFlow(any<UUID>()) } returns flowOf(null)
         }
+        currencyDaoMock = mockk<CurrencyDao> {
+            every { getForAccount(any<UUID>()) } returns null
+        }
 
         val dbMock = mockk<MoneyWalletDatabaseInternal> {
             every { tagDao } returns tagDaoMock
             every { accountDao } returns accountDaoMock
             every { transactionDao } returns transactionDaoMock
+            every { currencyDao } returns currencyDaoMock
         }
         val databaseMock = MoneyWalletDatabase(dbMock)
 
@@ -327,6 +333,27 @@ class TransactionEditViewModel1UnitTest {
 
                     Assertions.assertTrue(value, "canChangeLocation should be true")
                 }
+        }
+    }
+
+    @Nested
+    inner class OtherAmount {
+        @Test
+        fun `should set other-amount to transaction amount when changing category to transfer`() = runTest {
+            val value = BigDecimal(45.76)
+            sut.amount = value
+            sut.otherAccountId = UUID.randomUUID()
+
+            Assertions.assertEquals(value, savedStateHandle.get<BigDecimal>("other-amount"), "should set other amount")
+        }
+
+        @Test
+        fun `should set other-amount to zero when setting category`() = runTest {
+            sut.amount = BigDecimal(564.77)
+            sut.otherAccountId = UUID.randomUUID()
+            sut.categoryId = UUID.randomUUID()
+
+            Assertions.assertEquals(BigDecimal.ZERO, savedStateHandle.get<BigDecimal>("other-amount"), "should reset other amount")
         }
     }
 }

@@ -305,6 +305,7 @@ class TransactionEditViewModel1 @Inject constructor(
         set(value) {
             savedStateHandle["category"] = value
             savedStateHandle["other-account"] = null
+            savedStateHandle["other-amount"] = BigDecimal.ZERO
             clearSplits()
             changed()
         }
@@ -333,6 +334,7 @@ class TransactionEditViewModel1 @Inject constructor(
         set(value) {
             savedStateHandle["other-account"] = value
             savedStateHandle["category"] = null
+            savedStateHandle["other-amount"] = _amount.value
             clearSplits()
             changed()
         }
@@ -869,7 +871,7 @@ class TransactionEditViewModel1 @Inject constructor(
             otherTransaction.date = date.value.value
             otherTransaction.accountId = _otherAccountId.value!!
 //            if (mOtherAccount!!.currencyId != mCurrency!!.id) {
-            if (database.currencyDao.getForAccount(_otherAccountId.value!!)?.isoCode != account.value.currencyCode) {
+            if (isCurrencyTransfer) {
                 val otherAmount = (_otherAmount.value ?: _amount.value).abs()
                     .multiply(BigDecimal.valueOf(_amount.value.negate().signum().toLong()))
                 otherTransaction.amount = otherAmount
