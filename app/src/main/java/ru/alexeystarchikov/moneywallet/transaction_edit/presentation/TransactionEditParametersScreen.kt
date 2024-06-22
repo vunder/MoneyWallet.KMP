@@ -63,6 +63,7 @@ fun TransactionEditParametersScreen(
     val number = viewModel.numberText.collectAsState()
     val tags by viewModel.tags.collectAsState(initial = persistentListOf())
     val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
+    val fieldsOrder = viewModel.fieldsOrder.collectAsState()
 
     var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
     val locationPermission = rememberMultiplePermissionsState(
@@ -191,6 +192,7 @@ fun TransactionEditParametersScreen(
 
     TransactionEditParametersContent(
         modifier = modifier.padding(16.dp),
+        fieldsOrderState = fieldsOrder,
         date = date,
         onDateClick = { requestDate = true },
         onTimeClick = { requestTime = true },

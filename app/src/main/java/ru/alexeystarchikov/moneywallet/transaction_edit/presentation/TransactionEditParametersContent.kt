@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -42,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 @Composable
 fun TransactionEditParametersContent(
     modifier: Modifier = Modifier,
+    fieldsOrderState: State<List<String>>,
     date: State<TransactionDate>,
     onDateClick: () -> Unit,
     onTimeClick: () -> Unit,
@@ -81,101 +81,129 @@ fun TransactionEditParametersContent(
     Column(
         modifier = modifier.verticalScroll(rememberScrollState())
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            DateComponent(date, onDateClick)
-            TimeComponent(date, onTimeClick)
-        }
+        fieldsOrderState.value.forEach { field ->
+            when (field) {
+                "DatePicker" -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        DateComponent(date, onDateClick)
+                        TimeComponent(date, onTimeClick)
+                    }
+                }
 
-        Spacer(modifier = Modifier.size(8.dp))
+                "AmountTextBox" -> {
+                    AmountComponent(
+                        amountText = amountText,
+                        onClick = onAmountChangeRequest
+                    )
+                }
 
-        AmountComponent(amountText = amountText, onClick = onAmountChangeRequest)
-        Spacer(modifier = Modifier.size(8.dp))
-        CategoryComponent(
-            valueText = when (category) {
-                is CategoryData.Category -> category.value.fullName
-                is CategoryData.Transfer -> "[${category.account.name}]"
-                is CategoryData.Splits -> stringResource(id = R.string.SplitText)
-                else -> stringResource(id = R.string.EmptyText)
-            },
-            onClick = onCategoryChangeRequest,
-            onClear = onCategoryClear
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        ReceiverComponent(
-            valueText = receiver?.name ?: stringResource(id = R.string.EmptyText),
-            onClick = onReceiverChangeRequest,
-            onClear = onReceiverClear
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        AccountComponent(
-            accountText = accountNameText,
-            balanceText = accountBalanceText,
-            onClick = onAccountChangeRequest
-        )
-//        Spacer(modifier = Modifier.size(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            ConfirmationComponent(
-                value = confirmedValue,
-                onChange = onConfirmedChange,
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
-            if (canChangeUseLocation.value) {
-                UseLocationComponent(
-                    value = useLocation,
-                    onChange = onUseLocationChange,
-                    modifier = Modifier.padding(vertical = 8.dp)
-                )
+                "CategorySelect" -> {
+                    CategoryComponent(
+                        valueText = when (category) {
+                            is CategoryData.Category -> category.value.fullName
+                            is CategoryData.Transfer -> "[${category.account.name}]"
+                            is CategoryData.Splits -> stringResource(id = R.string.SplitText)
+                            else -> stringResource(id = R.string.EmptyText)
+                        },
+                        onClick = onCategoryChangeRequest,
+                        onClear = onCategoryClear
+                    )
+                }
+
+                "ReceiverSelect" -> {
+                    ReceiverComponent(
+                        valueText = receiver?.name ?: stringResource(id = R.string.EmptyText),
+                        onClick = onReceiverChangeRequest,
+                        onClear = onReceiverClear
+                    )
+                }
+
+                "AccountSelect" -> {
+                    AccountComponent(
+                        accountText = accountNameText,
+                        balanceText = accountBalanceText,
+                        onClick = onAccountChangeRequest
+                    )
+                }
+
+                "ConfirmationAndLocation" -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        ConfirmationComponent(
+                            value = confirmedValue,
+                            onChange = onConfirmedChange,
+//                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                        if (canChangeUseLocation.value) {
+                            UseLocationComponent(
+                                value = useLocation,
+                                onChange = onUseLocationChange,
+//                                modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                        }
+                    }
+                }
+
+                "MemoEdit" -> {
+                    MemoComponent(
+                        value = memoText,
+                        onChange = onMemoChange,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                "ProjectSelect" -> {
+                    ProjectComponent(
+                        valueText = when (project) {
+                            is ProjectData.Project -> project.fullName
+                            is ProjectData.Splits -> stringResource(id = R.string.SplitText)
+                            else -> stringResource(id = R.string.EmptyText)
+                        },
+                        onClick = onProjectChangeRequest,
+                        onClear = onProjectClear
+                    )
+                }
+
+                "NumberEdit" -> {
+                    NumberComponent(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = numberText,
+                        onChange = onNumberChange,
+                        onGenerate = onGenerateNumber
+                    )
+                }
+
+                "ContactEdit" -> {
+                    ContactComponent(
+                        value = contactText,
+                        onChange = {
+                            if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.value.isEmpty())
+                                onGetContactSuggestions()
+                            onContactChange(it)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        suggestions = contactSuggestions
+                    )
+                }
+
+                "TagsEdit" -> {
+                    TagsComponent(
+                        tags = tags,
+                        allTags = allTags,
+                        onAddTag = onAddTag,
+                        onRemoveTag = onRemoveTag,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
+            Spacer(modifier = Modifier.size(8.dp))
         }
-//        Spacer(modifier = Modifier.size(8.dp))
-        MemoComponent(
-            value = memoText,
-            onChange = onMemoChange,
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        ProjectComponent(
-            valueText = when (project) {
-                is ProjectData.Project -> project.fullName
-                is ProjectData.Splits -> stringResource(id = R.string.SplitText)
-                else -> stringResource(id = R.string.EmptyText)
-            },
-            onClick = onProjectChangeRequest,
-            onClear = onProjectClear
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        NumberComponent(
-            modifier = Modifier.fillMaxWidth(),
-            value = numberText,
-            onChange = onNumberChange,
-            onGenerate = onGenerateNumber
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        ContactComponent(
-            value = contactText,
-            onChange = {
-                if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.value.isEmpty())
-                    onGetContactSuggestions()
-                onContactChange(it)
-            },
-            modifier = Modifier.fillMaxWidth(),
-            suggestions = contactSuggestions
-        )
-        Spacer(modifier = Modifier.size(8.dp))
-        TagsComponent(
-            tags = tags,
-            allTags = allTags,
-            onAddTag = onAddTag,
-            onRemoveTag = onRemoveTag,
-            modifier = Modifier.fillMaxWidth()
-        )
     }
 }
 
@@ -185,6 +213,7 @@ fun TransactionEditParametersContent(
 private fun PreviewTransactionEditParametersContent() {
     AppTheme {
         TransactionEditParametersContent(
+            fieldsOrderState = remember { mutableStateOf(emptyList()) },
             date = remember {
                 mutableStateOf(
                     TransactionDate.Unknown.copy(
