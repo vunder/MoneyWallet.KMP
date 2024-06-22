@@ -12,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SynchronizationWorkerConfigurator
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
@@ -51,7 +52,8 @@ class SynchronizationPreferencesViewModelUnitTest {
             wdb,
             authWrapper,
             licenseService,
-            purchaseService
+            purchaseService,
+            mockk<SynchronizationWorkerConfigurator>()
         )
     }
 
