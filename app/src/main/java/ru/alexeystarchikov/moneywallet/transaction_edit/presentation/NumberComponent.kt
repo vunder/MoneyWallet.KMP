@@ -27,24 +27,22 @@ fun NumberComponent(
     onGenerate: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
-        TextField(
-            modifier = modifier.fillMaxWidth(),
-            value = value.value,
-            onValueChange = onChange,
-            label = { Text(stringResource(id = R.string.NumberText)) },
-            trailingIcon = {
-                IconButton(onClick = onGenerate) {
-                    Icon(Icons.Default.Sync, null)
-                }
-            },
-            singleLine = true,
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent
-            )
+    TextField(
+        modifier = modifier,
+        value = value.value,
+        onValueChange = onChange,
+        label = { Text(stringResource(id = R.string.NumberText)) },
+        trailingIcon = {
+            IconButton(onClick = onGenerate) {
+                Icon(Icons.Default.Sync, null)
+            }
+        },
+        singleLine = true,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent
         )
-    }
+    )
 }
 
 @Preview

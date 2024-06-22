@@ -521,7 +521,7 @@ class TransactionEditViewModel1 @Inject constructor(
         changed()
     }
 
-    val useContacts = transactionPreferenceAccessor.useContacts
+    val useContacts get() = transactionPreferenceAccessor.useContacts
 
     /**
      * Splits
@@ -1079,6 +1079,13 @@ class TransactionEditViewModel1 @Inject constructor(
             start += length
         }
         return image
+    }
+
+    val fieldsOrder = transactionPreferenceAccessor.fieldsOrderFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), transactionPreferenceAccessor.fieldsOrder)
+
+    fun setFieldsOrder(value: List<String>) {
+        transactionPreferenceAccessor.fieldsOrder = value
     }
 
     init {

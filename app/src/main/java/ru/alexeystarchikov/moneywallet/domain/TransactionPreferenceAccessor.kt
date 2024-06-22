@@ -34,6 +34,8 @@ interface TransactionPreferenceAccessor {
     val groupTransactionsFlow: Flow<Boolean>
     var transactionTemplateFields: TransactionTemplateFields
     val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>
+    var fieldsOrder: List<String>
+    val fieldsOrderFlow: Flow<List<String>>
 
     // QR
     var fillSplitsFromReceipt: Boolean

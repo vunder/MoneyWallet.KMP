@@ -32,9 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -50,9 +48,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
-
-val TransactionEditFocusRequester =
-    staticCompositionLocalOf<FocusRequester> { error("No FocusRequester provided") }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,6 +79,18 @@ fun TransactionEditScreen(
         onDismiss = {
             showLocationRemoveDialog.value = false
         }
+    )
+
+    val showFieldsReorderDialog = remember { mutableStateOf(false) }
+    val fieldsOrder = viewModel.fieldsOrder.collectAsState()
+    TransactionFieldsReorderDialog(
+        visibleState = showFieldsReorderDialog,
+        fields = fieldsOrder,
+        onConfirm = {
+            showFieldsReorderDialog.value = false
+            viewModel.setFieldsOrder(it)
+        },
+        onDismiss = { showFieldsReorderDialog.value = false }
     )
 
     Scaffold(
@@ -186,6 +193,15 @@ fun TransactionEditScreen(
                                 onClick = {
                                     showDropDown = false
                                     showLocationRemoveDialog.value = true
+                                }
+                            )
+                        }
+                        if (pagerState.currentPage == 0) {
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.transaction_editor_reorder_fields)) },
+                                onClick = {
+                                    showDropDown = false
+                                    showFieldsReorderDialog.value = true
                                 }
                             )
                         }

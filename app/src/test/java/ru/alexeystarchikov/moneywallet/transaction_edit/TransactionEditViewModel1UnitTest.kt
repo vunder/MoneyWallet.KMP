@@ -70,6 +70,8 @@ class TransactionEditViewModel1UnitTest {
             every { useContacts } returns true
             every { useLocationByDefault } returns true
             every { generateTransactionNumber } returns false
+            every { fieldsOrderFlow } returns flowOf(emptyList())
+            every { fieldsOrder } returns emptyList()
         }
         appPreferenceAccessorMock = mockk<ApplicationPreferenceAccessor> {
             every { lastUsedAccountId } returns emptyGuid()
