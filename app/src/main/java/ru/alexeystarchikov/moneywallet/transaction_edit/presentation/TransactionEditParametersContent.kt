@@ -78,11 +78,8 @@ fun TransactionEditParametersContent(
     onAddTag: (String) -> Unit,
     onRemoveTag: (String) -> Unit
 ) {
-    val scrollState = rememberScrollState()
-
     Column(
-        modifier = modifier
-            .verticalScroll(scrollState)
+        modifier = modifier.verticalScroll(rememberScrollState())
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
