@@ -151,7 +151,12 @@ fun TransactionEditParametersContent(
             onClear = onProjectClear
         )
         Spacer(modifier = Modifier.size(8.dp))
-        NumberComponent(value = numberText, onChange = onNumberChange, onGenerate = onGenerateNumber)
+        NumberComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = numberText,
+            onChange = onNumberChange,
+            onGenerate = onGenerateNumber
+        )
         Spacer(modifier = Modifier.size(8.dp))
         ContactComponent(
             value = contactText,
