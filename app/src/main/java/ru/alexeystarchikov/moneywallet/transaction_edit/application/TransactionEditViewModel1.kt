@@ -1084,6 +1084,10 @@ class TransactionEditViewModel1 @Inject constructor(
     val fieldsOrder = transactionPreferenceAccessor.fieldsOrderFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), transactionPreferenceAccessor.fieldsOrder)
 
+    fun setFieldsOrder(value: List<String>) {
+        transactionPreferenceAccessor.fieldsOrder = value
+    }
+
     init {
         viewModelScope.launch {
             combine(_id, _duplicate) { id, duplicate ->

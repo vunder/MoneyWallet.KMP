@@ -85,7 +85,12 @@ fun TransactionEditScreen(
     val fieldsOrder = viewModel.fieldsOrder.collectAsState()
     TransactionFieldsReorderDialog(
         visibleState = showFieldsReorderDialog,
-        fields = fieldsOrder
+        fields = fieldsOrder,
+        onConfirm = {
+            showFieldsReorderDialog.value = false
+            viewModel.setFieldsOrder(it)
+        },
+        onDismiss = { showFieldsReorderDialog.value = false }
     )
 
     Scaffold(
