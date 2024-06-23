@@ -1,14 +1,11 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.content.Context
-import android.content.Intent
-import androidx.appcompat.app.AlertDialog
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
-import java.math.BigDecimal
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
+import java.util.StringTokenizer
 
 fun String.parseReceipt(): ReceiptInfo {
     if (!this.contains("&"))
@@ -81,32 +78,4 @@ fun String.parseReceipt(): ReceiptInfo {
         return ReceiptInfo.Error(R.string.qrcode_error_no_fn, this)
 
     return result
-}
-
-object ScannerHelper {
-    const val HMS_REQUEST_CODE_SCAN = 54321
-
-    fun processScanResult(context: Context, content: String?) {
-        if (content.isNullOrBlank())
-            return
-
-        val receipt = content.parseReceipt()
-        if (receipt is ReceiptInfo.Error) {
-            AlertDialog.Builder(context)
-                .setTitle(R.string.qrcode_error)
-                .setMessage(receipt.getError(context))
-                .setPositiveButton(R.string.dialog_ok, null)
-                .show()
-        } else {
-            val sign = if (receipt.type == 1) -1 else 1
-            val transactionIntent = TransactionActivity.newIntent(
-                context,
-                receipt.date,
-                BigDecimal.valueOf(receipt.amount * sign),
-                content
-            )
-            transactionIntent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-            context.startActivity(transactionIntent)
-        }
-    }
 }
