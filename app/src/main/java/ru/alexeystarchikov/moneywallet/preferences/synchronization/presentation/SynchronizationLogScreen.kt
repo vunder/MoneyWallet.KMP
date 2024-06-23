@@ -49,7 +49,7 @@ fun SynchronizationLogScreen(modifier: Modifier = Modifier) {
     val logItems = viewModel.log.collectAsLazyPagingItems()
     val coroutineScope = rememberCoroutineScope()
 
-    SynchronizationLogContent(modifier = Modifier, logItems = logItems) { id ->
+    SynchronizationLogContent(modifier = modifier, logItems = logItems) { id ->
         coroutineScope.launch {
             val syncResult = viewModel.getSyncResult(id)
             if (syncResult.isNotBlank()) {

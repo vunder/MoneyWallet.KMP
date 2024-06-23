@@ -552,7 +552,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
         composable(route = PrefsScreen.SynchronizationLogScreen.route) {
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_sync),
+                title = stringResource(id = R.string.prefs_sync_view_sync_log),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 SynchronizationLogScreen(Modifier.padding(innerPaddings))
