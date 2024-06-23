@@ -1105,6 +1105,28 @@ class TransactionEditViewModel1 @Inject constructor(
         transactionPreferenceAccessor.fieldsOrder = value
     }
 
+    fun handleReceiptInfo(receipt: ReceiptInfo) {
+        if (receipt is ReceiptInfo.Error) {
+            /// TODO: Show error
+//                AlertDialog.Builder(requireContext())
+//                    .setTitle(R.string.qrcode_error)
+//                    .setMessage(receipt.getError(requireContext()))
+//                    .setPositiveButton(R.string.dialog_ok, null)
+//                    .show()
+        } else {
+            // Transaction
+            val sign = if (receipt.type == 1) -1 else 1
+            val amount = BigDecimal.valueOf(receipt.amount * sign)
+            savedStateHandle["date"] = receipt.date
+                .toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime()
+            savedStateHandle["amount"] = amount
+            // Splits
+            scanSplits(receipt)
+        }
+    }
+
     private fun scanSplits(receiptInfo: ReceiptInfo) {
         if (!transactionPreferenceAccessor.fillSplitsFromReceipt)
             return
@@ -1329,26 +1351,8 @@ ${item.name}"""
             _locationData.collect { Log.d("TransactionEditViewModel1", "LocationData=$it") }
         }
 
-        eventsReceiver.subscribe<ReceiptInfo> { receipt ->
-            if (receipt is ReceiptInfo.Error) {
-                /// TODO: Show error
-//                AlertDialog.Builder(requireContext())
-//                    .setTitle(R.string.qrcode_error)
-//                    .setMessage(receipt.getError(requireContext()))
-//                    .setPositiveButton(R.string.dialog_ok, null)
-//                    .show()
-            } else {
-                // Transaction
-                val sign = if (receipt.type == 1) -1 else 1
-                val amount = BigDecimal.valueOf(receipt.amount * sign)
-                savedStateHandle["date"] = receipt.date
-                    .toInstant()
-                    .atZone(ZoneId.systemDefault())
-                    .toLocalDateTime()
-                savedStateHandle["amount"] = amount
-                // Splits
-                scanSplits(receipt)
-            }
+        eventsReceiver.subscribe<ReceiptInfo> {
+            handleReceiptInfo(it)
         }
     }
 }
