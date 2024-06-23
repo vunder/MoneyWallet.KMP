@@ -81,7 +81,7 @@ fun onScanActivityResult(
         if (obj != null) {
             if (!TextUtils.isEmpty(obj.getOriginalValue())) {
                 if (obj.getOriginalValue().isNotBlank()) {
-                    GlobalBus.post(obj.getOriginalValue().parseReceipt())
+                    GlobalBus.post(obj.getOriginalValue().parseReceipt(), retain = false)
                 }
             } else {
                 Snackbar.make(

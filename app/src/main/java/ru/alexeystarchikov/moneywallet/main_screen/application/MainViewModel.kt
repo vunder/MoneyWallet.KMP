@@ -20,6 +20,8 @@ class MainViewModel @Inject constructor(
     @Named("GenericSync")
     private val authWrapper: AuthLayerWrapper
 ) : ViewModel() {
+    private val eventsReceiver = EventsReceiver()
+
     val syncEnabled = preferenceAccessor.syncEnabledFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.syncEnabled)
     val authState get() = authWrapper.state
@@ -42,10 +44,10 @@ class MainViewModel @Inject constructor(
 
     var onReceiptInfo: ((ReceiptInfo) -> Unit)? = null
 
-    init {
-        EventsReceiver().subscribe<ReceiptInfo> {
-            Log.d("", "Receipt info from MainViewModel")
-            onReceiptInfo?.invoke(it)
-        }
-    }
+//    init {
+//        eventsReceiver.subscribe<ReceiptInfo.Success> {
+//            Log.d("", "Receipt info within MainViewModel $it")
+//            onReceiptInfo?.invoke(it)
+//        }
+//    }
 }

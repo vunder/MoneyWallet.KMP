@@ -120,7 +120,7 @@ class GmsCodeScannerWrapper(
     override fun onSuccess(barcode: Barcode) {
         mLauncher?.unregister()
         if (!barcode.rawValue.isNullOrBlank()) {
-            GlobalBus.post(barcode.rawValue!!.parseReceipt())
+            GlobalBus.post(barcode.rawValue!!.parseReceipt(), retain = false)
         }
     }
 }

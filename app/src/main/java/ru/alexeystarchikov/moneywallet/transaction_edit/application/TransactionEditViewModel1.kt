@@ -1345,9 +1345,11 @@ ${item.name}"""
             _locationData.collect { Log.d("TransactionEditViewModel1", "LocationData=$it") }
         }
 
-        eventsReceiver.subscribe<ReceiptInfo> {
-            Log.d("", "Receipt info from TransactionEditViewModel1")
+        eventsReceiver.subscribe<ReceiptInfo.Success> {
+            Log.d("", "Receipt info within TransactionEditViewModel1 $it")
             handleReceiptInfo(it)
         }
+
+        Log.d("", "TransactionEditViewModel1 init")
     }
 }

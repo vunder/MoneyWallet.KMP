@@ -200,7 +200,9 @@ fun TransactionEditScreen(
                             )
                         }
 
-                        ScanQrCodeMenuItemComponent(scanViewModel)
+                        ScanQrCodeMenuItemComponent(scanViewModel) {
+                             showDropDown = false
+                        }
 
                         if (pagerState.currentPage == 0) {
                             DropdownMenuItem(

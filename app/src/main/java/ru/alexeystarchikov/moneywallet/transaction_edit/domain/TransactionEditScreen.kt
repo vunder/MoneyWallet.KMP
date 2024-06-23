@@ -34,7 +34,7 @@ sealed class TransactionEditScreen(val route: String) {
 
         fun scanResult(qr: String) = buildString {
             append(route)
-            append("?qr=$qr")
+            append("?qr=${Uri.encode(qr)}")
         }
     }
 

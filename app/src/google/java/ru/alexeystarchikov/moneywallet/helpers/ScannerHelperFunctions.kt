@@ -20,7 +20,6 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
-import java.lang.Exception
 
 fun startScanQrCode(activity: FragmentActivity) {
     val options = GmsBarcodeScannerOptions.Builder()
@@ -122,7 +121,7 @@ class GmsCodeScannerWrapper(
     override fun onSuccess(barcode: Barcode) {
         mLauncher?.unregister()
         if (!barcode.rawValue.isNullOrBlank()) {
-            GlobalBus.post(barcode.rawValue!!.parseReceipt())
+            GlobalBus.post(barcode.rawValue!!.parseReceipt(), retain = false)
         }
     }
 }

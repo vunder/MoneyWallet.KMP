@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.LaunchedEffect
@@ -97,8 +98,10 @@ fun NavGraphBuilder.transactionEditNavigation(
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             accountId?.let { transactionEditViewModel.setDefaultAccountId(it) }
             backStackEntry.arguments?.getString("qr")?.let {
-                if (it.isNotBlank())
+                if (it.isNotBlank()) {
+                    Log.d("", "Receipt info within TransactionNavigation $it")
                     transactionEditViewModel.handleReceiptInfo(it.parseReceipt())
+                }
             }
             backStackEntry.savedStateHandle["foo"] = true
         }

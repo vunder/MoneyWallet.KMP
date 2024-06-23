@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
+import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -11,10 +13,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import kotlinx.coroutines.delay
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
+import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
@@ -49,8 +55,29 @@ fun MainNavigation(
             val accountsVM = hiltViewModel<AccountListViewModel>()
             val accountGroupsVM = hiltViewModel<AccountGroupListViewModel>()
 
-            mainViewModel.onReceiptInfo = {
-                navController.navigate(TransactionEditScreen.EditorScreen.scanResult(it.qr))
+            LaunchedEffect(Unit) {
+                val e = EventsReceiver()
+                navController.currentBackStackEntryFlow.collect {
+                    Log.d("", "currentBackStackEntryFlow MainNavigation ${it.destination.route}")
+                    if (it.destination.route == "main") {
+                        e.subscribe<ReceiptInfo.Success> { r ->
+                            Log.d("", "Receipt info within MainNavigation $r")
+                            delay(300)
+                            navController.navigate(TransactionEditScreen.EditorScreen.scanResult(r.qr))
+
+//                            navController.currentBackStackEntryFlow.collect { e ->
+//                                if (e.destination.route == "main")
+//                                    navController.navigate(TransactionEditScreen.EditorScreen.scanResult(r.qr))
+//                            }
+                        }
+//                        mainViewModel.onReceiptInfo = { r ->
+//                            navController.navigate(TransactionEditScreen.EditorScreen.scanResult(r.qr))
+//                        }
+                    } else {
+//                        mainViewModel.onReceiptInfo = null
+                        e.unsubscribe()
+                    }
+                }
             }
 
             MainScreen(
