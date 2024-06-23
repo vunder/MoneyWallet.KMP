@@ -81,7 +81,8 @@ class AccountDetailsViewModel @Inject constructor(
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
     private val _interpolatedSearchPattern = _searchPattern.debounce(400).distinctUntilChanged()
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
-    private val _forceUpdate = MutableStateFlow(0)
+    private val _forceAccountUpdate = MutableStateFlow(0)
+    private val _forceTransactionsUpdate = MutableStateFlow(0)
 
     private val _accountFlow = _accountIdFlow
         .filter { it.isNotEmpty() }
@@ -100,7 +101,7 @@ class AccountDetailsViewModel @Inject constructor(
             currency = Currency.UNKNOWN
         })
 
-    val accountFlow = _accountFlow
+    val accountFlow = combine(_accountFlow, _forceAccountUpdate) { account, _ -> account}
         .map { accountUiModelFactory.create(it.account, it.currency) }
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
 
@@ -116,7 +117,7 @@ class AccountDetailsViewModel @Inject constructor(
     ) { accountId, pattern, filter -> Triple(accountId, pattern, filter) }
 
     val transactions: Flow<PagingData<AccountTransactionUiModel>> = commonParameters
-        .combine(_forceUpdate) { source, _ -> source }
+        .combine(_forceTransactionsUpdate) { source, _ -> source }
         .flatMapLatest {
             val factory = database.transactionDao.getForAccount(
                 it.first,
@@ -300,6 +301,7 @@ class AccountDetailsViewModel @Inject constructor(
     fun maskSelectedAsConfirmed() {
         useCasesFactory.getConfirmTransactionsUseCase()(selectedIds.value)
         clearSelectedIds()
+        _forceAccountUpdate.update { it + 1 }
     }
 
     fun deleteSelected() {
@@ -346,7 +348,7 @@ class AccountDetailsViewModel @Inject constructor(
         val hasChanged = useCasesFactory.getRemoveLocationUseCase()(selectedIds.value)
         clearSelectedIds()
         if (hasChanged)
-            _forceUpdate.update { it + 1 }
+            _forceTransactionsUpdate.update { it + 1 }
     }
 
     fun deleteAccount(accountId: UUID, context: Context) =
