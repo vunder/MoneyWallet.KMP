@@ -23,8 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -33,7 +31,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -52,11 +49,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogProperties
 import androidx.fragment.app.activityViewModels
 import com.kizitonwose.calendar.compose.CalendarState
 import com.kizitonwose.calendar.compose.HorizontalCalendar
@@ -72,11 +67,11 @@ import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
@@ -159,7 +154,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
         }
 
         if (openAlertDialogState)
-            NoAccountsAlertDialog { openAlertDialogState = false }
+            NoAccountsDialog { openAlertDialogState = false }
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -209,25 +204,6 @@ class CalendarViewFragment : ComposableFragmentBase() {
         FloatingActionButton(onClick = onClick) {
             Icon(Icons.Filled.Add, "")
         }
-    }
-
-    @Composable
-    fun NoAccountsAlertDialog(onDismiss: () -> Unit) {
-        AlertDialog(
-            icon = { Icon(imageVector = Icons.Default.Info, contentDescription = null) },
-            title = { Text(stringResource(id = R.string.transaction_create_title)) },
-            text = { Text(stringResource(id = R.string.transaction_cannot_create_without_accounts)) },
-            confirmButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(id = R.string.dialog_ok))
-                }
-            },
-            onDismissRequest = onDismiss,
-            properties = DialogProperties(
-                dismissOnBackPress = false,
-                dismissOnClickOutside = false
-            )
-        )
     }
 
     @Composable
@@ -282,7 +258,7 @@ class CalendarViewFragment : ComposableFragmentBase() {
                     isToday = today == day.date,
                     todayColor = todayColor,
                     dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
-                    { infos[day.date] ?: persistentListOf<Int>() }
+                    { infos[day.date] ?: persistentListOf() }
                 ) { clickedDay ->
                     if (selectedDate != clickedDay.date) {
                         selectedDate = clickedDay.date

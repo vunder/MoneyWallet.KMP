@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 
 @Composable
 fun ScanQrButtonComponent(viewModel: MainViewModel) {
@@ -50,16 +51,7 @@ fun ScanQrButtonComponent(viewModel: MainViewModel) {
 
     var noAccountsDialog by remember { mutableStateOf(false) }
     if (noAccountsDialog) {
-        AlertDialog(
-            title = { Text(stringResource(id = R.string.transaction_create_title)) },
-            text = { Text(stringResource(id = R.string.transaction_cannot_create_without_accounts)) },
-            onDismissRequest = { noAccountsDialog = false },
-            confirmButton = {
-                TextButton(onClick = { noAccountsDialog = false }) {
-                    Text(stringResource(id = R.string.dialog_ok))
-                }
-            }
-        )
+        NoAccountsDialog { noAccountsDialog = false }
     }
 
     val showQr by viewModel.showQrScanIcon.collectAsState()
