@@ -15,12 +15,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
-import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 
 @Composable
-fun ScanQrCodeMenuItemComponent(viewModel: MainViewModel) {
+fun ScanQrCodeMenuItemComponent(viewModel: ScanQrCodeViewModel) {
     var purchaseProForQrDialog by remember { mutableStateOf(false) }
     if (purchaseProForQrDialog) {
         AlertDialog(

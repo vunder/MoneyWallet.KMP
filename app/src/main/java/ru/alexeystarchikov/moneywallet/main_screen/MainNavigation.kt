@@ -14,6 +14,7 @@ import androidx.navigation.navDeepLink
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
+import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
@@ -40,6 +41,7 @@ fun MainNavigation(
             deepLinks = listOf(navDeepLink { uriPattern = "mwapp://main/{tab}" })
         ) { backStackEntry ->
             val mainViewModel = hiltViewModel<MainViewModel>(backStackEntry)
+            val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(backStackEntry)
             val dashboardVM = hiltViewModel<DashboardViewModel>()
             val scheduleVM = hiltViewModel<ScheduledTransactionsViewModel>()
             val budgetsVM = hiltViewModel<BudgetsViewModel>(backStackEntry)
@@ -49,6 +51,7 @@ fun MainNavigation(
             MainScreen(
                 navController = navController,
                 viewModel = mainViewModel,
+                scanViewModel = scanViewModel,
                 dashboardViewModel = dashboardVM,
                 scheduleViewModel = scheduleVM,
                 budgetsViewModel = budgetsVM,

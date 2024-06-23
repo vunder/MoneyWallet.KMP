@@ -20,12 +20,12 @@ import androidx.navigation.navArgument
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
@@ -83,7 +83,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(backStackEntry)
         val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
-        val mainViewModel = hiltViewModel<MainViewModel>(rootEntry)
+        val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(rootEntry)
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             accountId?.let { transactionEditViewModel.setDefaultAccountId(it) }
             backStackEntry.savedStateHandle["foo"] = true
@@ -102,7 +102,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
-            mainViewModel = mainViewModel,
+            scanViewModel = scanViewModel,
             onAmountChangeRequest = { navController.navigate(TransactionEditScreen.AmountScreen.route) },
             onTransactionCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategoryTransactionSelectScreen.route) },
             onReceiverChangeRequest = { navController.navigate(TransactionEditScreen.ReceiverSelectScreen.route) },

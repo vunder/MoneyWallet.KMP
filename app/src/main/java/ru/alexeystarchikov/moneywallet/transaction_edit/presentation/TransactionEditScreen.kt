@@ -41,7 +41,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
+import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
@@ -55,7 +55,7 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 fun TransactionEditScreen(
     modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
-    mainViewModel: MainViewModel,
+    scanViewModel: ScanQrCodeViewModel,
     onAmountChangeRequest: () -> Unit,
     onTransactionCategoryChangeRequest: () -> Unit,
     onReceiverChangeRequest: () -> Unit,
@@ -200,7 +200,7 @@ fun TransactionEditScreen(
                             )
                         }
 
-                        ScanQrCodeMenuItemComponent(mainViewModel)
+                        ScanQrCodeMenuItemComponent(scanViewModel)
 
                         if (pagerState.currentPage == 0) {
                             DropdownMenuItem(
