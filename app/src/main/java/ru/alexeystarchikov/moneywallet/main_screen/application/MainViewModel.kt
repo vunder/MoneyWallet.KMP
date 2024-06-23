@@ -1,42 +1,25 @@
 package ru.alexeystarchikov.moneywallet.main_screen.application
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import javax.inject.Inject
 import javax.inject.Named
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val applicationPreferenceAccessor: ApplicationPreferenceAccessor,
     private val preferenceAccessor: PreferenceAccessor,
-    private val database: MoneyWalletDatabase,
     @Named("GenericSync")
     private val authWrapper: AuthLayerWrapper
 ) : ViewModel() {
-    val showQrScanIcon = combine(
-        applicationPreferenceAccessor.showQrScanIconFlow,
-        applicationPreferenceAccessor.languageFlow.map { applicationPreferenceAccessor.isRussian }
-    ) { show, lang -> show && lang }
-        .stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            applicationPreferenceAccessor.showQrScanIcon && applicationPreferenceAccessor.isRussian
-        )
-
-    fun isNotProVersion() = !preferenceAccessor.isProVersion
-    fun hasNoAccounts() = !database.accountDao.hasItems()
-
-    fun fulfillProVersion(purchased: Boolean) = preferenceAccessor.fulfillProVersion(purchased)
-
     val syncEnabled = preferenceAccessor.syncEnabledFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.syncEnabled)
     val authState get() = authWrapper.state
@@ -56,4 +39,13 @@ class MainViewModel @Inject constructor(
             preferenceAccessor.isProVersion
         )
     val isRussian get() = preferenceAccessor.isRussian
+
+    var onReceiptInfo: ((ReceiptInfo) -> Unit)? = null
+
+    init {
+        EventsReceiver().subscribe<ReceiptInfo> {
+            Log.d("", "Receipt info from MainViewModel")
+            onReceiptInfo?.invoke(it)
+        }
+    }
 }

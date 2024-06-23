@@ -1,12 +1,8 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
-import android.content.Intent
-import android.net.Uri
 import android.util.Log
-import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
@@ -27,11 +23,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -1352,6 +1346,7 @@ ${item.name}"""
         }
 
         eventsReceiver.subscribe<ReceiptInfo> {
+            Log.d("", "Receipt info from TransactionEditViewModel1")
             handleReceiptInfo(it)
         }
     }

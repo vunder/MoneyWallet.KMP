@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsN
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.transactionEditNavigation
 import ru.alexeystarchikov.moneywallet.transactions.presentation.transactionsNavigation
 
@@ -47,6 +48,10 @@ fun MainNavigation(
             val budgetsVM = hiltViewModel<BudgetsViewModel>(backStackEntry)
             val accountsVM = hiltViewModel<AccountListViewModel>()
             val accountGroupsVM = hiltViewModel<AccountGroupListViewModel>()
+
+            mainViewModel.onReceiptInfo = {
+                navController.navigate(TransactionEditScreen.EditorScreen.scanResult(it.qr))
+            }
 
             MainScreen(
                 navController = navController,

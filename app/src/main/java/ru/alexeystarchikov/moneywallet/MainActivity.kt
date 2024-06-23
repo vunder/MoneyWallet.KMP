@@ -22,8 +22,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
@@ -33,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
@@ -46,7 +43,6 @@ import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
-import java.math.BigDecimal
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Named
@@ -89,7 +85,6 @@ class MainActivity : ComposableActivityBase() {
     private lateinit var subscriptionHelper: SubscriptionHelper
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    private var isOnMainScreen = false
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -243,36 +238,6 @@ class MainActivity : ComposableActivityBase() {
             billingHelper.onNewIntent(intent)
             subscriptionHelper.onNewIntent(intent)
         }
-
-        EventsReceiver().subscribe<ReceiptInfo> { receipt ->
-            if (!isOnMainScreen)
-                return@subscribe
-
-            if (receipt is ReceiptInfo.Error) {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.qrcode_error)
-                    .setMessage(receipt.getError(this))
-                    .setPositiveButton(R.string.dialog_ok, null)
-                    .show()
-            } else {
-//                // Transaction
-                val sign = if (receipt.type == 1) -1 else 1
-//                val amount = BigDecimal.valueOf(receipt.amount * sign)
-//                viewModel.date = receipt.date
-//                viewModel.amount = amount
-//                //Splits
-//                scanSplits(receipt)
-
-                val transactionIntent = TransactionActivity.newIntent(
-                    this,
-                    receipt.date,
-                    BigDecimal.valueOf(receipt.amount * sign),
-                    receipt.qr
-                )
-                transactionIntent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-                startActivity(transactionIntent)
-            }
-        }
     }
 
     @Composable
@@ -284,7 +249,6 @@ class MainActivity : ComposableActivityBase() {
             lifecycleScope.launch {
                 navController.currentBackStackEntryFlow.collect {
                     Log.d("", "main-navigation=${it.destination.route}")
-                    isOnMainScreen = it.destination.route == "main"
                 }
             }
         }
