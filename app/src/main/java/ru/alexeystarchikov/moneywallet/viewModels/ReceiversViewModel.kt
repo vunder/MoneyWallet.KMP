@@ -6,9 +6,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -93,9 +91,10 @@ class ReceiversViewModel @Inject constructor(
         return receiver
     }
 
-    fun delete(receiver: Receiver?) {
+    fun delete(receiver: ReceiverUiModel) {
         //Удаляем получателя из базы
-        database.receiverDao.delete(receiver!!)
+        val entity = database.receiverDao[receiver.id] ?: return
+        database.receiverDao.delete(entity)
         GlobalBus.post(DataChangeNotification("Receiver", receiver))
     }
 

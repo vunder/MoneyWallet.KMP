@@ -2,7 +2,12 @@ package ru.alexeystarchikov.moneywallet
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
@@ -24,11 +29,12 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsReceiversBinding
 import ru.alexeystarchikov.moneywallet.databinding.ReceiverItemMenuBinding
 import ru.alexeystarchikov.moneywallet.dialogs.ReceiverDialogFragment
+import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
-import java.util.*
+import java.util.Locale
+import java.util.UUID
 
 @AndroidEntryPoint
 class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
@@ -87,7 +93,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
             lifecycleScope.launch {
                 repeatOnLifecycle(Lifecycle.State.STARTED) {
                     viewModel.receivers.collect {
-//                        adapter.setItems(it)
+                        adapter.setItems(it)
                         if (_currentId != null) {
                             val positionIndex = it.indexOfFirst { r -> r.id == _currentId }
                             if (positionIndex >= 0)
@@ -116,7 +122,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
         return false
     }
 
-    private fun edit(receiver: Receiver) {
+    private fun edit(receiver: ReceiverUiModel) {
         lifecycleScope.launch {
             ReceiverDialogFragment.edit(
                 parentFragmentManager,
@@ -126,7 +132,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
         }
     }
 
-    private fun delete(receiver: Receiver) {
+    private fun delete(receiver: ReceiverUiModel) {
         AlertDialog.Builder(requireContext())
             .setTitle(R.string.receiver_delete_title)
             .setMessage(
@@ -155,10 +161,10 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
     private class ReceiverHolder(
         inflater: LayoutInflater,
         parent: ViewGroup?,
-        onContextMenuHandler: (Receiver) -> Unit
+        onContextMenuHandler: (ReceiverUiModel) -> Unit
     ) : Holder(inflater.inflate(R.layout.list_item_receiver, parent, false)) {
         private val nameTextView: TextView = itemView.findViewById(R.id.receiver_name)
-        private lateinit var receiver: Receiver
+        private lateinit var receiver: ReceiverUiModel
 
         override fun bind(item: CustomItem) {
             receiver = (item as ReceiverItem).receiver
@@ -185,7 +191,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
     )
 
     private class ReceiverItem(
-        var receiver: Receiver
+        var receiver: ReceiverUiModel
     ) : CustomItem(receiver.name, false)
 
     private class ReceiverHeaderItem(
@@ -193,7 +199,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
     ) : CustomItem(title, true), StickyHeader
 
     private class ReceiversAdapter(
-        private val onContextMenuHandler: (Receiver) -> Unit
+        private val onContextMenuHandler: (ReceiverUiModel) -> Unit
     ) : ListAdapter<CustomItem, Holder>(callback), StickyHeaderHandler {
         companion object {
             val callback = object : DiffUtil.ItemCallback<CustomItem>() {
@@ -224,7 +230,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
             return if (item.isHeader) 1 else 0
         }
 
-        fun setItems(receivers: List<Receiver>) {
+        fun setItems(receivers: List<ReceiverUiModel>) {
             val newItems: MutableList<CustomItem> = ArrayList()
             var title: String? = null
             for (receiver in receivers) {
@@ -247,10 +253,10 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
     }
 
     class ReceiverMenuBottomSheetFragment(
-        private val receiver: Receiver
+        private val receiver: ReceiverUiModel
     ) : BottomSheetDialogFragment() {
-        var onEdit: ((Receiver) -> Unit)? = null
-        var onDelete: ((Receiver) -> Unit)? = null
+        var onEdit: ((ReceiverUiModel) -> Unit)? = null
+        var onDelete: ((ReceiverUiModel) -> Unit)? = null
 
         @SuppressLint("SetTextI18n")
         override fun onCreateView(
@@ -267,7 +273,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
             return binding.root
         }
 
-        private fun invoke(function: ((Receiver) -> Unit)?) {
+        private fun invoke(function: ((ReceiverUiModel) -> Unit)?) {
             lifecycleScope.launch {
                 delay(200)
                 function?.invoke(receiver)
@@ -276,7 +282,7 @@ class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
         }
 
         companion object {
-            fun newInstance(receiver: Receiver) = ReceiverMenuBottomSheetFragment(receiver)
+            fun newInstance(receiver: ReceiverUiModel) = ReceiverMenuBottomSheetFragment(receiver)
         }
     }
 
