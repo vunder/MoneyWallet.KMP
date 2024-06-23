@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.main_screen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -38,7 +39,7 @@ fun MainNavigation(
             }),
             deepLinks = listOf(navDeepLink { uriPattern = "mwapp://main/{tab}" })
         ) { backStackEntry ->
-            val mainViewModel = hiltViewModel<MainViewModel>()
+            val mainViewModel = hiltViewModel<MainViewModel>(backStackEntry)
             val dashboardVM = hiltViewModel<DashboardViewModel>()
             val scheduleVM = hiltViewModel<ScheduledTransactionsViewModel>()
             val budgetsVM = hiltViewModel<BudgetsViewModel>(backStackEntry)
@@ -61,9 +62,10 @@ fun MainNavigation(
 
         budgetsNavigation(navController = navController)
 
-        composable(route = "about") {
+        composable(route = "about") { backStackEntry ->
             val billingHelper = LocalBillingHelper.current
-            val mainViewModel = hiltViewModel<MainViewModel>()
+            val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
+            val mainViewModel = hiltViewModel<MainViewModel>(rootEntry)
             val isProVersion by mainViewModel.isProVersion.collectAsState()
             val proVersionStatus by mainViewModel.proVersionStatus.collectAsState()
 
