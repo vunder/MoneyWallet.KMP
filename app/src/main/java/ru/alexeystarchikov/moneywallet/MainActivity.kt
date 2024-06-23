@@ -89,6 +89,7 @@ class MainActivity : ComposableActivityBase() {
     private lateinit var subscriptionHelper: SubscriptionHelper
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private var isOnMainScreen = false
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -244,6 +245,9 @@ class MainActivity : ComposableActivityBase() {
         }
 
         EventsReceiver().subscribe<ReceiptInfo> { receipt ->
+            if (!isOnMainScreen)
+                return@subscribe
+
             if (receipt is ReceiptInfo.Error) {
                 AlertDialog.Builder(this)
                     .setTitle(R.string.qrcode_error)
@@ -280,6 +284,7 @@ class MainActivity : ComposableActivityBase() {
             lifecycleScope.launch {
                 navController.currentBackStackEntryFlow.collect {
                     Log.d("", "main-navigation=${it.destination.route}")
+                    isOnMainScreen = it.destination.route == "main"
                 }
             }
         }
