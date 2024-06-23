@@ -19,6 +19,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 
 fun startScanQrCode(activity: FragmentActivity) {
     val options = GmsBarcodeScannerOptions.Builder()
