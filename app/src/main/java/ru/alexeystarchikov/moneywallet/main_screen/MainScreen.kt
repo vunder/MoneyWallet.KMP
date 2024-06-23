@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
+import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
@@ -73,6 +74,7 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 fun MainScreen(
     navController: NavHostController,
     viewModel: MainViewModel,
+    scanViewModel: ScanQrCodeViewModel,
     dashboardViewModel: DashboardViewModel,
     scheduleViewModel: ScheduledTransactionsViewModel,
     budgetsViewModel: BudgetsViewModel,
@@ -156,7 +158,7 @@ fun MainScreen(
 
                         // QR Code scan
                         if (pagerState.currentPage == 0)
-                            ScanQrButtonComponent(viewModel)
+                            ScanQrButtonComponent(scanViewModel)
                         // Sync
                         SyncButtonComponent(viewModel)
                         // List/Groups for accounts

@@ -39,7 +39,6 @@ import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
@@ -124,7 +123,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                         PreferenceScreen.Synchronization -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
                         PreferenceScreen.Notifications -> navController.navigate(PrefsScreen.NotificationsScreen.route)
                         PreferenceScreen.Analytics -> navController.navigate(PrefsScreen.AnalyticsScreen.route)
-                        PreferenceScreen.AppAbout -> navController.navigate(PrefsScreen.AboutScreen.route)
+                        PreferenceScreen.AppAbout -> navController.navigate("about")
                         PreferenceScreen.Purchase -> {
                             if (viewModel.isProVersionValue)
                                 coroutineScope.launch {
@@ -575,29 +574,6 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 AnalyticsContent(Modifier.padding(innerPaddings))
-            }
-        }
-
-        composable(route = PrefsScreen.AboutScreen.route) {
-            val viewModel =
-                hiltViewModel<PreferencesViewModel>(navController.previousBackStackEntry!!)
-
-            PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_about),
-                onGoBack = { navController.navigateUp() }
-            ) { innerPaddings ->
-                val isProVersion by viewModel.isProVersion.collectAsState()
-                val proVersionStatus by viewModel.proVersionStatus.collectAsState()
-                val billingHelper = LocalBillingHelper.current
-
-                AppAboutContent(
-                    modifier = Modifier.padding(innerPaddings),
-                    isProVersion = isProVersion,
-                    purchaseStatus = proVersionStatus,
-                    isRussian = viewModel.isRussian,
-                    onRequestPurchase = { billingHelper.purchaseProVersion() },
-                    onRestorePurchase = { billingHelper.checkPurchase() }
-                )
             }
         }
 

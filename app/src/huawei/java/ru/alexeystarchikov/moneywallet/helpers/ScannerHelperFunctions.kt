@@ -13,8 +13,11 @@ import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.hmsscankit.ScanUtil
 import com.huawei.hms.ml.scan.HmsScan
 import com.huawei.hms.ml.scan.HmsScanAnalyzerOptions
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+
+private const val HMS_REQUEST_CODE_SCAN = 54321
 
 fun startScanQrCode(activity: FragmentActivity) {
     val options = HmsScanAnalyzerOptions.Creator()
@@ -22,7 +25,7 @@ fun startScanQrCode(activity: FragmentActivity) {
         .create()
     val scanRequest = ScanUtil.startScan(
         activity,
-        ScannerHelper.HMS_REQUEST_CODE_SCAN,
+        HMS_REQUEST_CODE_SCAN,
         options
     )
 
@@ -36,7 +39,7 @@ fun startScanQrCode(activity: FragmentActivity) {
                 if (it.all { x -> x.value }) {
                     ScanUtil.startScan(
                         activity,
-                        ScannerHelper.HMS_REQUEST_CODE_SCAN,
+                        HMS_REQUEST_CODE_SCAN,
                         options
                     )
                 } else {
@@ -55,6 +58,7 @@ fun startScanQrCode(activity: FragmentActivity) {
                 )
             )
         }
+
         ScanUtil.CAMERA_INIT_ERROR -> {
             Snackbar.make(
                 activity.findViewById(android.R.id.content),
@@ -65,12 +69,20 @@ fun startScanQrCode(activity: FragmentActivity) {
     }
 }
 
-fun onScanActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?, isProVersion: Boolean) {
-    if (resultCode == Activity.RESULT_OK && requestCode == ScannerHelper.HMS_REQUEST_CODE_SCAN) {
+fun onScanActivityResult(
+    activity: Activity,
+    requestCode: Int,
+    resultCode: Int,
+    data: Intent?,
+    isProVersion: Boolean
+) {
+    if (resultCode == Activity.RESULT_OK && requestCode == HMS_REQUEST_CODE_SCAN) {
         val obj: HmsScan? = data?.getParcelableExtra(ScanUtil.RESULT)
         if (obj != null) {
             if (!TextUtils.isEmpty(obj.getOriginalValue())) {
-                ScannerHelper.processScanResult(activity, obj.getOriginalValue())
+                if (obj.getOriginalValue().isNotBlank()) {
+                    GlobalBus.post(obj.getOriginalValue().parseReceipt(), retain = false)
+                }
             } else {
                 Snackbar.make(
                     activity.findViewById(android.R.id.content),

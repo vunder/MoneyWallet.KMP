@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.LaunchedEffect
@@ -20,9 +21,11 @@ import androidx.navigation.navArgument
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
@@ -72,6 +75,11 @@ fun NavGraphBuilder.transactionEditNavigation(
                 type = NavType.StringType
                 defaultValue = null
                 nullable = true
+            },
+            navArgument("qr") {
+                type = NavType.StringType
+                defaultValue = null
+                nullable = true
             }
         )
     ) { backStackEntry ->
@@ -81,12 +89,22 @@ fun NavGraphBuilder.transactionEditNavigation(
         val accountId = backStackEntry.arguments?.getString("account")?.toUUID()
 
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(backStackEntry)
-        if (!backStackEntry.savedStateHandle.contains("foo")) {
-            accountId?.let { transactionEditViewModel.setDefaultAccountId(it) }
-            backStackEntry.savedStateHandle["foo"] = true
-        }
+        val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
+        val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(rootEntry)
+
         transactionEditViewModel.setId(transactionId)
         transactionEditViewModel.setDuplicate(duplicate)
+
+        if (!backStackEntry.savedStateHandle.contains("foo")) {
+            accountId?.let { transactionEditViewModel.setDefaultAccountId(it) }
+            backStackEntry.arguments?.getString("qr")?.let {
+                if (it.isNotBlank()) {
+                    Log.d("", "Receipt info within TransactionNavigation $it")
+                    transactionEditViewModel.handleReceiptInfo(it.parseReceipt())
+                }
+            }
+            backStackEntry.savedStateHandle["foo"] = true
+        }
 
         val sourceAccount = transactionEditViewModel.sourceAccount.collectAsState(initial = null)
         val hasChanges = transactionEditViewModel.hasChanges.collectAsState()
@@ -99,6 +117,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
+            scanViewModel = scanViewModel,
             onAmountChangeRequest = { navController.navigate(TransactionEditScreen.AmountScreen.route) },
             onTransactionCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategoryTransactionSelectScreen.route) },
             onReceiverChangeRequest = { navController.navigate(TransactionEditScreen.ReceiverSelectScreen.route) },
