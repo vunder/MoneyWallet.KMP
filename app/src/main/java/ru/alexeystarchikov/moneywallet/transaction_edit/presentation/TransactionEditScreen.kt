@@ -41,6 +41,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
@@ -54,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 fun TransactionEditScreen(
     modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
+    mainViewModel: MainViewModel,
     onAmountChangeRequest: () -> Unit,
     onTransactionCategoryChangeRequest: () -> Unit,
     onReceiverChangeRequest: () -> Unit,
@@ -186,6 +188,7 @@ fun TransactionEditScreen(
                                 }
                             )
                         }
+
                         val canRemoveLocation by viewModel.canRemoveLocation.collectAsState()
                         if (canRemoveLocation) {
                             DropdownMenuItem(
@@ -196,6 +199,9 @@ fun TransactionEditScreen(
                                 }
                             )
                         }
+
+                        ScanQrCodeMenuItemComponent(mainViewModel)
+
                         if (pagerState.currentPage == 0) {
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(id = R.string.transaction_editor_reorder_fields)) },

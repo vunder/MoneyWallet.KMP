@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
@@ -81,6 +82,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         val accountId = backStackEntry.arguments?.getString("account")?.toUUID()
 
         val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(backStackEntry)
+        val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
+        val mainViewModel = hiltViewModel<MainViewModel>(rootEntry)
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             accountId?.let { transactionEditViewModel.setDefaultAccountId(it) }
             backStackEntry.savedStateHandle["foo"] = true
@@ -99,6 +102,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
+            mainViewModel = mainViewModel,
             onAmountChangeRequest = { navController.navigate(TransactionEditScreen.AmountScreen.route) },
             onTransactionCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategoryTransactionSelectScreen.route) },
             onReceiverChangeRequest = { navController.navigate(TransactionEditScreen.ReceiverSelectScreen.route) },
