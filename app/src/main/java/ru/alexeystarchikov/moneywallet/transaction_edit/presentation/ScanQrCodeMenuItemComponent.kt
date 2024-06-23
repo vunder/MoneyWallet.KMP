@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
+import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 
 @Composable
 fun ScanQrCodeMenuItemComponent(viewModel: ScanQrCodeViewModel) {
@@ -56,7 +57,7 @@ fun ScanQrCodeMenuItemComponent(viewModel: ScanQrCodeViewModel) {
 
     if (showQr) {
         DropdownMenuItem(
-            text = { stringResource(id = R.string.qrcode_scan) },
+            text = { ContextMenuText(stringResource(id = R.string.qrcode_scan)) },
             onClick = {
                 if (viewModel.isNotProVersion())
                     purchaseProForQrDialog = true
