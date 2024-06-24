@@ -16,16 +16,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
+import ru.alexeystarchikov.moneywallet.models.Project
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProjectsCatalogContent(
     modifier: Modifier = Modifier,
-    projects: ImmutableList<ProjectUiModel>,
+    projects: ImmutableList<Project>,
     onAddClick: () -> Unit,
-    onLongClick: (ProjectUiModel) -> Unit
+    onLongClick: (Project) -> Unit
 ) {
     Scaffold(
         modifier = modifier,
@@ -40,13 +42,15 @@ fun ProjectsCatalogContent(
                 Row(
                     modifier = modifier
                         .combinedClickable(onClick = {}, onLongClick = { onLongClick(it) })
-                        .padding(vertical = 12.dp)
+                        .padding(16.dp)
+                        .animateItem()
                 ) {
                     Text(
                         modifier = Modifier.weight(1f),
                         text = it.name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = 20.sp
+                        ),
                         maxLines = 1,
                         softWrap = false
                     )
