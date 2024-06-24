@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import android.util.Log
+import androidx.core.database.getStringOrNull
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -1063,7 +1064,7 @@ class TransactionEditViewModel1 @Inject constructor(
             val image = TransactionImageData.Image(
                 id = id,
                 data = readImage(id, cursor.getInt(1)),
-                note = cursor.getString(2)
+                note = cursor.getStringOrNull(2) ?: ""
             )
             images.add(image)
         }
