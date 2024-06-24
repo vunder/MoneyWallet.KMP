@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,24 +26,29 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CategoriesCatalogContent(
     modifier: Modifier = Modifier,
-    categories: ImmutableList<CategoryUiModel>
+    categories: ImmutableList<CategoryUiModel>,
+    onAddClick: () -> Unit,
+    onLongClick: (CategoryUiModel) -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier,
         floatingActionButton = {
-            FloatingActionButton(onClick = { /*TODO*/ }) {
+            FloatingActionButton(onClick = onAddClick) {
                 Icon(Icons.Default.Add, null)
             }
         }
     ) { contentPadding ->
         LazyColumn(modifier = Modifier.padding(contentPadding)) {
             items(items = categories, key = { it.id }) {
-                Row(modifier = Modifier
-                    .clickable {  }
-                    .padding(16.dp)) {
+                Row(
+                    modifier = Modifier
+                        .combinedClickable(onClick = {}, onLongClick = { onLongClick(it) })
+                        .padding(16.dp)
+                ) {
                     Text(
                         modifier = Modifier.weight(1f),
                         text = it.name,
@@ -58,6 +62,7 @@ fun CategoriesCatalogContent(
                         text = stringResource(id = if (isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
                         style = MaterialTheme.typography.bodyLarge.copy(
                             color = if (isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor,
+                            fontSize = 20.sp
                         )
                     )
                 }
@@ -71,7 +76,8 @@ fun CategoriesCatalogContent(
 private fun PreviewCategoriesCatalogContent() {
     AppTheme {
         CategoriesCatalogContent(
-            categories = persistentListOf()
+            categories = persistentListOf(),
+            onAddClick = {}
         )
     }
 }
