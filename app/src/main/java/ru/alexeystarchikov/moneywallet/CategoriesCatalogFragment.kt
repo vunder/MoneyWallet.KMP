@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -29,9 +32,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.CategoriesCatalogContent
+import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.CategoryBottomSheet
 import ru.alexeystarchikov.moneywallet.databinding.CategoryItemMenuBinding
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsCategoriesBinding
 import ru.alexeystarchikov.moneywallet.dialogs.CategoryDialogFragment
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -78,10 +83,22 @@ class CategoriesCatalogFragment : ComposableFragmentBase() {
 
     @Composable
     override fun ComposableContent() {
+        var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
+        if (selectedCategory != null) {
+            CategoryBottomSheet(
+                name = selectedCategory!!.sourceName,
+                onDismiss = { selectedCategory = null },
+                onEditClick = {},
+                onDeleteClick = {}
+            )
+        }
+
         val categories by viewModel.categories.collectAsState()
         CategoriesCatalogContent(
             modifier = Modifier,//.padding(16.dp),
-            categories = categories
+            categories = categories,
+            onAddClick = {},
+            onLongClick = { selectedCategory = it }
         )
     }
 
@@ -142,59 +159,6 @@ class CategoriesCatalogFragment : ComposableFragmentBase() {
             }
             .setCancelable(true)
             .show()
-    }
-
-    private class CategoryHolder(
-        inflater: LayoutInflater,
-        parent: ViewGroup?,
-        private val onContextMenuHandler: (Category) -> Unit
-    ) : RecyclerView.ViewHolder(inflater.inflate(R.layout.list_item_category, parent, false)) {
-        private val mNameTextView: TextView = itemView.findViewById(R.id.category_name)
-        private val mTypeTextView: TextView = itemView.findViewById(R.id.category_type)
-        private lateinit var category: Category
-
-        fun bind(category: Category) {
-            this.category = category
-            mNameTextView.text = category.name
-            mTypeTextView.setText(if (category.isIncome) R.string.category_type_income_short else R.string.category_type_expense_short)
-            mTypeTextView.setTextColor(
-                ContextCompat.getColor(
-                    itemView.context,
-                    (if (category.isIncome) R.color.amountPositive else R.color.amountNegative)
-                )
-            )
-        }
-
-        init {
-            itemView.setOnCreateContextMenuListener { _, _, _ -> onContextMenuHandler(category) }
-        }
-    }
-
-    private class CategoriesAdapter(
-        private val onContextMenuHandler: (Category) -> Unit
-    ) : ListAdapter<Category, CategoryHolder>(callback) {
-        companion object {
-            val callback = object : DiffUtil.ItemCallback<Category>() {
-                override fun areItemsTheSame(oldItem: Category, newItem: Category) =
-                    oldItem.id == newItem.id
-
-                override fun areContentsTheSame(oldItem: Category, newItem: Category) =
-                    oldItem.name == newItem.name
-                            && oldItem.isIncome == newItem.isIncome
-                            && oldItem.description == newItem.description
-                            && oldItem.fullName == newItem.fullName
-            }
-        }
-
-        override fun onBindViewHolder(holder: CategoryHolder, position: Int) {
-            val category = currentList[position]
-            holder.bind(category)
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryHolder {
-            val layoutInflater = LayoutInflater.from(parent.context)
-            return CategoryHolder(layoutInflater, parent, onContextMenuHandler)
-        }
     }
 
     class CategoryMenuBottomSheetFragment(

@@ -36,13 +36,14 @@ class CategoriesViewModel @Inject constructor(
         .map { list ->
             list.map {
                 modelFactory.from(
-                    Category(
+                    entity = Category(
                         id = it.id,
                         name = String(CharArray(5 * it.level).apply { fill(' ') }) + it.name,
                         isIncome = it.isIncome,
                         parentId = it.parentId,
                         fullName = it.fullName
-                    )
+                    ),
+                    sourceName = it.name
                 )
             }.toImmutableList()
         }
