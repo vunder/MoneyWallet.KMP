@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -124,15 +125,19 @@ fun EditProjectDialog(
                 scrollState = scrollState
             ) {
                 projects.forEach { project ->
-                    Text(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                parent = project
-                                expanded = false
-                            }
-                            .padding(16.dp),
-                        text = project?.name ?: stringResource(id = R.string.EmptyText),
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                text = project?.name ?: stringResource(id = R.string.EmptyText),
+                            )
+                        },
+                        onClick = {
+                            parent = project
+                            expanded = false
+                        }
                     )
                 }
             }

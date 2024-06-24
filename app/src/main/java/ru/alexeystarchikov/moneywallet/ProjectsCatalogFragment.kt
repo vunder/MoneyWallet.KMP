@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.catalogs_screen.projects.presentation.ProjectsCatalogContent
 import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment
@@ -21,10 +22,10 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 class ProjectsCatalogFragment : ComposableFragmentBase() {
     private val viewModel: ProjectsViewModel by activityViewModels()
 
-
     @Composable
     override fun ComposableContent() {
         val projects by viewModel.projectsTree.collectAsState()
+        val extendedProjects = remember(projects) { (listOf(null) + projects).toImmutableList() }
 
         var newProjectDialog by remember { mutableStateOf(false) }
         if (newProjectDialog) {
@@ -32,7 +33,7 @@ class ProjectsCatalogFragment : ComposableFragmentBase() {
                 n = "",
                 d = "",
                 p = null,
-                projects = projects,
+                projects = extendedProjects,
                 onConfirm = { name, description, parent ->
                     viewModel.add(name, description, parent)
                     newProjectDialog = false
