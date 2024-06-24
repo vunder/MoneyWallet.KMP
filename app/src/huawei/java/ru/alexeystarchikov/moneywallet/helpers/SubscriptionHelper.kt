@@ -211,6 +211,10 @@ class SubscriptionHelper(
                 Toast.makeText(weakActivity?.get(), "No data", Toast.LENGTH_LONG).show()
                 return
             }
+            if (weakActivity?.get() == null) {
+                return
+            }
+
             val purchaseResultInfo =
                 Iap.getIapClient(weakActivity?.get()).parsePurchaseResultInfoFromIntent(data)
             val inAppPurchaseData = purchaseResultInfo.inAppPurchaseData

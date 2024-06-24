@@ -64,6 +64,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                     && throwable !is RuStoreConnectionTimeout
                     && throwable !is RuStoreNotInstalledException
                     && throwable !is RuStoreUserUnauthorizedException
+                    && throwable !is RuStoreOutdatedException
                 )
                     CrashesHelper.logError(throwable, "RuStore.getAppUpdateInfo")
             }
