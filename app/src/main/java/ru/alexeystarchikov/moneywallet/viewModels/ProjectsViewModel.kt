@@ -72,15 +72,17 @@ class ProjectsViewModel @Inject constructor(
     }
 
     fun delete(item: Project) {
-        val dbProject = database.projectDao[item.id]
-        if (dbProject != null) {
-            val parent =
-                if (dbProject.parentId != null) database.projectDao[dbProject.parentId] else null
-            updateFullNameOnDelete(dbProject, parent)
-            //Удаляем проект из базы
-            database.projectDao.delete(dbProject)
+        database.runInTransaction {
+            val dbProject = database.projectDao[item.id]
+            if (dbProject != null) {
+                val parent =
+                    if (dbProject.parentId != null) database.projectDao[dbProject.parentId] else null
+                updateFullNameOnDelete(dbProject, parent)
+                // Удаляем проект из базы
+                database.projectDao.delete(dbProject)
+            }
+            GlobalBus.post(DataChangeNotification("Project", dbProject))
         }
-        GlobalBus.post(DataChangeNotification("Project", dbProject))
     }
 
     fun setLastUsedProjectId(value: UUID) {
