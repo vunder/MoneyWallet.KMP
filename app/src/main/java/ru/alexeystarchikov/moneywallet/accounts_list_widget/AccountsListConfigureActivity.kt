@@ -94,6 +94,7 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
                 if (json.isNotBlank()) {
                     val accounts = Json.decodeFromString<List<AccountModel>>(json)
                     selectedItems.addAll(accounts.map { it.id.toUUID() })
+                    viewModel.setSelectedItems(selectedItems)
                 }
             }
         }
