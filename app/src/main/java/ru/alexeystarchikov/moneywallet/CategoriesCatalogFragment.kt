@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.activityViewModels
@@ -19,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.dialogs.CategoryDialogFragment
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditCategoryDialog
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 
 @AndroidEntryPoint
@@ -27,6 +29,33 @@ class CategoriesCatalogFragment : ComposableFragmentBase() {
 
     @Composable
     override fun ComposableContent() {
+        val categories by viewModel.categories.collectAsState()
+
+        var category2Edit by remember { mutableStateOf<Category?>(null) }
+        if (category2Edit != null) {
+            EditCategoryDialog(
+                n = category2Edit!!.name,
+                d = category2Edit!!.description ?: "",
+                i = category2Edit!!.isIncome,
+                p = category2Edit?.parentId?.let { categories.firstOrNull { it.id == category2Edit!!.parentId } },
+                categories = categories,
+                onConfirm = { name, description, isIncome, parent ->
+                    viewModel.update(
+                        Category(
+                            id = category2Edit!!.id,
+                            name = name,
+                            isIncome = isIncome,
+                            description = description.ifBlank { null },
+                            fullName = if (parent == null) name else parent.fullName + ":" + name,
+                            parentId = parent?.id
+                        )
+                    )
+                    category2Edit = null
+                },
+                onDismiss = { category2Edit = null }
+            )
+        }
+
         var category2Delete by remember { mutableStateOf<CategoryUiModel?>(null) }
         if (category2Delete != null) {
             CategoryDeleteDialog(
@@ -40,13 +69,16 @@ class CategoriesCatalogFragment : ComposableFragmentBase() {
         }
 
         var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
+        val coroutineScope = rememberCoroutineScope()
         if (selectedCategory != null) {
             CategoryBottomSheet(
                 name = selectedCategory!!.sourceName,
                 onDismiss = { selectedCategory = null },
                 onEditClick = {
-                    edit(Category(id = selectedCategory!!.id))
-                    selectedCategory = null
+                    coroutineScope.launch {
+                        category2Edit = viewModel.getCategory(selectedCategory!!.id)
+                        selectedCategory = null
+                    }
                 },
                 onDeleteClick = {
                     category2Delete = selectedCategory
@@ -55,7 +87,6 @@ class CategoriesCatalogFragment : ComposableFragmentBase() {
             )
         }
 
-        val categories by viewModel.categories.collectAsState()
         CategoriesCatalogContent(
             modifier = Modifier,//.padding(16.dp),
             categories = categories,
@@ -78,13 +109,6 @@ class CategoriesCatalogFragment : ComposableFragmentBase() {
     private fun addCategory() {
         lifecycleScope.launch {
             CategoryDialogFragment.edit(parentFragmentManager, emptyGuid()).collect()
-        }
-    }
-
-    private fun edit(category: Category) {
-        lifecycleScope.launch {
-            CategoryDialogFragment.edit(parentFragmentManager, category.id)
-                .collect { }
         }
     }
 

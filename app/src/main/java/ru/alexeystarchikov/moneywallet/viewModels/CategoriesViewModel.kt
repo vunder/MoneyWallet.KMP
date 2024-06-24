@@ -71,6 +71,8 @@ class CategoriesViewModel @Inject constructor(
     fun setQuery(text: String) =
         query.update { text }
 
+    fun getCategory(id: UUID) = database.categoryDao[id]
+
     fun update(category: Category) {
         database.runInTransaction {
             val sourceCategory = database.categoryDao[category.id]
