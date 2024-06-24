@@ -204,6 +204,7 @@ fun TransactionEditParametersContent(
             }
             Spacer(modifier = Modifier.size(8.dp))
         }
+        Spacer(modifier = Modifier.size(110.dp))
     }
 }
 

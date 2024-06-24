@@ -56,7 +56,8 @@ fun ReceiverComponent(
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    softWrap = false
                 )
             }
             IconButton(onClick = onClear, colors = IconButtonDefaults.iconButtonColors()) {

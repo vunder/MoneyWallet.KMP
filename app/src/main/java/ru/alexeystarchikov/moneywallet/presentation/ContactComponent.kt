@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -8,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
@@ -29,7 +31,13 @@ fun ContactComponent(
         suggestions = suggestions.value,
         onQuery = { it.contains(value.value, ignoreCase = true) },
         onItemClick = onChange,
-        itemContent = { Text(it) }
+        itemContent = {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 18.sp
+            )
+        }
     )
 //    TextField(
 //        modifier = modifier,

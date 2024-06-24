@@ -56,7 +56,8 @@ fun CategoryComponent(
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    softWrap = false
                 )
             }
             IconButton(onClick = onClear, colors = IconButtonDefaults.iconButtonColors()) {
@@ -75,6 +76,6 @@ fun CategoryComponent(
 @Composable
 private fun PreviewCategoryComponent() {
     AppTheme {
-        CategoryComponent("", {}, {})
+        CategoryComponent("Category1:New child category2:Some other category3", {}, {})
     }
 }
