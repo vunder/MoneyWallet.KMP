@@ -1,289 +1,97 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.annotation.SuppressLint
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
-import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.SearchView
-import androidx.core.view.MenuProvider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
-import com.brandongogetap.stickyheaders.StickyLayoutManager
-import com.brandongogetap.stickyheaders.exposed.StickyHeader
-import com.brandongogetap.stickyheaders.exposed.StickyHeaderHandler
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsReceiversBinding
-import ru.alexeystarchikov.moneywallet.databinding.ReceiverItemMenuBinding
-import ru.alexeystarchikov.moneywallet.dialogs.ReceiverDialogFragment
+import ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.presentation.ReceiverBottomSheet
+import ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.presentation.ReceiverDeleteDialog
+import ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.presentation.ReceiversCatalogContent
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
-import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
-import java.util.Locale
-import java.util.UUID
 
 @AndroidEntryPoint
-class ReceiversCatalogFragment : FragmentBase(), MenuProvider {
+class ReceiversCatalogFragment : ComposableFragmentBase() {
     private val viewModel: ReceiversViewModel by activityViewModels()
-    private var _binding: FragmentCatalogsReceiversBinding? = null
-    private val binding get() = _binding!!
-    private var _currentId: UUID? = null
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        // Inflate the layout for this fragment
-        _binding = FragmentCatalogsReceiversBinding.inflate(inflater, container, false)
-        val receiversAdapter = ReceiversAdapter { receiver ->
-            requireActivity().supportFragmentManager.let {
-                ReceiverMenuBottomSheetFragment.newInstance(receiver).apply {
-                    onEdit = ::edit
-                    onDelete = ::delete
-                    show(it, tag)
+    @Composable
+    override fun ComposableContent() {
+        val receivers by viewModel.receivers.collectAsState()
+
+        var newReceiverDialog by remember { mutableStateOf(false) }
+        if (newReceiverDialog) {
+            EditReceiverDialog(
+                n = "",
+                d = "",
+                onConfirm = { name, description ->
+                    viewModel.add(name, description)
+                    newReceiverDialog = false
+                },
+                onDismiss = { newReceiverDialog = false })
+        }
+
+        var receiver2Edit by remember { mutableStateOf<Receiver?>(null) }
+        if (receiver2Edit != null) {
+            EditReceiverDialog(
+                n = receiver2Edit!!.name,
+                d = receiver2Edit!!.description ?: "",
+                onConfirm = { name, description ->
+                    viewModel.update(
+                        id = receiver2Edit!!.id,
+                        name = name,
+                        description = description
+                    )
+                    receiver2Edit = null
+                },
+                onDismiss = { receiver2Edit = null }
+            )
+        }
+
+        var receiver2Delete by remember { mutableStateOf<ReceiverUiModel?>(null) }
+        if (receiver2Delete != null) {
+            ReceiverDeleteDialog(
+                name = receiver2Delete!!.name,
+                onDismiss = { receiver2Delete = null },
+                onConfirm = {
+                    viewModel.delete(receiver2Delete!!)
+                    receiver2Delete = null
                 }
-            }
-        }
-        val stickyLayoutManager = StickyLayoutManager(context, receiversAdapter).apply {
-            elevateHeaders(true)
-        }
-        with(binding.receiverRecyclerView) {
-            layoutManager = stickyLayoutManager
-            adapter = receiversAdapter
-            addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE) _binding?.receiversAddReceiver?.show()
-                    super.onScrollStateChanged(recyclerView, newState)
-                }
-
-                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                    if (dy > 0 || dy < 0 && binding.receiversAddReceiver.isShown) _binding?.receiversAddReceiver?.hide()
-                }
-            })
-        }
-        binding.receiversAddReceiver.setOnClickListener {
-            lifecycleScope.launch {
-                ReceiverDialogFragment.edit(parentFragmentManager, emptyGuid()).collect {}
-            }
+            )
         }
 
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
-        (binding.receiverRecyclerView.adapter as? ReceiversAdapter)?.let { adapter ->
-            lifecycleScope.launch {
-                repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    viewModel.receivers.collect {
-                        adapter.setItems(it)
-                        if (_currentId != null) {
-                            val positionIndex = it.indexOfFirst { r -> r.id == _currentId }
-                            if (positionIndex >= 0)
-                                binding.receiverRecyclerView.smoothScrollToPosition(positionIndex)
-                            _currentId = null
-                        }
+        var selectedReceiver by remember { mutableStateOf<ReceiverUiModel?>(null) }
+        val coroutineScope = rememberCoroutineScope()
+        if (selectedReceiver != null) {
+            ReceiverBottomSheet(
+                name = selectedReceiver!!.name,
+                onDismiss = { selectedReceiver = null },
+                onEditClick = {
+                    coroutineScope.launch {
+                        receiver2Edit = viewModel.getReceiver(selectedReceiver!!.id)
+                        selectedReceiver = null
                     }
+                },
+                onDeleteClick = {
+                    receiver2Delete = selectedReceiver
+                    selectedReceiver = null
                 }
-            }
-        }
-    }
-
-    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-        menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
-        val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                searchView.collectLatestChange { searchText: String ->
-                    viewModel.setQuery(searchText)
-                }
-            }
-        }
-    }
-
-    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        return false
-    }
-
-    private fun edit(receiver: ReceiverUiModel) {
-        lifecycleScope.launch {
-            ReceiverDialogFragment.edit(
-                parentFragmentManager,
-                receiver.id
             )
-                .collect { _currentId = it?.id }
-        }
-    }
-
-    private fun delete(receiver: ReceiverUiModel) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.receiver_delete_title)
-            .setMessage(
-                getString(
-                    R.string.receiver_delete_message,
-                    receiver.name
-                )
-            )
-            .setNegativeButton(R.string.dialog_no, null)
-            .setPositiveButton(R.string.receiver_delete_button_yes) { _, _ ->
-                viewModel.delete(receiver)
-            }
-            .setCancelable(true)
-            .show()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    private open class Holder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        open fun bind(item: CustomItem) {}
-    }
-
-    private class ReceiverHolder(
-        inflater: LayoutInflater,
-        parent: ViewGroup?,
-        onContextMenuHandler: (ReceiverUiModel) -> Unit
-    ) : Holder(inflater.inflate(R.layout.list_item_receiver, parent, false)) {
-        private val nameTextView: TextView = itemView.findViewById(R.id.receiver_name)
-        private lateinit var receiver: ReceiverUiModel
-
-        override fun bind(item: CustomItem) {
-            receiver = (item as ReceiverItem).receiver
-            nameTextView.text = item.title
         }
 
-        init {
-            itemView.setOnCreateContextMenuListener { _, _, _ -> onContextMenuHandler(receiver) }
-        }
-    }
-
-    private class ReceiverHeaderHolder(inflater: LayoutInflater, parent: ViewGroup?) :
-        Holder(inflater.inflate(R.layout.list_item_receiver_header, parent, false)) {
-        private val nameTextView: TextView = itemView.findViewById(R.id.receiver_name)
-
-        override fun bind(item: CustomItem) {
-            nameTextView.text = item.title
-        }
-    }
-
-    private open class CustomItem(
-        var title: String? = null,
-        var isHeader: Boolean = false
-    )
-
-    private class ReceiverItem(
-        var receiver: ReceiverUiModel
-    ) : CustomItem(receiver.name, false)
-
-    private class ReceiverHeaderItem(
-        title: String
-    ) : CustomItem(title, true), StickyHeader
-
-    private class ReceiversAdapter(
-        private val onContextMenuHandler: (ReceiverUiModel) -> Unit
-    ) : ListAdapter<CustomItem, Holder>(callback), StickyHeaderHandler {
-        companion object {
-            val callback = object : DiffUtil.ItemCallback<CustomItem>() {
-                override fun areItemsTheSame(oldItem: CustomItem, newItem: CustomItem) =
-                    oldItem == newItem
-
-                override fun areContentsTheSame(oldItem: CustomItem, newItem: CustomItem) =
-                    oldItem.isHeader == newItem.isHeader && oldItem.title == newItem.title
-            }
-        }
-
-        override fun onBindViewHolder(holder: Holder, position: Int) {
-            val item = currentList[position]
-            holder.bind(item)
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-            val layoutInflater = LayoutInflater.from(parent.context)
-            return if (viewType == 0) ReceiverHolder(
-                layoutInflater,
-                parent,
-                onContextMenuHandler
-            ) else ReceiverHeaderHolder(layoutInflater, parent)
-        }
-
-        override fun getItemViewType(position: Int): Int {
-            val item = currentList[position]
-            return if (item.isHeader) 1 else 0
-        }
-
-        fun setItems(receivers: List<ReceiverUiModel>) {
-            val newItems: MutableList<CustomItem> = ArrayList()
-            var title: String? = null
-            for (receiver in receivers) {
-                val tmpTitle = getTitle(receiver.name)
-                if (title != tmpTitle) {
-                    title = tmpTitle
-                    newItems.add(ReceiverHeaderItem(title))
-                }
-                newItems.add(ReceiverItem(receiver))
-            }
-            submitList(newItems)
-        }
-
-        override fun getAdapterData(): List<*> = currentList
-
-        private fun getTitle(name: String): String {
-            val letter = name.trim { it <= ' ' }.substring(0, 1).uppercase(Locale.ROOT)[0]
-            return if (Character.isLetter(letter)) letter.toString() else "#"
-        }
-    }
-
-    class ReceiverMenuBottomSheetFragment(
-        private val receiver: ReceiverUiModel
-    ) : BottomSheetDialogFragment() {
-        var onEdit: ((ReceiverUiModel) -> Unit)? = null
-        var onDelete: ((ReceiverUiModel) -> Unit)? = null
-
-        @SuppressLint("SetTextI18n")
-        override fun onCreateView(
-            inflater: LayoutInflater,
-            container: ViewGroup?,
-            savedInstanceState: Bundle?
-        ): View {
-            val binding = ReceiverItemMenuBinding.inflate(inflater, container, false)
-
-            binding.name.text = receiver.name
-            binding.edit.setOnClickListener { invoke(onEdit) }
-            binding.delete.setOnClickListener { invoke(onDelete) }
-
-            return binding.root
-        }
-
-        private fun invoke(function: ((ReceiverUiModel) -> Unit)?) {
-            lifecycleScope.launch {
-                delay(200)
-                function?.invoke(receiver)
-                dismissAllowingStateLoss()
-            }
-        }
-
-        companion object {
-            fun newInstance(receiver: ReceiverUiModel) = ReceiverMenuBottomSheetFragment(receiver)
-        }
+        ReceiversCatalogContent(
+            receivers = receivers,
+            onAddClick = { newReceiverDialog = true },
+            onLongClick = { selectedReceiver = it }
+        )
     }
 
     companion object {

@@ -1,15 +1,18 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -18,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -46,6 +50,7 @@ class ReceiversViewModel @Inject constructor(
                 ReceiverUiModel.SimpleReceiverUiModel(it.id, it.name)
             }.toImmutableList()
         }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
     val closestReceivers = query
         .filter { it.isBlank() }
@@ -55,7 +60,10 @@ class ReceiversViewModel @Inject constructor(
             if (location == null)
                 return@map persistentListOf<ReceiverUiModel>()
 
-            return@map database.receiverDao.getClosestReceivers(location.latitude, location.longitude)
+            return@map database.receiverDao.getClosestReceivers(
+                location.latitude,
+                location.longitude
+            )
                 .map {
                     val distance = getDistanceInMeters(
                         it.latitude,
@@ -89,6 +97,18 @@ class ReceiversViewModel @Inject constructor(
         database.receiverDao.add(receiver)
         GlobalBus.post(DataChangeNotification("Receiver", receiver))
         return receiver
+    }
+
+    fun getReceiver(id: UUID) = database.receiverDao[id]
+
+    fun update(id: UUID, name: String, description: String) {
+        val receiver = Receiver(
+            id = id,
+            name = name,
+            description = description.ifBlank { null }
+        )
+        database.receiverDao.update(receiver)
+        GlobalBus.post(DataChangeNotification("Receiver", receiver))
     }
 
     fun delete(receiver: ReceiverUiModel) {
