@@ -1,21 +1,52 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.*
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
 class CategoriesViewModel @Inject constructor(
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val modelFactory: CategoryUiModelFactory
 ) : ViewModel() {
     private val query = MutableStateFlow("")
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val categories = query.map { it.trim() }
+        .flatMapLatest { query ->
+            database.categoryDao.getStructured().map { filterCategories(it, query) }
+        }
+        .map { list ->
+            list.map {
+                modelFactory.from(
+                    Category(
+                        id = it.id,
+                        name = String(CharArray(5 * it.level).apply { fill(' ') }) + it.name,
+                        isIncome = it.isIncome,
+                        parentId = it.parentId,
+                        fullName = it.fullName
+                    )
+                )
+            }.toImmutableList()
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
     val categoriesTree: Flow<List<Category>>
         get() = query.map { it.trim() }

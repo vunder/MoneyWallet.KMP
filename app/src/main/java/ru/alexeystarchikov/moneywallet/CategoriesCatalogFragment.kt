@@ -7,6 +7,12 @@ import android.view.*
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.SearchView
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.activityViewModels
@@ -22,6 +28,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.CategoriesCatalogContent
 import ru.alexeystarchikov.moneywallet.databinding.CategoryItemMenuBinding
 import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsCategoriesBinding
 import ru.alexeystarchikov.moneywallet.dialogs.CategoryDialogFragment
@@ -32,76 +39,85 @@ import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import java.util.*
 
 @AndroidEntryPoint
-class CategoriesCatalogFragment : FragmentBase(), MenuProvider {
+class CategoriesCatalogFragment : ComposableFragmentBase() {
     private val viewModel: CategoriesViewModel by activityViewModels()
     private var _binding: FragmentCatalogsCategoriesBinding? = null
     private val binding get() = _binding!!
     private var _currentId: UUID? = null
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentCatalogsCategoriesBinding.inflate(inflater, container, false)
+//    override fun onCreateView(
+//        inflater: LayoutInflater, container: ViewGroup?,
+//        savedInstanceState: Bundle?
+//    ): View {
+//        _binding = FragmentCatalogsCategoriesBinding.inflate(inflater, container, false)
+//
+//        binding.recyclerView.layoutManager = LinearLayoutManager(context)
+//        binding.recyclerView.adapter = CategoriesAdapter { category ->
+//            requireActivity().supportFragmentManager.let {
+//                CategoryMenuBottomSheetFragment.newInstance(category).apply {
+//                    onEdit = ::edit
+//                    onDelete = ::delete
+//                    show(it, tag)
+//                }
+//            }
+//        }
+//        binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+//            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+//                if (newState == RecyclerView.SCROLL_STATE_IDLE) _binding?.addCategory?.show()
+//                super.onScrollStateChanged(recyclerView, newState)
+//            }
+//
+//            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+//                if (dy > 0 || dy < 0 && binding.addCategory.isShown) _binding?.addCategory?.hide()
+//            }
+//        })
+//        binding.addCategory.setOnClickListener { addCategory() }
+//
+//        return binding.root
+//    }
 
-        binding.recyclerView.layoutManager = LinearLayoutManager(context)
-        binding.recyclerView.adapter = CategoriesAdapter { category ->
-            requireActivity().supportFragmentManager.let {
-                CategoryMenuBottomSheetFragment.newInstance(category).apply {
-                    onEdit = ::edit
-                    onDelete = ::delete
-                    show(it, tag)
-                }
-            }
-        }
-        binding.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) _binding?.addCategory?.show()
-                super.onScrollStateChanged(recyclerView, newState)
-            }
-
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                if (dy > 0 || dy < 0 && binding.addCategory.isShown) _binding?.addCategory?.hide()
-            }
-        })
-        binding.addCategory.setOnClickListener { addCategory() }
-
-        return binding.root
+    @Composable
+    override fun ComposableContent() {
+        val categories by viewModel.categories.collectAsState()
+        CategoriesCatalogContent(
+            modifier = Modifier,//.padding(16.dp),
+            categories = categories
+        )
     }
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
+//    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+//        super.onViewCreated(view, savedInstanceState)
+//
+//        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
+//        viewLifecycleOwner.lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+//                viewModel.categoriesTree.collect {
+//                    (binding.recyclerView.adapter as? CategoriesAdapter)?.submitList(it)
+//                    if (_currentId != null) {
+//                        val positionIndex = it.indexOfFirst { c -> c.id == _currentId }
+//                        if (positionIndex >= 0)
+//                            binding.recyclerView.smoothScrollToPosition(positionIndex)
+//                        _currentId = null
+//                    }
+//                }
+//            }
+//        }
+//    }
 
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                viewModel.categoriesTree.collect {
-                    (binding.recyclerView.adapter as? CategoriesAdapter)?.submitList(it)
-                    if (_currentId != null) {
-                        val positionIndex = it.indexOfFirst { c -> c.id == _currentId }
-                        if (positionIndex >= 0)
-                            binding.recyclerView.smoothScrollToPosition(positionIndex)
-                        _currentId = null
-                    }
-                }
-            }
-        }
-    }
+//    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+//        menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
+//        val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
+//
+//        lifecycleScope.launch {
+//            repeatOnLifecycle(Lifecycle.State.STARTED) {
+//                searchView.collectLatestChange { viewModel.setQuery(it) }
+//            }
+//        }
+//    }
 
-    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-        menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
-        val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
-
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                searchView.collectLatestChange { viewModel.setQuery(it) }
-            }
-        }
-    }
-
-    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        return false
-    }
+//    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+//        return false
+//    }
 
     private fun addCategory() {
         lifecycleScope.launch {
