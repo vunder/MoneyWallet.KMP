@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -81,15 +82,17 @@ class CategoriesViewModel @Inject constructor(
         }
     }
 
-    fun delete(category: Category) {
+    fun delete(id: UUID) {
         database.runInTransaction {
-            val dbCategory = database.categoryDao[category.id] ?: return@runInTransaction
-            val parent =
-                if (dbCategory.parentId != null) database.categoryDao[dbCategory.parentId] else null
+            val dbCategory = database.categoryDao[id] ?: return@runInTransaction
+            val parent = if (dbCategory.parentId != null)
+                database.categoryDao[dbCategory.parentId]
+            else
+                null
             updateFullNameOnDelete(dbCategory, parent)
-            //Удаляем категорию из базы
+            // Удаляем категорию из базы
             database.categoryDao.delete(dbCategory)
-            GlobalBus.post(DataChangeNotification("Category", category))
+            GlobalBus.post(DataChangeNotification("Category", dbCategory))
         }
     }
 
