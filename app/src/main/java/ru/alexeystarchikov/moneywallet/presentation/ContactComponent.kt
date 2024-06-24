@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
@@ -34,17 +33,11 @@ fun ContactComponent(
         itemContent = {
             Text(
                 text = it,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 18.sp
+                style = MaterialTheme.typography.bodyLarge,
+                softWrap = false
             )
         }
     )
-//    TextField(
-//        modifier = modifier,
-//        label = { Text(stringResource(id = R.string.ContactText)) },
-//        value = value,
-//        onValueChange = onChange
-//    )
 }
 
 @PreviewLightDark
