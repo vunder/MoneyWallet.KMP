@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import javax.inject.Inject
 
+@Stable
 @HiltViewModel
 class ScanQrCodeViewModel @Inject constructor(
     private val applicationPreferenceAccessor: ApplicationPreferenceAccessor,
