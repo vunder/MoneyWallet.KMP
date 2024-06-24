@@ -1,36 +1,30 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
 import android.view.KeyEvent
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.dp
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> AutoCompleteTextField(
     label: String,
@@ -49,71 +43,65 @@ fun <T> AutoCompleteTextField(
     val filteredSuggestions = remember(value.value) {
         suggestions.filter { onQuery(it) }
     }
-    var opened by remember { mutableStateOf(false) }
-    val lazyListState = rememberLazyListState()
-    val view = LocalView.current
+    val (allowExpanded, setExpanded) = remember { mutableStateOf(false) }
+    val expanded = allowExpanded && filteredSuggestions.isNotEmpty() && value.value.isNotBlank()
 
-    LazyColumn(
-        state = lazyListState,
-        modifier = modifier
-            .animateContentSize()
-            .heightIn(max = TextFieldDefaults.MinHeight * 6)
+    ExposedDropdownMenuBox(
+        modifier = modifier,
+        expanded = expanded,
+        onExpandedChange = setExpanded
     ) {
-        item {
-            TextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onKeyEvent {
-                        if ((it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER
-                                    || it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) && onPressEnter != null
-                        ) {
-                            onPressEnter.invoke()
-                            true
-                        } else
-                            false
-                    },
-                label = { Text(text = label) },
-                value = value.value,
-                onValueChange = {
-                    opened = view.isFocused
-                    onValueChange(it)
+        TextField(
+            modifier = Modifier
+                .menuAnchor(MenuAnchorType.PrimaryEditable)
+                .fillMaxWidth()
+                .onKeyEvent {
+                    if ((it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER
+                                || it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) && onPressEnter != null
+                    ) {
+                        onPressEnter.invoke()
+                        true
+                    } else
+                        false
                 },
-                singleLine = true,
-                keyboardOptions = keyboardOptions,
-                isError = hasError,
-                supportingText = if (hasError)
-                    { -> Text(text = errorText) }
-                else
-                    null,
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
-                ),
-                trailingIcon = {
-                    val hasClear by remember(value) {
-                        derivedStateOf { value.value.isNotEmpty() }
-                    }
-                    if (hasClear) {
-                        IconButton(onClick = { onValueChange("") }) {
-                            Icon(Icons.Default.Clear, null)
-                        }
+            label = { Text(text = label) },
+            value = value.value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            keyboardOptions = keyboardOptions,
+            isError = hasError,
+            supportingText = if (hasError)
+                { -> Text(text = errorText) }
+            else
+                null,
+            colors = ExposedDropdownMenuDefaults.textFieldColors().copy(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent
+            ),
+            trailingIcon = {
+                val hasClear by remember(value) {
+                    derivedStateOf { value.value.isNotEmpty() }
+                }
+                if (hasClear) {
+                    IconButton(onClick = { onValueChange("") }) {
+                        Icon(Icons.Default.Clear, null)
                     }
                 }
-            )
-        }
-        if (opened && filteredSuggestions.isNotEmpty()) {
-            items(filteredSuggestions) { item ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            opened = false
-                            onItemClick(item)
-                        }
-                        .padding(vertical = 4.dp)
-                ) {
-                    itemContent(item)
-                }
+            }
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { setExpanded(false) }
+        ) {
+            filteredSuggestions.forEach { item ->
+                DropdownMenuItem(
+                    text = { itemContent(item) },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                    onClick = {
+                        setExpanded(false)
+                        onItemClick(item)
+                    }
+                )
             }
         }
     }
