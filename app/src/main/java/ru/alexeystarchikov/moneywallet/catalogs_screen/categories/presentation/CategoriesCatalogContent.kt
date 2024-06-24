@@ -48,6 +48,7 @@ fun CategoriesCatalogContent(
                     modifier = Modifier
                         .combinedClickable(onClick = {}, onLongClick = { onLongClick(it) })
                         .padding(16.dp)
+                        .animateItem()
                 ) {
                     Text(
                         modifier = Modifier.weight(1f),

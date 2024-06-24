@@ -9,16 +9,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.CategoriesCatalogContent
 import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.CategoryBottomSheet
 import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.CategoryDeleteDialog
-import ru.alexeystarchikov.moneywallet.dialogs.CategoryDialogFragment
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditCategoryDialog
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
@@ -30,6 +26,27 @@ class CategoriesCatalogFragment : ComposableFragmentBase() {
     @Composable
     override fun ComposableContent() {
         val categories by viewModel.categories.collectAsState()
+
+        var newCategoryDialog by remember { mutableStateOf(false) }
+        if (newCategoryDialog) {
+            EditCategoryDialog(
+                n = "",
+                d = "",
+                i = null,
+                p = null,
+                categories = categories,
+                onConfirm = { name, description, isIncome, parent ->
+                    viewModel.add(
+                        name = name,
+                        description = description,
+                        income = isIncome,
+                        parent = parent
+                    )
+                    newCategoryDialog = false
+                },
+                onDismiss = { newCategoryDialog = false }
+            )
+        }
 
         var category2Edit by remember { mutableStateOf<Category?>(null) }
         if (category2Edit != null) {
@@ -90,7 +107,7 @@ class CategoriesCatalogFragment : ComposableFragmentBase() {
         CategoriesCatalogContent(
             modifier = Modifier,//.padding(16.dp),
             categories = categories,
-            onAddClick = { addCategory() },
+            onAddClick = { newCategoryDialog = true },
             onLongClick = { selectedCategory = it }
         )
     }
@@ -105,12 +122,6 @@ class CategoriesCatalogFragment : ComposableFragmentBase() {
 //            }
 //        }
 //    }
-
-    private fun addCategory() {
-        lifecycleScope.launch {
-            CategoryDialogFragment.edit(parentFragmentManager, emptyGuid()).collect()
-        }
-    }
 
     companion object {
         fun newInstance(): CategoriesCatalogFragment =

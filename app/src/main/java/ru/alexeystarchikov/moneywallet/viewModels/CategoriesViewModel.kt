@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.update
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -71,13 +72,30 @@ class CategoriesViewModel @Inject constructor(
     fun setQuery(text: String) =
         query.update { text }
 
+    fun add(
+        name: String,
+        description: String,
+        income: Boolean,
+        parent: CategoryUiModel?
+    ) {
+        val category = Category(
+            name = name,
+            description = description.ifBlank { null },
+            isIncome = income,
+            fullName = if (parent != null) "${parent.fullName}:$name" else name,
+            parentId = parent?.id
+        )
+        database.categoryDao.add(category)
+        GlobalBus.post(DataChangeNotification("Category", category))
+    }
+
     fun getCategory(id: UUID) = database.categoryDao[id]
 
     fun update(category: Category) {
         database.runInTransaction {
             val sourceCategory = database.categoryDao[category.id]
             database.categoryDao.update(category)
-            if (sourceCategory!!.fullName != category.fullName) {
+            if (sourceCategory?.fullName != category.fullName) {
                 updateFullNameOnDelete(category, category)
             }
             GlobalBus.post(DataChangeNotification("Category", category))
