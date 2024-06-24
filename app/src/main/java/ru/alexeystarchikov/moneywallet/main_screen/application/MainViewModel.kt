@@ -1,19 +1,19 @@
 package ru.alexeystarchikov.moneywallet.main_screen.application
 
-import android.util.Log
+import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import javax.inject.Inject
 import javax.inject.Named
 
+@Stable
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
