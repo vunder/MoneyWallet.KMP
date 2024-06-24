@@ -9,6 +9,7 @@ import ru.rustore.sdk.appupdate.model.InstallStatus
 import ru.rustore.sdk.appupdate.model.UpdateAvailability
 import ru.rustore.sdk.core.exception.RuStoreConnectionTimeout
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
+import ru.rustore.sdk.core.exception.RuStoreOutdatedException
 import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
 
 class ApplicationUpdateChecker : AppUpdateCheck {
