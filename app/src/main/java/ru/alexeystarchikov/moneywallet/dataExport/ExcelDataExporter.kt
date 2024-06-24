@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
 import androidx.collection.mutableObjectListOf
+import androidx.core.database.getStringOrNull
 import kotlinx.coroutines.Job
 import org.apache.poi.hssf.usermodel.HSSFWorkbook
 import org.apache.poi.ss.usermodel.IndexedColors
@@ -168,7 +169,7 @@ class ExcelDataExporter(
                         }
 
                         ExportField.Number -> cell.setCellValue(
-                            cursor.getString(cursor.getColumnIndex("Number"))
+                            cursor.getStringOrNull(cursor.getColumnIndex("Number")) ?: ""
                         )
 
                         ExportField.Category -> {
@@ -214,15 +215,11 @@ class ExcelDataExporter(
                         }
 
                         ExportField.Notes -> cell.setCellValue(
-                            cursor.getString(cursor.getColumnIndex("Memo"))
+                            cursor.getStringOrNull(cursor.getColumnIndex("Memo")) ?: ""
                         )
 
                         ExportField.Contact -> cell.setCellValue(
-                            cursor.getString(
-                                cursor.getColumnIndex(
-                                    "Contact"
-                                )
-                            )
+                            cursor.getStringOrNull(cursor.getColumnIndex("Contact")) ?: ""
                         )
 
                         ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndex("TagsCount")) > 0) {
@@ -285,7 +282,7 @@ class ExcelDataExporter(
                                     )
 
                                     ExportField.Notes -> cell.setCellValue(
-                                        splitCursor.getString(splitCursor.getColumnIndex("Memo"))
+                                        splitCursor.getStringOrNull(splitCursor.getColumnIndex("Memo")) ?: ""
                                     )
 
                                     else -> {}

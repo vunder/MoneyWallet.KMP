@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
+import androidx.core.database.getStringOrNull
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import kotlinx.coroutines.Job
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -109,7 +110,7 @@ class CsvDataExporter(
                                 row[field.toString()] = sdf.format(date)
                             }
                             ExportField.Number -> row[field.toString()] =
-                                cursor.getString(cursor.getColumnIndexOrThrow("Number"))
+                                cursor.getStringOrNull(cursor.getColumnIndexOrThrow("Number"))
                             ExportField.Category -> {
                                 var colIndex = cursor.getColumnIndex("CategoryCategoryID")
                                 val categoryId = cursor.getUUID(colIndex)
@@ -141,9 +142,9 @@ class CsvDataExporter(
                                     row[field.toString()] = "X"
                             }
                             ExportField.Notes -> row[field.toString()] =
-                                cursor.getString(cursor.getColumnIndexOrThrow("Memo"))
+                                cursor.getStringOrNull(cursor.getColumnIndexOrThrow("Memo"))
                             ExportField.Contact -> row[field.toString()] =
-                                cursor.getString(cursor.getColumnIndexOrThrow("Contact"))
+                                cursor.getStringOrNull(cursor.getColumnIndexOrThrow("Contact"))
                             ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndexOrThrow("TagsCount")) > 0) {
                                 row[field.toString()] =
                                     database.tagDao.getTags(cursor.getUUID(0)!!)
@@ -203,7 +204,7 @@ class CsvDataExporter(
                                                 )
                                             )
                                         ExportField.Notes -> row[field.toString()] =
-                                            splitCursor.getString(
+                                            splitCursor.getStringOrNull(
                                                 splitCursor.getColumnIndexOrThrow("Memo")
                                             )
                                         else -> {}

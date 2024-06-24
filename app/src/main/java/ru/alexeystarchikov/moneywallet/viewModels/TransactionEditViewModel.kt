@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
+import androidx.core.database.getStringOrNull
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -1812,7 +1813,7 @@ class TransactionEditViewModel @Inject constructor(
             val image = TransactionImage().apply {
                 id = cursor.getUUID(0)!!
                 this.transactionId = transactionId
-                note = cursor.getString(1)
+                note = cursor.getStringOrNull(1)
                 image = readImage(id, cursor.getInt(2))
             }
             images.add(image)
