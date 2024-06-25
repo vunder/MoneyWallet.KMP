@@ -39,7 +39,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.CatalogsActivity
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
@@ -210,9 +209,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.catalogs_activity_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    val catalogsIntent =
-                                        Intent(localContext, CatalogsActivity::class.java)
-                                    localContext.startActivity(catalogsIntent)
+                                    navController.navigate("catalogs")
                                 }
                             )
                             DropdownMenuItem(
