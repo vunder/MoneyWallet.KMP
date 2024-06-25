@@ -98,8 +98,8 @@ fun CatalogsScreen(
 
             HorizontalPager(
                 state = pagerState,
-            ) {
-                when (pagerState.currentPage) {
+            ) { page ->
+                when (page) {
                     0 -> ReceiversCatalogScreen(receiversViewModel)
                     1 -> CategoriesCatalogScreen(categoriesViewModel)
                     2 -> ProjectsCatalogScreen(projectsViewModel)
