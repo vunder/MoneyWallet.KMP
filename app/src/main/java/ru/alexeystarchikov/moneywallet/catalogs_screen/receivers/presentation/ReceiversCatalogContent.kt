@@ -43,7 +43,11 @@ fun ReceiversCatalogContent(
             }
         }
     ) { contentPadding ->
-        val groups = remember(receivers) { receivers.groupBy { it.name.first().uppercase() } }
+        val groups = remember(receivers) {
+            receivers.groupBy {
+                if (Character.isLetter(it.name.first())) it.name.first().toString() else "#"
+            }
+        }
         LazyColumn(modifier = Modifier.padding(contentPadding)) {
             groups.forEach { group ->
                 stickyHeader {
