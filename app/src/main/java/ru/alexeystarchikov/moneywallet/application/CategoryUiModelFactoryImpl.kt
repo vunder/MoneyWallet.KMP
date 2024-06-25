@@ -5,22 +5,22 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Category
 
 class CategoryUiModelFactoryImpl : CategoryUiModelFactory {
-    override fun from(entity: Category?): CategoryUiModel {
+    override fun from(entity: Category?, sourceName: String?): CategoryUiModel {
         if (entity == null)
             return CategoryUiModel.Empty
         else if (entity.isIncome)
             return CategoryUiModel.IncomeCategoryUiModel(
-                entity.id,
-                entity.name,
-                entity.name,
-                entity.fullName ?: entity.name
+                id = entity.id,
+                name = entity.name,
+                sourceName = sourceName ?: entity.name,
+                fullName = entity.fullName ?: entity.name
             )
         else
             return CategoryUiModel.ExpenseCategoryUiModel(
-                entity.id,
-                entity.name,
-                entity.name,
-                entity.fullName ?: entity.name
+                id = entity.id,
+                name = entity.name,
+                sourceName = sourceName ?: entity.name,
+                fullName = entity.fullName ?: entity.name
             )
     }
 }
