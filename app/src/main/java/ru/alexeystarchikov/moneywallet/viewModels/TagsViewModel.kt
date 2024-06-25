@@ -17,6 +17,7 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -44,6 +45,18 @@ class TagsViewModel @Inject constructor(
 
     fun setQuery(text: String) {
         query.update { text }
+    }
+
+    fun add(name: String) {
+        val tag = Tag(name)
+        database.tagDao.add(tag)
+        GlobalBus.post(DataChangeNotification("Tag", tag))
+    }
+
+    fun update(id: UUID, name: String) {
+        val tag = Tag(id, name)
+        database.tagDao.update(tag)
+        GlobalBus.post(DataChangeNotification("Tag", tag))
     }
 
     fun delete(tag: Tag) {

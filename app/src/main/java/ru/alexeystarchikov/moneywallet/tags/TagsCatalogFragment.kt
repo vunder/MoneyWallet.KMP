@@ -7,11 +7,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableFragmentBase
+import ru.alexeystarchikov.moneywallet.catalogs_screen.tags.presentation.EditTagDialog
 import ru.alexeystarchikov.moneywallet.catalogs_screen.tags.presentation.TagBottomSheets
 import ru.alexeystarchikov.moneywallet.catalogs_screen.tags.presentation.TagDeleteDialog
 import ru.alexeystarchikov.moneywallet.catalogs_screen.tags.presentation.TagsCatalogContent
@@ -25,6 +23,32 @@ class TagsCatalogFragment : ComposableFragmentBase() {
     @Composable
     override fun ComposableContent() {
         val tags by viewModel.tags.collectAsState()
+
+        var newTagDialog by remember { mutableStateOf(false) }
+        if (newTagDialog) {
+            EditTagDialog(
+                n = "",
+                onConfirm = { name ->
+                    viewModel.add(name)
+                    newTagDialog = false
+                },
+                onDismiss = { newTagDialog = false })
+        }
+
+        var tag2Edit by remember { mutableStateOf<Tag?>(null) }
+        if (tag2Edit != null) {
+            EditTagDialog(
+                n = tag2Edit!!.name,
+                onConfirm = { name ->
+                    viewModel.update(
+                        id = tag2Edit!!.id,
+                        name = name
+                    )
+                    tag2Edit = null
+                },
+                onDismiss = { tag2Edit = null }
+            )
+        }
 
         var tag2Delete by remember { mutableStateOf<Tag?>(null) }
         if (tag2Delete != null) {
@@ -43,7 +67,10 @@ class TagsCatalogFragment : ComposableFragmentBase() {
             TagBottomSheets(
                 name = selectedTag!!.name,
                 onDismiss = { selectedTag = null },
-                onEditClick = { selectedTag = null },
+                onEditClick = {
+                    tag2Edit = selectedTag
+                    selectedTag = null
+                },
                 onDeleteClick = {
                     tag2Delete = selectedTag
                     selectedTag = null
@@ -53,15 +80,9 @@ class TagsCatalogFragment : ComposableFragmentBase() {
 
         TagsCatalogContent(
             tags = tags,
-            onAddClick = { /*TODO*/ },
+            onAddClick = { newTagDialog = true },
             onLongClick = { selectedTag = it }
         )
-    }
-
-    private fun edit(tag: Tag) {
-        lifecycleScope.launch {
-            TagDialogFragment.edit(parentFragmentManager, tag.id).collect()
-        }
     }
 
     companion object {
