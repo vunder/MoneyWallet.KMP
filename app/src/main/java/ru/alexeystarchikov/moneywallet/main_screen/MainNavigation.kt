@@ -1,12 +1,13 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
-import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.withCreated
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -60,26 +61,20 @@ fun MainNavigation(
             val accountsVM = hiltViewModel<AccountListViewModel>()
             val accountGroupsVM = hiltViewModel<AccountGroupListViewModel>()
 
-            LaunchedEffect(Unit) {
+            val lifeCycleOwner = LocalLifecycleOwner.current
+            LaunchedEffect(lifeCycleOwner.lifecycle) {
                 val e = EventsReceiver()
                 navController.currentBackStackEntryFlow.collect {
-                    Log.d("", "currentBackStackEntryFlow MainNavigation ${it.destination.route}")
                     if (it.destination.route == "main") {
                         e.subscribe<ReceiptInfo.Success> { r ->
-                            Log.d("", "Receipt info within MainNavigation $r")
                             delay(300)
-                            navController.navigate(TransactionEditScreen.EditorScreen.scanResult(r.qr))
-
-//                            navController.currentBackStackEntryFlow.collect { e ->
-//                                if (e.destination.route == "main")
-//                                    navController.navigate(TransactionEditScreen.EditorScreen.scanResult(r.qr))
-//                            }
+                            lifeCycleOwner.lifecycle.withCreated {
+                                navController.navigate(
+                                    TransactionEditScreen.EditorScreen.scanResult(r.qr)
+                                )
+                            }
                         }
-//                        mainViewModel.onReceiptInfo = { r ->
-//                            navController.navigate(TransactionEditScreen.EditorScreen.scanResult(r.qr))
-//                        }
                     } else {
-//                        mainViewModel.onReceiptInfo = null
                         e.unsubscribe()
                     }
                 }
