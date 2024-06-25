@@ -1,23 +1,40 @@
 package ru.alexeystarchikov.moneywallet.catalogs_screen
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.CategoriesCatalogScreen
@@ -44,12 +61,80 @@ fun CatalogsScreen(
 
     Scaffold(
         topBar = {
+            var searchMode by remember { mutableStateOf(false) }
+            val searchFocusRequester = remember { FocusRequester() }
+
+            LaunchedEffect(pagerState.currentPage) {
+                searchMode = false
+            }
+
             TopAppBar(
                 colors = topAppBarColorsDefault(),
-                title = { Text(stringResource(id = R.string.catalogs_activity_title)) },
+                title = {
+                    if (!searchMode)
+                        Text(stringResource(id = R.string.catalogs_activity_title))
+
+                    AnimatedVisibility(visible = searchMode) {
+                        val (getSearchText, setSearchText) = remember { mutableStateOf("") }
+                        val setSText = { v: String ->
+                            when (pagerState.currentPage) {
+                                0 -> receiversViewModel.setQuery(v)
+                                1 -> categoriesViewModel.setQuery(v)
+                                2 -> projectsViewModel.setQuery(v)
+                                3 -> tagsViewModel.setQuery(v)
+                            }
+                        }
+
+                        LaunchedEffect(pagerState.currentPage) {
+                            setSearchText("")
+                        }
+
+                        TextField(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .focusRequester(searchFocusRequester),
+                            colors = TextFieldDefaults.colors(
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
+                                focusedIndicatorColor = MaterialTheme.colorScheme.surfaceDim,
+                                focusedPlaceholderColor = MaterialTheme.colorScheme.surfaceDim
+                            ),
+                            singleLine = true,
+                            value = getSearchText,
+                            onValueChange = {
+                                setSearchText(it)
+                                setSText(it)
+                            },
+                            placeholder = {
+                                if (getSearchText.isEmpty())
+                                    Icon(Icons.Default.Search, null)
+                            },
+                            trailingIcon = {
+                                if (getSearchText.isNotEmpty())
+                                    IconButton(onClick = {
+                                        setSearchText("")
+                                        setSText("")
+                                    }) {
+                                        Icon(Icons.Default.Clear, null)
+                                    }
+                            },
+                            textStyle = TextStyle.Default.copy(fontSize = 18.sp)
+                        )
+                        LaunchedEffect(Unit) {
+                            searchFocusRequester.requestFocus()
+                        }
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                },
+                actions = {
+                    AnimatedVisibility(visible = !searchMode) {
+                        IconButton(onClick = { searchMode = true }) {
+                            Icon(Icons.Default.Search, stringResource(id = R.string.search))
+                        }
                     }
                 }
             )
