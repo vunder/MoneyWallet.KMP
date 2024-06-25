@@ -1,215 +1,101 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.os.Bundle
-import android.view.*
-import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.widget.SearchView
-import androidx.core.view.MenuProvider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.databinding.FragmentCatalogsProjectsBinding
-import ru.alexeystarchikov.moneywallet.databinding.ListItemProjectBinding
-import ru.alexeystarchikov.moneywallet.databinding.ProjectItemMenuBinding
-import ru.alexeystarchikov.moneywallet.dialogs.ProjectDialogFragment
-import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.catalogs_screen.projects.presentation.ProjectBottomSheet
+import ru.alexeystarchikov.moneywallet.catalogs_screen.projects.presentation.ProjectDeleteDialog
+import ru.alexeystarchikov.moneywallet.catalogs_screen.projects.presentation.ProjectsCatalogContent
 import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditProjectDialog
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
-import java.util.*
 
 @AndroidEntryPoint
-class ProjectsCatalogFragment : FragmentBase(), MenuProvider {
+class ProjectsCatalogFragment : ComposableFragmentBase() {
     private val viewModel: ProjectsViewModel by activityViewModels()
-    private var _binding: FragmentCatalogsProjectsBinding? = null
-    private val binding get() = _binding!!
-    private var _currentId: UUID? = null
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        // Inflate the layout for this fragment
-        _binding = FragmentCatalogsProjectsBinding.inflate(inflater, container, false)
-        binding.projectRecyclerView.apply {
-            layoutManager = LinearLayoutManager(context)
-            adapter = ProjectsAdapter { project ->
-                requireActivity().supportFragmentManager.let {
-                    ProjectMenuBottomSheetFragment.newInstance(project).apply {
-                        onEdit = ::edit
-                        onDelete = ::delete
-                        show(it, tag)
-                    }
-                }
-            }
-            addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE && _binding != null)
-                        _binding?.projectsAddProject?.show()
-                    super.onScrollStateChanged(recyclerView, newState)
-                }
+    @Composable
+    override fun ComposableContent() {
+        val projects by viewModel.projectsTree.collectAsState()
+        val extendedProjects = remember(projects) { (listOf(null) + projects).toImmutableList() }
 
-                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                    if (dy > 0 || dy < 0 && _binding?.projectsAddProject?.isShown == true)
-                        _binding?.projectsAddProject?.hide()
-                }
-            })
-        }
-        binding.projectsAddProject.setOnClickListener {
-            lifecycleScope.launch {
-                ProjectDialogFragment.edit(parentFragmentManager, emptyGuid()).collect()
-            }
-        }
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
-        val adapter = binding.projectRecyclerView.adapter as? ProjectsAdapter
-        if (adapter != null) {
-            lifecycleScope.launch {
-                repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    viewModel.projectsTree.collect {
-                        adapter.submitList(it)
-                        if (_currentId != null) {
-                            val positionIndex = it.indexOfFirst { p -> p.id == _currentId }
-                            if (positionIndex >= 0)
-                                binding.projectRecyclerView.smoothScrollToPosition(positionIndex)
-                            _currentId = null
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-        menuInflater.inflate(R.menu.menu_catalogs_receivers, menu)
-        val searchView = menu.findItem(R.id.account_details_menu_search).actionView as SearchView
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                searchView.collectLatestChange { viewModel.setQuery(it) }
-            }
-        }
-    }
-
-    override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-        return false
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    private fun edit(project: Project) {
-        lifecycleScope.launch {
-            ProjectDialogFragment.edit(parentFragmentManager, project.id)
-                .collect { _currentId = it?.id }
-        }
-    }
-
-    private fun delete(project: Project) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.project_delete_title)
-            .setMessage(getString(R.string.project_delete_message, project.name.trim()))
-            .setNegativeButton(R.string.dialog_no, null)
-            .setPositiveButton(R.string.project_delete_button_yes) { _, _ ->
-                viewModel.delete(project)
-            }
-            .setCancelable(true)
-            .show()
-    }
-
-    private class ProjectHolder(
-        private val binding: ListItemProjectBinding,
-        onContextMenuHandler: (Project) -> Unit
-    ) : RecyclerView.ViewHolder(binding.root) {
-        private lateinit var project: Project
-
-        fun bind(project: Project) {
-            this.project = project
-            binding.projectName.text = project.name
-        }
-
-        init {
-            itemView.setOnCreateContextMenuListener { _, _, _ -> onContextMenuHandler(project) }
-        }
-    }
-
-    private class ProjectsAdapter(
-        private val onContextMenuHandler: (Project) -> Unit
-    ) : ListAdapter<Project, ProjectHolder>(callback) {
-        companion object {
-            val callback = object : DiffUtil.ItemCallback<Project>() {
-                override fun areItemsTheSame(oldItem: Project, newItem: Project) =
-                    oldItem.id == newItem.id
-
-                override fun areContentsTheSame(oldItem: Project, newItem: Project) =
-                    oldItem.name == newItem.name
-                            && oldItem.description == newItem.description
-                            && oldItem.fullName == newItem.fullName
-                            && oldItem.parentId == newItem.parentId
-            }
-        }
-
-        override fun onBindViewHolder(holder: ProjectHolder, position: Int) {
-            val project = currentList[position]
-            holder.bind(project)
-        }
-
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProjectHolder {
-            val layoutInflater = LayoutInflater.from(parent.context)
-            return ProjectHolder(
-                ListItemProjectBinding.inflate(layoutInflater, parent, false),
-                onContextMenuHandler
+        var newProjectDialog by remember { mutableStateOf(false) }
+        if (newProjectDialog) {
+            EditProjectDialog(
+                n = "",
+                d = "",
+                p = null,
+                projects = extendedProjects,
+                onConfirm = { name, description, parent ->
+                    viewModel.add(name, description, parent)
+                    newProjectDialog = false
+                },
+                onDismiss = { newProjectDialog = false }
             )
         }
-    }
 
-    class ProjectMenuBottomSheetFragment(
-        private val project: Project
-    ) : BottomSheetDialogFragment() {
-        var onEdit: ((Project) -> Unit)? = null
-        var onDelete: ((Project) -> Unit)? = null
-
-        override fun onCreateView(
-            inflater: LayoutInflater,
-            container: ViewGroup?,
-            savedInstanceState: Bundle?
-        ): View {
-            val binding = ProjectItemMenuBinding.inflate(inflater, container, false)
-
-            binding.name.text = project.name
-            binding.edit.setOnClickListener { invoke(onEdit) }
-            binding.delete.setOnClickListener { invoke(onDelete) }
-
-            return binding.root
+        var project2Edit by remember { mutableStateOf<Project?>(null) }
+        if (project2Edit != null) {
+            EditProjectDialog(
+                n = project2Edit!!.name,
+                d = project2Edit!!.description ?: "",
+                p = projects.firstOrNull { it.id == project2Edit?.parentId },
+                projects = extendedProjects,
+                onConfirm = { name, description, parent ->
+                    viewModel.update(
+                        Project(
+                            id = project2Edit!!.id,
+                            name = name,
+                            description = description.ifBlank { null },
+                            fullName = if (parent == null) name else parent.fullName + ":" + name,
+                            parentId = parent?.id
+                        )
+                    )
+                    project2Edit = null
+                },
+                onDismiss = { project2Edit = null }
+            )
         }
 
-        private fun invoke(function: ((Project) -> Unit)?) {
-            lifecycleScope.launch {
-                delay(200)
-                function?.invoke(project)
-                dismissAllowingStateLoss()
-            }
+        var project2Delete by remember { mutableStateOf<Project?>(null) }
+        if (project2Delete != null) {
+            ProjectDeleteDialog(
+                name = project2Delete!!.name.trim(),
+                onDismiss = { project2Delete = null },
+                onConfirm = {
+                    viewModel.delete(project2Delete!!)
+                    project2Delete = null
+                }
+            )
         }
 
-        companion object {
-            fun newInstance(project: Project) = ProjectMenuBottomSheetFragment(project)
+        var selectedProject by remember { mutableStateOf<Project?>(null) }
+        if (selectedProject != null) {
+            ProjectBottomSheet(
+                name = selectedProject!!.name.trim(),
+                onDismiss = { selectedProject = null },
+                onEditClick = {
+                    project2Edit = selectedProject
+                    selectedProject = null
+                },
+                onDeleteClick = {
+                    project2Delete = selectedProject
+                    selectedProject = null
+                }
+            )
         }
+
+        ProjectsCatalogContent(
+            projects = projects,
+            onAddClick = { newProjectDialog = true },
+            onLongClick = { selectedProject = it }
+        )
     }
 
     companion object {
