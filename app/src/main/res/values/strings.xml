@@ -370,6 +370,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
     <string name="prefs_purchase_google_sign_in">Sign-in</string>
     <string name="prefs_app_theme">Theme</string>
+    <string name="prefs_app_use_dynamic_color">Use Dynamic color</string>
     <string name="prefs_app_theme_description">Choose applications color theme (%1$s)</string>
     <string name="prefs_app_language">Language</string>
     <string name="prefs_app_language_description">Application\'s language (%1$s)</string>

@@ -31,16 +31,19 @@ class ApplicationPreferenceAccessorImpl(
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
 
     private val _themeFlow = MutableStateFlow(0)
+    private val _useDynamicColorFlow = MutableStateFlow(0)
     private val _languageFlow = MutableStateFlow(0)
     private val _yearlyDashboardValuesFlow = MutableStateFlow(0)
     private val _yearlyDashboardValuesMonthFlow = MutableStateFlow(0)
     private val _extendedPreferencesFlow = MutableStateFlow(0)
     private val _transactionOperationsFlow = MutableStateFlow(0)
+
     // Runtime
     private val _accountsOrderFlow = MutableStateFlow(0)
     private val _budgetsOrderFlow = MutableStateFlow(0)
     private val _showClosedAccountsFlow = MutableStateFlow(0)
     private val _showAccountGroupsFlow = MutableStateFlow(0)
+
     // Runtime - Transactions
     private val _preserveDecimalsFlow = MutableStateFlow(0)
     private val _showQrScanIconFlow = MutableStateFlow(0)
@@ -59,6 +62,16 @@ class ApplicationPreferenceAccessorImpl(
         }
     override val themeFlow: Flow<Theme>
         get() = _themeFlow.map { theme }
+
+    override var useDynamicColor: Boolean
+        get() = _preferences.getBoolean(PreferencesHelper.USE_DYNAMIC_COLOR, false)
+        set(value) {
+            _preferences.edit {
+                putBoolean(PreferencesHelper.USE_DYNAMIC_COLOR, value)
+            }
+        }
+    override val useDynamicColorFlow: Flow<Boolean>
+        get() = _useDynamicColorFlow.map { useDynamicColor }
 
     override var language: String
         get() = _preferences.getString(PreferencesHelper.APP_LANGUAGE, "System") ?: "System"
@@ -260,6 +273,7 @@ class ApplicationPreferenceAccessorImpl(
 
         when (key) {
             PreferencesHelper.APP_THEME -> _themeFlow.update { it + 1 }
+            PreferencesHelper.USE_DYNAMIC_COLOR -> _useDynamicColorFlow.update { it + 1 }
             PreferencesHelper.APP_LANGUAGE -> _languageFlow.update { it + 1 }
             PreferencesHelper.APP_EXTENDED_PREFERENCES -> _extendedPreferencesFlow.update { it + 1 }
             PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD -> _yearlyDashboardValuesFlow.update { it + 1 }

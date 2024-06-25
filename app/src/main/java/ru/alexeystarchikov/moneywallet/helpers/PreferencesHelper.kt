@@ -50,6 +50,7 @@ object PreferencesHelper {
     const val PRO_VERSION_AVAILABILITY = "has_pro_version"
     const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
     const val APP_THEME = "app_theme"
+    const val USE_DYNAMIC_COLOR = "use_dynamic_color"
     const val APP_LANGUAGE = "app_language"
     const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
     const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
@@ -493,6 +494,11 @@ object PreferencesHelper {
         for ((_, name, value) in options) {
             when (name.lowercase(Locale.getDefault())) {
                 APPLICATION_PREFIX + "theme" -> editor.putString(APP_THEME, value)
+                APPLICATION_PREFIX + "usedynamiccolor" -> editor.putBoolean(
+                    USE_DYNAMIC_COLOR,
+                    java.lang.Boolean.parseBoolean(value)
+                )
+
                 APPLICATION_PREFIX + "currentlanguage" -> if (value != "System") {
                     editor.putString(APP_LANGUAGE, value)
                 } else {
@@ -1164,6 +1170,13 @@ object PreferencesHelper {
             APPLICATION_PREFIX + "theme",
             APP_THEME,
             "System",
+            preferences,
+            dao
+        )
+        updateOrRemoveOptionsValue(
+            APPLICATION_PREFIX + "usedynamiccolor",
+            USE_DYNAMIC_COLOR,
+            false,
             preferences,
             dao
         )

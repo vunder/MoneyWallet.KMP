@@ -113,10 +113,11 @@ var customColors = customLightColors
 @Composable
 fun AppTheme(
     useDarkTheme: Boolean = AppThemeHelper.isDarkTheme(),// isSystemInDarkTheme(),
+    useDynamicColor: Boolean = AppThemeHelper.useDynamicColor(),
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    val dynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val dynamicColor = useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val colors = when {
         dynamicColor && useDarkTheme -> dynamicDarkColorScheme(context)
         dynamicColor && !useDarkTheme -> dynamicLightColorScheme(context)

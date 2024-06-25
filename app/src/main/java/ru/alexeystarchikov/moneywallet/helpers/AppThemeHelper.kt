@@ -44,4 +44,10 @@ object AppThemeHelper {
             Theme.System -> isSystemInDarkTheme()
         }
     }
+
+    @Composable
+    @JvmStatic
+    fun useDynamicColor(): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(LocalContext.current)
+            .getBoolean(PreferencesHelper.USE_DYNAMIC_COLOR, false)
 }

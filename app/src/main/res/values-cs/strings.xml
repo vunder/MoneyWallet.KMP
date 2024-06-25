@@ -365,6 +365,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
     <string name="prefs_purchase_google_sign_in">Sign-in</string>
     <string name="prefs_app_theme">Motiv aplikace</string>
+    <string name="prefs_app_use_dynamic_color">Použít barvy zařízení (Dynamic Color)</string>
     <string name="prefs_app_theme_description">Choose applications color theme (%1$s)</string>
     <string name="prefs_app_language">Language</string>
     <string name="prefs_app_language_description">Application\'s language (%1$s)</string>
@@ -376,6 +377,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_app_yearly_values_on_dashboard_month">Yearly values start month</string>
     <string name="prefs_app_yearly_values_on_dashboard_month_description">Set the first month for fiscal year: %1$s</string>
     <string name="prefs_app_transaction_operation">Operations over transactions in lists</string>
+    <string name="prefs_about">About</string>
     <string name="prefs_about_version">Current version</string>
     <string name="prefs_about_purchase_caption">Pro version</string>
     <string name="prefs_about_purchase_status_true">Purchased</string>

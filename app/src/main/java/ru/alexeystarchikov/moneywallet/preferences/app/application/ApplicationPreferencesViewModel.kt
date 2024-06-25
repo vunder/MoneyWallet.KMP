@@ -14,23 +14,22 @@ import javax.inject.Inject
 class ApplicationPreferencesViewModel @Inject constructor(
     private val preferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
-    val theme
-        get() = preferenceAccessor.themeFlow.stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            preferenceAccessor.theme
-        )
+    val theme = preferenceAccessor.themeFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.theme)
 
     fun setTheme(value: Theme) {
         preferenceAccessor.theme = value
     }
 
-    val language
-        get() = preferenceAccessor.languageFlow.stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            preferenceAccessor.language
-        )
+    val useDynamicColor = preferenceAccessor.useDynamicColorFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.useDynamicColor)
+
+    fun setUseDynamicColor(value: Boolean) {
+        preferenceAccessor.useDynamicColor = value
+    }
+
+    val language = preferenceAccessor.languageFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.language)
 
     fun setLanguage(value: String) {
         preferenceAccessor.language = value

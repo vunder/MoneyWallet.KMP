@@ -369,6 +369,7 @@
     <string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
     <string name="prefs_purchase_google_sign_in">Войти</string>
     <string name="prefs_app_theme">Тема</string>
+    <string name="prefs_app_use_dynamic_color">Использовать динамические цвета</string>
     <string name="prefs_app_theme_description">Цветовая тема приложения (%1$s)</string>
     <string name="prefs_app_language">Язык</string>
     <string name="prefs_app_language_description">Язык интерфейса (%1$s)</string>

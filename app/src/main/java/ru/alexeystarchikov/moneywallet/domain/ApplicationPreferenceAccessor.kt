@@ -9,6 +9,8 @@ interface ApplicationPreferenceAccessor {
 
     var theme: Theme
     val themeFlow: Flow<Theme>
+    var useDynamicColor: Boolean
+    val useDynamicColorFlow: Flow<Boolean>
     var language: String
     val languageFlow: Flow<String>
     var yearlyDashboardValues: Boolean

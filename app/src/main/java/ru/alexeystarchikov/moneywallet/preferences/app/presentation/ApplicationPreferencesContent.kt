@@ -2,11 +2,15 @@ package ru.alexeystarchikov.moneywallet.preferences.app.presentation
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AppSettingsAlt
+import androidx.compose.material.icons.filled.ColorLens
+import androidx.compose.material.icons.filled.Schema
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
@@ -41,6 +45,8 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
     val localContext = LocalContext.current
     val viewModel = hiltViewModel<ApplicationPreferencesViewModel>()
     val theme = viewModel.theme.collectAsState()
+    val systemHasDynamicColors = remember { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
+    val useDynamicColor = viewModel.useDynamicColor.collectAsState()
     val language = viewModel.language.collectAsState()
     val yearlyValues = viewModel.yearlyValues.collectAsState()
     val yearlyValuesMonth = viewModel.yearlyValuesMonth.collectAsState()
@@ -59,6 +65,22 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
                     .startActivities()
             }
         )
+
+        if (systemHasDynamicColors) {
+            SettingsSwitch(
+                icon = Icons.Default.ColorLens,
+                name = stringResource(id = R.string.prefs_app_use_dynamic_color),
+                state = useDynamicColor,
+                onClick = {
+                    viewModel.setUseDynamicColor(!useDynamicColor.value)
+                    // Recreating app main activity when changing theme
+                    TaskStackBuilder.create(localContext)
+                        .addNextIntent(Intent(localContext, MainActivity::class.java))
+                        .addNextIntent((localContext as Activity).intent)
+                        .startActivities()
+                }
+            )
+        }
 
         LanguageComponent(
             value = language,
@@ -106,6 +128,7 @@ fun ThemeComponent(
     val names = stringArrayResource(id = R.array.prefs_app_theme_names)
 
     SettingsSelector(
+        icon = { Icon(Icons.Default.Schema, null) },
         name = stringResource(id = R.string.prefs_app_theme),
         description = stringResource(
             id = R.string.prefs_app_theme_description,
@@ -174,7 +197,10 @@ fun YearlyDashboardValuesMonthComponent(
     }
     SettingsSelector(
         name = stringResource(id = R.string.prefs_app_yearly_values_on_dashboard_month),
-        description = stringResource(id = R.string.prefs_app_yearly_values_on_dashboard_month_description, items[value.value] ?: ""),
+        description = stringResource(
+            id = R.string.prefs_app_yearly_values_on_dashboard_month_description,
+            items[value.value] ?: ""
+        ),
         state = value,
         items = items,
         onSave = onChange
