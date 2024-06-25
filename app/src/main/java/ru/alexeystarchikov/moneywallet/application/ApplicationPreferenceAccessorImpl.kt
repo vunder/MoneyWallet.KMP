@@ -64,7 +64,7 @@ class ApplicationPreferenceAccessorImpl(
         get() = _themeFlow.map { theme }
 
     override var useDynamicColor: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.USE_DYNAMIC_COLOR, false)
+        get() = _preferences.getBoolean(PreferencesHelper.USE_DYNAMIC_COLOR, true)
         set(value) {
             _preferences.edit {
                 putBoolean(PreferencesHelper.USE_DYNAMIC_COLOR, value)

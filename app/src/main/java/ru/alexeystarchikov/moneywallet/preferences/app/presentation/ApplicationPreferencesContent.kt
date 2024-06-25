@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AppSettingsAlt
 import androidx.compose.material.icons.filled.ColorLens
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Schema
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -153,6 +154,7 @@ fun LanguageComponent(
     val names = stringArrayResource(id = R.array.prefs_app_language_names)
 
     SettingsSelector(
+        icon = { Icon(Icons.Default.Language, null) },
         name = stringResource(id = R.string.prefs_app_language),
         description = stringResource(
             id = R.string.prefs_app_language_description,
