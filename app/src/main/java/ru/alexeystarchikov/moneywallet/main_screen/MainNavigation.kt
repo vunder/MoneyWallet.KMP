@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
+import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -32,6 +33,10 @@ import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.transactionEditNavigation
 import ru.alexeystarchikov.moneywallet.transactions.presentation.transactionsNavigation
+import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
 @Composable
 fun MainNavigation(
@@ -119,5 +124,20 @@ fun MainNavigation(
         transactionEditNavigation(navController)
 
         preferencesNavigation(navController)
+
+        composable(route = "catalogs") {
+            val receiversViewModel = hiltViewModel<ReceiversViewModel>()
+            val categoriesViewModel = hiltViewModel<CategoriesViewModel>()
+            val projectsViewModel = hiltViewModel<ProjectsViewModel>()
+            val tagsViewModel = hiltViewModel<TagsViewModel>()
+
+            CatalogsScreen(
+                receiversViewModel,
+                categoriesViewModel,
+                projectsViewModel,
+                tagsViewModel,
+                onGoBack = { navController.navigateUp() }
+            )
+        }
     }
 }
