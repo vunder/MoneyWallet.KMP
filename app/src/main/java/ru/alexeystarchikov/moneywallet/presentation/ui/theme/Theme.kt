@@ -1,10 +1,19 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui.theme
 
+import android.os.Build
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.fragment.app.FragmentActivity
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 
 
@@ -106,10 +115,25 @@ fun AppTheme(
     useDarkTheme: Boolean = AppThemeHelper.isDarkTheme(),// isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
-    val colors = if (!useDarkTheme) {
-        LightColors
-    } else {
-        DarkColors
+    val context = LocalContext.current
+    val dynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val colors = when {
+        dynamicColor && useDarkTheme -> dynamicDarkColorScheme(context)
+        dynamicColor && !useDarkTheme -> dynamicLightColorScheme(context)
+        useDarkTheme -> DarkColors
+        else -> LightColors
+    }
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            (context as? FragmentActivity)?.window?.let { window ->
+                window.statusBarColor = colors.primary.toArgb()
+                WindowCompat
+                    .getInsetsController(window, view)
+                    .isAppearanceLightStatusBars = useDarkTheme
+            }
+        }
     }
 
     customColors = if (!useDarkTheme) {

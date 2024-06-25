@@ -1,2 +1,3 @@
 Updated catalogs UI
+Added support for Dynamic colors for the current theme
 Improved app stability in some cases
