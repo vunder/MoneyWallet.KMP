@@ -1,20 +1,24 @@
 package ru.alexeystarchikov.moneywallet.data.source.location
 
 import android.Manifest
-import android.app.Activity
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Looper
 import androidx.core.app.ActivityCompat
 import com.huawei.hms.common.ApiException
-import com.huawei.hms.common.ResolvableApiException
-import com.huawei.hms.location.*
+import com.huawei.hms.location.FusedLocationProviderClient
+import com.huawei.hms.location.LocationCallback
+import com.huawei.hms.location.LocationRequest
+import com.huawei.hms.location.LocationResult
+import com.huawei.hms.location.LocationServices
+import com.huawei.hms.location.LocationSettingsRequest
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 
 class LocationObserverImpl(
-    private val activity: Activity,
+    context: Context,
     checkLastKnowLocation: Boolean = true
-) : LocationObserver(activity, checkLastKnowLocation) {
+) : LocationObserver(context, checkLastKnowLocation) {
     private val fusedLocationProviderClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(context)
 
@@ -24,7 +28,6 @@ class LocationObserverImpl(
             .addOnSuccessListener { checkForBetterPosition(it, false) }
             .addOnFailureListener {
                 when (it) {
-                    is ResolvableApiException -> it.startResolutionForResult(activity, 443)
                     is ApiException -> {
                         //getLastKnowLocation requires HMS Core location permissions
                         //ignoring this error logging
@@ -32,10 +35,11 @@ class LocationObserverImpl(
                             val properties = hashMapOf(
                                 "Source" to "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation_ApiException",
                                 "statusCode" to it.statusCode.toString(),
-                            ).apply { fillOSProperties(activity) }
+                            ).apply { fillOSProperties(context) }
                             CrashesHelper.logError(it, properties)
                         }
                     }
+
                     else -> CrashesHelper.logError(
                         it,
                         "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation"
@@ -76,22 +80,17 @@ class LocationObserverImpl(
                         Looper.getMainLooper()
                     )
                     .addOnFailureListener {
-                        if (it is ResolvableApiException)
-                            it.startResolutionForResult(activity, 444)
-                        else CrashesHelper.logError(
+                        CrashesHelper.logError(
                             it,
                             "HuaweiLocationObserver.fusedLocationProviderClient.requestLocationUpdates"
                         )
                     }
             }
             .addOnFailureListener {
-                when (it) {
-                    is ResolvableApiException -> it.startResolutionForResult(activity, 445)
-                    else -> CrashesHelper.logError(
-                        it,
-                        "HuaweiLocationObserver.settingsClient.checkLocationSettings"
-                    )
-                }
+                CrashesHelper.logError(
+                    it,
+                    "HuaweiLocationObserver.settingsClient.checkLocationSettings"
+                )
             }
     }
 
@@ -99,9 +98,7 @@ class LocationObserverImpl(
         fusedLocationProviderClient
             .removeLocationUpdates(locationCallback)
             .addOnFailureListener {
-                if (it is ResolvableApiException)
-                    it.startResolutionForResult(activity, 446)
-                else if (it !is ApiException || (it.statusCode != 10104 && it.statusCode != 10804)) //NO_MATCHED_CALLBACK for SDK and Service
+                if (it !is ApiException || (it.statusCode != 10104 && it.statusCode != 10804)) //NO_MATCHED_CALLBACK for SDK and Service
                     CrashesHelper.logError(
                         it,
                         "HuaweiLocationObserver.fusedLocationProviderClient.removeLocationUpdates"
