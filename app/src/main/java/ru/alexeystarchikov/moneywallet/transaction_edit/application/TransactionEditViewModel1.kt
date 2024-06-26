@@ -236,6 +236,7 @@ class TransactionEditViewModel1 @Inject constructor(
     /**
      * Location
      */
+    val useLocationByDefault get() = transactionPreferenceAccessor.useLocationByDefault
     val useLocation = _useLocation
     val canChangeUseLocation =
         combine(editMode, _canTrackLocation) { edit, track -> !edit && track }
