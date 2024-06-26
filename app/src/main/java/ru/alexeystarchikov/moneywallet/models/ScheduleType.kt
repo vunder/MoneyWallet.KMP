@@ -9,7 +9,7 @@ enum class ScheduleType {
 
     companion object {
         fun fromInt(value: Int): ScheduleType {
-            return values()[value]
+            return entries[value]
         }
     }
 }
