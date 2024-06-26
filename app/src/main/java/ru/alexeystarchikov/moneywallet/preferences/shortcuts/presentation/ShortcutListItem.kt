@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -203,7 +204,7 @@ fun ShortcutListItem(
 @PreviewLightDark
 @Composable
 private fun PreviewShortcutListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ShortcutListItem(
             "Short title",
             "Long shortcut title",

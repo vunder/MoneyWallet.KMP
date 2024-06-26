@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -125,7 +126,7 @@ fun AccountGroupsContentScreen(
 @PreviewLightDark
 @Composable
 private fun PreviewAccountGroupsContentScreen() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountGroupsContentScreen(
             groups = persistentListOf(),
             onEditClick = {},

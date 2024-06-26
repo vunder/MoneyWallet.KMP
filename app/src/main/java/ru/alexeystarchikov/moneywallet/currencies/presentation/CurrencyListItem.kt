@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.currencies.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -100,7 +101,7 @@ fun CurrencyListItem(item: CurrencyModel, onLongClick: (CurrencyModel) -> Unit) 
 @PreviewLightDark
 @Composable
 private fun PreviewCurrencyListItemWithLongName() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencyListItem(
             item = CurrencyModel(
                 id = UUID.randomUUID(),
@@ -119,7 +120,7 @@ private fun PreviewCurrencyListItemWithLongName() {
 @PreviewLightDark
 @Composable
 private fun PreviewCurrencyListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencyListItem(
             item = CurrencyModel(
                 id = UUID.randomUUID(),
@@ -138,7 +139,7 @@ private fun PreviewCurrencyListItem() {
 @PreviewLightDark
 @Composable
 private fun PreviewCurrencyListItemMain() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencyListItem(
             item = CurrencyModel(
                 id = UUID.randomUUID(),

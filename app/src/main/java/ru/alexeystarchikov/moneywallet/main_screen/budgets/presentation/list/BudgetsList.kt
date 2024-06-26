@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +43,7 @@ fun BudgetsList(
 @PreviewLightDark
 @Composable
 fun PreviewBudgetList() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetsList(
             modifier = Modifier,
             budgets = (1..5).map {

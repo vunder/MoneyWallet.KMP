@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,7 +36,7 @@ fun DeleteAccountDialog(
 @PreviewLightDark
 @Composable
 private fun PreviewDeleteAccountDialog() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DeleteAccountDialog(
             accountName = "Bank account",
             onDismiss = {},

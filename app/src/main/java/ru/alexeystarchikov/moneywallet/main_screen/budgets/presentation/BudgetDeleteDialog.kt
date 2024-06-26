@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,7 +36,7 @@ fun BudgetDeleteDialog(
 @PreviewLightDark
 @Composable
 private fun PreviewBudgetDeleteDialogContent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetDeleteDialog(name = "Some test budget", onConfirm = {}, onDismiss = {})
     }
 }

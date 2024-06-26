@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,7 +48,7 @@ fun RemoveShortcutDialog(
 @PreviewLightDark
 @Composable
 private fun PreviewRemoveShortcutDialog() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         RemoveShortcutDialog(shortcutName = "shortcut", onDismiss = { }, onSubmit = {})
     }
 }

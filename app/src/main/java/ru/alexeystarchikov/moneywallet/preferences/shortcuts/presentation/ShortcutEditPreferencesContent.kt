@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -153,7 +154,7 @@ fun ShortcutEditPreferencesContent(
 @PreviewLightDark
 @Composable
 private fun PreviewShortcutEditPreferencesContent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ShortcutEditPreferencesContent(
             shortTitleText = remember { mutableStateOf("Short") },
             longTitleText = remember { mutableStateOf("Long long long") },

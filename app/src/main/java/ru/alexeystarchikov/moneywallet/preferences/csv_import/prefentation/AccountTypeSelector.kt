@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
@@ -88,7 +89,7 @@ fun AccountTypeSelector(
 @PreviewLightDark
 @Composable
 private fun PreviewAccountTypeSelector() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountTypeSelector(AccountType.Investments) {}
     }
 }

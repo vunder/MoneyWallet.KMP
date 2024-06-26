@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -201,7 +202,7 @@ private suspend fun Animatable<Float, AnimationVector1D>.fling(
 @PreviewLightDark
 @Composable
 fun PreviewNumberPicker() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         val labels = listOf("foo", "boo", "goo")
         NumberPicker(
             label = { labels[it - 1] },

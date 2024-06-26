@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -69,7 +70,7 @@ private fun AccountName(account: Account) {
 @PreviewLightDark
 @Composable
 private fun PreviewExistingAccountSelector() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ExistingAccountSelector(
             value = Account(name = "Some account"),
             items = emptyList<Account>().toImmutableList(),

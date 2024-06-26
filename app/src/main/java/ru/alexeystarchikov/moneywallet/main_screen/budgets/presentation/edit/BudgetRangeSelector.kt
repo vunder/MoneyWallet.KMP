@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -96,7 +97,7 @@ fun BudgetRangeSelector(
 @PreviewLightDark
 @Composable
 private fun PreviewBudgetRangeSelector() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetRangeSelector(
             type = BudgetType.Weekly,
             start = 1,

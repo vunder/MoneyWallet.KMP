@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -36,7 +37,7 @@ fun LongTitleEditComponent(
 @PreviewLightDark
 @Composable
 private fun PreviewShortTitleEditComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LongTitleEditComponent("", {})
     }
 }

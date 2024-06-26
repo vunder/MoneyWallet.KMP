@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -80,7 +81,7 @@ private fun CurrencyName(currency: Currency) {
 @PreviewLightDark
 @Composable
 private fun PreviewCurrencySelector() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencySelector(Currency.UNKNOWN, emptyList<Currency>().toImmutableList(), {})
     }
 }

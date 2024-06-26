@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +44,7 @@ fun ContactComponent(
 @PreviewLightDark
 @Composable
 private fun PreviewContactComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ContactComponent(
             remember { mutableStateOf("John Smith") },
             {},

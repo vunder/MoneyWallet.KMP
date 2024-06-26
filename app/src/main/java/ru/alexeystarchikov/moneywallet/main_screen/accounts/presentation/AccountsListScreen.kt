@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -59,7 +60,7 @@ fun AccountsListScreen(
 @PreviewLightDark
 @Composable
 private fun PreviewAccountsListScreen() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountsListScreen(
             accounts = persistentListOf(),
             onAdd = {},

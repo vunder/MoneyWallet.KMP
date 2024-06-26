@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -19,7 +20,7 @@ fun PurchaseSubscriptionComponent(onClick: () -> Unit) {
 @PreviewLightDark
 @Composable
 fun PreviewPurchaseSubscriptionComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         PurchaseSubscriptionComponent {}
     }
 }

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.presentation
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -89,7 +90,7 @@ fun TagsComponent(
 @PreviewLightDark
 @Composable
 private fun PreviewTagsComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         TagsComponent(
             tags = persistentListOf("Bill", "Alice", "John", "Bob", "James"),
             allTags = persistentListOf(),

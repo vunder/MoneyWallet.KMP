@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -85,7 +86,7 @@ fun BottomSheet(
 @PreviewLightDark
 @Composable
 private fun PreviewBottomSheets() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BottomSheet(
             budget = BudgetUiModel(
                 id = UUID.randomUUID(),

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.details
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,7 +41,7 @@ fun AccountBalanceMatchDialog(
 @PreviewLightDark
 @Composable
 private fun PreviewAccountBalanceMatchDialog() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountBalanceMatchDialog(
             onDismiss = {},
             onConfirm = {}

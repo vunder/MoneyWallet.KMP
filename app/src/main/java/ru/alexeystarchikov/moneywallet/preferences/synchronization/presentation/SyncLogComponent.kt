@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.Icon
@@ -22,7 +23,7 @@ fun SyncLogComponent(onClick: () -> Unit) {
 @PreviewLightDark
 @Composable
 private fun PreviewSyncLogComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         SyncLogComponent {}
     }
 }

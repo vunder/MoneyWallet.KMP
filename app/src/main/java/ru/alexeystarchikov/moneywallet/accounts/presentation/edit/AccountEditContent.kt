@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -478,7 +479,7 @@ fun AccountEditContent(
 @PreviewLightDark
 @Composable
 private fun PreviewAccountEditContent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountEditContent(
             type = AccountType.DebitCard,
             isNew = true,

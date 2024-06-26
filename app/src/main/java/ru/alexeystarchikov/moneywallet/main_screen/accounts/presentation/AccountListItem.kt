@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -95,7 +96,7 @@ fun AccountListItem(
 @PreviewLightDark
 @Composable
 private fun PreviewAccountListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountListItem(
             item = AccountUiModel.GenericAccountUiModel(
                 id = UUID.randomUUID(),
@@ -112,7 +113,7 @@ private fun PreviewAccountListItem() {
 @PreviewLightDark
 @Composable
 private fun PreviewAccountListItemNegativeBalance() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountListItem(
             item = AccountUiModel.GenericAccountUiModel(
                 id = UUID.randomUUID(),
@@ -129,7 +130,7 @@ private fun PreviewAccountListItemNegativeBalance() {
 @PreviewLightDark
 @Composable
 private fun PreviewClosedAccountListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountListItem(
             item = AccountUiModel.GenericAccountUiModel(
                 id = UUID.randomUUID(),

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
@@ -78,7 +79,7 @@ private fun CurrencyName(modifier: Modifier = Modifier, currency: CurrencyUiMode
 @PreviewLightDark
 @Composable
 private fun PreviewCurrencySelector() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencySelector(
             value = CurrencyUiModel(UUID.randomUUID(), "US Dollar", "USD", "$", 2),
             items = persistentListOf(),

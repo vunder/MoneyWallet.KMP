@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -283,7 +284,7 @@ fun DashboardContent(
 @PreviewScreenSizes
 @Composable
 private fun PreviewDashboardScreen() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DashboardContent(
             valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
             schedules = persistentListOf(

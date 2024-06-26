@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,7 +45,7 @@ fun ScheduleSkipDialog(
 @PreviewLightDark
 @Composable
 private fun PreviewScheduleSkipDialog() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ScheduleSkipDialog(
             date = "01.02",
             amount = "$123.45",

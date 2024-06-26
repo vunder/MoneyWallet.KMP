@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -38,7 +39,7 @@ fun MemoComponent(
 @PreviewLightDark
 @Composable
 private fun PreviewMemoComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         MemoComponent(
             remember { mutableStateOf("Transaction memo 04.03.2024") },
             {}

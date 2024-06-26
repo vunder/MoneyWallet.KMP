@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -136,7 +137,7 @@ fun ImportAccountListItem(
 @PreviewLightDark
 @Composable
 private fun PreviewNewAccount() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ImportAccountListItem(
             sourceName = "",
             allowSelectAccount = true,
@@ -163,7 +164,7 @@ private fun PreviewNewAccount() {
 @PreviewLightDark
 @Composable
 private fun PreviewExistingAccount() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ImportAccountListItem(
             sourceName = "",
             allowSelectAccount = true,
@@ -190,7 +191,7 @@ private fun PreviewExistingAccount() {
 @PreviewLightDark
 @Composable
 private fun PreviewNoExistingAccounts() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ImportAccountListItem(
             sourceName = "1",
             allowSelectAccount = false,

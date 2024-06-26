@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,7 +60,7 @@ fun PinCharComponent(
 @PreviewLightDark
 @Composable
 private fun PreviewEmpty() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         PinCharComponent(index = 0, text = "")
     }
 }
@@ -67,7 +68,7 @@ private fun PreviewEmpty() {
 @PreviewLightDark
 @Composable
 private fun PreviewNotEmpty() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         PinCharComponent(index = 0, text = "00")
     }
 }

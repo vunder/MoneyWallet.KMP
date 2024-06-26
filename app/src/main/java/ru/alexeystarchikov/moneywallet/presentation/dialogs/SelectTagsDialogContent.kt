@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -130,7 +131,7 @@ fun SelectTagsDialogContent(
 @PreviewLightDark
 @Composable
 private fun PreviewSelectTagsDialogContent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         SelectTagsDialogContent(
             tags = (1..5).map { "Tag $it" }.toImmutableList(),
             selected = listOf("Tag 2", "Tag 5").toImmutableList(),

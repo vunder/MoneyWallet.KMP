@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards
 
 import android.content.res.Configuration
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Card
@@ -46,7 +47,7 @@ fun TotalCard(
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun PreviewTotalCard() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         TotalCard(
             value = { "$15044.31" },
             onClick = {}

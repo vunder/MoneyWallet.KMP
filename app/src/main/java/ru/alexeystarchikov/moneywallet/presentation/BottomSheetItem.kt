@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.presentation
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -60,7 +61,7 @@ fun BottomSheetItem(
 @PreviewLightDark
 @Composable
 private fun PreviewBottomSheetItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BottomSheetItem(
             icon = Icons.Default.AcUnit,
             text = "Bottom sheet item",
@@ -72,7 +73,7 @@ private fun PreviewBottomSheetItem() {
 @PreviewLightDark
 @Composable
 private fun PreviewBottomSheetItemWithDescription() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BottomSheetItem(
             icon = Icons.Default.AcUnit,
             text = "Bottom sheet item",

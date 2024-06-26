@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -51,7 +52,7 @@ fun CategoryItem(
 @PreviewLightDark
 @Composable
 private fun PreviewIncomeCategory() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CategoryItem(
             modifier = Modifier,
             name = "Salary",

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.presentation.ProfitAndLoss
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -201,11 +202,11 @@ private fun RowScope.DataCell(
     )
 }
 
-@PreviewLightDark()
+@PreviewLightDark
 @Composable
 fun PreviewReportTable() {
     val currency = Currency(suffix = "Kč")
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReportTable(
             chartItems = listOf(
                 ProfitAndLossChartItem().apply {

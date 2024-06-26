@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -189,7 +190,7 @@ private fun DistancedReceiverListItem(
 @PreviewLightDark
 @Composable
 private fun PreviewSelectReceiverDialogContent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReceiverSelectDialogContent(
             receivers = listOf(
                 ReceiverUiModel.SimpleReceiverUiModel(UUID.randomUUID(), "Name 1"),
@@ -205,7 +206,7 @@ private fun PreviewSelectReceiverDialogContent() {
 @PreviewLightDark
 @Composable
 private fun PreviewReceiverListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReceiverListItem(
             item = ReceiverUiModel.SimpleReceiverUiModel(
                 UUID.randomUUID(),
@@ -219,7 +220,7 @@ private fun PreviewReceiverListItem() {
 @PreviewLightDark
 @Composable
 private fun PreviewDistancedReceiverListItemKilometers() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DistancedReceiverListItem(
             item = ReceiverUiModel.KmDistancedReceiverUiModel(
                 UUID.randomUUID(),
@@ -234,7 +235,7 @@ private fun PreviewDistancedReceiverListItemKilometers() {
 @PreviewLightDark
 @Composable
 private fun PreviewDistancedReceiverListItemMeters() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DistancedReceiverListItem(
             item = ReceiverUiModel.MDistancedReceiverUiModel(
                 UUID.randomUUID(),

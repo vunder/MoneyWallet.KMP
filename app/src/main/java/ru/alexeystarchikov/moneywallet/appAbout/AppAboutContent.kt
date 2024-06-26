@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.appAbout
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -196,7 +197,7 @@ fun AppAboutContent(
 @PreviewLightDark
 @Composable
 private fun PreviewAppAbout() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AppAboutContent(
             isProVersion = true,
             purchaseStatus = PurchaseStatus.Purchased,

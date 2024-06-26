@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -100,7 +101,7 @@ fun DebitCardListItem(
 @PreviewLightDark
 @Composable
 private fun PreviewDebitCardListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DebitCardListItem(
             item = AccountUiModel.DebitCardAccountUiModel(
                 id = UUID.randomUUID(),
@@ -117,7 +118,7 @@ private fun PreviewDebitCardListItem() {
 @PreviewLightDark
 @Composable
 private fun PreviewClosedDebitCardListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DebitCardListItem(
             item = AccountUiModel.DebitCardAccountUiModel(
                 id = UUID.randomUUID(),
