@@ -2,25 +2,47 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewDynamicColors
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.BusinessDaysOnlyComponent
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.ExecuteAutomaticallyComponent
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.GenerateNumberComponent
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.RecurringPeriodComponent
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.RecurringRepeatCountComponent
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.RecurringStartDateComponent
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.RecurringTypeSelector
+import java.time.LocalDate
+import java.util.Date
 
 @Composable
 fun TransactionEditRecurringScreen(
     modifier: Modifier = Modifier,
     type: State<ScheduleType>,
-    onTypeChange: (ScheduleType) -> Unit
+    onTypeChange: (ScheduleType) -> Unit,
+    date: State<TransactionDate>,
+    period: State<String>,
+    onPeriodChange: (String) -> Unit,
+    repeatCount: State<String>,
+    onRepeatCountChange: (String) -> Unit,
+    businessDays: State<Boolean>,
+    onBusinessDaysChange: (Boolean) -> Unit,
+    executeAutomatically: State<Boolean>,
+    onExecuteAutomaticallyChange: (Boolean) -> Unit,
+    generateNumber: State<Boolean>,
+    onGenerateNumberChange: (Boolean) -> Unit
 ) {
     Column(
         modifier = modifier.verticalScroll(rememberScrollState())
@@ -30,18 +52,83 @@ fun TransactionEditRecurringScreen(
             value = type,
             onValueChange = onTypeChange
         )
-        Switch(checked = true, onCheckedChange = {})
+
+        Spacer(Modifier.size(8.dp))
+
+        RecurringStartDateComponent(modifier = Modifier.fillMaxWidth(), value = date)
+
+        Spacer(Modifier.size(8.dp))
+
+        RecurringPeriodComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = period,
+            onValueChange = onPeriodChange
+        )
+
+        Spacer(Modifier.size(8.dp))
+
+
+
+        RecurringRepeatCountComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = repeatCount,
+            onValueChange = onRepeatCountChange
+        )
+
+        Spacer(Modifier.size(8.dp))
+
+        BusinessDaysOnlyComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = businessDays,
+            onValueChange = onBusinessDaysChange
+        )
+
+        Spacer(Modifier.size(8.dp))
+
+        ExecuteAutomaticallyComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = executeAutomatically,
+            onValueChange = onExecuteAutomaticallyChange
+        )
+
+        Spacer(Modifier.size(8.dp))
+
+        GenerateNumberComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = generateNumber,
+            onValueChange = onGenerateNumberChange
+        )
     }
 }
 
-@PreviewDynamicColors
 @PreviewLightDark
 @Composable
 private fun PreviewTransactionEditRecurringScreen() {
-    AppTheme(useDarkTheme = isSystemInDarkTheme(), useDynamicColor = true) {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         TransactionEditRecurringScreen(
             type = remember { mutableStateOf(ScheduleType.EveryWeek) },
-            onTypeChange = {}
+            onTypeChange = {},
+            date = remember {
+                mutableStateOf(
+                    TransactionDate(
+                        null,
+                        LocalDate.now(),
+                        "24.06.2024",
+                        "",
+                        Date()
+                    )
+                )
+            },
+            period = remember { mutableStateOf("") },
+            onPeriodChange = {},
+            repeatCount = remember { mutableStateOf("") },
+            onRepeatCountChange = {},
+            businessDays = remember { mutableStateOf(false) },
+            onBusinessDaysChange = {},
+            executeAutomatically = remember { mutableStateOf(false) },
+            onExecuteAutomaticallyChange = {},
+            generateNumber = remember { mutableStateOf(false) },
+            onGenerateNumberChange = {},
         )
     }
 }

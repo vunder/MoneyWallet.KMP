@@ -38,5 +38,4 @@ fun AccountConsiderComponent(
             color = MaterialTheme.colorScheme.onSurface
         )
     }
-
 }

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
+package ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme

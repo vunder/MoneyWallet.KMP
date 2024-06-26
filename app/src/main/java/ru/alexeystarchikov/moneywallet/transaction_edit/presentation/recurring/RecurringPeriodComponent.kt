@@ -1,0 +1,56 @@
+package ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+
+@Composable
+fun RecurringPeriodComponent(
+    modifier: Modifier = Modifier,
+    value: State<String>,
+    onValueChange: (String) -> Unit
+) {
+    TextField(
+        modifier = modifier,
+        value = value.value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(id = R.string.recurring_period)) },
+        colors = TextFieldDefaults.colors(
+            disabledContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent
+        )
+    )
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewRecurringPeriodComponentEmpty() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        RecurringPeriodComponent(
+            value = remember { mutableStateOf("") },
+            onValueChange = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewRecurringPeriodComponent() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        RecurringPeriodComponent(
+            value = remember { mutableStateOf("123") },
+            onValueChange = {}
+        )
+    }
+}
