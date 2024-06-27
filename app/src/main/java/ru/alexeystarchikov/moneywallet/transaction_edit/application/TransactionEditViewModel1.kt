@@ -263,7 +263,7 @@ class TransactionEditViewModel1 @Inject constructor(
         editMode,
         _canTrackLocation,
         _locationData.map { it is LocationData.NoLocation }.distinctUntilChanged()
-    ) { editMode, hasLocation, canTrack -> editMode && hasLocation && canTrack }
+    ) { editMode, canTrack, hasNoLocation -> editMode && hasNoLocation && canTrack }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
     val canRemoveLocation = combine(
         editMode,
@@ -472,7 +472,10 @@ class TransactionEditViewModel1 @Inject constructor(
 
     fun setUseLocation(value: Boolean) = savedStateHandle.set("use-location", value)
 
-    fun setCanTrackLocation(value: Boolean) = savedStateHandle.set("can-track-location", value)
+    fun setCanTrackLocation(value: Boolean) {
+        Log.d("TransactionEditViewModel1", "setCanTrackLocation $value")
+        savedStateHandle.set("can-track-location", value)
+    }
 
     fun setManualLocation(latitude: Double, longitude: Double) {
         savedStateHandle["location-data"] = LocationData.ManualValue(latitude, longitude)
@@ -1321,7 +1324,11 @@ ${item.name}"""
                 .combine(_locationData.map { it is LocationData.ManualValue }
                     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
                 ) { autoCollect, isManual -> autoCollect && !isManual }
-                .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
+                .combine(_canTrackLocation) { autoCollectAndNotManual, canTrack -> autoCollectAndNotManual && canTrack }
+                .flatMapLatest {
+                    Log.d("TransactionEditViewModel1", "flatMapLatest $it")
+                    if (it) locationObserver.locations else flowOf(null)
+                }
                 .onEach { Log.d("TransactionEditViewModel1", "onEach location $it") }
                 .filterNotNull()
                 .collect {
