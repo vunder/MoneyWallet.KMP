@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -18,6 +19,8 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.BusinessDaysOnlyComponent
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.DayOfWeekComponent
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.DaysOfWeekComponent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.ExecuteAutomaticallyComponent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.GenerateNumberComponent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.RecurringPeriodComponent
@@ -35,6 +38,10 @@ fun TransactionEditRecurringScreen(
     date: State<TransactionDate>,
     period: State<String>,
     onPeriodChange: (String) -> Unit,
+    dayOfWeek: State<Int>,
+    onDayOfWeekChange: (Int) -> Unit,
+    daysOfWeek: State<List<Int>>,
+    onDaysOfWeekChange: (List<Int>) -> Unit,
     repeatCount: State<String>,
     onRepeatCountChange: (String) -> Unit,
     businessDays: State<Boolean>,
@@ -67,7 +74,25 @@ fun TransactionEditRecurringScreen(
 
         Spacer(Modifier.size(8.dp))
 
+        DayOfWeekComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = dayOfWeek,
+            onValueChange = onDayOfWeekChange
+        )
 
+        Spacer(Modifier.size(8.dp))
+
+        DaysOfWeekComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value =daysOfWeek,
+            onValueChange = onDaysOfWeekChange
+        )
+
+        Spacer(Modifier.size(8.dp))
+
+//        WeekOfMonthComponent()
+
+        Spacer(Modifier.size(8.dp))
 
         RecurringRepeatCountComponent(
             modifier = Modifier.fillMaxWidth(),
@@ -121,6 +146,10 @@ private fun PreviewTransactionEditRecurringScreen() {
             },
             period = remember { mutableStateOf("") },
             onPeriodChange = {},
+            dayOfWeek = remember { mutableIntStateOf(6) },
+            onDayOfWeekChange = {},
+            daysOfWeek = remember { mutableStateOf(listOf(1, 2, 6)) },
+            onDaysOfWeekChange = {},
             repeatCount = remember { mutableStateOf("") },
             onRepeatCountChange = {},
             businessDays = remember { mutableStateOf(false) },
