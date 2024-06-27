@@ -54,6 +54,19 @@ fun TransactionEditRecurringScreen(
     generateNumber: State<Boolean>,
     onGenerateNumberChange: (Boolean) -> Unit
 ) {
+    val typeValue = type.value
+    val hasPeriod = remember(typeValue) { typeValue.hasPeriod() }
+    val isRepeatable = remember(typeValue) { typeValue.isRepeatable() }
+    val everyDaysOfWeek = remember(typeValue) { typeValue == ScheduleType.EveryDaysOfWeek }
+    val everySomeDayOfWeekOfMonth =
+        remember(typeValue) { typeValue == ScheduleType.EverySomeDayOfWeekOfMonth }
+    val useBankingDays =
+        remember(typeValue) {
+            typeValue == ScheduleType.EveryFirstBankingDayOfMonth
+                    || typeValue == ScheduleType.EveryLastBankingDayOfMonth
+                    || typeValue == ScheduleType.Once
+        }
+
     Column(
         modifier = modifier.verticalScroll(rememberScrollState())
     ) {
@@ -69,53 +82,63 @@ fun TransactionEditRecurringScreen(
 
         Spacer(Modifier.size(8.dp))
 
-        RecurringPeriodComponent(
-            modifier = Modifier.fillMaxWidth(),
-            value = period,
-            onValueChange = onPeriodChange
-        )
+        if (hasPeriod) {
+            RecurringPeriodComponent(
+                modifier = Modifier.fillMaxWidth(),
+                value = period,
+                onValueChange = onPeriodChange
+            )
+        }
 
         Spacer(Modifier.size(8.dp))
 
-        DayOfWeekComponent(
-            modifier = Modifier.fillMaxWidth(),
-            value = dayOfWeek,
-            onValueChange = onDayOfWeekChange
-        )
+        if (everySomeDayOfWeekOfMonth) {
+            DayOfWeekComponent(
+                modifier = Modifier.fillMaxWidth(),
+                value = dayOfWeek,
+                onValueChange = onDayOfWeekChange
+            )
 
-        Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(8.dp))
 
-        DaysOfWeekComponent(
-            modifier = Modifier.fillMaxWidth(),
-            value = daysOfWeek,
-            onValueChange = onDaysOfWeekChange
-        )
+            WeekOfMonthComponent(
+                modifier = Modifier.fillMaxWidth(),
+                value = weekOfMonth,
+                onValueChange = onWeekOfMonthChange
+            )
 
-        Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(8.dp))
+        }
 
-        WeekOfMonthComponent(
-            modifier = Modifier.fillMaxWidth(),
-            value = weekOfMonth,
-            onValueChange = onWeekOfMonthChange
-        )
+        if (everyDaysOfWeek) {
+            DaysOfWeekComponent(
+                modifier = Modifier.fillMaxWidth(),
+                value = daysOfWeek,
+                onValueChange = onDaysOfWeekChange
+            )
 
-        Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(8.dp))
+        }
 
-        RecurringRepeatCountComponent(
-            modifier = Modifier.fillMaxWidth(),
-            value = repeatCount,
-            onValueChange = onRepeatCountChange
-        )
+        if (isRepeatable) {
+            RecurringRepeatCountComponent(
+                modifier = Modifier.fillMaxWidth(),
+                value = repeatCount,
+                onValueChange = onRepeatCountChange
+            )
 
-        Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(8.dp))
+        }
 
-        BusinessDaysOnlyComponent(
-            modifier = Modifier.fillMaxWidth(),
-            value = businessDays,
-            onValueChange = onBusinessDaysChange
-        )
+        if (useBankingDays) {
+            BusinessDaysOnlyComponent(
+                modifier = Modifier.fillMaxWidth(),
+                value = businessDays,
+                onValueChange = onBusinessDaysChange
+            )
 
-        Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(8.dp))
+        }
 
         ExecuteAutomaticallyComponent(
             modifier = Modifier.fillMaxWidth(),
@@ -155,7 +178,7 @@ private fun PreviewTransactionEditRecurringScreen() {
             onPeriodChange = {},
             dayOfWeek = remember { mutableIntStateOf(1) },
             onDayOfWeekChange = {},
-            daysOfWeek = remember { mutableStateOf(listOf(0,2,6)) },
+            daysOfWeek = remember { mutableStateOf(listOf(0, 2, 6)) },
             onDaysOfWeekChange = {},
             weekOfMonth = remember { mutableIntStateOf(3) },
             onWeekOfMonthChange = {},
