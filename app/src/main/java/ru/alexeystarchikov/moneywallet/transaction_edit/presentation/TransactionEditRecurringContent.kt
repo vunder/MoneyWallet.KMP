@@ -153,7 +153,7 @@ private fun PreviewTransactionEditRecurringScreen() {
             },
             period = remember { mutableStateOf("") },
             onPeriodChange = {},
-            dayOfWeek = remember { mutableStateOf(1) },
+            dayOfWeek = remember { mutableIntStateOf(1) },
             onDayOfWeekChange = {},
             daysOfWeek = remember { mutableStateOf(listOf(0,2,6)) },
             onDaysOfWeekChange = {},
