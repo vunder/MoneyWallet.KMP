@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.R
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.RecurringRepeatCountComponent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.RecurringStartDateComponent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.RecurringTypeSelector
+import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.WeekOfMonthComponent
 import java.time.LocalDate
 import java.util.Date
 
@@ -42,6 +43,8 @@ fun TransactionEditRecurringScreen(
     onDayOfWeekChange: (Int) -> Unit,
     daysOfWeek: State<List<Int>>,
     onDaysOfWeekChange: (List<Int>) -> Unit,
+    weekOfMonth: State<Int>,
+    onWeekOfMonthChange: (Int) -> Unit,
     repeatCount: State<String>,
     onRepeatCountChange: (String) -> Unit,
     businessDays: State<Boolean>,
@@ -84,13 +87,17 @@ fun TransactionEditRecurringScreen(
 
         DaysOfWeekComponent(
             modifier = Modifier.fillMaxWidth(),
-            value =daysOfWeek,
+            value = daysOfWeek,
             onValueChange = onDaysOfWeekChange
         )
 
         Spacer(Modifier.size(8.dp))
 
-//        WeekOfMonthComponent()
+        WeekOfMonthComponent(
+            modifier = Modifier.fillMaxWidth(),
+            value = weekOfMonth,
+            onValueChange = onWeekOfMonthChange
+        )
 
         Spacer(Modifier.size(8.dp))
 
@@ -146,10 +153,12 @@ private fun PreviewTransactionEditRecurringScreen() {
             },
             period = remember { mutableStateOf("") },
             onPeriodChange = {},
-            dayOfWeek = remember { mutableIntStateOf(6) },
+            dayOfWeek = remember { mutableStateOf(1) },
             onDayOfWeekChange = {},
-            daysOfWeek = remember { mutableStateOf(listOf(1, 2, 6)) },
+            daysOfWeek = remember { mutableStateOf(listOf(0,2,6)) },
             onDaysOfWeekChange = {},
+            weekOfMonth = remember { mutableIntStateOf(3) },
+            onWeekOfMonthChange = {},
             repeatCount = remember { mutableStateOf("") },
             onRepeatCountChange = {},
             businessDays = remember { mutableStateOf(false) },

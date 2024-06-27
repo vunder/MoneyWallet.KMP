@@ -55,7 +55,7 @@ fun RecurringTypeSelector(
 
     Column(modifier = modifier.clickable { dropDownMenu = true }) {
         Text(
-            stringResource(id = R.string.account_edit_type),
+            stringResource(id = R.string.recurring_template),
             color = MaterialTheme.colorScheme.onSurface
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
