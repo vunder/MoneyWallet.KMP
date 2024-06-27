@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dagger.modules
 
-import android.app.Application
+import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import ru.alexeystarchikov.moneywallet.dagger.App
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
@@ -17,12 +17,9 @@ import javax.inject.Singleton
 class MobileServicesModule {
     @Provides
     @Singleton
-    fun provideLocationObserver(application: Application): LocationObserver =
+    fun provideLocationObserver(@ApplicationContext context: Context): LocationObserver =
 //        LocationObserverLocationManager(
-        LocationObserverImpl(
-            (application as App).activity!!,
-            true
-        )
+        LocationObserverImpl(context, true)
 
     @Provides
     @Singleton

@@ -74,10 +74,12 @@ fun TransactionEditParametersScreen(
         onPermissionsResult = { viewModel.setCanTrackLocation(it.values.contains(true)) }
     )
     LaunchedEffect(Unit) {
-        if (locationPermission.permissions.all { !it.status.isGranted } && locationPermission.shouldShowRationale) {
-            showLocationRationalDialog = true
-        } else if (locationPermission.permissions.any { it.status.isGranted })
-            viewModel.setCanTrackLocation(true)
+        if (viewModel.useLocationByDefault) {
+            if (locationPermission.permissions.all { !it.status.isGranted } && locationPermission.shouldShowRationale) {
+                showLocationRationalDialog = true
+            } else if (locationPermission.permissions.any { it.status.isGranted })
+                viewModel.setCanTrackLocation(true)
+        }
     }
     if (showLocationRationalDialog) {
         LocationPermissionRationaleDialog(
