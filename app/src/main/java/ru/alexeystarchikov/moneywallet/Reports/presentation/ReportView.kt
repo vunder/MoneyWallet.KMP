@@ -40,7 +40,7 @@ fun ReportViewScreen(
     viewModel: CustomReportViewModel
 ) {
     Log.d("", "viewModel.javaClass.name=${viewModel.javaClass.name}")
-    var reportViewPresenter by remember(viewModel.javaClass.name) {
+    var reportViewPresenter by rememberSaveable(viewModel.javaClass.name) {
         mutableStateOf(
             when {
                 viewModel.hasLineView() -> ReportViewPresenter.LineChartView
