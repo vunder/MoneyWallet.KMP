@@ -156,6 +156,7 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
 
                         //write log to file
                         val pid = Process.myPid()
+                        appendLine("Current PID=$pid").appendLine()
                         try {
                             val command = String.format("logcat -d -v threadtime *:*")
                             val process = Runtime.getRuntime().exec(command)
@@ -163,9 +164,9 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
                             val reader = BufferedReader(InputStreamReader(process.inputStream))
                             var currentLine: String? = null
                             while ((reader.readLine().also { currentLine = it }) != null) {
-                                if (currentLine!!.contains(pid.toString())) {
+//                                if (currentLine!!.contains(pid.toString())) {
                                     appendLine(currentLine)
-                                }
+//                                }
                             }
 
                             //Runtime.getRuntime().exec("logcat -d -v time -f "+file.getAbsolutePath());
