@@ -44,9 +44,9 @@ sealed class TransactionEditScreen(val route: String) {
 
     data object AddCategoryScreen : TransactionEditScreen("add-category")
     data object CategorySplitSelectScreen : TransactionEditScreen("category-select-split") {
-        fun route(id: UUID) = buildString {
+        fun route(id: UUID?) = buildString {
             append(route)
-            if (id.isNotEmpty()) {
+            if (id != null && id.isNotEmpty()) {
                 append("?category=")
                 append(id.asString())
             }

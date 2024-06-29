@@ -14,23 +14,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
-import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
-import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
 import ru.alexeystarchikov.moneywallet.presentation.ConfirmationComponent
 import ru.alexeystarchikov.moneywallet.presentation.ContactComponent
 import ru.alexeystarchikov.moneywallet.presentation.MemoComponent
-import ru.alexeystarchikov.moneywallet.presentation.ProjectComponent
 import ru.alexeystarchikov.moneywallet.presentation.ReceiverComponent
 import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.UseLocationComponent
@@ -47,10 +42,10 @@ fun TransactionEditParametersContent(
     onTimeClick: () -> Unit,
     amountText: State<String>,
     onAmountChangeRequest: () -> Unit,
-    category: CategoryData?,
+    category: State<CategoryData?>,
     onCategoryChangeRequest: () -> Unit,
     onCategoryClear: () -> Unit,
-    receiver: ReceiverUiModel?,
+    receiver: State<String?>,
     onReceiverChangeRequest: () -> Unit,
     onReceiverClear: () -> Unit,
     accountNameText: String,
@@ -63,7 +58,7 @@ fun TransactionEditParametersContent(
     onUseLocationChange: (Boolean) -> Unit,
     memoText: State<String>,
     onMemoChange: (String) -> Unit,
-    project: ProjectData?,
+    project: State<ProjectData?>,
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
     numberText: State<String>,
@@ -101,13 +96,9 @@ fun TransactionEditParametersContent(
                 }
 
                 "CategorySelect" -> {
-                    CategoryComponent(
-                        valueText = when (category) {
-                            is CategoryData.Category -> category.value.fullName
-                            is CategoryData.Transfer -> "[${category.account.name}]"
-                            is CategoryData.Splits -> stringResource(id = R.string.SplitText)
-                            else -> stringResource(id = R.string.EmptyText)
-                        },
+                    TransactionCategoryComponent(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = category,
                         onClick = onCategoryChangeRequest,
                         onClear = onCategoryClear
                     )
@@ -115,7 +106,7 @@ fun TransactionEditParametersContent(
 
                 "ReceiverSelect" -> {
                     ReceiverComponent(
-                        valueText = receiver?.name ?: stringResource(id = R.string.EmptyText),
+                        value = receiver,
                         onClick = onReceiverChangeRequest,
                         onClear = onReceiverClear
                     )
@@ -159,12 +150,9 @@ fun TransactionEditParametersContent(
                 }
 
                 "ProjectSelect" -> {
-                    ProjectComponent(
-                        valueText = when (project) {
-                            is ProjectData.Project -> project.fullName
-                            is ProjectData.Splits -> stringResource(id = R.string.SplitText)
-                            else -> stringResource(id = R.string.EmptyText)
-                        },
+                    TransactionProjectComponent(
+                        modifier = Modifier.fillMaxWidth(),
+                        value = project,
                         onClick = onProjectChangeRequest,
                         onClear = onProjectClear
                     )
@@ -227,14 +215,18 @@ private fun PreviewTransactionEditParametersContent() {
             onTimeClick = {},
             amountText = remember { mutableStateOf("$100.43") },
             onAmountChangeRequest = {},
-            category = CategoryData.Category(
-                CategoryUiModel.ExpenseCategoryUiModel(
-                    emptyGuid(), "", "", "Cat1:Cat2"
+            category = remember {
+                mutableStateOf(
+                    CategoryData.Category(
+                        CategoryUiModel.ExpenseCategoryUiModel(
+                            emptyGuid(), "", "", "Cat1:Cat2"
+                        )
+                    )
                 )
-            ),
+            },
             onCategoryChangeRequest = {},
             onCategoryClear = {},
-            receiver = ReceiverUiModel.SimpleReceiverUiModel(emptyGuid(), "Some receiver"),
+            receiver = remember { mutableStateOf("Some receiver") },
             onReceiverChangeRequest = {},
             onReceiverClear = {},
             accountNameText = "Bank account",
@@ -247,7 +239,7 @@ private fun PreviewTransactionEditParametersContent() {
             onUseLocationChange = {},
             memoText = remember { mutableStateOf("Some memo\nNew line") },
             onMemoChange = {},
-            project = ProjectData.Project("Home"),
+            project = remember { mutableStateOf(ProjectData.Project("Home")) },
             onProjectChangeRequest = {},
             onProjectClear = {},
             numberText = remember { mutableStateOf("123") },

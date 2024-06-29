@@ -68,7 +68,11 @@ fun TransactionFieldsReorderDialog(
         })
 
         BasicAlertDialog(onDismissRequest = onDismiss) {
-            Column(Modifier.background(MaterialTheme.colorScheme.background).padding(16.dp)) {
+            Column(
+                Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(16.dp)
+            ) {
                 LazyColumn(
                     state = reorderState.listState,
                     modifier = Modifier
@@ -107,7 +111,9 @@ fun TransactionFieldsReorderDialog(
                 }
 
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
@@ -125,9 +131,10 @@ fun TransactionFieldsReorderDialog(
 
 @Composable
 private fun ItemContent(modifier: Modifier = Modifier, item: String) {
+    val localContext = LocalContext.current
+    val emptyText = remember { localContext.getString(R.string.EmptyText) }
     when (item) {
         "DatePicker" -> {
-            val localContext = LocalContext.current
             val date = remember {
                 mutableStateOf(
                     TransactionDate(
@@ -159,7 +166,7 @@ private fun ItemContent(modifier: Modifier = Modifier, item: String) {
         "CategorySelect" -> {
             CategoryComponent(
                 modifier = modifier,
-                valueText = stringResource(id = R.string.EmptyText),
+                valueText = remember { mutableStateOf(emptyText) },
                 onClick = {},
                 onClear = {}
             )
@@ -168,7 +175,7 @@ private fun ItemContent(modifier: Modifier = Modifier, item: String) {
         "ReceiverSelect" -> {
             ReceiverComponent(
                 modifier = modifier,
-                valueText = stringResource(id = R.string.EmptyText),
+                value = remember { mutableStateOf(emptyText) },
                 onClick = {},
                 onClear = {}
             )
@@ -211,7 +218,7 @@ private fun ItemContent(modifier: Modifier = Modifier, item: String) {
         "ProjectSelect" -> {
             ProjectComponent(
                 modifier = modifier,
-                valueText = stringResource(id = R.string.EmptyText),
+                valueText = remember { mutableStateOf(emptyText) },
                 onClick = {},
                 onClear = {}
             )

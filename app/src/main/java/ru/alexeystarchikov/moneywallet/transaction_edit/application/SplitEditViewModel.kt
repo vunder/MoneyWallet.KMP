@@ -10,8 +10,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
-import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
 import java.math.BigDecimal
 import java.util.UUID
@@ -20,8 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SplitEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
-    private val database: MoneyWalletDatabase,
-    private val categoryUiModelFactory: CategoryUiModelFactory
+    private val database: MoneyWalletDatabase
 ) : ViewModel() {
     private val _cid = savedStateHandle.getStateFlow<UUID?>("cid", null)
     private val _pid = savedStateHandle.getStateFlow<UUID?>("pid", null)
@@ -45,17 +42,18 @@ class SplitEditViewModel @Inject constructor(
     fun setAmount(value: BigDecimal) = savedStateHandle.set("a", value)
     fun setMemo(value: String) = savedStateHandle.set("m", value)
 
-    val category = _cid.map { database.categoryDao[it] }
-        .map { categoryUiModelFactory.from(it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), CategoryUiModel.Empty)
-
-    val project = _pid.map { database.projectDao[it] }
-        .map {
-            if (it == null)
-                return@map null
-            ProjectUiModel(it.id, it.fullName ?: it.name)
-        }
+    val categoryName = _cid.map { database.categoryDao[it]?.fullName }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
+    fun getCategoryId() = _cid.value
+    val isNegative = combine(
+        _cid.map { database.categoryDao[it] },
+        _amount
+    ) { category, amount -> category?.isIncome == false || amount < BigDecimal.ZERO }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+
+    val projectName = _pid.map { database.projectDao[it]?.fullName }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
+    fun getProjectId() = _pid.value
 
     private val _currency = _curId.map { if (it != null) database.currencyDao[it] else null }
     val currencyId = _curId

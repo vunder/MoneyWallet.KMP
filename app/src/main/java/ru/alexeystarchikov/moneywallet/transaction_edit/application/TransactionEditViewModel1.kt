@@ -199,11 +199,11 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
-    val receiver = _receiverId
+    val receiverName = _receiverId
         .map {
-            if (it != null) database.receiverDao[it]?.let { receiver ->
-                ReceiverUiModel.SimpleReceiverUiModel(receiver.id, receiver.name)
-            } else
+            if (it != null)
+                database.receiverDao[it]?.name
+            else
                 null
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)

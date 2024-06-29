@@ -15,6 +15,9 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -26,7 +29,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun CategoryComponent(
-    valueText: String?,
+    valueText: State<String?>,
     onClick: () -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier
@@ -51,7 +54,7 @@ fun CategoryComponent(
                 onClick = onClick
             ) {
                 Text(
-                    text = valueText ?: stringResource(id = R.string.EmptyText),
+                    text = valueText.value ?: stringResource(id = R.string.EmptyText),
                     textAlign = TextAlign.Start,
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMedium,
@@ -76,6 +79,10 @@ fun CategoryComponent(
 @Composable
 private fun PreviewCategoryComponent() {
     AppTheme {
-        CategoryComponent("Category1:New child category2:Some other category3", {}, {})
+        CategoryComponent(
+            remember { mutableStateOf("Category1:New child category2:Some other category3") },
+            {},
+            {}
+        )
     }
 }

@@ -17,8 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
-import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
 import ru.alexeystarchikov.moneywallet.presentation.MemoComponent
@@ -27,10 +25,10 @@ import ru.alexeystarchikov.moneywallet.presentation.ProjectComponent
 @Composable
 fun SplitEditDialogContent(
     isNew: Boolean,
-    category: State<CategoryUiModel>,
+    categoryName: State<String?>,
     onCategoryClick: () -> Unit,
     onCategoryClear: () -> Unit,
-    project: State<ProjectUiModel?>,
+    projectName: State<String?>,
     onProjectClick: () -> Unit,
     onProjectClear: () -> Unit,
     amount: State<String>,
@@ -50,18 +48,12 @@ fun SplitEditDialogContent(
             Spacer(Modifier.size(16.dp))
 
             CategoryComponent(
-                valueText = if (category.value is CategoryUiModel.Empty)
-                    stringResource(id = R.string.EmptyText)
-                else
-                    category.value.fullName,
+                valueText = categoryName,
                 onClick = onCategoryClick,
                 onClear = onCategoryClear
             )
             ProjectComponent(
-                valueText = if (project.value == null)
-                    stringResource(id = R.string.EmptyText)
-                else
-                    project.value!!.name,
+                valueText = projectName,
                 onClick = onProjectClick,
                 onClear = onProjectClear
             )

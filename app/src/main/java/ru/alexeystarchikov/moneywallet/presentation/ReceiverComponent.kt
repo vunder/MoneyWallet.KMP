@@ -15,6 +15,9 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -26,11 +29,12 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun ReceiverComponent(
-    valueText: String?,
+    value: State<String?>,
     onClick: () -> Unit,
     onClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val valueText = value.value ?: stringResource(id = R.string.EmptyText)
     Column(modifier = modifier) {
         Text(
             modifier = Modifier.padding(start = 4.dp),
@@ -51,7 +55,7 @@ fun ReceiverComponent(
                 onClick = onClick
             ) {
                 Text(
-                    text = valueText ?: stringResource(id = R.string.EmptyText),
+                    text = valueText,
                     textAlign = TextAlign.Start,
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMedium,
@@ -76,6 +80,14 @@ fun ReceiverComponent(
 @Composable
 private fun PreviewReceiverComponent() {
     AppTheme {
-        ReceiverComponent("", {}, {})
+        ReceiverComponent(remember { mutableStateOf("something") }, {}, {})
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewEmptyReceiverComponent() {
+    AppTheme {
+        ReceiverComponent(remember { mutableStateOf(null) }, {}, {})
     }
 }

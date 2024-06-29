@@ -426,26 +426,28 @@ fun NavGraphBuilder.transactionEditNavigation(
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
 
-        val category = splitEditViewModel.category.collectAsState()
-        val project = splitEditViewModel.project.collectAsState()
+        val categoryName = splitEditViewModel.categoryName.collectAsState()
+        val projectName = splitEditViewModel.projectName.collectAsState()
         val amountText = splitEditViewModel.amountText.collectAsState()
         val memo = splitEditViewModel.memo.collectAsState()
 
         SplitEditDialogContent(
             isNew = !edit,
-            category,
+            categoryName = categoryName,
             onCategoryClick = {
                 navController.navigate(
                     TransactionEditScreen.CategorySplitSelectScreen.route(
-                        category.value.id
+                        splitEditViewModel.getCategoryId()
                     )
                 )
             },
             onCategoryClear = { splitEditViewModel.setCategoryId(null) },
-            project,
+            projectName = projectName,
             onProjectClick = {
                 navController.navigate(
-                    TransactionEditScreen.ProjectSplitSelectScreen.route(project.value?.id)
+                    TransactionEditScreen.ProjectSplitSelectScreen.route(
+                        splitEditViewModel.getProjectId()
+                    )
                 )
             },
             onProjectClear = { splitEditViewModel.setProjectId(null) },
@@ -455,13 +457,12 @@ fun NavGraphBuilder.transactionEditNavigation(
             onMemoChange = splitEditViewModel::setMemo,
             onDismiss = { navController.popBackStack() },
             onSave = {
-                val categoryValue = splitEditViewModel.category.value
                 transactionEditViewModel.editSplit(
-                    splitId,
-                    if (categoryValue !is CategoryUiModel.Empty) categoryValue.id else null,
-                    splitEditViewModel.project.value?.id,
-                    splitEditViewModel.amount.value,
-                    splitEditViewModel.memo.value
+                    splitId = splitId,
+                    categoryId = splitEditViewModel.getCategoryId(),
+                    projectId = splitEditViewModel.getProjectId(),
+                    amount = splitEditViewModel.amount.value,
+                    memo = splitEditViewModel.memo.value
                 )
                 navController.popBackStack()
             }
@@ -528,20 +529,24 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.AmountSplitScreen.route) {
+    dialog(route = TransactionEditScreen.AmountSplitScreen.route) { backStackEntry ->
         val amountViewModel = hiltViewModel<AmountViewModel>()
         val splitEditViewModel =
             hiltViewModel<SplitEditViewModel>(navController.previousBackStackEntry!!)
-        val amount by splitEditViewModel.amount.collectAsState(BigDecimal.ZERO)
-        val currencyId by splitEditViewModel.currencyId.collectAsState(initial = null)
-        val category by splitEditViewModel.category.collectAsState()
 
-        amountViewModel.setup(
-            amount = amount,
-            currencyId = currencyId ?: emptyGuid(),
-            isNegative = category !is CategoryUiModel.IncomeCategoryUiModel || amount < BigDecimal.ZERO,
-            signUsage = NegativeSignUsage.DontCare
-        )
+        if (!backStackEntry.savedStateHandle.contains("foo")) {
+            val amount by splitEditViewModel.amount.collectAsState()
+            val currencyId by splitEditViewModel.currencyId.collectAsState()
+            val isNegative by splitEditViewModel.isNegative.collectAsState()
+
+            amountViewModel.setup(
+                amount = amount,
+                currencyId = currencyId ?: emptyGuid(),
+                isNegative = isNegative,
+                signUsage = NegativeSignUsage.DontCare
+            )
+            backStackEntry.savedStateHandle["foo"] = true
+        }
 
         AmountSelectDialogContent(
             viewModel = amountViewModel,
