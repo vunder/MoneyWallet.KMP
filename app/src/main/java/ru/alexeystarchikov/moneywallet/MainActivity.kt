@@ -287,7 +287,9 @@ class MainActivity : ComposableActivityBase() {
 
         DisposableEffect(Unit) {
             crashReportsEventsReceiver.unsubscribe()
-            crashReportsEventsReceiver.subscribe<CrashReportProcessingRequest> { }
+            crashReportsEventsReceiver.subscribe<CrashReportProcessingRequest> {
+                showCrashReportsDialog = true
+            }
             crashReportsEventsReceiver.subscribe<CrashReportSendingNotification> {
                 snackbarHostState.showSnackbar(
                     message = this@MainActivity.getString(R.string.crash_before_sending),
