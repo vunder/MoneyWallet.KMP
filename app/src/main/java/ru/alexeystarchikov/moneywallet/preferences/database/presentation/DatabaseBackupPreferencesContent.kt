@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
@@ -348,7 +347,7 @@ private fun backupToOtherApp(activity: Activity, database: MoneyWalletDatabase) 
     }
     val uri = FileProvider.getUriForFile(
         activity,
-        "${BuildConfig.APPLICATION_ID}.provider",
+        "${BuildConfig.APPLICATION_ID}.fileProvider",
         outfile
     )
     val shareIntent = Intent().apply {
@@ -364,16 +363,16 @@ private fun backupToOtherApp(activity: Activity, database: MoneyWalletDatabase) 
         shareIntent,
         activity.getText(R.string.prefs_database_backup_select_target_title)
     )
-    val resInfoList = activity.packageManager
-        .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
-    for (resolveInfo in resInfoList) {
-        val packageName = resolveInfo.activityInfo.packageName
-        activity.grantUriPermission(
-            packageName,
-            uri,
-            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
-        )
-    }
+//    val resInfoList = activity.packageManager
+//        .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
+//    for (resolveInfo in resInfoList) {
+//        val packageName = resolveInfo.activityInfo.packageName
+//        activity.grantUriPermission(
+//            packageName,
+//            uri,
+//            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+//        )
+//    }
     activity.startActivity(chooser)
 }
 
