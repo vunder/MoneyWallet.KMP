@@ -35,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
-import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -170,6 +169,7 @@ class TransactionEditViewModel1 @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
     val sourceAccount = _accountFlow
+    fun getCurrencyId() = database.accountDao[_accountId.value]?.currencyId
     val amountText = combine(_accountFlow, _amount) { account, amount ->
         account.currency.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
@@ -199,6 +199,12 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
+    val isNegative = combine(
+        _categoryId.map { database.categoryDao[it] },
+        _amount
+    ) { category, amount -> category?.isIncome == false || amount < BigDecimal.ZERO }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+
     val receiverName = _receiverId
         .map {
             if (it != null)

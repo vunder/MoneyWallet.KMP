@@ -41,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTransferViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.CurrencyTransferDialogContent
@@ -118,7 +117,15 @@ fun NavGraphBuilder.transactionEditNavigation(
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
             scanViewModel = scanViewModel,
-            onAmountChangeRequest = { navController.navigate(TransactionEditScreen.AmountScreen.route) },
+            onAmountChangeRequest = {
+                navController.navigate(
+                    TransactionEditScreen.AmountScreen.edit(
+                        amount = transactionEditViewModel.amount,
+                        currencyId = transactionEditViewModel.getCurrencyId() ?: emptyGuid(),
+                        isNegative = transactionEditViewModel.isNegative.value
+                    )
+                )
+            },
             onTransactionCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategoryTransactionSelectScreen.route) },
             onReceiverChangeRequest = { navController.navigate(TransactionEditScreen.ReceiverSelectScreen.route) },
             onAccountSelectRequest = { navController.navigate(TransactionEditScreen.AccountSelectScreen.route) },
@@ -336,22 +343,42 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.AmountScreen.route) {
+    dialog(
+        route = TransactionEditScreen.AmountScreen.routeTemplate,
+        arguments = listOf(
+            navArgument("amount") {
+                type = NavType.StringType
+            },
+            navArgument("currencyId") {
+                type = NavType.StringType
+            },
+            navArgument("isNegative") {
+                type = NavType.BoolType
+            },
+        )
+    ) { backStackEntry ->
         val amountViewModel = hiltViewModel<AmountViewModel>()
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
-        val sourceAccount by transactionEditViewModel.sourceAccount.collectAsState(initial = null)
-        val category by transactionEditViewModel.category.collectAsState()
 
-        amountViewModel.setup(
-            amount = transactionEditViewModel.amount,
-            currencyId = sourceAccount?.currency?.id ?: emptyGuid(),
-            isNegative = category?.let {
-                it is CategoryData.Category && it.value is CategoryUiModel.IncomeCategoryUiModel
-            } == false
-                    || transactionEditViewModel.amount <= BigDecimal.ZERO,
-            signUsage = NegativeSignUsage.DontCare
-        )
+        if (!backStackEntry.savedStateHandle.contains("foo")) {
+            val amount = backStackEntry.arguments?.getString("amount")?.let {
+                val parts = it.split('|')
+                BigDecimal(BigInteger(parts[0]), parts[1].toInt())
+            } ?: BigDecimal.ZERO
+            val currencyId =
+                backStackEntry.arguments?.getString("currencyId")?.toUUID() ?: emptyGuid()
+            val isNegative = backStackEntry.arguments?.getBoolean("isNegative") ?: true
+
+            amountViewModel.setup(
+                amount = amount,
+                currencyId = currencyId,
+                isNegative = isNegative,
+                signUsage = NegativeSignUsage.DontCare
+            )
+
+            backStackEntry.savedStateHandle["foo"] = true
+        }
 
         AmountSelectDialogContent(
             viewModel = amountViewModel,
@@ -560,7 +587,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 val parts = it.split('|')
                 BigDecimal(BigInteger(parts[0]), parts[1].toInt())
             } ?: BigDecimal.ZERO
-            val currencyId = backStackEntry.arguments?.getString("currencyId")?.toUUID() ?: emptyGuid()
+            val currencyId =
+                backStackEntry.arguments?.getString("currencyId")?.toUUID() ?: emptyGuid()
             val isNegative = backStackEntry.arguments?.getBoolean("isNegative") ?: true
 
             amountViewModel.setup(

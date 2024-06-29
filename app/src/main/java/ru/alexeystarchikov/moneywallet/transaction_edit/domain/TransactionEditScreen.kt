@@ -68,7 +68,20 @@ sealed class TransactionEditScreen(val route: String) {
     data object AddProjectScreen : TransactionEditScreen("add-project")
     data object ReceiverSelectScreen : TransactionEditScreen("receiver-select")
     data object AddReceiverScreen : TransactionEditScreen("add-receiver")
-    data object AmountScreen : TransactionEditScreen("transaction-amount")
+    data object AmountScreen : TransactionEditScreen("transaction-amount") {
+        val routeTemplate = "$route/{amount}/{currencyId}/{isNegative}"
+
+        fun edit(amount: BigDecimal, currencyId: UUID, isNegative: Boolean) = buildString {
+            append(route)
+            append('/')
+            append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
+            append('/')
+            append(currencyId.asString())
+            append('/')
+            append(isNegative)
+        }
+    }
+
     data object AmountSplitScreen : TransactionEditScreen("split-amount") {
         val routeTemplate = "$route/{amount}/{currencyId}/{isNegative}"
 
@@ -82,6 +95,7 @@ sealed class TransactionEditScreen(val route: String) {
             append(isNegative)
         }
     }
+
     data object SplitEditScreen : TransactionEditScreen("split-edit") {
         fun new(currencyId: UUID?, amount: BigDecimal? = null) = buildString {
             append(route)
