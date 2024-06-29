@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,6 +66,7 @@ fun TransactionEditSplitContent(
                 )
                 Column(
                     modifier = Modifier
+                        .fillMaxWidth()
                         .then(click)
                         .padding(vertical = 16.dp)
                         .animateItem()
@@ -76,10 +78,12 @@ fun TransactionEditSplitContent(
                         fontSize = 24.sp
                     )
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp),
                             text = it.project?.name ?: stringResource(id = R.string.EmptyText),
                             maxLines = 1,
                             softWrap = false,
@@ -89,7 +93,8 @@ fun TransactionEditSplitContent(
                             text = it.amount.text,
                             maxLines = 1,
                             softWrap = false,
-                            fontSize = 20.sp
+                            fontSize = 20.sp,
+                            textAlign = TextAlign.End
                         )
                     }
                     if (it.memo.isNotBlank())
@@ -140,7 +145,10 @@ private fun PreviewTransactionEditSplitContent() {
                         "",
                         "Cafe"
                     ),
-                    project = ProjectUiModel(UUID.randomUUID(), "Kids"),
+                    project = ProjectUiModel(
+                        UUID.randomUUID(),
+                        "Kids:1234567890:qwerty:SomeLongText"
+                    ),
                     memo = "Sweets"
                 )
             ),
