@@ -597,6 +597,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 isNegative = isNegative,
                 signUsage = NegativeSignUsage.DontCare
             )
+
             backStackEntry.savedStateHandle["foo"] = true
         }
 

@@ -4,12 +4,9 @@ import android.app.Activity
 import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.content.Context
-import android.content.DialogInterface
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.preference.PreferenceManager
@@ -31,9 +28,9 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
@@ -50,6 +47,10 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
+import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportProcessingRequest
+import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendFailureNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendingNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSentNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
@@ -285,62 +286,35 @@ open class App : Application(),
     private fun createCrashesListener(): AbstractCrashesListener =
         object : AbstractCrashesListener() {
             override fun shouldAwaitUserConfirmation(): Boolean {
-                if (activity == null) return true
-
-                AlertDialog.Builder(activity!!)
-                    .setTitle(R.string.crash_confirmation_dialog_title)
-                    .setMessage(R.string.crash_confirmation_dialog_message)
-                    .setPositiveButton(R.string.crash_confirmation_dialog_send_button) { _: DialogInterface?, _: Int ->
-                        preferenceAccessor.autoSendCrashReports = false
-                        preferenceAccessor.crashReports = true
-                    }
-                    .setNegativeButton(R.string.crash_confirmation_dialog_not_send_button) { _: DialogInterface?, _: Int ->
-                        preferenceAccessor.crashReports = false
-                    }
-                    .setNeutralButton(R.string.crash_confirmation_dialog_always_send_button) { _: DialogInterface?, _: Int ->
-                        preferenceAccessor.autoSendCrashReports = true
-                    }
-                    .create().show()
-
+                GlobalBus.post(CrashReportProcessingRequest())
                 return true
             }
 
             override fun onBeforeSending(report: ErrorReport) {
-                activity?.let {
-                    Toast.makeText(it, R.string.crash_before_sending, Toast.LENGTH_SHORT)
-                        .show()
-                }
+                GlobalBus.post(CrashReportSendingNotification())
             }
 
             override fun onSendingFailed(report: ErrorReport, e: Exception) {
-                activity?.let {
-                    Toast.makeText(it, R.string.crash_sent_failed, Toast.LENGTH_SHORT)
-                        .show()
-                }
+                GlobalBus.post(CrashReportSendFailureNotification())
             }
 
             override fun onSendingSucceeded(report: ErrorReport) {
-                activity?.let {
-                    Toast.makeText(
-                        it,
-                        getString(R.string.crash_sent_succeeded, report.id),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+                GlobalBus.post(CrashReportSentNotification(report.id))
             }
         }
 
     private fun createRateAppReminder(activity: Activity) {
-        AppRate(activity)
-            .setInstallDays(3) // default 10, 0 means install day.
-            .setLaunchTimes(10) // default 10
-            .setRemindInterval(2) // default 1
-            .apply {  // default false
-                monitor()
-
-                // Show a dialog if meets conditions
-                showRateDialogIfMeetsConditions(activity)
-            }
+//        TODO: Rewrite to compose
+//        AppRate(activity)
+//            .setInstallDays(3) // default 10, 0 means install day.
+//            .setLaunchTimes(10) // default 10
+//            .setRemindInterval(2) // default 1
+//            .apply {  // default false
+//                monitor()
+//
+//                // Show a dialog if meets conditions
+//                showRateDialogIfMeetsConditions(activity)
+//            }
     }
 
     @OptIn(FlowPreview::class)

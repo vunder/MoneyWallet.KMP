@@ -474,21 +474,21 @@ class TransactionImagesFragment : ComposableFragmentBase(), MenuProvider {
         }
         val file = File(imagesFolder, filename)
         val uri =
-            FileProvider.getUriForFile(activity, "${BuildConfig.APPLICATION_ID}.provider", file)
+            FileProvider.getUriForFile(activity, "${BuildConfig.APPLICATION_ID}.fileProvider", file)
         val shareIntent = Intent()
             .setAction(Intent.ACTION_VIEW)
             .setDataAndType(uri, "image/*")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        val resInfoList = requireActivity().packageManager
-            .queryIntentActivities(shareIntent, PackageManager.MATCH_DEFAULT_ONLY)
-        for (resolveInfo in resInfoList) {
-            val packageName = resolveInfo.activityInfo.packageName
-            requireActivity().grantUriPermission(
-                packageName,
-                uri,
-                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
-            )
-        }
+//        val resInfoList = requireActivity().packageManager
+//            .queryIntentActivities(shareIntent, PackageManager.MATCH_DEFAULT_ONLY)
+//        for (resolveInfo in resInfoList) {
+//            val packageName = resolveInfo.activityInfo.packageName
+//            requireActivity().grantUriPermission(
+//                packageName,
+//                uri,
+//                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+//            )
+//        }
         activity.startActivity(shareIntent)
     }
 

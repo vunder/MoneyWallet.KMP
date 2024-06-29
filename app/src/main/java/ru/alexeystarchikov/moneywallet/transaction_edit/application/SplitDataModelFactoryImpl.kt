@@ -4,6 +4,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
@@ -14,8 +15,8 @@ class SplitDataModelFactoryImpl(
     private val database: MoneyWalletDatabase,
     private val categoryUiModelFactory: CategoryUiModelFactory
 ): SplitDataModelFactory {
-    override fun from(entity: Split): SplitDataModel = from(entity, SplitState.NoChanges)
-    override fun from(entity: Split, withState: SplitState): SplitDataModel {
+    override fun from(entity: Split, currency: Currency): SplitDataModel = from(entity, currency, SplitState.NoChanges)
+    override fun from(entity: Split, currency: Currency, withState: SplitState): SplitDataModel {
         val c =
             if (entity.categoryId != null) database.categoryDao[entity.categoryId] else null
         val p =
@@ -29,7 +30,7 @@ class SplitDataModelFactoryImpl(
                     ProjectUiModel(p.id, p.fullName ?: p.name)
                 else
                     null,
-                amount = Amount.ExpenseAmount("", entity.amount),
+                amount = Amount.ExpenseAmount(currency.amountToText(entity.amount), entity.amount),
                 memo = entity.memo ?: ""
             )
         )

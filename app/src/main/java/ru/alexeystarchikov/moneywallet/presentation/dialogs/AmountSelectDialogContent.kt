@@ -184,7 +184,7 @@ private fun AmountSelectDialogContentInternal(
                 maxLines = 1,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End,
-                fontSize = 25.sp,
+                fontSize = 28.sp,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
@@ -280,7 +280,11 @@ private fun EqualsButton(onClick: () -> Unit) {
 
 @Composable
 private fun ButtonText(text: String, color: Color? = null) =
-    Text(text = text.parseAsHtml().toString(), color = color ?: MaterialTheme.colorScheme.onSurface)
+    Text(
+        text = text.parseAsHtml().toString(),
+        color = color ?: MaterialTheme.colorScheme.onSurface,
+        fontSize = 20.sp
+    )
 
 @PreviewLightDark
 @Composable

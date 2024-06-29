@@ -141,7 +141,8 @@ fun ShortcutListItem(
                                     bottom.linkTo(parent.bottom, margin = 8.dp)
                                     end.linkTo(parent.end)
                                 },
-                            drawableResId = R.drawable.ic_confirmed_black_24dp
+                            drawableResId = R.drawable.ic_confirmed_black_24dp,
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                 }
                 // Data

@@ -9,12 +9,16 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.util.Consumer
@@ -22,6 +26,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
@@ -38,8 +44,13 @@ import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
+import ru.alexeystarchikov.moneywallet.presentation.SendingCrashReportsDialog
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
+import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportProcessingRequest
+import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendFailureNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendingNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSentNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
@@ -85,6 +96,7 @@ class MainActivity : ComposableActivityBase() {
     private lateinit var subscriptionHelper: SubscriptionHelper
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    private val crashReportsEventsReceiver = EventsReceiver()
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -244,12 +256,60 @@ class MainActivity : ComposableActivityBase() {
     override fun ScreenContent() {
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
+        var showCrashReportsDialog by remember { mutableStateOf(false) }
 
-        LaunchedEffect(key1 = Unit) {
+        LaunchedEffect(Unit) {
             lifecycleScope.launch {
                 navController.currentBackStackEntryFlow.collect {
                     Log.d("", "main-navigation=${it.destination.route}")
                 }
+            }
+        }
+
+        if (showCrashReportsDialog) {
+            SendingCrashReportsDialog(
+                onDismiss = { showCrashReportsDialog = false },
+                onSendClick = {
+                    preferenceAccessor.autoSendCrashReports = false
+                    preferenceAccessor.crashReports = true
+                    showCrashReportsDialog = false
+                },
+                onDoNotSendClick = {
+                    preferenceAccessor.crashReports = false
+                    showCrashReportsDialog = false
+                },
+                onAlwaysSendClick = {
+                    preferenceAccessor.autoSendCrashReports = true
+                    showCrashReportsDialog = false
+                },
+            )
+        }
+
+        DisposableEffect(Unit) {
+            crashReportsEventsReceiver.unsubscribe()
+            crashReportsEventsReceiver.subscribe<CrashReportProcessingRequest> {
+                showCrashReportsDialog = true
+            }
+            crashReportsEventsReceiver.subscribe<CrashReportSendingNotification> {
+                snackbarHostState.showSnackbar(
+                    message = this@MainActivity.getString(R.string.crash_before_sending),
+                    duration = SnackbarDuration.Short
+                )
+            }
+            crashReportsEventsReceiver.subscribe<CrashReportSentNotification> {
+                snackbarHostState.showSnackbar(
+                    message = this@MainActivity.getString(R.string.crash_sent_succeeded, it.id),
+                    duration = SnackbarDuration.Short
+                )
+            }
+            crashReportsEventsReceiver.subscribe<CrashReportSendFailureNotification> {
+                snackbarHostState.showSnackbar(
+                    message = this@MainActivity.getString(R.string.crash_sent_failed),
+                    duration = SnackbarDuration.Short
+                )
+            }
+            onDispose {
+                crashReportsEventsReceiver.unsubscribe()
             }
         }
 
