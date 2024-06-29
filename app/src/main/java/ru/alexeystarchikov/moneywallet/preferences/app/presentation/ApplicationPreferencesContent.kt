@@ -2,7 +2,9 @@ package ru.alexeystarchikov.moneywallet.preferences.app.presentation
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.os.Process
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,8 +30,10 @@ import androidx.core.app.TaskStackBuilder
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.preferences.app.application.ApplicationPreferencesViewModel
@@ -37,9 +41,13 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Prefs
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.io.BufferedReader
+import java.io.IOException
+import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+
 
 @Composable
 fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
@@ -117,6 +125,70 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
         ExtendedPreferencesComponent(
             value = extendedPreferences,
             onChange = viewModel::setExtendedPreferences
+        )
+
+        GetAppLogsComponent(
+            visibility = extendedPreferences,
+            onClick = {
+                val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+                    val subject = String.format("#MoneyWallet %s log info", BuildConfig.VERSION_NAME)
+                    val body = buildString(500) {
+                        append("App ").appendLine(BuildConfig.VERSION_NAME)
+                        append("Android ").append(Build.VERSION.RELEASE).append(" SDK")
+                            .appendLine(Build.VERSION.SDK_INT)
+                        appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
+                        append("Flavor=").appendLine(BuildConfig.FLAVOR)
+//                        appendLine(if (isProVersion) "Pro" else "(NoPro)")
+                        append("DB_VERSION=").appendLine(DB_VERSION)
+//                database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC")
+//                    .use { cursor ->
+//                        if (cursor.moveToNext()) {
+//                                append("Last DB update: ")
+//                                append("Date=").append(cursor.getString(0)).append(", ")
+//                                append("VersionMajor=").append(cursor.getInt(1)).append(", ")
+//                                append("VersionMinor=").append(cursor.getInt(2)).append(", ")
+//                                append("AndroidVersion=").appendLine(cursor.getInt(3))
+//                        }
+//                    }
+
+                        appendLine()
+
+
+                        //write log to file
+                        val pid = Process.myPid()
+                        try {
+                            val command = String.format("logcat -d -v threadtime *:*")
+                            val process = Runtime.getRuntime().exec(command)
+
+                            val reader = BufferedReader(InputStreamReader(process.inputStream))
+                            var currentLine: String? = null
+                            while ((reader.readLine().also { currentLine = it }) != null) {
+                                if (currentLine!!.contains(pid.toString())) {
+                                    appendLine(currentLine)
+                                }
+                            }
+
+                            //Runtime.getRuntime().exec("logcat -d -v time -f "+file.getAbsolutePath());
+                        } catch (e: IOException) {
+                            append(e.toString())
+                        }
+
+
+                        //clear the log
+                        try {
+                            Runtime.getRuntime().exec("logcat -c")
+                        } catch (_: IOException) {
+                        }
+                    }
+
+                    data = Uri.parse("mailto:")
+
+                    putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
+                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                    putExtra(Intent.EXTRA_TEXT, body)
+                }
+                localContext.startActivity(Intent.createChooser(emailIntent, "Send email..."))
+            }
         )
     }
 }
