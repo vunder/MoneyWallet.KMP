@@ -336,22 +336,25 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.AmountScreen.route) {
+    dialog(route = TransactionEditScreen.AmountScreen.route) { backStackEntry ->
         val amountViewModel = hiltViewModel<AmountViewModel>()
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
         val sourceAccount by transactionEditViewModel.sourceAccount.collectAsState(initial = null)
         val category by transactionEditViewModel.category.collectAsState()
 
-        amountViewModel.setup(
-            amount = transactionEditViewModel.amount,
-            currencyId = sourceAccount?.currency?.id ?: emptyGuid(),
-            isNegative = category?.let {
-                it is CategoryData.Category && it.value is CategoryUiModel.IncomeCategoryUiModel
-            } == false
-                    || transactionEditViewModel.amount <= BigDecimal.ZERO,
-            signUsage = NegativeSignUsage.DontCare
-        )
+        if (!backStackEntry.savedStateHandle.contains("foo")) {
+            amountViewModel.setup(
+                amount = transactionEditViewModel.amount,
+                currencyId = sourceAccount?.currency?.id ?: emptyGuid(),
+                isNegative = category?.let {
+                    it is CategoryData.Category && it.value is CategoryUiModel.IncomeCategoryUiModel
+                } == false
+                        || transactionEditViewModel.amount <= BigDecimal.ZERO,
+                signUsage = NegativeSignUsage.DontCare
+            )
+            backStackEntry.savedStateHandle["foo"] = true
+        }
 
         AmountSelectDialogContent(
             viewModel = amountViewModel,
@@ -528,7 +531,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.AmountSplitScreen.route) {
+    dialog(route = TransactionEditScreen.AmountSplitScreen.route) { backStackEntry ->
         val amountViewModel = hiltViewModel<AmountViewModel>()
         val splitEditViewModel =
             hiltViewModel<SplitEditViewModel>(navController.previousBackStackEntry!!)
@@ -536,12 +539,15 @@ fun NavGraphBuilder.transactionEditNavigation(
         val currencyId by splitEditViewModel.currencyId.collectAsState(initial = null)
         val category by splitEditViewModel.category.collectAsState()
 
-        amountViewModel.setup(
-            amount = amount,
-            currencyId = currencyId ?: emptyGuid(),
-            isNegative = category !is CategoryUiModel.IncomeCategoryUiModel || amount < BigDecimal.ZERO,
-            signUsage = NegativeSignUsage.DontCare
-        )
+        if (!backStackEntry.savedStateHandle.contains("foo")) {
+            amountViewModel.setup(
+                amount = amount,
+                currencyId = currencyId ?: emptyGuid(),
+                isNegative = category !is CategoryUiModel.IncomeCategoryUiModel || amount < BigDecimal.ZERO,
+                signUsage = NegativeSignUsage.DontCare
+            )
+            backStackEntry.savedStateHandle["foo"] = true
+        }
 
         AmountSelectDialogContent(
             viewModel = amountViewModel,
