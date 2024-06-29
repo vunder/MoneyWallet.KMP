@@ -452,7 +452,15 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             onProjectClear = { splitEditViewModel.setProjectId(null) },
             amount = amountText,
-            onAmountClick = { navController.navigate(TransactionEditScreen.AmountSplitScreen.route) },
+            onAmountClick = {
+                navController.navigate(
+                    TransactionEditScreen.AmountSplitScreen.edit(
+                        splitEditViewModel.amount.value,
+                        splitEditViewModel.currencyId.value ?: emptyGuid(),
+                        splitEditViewModel.isNegative.value
+                    )
+                )
+            },
             memo,
             onMemoChange = splitEditViewModel::setMemo,
             onDismiss = { navController.popBackStack() },
@@ -529,19 +537,35 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.AmountSplitScreen.route) { backStackEntry ->
+    dialog(
+        route = TransactionEditScreen.AmountSplitScreen.routeTemplate,
+        arguments = listOf(
+            navArgument("amount") {
+                type = NavType.StringType
+            },
+            navArgument("currencyId") {
+                type = NavType.StringType
+            },
+            navArgument("isNegative") {
+                type = NavType.BoolType
+            },
+        )
+    ) { backStackEntry ->
         val amountViewModel = hiltViewModel<AmountViewModel>()
         val splitEditViewModel =
             hiltViewModel<SplitEditViewModel>(navController.previousBackStackEntry!!)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
-            val amount by splitEditViewModel.amount.collectAsState()
-            val currencyId by splitEditViewModel.currencyId.collectAsState()
-            val isNegative by splitEditViewModel.isNegative.collectAsState()
+            val amount = backStackEntry.arguments?.getString("amount")?.let {
+                val parts = it.split('|')
+                BigDecimal(BigInteger(parts[0]), parts[1].toInt())
+            } ?: BigDecimal.ZERO
+            val currencyId = backStackEntry.arguments?.getString("currencyId")?.toUUID() ?: emptyGuid()
+            val isNegative = backStackEntry.arguments?.getBoolean("isNegative") ?: true
 
             amountViewModel.setup(
                 amount = amount,
-                currencyId = currencyId ?: emptyGuid(),
+                currencyId = currencyId,
                 isNegative = isNegative,
                 signUsage = NegativeSignUsage.DontCare
             )
