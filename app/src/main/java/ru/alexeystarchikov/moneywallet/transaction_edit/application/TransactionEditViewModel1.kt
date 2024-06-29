@@ -50,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Tag
@@ -421,12 +422,16 @@ class TransactionEditViewModel1 @Inject constructor(
                     //Splits
                     if (helper.allFields() || helper.splits()) {
                         val splits = database.transactionDao.getSplits(transaction.id)
+                        val currency = database.currencyDao.getForAccount(transaction.accountId)
+                            ?: Currency.UNKNOWN
+                        currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
                         if (splits.isNotEmpty()) {
                             clearSplits()
                             _splits.update {
                                 splits.map {
                                     splitDataModelFactory.from(
                                         it,
+                                        currency,
                                         SplitState.Add
                                     )
                                 }
@@ -1287,7 +1292,10 @@ ${item.name}"""
                 savedStateHandle["contact"] = transaction?.contact ?: ""
                 if (transaction != null) {
                     val splits = database.transactionDao.getSplits(id)
-                    _splits.update { splits.map(splitDataModelFactory::from) }
+                    val currency = database.currencyDao.getForAccount(transaction.accountId)
+                        ?: Currency.UNKNOWN
+                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                    _splits.update { splits.map { splitDataModelFactory.from(it, currency) } }
                     savedStateHandle["tags"] = database.tagDao.getTags(id)
                     if (!duplicate) {
                         savedStateHandle["location-data"] =
