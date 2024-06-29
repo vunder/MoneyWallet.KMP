@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.domain
 
-import net.jcip.annotations.Immutable
+import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
