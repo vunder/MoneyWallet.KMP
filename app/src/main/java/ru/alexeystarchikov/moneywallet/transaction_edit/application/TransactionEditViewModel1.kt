@@ -67,7 +67,7 @@ import kotlin.math.min
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class TransactionEditViewModel1 @Inject constructor(
+open class TransactionEditViewModel1 @Inject constructor(
     savedStateHandle: SavedStateHandle,
     database: MoneyWalletDatabase,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
