@@ -34,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
-import ru.alexeystarchikov.moneywallet.appRate.AppRate
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
@@ -286,20 +285,20 @@ open class App : Application(),
     private fun createCrashesListener(): AbstractCrashesListener =
         object : AbstractCrashesListener() {
             override fun shouldAwaitUserConfirmation(): Boolean {
-                GlobalBus.post(CrashReportProcessingRequest())
+                GlobalBus.post(CrashReportProcessingRequest(), false)
                 return true
             }
 
             override fun onBeforeSending(report: ErrorReport) {
-                GlobalBus.post(CrashReportSendingNotification())
+                GlobalBus.post(CrashReportSendingNotification(), false)
             }
 
             override fun onSendingFailed(report: ErrorReport, e: Exception) {
-                GlobalBus.post(CrashReportSendFailureNotification())
+                GlobalBus.post(CrashReportSendFailureNotification(), false)
             }
 
             override fun onSendingSucceeded(report: ErrorReport) {
-                GlobalBus.post(CrashReportSentNotification(report.id))
+                GlobalBus.post(CrashReportSentNotification(report.id), false)
             }
         }
 
