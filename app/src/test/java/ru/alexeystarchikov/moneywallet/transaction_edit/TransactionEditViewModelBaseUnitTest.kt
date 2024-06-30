@@ -3,17 +3,22 @@ package ru.alexeystarchikov.moneywallet.transaction_edit
 import androidx.lifecycle.SavedStateHandle
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -36,7 +41,6 @@ import java.math.BigDecimal
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
-//@Disabled
 abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var savedStateHandle: SavedStateHandle
     protected lateinit var transactionPreferenceAccessorMock: TransactionPreferenceAccessor
@@ -122,6 +126,10 @@ abstract class TransactionEditViewModelBaseUnitTest {
                 UUID.randomUUID(), "", "", ""
             )
             savedStateHandle["amount"] = BigDecimal.ONE
+
+            CoroutineScope(testDispatcher).launch {
+                _sut.category.collect {}
+            }
         }
 
         @Test
@@ -129,6 +137,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
 
             _sut.categoryId = UUID.randomUUID()
+            runBlocking {
+                _sut.category.first()
+            }
 
             Assertions.assertEquals(BigDecimal.ONE.negate(), _sut.amount)
         }
@@ -138,8 +149,56 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
 
             _sut.categoryId = UUID.randomUUID()
+            runBlocking {
+                _sut.category.first()
+            }
 
             Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
+        }
+    }
+
+    @Nested
+    inner class NullCategoryAmount {
+        @BeforeEach
+        fun setup() {
+            savedStateHandle["amount"] = BigDecimal.ONE
+
+            CoroutineScope(testDispatcher).launch {
+                _sut.category.collect {}
+            }
+        }
+
+        @Test
+        fun `should change amount sign to negative when category is null`() {
+            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+
+            _sut.categoryId = null
+
+            Assertions.assertEquals(BigDecimal.ONE.negate(), _sut.amount)
+        }
+
+        @Test
+        fun `should not change amount sign to negative when category is null but not auto-correction`() {
+            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
+
+            _sut.categoryId = null
+
+            Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
+        }
+    }
+
+    @Nested
+    inner class TransferCategoryAmount {
+        @ParameterizedTest
+        @ValueSource(doubles = [1.0, -1.0])
+        fun `should change not amount sign to negative for transfer`(value: Double) {
+            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+            savedStateHandle["amount"] = BigDecimal(value)
+
+            _sut.otherAccountId = UUID.randomUUID()
+
+            Assertions.assertEquals(BigDecimal(value), _sut.amount)
+            verify(exactly = 0) { transactionPreferenceAccessorMock.autoCorrectAmount }
         }
     }
 
@@ -157,6 +216,10 @@ abstract class TransactionEditViewModelBaseUnitTest {
                 UUID.randomUUID(), "", "", ""
             )
             savedStateHandle["amount"] = BigDecimal.TEN.negate()
+
+            CoroutineScope(testDispatcher).launch {
+                _sut.category.collect {}
+            }
         }
 
         @Test
@@ -165,7 +228,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
             _sut.categoryId = UUID.randomUUID()
 
-            Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
+            Assertions.assertEquals(BigDecimal.TEN, _sut.amount)
         }
 
         @Test
@@ -174,28 +237,27 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
             _sut.categoryId = UUID.randomUUID()
 
-            Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
+            Assertions.assertEquals(BigDecimal.TEN.negate(), _sut.amount)
         }
     }
 
     @Nested
     inner class OtherAmount {
         @Test
-        fun `should set other-amount to transaction amount when changing category to transfer`() =
-            runTest {
-                val value = BigDecimal(45.76)
-                _sut.amount = value
-                _sut.otherAccountId = UUID.randomUUID()
+        fun `should set other-amount to transaction amount when changing category to transfer`() {
+            val value = BigDecimal(45.76)
+            _sut.amount = value
+            _sut.otherAccountId = UUID.randomUUID()
 
-                Assertions.assertEquals(
-                    value,
-                    savedStateHandle.get<BigDecimal>("other-amount"),
-                    "should set other amount"
-                )
-            }
+            Assertions.assertEquals(
+                value,
+                savedStateHandle.get<BigDecimal>("other-amount"),
+                "should set other amount"
+            )
+        }
 
         @Test
-        fun `should set other-amount to zero when setting category`() = runTest {
+        fun `should set other-amount to zero when setting category`() {
             _sut.amount = BigDecimal(564.77)
             _sut.otherAccountId = UUID.randomUUID()
             _sut.categoryId = UUID.randomUUID()
