@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
@@ -55,7 +54,7 @@ class SplitEditViewModel @Inject constructor(
         else
             amount < BigDecimal.ZERO
     }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), true)
 
     val projectName = _pid.map { database.projectDao[it]?.fullName }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
