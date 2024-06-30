@@ -44,15 +44,22 @@ class SplitEditViewModel @Inject constructor(
 
     val categoryName = _cid.map { database.categoryDao[it]?.fullName }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
+
     fun getCategoryId() = _cid.value
     val isNegative = combine(
         _cid.map { database.categoryDao[it] },
         _amount
-    ) { category, amount -> category?.isIncome == false || amount < BigDecimal.ZERO }
+    ) { category, amount ->
+        if (amount.compareTo(BigDecimal.ZERO) == 0)
+            category == null || !category.isIncome
+        else
+            amount < BigDecimal.ZERO
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
 
     val projectName = _pid.map { database.projectDao[it]?.fullName }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
+
     fun getProjectId() = _pid.value
 
     private val _currency = _curId.map { if (it != null) database.currencyDao[it] else null }

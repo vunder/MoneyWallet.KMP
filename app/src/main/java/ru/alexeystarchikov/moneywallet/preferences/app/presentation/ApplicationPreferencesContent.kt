@@ -163,7 +163,7 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
                             val process = Runtime.getRuntime().exec(command)
 
                             val reader = BufferedReader(InputStreamReader(process.inputStream))
-                            var currentLine: String? = null
+                            var currentLine: String?
                             while ((reader.readLine().also { currentLine = it }) != null) {
 //                                if (currentLine!!.contains(pid.toString())) {
                                     appendLine(currentLine)
