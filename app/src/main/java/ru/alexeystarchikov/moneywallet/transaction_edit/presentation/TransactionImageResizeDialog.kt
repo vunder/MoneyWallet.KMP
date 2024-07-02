@@ -1,13 +1,16 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,47 +41,49 @@ fun TransactionImageResizeDialog(
     if (visibleState.value) {
         BasicAlertDialog(
             onDismissRequest = onDismiss,
-            properties = DialogProperties(dismissOnClickOutside = false)
+            properties = DialogProperties(dismissOnClickOutside = false),
         ) {
-            Column {
-                Text(
-                    text = stringResource(id = R.string.transaction_editor_images_need_to_resize_title),
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Spacer(Modifier.size(16.dp))
-                Text(
-                    stringResource(
-                        id = R.string.transaction_editor_images_need_to_resize_message,
-                        currentSize.value / 1024f / 1024f,
-                        IMAGE_RECOMMENDED_SIZE / 1024f,
-                        IMAGE_MAX_SIZE / 1024f / 1024f
+            Card {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = stringResource(id = R.string.transaction_editor_images_need_to_resize_title),
+                        style = MaterialTheme.typography.headlineMedium
                     )
-                )
-                Spacer(Modifier.size(16.dp))
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    TextButton(onClick = onResizeSmall) {
-                        Text(
-                            stringResource(
-                                id = R.string.transaction_editor_images_need_to_resize_resize_max,
-                                IMAGE_MAX_SIZE / 1024f / 1024f
-                            )
+                    Spacer(Modifier.size(16.dp))
+                    Text(
+                        stringResource(
+                            id = R.string.transaction_editor_images_need_to_resize_message,
+                            currentSize.value / 1024f / 1024f,
+                            IMAGE_RECOMMENDED_SIZE / 1024f,
+                            IMAGE_MAX_SIZE / 1024f / 1024f
                         )
-                    }
-
-                    TextButton(onClick = onDismiss) {
-                        Text(stringResource(id = R.string.transaction_editor_images_need_to_resize_reject))
-                    }
-
-                    TextButton(onClick = onResizeBig) {
-                        Text(
-                            stringResource(
-                                id = R.string.transaction_editor_images_need_to_resize_resize_rec,
-                                IMAGE_RECOMMENDED_SIZE / 1024f
+                    )
+                    Spacer(Modifier.size(16.dp))
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        TextButton(onClick = onResizeSmall) {
+                            Text(
+                                stringResource(
+                                    id = R.string.transaction_editor_images_need_to_resize_resize_max,
+                                    IMAGE_MAX_SIZE / 1024f / 1024f
+                                )
                             )
-                        )
+                        }
+
+                        TextButton(onClick = onDismiss) {
+                            Text(stringResource(id = R.string.transaction_editor_images_need_to_resize_reject))
+                        }
+
+                        TextButton(onClick = onResizeBig) {
+                            Text(
+                                stringResource(
+                                    id = R.string.transaction_editor_images_need_to_resize_resize_rec,
+                                    IMAGE_RECOMMENDED_SIZE / 1024f
+                                )
+                            )
+                        }
                     }
                 }
             }
