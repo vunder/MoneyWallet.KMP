@@ -147,7 +147,7 @@ fun DatabaseImportExportPreferencesContent(
             val uri =
                 FileProvider.getUriForFile(
                     localContext,
-                    "${BuildConfig.APPLICATION_ID}.provider",
+                    "${BuildConfig.APPLICATION_ID}.fileProvider",
                     state.file
                 )
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
