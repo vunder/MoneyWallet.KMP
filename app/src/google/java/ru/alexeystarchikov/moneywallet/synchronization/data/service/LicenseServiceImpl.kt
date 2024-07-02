@@ -14,6 +14,7 @@ import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.QueryPurchasesParams
 import kotlinx.coroutines.CoroutineScope
@@ -50,10 +51,10 @@ class LicenseServiceImpl(
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = PREFS_NAME,
     )
-    private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>()
-    private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>()
+    private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>(1)
+    private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>(1)
     private var _currentStatus = LicenseCheckState.Unknown
-    private val _status = MutableSharedFlow<LicenseCheckState>()
+    private val _status = MutableSharedFlow<LicenseCheckState>(1)
     private var googleBillingClient: BillingClient? = null
     private val json = Json {
         ignoreUnknownKeys = true
@@ -240,7 +241,7 @@ class LicenseServiceImpl(
 
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(context)
-            .enablePendingPurchases()
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().build())
             .setListener { _, _ -> }
             .build()
         googleBillingClient?.startConnection(object : BillingClientStateListener {
