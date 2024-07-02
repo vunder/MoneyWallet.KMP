@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.models
 
-import net.jcip.annotations.Immutable
+import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 
 @Immutable
