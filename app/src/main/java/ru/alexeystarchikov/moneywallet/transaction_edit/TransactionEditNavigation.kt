@@ -20,6 +20,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.flow.filterNotNull
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
@@ -103,6 +104,15 @@ fun NavGraphBuilder.transactionEditNavigation(
                 }
             }
             backStackEntry.savedStateHandle["foo"] = true
+        }
+
+        LaunchedEffect(Unit) {
+            backStackEntry.savedStateHandle.getStateFlow<BigDecimal?>("amount", null)
+                .filterNotNull()
+                .collect {
+                    transactionEditViewModel.amount = it
+                    backStackEntry.savedStateHandle.remove<BigDecimal?>("amount")
+                }
         }
 
         val sourceAccount = transactionEditViewModel.sourceAccount.collectAsState(initial = null)
@@ -358,8 +368,6 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     ) { backStackEntry ->
         val amountViewModel = hiltViewModel<AmountViewModel>()
-        val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             val amount = backStackEntry.arguments?.getString("amount")?.let {
@@ -384,7 +392,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             viewModel = amountViewModel,
             onDismiss = { navController.popBackStack() },
             onAmountSelected = {
-                transactionEditViewModel.amount = amountViewModel.currentNumber
+                navController.previousBackStackEntry?.savedStateHandle?.set(
+                    "amount",
+                    amountViewModel.currentNumber
+                )
                 navController.popBackStack()
             }
         )
@@ -450,6 +461,16 @@ fun NavGraphBuilder.transactionEditNavigation(
             splitEditViewModel.setMemo(memoValue)
             backStackEntry.savedStateHandle["foo"] = true
         }
+
+        LaunchedEffect(Unit) {
+            backStackEntry.savedStateHandle.getStateFlow<BigDecimal?>("amount", null)
+                .filterNotNull()
+                .collect {
+                    splitEditViewModel.setAmount(it)
+                    backStackEntry.savedStateHandle.remove<BigDecimal?>("amount")
+                }
+        }
+
         val transactionEditViewModel =
             hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
 
@@ -579,8 +600,6 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     ) { backStackEntry ->
         val amountViewModel = hiltViewModel<AmountViewModel>()
-        val splitEditViewModel =
-            hiltViewModel<SplitEditViewModel>(navController.previousBackStackEntry!!)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             val amount = backStackEntry.arguments?.getString("amount")?.let {
@@ -605,7 +624,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             viewModel = amountViewModel,
             onDismiss = { navController.popBackStack() },
             onAmountSelected = {
-                splitEditViewModel.setAmount(amountViewModel.currentNumber)
+                navController.previousBackStackEntry?.savedStateHandle?.set(
+                    "amount",
+                    amountViewModel.currentNumber
+                )
                 navController.popBackStack()
             }
         )

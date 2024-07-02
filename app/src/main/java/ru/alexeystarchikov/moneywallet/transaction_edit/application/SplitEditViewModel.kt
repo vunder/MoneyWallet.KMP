@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
@@ -17,7 +18,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SplitEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
 ) : ViewModel() {
     private val _cid = savedStateHandle.getStateFlow<UUID?>("cid", null)
     private val _pid = savedStateHandle.getStateFlow<UUID?>("pid", null)
@@ -27,10 +29,12 @@ class SplitEditViewModel @Inject constructor(
 
     fun setCategoryId(value: UUID?, isIncome: Boolean? = null) {
         savedStateHandle["cid"] = value
-        if (isIncome == true) {
-            savedStateHandle["a"] = _amount.value.abs()
-        } else if (isIncome == false) {
-            savedStateHandle["a"] = _amount.value.abs().negate()
+        if (transactionPreferenceAccessor.autoCorrectAmount) {
+            if (isIncome == true) {
+                savedStateHandle["a"] = _amount.value.abs()
+            } else if (isIncome == false) {
+                savedStateHandle["a"] = _amount.value.abs().negate()
+            }
         }
     }
 
