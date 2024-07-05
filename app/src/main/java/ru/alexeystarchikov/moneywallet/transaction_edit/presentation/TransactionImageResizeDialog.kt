@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -18,7 +17,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -63,7 +61,7 @@ fun TransactionImageResizeDialog(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
-                        TextButton(onClick = onResizeSmall) {
+                        TextButton(onClick = onResizeBig) {
                             Text(
                                 stringResource(
                                     id = R.string.transaction_editor_images_need_to_resize_resize_max,
@@ -76,7 +74,7 @@ fun TransactionImageResizeDialog(
                             Text(stringResource(id = R.string.transaction_editor_images_need_to_resize_reject))
                         }
 
-                        TextButton(onClick = onResizeBig) {
+                        TextButton(onClick = onResizeSmall) {
                             Text(
                                 stringResource(
                                     id = R.string.transaction_editor_images_need_to_resize_resize_rec,
