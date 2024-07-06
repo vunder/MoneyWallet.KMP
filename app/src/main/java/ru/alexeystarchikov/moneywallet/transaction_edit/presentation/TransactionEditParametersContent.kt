@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 fun TransactionEditParametersContent(
     modifier: Modifier = Modifier,
     fieldsOrderState: State<List<String>>,
+    isRecurring: Boolean,
     date: State<TransactionDate>,
     onDateClick: () -> Unit,
     onTimeClick: () -> Unit,
@@ -76,7 +77,14 @@ fun TransactionEditParametersContent(
     Column(
         modifier = modifier.verticalScroll(rememberScrollState())
     ) {
-        fieldsOrderState.value.forEach { field ->
+        fieldsOrderState.value
+            .filter{
+                if (!isRecurring)
+                    true
+                else
+                    it != "TagsEdit"
+            }
+            .forEach { field ->
             when (field) {
                 "DatePicker" -> {
                     Row(
@@ -131,7 +139,7 @@ fun TransactionEditParametersContent(
                             onChange = onConfirmedChange,
 //                            modifier = Modifier.padding(vertical = 8.dp)
                         )
-                        if (canChangeUseLocation.value) {
+                        if (canChangeUseLocation.value && !isRecurring) {
                             UseLocationComponent(
                                 value = useLocation,
                                 onChange = onUseLocationChange,
@@ -203,6 +211,7 @@ private fun PreviewTransactionEditParametersContent() {
     AppTheme {
         TransactionEditParametersContent(
             fieldsOrderState = remember { mutableStateOf(emptyList()) },
+            isRecurring = false,
             date = remember {
                 mutableStateOf(
                     TransactionDate.Unknown.copy(

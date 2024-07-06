@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
@@ -70,7 +71,8 @@ fun TransactionEditScreen(
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
 
-    val pagerState = rememberPagerState(pageCount = { 2 })
+    val hasRecurring = remember { viewModel is ScheduledTransactionEditViewModel }
+    val pagerState = rememberPagerState(pageCount = { if (hasRecurring) 3 else 2 })
     val showLocationRemoveDialog = remember { mutableStateOf(false) }
     LocationRemoveDialog(
         visibleState = showLocationRemoveDialog,
@@ -155,13 +157,15 @@ fun TransactionEditScreen(
                         expanded = showDropDown,
                         onDismissRequest = { showDropDown = false }
                     ) {
-                        DropdownMenuItem(
-                            text = { ContextMenuText(stringResource(id = R.string.transaction_editor_images)) },
-                            onClick = {
-                                showDropDown = false
-                                onTransactionImages()
-                            }
-                        )
+                        if (!hasRecurring) {
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.transaction_editor_images)) },
+                                onClick = {
+                                    showDropDown = false
+                                    onTransactionImages()
+                                }
+                            )
+                        }
                         val canSetLocation by viewModel.canSetLocation.collectAsState()
                         if (canSetLocation) {
                             DropdownMenuItem(
@@ -201,7 +205,7 @@ fun TransactionEditScreen(
                         }
 
                         ScanQrCodeMenuItemComponent(scanViewModel) {
-                             showDropDown = false
+                            showDropDown = false
                         }
 
                         if (pagerState.currentPage == 0) {
@@ -267,15 +271,17 @@ fun TransactionEditScreen(
                         }
                     }
                 )
-//                Tab(
-//                    text = { Text(stringResource(id = R.string.recurring_text)) },
-//                    selected = pagerState.currentPage == 2,
-//                    onClick = {
-//                        coroutineScope.launch {
-//                            pagerState.animateScrollToPage(2)
-//                        }
-//                    }
-//                )
+                if (hasRecurring) {
+                    Tab(
+                        text = { Text(stringResource(id = R.string.recurring_text)) },
+                        selected = pagerState.currentPage == 2,
+                        onClick = {
+                            coroutineScope.launch {
+                                pagerState.animateScrollToPage(2)
+                            }
+                        }
+                    )
+                }
             }
 
             val focusManager = LocalFocusManager.current
@@ -307,12 +313,12 @@ fun TransactionEditScreen(
                         )
                     }
 
-//                    2 -> {
-//                        TransactionEditRecurringScreen(
-//                            modifier = Modifier.fillMaxSize(),
-//                            viewModel = viewModel
-//                        )
-//                    }
+                    2 -> {
+                        TransactionEditRecurringScreen(
+                            modifier = Modifier.fillMaxSize(),
+                            viewModel = viewModel as ScheduledTransactionEditViewModel
+                        )
+                    }
                 }
             }
         }

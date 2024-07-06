@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTransferViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
@@ -80,6 +81,10 @@ fun NavGraphBuilder.transactionEditNavigation(
                 type = NavType.StringType
                 defaultValue = null
                 nullable = true
+            },
+            navArgument("schedule") {
+                type = NavType.BoolType
+                defaultValue = false
             }
         )
     ) { backStackEntry ->
@@ -87,8 +92,12 @@ fun NavGraphBuilder.transactionEditNavigation(
             backStackEntry.arguments?.getString("transactionId")?.toUUID() ?: emptyGuid()
         val duplicate = backStackEntry.arguments?.getBoolean("duplicate") ?: false
         val accountId = backStackEntry.arguments?.getString("account")?.toUUID()
+        val schedule = backStackEntry.arguments?.getBoolean("schedule") ?: false
 
-        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(backStackEntry)
+        val transactionEditViewModel = if (schedule)
+            hiltViewModel<ScheduledTransactionEditViewModel>(backStackEntry)
+        else
+            hiltViewModel<TransactionEditViewModel1>(backStackEntry)
         val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
         val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(rootEntry)
 
