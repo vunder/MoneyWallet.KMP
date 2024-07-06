@@ -33,7 +33,7 @@ import java.time.LocalDate
 import java.util.Date
 
 @Composable
-fun TransactionEditRecurringScreen(
+fun TransactionEditRecurringContent(
     modifier: Modifier = Modifier,
     type: State<ScheduleType>,
     onTypeChange: (ScheduleType) -> Unit,
@@ -63,9 +63,9 @@ fun TransactionEditRecurringScreen(
         remember(typeValue) { typeValue == ScheduleType.EverySomeDayOfWeekOfMonth }
     val useBankingDays =
         remember(typeValue) {
-            typeValue == ScheduleType.EveryFirstBankingDayOfMonth
-                    || typeValue == ScheduleType.EveryLastBankingDayOfMonth
-                    || typeValue == ScheduleType.Once
+            typeValue != ScheduleType.EveryFirstBankingDayOfMonth
+                    && typeValue != ScheduleType.EveryLastBankingDayOfMonth
+                    && typeValue != ScheduleType.Once
         }
 
     Column(
@@ -182,9 +182,9 @@ fun TransactionEditRecurringScreen(
 
 @PreviewLightDark
 @Composable
-private fun PreviewTransactionEditRecurringScreen() {
+private fun PreviewTransactionEditRecurringContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
-        TransactionEditRecurringScreen(
+        TransactionEditRecurringContent(
             type = remember { mutableStateOf(ScheduleType.EveryWeek) },
             onTypeChange = {},
             date = remember {

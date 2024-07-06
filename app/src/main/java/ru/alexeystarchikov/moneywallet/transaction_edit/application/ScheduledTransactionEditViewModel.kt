@@ -57,9 +57,8 @@ class ScheduledTransactionEditViewModel @Inject constructor(
 
     fun setScheduleType(value: ScheduleType) {
         savedStateHandle["schedule-type"] = value
-        savedStateHandle["schedule-repeat-period"] = value
-        savedStateHandle["schedule-repeat-count"] = value
-        updateNextPayDate()
+        savedStateHandle["schedule-repeat-period"] = null
+        savedStateHandle["schedule-repeat-count"] = null
         changed()
     }
 
@@ -76,7 +75,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             _repeatPeriod.value,
             _businessDaysOnly.value
         )
-    }
+     }
 
     init {
         viewModelScope.launch {
@@ -101,11 +100,11 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 }.collect {}
             }
 
-//            launch {
-//                _date.collect {
-//                    updateNextPayDate()
-//                }
-//            }
+            launch {
+                _date.collect {
+                    updateNextPayDate()
+                }
+            }
         }
     }
 }

@@ -1,6 +1,10 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
@@ -10,26 +14,34 @@ fun TransactionEditRecurringScreen(
     modifier: Modifier = Modifier,
     viewModel: ScheduledTransactionEditViewModel,
 ) {
-    TransactionEditRecurringScreen(
+    val date = viewModel.date.collectAsState()
+    val type = viewModel.scheduleType.collectAsState()
+
+    val repeatCount = remember { mutableStateOf("") }
+    val businessDaysOnly = viewModel.businessDaysOnly.collectAsState()
+    val executeAutomatically = viewModel.executeAutomatically.collectAsState()
+    val generateNumber = viewModel.generateNumber.collectAsState()
+
+    TransactionEditRecurringContent(
         modifier = modifier,
-        type=,
-        onTypeChange = ,
-        date = ,
-        period = ,
-        onPeriodChange = ,
-        dayOfWeek = ,
-        onDayOfWeekChange = ,
-        daysOfWeek = ,
-        onDaysOfWeekChange = ,
-        weekOfMonth = ,
-        onWeekOfMonthChange = ,
-        repeatCount = ,
-        onRepeatCountChange = ,
-        businessDays =,
-        onBusinessDaysChange = ,
-        executeAutomatically = ,
-        onExecuteAutomaticallyChange = ,
-        generateNumber = ,
-        onGenerateNumberChange =
+        type = type,
+        onTypeChange = viewModel::setScheduleType,
+        date = date,
+        period = remember { mutableStateOf("") },
+        onPeriodChange = {},
+        dayOfWeek = remember { mutableIntStateOf(1) },
+        onDayOfWeekChange = {},
+        daysOfWeek = remember { mutableStateOf(listOf(1)) },
+        onDaysOfWeekChange = {},
+        weekOfMonth = remember { mutableIntStateOf(1) },
+        onWeekOfMonthChange = {},
+        repeatCount = repeatCount,
+        onRepeatCountChange = { repeatCount.value = it },
+        businessDays = businessDaysOnly,
+        onBusinessDaysChange = viewModel::setBusinessDaysOnly,
+        executeAutomatically = executeAutomatically,
+        onExecuteAutomaticallyChange = viewModel::setExecuteAutomatically,
+        generateNumber = generateNumber,
+        onGenerateNumberChange = viewModel::setGenerateNumber
     )
 }
