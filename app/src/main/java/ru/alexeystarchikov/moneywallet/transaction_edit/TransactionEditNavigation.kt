@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -12,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -57,6 +59,18 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.util.UUID
+
+@Composable
+private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit) {
+    LaunchedEffect(Unit) {
+        savedStateHandle.getStateFlow<T?>(name, null)
+            .filterNotNull()
+            .collect {
+                setter(it)
+                savedStateHandle.remove<T?>(name)
+            }
+    }
+}
 
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
@@ -115,14 +129,14 @@ fun NavGraphBuilder.transactionEditNavigation(
             backStackEntry.savedStateHandle["foo"] = true
         }
 
-        LaunchedEffect(Unit) {
-            backStackEntry.savedStateHandle.getStateFlow<BigDecimal?>("amount", null)
-                .filterNotNull()
-                .collect {
-                    transactionEditViewModel.amount = it
-                    backStackEntry.savedStateHandle.remove<BigDecimal?>("amount")
-                }
+        backStackEntry.PassViaState<BigDecimal>("amount") { transactionEditViewModel.amount = it }
+        backStackEntry.PassViaState<UUID>("account") { transactionEditViewModel.accountId = it }
+        backStackEntry.PassViaState<UUID>("category") { transactionEditViewModel.categoryId = it }
+        backStackEntry.PassViaState<UUID>("other-account") {
+            transactionEditViewModel.otherAccountId = it
         }
+        backStackEntry.PassViaState<UUID>("project") { transactionEditViewModel.projectId = it }
+        backStackEntry.PassViaState<UUID>("receiver") { transactionEditViewModel.receiverId = it }
 
         val sourceAccount = transactionEditViewModel.sourceAccount.collectAsState(initial = null)
         val hasChanges = transactionEditViewModel.hasChanges.collectAsState()
@@ -145,10 +159,36 @@ fun NavGraphBuilder.transactionEditNavigation(
                     )
                 )
             },
-            onTransactionCategoryChangeRequest = { navController.navigate(TransactionEditScreen.CategoryTransactionSelectScreen.route) },
-            onReceiverChangeRequest = { navController.navigate(TransactionEditScreen.ReceiverSelectScreen.route) },
-            onAccountSelectRequest = { navController.navigate(TransactionEditScreen.AccountSelectScreen.route) },
-            onProjectSelectRequest = { navController.navigate(TransactionEditScreen.ProjectSelectScreen.route) },
+            onTransactionCategoryChangeRequest = {
+                navController.navigate(
+                    TransactionEditScreen.CategoryTransactionSelectScreen.select(
+                        transactionEditViewModel.preferredCategoryId,
+                        transactionEditViewModel.preferredAccountId
+                    )
+                )
+            },
+            onReceiverChangeRequest = {
+                navController.navigate(
+                    TransactionEditScreen.ReceiverSelectScreen.select(
+                        transactionEditViewModel.canChangeLocation.value,
+                        transactionEditViewModel.receiverId
+                    )
+                )
+            },
+            onAccountSelectRequest = {
+                navController.navigate(
+                    TransactionEditScreen.AccountSelectScreen.select(
+                        transactionEditViewModel.accountId
+                    )
+                )
+            },
+            onProjectSelectRequest = {
+                navController.navigate(
+                    TransactionEditScreen.ProjectSelectScreen.select(
+                        transactionEditViewModel.preferredProjectId
+                    )
+                )
+            },
             onAddSplit = {
                 val amount = when (val splitsSum = transactionEditViewModel.splitsSum.value) {
                     is SplitSumAmount.Exceed -> splitsSum.extraValue
@@ -197,33 +237,47 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.AccountSelectScreen.route) {
-        val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
-
-        val accountListViewModel = hiltViewModel<AccountListViewModel>()
+    dialog(
+        route = TransactionEditScreen.AccountSelectScreen.routeTemplate,
+        arguments = listOf(navArgument("account") {
+            type = NavType.StringType
+        })
+    ) { backStackEntry ->
+        val accountListViewModel = hiltViewModel<AccountListViewModel>(backStackEntry)
         val accounts by accountListViewModel.accounts.collectAsState()
+        val selectedId = backStackEntry.arguments?.getString("account")?.toUUID()
 
         AccountSelectDialogContent(
             accounts = accounts,
             onAccountSelected = {
                 accountListViewModel.setAccountId(it.id)
-                transactionEditViewModel.accountId = it.id
+                navController.previousBackStackEntry?.savedStateHandle?.set("account", it.id)
                 navController.popBackStack()
             },
-            selectedAccount = transactionEditViewModel.accountId
+            selectedAccount = selectedId
         )
     }
 
-    dialog(route = TransactionEditScreen.CategoryTransactionSelectScreen.route) {
-        val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
-
-        val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
-        val accountListViewModel = hiltViewModel<AccountListViewModel>()
+    dialog(
+        route = TransactionEditScreen.CategoryTransactionSelectScreen.routeTemplate,
+        arguments = listOf(
+            navArgument("category") {
+                type = NavType.StringType
+                nullable = true
+            },
+            navArgument("account") {
+                type = NavType.StringType
+                nullable = true
+            }
+        )
+    ) { backStackEntry ->
+        val categoriesViewModel = hiltViewModel<CategorySelectViewModel>(backStackEntry)
+        val accountListViewModel = hiltViewModel<AccountListViewModel>(backStackEntry)
         val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
         val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
         val accounts by accountListViewModel.accounts.collectAsState()
+        val selectedCategoryId = backStackEntry.arguments?.getString("category")?.toUUID()
+        val selectedAccountId = backStackEntry.arguments?.getString("account")?.toUUID()
 
         CategoryAndAccountSelectDialogContent(
             topCategories = topCategories,
@@ -232,17 +286,17 @@ fun NavGraphBuilder.transactionEditNavigation(
             accounts = accounts,
             onCategorySelect = {
                 categoriesViewModel.setLastUsedCategoryId(it.id)
-                transactionEditViewModel.categoryId = it.id
+                navController.previousBackStackEntry?.savedStateHandle?.set("category", it.id)
                 navController.popBackStack()
             },
             onAccountSelect = {
                 categoriesViewModel.setLastUsedTransferAccountId(it.id)
-                transactionEditViewModel.otherAccountId = it.id
+                navController.previousBackStackEntry?.savedStateHandle?.set("other-account", it.id)
                 navController.popBackStack()
             },
             searchActive = categoriesViewModel.activateCategorySearch,
-            selectedCategory = transactionEditViewModel.preferredCategoryId,
-            selectedAccount = transactionEditViewModel.preferredAccountId,
+            selectedCategory = selectedCategoryId,
+            selectedAccount = selectedAccountId,
             onAddCategory = { navController.navigate(TransactionEditScreen.AddCategoryScreen.route) }
         )
     }
@@ -252,8 +306,6 @@ fun NavGraphBuilder.transactionEditNavigation(
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
         }
-        val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel1>(entry)
         val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
 
         EditCategoryDialog(
@@ -261,7 +313,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             categories,
             onConfirm = { name, description, income, parent ->
                 val category = categoriesViewModel.add(name, description, income, parent)
-                transactionEditViewModel.categoryId = category.id
+                entry.savedStateHandle["category"] = category.id
                 navController.popBackStack(
                     TransactionEditScreen.EditorScreen.routeTemplate,
                     false
@@ -271,20 +323,23 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.ProjectSelectScreen.route) {
-        val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
-
+    dialog(
+        route = TransactionEditScreen.ProjectSelectScreen.routeTemplate,
+        arguments = listOf(navArgument("project") {
+            type = NavType.StringType
+        })
+    ) { backStackEntry ->
+        val selectedProject = backStackEntry.arguments?.getString("project")?.toUUID()
         val projectsViewModel = hiltViewModel<ProjectsViewModel>()
         val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
 
         ProjectSelectDialogContent(
             projects = projects,
-            scrollToItem = transactionEditViewModel.preferredProjectId,
+            scrollToItem = selectedProject,
             onQueryChange = projectsViewModel::setQuery,
             onSelected = {
                 projectsViewModel.setLastUsedProjectId(it.id)
-                transactionEditViewModel.projectId = it.id
+                navController.previousBackStackEntry?.savedStateHandle?.set("project", it.id)
                 navController.popBackStack()
             },
             isSearchActive = projectsViewModel.activateProjectSearch,
@@ -297,14 +352,13 @@ fun NavGraphBuilder.transactionEditNavigation(
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
         }
-        val transactionEditViewModel = hiltViewModel<TransactionEditViewModel1>(entry)
         val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
         val extendedProjects = remember(projects) { (listOf(null) + projects).toImmutableList() }
 
         EditProjectDialog("", "", null, extendedProjects,
             onConfirm = { name, description, parent ->
                 val project = projectsViewModel.add(name, description, parent)
-                transactionEditViewModel.projectId = project.id
+                entry.savedStateHandle["project"] = project.id
                 navController.popBackStack(
                     TransactionEditScreen.EditorScreen.routeTemplate,
                     false
@@ -314,26 +368,33 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(route = TransactionEditScreen.ReceiverSelectScreen.route) {
-        val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
+    dialog(
+        route = TransactionEditScreen.ReceiverSelectScreen.routeTemplate,
+        arguments = listOf(
+            navArgument("useLocation") {
+                type = NavType.BoolType
+                defaultValue = false
+            },
+            navArgument("receiver") {
+                type = NavType.StringType
+            }
+        )
+    ) { backStackEntry ->
+        val useLocation = backStackEntry.arguments?.getBoolean("useLocation") ?: false
+        val selectedReceiver = backStackEntry.arguments?.getString("receiver")?.toUUID()
 
         val receiversViewModel = hiltViewModel<ReceiversViewModel>()
+        receiversViewModel.setUseLocation(useLocation)
         val receivers by receiversViewModel.receivers.collectAsState(initial = persistentListOf())
-
-        LaunchedEffect(Unit) {
-            transactionEditViewModel.canChangeUseLocation
-                .collect { receiversViewModel.setUseLocation(it) }
-        }
         val closestReceivers by receiversViewModel.closestReceivers.collectAsState(initial = persistentListOf())
 
         ReceiverSelectDialogContent(
             closestReceivers = closestReceivers,
             receivers = receivers,
-            scrollToItem = transactionEditViewModel.receiverId,
+            scrollToItem = selectedReceiver,
             onQueryChange = receiversViewModel::setQuery,
             onSelected = {
-                transactionEditViewModel.receiverId = it.id
+                navController.previousBackStackEntry?.savedStateHandle?.set("receiver", it.id)
                 navController.popBackStack()
             },
             isSearchActive = receiversViewModel.activateReceiverSearch,
@@ -346,13 +407,11 @@ fun NavGraphBuilder.transactionEditNavigation(
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
         }
-        val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel1>(entry)
 
         EditReceiverDialog("", "",
             onConfirm = { name, description ->
                 val receiver = receiversViewModel.add(name, description)
-                transactionEditViewModel.receiverId = receiver.id
+                entry.savedStateHandle["receiver"] = receiver.id
                 navController.popBackStack(
                     TransactionEditScreen.EditorScreen.routeTemplate,
                     false
@@ -471,17 +530,19 @@ fun NavGraphBuilder.transactionEditNavigation(
             backStackEntry.savedStateHandle["foo"] = true
         }
 
-        LaunchedEffect(Unit) {
-            backStackEntry.savedStateHandle.getStateFlow<BigDecimal?>("amount", null)
-                .filterNotNull()
-                .collect {
-                    splitEditViewModel.setAmount(it)
-                    backStackEntry.savedStateHandle.remove<BigDecimal?>("amount")
-                }
+        backStackEntry.PassViaState<BigDecimal>("amount") {
+            splitEditViewModel.setAmount(it)
         }
 
-        val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
+        val entry = remember(backStackEntry) {
+            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
+        }
+        val schedule = entry.arguments?.getBoolean("schedule") ?: false
+
+        val transactionEditViewModel = if (schedule)
+            hiltViewModel<ScheduledTransactionEditViewModel>(entry)
+        else
+            hiltViewModel<TransactionEditViewModel1>(entry)
 
         val categoryName = splitEditViewModel.categoryName.collectAsState()
         val projectName = splitEditViewModel.projectName.collectAsState()
@@ -696,8 +757,15 @@ fun NavGraphBuilder.transactionEditNavigation(
             backStackEntry.savedStateHandle["foo"] = true
         }
 
-        val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
+        val entry = remember(backStackEntry) {
+            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
+        }
+        val schedule = entry.arguments?.getBoolean("schedule") ?: false
+
+        val transactionEditViewModel = if (schedule)
+            hiltViewModel<ScheduledTransactionEditViewModel>(entry)
+        else
+            hiltViewModel<TransactionEditViewModel1>(entry)
 
         val sourceCode = viewModel.currencyCode().collectAsState()
         val destCode = viewModel.rateCode().collectAsState()
