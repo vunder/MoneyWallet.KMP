@@ -313,7 +313,11 @@ fun MainScreen(
                         }
                     )
 
-                    2 -> ScheduleScreen(scheduleViewModel)
+                    2 -> ScheduleScreen(
+                        viewModel = scheduleViewModel,
+                        onAddSchedule = { navController.navigate(TransactionEditScreen.EditorScreen.newSchedule()) }
+                    )
+
                     else -> BudgetListScreen(
                         viewModel = budgetsViewModel,
                         onDetails = { navController.navigate(Screen.BudgetDetails.details(it)) },

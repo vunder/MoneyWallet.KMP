@@ -6,12 +6,16 @@ import androidx.compose.runtime.getValue
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 
 @Composable
-fun ScheduleScreen(viewModel: ScheduledTransactionsViewModel) {
+fun ScheduleScreen(
+    viewModel: ScheduledTransactionsViewModel,
+    onAddSchedule: () -> Unit,
+) {
     val schedules by viewModel.scheduleGroups.collectAsState()
 
     ScheduleContent(
         schedules = schedules,
         hasNoAccounts = viewModel::hasNoAccounts,
+        onAddSchedule = onAddSchedule,
         needAskScheduleExecution = viewModel::needAskScheduleExecution,
         executeSchedule = viewModel::execute,
         skipSchedule = viewModel::skip,

@@ -42,7 +42,6 @@ import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleExecutionDialog
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleSkipDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
@@ -61,6 +60,7 @@ import java.util.UUID
 fun ScheduleContent(
     schedules: ImmutableList<ScheduleGroup>,
     hasNoAccounts: () -> Boolean,
+    onAddSchedule: () -> Unit,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
@@ -149,9 +149,7 @@ fun ScheduleContent(
                 if (hasNoAccounts()) {
                     noAccountsDialog = true
                 } else {
-                    val scheduleIntent =
-                        TransactionActivity.newScheduledIntent(localContext, emptyGuid())
-                    localContext.startActivity(scheduleIntent)
+                    onAddSchedule()
                 }
             }) {
                 Icon(Icons.Default.Add, null)
@@ -326,6 +324,7 @@ private fun PreviewScheduleContentScreen() {
         ScheduleContent(
             schedules = persistentListOf(),
             hasNoAccounts = { false },
+            onAddSchedule = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},
             skipSchedule = {},
