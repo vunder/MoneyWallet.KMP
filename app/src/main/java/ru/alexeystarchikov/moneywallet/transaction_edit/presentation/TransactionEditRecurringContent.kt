@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -71,30 +72,41 @@ fun TransactionEditRecurringScreen(
         modifier = modifier.verticalScroll(rememberScrollState())
     ) {
         RecurringTypeSelector(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
             value = type,
             onValueChange = onTypeChange
         )
 
         Spacer(Modifier.size(8.dp))
 
-        RecurringStartDateComponent(modifier = Modifier.fillMaxWidth(), value = date)
+        RecurringStartDateComponent(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            value = date
+        )
 
         Spacer(Modifier.size(8.dp))
 
         if (hasPeriod) {
             RecurringPeriodComponent(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
                 value = period,
                 onValueChange = onPeriodChange
             )
-        }
 
-        Spacer(Modifier.size(8.dp))
+            Spacer(Modifier.size(8.dp))
+        }
 
         if (everySomeDayOfWeekOfMonth) {
             DayOfWeekComponent(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
                 value = dayOfWeek,
                 onValueChange = onDayOfWeekChange
             )
@@ -102,7 +114,9 @@ fun TransactionEditRecurringScreen(
             Spacer(Modifier.size(8.dp))
 
             WeekOfMonthComponent(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
                 value = weekOfMonth,
                 onValueChange = onWeekOfMonthChange
             )
@@ -112,7 +126,9 @@ fun TransactionEditRecurringScreen(
 
         if (everyDaysOfWeek) {
             DaysOfWeekComponent(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
                 value = daysOfWeek,
                 onValueChange = onDaysOfWeekChange
             )
@@ -122,7 +138,9 @@ fun TransactionEditRecurringScreen(
 
         if (isRepeatable) {
             RecurringRepeatCountComponent(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
                 value = repeatCount,
                 onValueChange = onRepeatCountChange
             )
@@ -132,7 +150,9 @@ fun TransactionEditRecurringScreen(
 
         if (useBankingDays) {
             BusinessDaysOnlyComponent(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
                 value = businessDays,
                 onValueChange = onBusinessDaysChange
             )
@@ -141,7 +161,9 @@ fun TransactionEditRecurringScreen(
         }
 
         ExecuteAutomaticallyComponent(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
             value = executeAutomatically,
             onValueChange = onExecuteAutomaticallyChange
         )
@@ -149,7 +171,9 @@ fun TransactionEditRecurringScreen(
         Spacer(Modifier.size(8.dp))
 
         GenerateNumberComponent(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
             value = generateNumber,
             onValueChange = onGenerateNumberChange
         )
