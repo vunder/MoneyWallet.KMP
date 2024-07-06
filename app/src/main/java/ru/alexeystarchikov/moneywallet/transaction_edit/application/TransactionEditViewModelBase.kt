@@ -61,7 +61,7 @@ open class TransactionEditViewModelBase(
     protected val _id = savedStateHandle.getStateFlow("id", emptyGuid())
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
     protected val _duplicate = savedStateHandle.getStateFlow("duplicate", false)
-    private val _date = savedStateHandle.getStateFlow("date", LocalDateTime.now())
+    protected val _date = savedStateHandle.getStateFlow("date", LocalDateTime.now())
     private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
     private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     protected val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
