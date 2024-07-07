@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -118,7 +119,7 @@ fun TransactionEditScreen(
                 actions = {
                     val localContext = LocalContext.current
                     val canChangeLocation by viewModel.canChangeLocation.collectAsState()
-                    if (canChangeLocation)
+                    AnimatedVisibility(visible = canChangeLocation) {
                         IconButton(onClick = {
                             val (transactionLatitude, transactionLongitude) = when (val state =
                                 viewModel.getLocationData()) {
@@ -143,15 +144,24 @@ fun TransactionEditScreen(
                                 stringResource(id = R.string.transaction_set_location)
                             )
                         }
-                    if (pagerState.currentPage == 1) {
+                    }
+
+                    AnimatedVisibility(visible = pagerState.currentPage == 1) {
                         IconButton(onClick = onAddSplit) {
                             Icon(Icons.Default.Add, stringResource(id = R.string.new_item))
                         }
                     }
 
+                    val canSetLocation by viewModel.canSetLocation.collectAsState()
+                    val canRemoveLocation by viewModel.canRemoveLocation.collectAsState()
+                    val showQrScanIcon by scanViewModel.showQrScanIcon.collectAsState()
+                    val showMenu =
+                        !hasRecurring || canSetLocation || canRemoveLocation || showQrScanIcon || pagerState.currentPage == 0
                     var showDropDown by remember { mutableStateOf(false) }
-                    IconButton(onClick = { showDropDown = true }) {
-                        Icon(Icons.Default.MoreVert, null)
+                    AnimatedVisibility(visible = showMenu) {
+                        IconButton(onClick = { showDropDown = true }) {
+                            Icon(Icons.Default.MoreVert, null)
+                        }
                     }
                     DropdownMenu(
                         expanded = showDropDown,
@@ -166,7 +176,6 @@ fun TransactionEditScreen(
                                 }
                             )
                         }
-                        val canSetLocation by viewModel.canSetLocation.collectAsState()
                         if (canSetLocation) {
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(id = R.string.transaction_set_location_for_existing_transaction)) },
@@ -193,7 +202,6 @@ fun TransactionEditScreen(
                             )
                         }
 
-                        val canRemoveLocation by viewModel.canRemoveLocation.collectAsState()
                         if (canRemoveLocation) {
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(id = R.string.transaction_remove_location)) },
