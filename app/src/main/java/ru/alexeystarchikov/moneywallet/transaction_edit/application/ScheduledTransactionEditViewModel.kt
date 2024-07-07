@@ -59,6 +59,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
 
     val scheduleType = _scheduleType
     val repeatCount = _repeatCount
+    val repeatPeriod = _repeatPeriod
     val businessDaysOnly = _businessDaysOnly
     val executeAutomatically = _executeAutomatically
     val generateNumber = _generateNumber
@@ -71,6 +72,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     }
 
     fun setRepeatCount(value: Int?) = savedStateHandle.set("schedule-repeat-count", value)
+    fun setRepeatPeriod(value: Int?) = savedStateHandle.set("schedule-repeat-period", value)
     fun setBusinessDaysOnly(value: Boolean) = savedStateHandle.set("schedule-business-days-only", value)
     fun setExecuteAutomatically(value: Boolean) = savedStateHandle.set("schedule-execute-automatically", value)
     fun setGenerateNumber(value: Boolean) = savedStateHandle.set("schedule-generate-number", value)

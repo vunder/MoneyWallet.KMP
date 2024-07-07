@@ -24,6 +24,12 @@ fun TransactionEditRecurringScreen(
             repeatCount.value = a?.toString() ?: ""
         }
     }
+    val repeatPeriod = remember(type) { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        snapshotFlow { viewModel.repeatPeriod.value }.collect { a ->
+            repeatPeriod.value = a?.toString() ?: ""
+        }
+    }
     val businessDaysOnly = viewModel.businessDaysOnly.collectAsState()
     val executeAutomatically = viewModel.executeAutomatically.collectAsState()
     val generateNumber = viewModel.generateNumber.collectAsState()
@@ -33,8 +39,11 @@ fun TransactionEditRecurringScreen(
         type = type,
         onTypeChange = viewModel::setScheduleType,
         date = date,
-        period = remember { mutableStateOf("") },
-        onPeriodChange = {},
+        period = repeatPeriod,
+        onPeriodChange = {
+            repeatPeriod.value = it
+            it.toIntOrNull()?.let { v -> viewModel.setRepeatPeriod(if (v > 0) v else null) }
+        },
         dayOfWeek = remember { mutableIntStateOf(1) },
         onDayOfWeekChange = {},
         daysOfWeek = remember { mutableStateOf(listOf(1)) },
