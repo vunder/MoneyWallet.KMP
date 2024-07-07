@@ -103,8 +103,8 @@ open class TransactionEditViewModel1 @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
     override fun setId(value: UUID) {
-        super.setId(value)
         savedStateHandle["id"] = Id.TransactionId(value)
+        setDuplicate(false)
     }
 
     /**
@@ -832,7 +832,9 @@ ${item.name}"""
                         editMode,
                         _duplicate,
                         _useLocation
-                    ) { p1, p2, p3 -> (!p1 || p2) && p3 }
+                    ) { p1, p2, p3 ->
+                        (!p1 || p2) && p3
+                    }
                 }
                 .onEach {
                     if (!it)

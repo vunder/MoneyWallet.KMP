@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -51,7 +50,7 @@ import java.time.format.FormatStyle
 import java.util.Date
 import java.util.UUID
 
-open class TransactionEditViewModelBase(
+abstract class TransactionEditViewModelBase(
     protected val savedStateHandle: SavedStateHandle,
     protected val database: MoneyWalletDatabase,
     protected val transactionPreferenceAccessor: TransactionPreferenceAccessor,
@@ -197,9 +196,7 @@ open class TransactionEditViewModelBase(
         .map { contactsReader.getContacts().toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
-    open fun setId(value: UUID) {
-        setDuplicate(false)
-    }
+    abstract fun setId(value: UUID)
 
     fun setDuplicate(value: Boolean) = savedStateHandle.set("duplicate", value)
 
@@ -247,8 +244,6 @@ open class TransactionEditViewModelBase(
             savedStateHandle["account-changed"] = true
             changed()
         }
-
-    fun setDefaultAccountId(value: UUID) = savedStateHandle.set("account", value)
 
     var categoryId: UUID?
         get() = savedStateHandle.get<UUID>("category")
