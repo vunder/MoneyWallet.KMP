@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -78,6 +79,7 @@ abstract class TransactionEditViewModelBase(
                 allAccounts.firstOrNull { it.account.id == id } ?: allAccounts.first()
         }
         .onEach { it.currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals) }
+        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
     protected val _categoryId = savedStateHandle.getStateFlow<UUID?>("category", null)
     protected val _otherAccountId = savedStateHandle.getStateFlow<UUID?>("other-account", null)
     protected val _receiverId = savedStateHandle.getStateFlow<UUID?>("receiver", null)
