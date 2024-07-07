@@ -1,13 +1,14 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 
 @Composable
 fun TransactionEditRecurringScreen(
@@ -17,7 +18,12 @@ fun TransactionEditRecurringScreen(
     val date = viewModel.date.collectAsState()
     val type = viewModel.scheduleType.collectAsState()
 
-    val repeatCount = remember { mutableStateOf("") }
+    val repeatCount = remember(type) { mutableStateOf("") }
+    LaunchedEffect(Unit) {
+        snapshotFlow { viewModel.repeatCount.value }.collect { a ->
+            repeatCount.value = a?.toString() ?: ""
+        }
+    }
     val businessDaysOnly = viewModel.businessDaysOnly.collectAsState()
     val executeAutomatically = viewModel.executeAutomatically.collectAsState()
     val generateNumber = viewModel.generateNumber.collectAsState()
@@ -36,7 +42,10 @@ fun TransactionEditRecurringScreen(
         weekOfMonth = remember { mutableIntStateOf(1) },
         onWeekOfMonthChange = {},
         repeatCount = repeatCount,
-        onRepeatCountChange = { repeatCount.value = it },
+        onRepeatCountChange = {
+            repeatCount.value = it
+            it.toIntOrNull()?.let { v -> viewModel.setRepeatCount(if (v > 0) v else null) }
+        },
         businessDays = businessDaysOnly,
         onBusinessDaysChange = viewModel::setBusinessDaysOnly,
         executeAutomatically = executeAutomatically,

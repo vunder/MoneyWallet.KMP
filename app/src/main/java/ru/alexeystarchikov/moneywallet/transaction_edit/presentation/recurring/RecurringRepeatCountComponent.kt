@@ -29,6 +29,7 @@ fun RecurringRepeatCountComponent(
         onValueChange = onValueChange,
         label = { Text(stringResource(id = R.string.recurring_repeat_count)) },
         colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.Transparent,
             disabledContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent
         ),
