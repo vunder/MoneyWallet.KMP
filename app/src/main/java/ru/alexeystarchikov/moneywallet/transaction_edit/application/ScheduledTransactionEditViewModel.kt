@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
@@ -17,10 +18,17 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
+import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
+import java.math.BigDecimal
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Date
 import java.util.UUID
@@ -100,7 +108,9 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         changed()
     }
 
-    fun setRepeatCount(value: Int) = savedStateHandle.set("schedule-repeat-count", if (value > 0) value else null)
+    fun setRepeatCount(value: Int) =
+        savedStateHandle.set("schedule-repeat-count", if (value > 0) value else null)
+
     fun setRepeatPeriod(value: Int) =
         savedStateHandle.set("schedule-repeat-period", if (value > 0) value else null)
 
@@ -148,31 +158,86 @@ class ScheduledTransactionEditViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            setUseLocation(false)
+            combine(
+                _id.filter { it is Id.ScheduledTransactionId },
+                _duplicate
+            ) { id, duplicate ->
+                Pair((id as Id.ScheduledTransactionId).value, duplicate)
+            }.collect { (id, duplicate) ->
+                val transaction = if (id.isNotEmpty())
+                    database.scheduledTransactionDao.getItem(id)
+                else
+                    null
 
-            launch {
-                combine(
-                    _scheduleType,
-                    _date,
-                    _payedCount,
-                    _repeatPeriod,
-                    _businessDaysOnly
-                ) { type, date, count, period, businessDays ->
-                    val dt = Date.from(date.atZone(ZoneId.systemDefault()).toInstant())
-                    savedStateHandle["schedule-next-pay-date"] = type.getNextPayDate(
-                        dt,
-                        dt,
-                        count,
-                        period,
-                        businessDays
-                    )
-                }.collect {}
-            }
-
-            launch {
-                _date.collect {
-                    updateNextPayDate()
+                savedStateHandle["date"] = if (!duplicate)
+                    transaction?.date
+                        ?.toInstant()
+                        ?.atZone(ZoneId.systemDefault())
+                        ?.toLocalDateTime()
+                        ?: LocalDateTime.now()
+                else
+                    LocalDateTime.now()
+                savedStateHandle["account"] = transaction?.accountId
+                    ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
+                        database.accountDao.firstOpenId()
+                            ?: database.accountDao.first()?.id
+                            ?: emptyGuid()
+                    }
+                savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
+                if (transaction?.otherTransactionId != null) {
+                    database.transactionDao[transaction.otherTransactionId!!]?.let {
+                        savedStateHandle["other-amount"] = it.amount
+                    }
                 }
+                savedStateHandle["category"] = transaction?.categoryId
+                savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
+                    database.transactionDao[it]?.accountId
+                }
+                savedStateHandle["receiver"] = transaction?.receiverId
+                savedStateHandle["project"] = transaction?.projectId
+                /// TODO: For edit-and-execute only
+//                savedStateHandle["use-location"] =
+//                    transactionPreferenceAccessor.useLocationByDefault
+                savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
+                savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
+                savedStateHandle["number"] = if (!duplicate && transaction != null)
+                    transaction.number ?: ""
+                else
+                    ""
+                savedStateHandle["contact"] = transaction?.contact ?: ""
+                if (transaction != null) {
+                    val splits = database.transactionDao.getSplits(id)
+                    val currency = database.currencyDao.getForAccount(transaction.accountId)
+                        ?: Currency.UNKNOWN
+                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                    _splits.update { splits.map { splitDataModelFactory.from(it, currency) } }
+                    savedStateHandle["tags"] = emptyList<String>()
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            combine(
+                _scheduleType,
+                _date,
+                _payedCount,
+                _repeatPeriod,
+                _businessDaysOnly
+            ) { type, date, count, period, businessDays ->
+                val dt = Date.from(date.atZone(ZoneId.systemDefault()).toInstant())
+                savedStateHandle["schedule-next-pay-date"] = type.getNextPayDate(
+                    dt,
+                    dt,
+                    count,
+                    period,
+                    businessDays
+                )
+            }.collect {}
+        }
+
+        viewModelScope.launch {
+            _date.collect {
+                updateNextPayDate()
             }
         }
     }
