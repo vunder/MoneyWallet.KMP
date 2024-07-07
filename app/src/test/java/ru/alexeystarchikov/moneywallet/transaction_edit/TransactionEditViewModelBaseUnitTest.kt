@@ -56,8 +56,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
     protected lateinit var _sut: TransactionEditViewModelBase
 
-    private val testDispatcher = UnconfinedTestDispatcher()
-
+    protected val testDispatcher = UnconfinedTestDispatcher()
 
     @BeforeEach
     open fun setup() {

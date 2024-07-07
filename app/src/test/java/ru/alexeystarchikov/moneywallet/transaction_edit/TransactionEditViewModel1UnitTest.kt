@@ -19,20 +19,14 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionE
 import java.util.UUID
 
 class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest() {
-    private lateinit var memoProcessorMock: MemoProcessor
     private lateinit var locationObserverMock: LocationObserver
     private lateinit var locationsFlow: MutableSharedFlow<Location>
 
     private val sut: TransactionEditViewModel1 get() = _sut as TransactionEditViewModel1
 
-    @get:Rule
-    var rule = InstantTaskExecutorRule()
-
     @BeforeEach
     override fun setup() {
         super.setup()
-
-        memoProcessorMock = mockk<MemoProcessor>()
 
         locationsFlow = MutableSharedFlow(1)
         locationObserverMock = mockk<LocationObserver> {

@@ -3,7 +3,12 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
@@ -21,6 +26,7 @@ import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ScheduledTransactionEditViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -60,6 +66,29 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     val scheduleType = _scheduleType
     val repeatCount = _repeatCount
     val repeatPeriod = _repeatPeriod
+    val daysOfWeek = _scheduleType
+        .filter { it == ScheduleType.EveryDaysOfWeek }
+        .flatMapLatest { _repeatPeriod.filterNotNull() }
+        .map { period ->
+            (0..6).map {
+                val shift = 1 shl it
+                if (period and shift != 0)
+                    it
+                else
+                    -1
+            }.filter { it >= 0 }
+        }
+    val dayOfWeek = _scheduleType
+        .filter { it == ScheduleType.EverySomeDayOfWeekOfMonth }
+        .flatMapLatest { _repeatPeriod }
+        .map { it ?: 0 }
+        .map { period -> period.extractDayOfWeek() }
+    val weekOfMonth = _scheduleType
+        .filter { it == ScheduleType.EverySomeDayOfWeekOfMonth }
+        .flatMapLatest { _repeatPeriod }
+        .map { it ?: 0 }
+        .map { period -> period.extractWeekOfMonth() }
+
     val businessDaysOnly = _businessDaysOnly
     val executeAutomatically = _executeAutomatically
     val generateNumber = _generateNumber
@@ -71,10 +100,39 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         changed()
     }
 
-    fun setRepeatCount(value: Int?) = savedStateHandle.set("schedule-repeat-count", value)
-    fun setRepeatPeriod(value: Int?) = savedStateHandle.set("schedule-repeat-period", value)
-    fun setBusinessDaysOnly(value: Boolean) = savedStateHandle.set("schedule-business-days-only", value)
-    fun setExecuteAutomatically(value: Boolean) = savedStateHandle.set("schedule-execute-automatically", value)
+    fun setRepeatCount(value: Int) = savedStateHandle.set("schedule-repeat-count", if (value > 0) value else null)
+    fun setRepeatPeriod(value: Int) =
+        savedStateHandle.set("schedule-repeat-period", if (value > 0) value else null)
+
+    fun setDaysOfWeek(value: List<Int>) {
+        var period = 0
+        value.forEach {
+            period = period or (1 shl it)
+        }
+        setRepeatPeriod(period)
+    }
+
+    fun setDayOfWeek(value: Int) {
+        var period = _repeatPeriod.value ?: 0
+        period = (value % 7 and 0xFF) + (period.extractWeekOfMonth() shl 8)
+        setRepeatPeriod(period)
+    }
+
+    fun setWeekOfMonth(value: Int) {
+        var period = _repeatPeriod.value ?: 0
+        period = period.extractDayOfWeek() + ((value and 0xFF) shl 8)
+        setRepeatPeriod(period)
+    }
+
+    private fun Int.extractDayOfWeek() = (this and 0xFF) % 7
+    private fun Int.extractWeekOfMonth() = this shr 8 and 0xFF
+
+    fun setBusinessDaysOnly(value: Boolean) =
+        savedStateHandle.set("schedule-business-days-only", value)
+
+    fun setExecuteAutomatically(value: Boolean) =
+        savedStateHandle.set("schedule-execute-automatically", value)
+
     fun setGenerateNumber(value: Boolean) = savedStateHandle.set("schedule-generate-number", value)
 
     private fun updateNextPayDate() {
@@ -86,7 +144,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             _repeatPeriod.value,
             _businessDaysOnly.value
         )
-     }
+    }
 
     init {
         viewModelScope.launch {

@@ -40,7 +40,8 @@ fun DayOfWeekComponent(
     val firstDayOfWeek = remember { Calendar.getInstance(Locale.getDefault()).firstDayOfWeek }
     val items = remember {
         val weekDays = DateFormatSymbols(Locale.getDefault()).weekdays
-        val w = weekDays.filterIndexed { index, _ -> index in (firstDayOfWeek..7) } + weekDays.filterIndexed { index, _ -> index in (1 until firstDayOfWeek) }
+        val w =
+            weekDays.filterIndexed { index, _ -> index in (firstDayOfWeek..7) } + weekDays.filterIndexed { index, _ -> index in (1 until firstDayOfWeek) }
         w.mapIndexed { i, s -> i to s }.toMap()
     }
 
