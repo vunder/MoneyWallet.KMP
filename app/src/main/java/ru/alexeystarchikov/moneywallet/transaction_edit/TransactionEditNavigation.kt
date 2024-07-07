@@ -88,7 +88,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             navArgument("account") {
                 type = NavType.StringType
-                defaultValue = null
+                defaultValue = emptyGuid().toString()
                 nullable = true
             },
             navArgument("qr") {
