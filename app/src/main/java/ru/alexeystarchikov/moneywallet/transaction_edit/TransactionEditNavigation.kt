@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditVie
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.CurrencyTransferDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.RefreshCurrencyRateState
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.SplitEditDialogContent
@@ -87,9 +88,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 defaultValue = false
             },
             navArgument("account") {
-                type = NavType.StringType
-                defaultValue = emptyGuid().toString()
-                nullable = true
+                type = UUIDNavType()
+                defaultValue = emptyGuid()
             },
             navArgument("qr") {
                 type = NavType.StringType
@@ -105,7 +105,6 @@ fun NavGraphBuilder.transactionEditNavigation(
         val transactionId =
             backStackEntry.arguments?.getString("transactionId")?.toUUID() ?: emptyGuid()
         val duplicate = backStackEntry.arguments?.getBoolean("duplicate") ?: false
-        val accountId = backStackEntry.arguments?.getString("account")?.toUUID()
         val schedule = backStackEntry.arguments?.getBoolean("schedule") ?: false
 
         val transactionEditViewModel = if (schedule)
@@ -119,7 +118,6 @@ fun NavGraphBuilder.transactionEditNavigation(
         transactionEditViewModel.setDuplicate(duplicate)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
-            accountId?.let { transactionEditViewModel.setDefaultAccountId(it) }
             backStackEntry.arguments?.getString("qr")?.let {
                 if (it.isNotBlank()) {
                     Log.d("", "Receipt info within TransactionNavigation $it")
