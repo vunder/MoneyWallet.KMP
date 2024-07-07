@@ -53,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UpdateAllWidgetsNotification
 import ru.alexeystarchikov.moneywallet.services.retry
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
@@ -100,6 +101,11 @@ open class TransactionEditViewModel1 @Inject constructor(
         .map { list -> list.filter { it !is TransactionImageData.Remove } }
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
+
+    override fun setId(value: UUID) {
+        super.setId(value)
+        savedStateHandle["id"] = Id.TransactionId(value)
+    }
 
     /**
      * Location
@@ -227,7 +233,7 @@ open class TransactionEditViewModel1 @Inject constructor(
     fun save() {
         val mIsScheduledTransaction = false
         val mEditAndExecute = false
-        val mTransactionId = _id.value
+        val mTransactionId = (_id.value as Id.TransactionId).value
         val mIsDuplicate = _duplicate.value
 
         database.runInTransaction {
@@ -352,8 +358,9 @@ open class TransactionEditViewModel1 @Inject constructor(
         ///TODO: mEditAndExecute
         var accountBalance = account.value.balance.value
         var otherAccountBalance = _otherAccountId.value?.let { database.accountDao.getBalance(it) }
+        val id = (_id.value as Id.TransactionId).value
         if (editMode.value) {// && !mEditAndExecute) {
-            val oldTransaction = database.transactionDao[_id.value]
+            val oldTransaction = database.transactionDao[id]
             if (oldTransaction!!.accountId != _accountId.value) {
                 //Changed transaction account
                 val oldAccount = database.accountDao[oldTransaction.accountId]
@@ -399,7 +406,7 @@ open class TransactionEditViewModel1 @Inject constructor(
             otherTransaction =
                     ///TODO: mEditAndExecute
                 if (editMode.value)// && !mEditAndExecute)
-                    database.transactionDao.getOther(_id.value) ?: Transaction()
+                    database.transactionDao.getOther(id) ?: Transaction()
                 else
                     Transaction()
             //            otherTransaction.setReceiverId(null);
@@ -426,7 +433,7 @@ open class TransactionEditViewModel1 @Inject constructor(
         val transaction =
             ///TODO: mEditAndExecute
             if (editMode.value)// && !mEditAndExecute)
-                database.transactionDao[_id.value]
+                database.transactionDao[id]
             else
                 Transaction()
 
@@ -747,8 +754,11 @@ ${item.name}"""
 
     init {
         viewModelScope.launch {
-            combine(_id, _duplicate) { id, duplicate ->
-                Pair(id, duplicate)
+            combine(
+                _id.filter { it is Id.TransactionId },
+                _duplicate
+            ) { id, duplicate ->
+                Pair((id as Id.TransactionId).value, duplicate)
             }.collect { (id, duplicate) ->
                 val transaction =
                     if (id.isNotEmpty()) database.transactionDao.getFlow(id).first() else null

@@ -33,12 +33,14 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalanc
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.isNotEmpty
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -58,7 +60,7 @@ open class TransactionEditViewModelBase(
     private val splitDataModelFactory: SplitDataModelFactory,
     private val contactsReader: SystemContactsProvider
 ) : ViewModel() {
-    protected val _id = savedStateHandle.getStateFlow("id", emptyGuid())
+    protected val _id = savedStateHandle.getStateFlow<Id>("id", Id.Empty)
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
     protected val _duplicate = savedStateHandle.getStateFlow("duplicate", false)
     protected val _date = savedStateHandle.getStateFlow("date", LocalDateTime.now())
@@ -195,9 +197,8 @@ open class TransactionEditViewModelBase(
         .map { contactsReader.getContacts().toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
-    fun setId(value: UUID) {
+    open fun setId(value: UUID) {
         setDuplicate(false)
-        savedStateHandle["id"] = value
     }
 
     fun setDuplicate(value: Boolean) = savedStateHandle.set("duplicate", value)
@@ -574,4 +575,19 @@ open class TransactionEditViewModelBase(
      */
     var isCurrencyTransfer: Boolean = false
         protected set
+
+    init {
+        viewModelScope.launch {
+            combine(_accountFlow, _otherAccountId) { account, otherId ->
+                if (otherId == null) {
+                    false
+                } else {
+                    val otherCurrency = database.currencyDao.getForAccount(otherId)
+                    otherCurrency?.id != account.currency.id
+                }
+            }.collect {
+                isCurrencyTransfer = it
+            }
+        }
+    }
 }

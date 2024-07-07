@@ -14,9 +14,11 @@ import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import java.time.ZoneId
 import java.util.Date
+import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -50,7 +52,13 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         savedStateHandle.getStateFlow("schedule-execute-automatically", false)
     private val _generateNumber = savedStateHandle.getStateFlow("schedule-generate-number", false)
 
+    override fun setId(value: UUID) {
+        super.setId(value)
+        savedStateHandle["id"] = Id.ScheduledTransactionId(value)
+    }
+
     val scheduleType = _scheduleType
+    val repeatCount = _repeatCount
     val businessDaysOnly = _businessDaysOnly
     val executeAutomatically = _executeAutomatically
     val generateNumber = _generateNumber
@@ -62,6 +70,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         changed()
     }
 
+    fun setRepeatCount(value: Int?) = savedStateHandle.set("schedule-repeat-count", value)
     fun setBusinessDaysOnly(value: Boolean) = savedStateHandle.set("schedule-business-days-only", value)
     fun setExecuteAutomatically(value: Boolean) = savedStateHandle.set("schedule-execute-automatically", value)
     fun setGenerateNumber(value: Boolean) = savedStateHandle.set("schedule-generate-number", value)
