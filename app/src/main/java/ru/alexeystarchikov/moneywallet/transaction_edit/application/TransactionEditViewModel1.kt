@@ -781,7 +781,7 @@ ${item.name}"""
                 savedStateHandle["project"] = transaction?.projectId
                 savedStateHandle["use-location"] =
                     transactionPreferenceAccessor.useLocationByDefault
-                savedStateHandle["confirmed"] = transaction?.isConfirmed ?: false
+                savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
                 savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
                 savedStateHandle["number"] = if (!duplicate && transaction != null)
                     transaction.number ?: ""
@@ -843,19 +843,6 @@ ${item.name}"""
                     Log.d("TransactionEditViewModel1", "provider=${it.provider}")
                     savedStateHandle["location-data"] = LocationData.from(it)
                 }
-        }
-
-        viewModelScope.launch {
-            combine(_accountFlow, _otherAccountId) { account, otherId ->
-                if (otherId == null) {
-                    false
-                } else {
-                    val otherCurrency = database.currencyDao.getForAccount(otherId)
-                    otherCurrency?.id != account.currency.id
-                }
-            }.collect {
-                isCurrencyTransfer = it
-            }
         }
 
         viewModelScope.launch {
