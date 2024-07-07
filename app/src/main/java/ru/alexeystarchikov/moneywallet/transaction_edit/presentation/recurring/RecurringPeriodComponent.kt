@@ -32,6 +32,7 @@ fun RecurringPeriodComponent(
             disabledContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent
         ),
+        singleLine = true,
         keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Number)
     )
 }
