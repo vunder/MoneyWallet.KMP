@@ -63,7 +63,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.Schedul
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
@@ -256,7 +255,6 @@ fun MainScreen(
                 )
             },
         ) { innerPaddings ->
-            val localContext = LocalContext.current
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.padding(innerPaddings)
@@ -267,17 +265,11 @@ fun MainScreen(
                         scheduleViewModel = scheduleViewModel,
                         budgetsViewModel = budgetsViewModel,
                         onDashboardTransactions = {
-                            navController.navigate(
-                                TransactionsScreen.List.navigate(
-                                    it
-                                )
-                            )
+                            navController.navigate(TransactionsScreen.List.navigate(it))
                         },
                         onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) },
                         onScheduleClick = {
-                            localContext.startActivity(
-                                ScheduledTransactionHistoryActivity.newIntent(localContext, it)
-                            )
+                            navController.navigate(TransactionEditScreen.EditorScreen.editSchedule(it))
                         },
                         onBudgetClick = { navController.navigate(Screen.BudgetDetails.details(it)) }
                     )
@@ -315,7 +307,21 @@ fun MainScreen(
 
                     2 -> ScheduleScreen(
                         viewModel = scheduleViewModel,
-                        onAddSchedule = { navController.navigate(TransactionEditScreen.EditorScreen.newSchedule()) }
+                        onAddSchedule = {
+                            navController.navigate(
+                                TransactionEditScreen.EditorScreen.newSchedule()
+                            )
+                        },
+                        onEditSchedule = {
+                            navController.navigate(
+                                TransactionEditScreen.EditorScreen.editSchedule(it)
+                            )
+                        },
+                        onDuplicateSchedule = {
+                            navController.navigate(
+                                TransactionEditScreen.EditorScreen.duplicateSchedule(it)
+                            )
+                        }
                     )
 
                     else -> BudgetListScreen(

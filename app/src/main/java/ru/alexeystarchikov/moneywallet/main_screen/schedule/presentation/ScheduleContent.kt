@@ -61,6 +61,8 @@ fun ScheduleContent(
     schedules: ImmutableList<ScheduleGroup>,
     hasNoAccounts: () -> Boolean,
     onAddSchedule: () -> Unit,
+    onEditSchedule: (UUID) -> Unit,
+    onDuplicateSchedule: (UUID) -> Unit,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
@@ -170,12 +172,7 @@ fun ScheduleContent(
                     icon = Icons.Default.Edit,
                     text = stringResource(id = R.string.budget_edit),
                     onClick = {
-                        val scheduledTransactionIntent =
-                            TransactionActivity.newScheduledIntent(
-                                localContext,
-                                contextMenuSchedule.id
-                            )
-                        localContext.startActivity(scheduledTransactionIntent)
+                        onEditSchedule(contextMenuSchedule.id)
                         contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
@@ -237,13 +234,7 @@ fun ScheduleContent(
                     icon = Icons.Default.ContentCopy,
                     text = stringResource(id = R.string.transaction_duplicate),
                     onClick = {
-                        val scheduledTransactionIntent =
-                            TransactionActivity.newScheduledIntent(
-                                localContext,
-                                contextMenuSchedule.id,
-                                true
-                            )
-                        localContext.startActivity(scheduledTransactionIntent)
+                        onDuplicateSchedule(contextMenuSchedule.id)
                         contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
@@ -301,14 +292,7 @@ fun ScheduleContent(
                     ScheduledTransactionListItem(
                         modifier = Modifier.padding(horizontal = 8.dp),
                         item = it,
-                        onClick = {
-                            val scheduledTransactionIntent =
-                                TransactionActivity.newScheduledIntent(
-                                    localContext,
-                                    it.id
-                                )
-                            localContext.startActivity(scheduledTransactionIntent)
-                        },
+                        onClick = { onEditSchedule(it.id) },
                         onLongClick = { contextMenuSchedule = it }
                     )
                 }
@@ -325,6 +309,8 @@ private fun PreviewScheduleContentScreen() {
             schedules = persistentListOf(),
             hasNoAccounts = { false },
             onAddSchedule = {},
+            onEditSchedule = {},
+            onDuplicateSchedule = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},
             skipSchedule = {},

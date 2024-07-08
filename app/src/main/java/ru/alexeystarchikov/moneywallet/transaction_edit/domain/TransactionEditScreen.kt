@@ -46,6 +46,11 @@ sealed class TransactionEditScreen(val route: String) {
             append(edit(id))
             append("&schedule=true")
         }
+
+        fun duplicateSchedule(id: UUID) = buildString {
+            append(duplicate(id))
+            append("&schedule=true")
+        }
     }
 
     data object AccountSelectScreen : TransactionEditScreen("account-select") {
