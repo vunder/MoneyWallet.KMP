@@ -230,7 +230,7 @@ open class TransactionEditViewModel1 @Inject constructor(
     /**
      * Save transaction
      */
-    fun save() {
+    open fun save() {
         val mIsScheduledTransaction = false
         val mEditAndExecute = false
         val mTransactionId = (_id.value as Id.TransactionId).value
@@ -245,7 +245,7 @@ open class TransactionEditViewModel1 @Inject constructor(
                 checkAutoCorrectAmount()
             }
             if (!mIsScheduledTransaction || mEditAndExecute) {
-                transactionId = saveTransaction()
+                transactionId = saveTransaction(mTransactionId)
                 saveSplits(transactionId)
             } else {
                 TODO("Not implemented")
@@ -353,12 +353,11 @@ open class TransactionEditViewModel1 @Inject constructor(
         save()
     }
 
-    private fun saveTransaction(): UUID {
+    private fun saveTransaction(id: UUID): UUID {
         //updating balance
         ///TODO: mEditAndExecute
         var accountBalance = account.value.balance.value
         var otherAccountBalance = _otherAccountId.value?.let { database.accountDao.getBalance(it) }
-        val id = (_id.value as Id.TransactionId).value
         if (editMode.value) {// && !mEditAndExecute) {
             val oldTransaction = database.transactionDao[id]
             if (oldTransaction!!.accountId != _accountId.value) {
