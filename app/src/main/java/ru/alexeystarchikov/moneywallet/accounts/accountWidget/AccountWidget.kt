@@ -15,9 +15,7 @@ import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
-import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
-import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
@@ -38,7 +36,6 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
@@ -293,7 +290,9 @@ class AccountWidget : GlanceAppWidget() {
             modifier = GlanceModifier
                 .size(size.dp)
                 .clickable(
-                    actionStartActivity<TransactionActivity>(actionParametersOf(ID_KEY to accountId.asString()))
+                    actionRunCallback<AddTransactionToAccountAction>(
+                        actionParametersOf(AddTransactionToAccountAction.ACCOUNT_ID to accountId.asString())
+                    )
                 ),
             provider = ImageProvider(R.drawable.ic_add_black_24dp),
             contentDescription = null,
@@ -322,6 +321,5 @@ class AccountWidget : GlanceAppWidget() {
         val ACCOUNT = stringPreferencesKey("ACCOUNT_JSON")
         val ACCOUNT_IMAGE = stringPreferencesKey("ACCOUNT_IMAGE")
         val CURRENCY = stringPreferencesKey("CURRENCY_JSON")
-        private val ID_KEY = ActionParameters.Key<String>(TransactionActivity.EXTRA_ACCOUNT_ID)
     }
 }

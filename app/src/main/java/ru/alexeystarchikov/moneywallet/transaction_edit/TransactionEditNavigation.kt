@@ -18,6 +18,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -62,6 +63,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 ) {
     composable(
         route = TransactionEditScreen.EditorScreen.routeTemplate,
+        deepLinks = listOf(navDeepLink { uriPattern = "mwapp://transaction-edit?account={account}" }),
         arguments = listOf(
             navArgument("transaction") {
                 type = NavType.StringType
