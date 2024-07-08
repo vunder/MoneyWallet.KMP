@@ -20,7 +20,7 @@ class SplitDataModelFactoryImpl(
     private val database: MoneyWalletDatabase,
     private val categoryUiModelFactory: CategoryUiModelFactory
 ) : SplitDataModelFactory {
-    override fun from(entity: ScheduledSplit, currency: Currency): SplitDataModel  {
+    override fun from(entity: ScheduledSplit, currency: Currency, withState: SplitState): SplitDataModel  {
         val c =
             if (entity.categoryId != null) database.categoryDao[entity.categoryId] else null
         val p =
@@ -32,12 +32,9 @@ class SplitDataModelFactoryImpl(
             amount = entity.amount,
             memo = entity.memo ?: "",
             currency = currency,
-            state = SplitState.NoChanges
+            state = withState
         )
     }
-
-    override fun from(entity: Split, currency: Currency): SplitDataModel =
-        from(entity, currency, SplitState.NoChanges)
 
     override fun from(entity: Split, currency: Currency, withState: SplitState): SplitDataModel {
         val c =

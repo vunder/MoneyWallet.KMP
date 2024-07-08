@@ -481,7 +481,15 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                     val currency = database.currencyDao.getForAccount(transaction.accountId)
                         ?: Currency.UNKNOWN
                     currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
-                    _splits.update { splits.map { splitDataModelFactory.from(it, currency) } }
+                    _splits.update {
+                        splits.map {
+                            splitDataModelFactory.from(
+                                it,
+                                currency,
+                                if (duplicate) SplitState.Add else SplitState.NoChanges
+                            )
+                        }
+                    }
                     savedStateHandle["tags"] = emptyList<String>()
                 }
 
