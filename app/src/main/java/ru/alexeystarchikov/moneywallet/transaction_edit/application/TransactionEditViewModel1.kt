@@ -231,119 +231,37 @@ open class TransactionEditViewModel1 @Inject constructor(
      * Save transaction
      */
     open fun save() {
-        val mIsScheduledTransaction = false
-        val mEditAndExecute = false
-        val mTransactionId = (_id.value as Id.TransactionId).value
-        val mIsDuplicate = _duplicate.value
+        val id = (_id.value as? Id.TransactionId)?.value ?: emptyGuid()
 
         database.runInTransaction {
-            val oldTransaction =
-                if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) database.transactionDao[mTransactionId] else null
+            val oldTransaction = if (id.isNotEmpty() && !_duplicate.value)
+                database.transactionDao[id]
+            else
+                null
             val oldTransactionNotification = ModelFactory.toNotification(database, oldTransaction)
-            val transactionId: UUID
             if (transactionPreferenceAccessor.autoCorrectAmount) {
                 checkAutoCorrectAmount()
             }
-            if (!mIsScheduledTransaction || mEditAndExecute) {
-                transactionId = saveTransaction(mTransactionId)
-                saveSplits(transactionId)
-            } else {
-                TODO("Not implemented")
-//                transactionId = saveScheduledTransaction()
-//                saveScheduledSplits(transactionId)
-            }
-            if (!mIsScheduledTransaction || mEditAndExecute) {
-                val transaction = database.transactionDao[transactionId]
-                //updating location
-                saveLocation(transactionId)
-                if (transaction?.otherTransactionId != null)
-                    saveLocation(transaction.otherTransactionId!!)
+            val transactionId = saveTransaction(id)
+            saveSplits(transactionId)
+            val transaction = database.transactionDao[transactionId]
+            //updating location
+            saveLocation(transactionId)
+            if (transaction?.otherTransactionId != null)
+                saveLocation(transaction.otherTransactionId!!)
 
-                //Updating images
-                saveImages(transactionId)
-                if (transaction?.otherTransactionId != null) {
-                    saveImages(transaction.otherTransactionId!!)
-                }
-                val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-                GlobalBus.post(
-                    TransactionNotificationPair(
-                        oldTransactionNotification,
-                        newTransactionNotification
-                    )
+            //Updating images
+            saveImages(transactionId)
+            if (transaction?.otherTransactionId != null) {
+                saveImages(transaction.otherTransactionId!!)
+            }
+            val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+            GlobalBus.post(
+                TransactionNotificationPair(
+                    oldTransactionNotification,
+                    newTransactionNotification
                 )
-            }
-
-            ///TODO: Schedule processing
-//            if (mIsScheduledTransaction) {
-//                val id = if (mEditAndExecute) mTransactionId else transactionId
-//                val scheduledTransaction =
-//                    mDatabase.scheduledTransactionDao[id] ?: return@runInTransaction
-//                val otherScheduledTransaction = mDatabase.scheduledTransactionDao.getOther(id)
-//                var scheduledSplits: MutableList<ScheduledSplit> = ArrayList()
-//                if (mEditAndExecute) {
-//                    for ((_, amount1, projectId, categoryId, memo) in mDatabase.transactionDao.getSplits(
-//                        transactionId
-//                    )) {
-//                        val scheduledSplit = ScheduledSplit()
-//                        scheduledSplit.amount = amount1
-//                        scheduledSplit.categoryId = categoryId
-//                        scheduledSplit.projectId = projectId
-//                        scheduledSplit.memo = memo
-//                        scheduledSplit.transactionId = mTransactionId
-//                        scheduledSplits.add(scheduledSplit)
-//                    }
-//                    scheduledTransaction.skip(mDatabase, otherScheduledTransaction)
-//                } else {
-//                    scheduledSplits =
-//                        mDatabase.scheduledTransactionDao.getSplits(id).toMutableList()
-//                }
-//
-//                //Updating history
-//                val editMode =
-//                    if (mEditAndExecute) ScheduleEditHistory.EditAndExecute else if (mTransactionId.isNotEmpty()) ScheduleEditHistory.Edit else ScheduleEditHistory.Create
-//                if (mEditAndExecute) {
-//                    mDatabase.transactionDao[transactionId]?.let { transaction ->
-//                        scheduledTransaction.accountId = transaction.accountId
-//                        scheduledTransaction.amount = transaction.amount
-//                        scheduledTransaction.memo = transaction.memo
-//                        scheduledTransaction.contact = transaction.contact
-//                        scheduledTransaction.receiverId = transaction.receiverId
-//                        scheduledTransaction.categoryId = transaction.categoryId
-//                        scheduledTransaction.projectId = transaction.projectId
-//                        scheduledTransaction.isConfirmed = transaction.isConfirmed
-//                        scheduledTransaction.number = transaction.number
-//                        if (otherScheduledTransaction != null && transaction.otherTransactionId != null)
-//                            mDatabase.transactionDao[transaction.otherTransactionId!!]?.let { otherTransaction ->
-//                                otherScheduledTransaction.accountId = otherTransaction.accountId
-//                                otherScheduledTransaction.amount = otherTransaction.amount
-//                                otherScheduledTransaction.memo = otherTransaction.memo
-//                                otherScheduledTransaction.contact = otherTransaction.contact
-//                                otherScheduledTransaction.receiverId = otherTransaction.receiverId
-//                                otherScheduledTransaction.categoryId = otherTransaction.categoryId
-//                                otherScheduledTransaction.projectId = otherTransaction.projectId
-//                                otherScheduledTransaction.isConfirmed = otherTransaction.isConfirmed
-//                                otherScheduledTransaction.number = otherTransaction.number
-//                            }
-//                    }
-//                }
-//                scheduledTransaction.updateHistory(
-//                    mDatabase,
-//                    otherScheduledTransaction,
-//                    scheduledSplits,
-//                    editMode,
-//                    increaseTime = false
-//                )
-//                if (mEditAndExecute && scheduledTransaction.isNothingToExecute()) {
-//                    scheduledTransaction.updateHistory(
-//                        mDatabase,
-//                        otherScheduledTransaction,
-//                        scheduledSplits,
-//                        ScheduleEditHistory.NothingToExecute,
-//                        increaseTime = true
-//                    )
-//                }
-//            }
-            //        mHasChangedData.setValue(false);
+            )
         }
         discardChanges()
     }
@@ -355,7 +273,6 @@ open class TransactionEditViewModel1 @Inject constructor(
 
     private fun saveTransaction(id: UUID): UUID {
         //updating balance
-        ///TODO: mEditAndExecute
         var accountBalance = account.value.balance.value
         var otherAccountBalance = _otherAccountId.value?.let { database.accountDao.getBalance(it) }
         if (editMode.value) {// && !mEditAndExecute) {
@@ -403,16 +320,13 @@ open class TransactionEditViewModel1 @Inject constructor(
         var otherTransaction: Transaction? = null
         if (_otherAccountId.value != null) {
             otherTransaction =
-                    ///TODO: mEditAndExecute
-                if (editMode.value)// && !mEditAndExecute)
+                if (editMode.value)
                     database.transactionDao.getOther(id) ?: Transaction()
                 else
                     Transaction()
-            //            otherTransaction.setReceiverId(null);
             otherTransaction.receiverId = _receiverId.value
             otherTransaction.date = date.value.value
             otherTransaction.accountId = _otherAccountId.value!!
-//            if (mOtherAccount!!.currencyId != mCurrency!!.id) {
             if (isCurrencyTransfer) {
                 val otherAmount = (_otherAmount.value ?: amount).abs()
                     .multiply(BigDecimal.valueOf(amount.negate().signum().toLong()))
@@ -429,12 +343,10 @@ open class TransactionEditViewModel1 @Inject constructor(
             database.accountDao.updateBalance(_otherAccountId.value!!, otherAccountBalance!!)
         }
         //Saving transaction
-        val transaction =
-            ///TODO: mEditAndExecute
-            if (editMode.value)// && !mEditAndExecute)
-                database.transactionDao[id]
-            else
-                Transaction()
+        val transaction = if (editMode.value)
+            database.transactionDao[id]
+        else
+            Transaction()
 
         transaction!!.apply {
             date = this@TransactionEditViewModel1.date.value.value
@@ -485,10 +397,6 @@ open class TransactionEditViewModel1 @Inject constructor(
         for (tag in currentTags) {
             if (!tagsToSave.contains(tag)) {
                 database.tagDao.removeTag(transactionId, tag)
-                //Removing unused tags
-//                if (mDatabase.getTagDao().isTagNotUsing(tag)) {
-//                    mDatabase.getTagDao().removeTag(tag);
-//                }
             }
         }
         //Adding new tags

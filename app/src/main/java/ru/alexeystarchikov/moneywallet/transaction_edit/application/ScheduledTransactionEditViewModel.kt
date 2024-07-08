@@ -180,10 +180,8 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     fun setGenerateNumber(value: Boolean) = savedStateHandle.set("schedule-generate-number", value)
 
     override fun save() {
-        val mIsScheduledTransaction = true
         val mEditAndExecute = false
         val mTransactionId = (_id.value as Id.ScheduledTransactionId).value
-        val mIsDuplicate = _duplicate.value
 
         database.runInTransaction {
             if (transactionPreferenceAccessor.autoCorrectAmount) {
@@ -193,79 +191,76 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             val transactionId = saveScheduledTransaction(mTransactionId, mEditAndExecute)
             saveScheduledSplits(transactionId)
 
-            if (mIsScheduledTransaction) {
-                val id = if (mEditAndExecute) mTransactionId else transactionId
-                val scheduledTransaction =
-                    database.scheduledTransactionDao[id] ?: return@runInTransaction
-                val otherScheduledTransaction = database.scheduledTransactionDao.getOther(id)
-                var scheduledSplits: MutableList<ScheduledSplit> = ArrayList()
-                if (mEditAndExecute) {
-                    for ((_, amount1, projectId, categoryId, memo) in database.transactionDao.getSplits(
-                        transactionId
-                    )) {
-                        val scheduledSplit = ScheduledSplit()
-                        scheduledSplit.amount = amount1
-                        scheduledSplit.categoryId = categoryId
-                        scheduledSplit.projectId = projectId
-                        scheduledSplit.memo = memo
-                        scheduledSplit.transactionId = mTransactionId
-                        scheduledSplits.add(scheduledSplit)
-                    }
-                    scheduledTransaction.skip(database, otherScheduledTransaction)
-                } else {
-                    scheduledSplits = database.scheduledTransactionDao.getSplits(id).toMutableList()
+            val id = if (mEditAndExecute) mTransactionId else transactionId
+            val scheduledTransaction =
+                database.scheduledTransactionDao[id] ?: return@runInTransaction
+            val otherScheduledTransaction = database.scheduledTransactionDao.getOther(id)
+            var scheduledSplits: MutableList<ScheduledSplit> = ArrayList()
+            if (mEditAndExecute) {
+                for ((_, amount1, projectId, categoryId, memo) in database.transactionDao.getSplits(
+                    transactionId
+                )) {
+                    val scheduledSplit = ScheduledSplit()
+                    scheduledSplit.amount = amount1
+                    scheduledSplit.categoryId = categoryId
+                    scheduledSplit.projectId = projectId
+                    scheduledSplit.memo = memo
+                    scheduledSplit.transactionId = mTransactionId
+                    scheduledSplits.add(scheduledSplit)
                 }
+                scheduledTransaction.skip(database, otherScheduledTransaction)
+            } else {
+                scheduledSplits = database.scheduledTransactionDao.getSplits(id).toMutableList()
+            }
 
-                //Updating history
-                val editMode = if (mEditAndExecute)
-                    ScheduleEditHistory.EditAndExecute
-                else if (mTransactionId.isNotEmpty())
-                    ScheduleEditHistory.Edit
-                else
-                    ScheduleEditHistory.Create
-                if (mEditAndExecute) {
-                    database.transactionDao[transactionId]?.let { transaction ->
-                        scheduledTransaction.accountId = transaction.accountId
-                        scheduledTransaction.amount = transaction.amount
-                        scheduledTransaction.memo = transaction.memo
-                        scheduledTransaction.contact = transaction.contact
-                        scheduledTransaction.receiverId = transaction.receiverId
-                        scheduledTransaction.categoryId = transaction.categoryId
-                        scheduledTransaction.projectId = transaction.projectId
-                        scheduledTransaction.isConfirmed = transaction.isConfirmed
-                        scheduledTransaction.number = transaction.number
-                        if (otherScheduledTransaction != null && transaction.otherTransactionId != null)
-                            database.transactionDao[transaction.otherTransactionId!!]?.let { otherTransaction ->
-                                otherScheduledTransaction.accountId = otherTransaction.accountId
-                                otherScheduledTransaction.amount = otherTransaction.amount
-                                otherScheduledTransaction.memo = otherTransaction.memo
-                                otherScheduledTransaction.contact = otherTransaction.contact
-                                otherScheduledTransaction.receiverId = otherTransaction.receiverId
-                                otherScheduledTransaction.categoryId = otherTransaction.categoryId
-                                otherScheduledTransaction.projectId = otherTransaction.projectId
-                                otherScheduledTransaction.isConfirmed = otherTransaction.isConfirmed
-                                otherScheduledTransaction.number = otherTransaction.number
-                            }
-                    }
+            //Updating history
+            val editMode = if (mEditAndExecute)
+                ScheduleEditHistory.EditAndExecute
+            else if (mTransactionId.isNotEmpty())
+                ScheduleEditHistory.Edit
+            else
+                ScheduleEditHistory.Create
+            if (mEditAndExecute) {
+                database.transactionDao[transactionId]?.let { transaction ->
+                    scheduledTransaction.accountId = transaction.accountId
+                    scheduledTransaction.amount = transaction.amount
+                    scheduledTransaction.memo = transaction.memo
+                    scheduledTransaction.contact = transaction.contact
+                    scheduledTransaction.receiverId = transaction.receiverId
+                    scheduledTransaction.categoryId = transaction.categoryId
+                    scheduledTransaction.projectId = transaction.projectId
+                    scheduledTransaction.isConfirmed = transaction.isConfirmed
+                    scheduledTransaction.number = transaction.number
+                    if (otherScheduledTransaction != null && transaction.otherTransactionId != null)
+                        database.transactionDao[transaction.otherTransactionId!!]?.let { otherTransaction ->
+                            otherScheduledTransaction.accountId = otherTransaction.accountId
+                            otherScheduledTransaction.amount = otherTransaction.amount
+                            otherScheduledTransaction.memo = otherTransaction.memo
+                            otherScheduledTransaction.contact = otherTransaction.contact
+                            otherScheduledTransaction.receiverId = otherTransaction.receiverId
+                            otherScheduledTransaction.categoryId = otherTransaction.categoryId
+                            otherScheduledTransaction.projectId = otherTransaction.projectId
+                            otherScheduledTransaction.isConfirmed = otherTransaction.isConfirmed
+                            otherScheduledTransaction.number = otherTransaction.number
+                        }
                 }
+            }
+            scheduledTransaction.updateHistory(
+                database,
+                otherScheduledTransaction,
+                scheduledSplits,
+                editMode,
+                increaseTime = false
+            )
+            if (mEditAndExecute && scheduledTransaction.isNothingToExecute()) {
                 scheduledTransaction.updateHistory(
                     database,
                     otherScheduledTransaction,
                     scheduledSplits,
-                    editMode,
-                    increaseTime = false
+                    ScheduleEditHistory.NothingToExecute,
+                    increaseTime = true
                 )
-                if (mEditAndExecute && scheduledTransaction.isNothingToExecute()) {
-                    scheduledTransaction.updateHistory(
-                        database,
-                        otherScheduledTransaction,
-                        scheduledSplits,
-                        ScheduleEditHistory.NothingToExecute,
-                        increaseTime = true
-                    )
-                }
             }
-            //        mHasChangedData.setValue(false);
         }
         discardChanges()
     }
@@ -325,7 +320,6 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 else
                     ScheduledTransaction()
             otherScheduledTransaction.type = ScheduleType.None
-            //            otherScheduledTransaction.setReceiverId(null);
             otherScheduledTransaction.receiverId = _receiverId.value
             otherScheduledTransaction.date = date.value.value
             otherScheduledTransaction.accountId = _otherAccountId.value!!
