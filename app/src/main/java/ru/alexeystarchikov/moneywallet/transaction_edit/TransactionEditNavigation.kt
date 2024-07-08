@@ -104,7 +104,6 @@ fun NavGraphBuilder.transactionEditNavigation(
     ) { backStackEntry ->
         val transactionId =
             backStackEntry.arguments?.getString("transactionId")?.toUUID() ?: emptyGuid()
-        val duplicate = backStackEntry.arguments?.getBoolean("duplicate") ?: false
         val schedule = backStackEntry.arguments?.getBoolean("schedule") ?: false
 
         val transactionEditViewModel = if (schedule)
@@ -115,7 +114,6 @@ fun NavGraphBuilder.transactionEditNavigation(
         val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(rootEntry)
 
         transactionEditViewModel.setId(transactionId)
-        transactionEditViewModel.setDuplicate(duplicate)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             backStackEntry.arguments?.getString("qr")?.let {

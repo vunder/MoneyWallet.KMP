@@ -72,7 +72,7 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
         fun `canChangeUseLocation should be false when duplicating transaction and cannot track location data`() =
             runTest {
                 sut.setId(UUID.randomUUID())
-                sut.setDuplicate(true)
+                savedStateHandle["duplicate"] = true
                 sut.setCanTrackLocation(false)
 
                 val value = sut.canChangeUseLocation.first()
@@ -105,7 +105,7 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
         fun `canChangeUseLocation should be true when duplicating transaction and able to track location data`() =
             runTest {
                 sut.setId(UUID.randomUUID())
-                sut.setDuplicate(true)
+                savedStateHandle["duplicate"] = true
                 sut.setCanTrackLocation(true)
 
                 val value = sut.canChangeUseLocation.first()
@@ -168,7 +168,7 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
             @BeforeEach
             fun setup() {
                 sut.setId(UUID.randomUUID())
-                sut.setDuplicate(true)
+                savedStateHandle["duplicate"] = true
             }
 
             @Test
