@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -178,6 +179,80 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
             val e = sut.weekOfMonth.first()
             Assertions.assertEquals(v, e)
+        }
+    }
+
+    @Nested
+    inner class IsScheduleCorrect {
+        @BeforeEach
+        fun setup() {
+            sut.setScheduleType(ScheduleType.EveryDaysOfWeek)
+        }
+
+        @Test
+        fun `should be false with EveryDaysOfWeek without any day of week`() {
+            Assertions.assertFalse(sut.isScheduleCorrect())
+        }
+
+        @Test
+        fun `should be false with EveryDaysOfWeek and empty day of week selection`() {
+            sut.setDaysOfWeek(emptyList())
+
+            Assertions.assertFalse(sut.isScheduleCorrect())
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = [0, 1, 2, 3, 4, 5, 6])
+        fun `should be correct for EveryDaysOfWeek with any day of week`(dayOfWeek: Int) {
+            sut.setDaysOfWeek(listOf(dayOfWeek))
+
+            Assertions.assertTrue(sut.isScheduleCorrect())
+        }
+
+        @ParameterizedTest
+        @EnumSource(
+            value = ScheduleType::class,
+            names = ["Once", "EveryDay", "EveryWeek", "EveryMonth", "LastDayOfEveryMonth", "EveryYear", "EverySomeDayOfWeekOfMonth", "EveryFirstBankingDayOfMonth", "EveryLastBankingDayOfMonth"]
+        )
+        fun `should be true for recurrence without period`(type: ScheduleType) {
+            sut.setScheduleType(type)
+
+            Assertions.assertTrue(sut.isScheduleCorrect())
+        }
+
+        @ParameterizedTest
+        @EnumSource(
+            value = ScheduleType::class,
+            names = ["EveryNDays", "EveryNWeeks", "EveryNMonths"]
+        )
+        fun `should be false for recurrence with period with null period`(type: ScheduleType) {
+            sut.setScheduleType(type)
+
+            Assertions.assertFalse(sut.isScheduleCorrect())
+        }
+
+        @ParameterizedTest
+        @EnumSource(
+            value = ScheduleType::class,
+            names = ["EveryNDays", "EveryNWeeks", "EveryNMonths"]
+        )
+        fun `should be false for recurrence with period with zero period`(type: ScheduleType) {
+            sut.setScheduleType(type)
+            sut.setRepeatPeriod(0)
+
+            Assertions.assertFalse(sut.isScheduleCorrect())
+        }
+
+        @ParameterizedTest
+        @EnumSource(
+            value = ScheduleType::class,
+            names = ["EveryNDays", "EveryNWeeks", "EveryNMonths"]
+        )
+        fun `should be true for recurrence with period with non-zero period`(type: ScheduleType) {
+            sut.setScheduleType(type)
+            sut.setRepeatPeriod(Random.nextInt(1, Int.MAX_VALUE))
+
+            Assertions.assertTrue(sut.isScheduleCorrect())
         }
     }
 }

@@ -101,6 +101,30 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     val executeAutomatically = _executeAutomatically
     val generateNumber = _generateNumber
 
+    fun isScheduleCorrect(): Boolean {
+        val type = _scheduleType.value
+        val period = _repeatPeriod.value
+        var isCorrect = false
+
+        if (type == ScheduleType.EveryDaysOfWeek) {
+            if (period != null) {
+                for (i in 0..6) {
+                    val shift = 1 shl i
+                    if (period and shift != 0) {
+                        isCorrect = true
+                        break
+                    }
+                }
+            }
+        } else {
+            val isPeriodic =
+                type == ScheduleType.EveryNDays || type == ScheduleType.EveryNWeeks || type == ScheduleType.EveryNMonths
+            isCorrect = !isPeriodic || period != null && period > 0
+        }
+
+        return isCorrect
+    }
+
     fun setScheduleType(value: ScheduleType) {
         savedStateHandle["schedule-type"] = value
         savedStateHandle["schedule-repeat-period"] = null

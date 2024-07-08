@@ -243,6 +243,15 @@ fun TransactionEditScreen(
                         )
                         pagerState.animateScrollToPage(1)
                     }
+                } else if (viewModel is ScheduledTransactionEditViewModel && !viewModel.isScheduleCorrect()) {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = localContext.getString(R.string.recurring_options_are_not_correct),
+                            duration = SnackbarDuration.Long,
+                            withDismissAction = true
+                        )
+                        pagerState.animateScrollToPage(2)
+                    }
                 } else if (viewModel.isCurrencyTransfer) {
                     onCurrencyTransfer()
                 } else {
