@@ -494,6 +494,14 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 }
 
                 // Schedule parameters
+                savedStateHandle["schedule-type"] = transaction?.type ?: ScheduleType.Once
+                savedStateHandle["schedule-repeat-period"] = transaction?.repeatPeriod
+                savedStateHandle["schedule-repeat-count"] = transaction?.repeatCount
+                savedStateHandle["schedule-payed-count"] = transaction?.payedCount ?: 0
+                savedStateHandle["schedule-business-days-only"] = transaction?.isBusinessDaysOnly ?: false
+                savedStateHandle["schedule-execute-automatically"] = transaction?.isExecuteAutomatically ?: false
+                savedStateHandle["schedule-generate-number"] = transaction?.isGenerateNumber ?: false
+                savedStateHandle["schedule-next-pay-date"] = transaction?.nextPayDate ?: Date()
             }
         }
 
