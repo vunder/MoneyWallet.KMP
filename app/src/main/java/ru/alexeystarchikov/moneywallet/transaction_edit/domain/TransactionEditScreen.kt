@@ -58,10 +58,11 @@ sealed class TransactionEditScreen(val route: String) {
         }
     }
 
-    data object CategoryTransactionSelectScreen : TransactionEditScreen("category-select-transaction") {
+    data object CategoryTransactionSelectScreen :
+        TransactionEditScreen("category-select-transaction") {
         val routeTemplate = "$route?category={category}&account={account}"
 
-        fun select(categoryId:UUID?, accountId:UUID?) = buildString{
+        fun select(categoryId: UUID?, accountId: UUID?) = buildString {
             append(route)
             if (categoryId != null) {
                 append("?category=")
@@ -108,9 +109,9 @@ sealed class TransactionEditScreen(val route: String) {
 
     data object AddProjectScreen : TransactionEditScreen("add-project")
     data object ReceiverSelectScreen : TransactionEditScreen("receiver-select") {
-        val routeTemplate = "$route/{useLocation/?receiver={receiver}"
+        val routeTemplate = "$route/{useLocation}?receiver={receiver}"
 
-        fun select(useLocation: Boolean, id: UUID?)= buildString {
+        fun select(useLocation: Boolean, id: UUID?) = buildString {
             append(route)
             append("/$useLocation")
             if (id != null) {
@@ -119,6 +120,7 @@ sealed class TransactionEditScreen(val route: String) {
             }
         }
     }
+
     data object AddReceiverScreen : TransactionEditScreen("add-receiver")
     data object AmountScreen : TransactionEditScreen("transaction-amount") {
         val routeTemplate = "$route/{amount}/{currencyId}/{isNegative}"

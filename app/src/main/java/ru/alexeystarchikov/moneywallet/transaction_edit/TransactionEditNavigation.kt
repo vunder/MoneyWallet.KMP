@@ -372,9 +372,11 @@ fun NavGraphBuilder.transactionEditNavigation(
             navArgument("useLocation") {
                 type = NavType.BoolType
                 defaultValue = false
+
             },
             navArgument("receiver") {
                 type = NavType.StringType
+                nullable = true
             }
         )
     ) { backStackEntry ->
