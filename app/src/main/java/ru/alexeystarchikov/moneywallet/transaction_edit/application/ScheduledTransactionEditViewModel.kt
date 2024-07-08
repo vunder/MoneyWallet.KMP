@@ -477,7 +477,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                     ""
                 savedStateHandle["contact"] = transaction?.contact ?: ""
                 if (transaction != null) {
-                    val splits = database.transactionDao.getSplits(id)
+                    val splits = database.scheduledTransactionDao.getSplits(id)
                     val currency = database.currencyDao.getForAccount(transaction.accountId)
                         ?: Currency.UNKNOWN
                     currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)

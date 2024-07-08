@@ -4,35 +4,77 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
+import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
+import java.math.BigDecimal
+import java.util.UUID
 
 class SplitDataModelFactoryImpl(
     private val database: MoneyWalletDatabase,
     private val categoryUiModelFactory: CategoryUiModelFactory
-): SplitDataModelFactory {
-    override fun from(entity: Split, currency: Currency): SplitDataModel = from(entity, currency, SplitState.NoChanges)
+) : SplitDataModelFactory {
+    override fun from(entity: ScheduledSplit, currency: Currency): SplitDataModel  {
+        val c =
+            if (entity.categoryId != null) database.categoryDao[entity.categoryId] else null
+        val p =
+            if (entity.projectId != null) database.projectDao[entity.projectId] else null
+        return create(
+            id = entity.id,
+            category = c,
+            project = p,
+            amount = entity.amount,
+            memo = entity.memo ?: "",
+            currency = currency,
+            state = SplitState.NoChanges
+        )
+    }
+
+    override fun from(entity: Split, currency: Currency): SplitDataModel =
+        from(entity, currency, SplitState.NoChanges)
+
     override fun from(entity: Split, currency: Currency, withState: SplitState): SplitDataModel {
         val c =
             if (entity.categoryId != null) database.categoryDao[entity.categoryId] else null
         val p =
             if (entity.projectId != null) database.projectDao[entity.projectId] else null
-        return SplitDataModel(
-            state = withState,
-            item = SplitUiModel(
-                id = entity.id,
-                category = categoryUiModelFactory.from(c),
-                project = if (p != null)
-                    ProjectUiModel(p.id, p.fullName ?: p.name)
-                else
-                    null,
-                amount = Amount.ExpenseAmount(currency.amountToText(entity.amount), entity.amount),
-                memo = entity.memo ?: ""
-            )
+        return create(
+            id = entity.id,
+            category = c,
+            project = p,
+            amount = entity.amount,
+            memo = entity.memo ?: "",
+            currency = currency,
+            state = withState
         )
     }
+
+    private fun create(
+        id: UUID,
+        category: Category?,
+        project: Project?,
+        amount: BigDecimal,
+        memo: String,
+        currency: Currency,
+        state: SplitState
+    ) =
+        SplitDataModel(
+            state = state,
+            item = SplitUiModel(
+                id = id,
+                category = categoryUiModelFactory.from(category),
+                project = if (project != null)
+                    ProjectUiModel(project.id, project.fullName ?: project.name)
+                else
+                    null,
+                amount = Amount.ExpenseAmount(currency.amountToText(amount), amount),
+                memo = memo
+            )
+        )
 }
