@@ -16,7 +16,6 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
@@ -55,8 +54,6 @@ fun NavGraphBuilder.transactionsNavigation(
         viewModel.setReviewType(reviewType)
         val selectedItems by viewModel.selectedIds.collectAsState()
 
-        val localContext = LocalContext.current
-
         TransactionsListScreen(
             viewModel = viewModel,
             onTransactionEdit = {
@@ -81,15 +78,12 @@ fun NavGraphBuilder.transactionsNavigation(
                     }
 
                     ActionOverSelection.Schedule -> {
-//                            navController.navigate(TransactionsScreen.Schedule.route)
-                        viewModel.clearSelectedIds()
-                        val transactionIntent =
-                            TransactionActivity.newIntent(
-                                localContext,
-                                transactionId = selectedItems.first(),
-                                schedule = true
+                        navController.navigate(
+                            TransactionEditScreen.EditorScreen.scheduleRegular(
+                                selectedItems.first()
                             )
-                        localContext.startActivity(transactionIntent)
+                        )
+                        viewModel.clearSelectedIds()
                     }
 
                     ActionOverSelection.ClearReceiver ->

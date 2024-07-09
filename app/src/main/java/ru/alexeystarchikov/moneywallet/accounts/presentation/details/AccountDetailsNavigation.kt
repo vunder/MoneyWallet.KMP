@@ -24,7 +24,6 @@ import androidx.navigation.navDeepLink
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
@@ -68,8 +67,8 @@ fun NavGraphBuilder.accountDetailsNavigation(
 ) {
     composable(
         route = AccountDetailsScreen.Details.route + "/{accountId}",
-        arguments = listOf(navArgument("accountId") { type = NavType.StringType }),
-        deepLinks = listOf(navDeepLink { uriPattern = "mwapp://account-details/{accountId}" })
+        deepLinks = listOf(navDeepLink { uriPattern = "mwapp://${AccountDetailsScreen.Details.route}/{accountId}" }),
+        arguments = listOf(navArgument("accountId") { type = NavType.StringType })
     ) { backStackEntry ->
         val accountId = remember(backStackEntry) {
             backStackEntry.arguments?.getString("accountId")?.toUUID() ?: emptyGuid()
@@ -77,8 +76,6 @@ fun NavGraphBuilder.accountDetailsNavigation(
         val viewModel = hiltViewModel<AccountDetailsViewModel>(backStackEntry)
         viewModel.setAccountId(accountId)
         val selectedItems by viewModel.selectedIds.collectAsState()
-
-        val localContext = LocalContext.current
 
         AccountDetailsScreen(
             viewModel = viewModel,
@@ -105,15 +102,12 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     }
 
                     ActionOverSelection.Schedule -> {
-//                            navController.navigate(AccountDetailsScreen.Schedule.route)
-                        viewModel.clearSelectedIds()
-                        val transactionIntent =
-                            TransactionActivity.newIntent(
-                                localContext,
-                                transactionId = selectedItems.first(),
-                                schedule = true
+                        navController.navigate(
+                            TransactionEditScreen.EditorScreen.scheduleRegular(
+                                selectedItems.first()
                             )
-                        localContext.startActivity(transactionIntent)
+                        )
+                        viewModel.clearSelectedIds()
                     }
 
                     ActionOverSelection.ClearReceiver ->

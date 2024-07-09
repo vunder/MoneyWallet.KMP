@@ -58,7 +58,7 @@ fun TransactionEditParametersScreen(
     val project = viewModel.project.collectAsState()
     val confirmed = viewModel.confirmed.collectAsState()
     val canChangeUseLocation = viewModel.canChangeUseLocation.collectAsState()
-    val useLocation = viewModel.useLocation.collectAsState()
+    val useLocation = viewModel.useLocation.collectAsState(initial = false)
     val memo = viewModel.memoText.collectAsState()
     val contacts = viewModel.systemContacts.collectAsState()
     val contact = viewModel.contactText.collectAsState()

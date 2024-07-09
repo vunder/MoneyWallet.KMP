@@ -47,11 +47,11 @@ fun MainNavigation(
     NavHost(navController = navController, startDestination = "main") {
         composable(
             route = "main",
+            deepLinks = listOf(navDeepLink { uriPattern = "mwapp://main/{tab}" }),
             arguments = listOf(navArgument("tab") {
                 type = NavType.StringType
                 defaultValue = ""
-            }),
-            deepLinks = listOf(navDeepLink { uriPattern = "mwapp://main/{tab}" })
+            })
         ) { backStackEntry ->
             val mainViewModel = hiltViewModel<MainViewModel>(backStackEntry)
             val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(backStackEntry)
