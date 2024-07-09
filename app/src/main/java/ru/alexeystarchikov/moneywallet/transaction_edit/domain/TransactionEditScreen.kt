@@ -11,7 +11,7 @@ import java.util.UUID
 sealed class TransactionEditScreen(val route: String) {
     data object EditorScreen : TransactionEditScreen("transaction-edit") {
         val routeTemplate =
-            "$route?transaction={transactionId}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}"
+            "$route?transaction={transactionId}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}&scheduleRegular={scheduleRegular}"
 
         fun edit(transactionId: UUID) = buildString {
             append(route)
@@ -50,6 +50,11 @@ sealed class TransactionEditScreen(val route: String) {
         fun duplicateSchedule(id: UUID) = buildString {
             append(duplicate(id))
             append("&schedule=true")
+        }
+
+        fun scheduleRegular(id: UUID) = buildString {
+            append(editSchedule(id))
+            append("&scheduleRegular=true")
         }
     }
 

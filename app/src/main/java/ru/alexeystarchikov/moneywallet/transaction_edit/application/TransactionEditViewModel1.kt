@@ -9,8 +9,10 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
@@ -65,7 +67,7 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.min
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 @HiltViewModel
 open class TransactionEditViewModel1 @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -87,7 +89,7 @@ open class TransactionEditViewModel1 @Inject constructor(
 ) {
     private val eventsReceiver = EventsReceiver()
 
-    private val _useLocation = savedStateHandle.getStateFlow("use-location", false)
+    private val _useLocation = savedStateHandle.getStateFlow("use-location", false).debounce(50)
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _locationData =
         savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
@@ -659,6 +661,61 @@ ${item.name}"""
         eventsReceiver.unsubscribe()
     }
 
+    protected fun fillFieldsFromTransaction(transaction: Transaction?, duplicate: Boolean) {
+        savedStateHandle["account"] = transaction?.accountId
+            ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
+                database.accountDao.firstOpenId()
+                    ?: database.accountDao.first()?.id
+                    ?: emptyGuid()
+            }
+        savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
+        if (transaction?.otherTransactionId != null) {
+            database.transactionDao[transaction.otherTransactionId!!]?.let {
+                savedStateHandle["other-amount"] = it.amount
+            }
+        }
+        savedStateHandle["category"] = transaction?.categoryId
+        savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
+            database.transactionDao[it]?.accountId
+        }
+        savedStateHandle["receiver"] = transaction?.receiverId
+        savedStateHandle["project"] = transaction?.projectId
+        savedStateHandle["use-location"] =
+            transactionPreferenceAccessor.useLocationByDefault
+        savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
+        savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
+        savedStateHandle["number"] = if (!duplicate && transaction != null)
+            transaction.number ?: ""
+        else if (transactionPreferenceAccessor.generateTransactionNumber)
+            getNextNumber(_accountId.value)
+        else
+            ""
+        savedStateHandle["contact"] = transaction?.contact ?: ""
+        if (transaction != null) {
+            val splits = database.transactionDao.getSplits(transaction.id)
+            val currency = database.currencyDao.getForAccount(transaction.accountId)
+                ?: Currency.UNKNOWN
+            currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+            _splits.update {
+                splits.map {
+                    splitDataModelFactory.from(
+                        it,
+                        currency,
+                        if (duplicate) SplitState.Add else SplitState.NoChanges
+                    )
+                }
+            }
+            savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
+            if (!duplicate) {
+                savedStateHandle["location-data"] =
+                    database.transactionDao.getLocation(transaction.id)?.let { LocationData.from(it) }
+                        ?: LocationData.NoLocation
+
+                savedStateHandle["images"] = readImages(transaction.id)
+            }
+        }
+    }
+
     init {
         viewModelScope.launch {
             combine(
@@ -678,58 +735,7 @@ ${item.name}"""
                         ?: LocalDateTime.now()
                 else
                     LocalDateTime.now()
-                savedStateHandle["account"] = transaction?.accountId
-                    ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
-                        database.accountDao.firstOpenId()
-                            ?: database.accountDao.first()?.id
-                            ?: emptyGuid()
-                    }
-                savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
-                if (transaction?.otherTransactionId != null) {
-                    database.transactionDao[transaction.otherTransactionId!!]?.let {
-                        savedStateHandle["other-amount"] = it.amount
-                    }
-                }
-                savedStateHandle["category"] = transaction?.categoryId
-                savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
-                    database.transactionDao[it]?.accountId
-                }
-                savedStateHandle["receiver"] = transaction?.receiverId
-                savedStateHandle["project"] = transaction?.projectId
-                savedStateHandle["use-location"] =
-                    transactionPreferenceAccessor.useLocationByDefault
-                savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
-                savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
-                savedStateHandle["number"] = if (!duplicate && transaction != null)
-                    transaction.number ?: ""
-                else if (transactionPreferenceAccessor.generateTransactionNumber)
-                    getNextNumber(_accountId.first())
-                else
-                    ""
-                savedStateHandle["contact"] = transaction?.contact ?: ""
-                if (transaction != null) {
-                    val splits = database.transactionDao.getSplits(id)
-                    val currency = database.currencyDao.getForAccount(transaction.accountId)
-                        ?: Currency.UNKNOWN
-                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
-                    _splits.update {
-                        splits.map {
-                            splitDataModelFactory.from(
-                                it,
-                                currency,
-                                if (duplicate) SplitState.Add else SplitState.NoChanges
-                            )
-                        }
-                    }
-                    savedStateHandle["tags"] = database.tagDao.getTags(id)
-                    if (!duplicate) {
-                        savedStateHandle["location-data"] =
-                            database.transactionDao.getLocation(id)?.let { LocationData.from(it) }
-                                ?: LocationData.NoLocation
-
-                        savedStateHandle["images"] = readImages(id)
-                    }
-                }
+                fillFieldsFromTransaction(transaction, duplicate)
             }
         }
 

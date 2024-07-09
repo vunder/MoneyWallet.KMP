@@ -7,6 +7,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -77,8 +78,13 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     private val _generateNumber = savedStateHandle.getStateFlow("schedule-generate-number", false)
 
     override fun setId(value: UUID) {
-        savedStateHandle["id"] = Id.ScheduledTransactionId(value)
         setDuplicate(false)
+        savedStateHandle["id"] = Id.ScheduledTransactionId(value)
+    }
+
+    fun scheduleRegularTransaction(value: UUID) {
+        setDuplicate(false)
+        savedStateHandle["id"] = Id.ScheduleRegularTransaction(value)
     }
 
     val scheduleType = _scheduleType
@@ -181,7 +187,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
 
     override fun save() {
         val mEditAndExecute = false
-        val mTransactionId = (_id.value as Id.ScheduledTransactionId).value
+        val mTransactionId = (_id.value as? Id.ScheduledTransactionId)?.value ?: emptyGuid()
 
         database.runInTransaction {
             if (transactionPreferenceAccessor.autoCorrectAmount) {
@@ -427,6 +433,65 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         }
     }
 
+    private fun fillFieldsFromScheduledTransaction(transaction: ScheduledTransaction?, duplicate: Boolean) {
+        savedStateHandle["account"] = transaction?.accountId
+            ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
+                database.accountDao.firstOpenId()
+                    ?: database.accountDao.first()?.id
+                    ?: emptyGuid()
+            }
+        savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
+        if (transaction?.otherTransactionId != null) {
+            database.transactionDao[transaction.otherTransactionId!!]?.let {
+                savedStateHandle["other-amount"] = it.amount
+            }
+        }
+        savedStateHandle["category"] = transaction?.categoryId
+        savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
+            database.transactionDao[it]?.accountId
+        }
+        savedStateHandle["receiver"] = transaction?.receiverId
+        savedStateHandle["project"] = transaction?.projectId
+        /// TODO: For edit-and-execute only
+//                savedStateHandle["use-location"] =
+//                    transactionPreferenceAccessor.useLocationByDefault
+        savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
+        savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
+        savedStateHandle["number"] = if (!duplicate && transaction != null)
+            transaction.number ?: ""
+        else
+            ""
+        savedStateHandle["contact"] = transaction?.contact ?: ""
+        if (transaction != null) {
+            val splits = database.scheduledTransactionDao.getSplits(transaction.id)
+            val currency = database.currencyDao.getForAccount(transaction.accountId)
+                ?: Currency.UNKNOWN
+            currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+            _splits.update {
+                splits.map {
+                    splitDataModelFactory.from(
+                        it,
+                        currency,
+                        if (duplicate) SplitState.Add else SplitState.NoChanges
+                    )
+                }
+            }
+            savedStateHandle["tags"] = emptyList<String>()
+        }
+    }
+
+    private fun fillScheduleFields(transaction: ScheduledTransaction?) {
+        savedStateHandle["schedule-type"] = transaction?.type ?: ScheduleType.Once
+        savedStateHandle["schedule-repeat-period"] = transaction?.repeatPeriod
+        savedStateHandle["schedule-repeat-count"] = transaction?.repeatCount
+        savedStateHandle["schedule-payed-count"] = transaction?.payedCount ?: 0
+        savedStateHandle["schedule-business-days-only"] = transaction?.isBusinessDaysOnly ?: false
+        savedStateHandle["schedule-execute-automatically"] =
+            transaction?.isExecuteAutomatically ?: false
+        savedStateHandle["schedule-generate-number"] = transaction?.isGenerateNumber ?: false
+        savedStateHandle["schedule-next-pay-date"] = transaction?.nextPayDate ?: Date()
+    }
+
     init {
         viewModelScope.launch {
             combine(
@@ -448,61 +513,28 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                         ?: LocalDateTime.now()
                 else
                     LocalDateTime.now()
-                savedStateHandle["account"] = transaction?.accountId
-                    ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
-                        database.accountDao.firstOpenId()
-                            ?: database.accountDao.first()?.id
-                            ?: emptyGuid()
-                    }
-                savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
-                if (transaction?.otherTransactionId != null) {
-                    database.transactionDao[transaction.otherTransactionId!!]?.let {
-                        savedStateHandle["other-amount"] = it.amount
-                    }
-                }
-                savedStateHandle["category"] = transaction?.categoryId
-                savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
-                    database.transactionDao[it]?.accountId
-                }
-                savedStateHandle["receiver"] = transaction?.receiverId
-                savedStateHandle["project"] = transaction?.projectId
-                /// TODO: For edit-and-execute only
-//                savedStateHandle["use-location"] =
-//                    transactionPreferenceAccessor.useLocationByDefault
-                savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
-                savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
-                savedStateHandle["number"] = if (!duplicate && transaction != null)
-                    transaction.number ?: ""
-                else
-                    ""
-                savedStateHandle["contact"] = transaction?.contact ?: ""
-                if (transaction != null) {
-                    val splits = database.scheduledTransactionDao.getSplits(id)
-                    val currency = database.currencyDao.getForAccount(transaction.accountId)
-                        ?: Currency.UNKNOWN
-                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
-                    _splits.update {
-                        splits.map {
-                            splitDataModelFactory.from(
-                                it,
-                                currency,
-                                if (duplicate) SplitState.Add else SplitState.NoChanges
-                            )
-                        }
-                    }
-                    savedStateHandle["tags"] = emptyList<String>()
-                }
 
+                fillFieldsFromScheduledTransaction(transaction, duplicate)
                 // Schedule parameters
-                savedStateHandle["schedule-type"] = transaction?.type ?: ScheduleType.Once
-                savedStateHandle["schedule-repeat-period"] = transaction?.repeatPeriod
-                savedStateHandle["schedule-repeat-count"] = transaction?.repeatCount
-                savedStateHandle["schedule-payed-count"] = transaction?.payedCount ?: 0
-                savedStateHandle["schedule-business-days-only"] = transaction?.isBusinessDaysOnly ?: false
-                savedStateHandle["schedule-execute-automatically"] = transaction?.isExecuteAutomatically ?: false
-                savedStateHandle["schedule-generate-number"] = transaction?.isGenerateNumber ?: false
-                savedStateHandle["schedule-next-pay-date"] = transaction?.nextPayDate ?: Date()
+                fillScheduleFields(transaction)
             }
+        }
+
+        viewModelScope.launch {
+            _id.filter { it is Id.ScheduleRegularTransaction && it.value.isNotEmpty() }
+                .map { (it as Id.ScheduleRegularTransaction).value }
+                .collect { id ->
+                    val transaction = database.transactionDao.getFlow(id).first()
+
+                    savedStateHandle["date"] = LocalDateTime.now()
+
+                    fillFieldsFromTransaction(transaction, true)
+                    savedStateHandle["use-location"] = false
+                    savedStateHandle["number"] = ""
+                    savedStateHandle["tags"] = emptyList<String>()
+                    // Schedule parameters
+                    fillScheduleFields(null)
+                }
         }
 
         viewModelScope.launch {

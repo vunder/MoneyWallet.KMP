@@ -99,21 +99,30 @@ fun NavGraphBuilder.transactionEditNavigation(
             navArgument("schedule") {
                 type = NavType.BoolType
                 defaultValue = false
+            },
+            navArgument("scheduleRegular") {
+                type = NavType.BoolType
+                defaultValue = false
             }
         )
     ) { backStackEntry ->
         val transactionId =
             backStackEntry.arguments?.getString("transactionId")?.toUUID() ?: emptyGuid()
         val schedule = backStackEntry.arguments?.getBoolean("schedule") ?: false
+        val scheduleRegular = backStackEntry.arguments?.getBoolean("scheduleRegular") ?: false
 
         val transactionEditViewModel = if (schedule)
-            hiltViewModel<ScheduledTransactionEditViewModel>(backStackEntry)
+            hiltViewModel<ScheduledTransactionEditViewModel>(backStackEntry).apply {
+                if (scheduleRegular)
+                    scheduleRegularTransaction(transactionId)
+            }
         else
             hiltViewModel<TransactionEditViewModel1>(backStackEntry)
         val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
         val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(rootEntry)
 
-        transactionEditViewModel.setId(transactionId)
+        if (!scheduleRegular)
+            transactionEditViewModel.setId(transactionId)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             backStackEntry.arguments?.getString("qr")?.let {

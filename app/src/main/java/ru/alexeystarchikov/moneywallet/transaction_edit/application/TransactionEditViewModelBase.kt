@@ -55,9 +55,9 @@ abstract class TransactionEditViewModelBase(
     protected val savedStateHandle: SavedStateHandle,
     protected val database: MoneyWalletDatabase,
     protected val transactionPreferenceAccessor: TransactionPreferenceAccessor,
-    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    protected val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val categoryUiModelFactory: CategoryUiModelFactory,
-    private val splitDataModelFactory: SplitDataModelFactory,
+    protected val splitDataModelFactory: SplitDataModelFactory,
     private val contactsReader: SystemContactsProvider
 ) : ViewModel() {
     protected val _id = savedStateHandle.getStateFlow<Id>("id", Id.Empty)
@@ -100,7 +100,9 @@ abstract class TransactionEditViewModelBase(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
-    val editMode = combine(_id, _duplicate) { id, duplicate -> id.isNotEmpty() && !duplicate }
+    val editMode = combine(_id, _duplicate) { id, duplicate ->
+        id.isNotEmpty() && id !is Id.ScheduleRegularTransaction && !duplicate
+    }
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val hasChanges = _hasChanges

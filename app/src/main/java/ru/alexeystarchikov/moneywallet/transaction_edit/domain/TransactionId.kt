@@ -5,15 +5,18 @@ import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import java.util.UUID
 
-sealed interface Id {
+sealed interface Id: Parcelable {
     @Parcelize
-    data object Empty : Id, Parcelable
+    data object Empty : Id
 
     @Parcelize
-    data class TransactionId(val value: UUID) : Id, Parcelable
+    data class TransactionId(val value: UUID) : Id
 
     @Parcelize
-    data class ScheduledTransactionId(val value: UUID) : Id, Parcelable
+    data class ScheduledTransactionId(val value: UUID) : Id
+
+    @Parcelize
+    data class ScheduleRegularTransaction(val value: UUID) : Id
 }
 
 fun Id.isNotEmpty() =
