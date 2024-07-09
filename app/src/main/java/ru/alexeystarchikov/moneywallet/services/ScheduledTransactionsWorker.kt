@@ -24,7 +24,6 @@ import dagger.assisted.AssistedInject
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
@@ -36,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -113,7 +113,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         val transaction = database.transactionDao[id]
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
-        val activityIntent = TransactionActivity.newIntent(applicationContext, id)
+        val activityIntent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.editSchedule(id)}"))
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
