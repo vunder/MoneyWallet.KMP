@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
@@ -39,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import java.math.RoundingMode
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -220,17 +221,15 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         var errorCount = 0
         val db = database.openHelper.readableDatabase
         db.query(
-            "SELECT a.AccountID id, a.Type type, a.Name name FROM `Account` a " +
+            "SELECT a.AccountID id, a.Name name FROM `Account` a " +
                     "LEFT JOIN Currency c ON c.CurrencyID=a.CurrencyCurrencyID " +
                     "WHERE c.CurrencyID IS NULL"
         ).use { cursor ->
             val idColumn = cursor.getColumnIndex("id")
-            val typeColumn = cursor.getColumnIndex("type")
             val nameColumn = cursor.getColumnIndex("name")
             while (cursor.moveToNext()) {
                 notifyWrongAccountWithoutCurrency(
                     cursor.getUUID(idColumn) ?: emptyGuid(),
-                    AccountType.fromInt(cursor.getInt(typeColumn)),
                     cursor.getString(nameColumn)
                 )
                 ++errorCount
@@ -245,8 +244,8 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, `Transaction`.TransactionID, `Transaction`.Amount FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6")
             .use { cursor ->
                 while (cursor.moveToNext()) {
-                    val id = cursor.getUUID(cursor.getColumnIndex("TransactionID"))!!
-                    val activityIntent = TransactionActivity.newIntent(applicationContext, id)
+                    val id = cursor.getUUID(1)!!
+                    val activityIntent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(id)}"))
                     // Using different requestCode to avoid the same intent for all notifications
                     // Other way - set different action for activityIntent
                     // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
@@ -272,7 +271,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                                         applicationContext.getString(
                                             R.string.notifications_database_check_splits_message_details,
                                             cursor.getDouble(0),
-                                            cursor.getDouble(1)
+                                            cursor.getDouble(2)
                                         )
                                     )
                             )
@@ -458,7 +457,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         }
     }
 
-    private fun notifyWrongAccountWithoutCurrency(id: UUID, type: AccountType, name: String) {
+    private fun notifyWrongAccountWithoutCurrency(id: UUID, name: String) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -506,7 +505,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             ) != PackageManager.PERMISSION_GRANTED
         ) return
 
-        val activityIntent = TransactionActivity.newIntent(applicationContext, transaction.id)
+        val activityIntent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(transaction.id)}"))
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
@@ -546,7 +545,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             ) != PackageManager.PERMISSION_GRANTED
         ) return
 
-        val activityIntent = TransactionActivity.newIntent(applicationContext, transaction.id)
+        val activityIntent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(transaction.id)}"))
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
