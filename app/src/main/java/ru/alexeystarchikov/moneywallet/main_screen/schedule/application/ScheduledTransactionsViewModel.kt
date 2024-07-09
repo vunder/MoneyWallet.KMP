@@ -60,7 +60,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
     val schedules = combine(
         _triggerFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
         database.currencyRateDao.latestRates().map { it.associateBy { i -> i.parentCurrencyId } },
-    ) { data, rates ->
+        transactionPrefsAccessor.transactionTemplateFieldsFlow
+    ) { data, rates, fields ->
         val dateFormat = SimpleDateFormat(
             transactionPrefsAccessor.dateFormat,
             Locale.getDefault()
@@ -86,7 +87,6 @@ class ScheduledTransactionsViewModel @Inject constructor(
             )
         }
 
-        val fields = transactionPrefsAccessor.transactionTemplateFields
         val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
