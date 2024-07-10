@@ -10,7 +10,9 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -56,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.UpdateAllWi
 import ru.alexeystarchikov.moneywallet.services.retry
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
@@ -529,8 +532,15 @@ open class TransactionEditViewModel1 @Inject constructor(
         transactionPreferenceAccessor.fieldsOrder = value
     }
 
+    /**
+     * Scan receipt
+     */
+    private val _receiptScanState = MutableSharedFlow<ReceiptScanStatus>(replay = 0)
+    val receiptScanState = _receiptScanState.asSharedFlow()
+
     fun handleReceiptInfo(receipt: ReceiptInfo) {
         if (receipt is ReceiptInfo.Error) {
+            _receiptScanState.tryEmit(ReceiptScanStatus.ReceiptError(receipt))
             /// TODO: Show error
 //                AlertDialog.Builder(requireContext())
 //                    .setTitle(R.string.qrcode_error)
@@ -558,6 +568,7 @@ open class TransactionEditViewModel1 @Inject constructor(
         val password = transactionPreferenceAccessor.fnsPassword
 
         if (login.isNullOrEmpty() || password.isNullOrEmpty()) {
+            _receiptScanState.tryEmit(ReceiptScanStatus.LoginDataError)
             /// TODO: Show error
 //            AlertDialog.Builder(requireContext())
 //                .setTitle(R.string.receipt_no_fns_login_title)
@@ -575,9 +586,11 @@ open class TransactionEditViewModel1 @Inject constructor(
         }
 
         viewModelScope.launch(Dispatchers.IO) {
+            _receiptScanState.emit(ReceiptScanStatus.GettingSplits)
             val svc = ReceiptInfoService()
             val sessionResult = suspend { svc.login(login, password) }.retry(3)
             if (sessionResult is ReceiptInfoService.NetworkResult.Error) {
+                _receiptScanState.emit(ReceiptScanStatus.LoginError(sessionResult))
                 /// TODO: Show error
 //                receiptError(
 //                    requireContext().getString(
@@ -592,6 +605,7 @@ open class TransactionEditViewModel1 @Inject constructor(
             val ticketResult =
                 suspend { svc.getTicket(sessionId, receiptInfo.qr) }.retry(4)
             if (ticketResult is ReceiptInfoService.NetworkResult.Error) {
+                _receiptScanState.emit(ReceiptScanStatus.GettingTicketError(ticketResult))
                 /// TODO: Show error
 //                receiptError(
 //                    requireContext().getString(
@@ -603,6 +617,7 @@ open class TransactionEditViewModel1 @Inject constructor(
             }
             val ticket = (ticketResult as ReceiptInfoService.NetworkResult.Success).data
             if (ticket.isBlank()) {
+                _receiptScanState.emit(ReceiptScanStatus.ReceiptNotFoundError)
                 /// TODO: Show error
 //                AlertDialog.Builder(requireContext())
 //                    .setTitle(R.string.receipt_not_found_title)
@@ -615,6 +630,7 @@ open class TransactionEditViewModel1 @Inject constructor(
             val receiptResult =
                 suspend { svc.getReceipt(sessionId, ticket) }.retry(4)
             if (receiptResult is ReceiptInfoService.NetworkResult.Error) {
+                _receiptScanState.emit(ReceiptScanStatus.GettingReceiptError(receiptResult))
                 /// TODO: Show error
 //                receiptError(
 //                    requireContext().getString(
@@ -626,6 +642,7 @@ open class TransactionEditViewModel1 @Inject constructor(
             }
             val receipt = (receiptResult as ReceiptInfoService.NetworkResult.Success).data
             if (receipt.items == null) {
+                _receiptScanState.emit(ReceiptScanStatus.ReceiptNoDataError)
                 /// TODO: Show error
 //                AlertDialog.Builder(requireContext())
 //                    .setTitle(R.string.receipt_no_data_title)

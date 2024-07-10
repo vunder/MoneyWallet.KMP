@@ -93,8 +93,8 @@ class ReceiptInfoService {
     sealed class NetworkResult<out T> {
         data class Success<T>(val data: T) : NetworkResult<T>()
 
-        data class Error(val error: Throwable? = null, val messageId: Int = 0) :
-            NetworkResult<Nothing>() {
+        data class Error(val error: Throwable? = null, val messageId: Int = 0)
+            : NetworkResult<Nothing>() {
             fun getMessage(context: Context): String {
                 val messageBuilder = StringBuilder(100)
                 if (messageId > 0)
