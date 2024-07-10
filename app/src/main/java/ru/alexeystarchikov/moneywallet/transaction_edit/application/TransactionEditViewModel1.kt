@@ -540,7 +540,9 @@ open class TransactionEditViewModel1 @Inject constructor(
 
     fun handleReceiptInfo(receipt: ReceiptInfo) {
         if (receipt is ReceiptInfo.Error) {
-            _receiptScanState.tryEmit(ReceiptScanStatus.ReceiptError(receipt))
+            viewModelScope.launch {
+                _receiptScanState.emit(ReceiptScanStatus.ReceiptError(receipt))
+            }
             /// TODO: Show error
 //                AlertDialog.Builder(requireContext())
 //                    .setTitle(R.string.qrcode_error)
@@ -568,7 +570,9 @@ open class TransactionEditViewModel1 @Inject constructor(
         val password = transactionPreferenceAccessor.fnsPassword
 
         if (login.isNullOrEmpty() || password.isNullOrEmpty()) {
-            _receiptScanState.tryEmit(ReceiptScanStatus.LoginDataError)
+            viewModelScope.launch {
+                _receiptScanState.emit(ReceiptScanStatus.LoginDataError)
+            }
             /// TODO: Show error
 //            AlertDialog.Builder(requireContext())
 //                .setTitle(R.string.receipt_no_fns_login_title)
@@ -590,7 +594,7 @@ open class TransactionEditViewModel1 @Inject constructor(
             val svc = ReceiptInfoService()
             val sessionResult = suspend { svc.login(login, password) }.retry(3)
             if (sessionResult is ReceiptInfoService.NetworkResult.Error) {
-                _receiptScanState.emit(ReceiptScanStatus.LoginError(sessionResult))
+                _receiptScanState.emit(ReceiptScanStatus.SignInError(sessionResult))
                 /// TODO: Show error
 //                receiptError(
 //                    requireContext().getString(
@@ -729,7 +733,8 @@ ${item.name}"""
             savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
             if (!duplicate) {
                 savedStateHandle["location-data"] =
-                    database.transactionDao.getLocation(transaction.id)?.let { LocationData.from(it) }
+                    database.transactionDao.getLocation(transaction.id)
+                        ?.let { LocationData.from(it) }
                         ?: LocationData.NoLocation
 
                 savedStateHandle["images"] = readImages(transaction.id)

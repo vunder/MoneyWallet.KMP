@@ -1,19 +1,33 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import android.location.Location
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
+import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
+import java.math.BigDecimal
+import java.time.ZoneId
+import java.util.Calendar
+import java.util.Date
 import java.util.UUID
 
 class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest() {
@@ -301,5 +315,83 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
                 savedStateHandle["location-data"]
             )
         }
+    }
+
+    @Nested
+    inner class ScanReceipt {
+        private var status: ReceiptScanStatus? = null
+
+        @BeforeEach
+        fun setup() {
+            CoroutineScope(testDispatcher).launch {
+                sut.receiptScanState.collect { status = it }
+            }
+        }
+
+        @Test
+        fun `handleReceiptInfo should set ReceiptError state for ReceiptInfo_Error`() = runTest {
+            sut.handleReceiptInfo(ReceiptInfo.Error(0))
+
+            Assertions.assertInstanceOf(ReceiptScanStatus.ReceiptError::class.java, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should set date and amount`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns false
+
+            val date = Calendar.getInstance().apply { set(2024, 1, 4, 17, 44) }.time
+            sut.handleReceiptInfo(ReceiptInfo.Success(date = date, amount = 75.3))
+
+            Assertions.assertEquals(
+                date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(),
+                savedStateHandle["date"]
+            )
+            Assertions.assertEquals(BigDecimal.valueOf(75.3), savedStateHandle["amount"])
+        }
+
+        @Test
+        fun `handleReceiptInfo should error for empty login`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns ""
+            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertEquals(ReceiptScanStatus.LoginDataError, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should error for empty password`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+            every { transactionPreferenceAccessorMock.fnsPassword } returns ""
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertEquals(ReceiptScanStatus.LoginDataError, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should error for empty login and password`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns ""
+            every { transactionPreferenceAccessorMock.fnsPassword } returns ""
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertEquals(ReceiptScanStatus.LoginDataError, status)
+        }
+
+//        @Test
+//        fun `handleReceiptInfo should raise SignIn error`() = runTest {
+//            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+//            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+//            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+//            every { }
+//
+//            sut.handleReceiptInfo(ReceiptInfo.Success())
+//
+//            Assertions.assertEquals(ReceiptScanStatus.LoginDataError, status)
+//        }
     }
 }
