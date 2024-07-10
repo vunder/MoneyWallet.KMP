@@ -78,12 +78,10 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     private val _generateNumber = savedStateHandle.getStateFlow("schedule-generate-number", false)
 
     override fun setId(value: UUID) {
-        setDuplicate(false)
         savedStateHandle["id"] = Id.ScheduledTransactionId(value)
     }
 
     fun scheduleRegularTransaction(value: UUID) {
-        setDuplicate(false)
         savedStateHandle["id"] = Id.ScheduleRegularTransaction(value)
     }
 

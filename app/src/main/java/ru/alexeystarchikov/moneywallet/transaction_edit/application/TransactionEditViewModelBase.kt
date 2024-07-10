@@ -202,8 +202,6 @@ abstract class TransactionEditViewModelBase(
 
     abstract fun setId(value: UUID)
 
-    fun setDuplicate(value: Boolean) = savedStateHandle.set("duplicate", value)
-
     protected fun changed() = savedStateHandle.set("changed", true)
     fun discardChanges() = savedStateHandle.set("changed", false)
 

@@ -106,7 +106,6 @@ open class TransactionEditViewModel1 @Inject constructor(
 
     override fun setId(value: UUID) {
         savedStateHandle["id"] = Id.TransactionId(value)
-        setDuplicate(false)
     }
 
     /**
