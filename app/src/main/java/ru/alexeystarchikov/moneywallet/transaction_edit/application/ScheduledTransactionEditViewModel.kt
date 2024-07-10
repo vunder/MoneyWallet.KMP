@@ -514,7 +514,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
 
                 fillFieldsFromScheduledTransaction(transaction, duplicate)
                 // Schedule parameters
-                fillScheduleFields(transaction)
+                fillScheduleFields(if (duplicate) null else transaction)
             }
         }
 
