@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import android.location.Location
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -17,7 +18,9 @@ import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
+import java.util.UUID
 import kotlin.random.Random
 
 class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
@@ -37,6 +40,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         }
 
         memoProcessorMock = mockk<MemoProcessor>()
+        every { scheduledTransactionDaoMock.getSplits(any<UUID>()) } returns emptyList()
 
         _sut = ScheduledTransactionEditViewModel(
             savedStateHandle,
@@ -253,6 +257,33 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             sut.setRepeatPeriod(Random.nextInt(1, Int.MAX_VALUE))
 
             Assertions.assertTrue(sut.isScheduleCorrect())
+        }
+    }
+
+    @Nested
+    inner class Editing {
+        @Test
+        fun `should have recurring type from editing schedule`() = runTest {
+            coEvery { scheduledTransactionDaoMock.getItem(any<UUID>()) } returns ScheduledTransaction(
+                type = ScheduleType.EveryWeek
+            )
+            sut.setId(UUID.randomUUID())
+
+            Assertions.assertEquals(ScheduleType.EveryWeek, sut.scheduleType.first())
+        }
+    }
+
+    @Nested
+    inner class Duplication {
+        @Test
+        fun `should have Once recurring type when duplicating`() = runTest {
+            coEvery { scheduledTransactionDaoMock.getItem(any<UUID>()) } returns ScheduledTransaction(
+                type = ScheduleType.EveryWeek
+            )
+            sut.setId(UUID.randomUUID())
+            savedStateHandle["duplicate"] = true
+
+            Assertions.assertEquals(ScheduleType.Once, sut.scheduleType.first())
         }
     }
 }

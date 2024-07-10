@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
@@ -50,6 +51,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var accountDaoMock: AccountDao
     protected lateinit var tagDaoMock: TagDao
     protected lateinit var transactionDaoMock: TransactionDao
+    protected lateinit var scheduledTransactionDaoMock: ScheduledTransactionDao
     protected lateinit var currencyDaoMock: CurrencyDao
     protected lateinit var splitDataModelFactoryMock: SplitDataModelFactory
     protected lateinit var databaseMock: MoneyWalletDatabase
@@ -94,6 +96,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         transactionDaoMock = mockk<TransactionDao> {
             every { getFlow(any<UUID>()) } returns flowOf(null)
         }
+        scheduledTransactionDaoMock = mockk<ScheduledTransactionDao>()
         currencyDaoMock = mockk<CurrencyDao> {
             every { getForAccount(any<UUID>()) } returns null
         }
@@ -103,6 +106,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { tagDao } returns tagDaoMock
             every { accountDao } returns accountDaoMock
             every { transactionDao } returns transactionDaoMock
+            every { scheduledTransactionDao } returns scheduledTransactionDaoMock
             every { currencyDao } returns currencyDaoMock
             every { categoryDao } returns categoryDaoMock
         }
