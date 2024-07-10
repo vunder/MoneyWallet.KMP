@@ -1,21 +1,19 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import android.location.Location
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.Rule
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import java.util.UUID
 
 class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest() {
@@ -255,6 +253,53 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
 
                     Assertions.assertTrue(value, "canChangeLocation should be true")
                 }
+        }
+    }
+
+    @Nested
+    inner class ResettingCurrentLocationValue {
+        @Test
+        fun `setUseLocation should reset location value when setting false value`() {
+            savedStateHandle["location-data"] = LocationData.ManualValue(1.0, 1.0)
+
+            sut.setUseLocation(false)
+
+            Assertions.assertEquals(LocationData.NoLocation, savedStateHandle["location-data"])
+        }
+
+        @Test
+        fun `setUseLocation should not reset location value when setting true value`() {
+            savedStateHandle["location-data"] = LocationData.ManualValue(1.0, 1.0)
+
+            sut.setUseLocation(true)
+
+            Assertions.assertNotEquals(LocationData.NoLocation, savedStateHandle["location-data"])
+            Assertions.assertEquals(
+                LocationData.ManualValue(1.0, 1.0),
+                savedStateHandle["location-data"]
+            )
+        }
+
+        @Test
+        fun `setCanTrackLocation should reset location value when setting false value`() {
+            savedStateHandle["location-data"] = LocationData.ManualValue(1.0, 1.0)
+
+            sut.setCanTrackLocation(false)
+
+            Assertions.assertEquals(LocationData.NoLocation, savedStateHandle["location-data"])
+        }
+
+        @Test
+        fun `setCanTrackLocation should not reset location value when setting true value`() {
+            savedStateHandle["location-data"] = LocationData.ManualValue(1.0, 1.0)
+
+            sut.setCanTrackLocation(true)
+
+            Assertions.assertNotEquals(LocationData.NoLocation, savedStateHandle["location-data"])
+            Assertions.assertEquals(
+                LocationData.ManualValue(1.0, 1.0),
+                savedStateHandle["location-data"]
+            )
         }
     }
 }

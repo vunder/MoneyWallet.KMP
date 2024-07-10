@@ -12,7 +12,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
@@ -89,7 +88,7 @@ open class TransactionEditViewModel1 @Inject constructor(
 ) {
     private val eventsReceiver = EventsReceiver()
 
-    private val _useLocation = savedStateHandle.getStateFlow("use-location", false).debounce(50)
+    private val _useLocation = savedStateHandle.getStateFlow("use-location", false)
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _locationData =
         savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
@@ -152,11 +151,17 @@ open class TransactionEditViewModel1 @Inject constructor(
         changed()
     }
 
-    fun setUseLocation(value: Boolean) = savedStateHandle.set("use-location", value)
+    fun setUseLocation(value: Boolean) {
+        savedStateHandle["use-location"] = value
+        if (!value)
+            savedStateHandle["location-data"] = LocationData.NoLocation
+    }
 
     fun setCanTrackLocation(value: Boolean) {
         Log.d("TransactionEditViewModel1", "setCanTrackLocation $value")
-        savedStateHandle.set("can-track-location", value)
+        savedStateHandle["can-track-location"] = value
+        if (!value)
+            savedStateHandle["location-data"] = LocationData.NoLocation
     }
 
     fun setManualLocation(latitude: Double, longitude: Double) {
@@ -755,11 +760,6 @@ ${item.name}"""
                     ) { p1, p2, p3 ->
                         (!p1 || p2) && p3
                     }
-                }
-                .onEach {
-                    if (!it)
-                        savedStateHandle["location-data"] = LocationData.NoLocation
-                    Log.d("TransactionEditViewModel1", "onEach filter $it")
                 }
                 .combine(_locationData.map { it is LocationData.ManualValue }
                     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
