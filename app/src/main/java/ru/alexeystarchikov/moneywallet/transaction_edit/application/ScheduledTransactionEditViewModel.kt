@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
@@ -435,12 +436,14 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     }
 
     private fun fillFieldsFromScheduledTransaction(transaction: ScheduledTransaction?, duplicate: Boolean) {
-        savedStateHandle["account"] = transaction?.accountId
-            ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
-                database.accountDao.firstOpenId()
-                    ?: database.accountDao.first()?.id
-                    ?: emptyGuid()
-            }
+        if (_accountId.value.isEmpty()) {
+            savedStateHandle["account"] = transaction?.accountId
+                ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
+                    database.accountDao.firstOpenId()
+                        ?: database.accountDao.first()?.id
+                        ?: emptyGuid()
+                }
+        }
         savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
         if (transaction?.otherTransactionId != null) {
             database.transactionDao[transaction.otherTransactionId!!]?.let {

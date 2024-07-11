@@ -624,12 +624,14 @@ ${item.name}"""
     }
 
     protected fun fillFieldsFromTransaction(transaction: Transaction?, duplicate: Boolean) {
-        savedStateHandle["account"] = transaction?.accountId
-            ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
-                database.accountDao.firstOpenId()
-                    ?: database.accountDao.first()?.id
-                    ?: emptyGuid()
-            }
+        if (_accountId.value.isEmpty()) {
+            savedStateHandle["account"] = transaction?.accountId
+                ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
+                    database.accountDao.firstOpenId()
+                        ?: database.accountDao.first()?.id
+                        ?: emptyGuid()
+                }
+        }
         savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
         if (transaction?.otherTransactionId != null) {
             database.transactionDao[transaction.otherTransactionId!!]?.let {
