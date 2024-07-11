@@ -5,12 +5,17 @@ plugins {
     alias(libs.plugins.jetbrainsKotlinSerialization)
     alias(libs.plugins.daggerHilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.compose.compiler)
 
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.googlePublish)
     alias(libs.plugins.huaweiPublish)
 
     alias(libs.plugins.composeInvestigator) apply false
+}
+
+composeCompiler {
+    enableStrongSkippingMode.set(true)
 }
 
 val taskName = gradle.startParameter.taskNames.toString()
