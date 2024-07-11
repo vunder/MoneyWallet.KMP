@@ -98,7 +98,10 @@ fun <T> AutoCompleteTextField(
                     derivedStateOf { value.value.isNotEmpty() }
                 }
                 if (hasClear) {
-                    IconButton(onClick = { onValueChange("") }) {
+                    IconButton(
+                        modifier = Modifier.menuAnchor(MenuAnchorType.SecondaryEditable),
+                        onClick = { onValueChange("") }
+                    ) {
                         Icon(Icons.Default.Clear, null)
                     }
                 }
