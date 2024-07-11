@@ -8,8 +8,7 @@
         android:allowBackup="true">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="ru.alexeystarchikov.moneywallet"
-            android:targetClass="ru.alexeystarchikov.moneywallet.TransactionActivity">
+            android:data="mwapp://transaction-edit">
             <extra android:name="shortcut_ID" android:value="add_transaction" />
         </intent>
         <!-- If your shortcut is associated with multiple intents, include them

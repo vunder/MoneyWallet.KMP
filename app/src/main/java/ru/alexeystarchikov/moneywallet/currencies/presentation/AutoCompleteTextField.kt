@@ -51,6 +51,21 @@ fun <T> AutoCompleteTextField(
         expanded = expanded,
         onExpandedChange = setExpanded
     ) {
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { setExpanded(false) }
+        ) {
+            filteredSuggestions.forEach { item ->
+                DropdownMenuItem(
+                    text = { itemContent(item) },
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                    onClick = {
+                        setExpanded(false)
+                        onItemClick(item)
+                    }
+                )
+            }
+        }
         TextField(
             modifier = Modifier
                 .menuAnchor(MenuAnchorType.PrimaryEditable)
@@ -83,26 +98,14 @@ fun <T> AutoCompleteTextField(
                     derivedStateOf { value.value.isNotEmpty() }
                 }
                 if (hasClear) {
-                    IconButton(onClick = { onValueChange("") }) {
+                    IconButton(
+                        modifier = Modifier.menuAnchor(MenuAnchorType.SecondaryEditable),
+                        onClick = { onValueChange("") }
+                    ) {
                         Icon(Icons.Default.Clear, null)
                     }
                 }
             }
         )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { setExpanded(false) }
-        ) {
-            filteredSuggestions.forEach { item ->
-                DropdownMenuItem(
-                    text = { itemContent(item) },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                    onClick = {
-                        setExpanded(false)
-                        onItemClick(item)
-                    }
-                )
-            }
-        }
     }
 }

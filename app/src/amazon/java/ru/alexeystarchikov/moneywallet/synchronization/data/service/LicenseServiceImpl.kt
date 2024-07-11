@@ -33,10 +33,10 @@ class LicenseServiceImpl(
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = PREFS_NAME,
     )
-    private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>()
-    private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>()
+    private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>(1)
+    private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>(1)
     private var _currentStatus = LicenseCheckState.Unknown
-    private val _status = MutableSharedFlow<LicenseCheckState>()
+    private val _status = MutableSharedFlow<LicenseCheckState>(1)
 
     //    private var googleBillingClient: BillingClient? = null
     private val json = Json {

@@ -46,7 +46,7 @@ fun TagsComponent(
             value = text,
             onValueChange = { text.value = it },
             suggestions = allTags - tags.toSet(),
-            onQuery = { it.contains(text.value) },
+            onQuery = { it.contains(text.value, ignoreCase = true) },
             onItemClick = {
                 onAddTag(text.value)
                 text.value = ""

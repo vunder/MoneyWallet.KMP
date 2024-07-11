@@ -4,6 +4,7 @@ import androidx.core.database.getStringOrNull
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import kotlinx.coroutines.Job
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.*
@@ -80,7 +81,16 @@ class CsvDataExporter(
         csvWriter().open(outputStream) {
             writeRow(fieldsOrder.filter { it.value }.map { it.key.toString() })
 
-            val sdf = SimpleDateFormat("$dateFormat HH:mm:ss", Locale.getDefault())
+            val sdf = try {
+                SimpleDateFormat("$dateFormat HH:mm:ss", Locale.getDefault())
+            } catch (ex: Throwable) {
+                CrashesHelper.logError(
+                    ex,
+                    "CsvDataExporter.SimpleDateFormat",
+                    mutableMapOf("dateFormat" to dateFormat)
+                )
+                SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
+            }
             val symbols = DecimalFormatSymbols(Locale.getDefault())
             symbols.decimalSeparator = decimalSeparator.firstOrNull() ?: Char.MIN_VALUE
             symbols.groupingSeparator = groupSeparator.firstOrNull() ?: Char.MIN_VALUE
@@ -102,6 +112,7 @@ class CsvDataExporter(
                             ExportField.Account -> row[field.toString()] = resolveAccount(
                                 cursor.getUUID(cursor.getColumnIndex("AccountAccountID"))
                             )
+
                             ExportField.Date -> {
                                 val date =
                                     DateTypeConverter.toDate(
@@ -109,8 +120,10 @@ class CsvDataExporter(
                                     )
                                 row[field.toString()] = sdf.format(date)
                             }
+
                             ExportField.Number -> row[field.toString()] =
                                 cursor.getStringOrNull(cursor.getColumnIndexOrThrow("Number"))
+
                             ExportField.Category -> {
                                 var colIndex = cursor.getColumnIndex("CategoryCategoryID")
                                 val categoryId = cursor.getUUID(colIndex)
@@ -122,34 +135,42 @@ class CsvDataExporter(
                                     otherId
                                 )
                             }
+
                             ExportField.Receiver -> {
                                 val colIndex = cursor.getColumnIndex("ReceiverReceiverID")
                                 if (!cursor.isNull(colIndex))
                                     row[field.toString()] =
                                         resolveReceiver(cursor.getUUID(colIndex))
                             }
+
                             ExportField.Project -> {
                                 val colIndex = cursor.getColumnIndex("ProjectProjectID")
                                 if (!cursor.isNull(colIndex))
                                     row[field.toString()] =
                                         resolveProject(cursor.getUUID(colIndex))
                             }
+
                             ExportField.Amount -> row[field.toString()] =
                                 decimalFormat.format(cursor.getDouble(cursor.getColumnIndexOrThrow("Amount")))
+
                             ExportField.Confirmation -> {
                                 val colIndex = cursor.getColumnIndex("IsConfirmed")
                                 if (!cursor.isNull(colIndex) && cursor.getInt(colIndex) != 0)
                                     row[field.toString()] = "X"
                             }
+
                             ExportField.Notes -> row[field.toString()] =
                                 cursor.getStringOrNull(cursor.getColumnIndexOrThrow("Memo"))
+
                             ExportField.Contact -> row[field.toString()] =
                                 cursor.getStringOrNull(cursor.getColumnIndexOrThrow("Contact"))
+
                             ExportField.Tags -> if (cursor.getInt(cursor.getColumnIndexOrThrow("TagsCount")) > 0) {
                                 row[field.toString()] =
                                     database.tagDao.getTags(cursor.getUUID(0)!!)
                                         .joinToString(",")
                             }
+
                             ExportField.Location -> if (!cursor.isNull(
                                     cursor.getColumnIndexOrThrow(
                                         "Latitude"
@@ -190,6 +211,7 @@ class CsvDataExporter(
                                                 null
                                             )
                                         }
+
                                         ExportField.Project -> {
                                             val colIndex =
                                                 splitCursor.getColumnIndex("ProjectProjectID")
@@ -197,16 +219,19 @@ class CsvDataExporter(
                                                 row[field.toString()] =
                                                     resolveProject(splitCursor.getUUID(colIndex))
                                         }
+
                                         ExportField.Amount -> row[field.toString()] =
                                             decimalFormat.format(
                                                 splitCursor.getDouble(
                                                     splitCursor.getColumnIndexOrThrow("Amount")
                                                 )
                                             )
+
                                         ExportField.Notes -> row[field.toString()] =
                                             splitCursor.getStringOrNull(
                                                 splitCursor.getColumnIndexOrThrow("Memo")
                                             )
+
                                         else -> {}
                                     }
                                 }

@@ -62,6 +62,11 @@ fun MainNavigation(
             val budgetsVM = hiltViewModel<BudgetsViewModel>(backStackEntry)
             val accountsVM = hiltViewModel<AccountListViewModel>()
             val accountGroupsVM = hiltViewModel<AccountGroupListViewModel>()
+            val initialTab = if (!backStackEntry.savedStateHandle.contains(("foo"))) {
+                backStackEntry.savedStateHandle["foo"] = true
+                backStackEntry.arguments?.getString("tab") ?: ""
+            } else
+                ""
 
             val lifeCycleOwner = LocalLifecycleOwner.current
             LaunchedEffect(Unit) {
@@ -94,7 +99,7 @@ fun MainNavigation(
                 budgetsViewModel = budgetsVM,
                 accountListViewModel = accountsVM,
                 accountGroupsViewModel = accountGroupsVM,
-                activeTab = backStackEntry.arguments?.getString("tab") ?: ""
+                activeTab = initialTab
             )
         }
 

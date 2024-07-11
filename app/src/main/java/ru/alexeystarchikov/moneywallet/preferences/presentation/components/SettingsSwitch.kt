@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Face
 import androidx.compose.material.icons.filled.Info
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -134,7 +136,12 @@ private fun SettingsSwitchInt(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (enabled) 1f else .5f)
-            .clickable { onClick() }
+            .selectable(
+                role = Role.Switch,
+                selected = state.value,
+                onClick = onClick,
+                enabled = enabled
+            )
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -153,7 +160,7 @@ private fun SettingsSwitchInt(
         Switch(
             enabled = enabled,
             checked = state.value,
-            onCheckedChange = { onClick() }
+            onCheckedChange = { }
         )
     }
 }

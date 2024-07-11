@@ -1,9 +1,12 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
+import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -59,10 +62,14 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -70,6 +77,8 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionE
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.util.UUID
 
@@ -273,7 +282,7 @@ fun TransactionImagesScreen(
                             else
                                 selectedImages.add(image)
                         } else {
-//                            viewImage(image, requireActivity())
+                            viewImage(image, localContext)
                         }
                     },
                     onLongClick = {
@@ -284,6 +293,75 @@ fun TransactionImagesScreen(
             }
         }
     }
+}
+
+private fun viewImage(transactionImage: TransactionImageData, context: Context) {
+    if (transactionImage is TransactionImageData.Remove)
+        return
+
+    val filename = transactionImage.id.asString() + ".jpg"
+    val imagesFolder = File(context.filesDir.path + "/images")
+    if (!imagesFolder.exists()) {
+        if (!imagesFolder.mkdir()) {
+            return
+        }
+    } else {
+        val files = imagesFolder.listFiles()
+        if (files != null) {
+            for (file in files) {
+                if (!file.delete()) {
+                    Log.e("", "Not able to delete file " + file.name)
+                }
+            }
+        }
+    }
+    try {
+        val bytes = if (transactionImage is TransactionImageData.Image)
+            transactionImage.data
+        else
+            (transactionImage as TransactionImageData.Add).data
+        val os = FileOutputStream(imagesFolder.path + "/" + filename)
+        os.write(bytes, 0, bytes.size)
+        os.close()
+    } catch (e: Exception) {
+        val properties = mutableMapOf(
+            "Source" to "TransactionImagesFragment.viewImage",
+            "filename" to filename,
+            "imagesFolder" to imagesFolder.path
+        )
+        val bytes = if (transactionImage is TransactionImageData.Image)
+            transactionImage.data
+        else
+            (transactionImage as TransactionImageData.Add).data
+        CrashesHelper.logError(
+            e,
+            properties,
+            ErrorAttachmentLog.attachmentWithBinary(
+                bytes,
+                "image.img",
+                "image/png"
+            )
+        )
+        return
+    }
+    val file = File(imagesFolder, filename)
+    val uri =
+        FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileProvider", file)
+    val shareIntent = Intent()
+        .setAction(Intent.ACTION_VIEW)
+        .setDataAndType(uri, "image/*")
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+//        val resInfoList = requireActivity().packageManager
+//            .queryIntentActivities(shareIntent, PackageManager.MATCH_DEFAULT_ONLY)
+//        for (resolveInfo in resInfoList) {
+//            val packageName = resolveInfo.activityInfo.packageName
+//            requireActivity().grantUriPermission(
+//                packageName,
+//                uri,
+//                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+//            )
+//        }
+    context.startActivity(shareIntent)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
