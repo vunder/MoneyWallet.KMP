@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
@@ -68,6 +69,7 @@ fun TransactionEditScreen(
     onDuplicateSplit: (SplitUiModel) -> Unit,
     onCurrencyTransfer: () -> Unit,
     onTransactionImages: () -> Unit,
+    onNavigateToFnsLogin: () -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -96,6 +98,11 @@ fun TransactionEditScreen(
             viewModel.setFieldsOrder(it)
         },
         onDismiss = { showFieldsReorderDialog.value = false }
+    )
+
+    ReceiptScanResultHandler(
+        status = viewModel.receiptScanState.collectAsState(initial = ReceiptScanStatus.None),
+        onNavigateToFnsLogin = onNavigateToFnsLogin
     )
 
     Scaffold(

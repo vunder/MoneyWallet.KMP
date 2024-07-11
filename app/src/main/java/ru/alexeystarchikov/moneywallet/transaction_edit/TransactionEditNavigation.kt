@@ -36,6 +36,8 @@ import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
+import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
@@ -244,6 +246,9 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
             },
             onTransactionImages = { navController.navigate(TransactionEditScreen.TransactionImagesScreen.route) },
+            onNavigateToFnsLogin = {
+                navController.navigate(PrefsScreen.TransactionsScreen.route + "?scrollTo=fns_login_key")
+            },
             onGoBack = {
                 (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
                     ?: navController.navigateUp()

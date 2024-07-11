@@ -7,9 +7,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
@@ -70,7 +68,7 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.min
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 open class TransactionEditViewModel1 @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -543,12 +541,6 @@ open class TransactionEditViewModel1 @Inject constructor(
     suspend fun handleReceiptInfo(receipt: ReceiptInfo) {
         if (receipt is ReceiptInfo.Error) {
             _receiptScanState.emit(ReceiptScanStatus.ReceiptError(receipt))
-            /// TODO: Show error
-//                AlertDialog.Builder(requireContext())
-//                    .setTitle(R.string.qrcode_error)
-//                    .setMessage(receipt.getError(requireContext()))
-//                    .setPositiveButton(R.string.dialog_ok, null)
-//                    .show()
         } else {
             // Transaction
             val sign = if (receipt.type == 1) -1 else 1
@@ -571,19 +563,6 @@ open class TransactionEditViewModel1 @Inject constructor(
 
         if (login.isNullOrEmpty() || password.isNullOrEmpty()) {
             _receiptScanState.emit(ReceiptScanStatus.LoginDataError)
-            /// TODO: Show error
-//            AlertDialog.Builder(requireContext())
-//                .setTitle(R.string.receipt_no_fns_login_title)
-//                .setMessage(R.string.receipt_no_fns_login_message)
-//                .setPositiveButton(R.string.prefs_trn_scan_receipt_fns_login) { _, _ ->
-//                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://prefs/transactions_preferences?scrollTo=fns_login_key")).apply {
-//                        // Deep link mwapp://prefs/transactions_preferences
-//                        // or navigate to PrefsScreen.TransactionsScreen.route
-//                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-//                    })
-//                }
-//                .setNegativeButton(R.string.dialog_cancel, null)
-//                .show()
             return
         }
 
@@ -592,13 +571,6 @@ open class TransactionEditViewModel1 @Inject constructor(
         val sessionResult = suspend { svc.login(login, password) }.retry(3)
         if (sessionResult is NetworkResult.Error) {
             _receiptScanState.emit(ReceiptScanStatus.SignInError(sessionResult))
-            /// TODO: Show error
-//                receiptError(
-//                    requireContext().getString(
-//                        R.string.receipt_error_login,
-//                        sessionResult.getMessage(requireContext())
-//                    )
-//                )
             return
         }
 
@@ -607,24 +579,11 @@ open class TransactionEditViewModel1 @Inject constructor(
             suspend { svc.getTicket(sessionId, receiptInfo.qr) }.retry(4)
         if (ticketResult is NetworkResult.Error) {
             _receiptScanState.emit(ReceiptScanStatus.GettingTicketError(ticketResult))
-            /// TODO: Show error
-//                receiptError(
-//                    requireContext().getString(
-//                        R.string.receipt_error_ticket,
-//                        ticketResult.getMessage(requireContext())
-//                    )
-//                )
             return
         }
         val ticket = (ticketResult as NetworkResult.Success).data
         if (ticket.isBlank()) {
             _receiptScanState.emit(ReceiptScanStatus.ReceiptNotFoundError)
-            /// TODO: Show error
-//                AlertDialog.Builder(requireContext())
-//                    .setTitle(R.string.receipt_not_found_title)
-//                    .setMessage(R.string.receipt_not_found_message)
-//                    .setNeutralButton(R.string.dialog_ok, null)
-//                    .show()
             return
         }
 
@@ -632,24 +591,11 @@ open class TransactionEditViewModel1 @Inject constructor(
             suspend { svc.getReceipt(sessionId, ticket) }.retry(4)
         if (receiptResult is NetworkResult.Error) {
             _receiptScanState.emit(ReceiptScanStatus.GettingReceiptError(receiptResult))
-            /// TODO: Show error
-//                receiptError(
-//                    requireContext().getString(
-//                        R.string.receipt_error_details,
-//                        receiptResult.getMessage(requireContext())
-//                    )
-//                )
             return
         }
         val receipt = (receiptResult as NetworkResult.Success).data
         if (receipt.items == null) {
             _receiptScanState.emit(ReceiptScanStatus.ReceiptNoDataError)
-            /// TODO: Show error
-//                AlertDialog.Builder(requireContext())
-//                    .setTitle(R.string.receipt_no_data_title)
-//                    .setMessage(R.string.receipt_no_data_message)
-//                    .setNeutralButton(R.string.dialog_ok, null)
-//                    .show()
             return
         }
 
@@ -664,17 +610,6 @@ open class TransactionEditViewModel1 @Inject constructor(
 ${item.name}"""
             )
         }
-    }
-
-    private fun receiptError(message: String) {
-        /// TODO: Show error
-//        lifecycleScope.launch(Dispatchers.Main) {
-//            AlertDialog.Builder(requireContext())
-//                .setTitle(R.string.receipt_error_title)
-//                .setMessage(message)
-//                .setNeutralButton(R.string.dialog_ok, null)
-//                .show()
-//        }
     }
 
     override fun onCleared() {
