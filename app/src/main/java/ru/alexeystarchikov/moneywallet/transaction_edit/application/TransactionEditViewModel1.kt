@@ -7,10 +7,15 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -535,8 +540,8 @@ open class TransactionEditViewModel1 @Inject constructor(
     /**
      * Scan receipt
      */
-    private val _receiptScanState = MutableSharedFlow<ReceiptScanStatus>(replay = 0)
-    val receiptScanState = _receiptScanState.asSharedFlow()
+    private val _receiptScanState = MutableStateFlow<ReceiptScanStatus>(ReceiptScanStatus.NOP)
+    val receiptScanState = _receiptScanState.asStateFlow()
 
     suspend fun handleReceiptInfo(receipt: ReceiptInfo) {
         if (receipt is ReceiptInfo.Error) {
@@ -610,6 +615,7 @@ open class TransactionEditViewModel1 @Inject constructor(
 ${item.name}"""
             )
         }
+        _receiptScanState.emit(ReceiptScanStatus.None)
     }
 
     override fun onCleared() {
@@ -734,7 +740,8 @@ ${item.name}"""
             _locationData.collect { Log.d("TransactionEditViewModel1", "LocationData=$it") }
         }
 
-        eventsReceiver.subscribe<ReceiptInfo.Success> {
+        eventsReceiver.subscribe<ReceiptInfo.Success>() {
+            GlobalBus.dropEvent(it.javaClass)
             Log.d("", "Receipt info within TransactionEditViewModel1 $it")
             handleReceiptInfo(it)
         }

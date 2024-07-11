@@ -12,4 +12,5 @@ sealed class ReceiptScanStatus {
     data object ReceiptNotFoundError : ReceiptScanStatus()
     data class GettingReceiptError(val error: NetworkResult.Error) : ReceiptScanStatus()
     data object ReceiptNoDataError : ReceiptScanStatus()
+    data object NOP : ReceiptScanStatus()
 }

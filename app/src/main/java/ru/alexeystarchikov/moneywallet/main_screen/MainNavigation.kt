@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -16,6 +17,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import kotlinx.coroutines.delay
 import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
@@ -62,11 +64,13 @@ fun MainNavigation(
             val accountGroupsVM = hiltViewModel<AccountGroupListViewModel>()
 
             val lifeCycleOwner = LocalLifecycleOwner.current
-            LaunchedEffect(lifeCycleOwner.lifecycle) {
+            LaunchedEffect(Unit) {
                 val e = EventsReceiver()
                 navController.currentBackStackEntryFlow.collect {
                     if (it.destination.route == "main") {
+                        Log.d("", "subscribe")
                         e.subscribe<ReceiptInfo.Success> { r ->
+                            GlobalBus.dropEvent(r.javaClass)
                             delay(300)
                             lifeCycleOwner.lifecycle.withCreated {
                                 navController.navigate(
@@ -75,6 +79,7 @@ fun MainNavigation(
                             }
                         }
                     } else {
+                        Log.d("", "unsubscribe")
                         e.unsubscribe()
                     }
                 }

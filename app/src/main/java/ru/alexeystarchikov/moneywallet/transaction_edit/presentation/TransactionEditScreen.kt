@@ -101,7 +101,7 @@ fun TransactionEditScreen(
     )
 
     ReceiptScanResultHandler(
-        status = viewModel.receiptScanState.collectAsState(initial = ReceiptScanStatus.None),
+        status = viewModel.receiptScanState.collectAsState(),
         onNavigateToFnsLogin = onNavigateToFnsLogin
     )
 

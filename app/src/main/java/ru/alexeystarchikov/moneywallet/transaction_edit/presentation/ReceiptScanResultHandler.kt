@@ -29,6 +29,7 @@ fun ReceiptScanResultHandler(status: State<ReceiptScanStatus>, onNavigateToFnsLo
 
     when (val value = status.value) {
         ReceiptScanStatus.None -> host.currentSnackbarData?.dismiss()
+        ReceiptScanStatus.NOP -> {}
         ReceiptScanStatus.GettingSplits -> show("Получение данных чека...")
         is ReceiptScanStatus.ReceiptError -> show(
             localContext.getString(R.string.qrcode_error) + "\n" + value.error.getError(localContext)
