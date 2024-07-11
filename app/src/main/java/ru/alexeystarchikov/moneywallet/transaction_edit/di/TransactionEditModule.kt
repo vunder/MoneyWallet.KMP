@@ -7,7 +7,9 @@ import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.scopes.ViewModelScoped
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.ReceiptInfoServiceFactoryImpl
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitDataModelFactoryImpl
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 
 @Module
@@ -19,4 +21,9 @@ class TransactionEditModule {
         database: MoneyWalletDatabase,
         categoryUiModelFactory: CategoryUiModelFactory
     ): SplitDataModelFactory = SplitDataModelFactoryImpl(database, categoryUiModelFactory)
+
+    @Provides
+    @ViewModelScoped
+    fun provideReceiptInfoServiceFactory(): ReceiptInfoServiceFactory =
+        ReceiptInfoServiceFactoryImpl()
 }

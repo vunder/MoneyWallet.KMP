@@ -1,19 +1,14 @@
-@file:OptIn(ExperimentalCoroutinesApi::class)
-
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import android.location.Location
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -23,16 +18,19 @@ import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoService
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import java.math.BigDecimal
 import java.time.ZoneId
 import java.util.Calendar
-import java.util.Date
 import java.util.UUID
 
 class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest() {
     private lateinit var locationObserverMock: LocationObserver
     private lateinit var locationsFlow: MutableSharedFlow<Location>
+    private lateinit var receiptInfoServiceMock: ReceiptInfoService
 
     private val sut: TransactionEditViewModel1 get() = _sut as TransactionEditViewModel1
 
@@ -45,6 +43,11 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
             every { locations } returns locationsFlow
         }
 
+        receiptInfoServiceMock = mockk()
+        val receiptInfoServiceFactory = mockk<ReceiptInfoServiceFactory> {
+            every { create() } returns receiptInfoServiceMock
+        }
+
         _sut = TransactionEditViewModel1(
             savedStateHandle,
             databaseMock,
@@ -53,7 +56,8 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
             locationObserverMock,
             categoryUiModelFactoryMock,
             splitDataModelFactoryMock,
-            mockk<SystemContactsProvider>()
+            mockk<SystemContactsProvider>(),
+            receiptInfoServiceFactory
         )
     }
 
@@ -382,16 +386,56 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
             Assertions.assertEquals(ReceiptScanStatus.LoginDataError, status)
         }
 
-//        @Test
-//        fun `handleReceiptInfo should raise SignIn error`() = runTest {
-//            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
-//            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
-//            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
-//            every { }
-//
-//            sut.handleReceiptInfo(ReceiptInfo.Success())
-//
-//            Assertions.assertEquals(ReceiptScanStatus.LoginDataError, status)
-//        }
+        @Test
+        fun `handleReceiptInfo should raise SignIn error`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            coEvery { receiptInfoServiceMock.login("1","1") } returns NetworkResult.Error()
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertInstanceOf(ReceiptScanStatus.SignInError::class.java, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should raise GettingTicketError error`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            coEvery { receiptInfoServiceMock.login(any<String>(),any<String>()) } returns NetworkResult.Success("123")
+            coEvery { receiptInfoServiceMock.getTicket("123", any<String>()) } returns NetworkResult.Error()
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertInstanceOf(ReceiptScanStatus.GettingTicketError::class.java, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should raise ReceiptNotFoundError error`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            coEvery { receiptInfoServiceMock.login(any<String>(),any<String>()) } returns NetworkResult.Success("123")
+            coEvery { receiptInfoServiceMock.getTicket(any<String>(), any<String>()) } returns NetworkResult.Success("")
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertEquals(ReceiptScanStatus.ReceiptNotFoundError, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should raise GettingReceiptError error`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            coEvery { receiptInfoServiceMock.login(any<String>(),any<String>()) } returns NetworkResult.Success("123")
+            coEvery { receiptInfoServiceMock.getTicket(any<String>(), any<String>()) } returns NetworkResult.Success("321")
+            coEvery { receiptInfoServiceMock.getReceipt("123","321") } returns NetworkResult.Error()
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertInstanceOf(ReceiptScanStatus.GettingReceiptError::class.java, status)
+        }
     }
 }

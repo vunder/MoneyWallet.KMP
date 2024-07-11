@@ -50,18 +50,19 @@ import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionImage
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
-import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UpdateAllWidgetsNotification
-import ru.alexeystarchikov.moneywallet.services.retry
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -79,7 +80,8 @@ open class TransactionEditViewModel1 @Inject constructor(
     locationObserver: LocationObserver,
     categoryUiModelFactory: CategoryUiModelFactory,
     splitDataModelFactory: SplitDataModelFactory,
-    contactsReader: SystemContactsProvider
+    contactsReader: SystemContactsProvider,
+    private val receiptInfoServiceFactory: ReceiptInfoServiceFactory
 ) : TransactionEditViewModelBase(
     savedStateHandle,
     database,
@@ -538,11 +540,9 @@ open class TransactionEditViewModel1 @Inject constructor(
     private val _receiptScanState = MutableSharedFlow<ReceiptScanStatus>(replay = 0)
     val receiptScanState = _receiptScanState.asSharedFlow()
 
-    fun handleReceiptInfo(receipt: ReceiptInfo) {
+    suspend fun handleReceiptInfo(receipt: ReceiptInfo) {
         if (receipt is ReceiptInfo.Error) {
-            viewModelScope.launch {
-                _receiptScanState.emit(ReceiptScanStatus.ReceiptError(receipt))
-            }
+            _receiptScanState.emit(ReceiptScanStatus.ReceiptError(receipt))
             /// TODO: Show error
 //                AlertDialog.Builder(requireContext())
 //                    .setTitle(R.string.qrcode_error)
@@ -563,16 +563,14 @@ open class TransactionEditViewModel1 @Inject constructor(
         }
     }
 
-    private fun scanSplits(receiptInfo: ReceiptInfo) {
+    private suspend fun scanSplits(receiptInfo: ReceiptInfo) {
         if (!transactionPreferenceAccessor.fillSplitsFromReceipt)
             return
         val login = transactionPreferenceAccessor.fnsLogin
         val password = transactionPreferenceAccessor.fnsPassword
 
         if (login.isNullOrEmpty() || password.isNullOrEmpty()) {
-            viewModelScope.launch {
-                _receiptScanState.emit(ReceiptScanStatus.LoginDataError)
-            }
+            _receiptScanState.emit(ReceiptScanStatus.LoginDataError)
             /// TODO: Show error
 //            AlertDialog.Builder(requireContext())
 //                .setTitle(R.string.receipt_no_fns_login_title)
@@ -589,84 +587,82 @@ open class TransactionEditViewModel1 @Inject constructor(
             return
         }
 
-        viewModelScope.launch(Dispatchers.IO) {
-            _receiptScanState.emit(ReceiptScanStatus.GettingSplits)
-            val svc = ReceiptInfoService()
-            val sessionResult = suspend { svc.login(login, password) }.retry(3)
-            if (sessionResult is ReceiptInfoService.NetworkResult.Error) {
-                _receiptScanState.emit(ReceiptScanStatus.SignInError(sessionResult))
-                /// TODO: Show error
+        _receiptScanState.emit(ReceiptScanStatus.GettingSplits)
+        val svc = receiptInfoServiceFactory.create()
+        val sessionResult = suspend { svc.login(login, password) }.retry(3)
+        if (sessionResult is NetworkResult.Error) {
+            _receiptScanState.emit(ReceiptScanStatus.SignInError(sessionResult))
+            /// TODO: Show error
 //                receiptError(
 //                    requireContext().getString(
 //                        R.string.receipt_error_login,
 //                        sessionResult.getMessage(requireContext())
 //                    )
 //                )
-                return@launch
-            }
+            return
+        }
 
-            val sessionId = (sessionResult as ReceiptInfoService.NetworkResult.Success).data
-            val ticketResult =
-                suspend { svc.getTicket(sessionId, receiptInfo.qr) }.retry(4)
-            if (ticketResult is ReceiptInfoService.NetworkResult.Error) {
-                _receiptScanState.emit(ReceiptScanStatus.GettingTicketError(ticketResult))
-                /// TODO: Show error
+        val sessionId = (sessionResult as NetworkResult.Success).data
+        val ticketResult =
+            suspend { svc.getTicket(sessionId, receiptInfo.qr) }.retry(4)
+        if (ticketResult is NetworkResult.Error) {
+            _receiptScanState.emit(ReceiptScanStatus.GettingTicketError(ticketResult))
+            /// TODO: Show error
 //                receiptError(
 //                    requireContext().getString(
 //                        R.string.receipt_error_ticket,
 //                        ticketResult.getMessage(requireContext())
 //                    )
 //                )
-                return@launch
-            }
-            val ticket = (ticketResult as ReceiptInfoService.NetworkResult.Success).data
-            if (ticket.isBlank()) {
-                _receiptScanState.emit(ReceiptScanStatus.ReceiptNotFoundError)
-                /// TODO: Show error
+            return
+        }
+        val ticket = (ticketResult as NetworkResult.Success).data
+        if (ticket.isBlank()) {
+            _receiptScanState.emit(ReceiptScanStatus.ReceiptNotFoundError)
+            /// TODO: Show error
 //                AlertDialog.Builder(requireContext())
 //                    .setTitle(R.string.receipt_not_found_title)
 //                    .setMessage(R.string.receipt_not_found_message)
 //                    .setNeutralButton(R.string.dialog_ok, null)
 //                    .show()
-                return@launch
-            }
+            return
+        }
 
-            val receiptResult =
-                suspend { svc.getReceipt(sessionId, ticket) }.retry(4)
-            if (receiptResult is ReceiptInfoService.NetworkResult.Error) {
-                _receiptScanState.emit(ReceiptScanStatus.GettingReceiptError(receiptResult))
-                /// TODO: Show error
+        val receiptResult =
+            suspend { svc.getReceipt(sessionId, ticket) }.retry(4)
+        if (receiptResult is NetworkResult.Error) {
+            _receiptScanState.emit(ReceiptScanStatus.GettingReceiptError(receiptResult))
+            /// TODO: Show error
 //                receiptError(
 //                    requireContext().getString(
 //                        R.string.receipt_error_details,
 //                        receiptResult.getMessage(requireContext())
 //                    )
 //                )
-                return@launch
-            }
-            val receipt = (receiptResult as ReceiptInfoService.NetworkResult.Success).data
-            if (receipt.items == null) {
-                _receiptScanState.emit(ReceiptScanStatus.ReceiptNoDataError)
-                /// TODO: Show error
+            return
+        }
+        val receipt = (receiptResult as NetworkResult.Success).data
+        if (receipt.items == null) {
+            _receiptScanState.emit(ReceiptScanStatus.ReceiptNoDataError)
+            /// TODO: Show error
 //                AlertDialog.Builder(requireContext())
 //                    .setTitle(R.string.receipt_no_data_title)
 //                    .setMessage(R.string.receipt_no_data_message)
 //                    .setNeutralButton(R.string.dialog_ok, null)
 //                    .show()
-                return@launch
-            }
+            return
+        }
 
-            clearSplits()
-            for (item in receiptResult.data.items) {
-                editSplit(
-                    splitId = UUID.randomUUID(),
-                    categoryId = null,
-                    projectId = null,
-                    amount = BigDecimal(item.sum),
-                    memo = """${item.price} x ${item.quantity}
+        clearSplits()
+        for (item in receiptResult.data.items) {
+            editSplit(
+                splitId = UUID.randomUUID(),
+                categoryId = null,
+                projectId = null,
+                amount = BigDecimal(item.sum),
+                memo = """${item.price} x ${item.quantity}
 ${item.name}"""
-                )
-            }
+            )
         }
     }
 

@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import java.util.UUID
 import kotlin.random.Random
 
@@ -51,6 +52,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             categoryUiModelFactoryMock,
             splitDataModelFactoryMock,
             mockk<SystemContactsProvider>(),
+            mockk<ReceiptInfoServiceFactory>(),
             memoProcessorMock
         )
     }

@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import java.math.BigDecimal
@@ -56,6 +57,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     categoryUiModelFactory: CategoryUiModelFactory,
     splitDataModelFactory: SplitDataModelFactory,
     contactsReader: SystemContactsProvider,
+    receiptInfoServiceFactory: ReceiptInfoServiceFactory,
     private val memoProcessor: MemoProcessor
 ) : TransactionEditViewModel1(
     savedStateHandle,
@@ -65,7 +67,8 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     locationObserver,
     categoryUiModelFactory,
     splitDataModelFactory,
-    contactsReader
+    contactsReader,
+    receiptInfoServiceFactory
 ) {
     private val _scheduleType = savedStateHandle.getStateFlow("schedule-type", ScheduleType.Once)
     private val _repeatPeriod = savedStateHandle.getStateFlow<Int?>("schedule-repeat-period", null)

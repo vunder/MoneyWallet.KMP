@@ -23,7 +23,10 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
@@ -132,7 +135,9 @@ fun NavGraphBuilder.transactionEditNavigation(
             backStackEntry.arguments?.getString("qr")?.let {
                 if (it.isNotBlank()) {
                     Log.d("", "Receipt info within TransactionNavigation $it")
-                    transactionEditViewModel.handleReceiptInfo(it.parseReceipt())
+                    CoroutineScope(Dispatchers.IO).launch {
+                        transactionEditViewModel.handleReceiptInfo(it.parseReceipt())
+                    }
                 }
             }
             backStackEntry.savedStateHandle["foo"] = true
