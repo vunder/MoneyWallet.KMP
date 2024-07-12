@@ -724,29 +724,39 @@ ${item.name}"""
                             categoryId = transaction.categoryId,
                             projectId = transaction.projectId,
                             isConfirmed = transaction.isConfirmed,
-                            memo = memoProcessor.processTemplates(transaction.memo, Date()),
+                            memo = memoProcessor.processTemplates(
+                                transaction.memo,
+                                transaction.nextPayDate
+                            ),
                             number = if (transaction.isGenerateNumber)
                                 getNextNumber(transaction.accountId)
                             else
                                 transaction.number,
                             contact = transaction.contact
-                        ).apply {
-                            if (transaction.otherTransactionId != null) {
-                                savedStateHandle["other-account"] =
-                                    database.scheduledTransactionDao.getOther(id)?.accountId
-                            }
-                        },
+                        ),
                         false
                     )
 
-                    val splits = database.scheduledTransactionDao.getSplits(transaction.id)
+                    if (transaction.otherTransactionId != null) {
+                        database.scheduledTransactionDao.getOther(id)?.let { other ->
+                            savedStateHandle["other-account"] = other.accountId
+                            savedStateHandle["other-amount"] = other.amount
+                        }
+                    }
+
+                    val splits = database.scheduledTransactionDao.getSplits(id)
                     val currency = database.currencyDao.getForAccount(transaction.accountId)
                         ?: Currency.UNKNOWN
                     currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
                     _splits.update {
                         splits.map {
                             splitDataModelFactory.from(
-                                it.apply { memo = memoProcessor.processTemplates(memo, Date()) },
+                                it.apply {
+                                    memo = memoProcessor.processTemplates(
+                                        memo,
+                                        transaction.nextPayDate
+                                    )
+                                },
                                 currency,
                                 SplitState.Add
                             )

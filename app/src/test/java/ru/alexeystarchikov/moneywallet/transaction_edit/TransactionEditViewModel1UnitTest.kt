@@ -4,6 +4,7 @@ import android.location.Location
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
@@ -14,18 +15,25 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
 import java.time.ZoneId
 import java.util.Calendar
+import java.util.Date
 import java.util.UUID
 
 class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest() {
@@ -396,7 +404,7 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
             every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
             every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
             every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
-            coEvery { receiptInfoServiceMock.login("1","1") } returns NetworkResult.Error()
+            coEvery { receiptInfoServiceMock.login("1", "1") } returns NetworkResult.Error()
 
             sut.handleReceiptInfo(ReceiptInfo.Success())
 
@@ -408,8 +416,18 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
             every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
             every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
             every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
-            coEvery { receiptInfoServiceMock.login(any<String>(),any<String>()) } returns NetworkResult.Success("123")
-            coEvery { receiptInfoServiceMock.getTicket("123", any<String>()) } returns NetworkResult.Error()
+            coEvery {
+                receiptInfoServiceMock.login(
+                    any<String>(),
+                    any<String>()
+                )
+            } returns NetworkResult.Success("123")
+            coEvery {
+                receiptInfoServiceMock.getTicket(
+                    "123",
+                    any<String>()
+                )
+            } returns NetworkResult.Error()
 
             sut.handleReceiptInfo(ReceiptInfo.Success())
 
@@ -421,8 +439,18 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
             every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
             every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
             every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
-            coEvery { receiptInfoServiceMock.login(any<String>(),any<String>()) } returns NetworkResult.Success("123")
-            coEvery { receiptInfoServiceMock.getTicket(any<String>(), any<String>()) } returns NetworkResult.Success("")
+            coEvery {
+                receiptInfoServiceMock.login(
+                    any<String>(),
+                    any<String>()
+                )
+            } returns NetworkResult.Success("123")
+            coEvery {
+                receiptInfoServiceMock.getTicket(
+                    any<String>(),
+                    any<String>()
+                )
+            } returns NetworkResult.Success("")
 
             sut.handleReceiptInfo(ReceiptInfo.Success())
 
@@ -434,13 +462,109 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
             every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
             every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
             every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
-            coEvery { receiptInfoServiceMock.login(any<String>(),any<String>()) } returns NetworkResult.Success("123")
-            coEvery { receiptInfoServiceMock.getTicket(any<String>(), any<String>()) } returns NetworkResult.Success("321")
-            coEvery { receiptInfoServiceMock.getReceipt("123","321") } returns NetworkResult.Error()
+            coEvery {
+                receiptInfoServiceMock.login(
+                    any<String>(),
+                    any<String>()
+                )
+            } returns NetworkResult.Success("123")
+            coEvery {
+                receiptInfoServiceMock.getTicket(
+                    any<String>(),
+                    any<String>()
+                )
+            } returns NetworkResult.Success("321")
+            coEvery {
+                receiptInfoServiceMock.getReceipt(
+                    "123",
+                    "321"
+                )
+            } returns NetworkResult.Error()
 
             sut.handleReceiptInfo(ReceiptInfo.Success())
 
             Assertions.assertInstanceOf(ReceiptScanStatus.GettingReceiptError::class.java, status)
+        }
+    }
+
+    @Nested
+    inner class EditAndExecute {
+        @BeforeEach
+        fun setup() {
+            every {
+                memoProcessorMock.processTemplates(
+                    any<String>(),
+                    any<Date>()
+                )
+            } answers { firstArg() }
+            every { scheduledTransactionDaoMock.getSplits(any<UUID>()) } returns emptyList()
+            every { currencyDaoMock.getForAccount(any<UUID>()) } returns Currency.UNKNOWN
+            every {
+                splitDataModelFactoryMock.from(
+                    any<ScheduledSplit>(),
+                    any(),
+                    any()
+                )
+            } answers {
+                SplitDataModel(
+                    thirdArg(),
+                    SplitUiModel(id = UUID.randomUUID(), amount = Amount.Unknown)
+                )
+            }
+        }
+
+        @Test
+        fun `should set transfer account and amount from the other transaction`() {
+            val id = UUID.randomUUID()
+            val otherId = UUID.randomUUID()
+            val otherAccountId = UUID.randomUUID()
+            coEvery { scheduledTransactionDaoMock.getItem(id) } returns ScheduledTransaction(
+                otherTransactionId = otherId
+            )
+            every { scheduledTransactionDaoMock.getOther(id) } returns ScheduledTransaction(
+                amount = BigDecimal(17.4),
+                accountId = otherAccountId
+            )
+
+            sut.editAndExecuteSchedule(id)
+
+            Assertions.assertEquals(otherAccountId, savedStateHandle["other-account"])
+            Assertions.assertEquals(BigDecimal(17.4), savedStateHandle["other-amount"])
+        }
+
+        @Test
+        fun `should process memo with nextPayDate`() {
+            val id = UUID.randomUUID()
+            val transaction = ScheduledTransaction(
+                nextPayDate = Calendar.getInstance().apply { set(2024, 5, 2, 15, 45, 12) }.time,
+                memo = "foo"
+            )
+            coEvery { scheduledTransactionDaoMock.getItem(id) } returns transaction
+
+            sut.editAndExecuteSchedule(id)
+
+            verify { memoProcessorMock.processTemplates(transaction.memo, transaction.nextPayDate) }
+        }
+
+        @Test
+        fun `should process splits memo with nextPayDate`() {
+            val id = UUID.randomUUID()
+            val transaction = ScheduledTransaction(
+                nextPayDate = Calendar.getInstance().apply { set(2024, 5, 2, 15, 45, 12) }.time,
+                memo = "foo"
+            )
+            coEvery { scheduledTransactionDaoMock.getItem(id) } returns transaction
+            every { scheduledTransactionDaoMock.getSplits(id) } returns listOf(
+                ScheduledSplit(memo = "s"),
+                ScheduledSplit(memo = "s"),
+                ScheduledSplit(memo = "s")
+            )
+
+            sut.editAndExecuteSchedule(id)
+
+            verify(exactly = 3) {
+                memoProcessorMock.processTemplates("s", transaction.nextPayDate)
+            }
         }
     }
 }
