@@ -15,7 +15,6 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -27,7 +26,6 @@ import kotlin.random.Random
 class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
     private lateinit var locationObserverMock: LocationObserver
     private lateinit var locationsFlow: MutableSharedFlow<Location>
-    private lateinit var memoProcessorMock: MemoProcessor
 
     private val sut: ScheduledTransactionEditViewModel get() = _sut as ScheduledTransactionEditViewModel
 
@@ -40,7 +38,6 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             every { locations } returns locationsFlow
         }
 
-        memoProcessorMock = mockk<MemoProcessor>()
         every { scheduledTransactionDaoMock.getSplits(any<UUID>()) } returns emptyList()
 
         _sut = ScheduledTransactionEditViewModel(
@@ -52,8 +49,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             categoryUiModelFactoryMock,
             splitDataModelFactoryMock,
             mockk<SystemContactsProvider>(),
-            mockk<ReceiptInfoServiceFactory>(),
-            memoProcessorMock
+            mockk<ReceiptInfoServiceFactory>()
         )
     }
 

@@ -18,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -26,9 +25,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
-import ru.alexeystarchikov.moneywallet.helpers.skip
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -59,7 +56,6 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     splitDataModelFactory: SplitDataModelFactory,
     contactsReader: SystemContactsProvider,
     receiptInfoServiceFactory: ReceiptInfoServiceFactory,
-    private val memoProcessor: MemoProcessor
 ) : TransactionEditViewModel1(
     savedStateHandle,
     database,
@@ -188,7 +184,6 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     fun setGenerateNumber(value: Boolean) = savedStateHandle.set("schedule-generate-number", value)
 
     override fun save() {
-        val mEditAndExecute = false
         val mTransactionId = (_id.value as? Id.ScheduledTransactionId)?.value ?: emptyGuid()
 
         database.runInTransaction {
@@ -196,63 +191,19 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 checkAutoCorrectAmount()
             }
 
-            val transactionId = saveScheduledTransaction(mTransactionId, mEditAndExecute)
+            val transactionId = saveScheduledTransaction(mTransactionId)
             saveScheduledSplits(transactionId)
 
-            val id = if (mEditAndExecute) mTransactionId else transactionId
             val scheduledTransaction =
-                database.scheduledTransactionDao[id] ?: return@runInTransaction
-            val otherScheduledTransaction = database.scheduledTransactionDao.getOther(id)
-            var scheduledSplits: MutableList<ScheduledSplit> = ArrayList()
-            if (mEditAndExecute) {
-                for ((_, amount1, projectId, categoryId, memo) in database.transactionDao.getSplits(
-                    transactionId
-                )) {
-                    val scheduledSplit = ScheduledSplit()
-                    scheduledSplit.amount = amount1
-                    scheduledSplit.categoryId = categoryId
-                    scheduledSplit.projectId = projectId
-                    scheduledSplit.memo = memo
-                    scheduledSplit.transactionId = mTransactionId
-                    scheduledSplits.add(scheduledSplit)
-                }
-                scheduledTransaction.skip(database, otherScheduledTransaction)
-            } else {
-                scheduledSplits = database.scheduledTransactionDao.getSplits(id).toMutableList()
-            }
+                database.scheduledTransactionDao[transactionId] ?: return@runInTransaction
+            val otherScheduledTransaction = database.scheduledTransactionDao.getOther(transactionId)
+            val scheduledSplits = database.scheduledTransactionDao.getSplits(transactionId)
 
             //Updating history
-            val editMode = if (mEditAndExecute)
-                ScheduleEditHistory.EditAndExecute
-            else if (mTransactionId.isNotEmpty())
+            val editMode = if (mTransactionId.isNotEmpty())
                 ScheduleEditHistory.Edit
             else
                 ScheduleEditHistory.Create
-            if (mEditAndExecute) {
-                database.transactionDao[transactionId]?.let { transaction ->
-                    scheduledTransaction.accountId = transaction.accountId
-                    scheduledTransaction.amount = transaction.amount
-                    scheduledTransaction.memo = transaction.memo
-                    scheduledTransaction.contact = transaction.contact
-                    scheduledTransaction.receiverId = transaction.receiverId
-                    scheduledTransaction.categoryId = transaction.categoryId
-                    scheduledTransaction.projectId = transaction.projectId
-                    scheduledTransaction.isConfirmed = transaction.isConfirmed
-                    scheduledTransaction.number = transaction.number
-                    if (otherScheduledTransaction != null && transaction.otherTransactionId != null)
-                        database.transactionDao[transaction.otherTransactionId!!]?.let { otherTransaction ->
-                            otherScheduledTransaction.accountId = otherTransaction.accountId
-                            otherScheduledTransaction.amount = otherTransaction.amount
-                            otherScheduledTransaction.memo = otherTransaction.memo
-                            otherScheduledTransaction.contact = otherTransaction.contact
-                            otherScheduledTransaction.receiverId = otherTransaction.receiverId
-                            otherScheduledTransaction.categoryId = otherTransaction.categoryId
-                            otherScheduledTransaction.projectId = otherTransaction.projectId
-                            otherScheduledTransaction.isConfirmed = otherTransaction.isConfirmed
-                            otherScheduledTransaction.number = otherTransaction.number
-                        }
-                }
-            }
             scheduledTransaction.updateHistory(
                 database,
                 otherScheduledTransaction,
@@ -260,15 +211,6 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 editMode,
                 increaseTime = false
             )
-            if (mEditAndExecute && scheduledTransaction.isNothingToExecute()) {
-                scheduledTransaction.updateHistory(
-                    database,
-                    otherScheduledTransaction,
-                    scheduledSplits,
-                    ScheduleEditHistory.NothingToExecute,
-                    increaseTime = true
-                )
-            }
         }
         discardChanges()
     }
@@ -284,8 +226,8 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         )
     }
 
-    private fun saveScheduledTransaction(id: UUID, editAndExecute: Boolean): UUID {
-        val scheduledTransaction = if (id.isNotEmpty() && !editAndExecute)
+    private fun saveScheduledTransaction(id: UUID): UUID {
+        val scheduledTransaction = if (id.isNotEmpty())
             database.scheduledTransactionDao[id]
         else
             ScheduledTransaction()
@@ -323,7 +265,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         var otherScheduledTransaction: ScheduledTransaction? = null
         if (_otherAccountId.value != null) {
             otherScheduledTransaction =
-                if (id.isNotEmpty() && !editAndExecute)
+                if (id.isNotEmpty())
                     database.scheduledTransactionDao.getOther(id) ?: ScheduledTransaction()
                 else
                     ScheduledTransaction()
@@ -456,9 +398,6 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         }
         savedStateHandle["receiver"] = transaction?.receiverId
         savedStateHandle["project"] = transaction?.projectId
-        /// TODO: For edit-and-execute only
-//                savedStateHandle["use-location"] =
-//                    transactionPreferenceAccessor.useLocationByDefault
         savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
         savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
         savedStateHandle["number"] = if (!duplicate && transaction != null)
