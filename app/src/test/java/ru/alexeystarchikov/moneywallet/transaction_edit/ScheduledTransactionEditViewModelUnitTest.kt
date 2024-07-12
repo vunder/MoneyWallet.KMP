@@ -15,6 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -49,7 +50,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             categoryUiModelFactoryMock,
             splitDataModelFactoryMock,
             mockk<SystemContactsProvider>(),
-            mockk<ReceiptInfoServiceFactory>()
+            mockk<ReceiptInfoServiceFactory>(),
+            mockk<MemoProcessor>()
         )
     }
 

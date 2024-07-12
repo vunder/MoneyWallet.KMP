@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
@@ -31,6 +32,7 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
     private lateinit var locationObserverMock: LocationObserver
     private lateinit var locationsFlow: MutableSharedFlow<Location>
     private lateinit var receiptInfoServiceMock: ReceiptInfoService
+    private lateinit var memoProcessorMock: MemoProcessor
 
     private val sut: TransactionEditViewModel1 get() = _sut as TransactionEditViewModel1
 
@@ -48,6 +50,8 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
             every { create() } returns receiptInfoServiceMock
         }
 
+        memoProcessorMock = mockk()
+
         _sut = TransactionEditViewModel1(
             savedStateHandle,
             databaseMock,
@@ -57,7 +61,8 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
             categoryUiModelFactoryMock,
             splitDataModelFactoryMock,
             mockk<SystemContactsProvider>(),
-            receiptInfoServiceFactory
+            receiptInfoServiceFactory,
+            memoProcessorMock
         )
     }
 

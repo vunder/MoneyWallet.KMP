@@ -111,6 +111,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             navArgument("scheduleRegular") {
                 type = NavType.BoolType
                 defaultValue = false
+            },
+            navArgument("editAndExecute") {
+                type = NavType.BoolType
+                defaultValue = false
             }
         )
     ) { backStackEntry ->
@@ -118,6 +122,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             backStackEntry.arguments?.getString("transactionId")?.toUUID() ?: emptyGuid()
         val schedule = backStackEntry.arguments?.getBoolean("schedule") ?: false
         val scheduleRegular = backStackEntry.arguments?.getBoolean("scheduleRegular") ?: false
+        val editAndExecute = backStackEntry.arguments?.getBoolean("editAndExecute") ?: false
 
         val transactionEditViewModel = if (schedule)
             hiltViewModel<ScheduledTransactionEditViewModel>(backStackEntry).apply {
@@ -125,11 +130,14 @@ fun NavGraphBuilder.transactionEditNavigation(
                     scheduleRegularTransaction(transactionId)
             }
         else
-            hiltViewModel<TransactionEditViewModel1>(backStackEntry)
+            hiltViewModel<TransactionEditViewModel1>(backStackEntry).apply {
+                if (editAndExecute)
+                    editAndExecuteSchedule(transactionId)
+            }
         val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
         val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(rootEntry)
 
-        if (!scheduleRegular)
+        if (!scheduleRegular && !editAndExecute)
             transactionEditViewModel.setId(transactionId)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {

@@ -17,6 +17,9 @@ sealed interface Id: Parcelable {
 
     @Parcelize
     data class ScheduleRegularTransaction(val value: UUID) : Id
+
+    @Parcelize
+    data class EditAndExecuteScheduleId(val value: UUID) : Id
 }
 
 fun Id.isNotEmpty() =

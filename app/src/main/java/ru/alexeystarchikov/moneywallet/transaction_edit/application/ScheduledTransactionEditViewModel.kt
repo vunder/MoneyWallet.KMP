@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -56,6 +57,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     splitDataModelFactory: SplitDataModelFactory,
     contactsReader: SystemContactsProvider,
     receiptInfoServiceFactory: ReceiptInfoServiceFactory,
+    memoProcessor: MemoProcessor
 ) : TransactionEditViewModel1(
     savedStateHandle,
     database,
@@ -65,7 +67,8 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     categoryUiModelFactory,
     splitDataModelFactory,
     contactsReader,
-    receiptInfoServiceFactory
+    receiptInfoServiceFactory,
+    memoProcessor
 ) {
     private val _scheduleType = savedStateHandle.getStateFlow("schedule-type", ScheduleType.Once)
     private val _repeatPeriod = savedStateHandle.getStateFlow<Int?>("schedule-repeat-period", null)

@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
@@ -64,6 +65,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.time.ZoneId
+import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.min
@@ -79,7 +81,8 @@ open class TransactionEditViewModel1 @Inject constructor(
     categoryUiModelFactory: CategoryUiModelFactory,
     splitDataModelFactory: SplitDataModelFactory,
     contactsReader: SystemContactsProvider,
-    private val receiptInfoServiceFactory: ReceiptInfoServiceFactory
+    private val receiptInfoServiceFactory: ReceiptInfoServiceFactory,
+    private val memoProcessor: MemoProcessor
 ) : TransactionEditViewModelBase(
     savedStateHandle,
     database,
@@ -108,6 +111,10 @@ open class TransactionEditViewModel1 @Inject constructor(
 
     override fun setId(value: UUID) {
         savedStateHandle["id"] = Id.TransactionId(value)
+    }
+
+    fun editAndExecuteSchedule(id: UUID) {
+        savedStateHandle["id"] = Id.EditAndExecuteScheduleId(id)
     }
 
     /**
@@ -650,30 +657,6 @@ ${item.name}"""
         else
             ""
         savedStateHandle["contact"] = transaction?.contact ?: ""
-        if (transaction != null) {
-            val splits = database.transactionDao.getSplits(transaction.id)
-            val currency = database.currencyDao.getForAccount(transaction.accountId)
-                ?: Currency.UNKNOWN
-            currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
-            _splits.update {
-                splits.map {
-                    splitDataModelFactory.from(
-                        it,
-                        currency,
-                        if (duplicate) SplitState.Add else SplitState.NoChanges
-                    )
-                }
-            }
-            savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
-            if (!duplicate) {
-                savedStateHandle["location-data"] =
-                    database.transactionDao.getLocation(transaction.id)
-                        ?.let { LocationData.from(it) }
-                        ?: LocationData.NoLocation
-
-                savedStateHandle["images"] = readImages(transaction.id)
-            }
-        }
     }
 
     init {
@@ -695,8 +678,81 @@ ${item.name}"""
                         ?: LocalDateTime.now()
                 else
                     LocalDateTime.now()
+
                 fillFieldsFromTransaction(transaction, duplicate)
+
+                if (transaction != null) {
+                    val splits = database.transactionDao.getSplits(transaction.id)
+                    val currency = database.currencyDao.getForAccount(transaction.accountId)
+                        ?: Currency.UNKNOWN
+                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                    _splits.update {
+                        splits.map {
+                            splitDataModelFactory.from(
+                                it,
+                                currency,
+                                if (duplicate) SplitState.Add else SplitState.NoChanges
+                            )
+                        }
+                    }
+                    savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
+                    if (!duplicate) {
+                        savedStateHandle["location-data"] =
+                            database.transactionDao.getLocation(transaction.id)
+                                ?.let { LocationData.from(it) }
+                                ?: LocationData.NoLocation
+
+                        savedStateHandle["images"] = readImages(transaction.id)
+                    }
+                }
             }
+        }
+
+        viewModelScope.launch {
+            _id.map { (it as? Id.EditAndExecuteScheduleId)?.value }
+                .filterNotNull()
+                .collect { id ->
+                    val transaction = database.scheduledTransactionDao.getItem(id)!!
+
+                    savedStateHandle["date"] = LocalDateTime.now()
+
+                    fillFieldsFromTransaction(
+                        Transaction(
+                            receiverId = transaction.receiverId,
+                            accountId = transaction.accountId,
+                            amount = transaction.amount,
+                            categoryId = transaction.categoryId,
+                            projectId = transaction.projectId,
+                            isConfirmed = transaction.isConfirmed,
+                            memo = memoProcessor.processTemplates(transaction.memo, Date()),
+                            number = if (transaction.isGenerateNumber)
+                                getNextNumber(transaction.accountId)
+                            else
+                                transaction.number,
+                            contact = transaction.contact
+                        ).apply {
+                            if (transaction.otherTransactionId != null) {
+                                savedStateHandle["other-account"] =
+                                    database.scheduledTransactionDao.getOther(id)?.accountId
+                            }
+                        },
+                        false
+                    )
+
+                    val splits = database.scheduledTransactionDao.getSplits(transaction.id)
+                    val currency = database.currencyDao.getForAccount(transaction.accountId)
+                        ?: Currency.UNKNOWN
+                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                    _splits.update {
+                        splits.map {
+                            splitDataModelFactory.from(
+                                it.apply { memo = memoProcessor.processTemplates(memo, Date()) },
+                                currency,
+                                SplitState.Add
+                            )
+                        }
+                    }
+                }
         }
 
         viewModelScope.launch {
@@ -737,7 +793,7 @@ ${item.name}"""
             _locationData.collect { Log.d("TransactionEditViewModel1", "LocationData=$it") }
         }
 
-        eventsReceiver.subscribe<ReceiptInfo.Success>() {
+        eventsReceiver.subscribe<ReceiptInfo.Success> {
             GlobalBus.dropEvent(it.javaClass)
             Log.d("", "Receipt info within TransactionEditViewModel1 $it")
             handleReceiptInfo(it)
