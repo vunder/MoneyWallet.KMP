@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsN
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.transactionEditNavigation
 import ru.alexeystarchikov.moneywallet.transactions.presentation.transactionsNavigation
@@ -145,5 +146,7 @@ fun MainNavigation(
         calendarNavigation(navController)
 
         loanCalculatorNavigation(navController)
+
+        scheduledTransactionsHistoryNavigation(navController)
     }
 }
