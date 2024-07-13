@@ -15,37 +15,23 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.kizitonwose.calendar.core.nextMonth
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
-import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.ChartContent
-import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.OptionsContent
+import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
+import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.ChartSection
+import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.OptionsSection
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import ru.alexeystarchikov.moneywallet.viewModels.LoanCalculatorViewModel
 import java.text.DecimalFormat
 import java.text.NumberFormat
-import java.time.YearMonth
 import java.util.Locale
 
 @AndroidEntryPoint
@@ -83,13 +69,16 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                 ) {
                     OptionsSection(
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .fillMaxWidth(),
+                        viewModel = viewModel,
+                        formatValue = { formatter.format(it) }
                     )
 
                     ChartSection(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .weight(1f)
+                            .weight(1f),
+                        viewModel = viewModel
                     )
                 }
             else
@@ -102,122 +91,21 @@ class LoanCalculatorActivity : ComposableActivityBase() {
                     OptionsSection(
                         modifier = Modifier
                             .fillMaxHeight()
-                            .weight(1f)
+                            .weight(1f),
+                        viewModel = viewModel,
+                        formatValue = { formatter.format(it) }
                     )
 
                     ChartSection(
                         modifier = Modifier
                             .fillMaxHeight()
-                            .weight(2f)
+                            .weight(2f),
+                        viewModel = viewModel
                     )
                 }
         }
     }
 
-    @Composable
-    fun OptionsSection(modifier: Modifier = Modifier) {
-        var loan by remember {
-            mutableStateOf(
-                TextFieldValue(
-                    if (viewModel.getAmount() > 1e-6)
-                        formatter.format(viewModel.getAmount())
-                    else
-                        ""
-                )
-            )
-        }
-        var months by remember {
-            mutableStateOf(
-                if (viewModel.getMonths() > 0)
-                    viewModel.getMonths().toString()
-                else
-                    ""
-            )
-        }
-        var percent by remember {
-            mutableStateOf(
-                if (viewModel.getPercent() > 0)
-                    viewModel.getPercent().toString()
-                else
-                    ""
-            )
-        }
-
-        val currency by viewModel.mainCurrency.collectAsState()
-        val payment by viewModel.payment.collectAsState()
-        val price by viewModel.price.collectAsState()
-        val paymentText = remember(currency, payment) {
-            currency.amountToText(payment)
-        }
-        val priceText = remember(currency, price) {
-            currency.amountToText(price)
-        }
-
-        OptionsContent(
-            loan,
-            { field ->
-                var formattedString = field.text
-                try {
-                    val originalString = formattedString.trimValue()
-                    val value = originalString.toDouble()
-                    formattedString = formatter.format(value)
-                } catch (nfe: java.lang.NumberFormatException) {
-                    nfe.printStackTrace()
-                }
-
-                //setting text after format to EditText
-                loan = TextFieldValue(
-                    text = formattedString,
-                    selection = TextRange(field.selection.start + (formattedString.length - field.text.length))
-                )
-
-                if (formattedString.isNotEmpty())
-                    try {
-                        viewModel.setLoadAmount(formattedString.trimValue().toDouble())
-                    } catch (exception: NumberFormatException) {
-                        exception.printStackTrace()
-                    }
-            },
-            months,
-            { text ->
-                months = text
-                if (text.isNotEmpty())
-                    try {
-                        viewModel.setMonths(text.toInt())
-                    } catch (exception: NumberFormatException) {
-                        exception.printStackTrace()
-                    }
-            },
-            percent,
-            { text ->
-                percent = text
-                if (text.isNotEmpty())
-                    try {
-                        viewModel.setYearlyPercent(text.toDouble())
-                    } catch (exception: NumberFormatException) {
-                        exception.printStackTrace()
-                    }
-            },
-            paymentText,
-            priceText,
-            modifier = modifier
-        )
-    }
-
-    @Composable
-    fun ChartSection(modifier: Modifier = Modifier) {
-        val chartData by viewModel.chartData.collectAsState()
-
-        ChartContent(
-            entries = chartData,
-            modifier = modifier
-        )
-    }
-
-    private fun String.trimValue() = this
-        .replace(",".toRegex(), "")
-        .replace(" ".toRegex(), "")
-        .replace(" ".toRegex(), "")
 
     companion object {
         fun newIntent(packageContext: Context?): Intent {

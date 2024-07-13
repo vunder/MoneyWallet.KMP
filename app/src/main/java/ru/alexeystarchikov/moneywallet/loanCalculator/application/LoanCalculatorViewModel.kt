@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.viewModels
+package ru.alexeystarchikov.moneywallet.loanCalculator.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
