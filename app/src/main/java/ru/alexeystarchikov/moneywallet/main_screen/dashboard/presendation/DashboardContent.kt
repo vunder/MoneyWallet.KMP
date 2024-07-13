@@ -31,7 +31,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -41,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
@@ -65,12 +63,12 @@ fun DashboardContent(
     onAddTransaction: () -> Unit,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
+    editAndExecuteSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
     postponeSchedule: (UUID, Date) -> Unit,
     onScheduleClick: (UUID) -> Unit,
     onBudgetClick: (UUID) -> Unit
 ) {
-    val localContext = LocalContext.current
     var noAccountsDialog by remember { mutableStateOf(false) }
     if (noAccountsDialog) {
         NoAccountsDialog { noAccountsDialog = false }
@@ -176,11 +174,7 @@ fun DashboardContent(
                     icon = Icons.Default.Edit,
                     text = stringResource(id = R.string.schedule_edit_and_execute),
                     onClick = {
-                        val transactionIntent = TransactionActivity.newScheduleExecuteIntent(
-                            localContext,
-                            contextMenuSchedule.id
-                        )
-                        localContext.startActivity(transactionIntent)
+                        editAndExecuteSchedule(contextMenuSchedule.id)
                         contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
@@ -311,6 +305,7 @@ private fun PreviewDashboardScreen() {
             onAddTransaction = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},
+            editAndExecuteSchedule = {},
             skipSchedule = {},
             postponeSchedule = { _, _ -> },
             onScheduleClick = {},

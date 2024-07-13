@@ -275,6 +275,11 @@ fun MainScreen(
                                 ScheduledTransactionHistoryActivity.newIntent(localContext, it)
                             )
                         },
+                        onEditAndExecuteSchedule = {
+                            navController.navigate(
+                                TransactionEditScreen.EditorScreen.editAndExecuteSchedule(it)
+                            )
+                        },
                         onBudgetClick = { navController.navigate(Screen.BudgetDetails.details(it)) }
                     )
 
@@ -319,6 +324,11 @@ fun MainScreen(
                         onEditSchedule = {
                             navController.navigate(
                                 TransactionEditScreen.EditorScreen.editSchedule(it)
+                            )
+                        },
+                        onEditAndExecuteSchedule = {
+                            navController.navigate(
+                                TransactionEditScreen.EditorScreen.editAndExecuteSchedule(it)
                             )
                         },
                         onDuplicateSchedule = {

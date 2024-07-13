@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleExecutionDialog
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleSkipDialog
@@ -62,6 +61,7 @@ fun ScheduleContent(
     hasNoAccounts: () -> Boolean,
     onAddSchedule: () -> Unit,
     onEditSchedule: (UUID) -> Unit,
+    onEditAndExecuteSchedule: (UUID) -> Unit,
     onDuplicateSchedule: (UUID) -> Unit,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
@@ -194,11 +194,7 @@ fun ScheduleContent(
                     icon = Icons.Default.Edit,
                     text = stringResource(id = R.string.schedule_edit_and_execute),
                     onClick = {
-                        val transactionIntent = TransactionActivity.newScheduleExecuteIntent(
-                            localContext,
-                            contextMenuSchedule.id
-                        )
-                        localContext.startActivity(transactionIntent)
+                        onEditAndExecuteSchedule(contextMenuSchedule.id)
                         contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
@@ -310,6 +306,7 @@ private fun PreviewScheduleContentScreen() {
             hasNoAccounts = { false },
             onAddSchedule = {},
             onEditSchedule = {},
+            onEditAndExecuteSchedule = {},
             onDuplicateSchedule = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},
