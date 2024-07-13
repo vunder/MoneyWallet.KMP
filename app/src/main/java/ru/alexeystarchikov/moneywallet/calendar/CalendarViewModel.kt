@@ -122,4 +122,6 @@ class CalendarViewModel @Inject constructor(
                 _currentMonthFlow.update { event.value }
         }
     }
+
+    fun noAccounts() = !database.accountDao.hasItems()
 }
