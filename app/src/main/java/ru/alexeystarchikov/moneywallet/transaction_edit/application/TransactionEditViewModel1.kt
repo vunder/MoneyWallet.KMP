@@ -665,7 +665,7 @@ open class TransactionEditViewModel1 @Inject constructor(
             return
         }
         val receipt = (receiptResult as NetworkResult.Success).data
-        if (receipt.items == null) {
+        if (receipt.items.isEmpty()) {// receipt.items == null) {
             _receiptScanState.emit(ReceiptScanStatus.ReceiptNoDataError)
             return
         }
