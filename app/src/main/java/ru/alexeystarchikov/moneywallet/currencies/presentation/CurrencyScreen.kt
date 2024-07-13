@@ -42,8 +42,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentList
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.AutoCompleteTextField
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
 import kotlin.math.max
 
@@ -51,7 +53,7 @@ import kotlin.math.max
 fun CurrencyScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState,
-    currencies: State<PersistentList<CurrencyInfo>>,
+    currencies: State<ImmutableList<CurrencyInfo>>,
     name: State<String>,
     onNameChange: (String) -> Unit,
     isoCode: State<String>,

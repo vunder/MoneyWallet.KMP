@@ -44,7 +44,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
-import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -191,9 +190,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.title_activity_currencies)) },
                                 onClick = {
                                     menuExpanded = false
-                                    val currenciesIntent =
-                                        Intent(localContext, CurrencyListActivity::class.java)
-                                    localContext.startActivity(currenciesIntent)
+                                    navController.navigate("currencies")
                                 }
                             )
                             DropdownMenuItem(

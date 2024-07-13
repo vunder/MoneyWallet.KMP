@@ -12,7 +12,7 @@ import androidx.compose.runtime.setValue
 import com.kizitonwose.calendar.compose.CalendarState
 import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.core.DayPosition
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import java.time.LocalDate
 import java.time.YearMonth
@@ -20,7 +20,7 @@ import java.time.YearMonth
 @Composable
 fun CalendarContent(
     calendarState: CalendarState,
-    infos: State<Map<LocalDate, PersistentList<Int>>>,
+    infos: State<Map<LocalDate, ImmutableList<Int>>>,
     onMonthChange:(YearMonth)->Unit,
     onSelectedDateChange: (LocalDate) -> Unit
 ) {

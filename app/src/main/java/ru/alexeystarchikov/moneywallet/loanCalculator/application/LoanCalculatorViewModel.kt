@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kizitonwose.calendar.core.nextMonth
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -33,7 +34,7 @@ class LoanCalculatorViewModel @Inject constructor(
 
     private val _paymentFlow = MutableStateFlow<BigDecimal?>(null)
     private val _priceFlow = MutableStateFlow<BigDecimal?>(null)
-    private val _chartFlow = MutableStateFlow<PersistentList<LoanData>>(persistentListOf())
+    private val _chartFlow = MutableStateFlow<ImmutableList<LoanData>>(persistentListOf())
 
     val mainCurrency = database.currencyRepo.mainCurrency
         .onEach { it.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals) }

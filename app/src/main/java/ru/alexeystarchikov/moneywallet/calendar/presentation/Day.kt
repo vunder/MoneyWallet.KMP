@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.DayPosition
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import kotlin.math.min
 
@@ -33,7 +33,7 @@ fun Day(
     isToday: Boolean,
     todayColor: Color,
     dayTextColor: Color,
-    infoProvider: () -> PersistentList<Int>,
+    infoProvider: () -> ImmutableList<Int>,
     onClick: (CalendarDay) -> Unit
 ) {
     val c0 = customColors.colorAccentLight

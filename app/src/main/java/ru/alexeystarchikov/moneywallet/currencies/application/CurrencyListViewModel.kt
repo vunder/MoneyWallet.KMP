@@ -99,7 +99,7 @@ class CurrencyListViewModel @Inject constructor(
         get() = database.currencyRepo.mainCurrency
 
     fun getAccountsWithCurrency(currencyId: UUID) =
-        database.accountDao.getAccountsWithCurrency(currencyId)
+        database.accountDao.getAccountsWithCurrency(currencyId).map { it.name }
 
     fun refreshCurrencyRate(currency: CurrencyModel) {
         viewModelScope.launch {
@@ -116,14 +116,15 @@ class CurrencyListViewModel @Inject constructor(
                     _rateUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
                 }
                 .onStart { _rateUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
-                .collect {rateInfo ->
+                .collect { rateInfo ->
                     if (rateInfo == null || rateInfo.code.isBlank()) {
                         _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
                     } else {
                         val currentCalendar = Calendar.getInstance(Locale.getDefault())
                             .apply { timeInMillis = rateInfo.updateTime }
 
-                        val lastUpdateDate = latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
+                        val lastUpdateDate =
+                            latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
 
                         if (lastUpdateDate != null && lastUpdateDate < currentCalendar.time) {
                             val rate = CurrencyRate(
@@ -134,6 +135,7 @@ class CurrencyListViewModel @Inject constructor(
                             database.currencyRateDao.add(rate)
                             GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
                             _rateUpdateEventFlow.update { RateUpdateEvent.Updated() }
+                            dashboardStorage.reset()
                         }
                     }
                 }
@@ -179,6 +181,8 @@ class CurrencyListViewModel @Inject constructor(
                 currency.isMain = true
                 database.currencyDao.update(currency)
             }
+
+            dashboardStorage.reset()
         }
     }
 
@@ -186,6 +190,9 @@ class CurrencyListViewModel @Inject constructor(
         val currency = database.currencyDao[currencyId]!!
         database.currencyRateDao.removeRates(currency.id)
         database.currencyDao.remove(currency)
+        viewModelScope.launch {
+            dashboardStorage.reset()
+        }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -212,10 +219,15 @@ class CurrencyListViewModel @Inject constructor(
                     _currenciesUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
                 }
                 .onStart { _currenciesUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
-                .onCompletion { _currenciesUpdateEventFlow.update { RateUpdateEvent.Updated(updated) } }
+                .onCompletion {
+                    _currenciesUpdateEventFlow.update { RateUpdateEvent.Updated(updated) }
+                    if (updated > 0)
+                        dashboardStorage.reset()
+                }
                 .collect { rateInfo ->
                     list.firstOrNull { it.isoCode == rateInfo.code }?.let { currency ->
-                        val lastUpdateDate = latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
+                        val lastUpdateDate =
+                            latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
                         if (lastUpdateDate != null && lastUpdateDate < Date()) {
                             ++updated
                             val calendar = Calendar.getInstance(Locale.getDefault())

@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.calendar.calendarNavigation
 import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
+import ru.alexeystarchikov.moneywallet.currencies.currenciesNavigation
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.loanCalculator.loanCalculatorNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
@@ -148,5 +149,7 @@ fun MainNavigation(
         loanCalculatorNavigation(navController)
 
         scheduledTransactionsHistoryNavigation(navController)
+
+        currenciesNavigation(navController)
     }
 }
