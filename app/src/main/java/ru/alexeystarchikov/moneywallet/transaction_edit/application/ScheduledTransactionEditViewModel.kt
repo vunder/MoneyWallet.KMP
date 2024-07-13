@@ -187,14 +187,14 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     fun setGenerateNumber(value: Boolean) = savedStateHandle.set("schedule-generate-number", value)
 
     override fun save() {
-        val mTransactionId = (_id.value as? Id.ScheduledTransactionId)?.value ?: emptyGuid()
+        val id = (_id.value as? Id.ScheduledTransactionId)?.value ?: emptyGuid()
 
         database.runInTransaction {
             if (transactionPreferenceAccessor.autoCorrectAmount) {
                 checkAutoCorrectAmount()
             }
 
-            val transactionId = saveScheduledTransaction(mTransactionId)
+            val transactionId = saveScheduledTransaction(id)
             saveScheduledSplits(transactionId)
 
             val scheduledTransaction =
@@ -203,10 +203,10 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             val scheduledSplits = database.scheduledTransactionDao.getSplits(transactionId)
 
             //Updating history
-            val editMode = if (mTransactionId.isNotEmpty())
-                ScheduleEditHistory.Edit
-            else
+            val editMode = if (id.isEmpty())
                 ScheduleEditHistory.Create
+            else
+                ScheduleEditHistory.Edit
             scheduledTransaction.updateHistory(
                 database,
                 otherScheduledTransaction,
