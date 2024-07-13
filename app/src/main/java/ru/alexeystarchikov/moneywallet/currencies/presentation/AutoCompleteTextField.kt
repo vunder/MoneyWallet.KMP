@@ -99,7 +99,7 @@ fun <T> AutoCompleteTextField(
                 }
                 if (hasClear) {
                     IconButton(
-                        modifier = Modifier.menuAnchor(MenuAnchorType.SecondaryEditable),
+                        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable),
                         onClick = { onValueChange("") }
                     ) {
                         Icon(Icons.Default.Clear, null)
