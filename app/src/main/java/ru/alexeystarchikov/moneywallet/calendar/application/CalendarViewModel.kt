@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.calendar
+package ru.alexeystarchikov.moneywallet.calendar.application
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase

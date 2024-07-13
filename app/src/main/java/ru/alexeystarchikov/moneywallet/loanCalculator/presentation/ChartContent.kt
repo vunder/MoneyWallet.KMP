@@ -1,16 +1,22 @@
 package ru.alexeystarchikov.moneywallet.loanCalculator.presentation
 
 import android.graphics.Color
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.viewinterop.AndroidView
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
+import com.kizitonwose.calendar.core.nextMonth
 import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.time.YearMonth
 
 @Composable
 fun ChartContent(
@@ -63,4 +69,18 @@ fun ChartContent(
             chart.invalidate()
         }
     )
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewChartContent() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        ChartContent(
+            entries = persistentListOf(
+                LoanData(0, YearMonth.now(), 10.0, 1000.0, 1000.0, 0.0),
+                LoanData(1, YearMonth.now().nextMonth, 10.0, 900.0, 1000.0, 50.0),
+                LoanData(2, YearMonth.now().nextMonth, 10.0, 800.0, 1000.0, 100.0),
+            )
+        )
+    }
 }

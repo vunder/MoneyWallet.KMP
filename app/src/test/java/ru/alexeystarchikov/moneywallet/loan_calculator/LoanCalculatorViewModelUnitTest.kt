@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.viewModels
+package ru.alexeystarchikov.moneywallet.loan_calculator
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import io.mockk.every
@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 @ExperimentalCoroutinesApi
