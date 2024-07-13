@@ -36,7 +36,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
@@ -52,7 +53,7 @@ fun <T> SettingsMultipleSelector(
     name: String,
     description: String? = null,
     items: PersistentMap<T, String>,
-    selected: PersistentList<T>,
+    selected: ImmutableList<T>,
     enabled: Boolean = true,
     onSave: (List<T>) -> Unit
 ) {
@@ -121,8 +122,8 @@ fun <T> SettingsMultipleSelector(
 @Composable
 private fun <T> MultipleSelectDialog(
     title: String,
-    items: PersistentMap<T, String>,
-    values: PersistentList<T>,
+    items: ImmutableMap<T, String>,
+    values: ImmutableList<T>,
     onSelect: (List<T>) -> Unit,
     onDismiss: () -> Unit
 ) {

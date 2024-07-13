@@ -12,7 +12,7 @@ import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import com.kizitonwose.calendar.core.nextMonth
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -20,7 +20,7 @@ import java.time.YearMonth
 
 @Composable
 fun ChartContent(
-    entries: PersistentList<LoanData>,
+    entries: ImmutableList<LoanData>,
     modifier: Modifier = Modifier
 ) {
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()

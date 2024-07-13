@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.currencies.presentation
+package ru.alexeystarchikov.moneywallet.presentation
 
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onKeyEvent
+import kotlinx.collections.immutable.ImmutableList
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,7 +31,7 @@ fun <T> AutoCompleteTextField(
     label: String,
     value: State<String>,
     onValueChange: (String) -> Unit,
-    suggestions: List<T>,
+    suggestions: ImmutableList<T>,
     onQuery: (T) -> Boolean,
     modifier: Modifier = Modifier,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,

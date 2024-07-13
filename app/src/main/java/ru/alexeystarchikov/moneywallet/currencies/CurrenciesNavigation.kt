@@ -1,35 +1,32 @@
-package ru.alexeystarchikov.moneywallet.currencies.presentation
+package ru.alexeystarchikov.moneywallet.currencies
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavHostController
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import ru.alexeystarchikov.moneywallet.currencies.Screen
+import androidx.navigation.navigation
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
+import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyEditScreen
+import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyListScreen
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 
-@Composable
-fun CurrenciesNavigation(
-    viewModel: CurrencyListViewModel,
-    modifier: Modifier = Modifier,
-    navController: NavHostController
-) {
-    NavHost(
-        modifier = modifier,
-        navController = navController,
-        startDestination = Screen.CurrenciesScreen.route
-    ) {
-        composable(route = Screen.CurrenciesScreen.route) {
-            CurrencyListScreen(viewModel) {
-                navController.navigate(Screen.CurrencyEditScreen.withArgs(it.asString()))
-            }
+fun NavGraphBuilder.currenciesNavigation(navController: NavController) {
+    navigation(route = "currencies", startDestination = Screen.CurrenciesScreen.route) {
+        composable(route = Screen.CurrenciesScreen.route) { backStackEntry ->
+            val viewModel = hiltViewModel<CurrencyListViewModel>(backStackEntry)
+
+            CurrencyListScreen(
+                viewModel = viewModel,
+                onCurrencyEdit = {
+                    navController.navigate(Screen.CurrencyEditScreen.withArgs(it.asString()))
+                },
+                onGoBack = { navController.navigateUp() }
+            )
         }
 
         composable(
@@ -49,7 +46,7 @@ fun CurrenciesNavigation(
 
             CurrencyEditScreen(
                 viewModel = currencyViewModel,
-                onGoBack = { navController.popBackStack() }
+                onGoBack = { navController.navigateUp() }
             )
         }
     }
