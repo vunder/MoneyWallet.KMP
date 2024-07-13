@@ -458,7 +458,7 @@ open class TransactionEditViewModel1 @Inject constructor(
                 database.transactionDao.update(transaction)
             }
             processTransactionTags(otherTransaction.id)
-        } else if (editMode.value) {// && !mEditAndExecute) { ///TODO: mEditAndExecute
+        } else if (editMode.value) {
             transaction.otherTransactionId = null
             database.transactionDao.update(transaction)
         }
