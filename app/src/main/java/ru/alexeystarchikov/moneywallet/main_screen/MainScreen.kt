@@ -44,7 +44,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
-import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
 import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
@@ -225,9 +224,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.calendar_view_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    val calendarIntent =
-                                        Intent(localContext, CalendarViewActivity::class.java)
-                                    localContext.startActivity(calendarIntent)
+                                    navController.navigate("calendar")
                                 }
                             )
                             DropdownMenuItem(
