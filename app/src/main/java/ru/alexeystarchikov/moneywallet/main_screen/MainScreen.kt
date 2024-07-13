@@ -45,7 +45,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
-import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsAndGroupsScreen
@@ -215,9 +214,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.loan_calculator_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    val loanCalculatorIntent =
-                                        LoanCalculatorActivity.newIntent(localContext)
-                                    localContext.startActivity(loanCalculatorIntent)
+                                    navController.navigate("loan-calculator")
                                 }
                             )
                             DropdownMenuItem(
