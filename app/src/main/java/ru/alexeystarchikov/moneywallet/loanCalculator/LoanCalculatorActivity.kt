@@ -214,33 +214,6 @@ class LoanCalculatorActivity : ComposableActivityBase() {
         )
     }
 
-    @Preview
-    @Composable
-    fun OptionsContentPreview() {
-        OptionsContent(
-            loanAmount = TextFieldValue("3 200 000"),
-            onLoanAmountTextChange = {},
-            monthsText = "240",
-            onMonthTextChange = {},
-            percentText = "5.6",
-            onPercentTextChange = {},
-            paymentText = "$21 832.05",
-            priceText = "$2 039 692.21"
-        )
-    }
-
-    @Preview
-    @Composable
-    fun ChartContentPreview() {
-        ChartContent(
-            entries = persistentListOf(
-                LoanData(0, YearMonth.now(), 10.0, 1000.0, 1000.0, 0.0),
-                LoanData(1, YearMonth.now().nextMonth, 10.0, 900.0, 1000.0, 50.0),
-                LoanData(2, YearMonth.now().nextMonth, 10.0, 800.0, 1000.0, 100.0),
-            )
-        )
-    }
-
     private fun String.trimValue() = this
         .replace(",".toRegex(), "")
         .replace(" ".toRegex(), "")

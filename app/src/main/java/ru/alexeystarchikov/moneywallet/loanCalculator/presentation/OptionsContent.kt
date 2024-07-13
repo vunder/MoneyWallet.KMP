@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.loanCalculator.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,8 +18,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun OptionsContent(
@@ -115,5 +118,22 @@ fun OptionsContent(
                 )
             }
         }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewOptionsContent() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        OptionsContent(
+            loanAmount = TextFieldValue("3 200 000"),
+            onLoanAmountTextChange = {},
+            monthsText = "240",
+            onMonthTextChange = {},
+            percentText = "5.6",
+            onPercentTextChange = {},
+            paymentText = "$21 832.05",
+            priceText = "$2 039 692.21"
+        )
     }
 }

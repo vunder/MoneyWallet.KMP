@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
-import ru.alexeystarchikov.moneywallet.calendar.CalendarViewModel
+import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import java.time.LocalDate
