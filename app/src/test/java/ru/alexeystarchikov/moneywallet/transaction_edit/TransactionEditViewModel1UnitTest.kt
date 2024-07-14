@@ -1,130 +1,76 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import android.location.Location
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import androidx.lifecycle.SavedStateHandle
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import io.mockk.verify
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.Rule
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.TagDao
-import ru.alexeystarchikov.moneywallet.dao.TransactionDao
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
-import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoService
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
+import java.time.ZoneId
+import java.util.Calendar
+import java.util.Date
 import java.util.UUID
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class TransactionEditViewModel1UnitTest {
-    private lateinit var savedStateHandle: SavedStateHandle
-    private lateinit var transactionPreferenceAccessorMock: TransactionPreferenceAccessor
-    private lateinit var appPreferenceAccessorMock: ApplicationPreferenceAccessor
-    private lateinit var memoProcessorMock: MemoProcessor
+class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest() {
     private lateinit var locationObserverMock: LocationObserver
     private lateinit var locationsFlow: MutableSharedFlow<Location>
-    private lateinit var categoryUiModelFactoryMock: CategoryUiModelFactory
-    private lateinit var accountDaoMock: AccountDao
-    private lateinit var tagDaoMock: TagDao
-    private lateinit var transactionDaoMock: TransactionDao
-    private lateinit var currencyDaoMock: CurrencyDao
-    private lateinit var splitDataModelFactoryMock: SplitDataModelFactory
+    private lateinit var receiptInfoServiceMock: ReceiptInfoService
+    private lateinit var memoProcessorMock: MemoProcessor
 
-    private lateinit var sut: TransactionEditViewModel1
-
-    @get:Rule
-    var rule = InstantTaskExecutorRule()
-
-    private val testDispatcher = UnconfinedTestDispatcher()
+    private val sut: TransactionEditViewModel1 get() = _sut as TransactionEditViewModel1
 
     @BeforeEach
-    fun setup() {
-        Dispatchers.setMain(testDispatcher)
-
-        savedStateHandle = SavedStateHandle()
-        transactionPreferenceAccessorMock = mockk<TransactionPreferenceAccessor> {
-            every { useContacts } returns true
-            every { useLocationByDefault } returns true
-            every { generateTransactionNumber } returns false
-            every { fieldsOrderFlow } returns flowOf(emptyList())
-            every { fieldsOrder } returns emptyList()
-        }
-        appPreferenceAccessorMock = mockk<ApplicationPreferenceAccessor> {
-            every { lastUsedAccountId } returns emptyGuid()
-            every { preserveDecimals } returns true
-        }
-        memoProcessorMock = mockk<MemoProcessor>()
+    override fun setup() {
+        super.setup()
 
         locationsFlow = MutableSharedFlow(1)
         locationObserverMock = mockk<LocationObserver> {
             every { locations } returns locationsFlow
         }
 
-        categoryUiModelFactoryMock = mockk<CategoryUiModelFactory>()
-
-        tagDaoMock = mockk<TagDao> {
-            every { allTagsFlow } returns flowOf(emptyList())
-        }
-        accountDaoMock = mockk<AccountDao> {
-            every { firstOpenId() } returns UUID.randomUUID()
-            every { allWithCurrency() } returns flowOf(listOf(
-                AccountWithCurrency().apply {
-                    account = Account(balance = BigDecimal.ZERO)
-                    currency = Currency(isMain = true)
-                }
-            ))
-        }
-        transactionDaoMock = mockk<TransactionDao> {
-            every { getFlow(any<UUID>()) } returns flowOf(null)
-        }
-        currencyDaoMock = mockk<CurrencyDao> {
-            every { getForAccount(any<UUID>()) } returns null
+        receiptInfoServiceMock = mockk()
+        val receiptInfoServiceFactory = mockk<ReceiptInfoServiceFactory> {
+            every { create() } returns receiptInfoServiceMock
         }
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
-            every { tagDao } returns tagDaoMock
-            every { accountDao } returns accountDaoMock
-            every { transactionDao } returns transactionDaoMock
-            every { currencyDao } returns currencyDaoMock
-        }
-        val databaseMock = MoneyWalletDatabase(dbMock)
+        memoProcessorMock = mockk()
 
-        splitDataModelFactoryMock = mockk<SplitDataModelFactory>()
-
-        sut = TransactionEditViewModel1(
+        _sut = TransactionEditViewModel1(
             savedStateHandle,
             databaseMock,
             transactionPreferenceAccessorMock,
             appPreferenceAccessorMock,
-            memoProcessorMock,
             locationObserverMock,
             categoryUiModelFactoryMock,
             splitDataModelFactoryMock,
-            mockk<SystemContactsProvider>()
+            mockk<SystemContactsProvider>(),
+            receiptInfoServiceFactory,
+            memoProcessorMock
         )
     }
 
@@ -155,7 +101,7 @@ class TransactionEditViewModel1UnitTest {
         fun `canChangeUseLocation should be false when duplicating transaction and cannot track location data`() =
             runTest {
                 sut.setId(UUID.randomUUID())
-                sut.setDuplicate(true)
+                savedStateHandle["duplicate"] = true
                 sut.setCanTrackLocation(false)
 
                 val value = sut.canChangeUseLocation.first()
@@ -188,7 +134,7 @@ class TransactionEditViewModel1UnitTest {
         fun `canChangeUseLocation should be true when duplicating transaction and able to track location data`() =
             runTest {
                 sut.setId(UUID.randomUUID())
-                sut.setDuplicate(true)
+                savedStateHandle["duplicate"] = true
                 sut.setCanTrackLocation(true)
 
                 val value = sut.canChangeUseLocation.first()
@@ -251,7 +197,7 @@ class TransactionEditViewModel1UnitTest {
             @BeforeEach
             fun setup() {
                 sut.setId(UUID.randomUUID())
-                sut.setDuplicate(true)
+                savedStateHandle["duplicate"] = true
             }
 
             @Test
@@ -342,32 +288,283 @@ class TransactionEditViewModel1UnitTest {
     }
 
     @Nested
-    inner class OtherAmount {
+    inner class ResettingCurrentLocationValue {
         @Test
-        fun `should set other-amount to transaction amount when changing category to transfer`() =
-            runTest {
-                val value = BigDecimal(45.76)
-                sut.amount = value
-                sut.otherAccountId = UUID.randomUUID()
+        fun `setUseLocation should reset location value when setting false value`() {
+            savedStateHandle["location-data"] = LocationData.ManualValue(1.0, 1.0)
 
-                Assertions.assertEquals(
-                    value,
-                    savedStateHandle.get<BigDecimal>("other-amount"),
-                    "should set other amount"
-                )
+            sut.setUseLocation(false)
+
+            Assertions.assertEquals(LocationData.NoLocation, savedStateHandle["location-data"])
+        }
+
+        @Test
+        fun `setUseLocation should not reset location value when setting true value`() {
+            savedStateHandle["location-data"] = LocationData.ManualValue(1.0, 1.0)
+
+            sut.setUseLocation(true)
+
+            Assertions.assertNotEquals(LocationData.NoLocation, savedStateHandle["location-data"])
+            Assertions.assertEquals(
+                LocationData.ManualValue(1.0, 1.0),
+                savedStateHandle["location-data"]
+            )
+        }
+
+        @Test
+        fun `setCanTrackLocation should reset location value when setting false value`() {
+            savedStateHandle["location-data"] = LocationData.ManualValue(1.0, 1.0)
+
+            sut.setCanTrackLocation(false)
+
+            Assertions.assertEquals(LocationData.NoLocation, savedStateHandle["location-data"])
+        }
+
+        @Test
+        fun `setCanTrackLocation should not reset location value when setting true value`() {
+            savedStateHandle["location-data"] = LocationData.ManualValue(1.0, 1.0)
+
+            sut.setCanTrackLocation(true)
+
+            Assertions.assertNotEquals(LocationData.NoLocation, savedStateHandle["location-data"])
+            Assertions.assertEquals(
+                LocationData.ManualValue(1.0, 1.0),
+                savedStateHandle["location-data"]
+            )
+        }
+    }
+
+    @Nested
+    inner class ScanReceipt {
+        private var status: ReceiptScanStatus? = null
+
+        @BeforeEach
+        fun setup() {
+            CoroutineScope(testDispatcher).launch {
+                sut.receiptScanState.collect { status = it }
             }
+        }
 
         @Test
-        fun `should set other-amount to zero when setting category`() = runTest {
-            sut.amount = BigDecimal(564.77)
-            sut.otherAccountId = UUID.randomUUID()
-            sut.categoryId = UUID.randomUUID()
+        fun `handleReceiptInfo should set ReceiptError state for ReceiptInfo_Error`() = runTest {
+            sut.handleReceiptInfo(ReceiptInfo.Error(0))
+
+            Assertions.assertInstanceOf(ReceiptScanStatus.ReceiptError::class.java, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should set date and amount`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns false
+
+            val date = Calendar.getInstance().apply { set(2024, 1, 4, 17, 44) }.time
+            sut.handleReceiptInfo(ReceiptInfo.Success(date = date, amount = 75.3))
 
             Assertions.assertEquals(
-                BigDecimal.ZERO,
-                savedStateHandle.get<BigDecimal>("other-amount"),
-                "should reset other amount"
+                date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(),
+                savedStateHandle["date"]
             )
+            Assertions.assertEquals(BigDecimal.valueOf(75.3), savedStateHandle["amount"])
+        }
+
+        @Test
+        fun `handleReceiptInfo should error for empty login`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns ""
+            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertEquals(ReceiptScanStatus.LoginDataError, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should error for empty password`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+            every { transactionPreferenceAccessorMock.fnsPassword } returns ""
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertEquals(ReceiptScanStatus.LoginDataError, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should error for empty login and password`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns ""
+            every { transactionPreferenceAccessorMock.fnsPassword } returns ""
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertEquals(ReceiptScanStatus.LoginDataError, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should raise SignIn error`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            coEvery { receiptInfoServiceMock.login("1", "1") } returns NetworkResult.Error()
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertInstanceOf(ReceiptScanStatus.SignInError::class.java, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should raise GettingTicketError error`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            coEvery {
+                receiptInfoServiceMock.login(
+                    any<String>(),
+                    any<String>()
+                )
+            } returns NetworkResult.Success("123")
+            coEvery {
+                receiptInfoServiceMock.getTicket(
+                    "123",
+                    any<String>()
+                )
+            } returns NetworkResult.Error()
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertInstanceOf(ReceiptScanStatus.GettingTicketError::class.java, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should raise ReceiptNotFoundError error`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            coEvery {
+                receiptInfoServiceMock.login(
+                    any<String>(),
+                    any<String>()
+                )
+            } returns NetworkResult.Success("123")
+            coEvery {
+                receiptInfoServiceMock.getTicket(
+                    any<String>(),
+                    any<String>()
+                )
+            } returns NetworkResult.Success("")
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertEquals(ReceiptScanStatus.ReceiptNotFoundError, status)
+        }
+
+        @Test
+        fun `handleReceiptInfo should raise GettingReceiptError error`() = runTest {
+            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
+            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
+            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            coEvery {
+                receiptInfoServiceMock.login(
+                    any<String>(),
+                    any<String>()
+                )
+            } returns NetworkResult.Success("123")
+            coEvery {
+                receiptInfoServiceMock.getTicket(
+                    any<String>(),
+                    any<String>()
+                )
+            } returns NetworkResult.Success("321")
+            coEvery {
+                receiptInfoServiceMock.getReceipt(
+                    "123",
+                    "321"
+                )
+            } returns NetworkResult.Error()
+
+            sut.handleReceiptInfo(ReceiptInfo.Success())
+
+            Assertions.assertInstanceOf(ReceiptScanStatus.GettingReceiptError::class.java, status)
+        }
+    }
+
+    @Nested
+    inner class EditAndExecute {
+        @BeforeEach
+        fun setup() {
+            every {
+                memoProcessorMock.processTemplates(
+                    any<String>(),
+                    any<Date>()
+                )
+            } answers { firstArg() }
+            every { scheduledTransactionDaoMock.getSplits(any<UUID>()) } returns emptyList()
+            every { currencyDaoMock.getForAccount(any<UUID>()) } returns Currency.UNKNOWN
+            every {
+                splitDataModelFactoryMock.from(
+                    any<ScheduledSplit>(),
+                    any(),
+                    any()
+                )
+            } answers {
+                SplitDataModel(
+                    thirdArg(),
+                    SplitUiModel(id = UUID.randomUUID(), amount = Amount.Unknown)
+                )
+            }
+        }
+
+        @Test
+        fun `should set transfer account and amount from the other transaction`() {
+            val id = UUID.randomUUID()
+            val otherId = UUID.randomUUID()
+            val otherAccountId = UUID.randomUUID()
+            coEvery { scheduledTransactionDaoMock.getItem(id) } returns ScheduledTransaction(
+                otherTransactionId = otherId
+            )
+            every { scheduledTransactionDaoMock.getOther(id) } returns ScheduledTransaction(
+                amount = BigDecimal(17.4),
+                accountId = otherAccountId
+            )
+
+            sut.editAndExecuteSchedule(id)
+
+            Assertions.assertEquals(otherAccountId, savedStateHandle["other-account"])
+            Assertions.assertEquals(BigDecimal(17.4), savedStateHandle["other-amount"])
+        }
+
+        @Test
+        fun `should process memo with nextPayDate`() {
+            val id = UUID.randomUUID()
+            val transaction = ScheduledTransaction(
+                nextPayDate = Calendar.getInstance().apply { set(2024, 5, 2, 15, 45, 12) }.time,
+                memo = "foo"
+            )
+            coEvery { scheduledTransactionDaoMock.getItem(id) } returns transaction
+
+            sut.editAndExecuteSchedule(id)
+
+            verify { memoProcessorMock.processTemplates(transaction.memo, transaction.nextPayDate) }
+        }
+
+        @Test
+        fun `should process splits memo with nextPayDate`() {
+            val id = UUID.randomUUID()
+            val transaction = ScheduledTransaction(
+                nextPayDate = Calendar.getInstance().apply { set(2024, 5, 2, 15, 45, 12) }.time,
+                memo = "foo"
+            )
+            coEvery { scheduledTransactionDaoMock.getItem(id) } returns transaction
+            every { scheduledTransactionDaoMock.getSplits(id) } returns listOf(
+                ScheduledSplit(memo = "s"),
+                ScheduledSplit(memo = "s"),
+                ScheduledSplit(memo = "s")
+            )
+
+            sut.editAndExecuteSchedule(id)
+
+            verify(exactly = 3) {
+                memoProcessorMock.processTemplates("s", transaction.nextPayDate)
+            }
         }
     }
 }

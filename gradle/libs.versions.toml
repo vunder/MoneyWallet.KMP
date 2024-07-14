@@ -1,5 +1,4 @@
 [versions]
-adaptive = "1.0.0-beta04"
 accompanist-permissions = "0.35.1-alpha"
 activity-ktx = "1.9.0"
 agconnect-apms = "1.6.2.300"
@@ -91,7 +90,6 @@ agconnect-apms = { module = "com.huawei.agconnect:agconnect-apms", version.ref =
 agconnect-crash = { module = "com.huawei.agconnect:agconnect-crash", version.ref = "agconnect-crash" }
 amazon-appstore-sdk = { module = "com.amazon.device:amazon-appstore-sdk", version.ref = "amazon-appstore-sdk" }
 android-maps-utils = { module = "com.google.maps.android:android-maps-utils", version.ref = "android-maps-utils" }
-androidx-adaptive = { module = "androidx.compose.material3.adaptive:adaptive", version.ref = "adaptive" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
 androidx-compose-animation-graphics = { group = "androidx.compose.animation", name = "animation-graphics" }
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
@@ -109,6 +107,7 @@ androidx-glance-material3 = { module = "androidx.glance:glance-material3", versi
 androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hilt-android" }
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hilt-android" }
 androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hilt-android" }
+androidx-material3-adaptive-navigation-suite-android = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite-android", version.ref = "material3-adaptive-navigation-suite-android" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation-compose" }
 androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }
@@ -195,7 +194,6 @@ startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "
 stickyheaders = { module = "com.brandongogetap:stickyheaders", version.ref = "stickyheaders" }
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work-runtime-ktx" }
 yandex-authsdk = { module = "com.yandex.android:authsdk", version.ref = "yandex-authsdk" }
-androidx-material3-adaptive-navigation-suite-android = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite-android", version.ref = "material3-adaptive-navigation-suite-android" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

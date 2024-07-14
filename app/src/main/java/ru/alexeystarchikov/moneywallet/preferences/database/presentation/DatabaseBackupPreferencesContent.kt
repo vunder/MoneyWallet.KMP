@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -407,7 +408,7 @@ private fun PreviewAutoBackupComponent() {
 @PreviewLightDark
 @Composable
 private fun PreviewBackupProviderComponent_Microsoft() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BackupProviderComponent(
             value = remember { mutableStateOf(AuthProvider.Microsoft) },
             onChange = {},
@@ -421,7 +422,7 @@ private fun PreviewBackupProviderComponent_Microsoft() {
 @PreviewLightDark
 @Composable
 private fun PreviewBackupProviderComponent_Yandex() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BackupProviderComponent(
             value = remember { mutableStateOf(AuthProvider.Yandex) },
             onChange = {},

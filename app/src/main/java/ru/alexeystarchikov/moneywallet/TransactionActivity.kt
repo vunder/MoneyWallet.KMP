@@ -113,12 +113,6 @@ class TransactionActivity : SingleFragmentActivity() {
         val EXTRA_ACCOUNT_ID = TransactionActivity::class.java.name + ".ACCOUNT_ID"
         val EXTRA_RECEIPT_INFO = TransactionActivity::class.java.name + ".RECEIPT_INFO"
 
-        fun newIntentForAccount(packageContext: Context, accountId: UUID): Intent {
-            val intent = newIntent(packageContext)
-            intent.putUUID(EXTRA_ACCOUNT_ID, accountId)
-            return intent
-        }
-
         fun newIntent(
             packageContext: Context,
             transactionId: UUID = emptyGuid(),

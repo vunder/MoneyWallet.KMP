@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import android.view.KeyEvent
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -288,7 +289,7 @@ private fun ButtonText(text: String, color: Color? = null) =
 @PreviewLightDark
 @Composable
 private fun PreviewAmountSelectDialogContent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AmountSelectDialogContentInternal(
             historyText = "1+2-10*5",
             resultText = "456.78",

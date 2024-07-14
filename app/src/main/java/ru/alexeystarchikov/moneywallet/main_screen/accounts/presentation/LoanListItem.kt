@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -90,7 +91,7 @@ fun LoanListItem(
 @PreviewLightDark
 @Composable
 private fun PreviewLoanListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
                 id = UUID.randomUUID(),
@@ -106,7 +107,7 @@ private fun PreviewLoanListItem() {
 @PreviewLightDark
 @Composable
 private fun PreviewLoanYouOweListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
                 id = UUID.randomUUID(),
@@ -123,7 +124,7 @@ private fun PreviewLoanYouOweListItem() {
 @PreviewLightDark
 @Composable
 private fun PreviewLoanOwesYouListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
                 id = UUID.randomUUID(),
@@ -140,7 +141,7 @@ private fun PreviewLoanOwesYouListItem() {
 @PreviewLightDark
 @Composable
 private fun PreviewClosedLoanListItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
                 id = UUID.randomUUID(),

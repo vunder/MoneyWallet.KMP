@@ -912,8 +912,8 @@
     <string name="qrcode_not_available_in_free_version">Сканирование QR-кода недоступно в бесплатной версии.\nВы можете приобрести Pro-версию, чтобы разблокировать данный функционал</string>
 
     <!-- Receipt info -->
-    <string name="receipt_no_fns_login_title">No login or password for FNS</string>
-    <string name="receipt_no_fns_login_message">You need to login to FNS to be able to retrieve receipt details</string>
+    <string name="receipt_no_fns_login_title">Не указаны логин или пароль для ЛК ФНС</string>
+    <string name="receipt_no_fns_login_message">Необходимо войти в ЛК ФНС, чтобы получать данные чека</string>
     <string name="receipt_not_found_title">Чек не найден</string>
     <string name="receipt_not_found_message">Указанный чек не найден</string>
     <string name="receipt_no_data_title">Данные чека отсутствуют</string>

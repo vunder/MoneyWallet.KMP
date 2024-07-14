@@ -25,6 +25,7 @@ fun DashboardScreen(
     onDashboardTransactions: (ReviewType) -> Unit,
     onAddTransaction: () -> Unit,
     onScheduleClick: (UUID) -> Unit,
+    onEditAndExecuteSchedule: (UUID) -> Unit,
     onBudgetClick: (UUID) -> Unit
 ) {
     val budgets by budgetsViewModel.budgets.collectAsState()
@@ -54,6 +55,7 @@ fun DashboardScreen(
         onAddTransaction = onAddTransaction,
         needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,
         executeSchedule = scheduleViewModel::execute,
+        editAndExecuteSchedule = onEditAndExecuteSchedule,
         skipSchedule = scheduleViewModel::skip,
         postponeSchedule = scheduleViewModel::postpone,
         onBudgetClick = onBudgetClick,

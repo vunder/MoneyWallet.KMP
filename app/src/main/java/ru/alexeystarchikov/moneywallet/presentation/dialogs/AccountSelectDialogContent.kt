@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -127,7 +128,7 @@ fun AccountSelectDialogContent(
 @PreviewLightDark
 @Composable
 private fun PreviewAccountSelectDialogContent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountSelectDialogContent(
             accounts = listOf(
                 AccountUiModel.GenericAccountUiModel(

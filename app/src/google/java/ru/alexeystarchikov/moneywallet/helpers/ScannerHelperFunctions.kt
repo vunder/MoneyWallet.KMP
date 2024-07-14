@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.FragmentActivity
@@ -48,6 +49,7 @@ class GmsCodeScannerWrapper(
     }
 
     override fun onFailure(e: Exception) {
+        Log.e("", "GmsCodeScannerWrapper.onFailure: $e")
         if (e is MlKitException) {
             when (e.errorCode) {
                 MlKitException.CODE_SCANNER_CAMERA_PERMISSION_NOT_GRANTED -> {
@@ -119,9 +121,10 @@ class GmsCodeScannerWrapper(
     }
 
     override fun onSuccess(barcode: Barcode) {
+        Log.d("", "GmsCodeScannerWrapper.onSuccess: ${barcode.rawValue}")
         mLauncher?.unregister()
         if (!barcode.rawValue.isNullOrBlank()) {
-            GlobalBus.post(barcode.rawValue!!.parseReceipt(), retain = false)
+            GlobalBus.post(barcode.rawValue!!.parseReceipt(), retain = true)
         }
     }
 }

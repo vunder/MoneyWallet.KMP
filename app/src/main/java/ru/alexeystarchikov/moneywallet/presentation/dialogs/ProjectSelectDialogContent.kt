@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -137,7 +138,7 @@ private fun ProjectListItem(name: String, onClick: () -> Unit, modifier: Modifie
 @PreviewLightDark
 @Composable
 private fun PreviewSelectProjectDialogContent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ProjectSelectDialogContent(
             projects = listOf(
                 Project(UUID.randomUUID(), "Name 1"),

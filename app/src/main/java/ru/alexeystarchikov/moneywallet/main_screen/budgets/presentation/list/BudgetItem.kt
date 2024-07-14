@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -77,7 +78,7 @@ fun BudgetItem(
 @PreviewLightDark
 @Composable
 fun PreviewBudgetItem() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetItem(
             budget = BudgetUiModel(
                 id = UUID.randomUUID(),
@@ -99,7 +100,7 @@ fun PreviewBudgetItem() {
 @PreviewLightDark
 @Composable
 fun PreviewBudgetItemReorder() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetItem(
             budget = BudgetUiModel(
                 id = UUID.randomUUID(),

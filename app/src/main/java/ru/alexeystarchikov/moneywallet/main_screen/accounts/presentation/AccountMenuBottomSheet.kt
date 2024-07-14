@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -113,7 +114,7 @@ fun AccountMenuBottomSheet(
 @PreviewLightDark
 @Composable
 private fun PreviewAccountMenuBottomSheet() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountMenuBottomSheet(
             item = AccountUiModel.GenericAccountUiModel(
                 id = UUID.randomUUID(),

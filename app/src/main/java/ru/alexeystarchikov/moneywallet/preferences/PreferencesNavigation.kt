@@ -213,7 +213,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         }
 
         composable(
-            route = PrefsScreen.TransactionsScreen.route,
+            route = PrefsScreen.TransactionsScreen.route + "?scrollTo={scrollTo}",
             deepLinks = listOf(navDeepLink {
                 uriPattern = "mwapp://prefs/transactions_preferences?scrollTo={scrollTo}"
             }),

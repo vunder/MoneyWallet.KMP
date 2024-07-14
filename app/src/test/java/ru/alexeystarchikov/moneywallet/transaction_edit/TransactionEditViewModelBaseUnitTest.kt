@@ -1,0 +1,275 @@
+package ru.alexeystarchikov.moneywallet.transaction_edit
+
+import androidx.lifecycle.SavedStateHandle
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CategoryDao
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
+import ru.alexeystarchikov.moneywallet.dao.TagDao
+import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModelBase
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
+import java.math.BigDecimal
+import java.util.UUID
+
+@OptIn(ExperimentalCoroutinesApi::class)
+abstract class TransactionEditViewModelBaseUnitTest {
+    protected lateinit var savedStateHandle: SavedStateHandle
+    protected lateinit var transactionPreferenceAccessorMock: TransactionPreferenceAccessor
+    protected lateinit var appPreferenceAccessorMock: ApplicationPreferenceAccessor
+    protected lateinit var categoryDaoMock: CategoryDao
+    protected lateinit var categoryUiModelFactoryMock: CategoryUiModelFactory
+    protected lateinit var accountDaoMock: AccountDao
+    protected lateinit var tagDaoMock: TagDao
+    protected lateinit var transactionDaoMock: TransactionDao
+    protected lateinit var scheduledTransactionDaoMock: ScheduledTransactionDao
+    protected lateinit var currencyDaoMock: CurrencyDao
+    protected lateinit var splitDataModelFactoryMock: SplitDataModelFactory
+    protected lateinit var databaseMock: MoneyWalletDatabase
+
+    protected lateinit var _sut: TransactionEditViewModelBase
+
+    protected val testDispatcher = UnconfinedTestDispatcher()
+
+    @BeforeEach
+    open fun setup() {
+        Dispatchers.setMain(testDispatcher)
+
+        savedStateHandle = SavedStateHandle()
+
+        transactionPreferenceAccessorMock = mockk<TransactionPreferenceAccessor> {
+            every { autoCorrectAmount } returns true
+            every { useContacts } returns true
+            every { useLocationByDefault } returns true
+            every { generateTransactionNumber } returns false
+            every { fieldsOrderFlow } returns flowOf(emptyList())
+            every { fieldsOrder } returns emptyList()
+        }
+        appPreferenceAccessorMock = mockk<ApplicationPreferenceAccessor> {
+            every { lastUsedAccountId } returns emptyGuid()
+            every { preserveDecimals } returns true
+        }
+
+        categoryUiModelFactoryMock = mockk<CategoryUiModelFactory>()
+
+        tagDaoMock = mockk<TagDao> {
+            every { allTagsFlow } returns flowOf(emptyList())
+        }
+        accountDaoMock = mockk<AccountDao> {
+            every { firstOpenId() } returns UUID.randomUUID()
+            every { allWithCurrency() } returns flowOf(listOf(
+                AccountWithCurrency().apply {
+                    account = Account(balance = BigDecimal.ZERO)
+                    currency = Currency(isMain = true)
+                }
+            ))
+        }
+        transactionDaoMock = mockk<TransactionDao> {
+            every { getFlow(any<UUID>()) } returns flowOf(null)
+        }
+        scheduledTransactionDaoMock = mockk<ScheduledTransactionDao>()
+        currencyDaoMock = mockk<CurrencyDao> {
+            every { getForAccount(any<UUID>()) } returns null
+        }
+        categoryDaoMock = mockk<CategoryDao>()
+
+        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+            every { tagDao } returns tagDaoMock
+            every { accountDao } returns accountDaoMock
+            every { transactionDao } returns transactionDaoMock
+            every { scheduledTransactionDao } returns scheduledTransactionDaoMock
+            every { currencyDao } returns currencyDaoMock
+            every { categoryDao } returns categoryDaoMock
+        }
+        databaseMock = MoneyWalletDatabase(dbMock)
+
+        splitDataModelFactoryMock = mockk<SplitDataModelFactory>()
+    }
+
+    @Nested
+    inner class ExpenseCategoryAmount {
+        @BeforeEach
+        fun setup() {
+            every { categoryDaoMock[any<UUID>()] } returns Category()
+            every {
+                categoryUiModelFactoryMock.from(
+                    any<Category>(),
+                    any<String>()
+                )
+            } returns CategoryUiModel.ExpenseCategoryUiModel(
+                UUID.randomUUID(), "", "", ""
+            )
+            savedStateHandle["amount"] = BigDecimal.ONE
+
+            CoroutineScope(testDispatcher).launch {
+                _sut.category.collect {}
+            }
+        }
+
+        @Test
+        fun `should change amount sign to negative when category is expense`() {
+            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+
+            _sut.categoryId = UUID.randomUUID()
+            runBlocking {
+                _sut.category.first()
+            }
+
+            Assertions.assertEquals(BigDecimal.ONE.negate(), _sut.amount)
+        }
+
+        @Test
+        fun `should not change amount sign to negative when category is expense but not auto-correction`() {
+            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
+
+            _sut.categoryId = UUID.randomUUID()
+            runBlocking {
+                _sut.category.first()
+            }
+
+            Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
+        }
+    }
+
+    @Nested
+    inner class NullCategoryAmount {
+        @BeforeEach
+        fun setup() {
+            savedStateHandle["amount"] = BigDecimal.ONE
+
+            CoroutineScope(testDispatcher).launch {
+                _sut.category.collect {}
+            }
+        }
+
+        @Test
+        fun `should change amount sign to negative when category is null`() {
+            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+
+            _sut.categoryId = null
+
+            Assertions.assertEquals(BigDecimal.ONE.negate(), _sut.amount)
+        }
+
+        @Test
+        fun `should not change amount sign to negative when category is null but not auto-correction`() {
+            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
+
+            _sut.categoryId = null
+
+            Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
+        }
+    }
+
+    @Nested
+    inner class TransferCategoryAmount {
+        @ParameterizedTest
+        @ValueSource(doubles = [1.0, -1.0])
+        fun `should change not amount sign to negative for transfer`(value: Double) {
+            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+            savedStateHandle["amount"] = BigDecimal(value)
+
+            _sut.otherAccountId = UUID.randomUUID()
+
+            Assertions.assertEquals(BigDecimal(value), _sut.amount)
+            verify(exactly = 0) { transactionPreferenceAccessorMock.autoCorrectAmount }
+        }
+    }
+
+    @Nested
+    inner class IncomeCategoryAmount {
+        @BeforeEach
+        fun setup() {
+            every { categoryDaoMock[any<UUID>()] } returns Category()
+            every {
+                categoryUiModelFactoryMock.from(
+                    any<Category>(),
+                    any<String>()
+                )
+            } returns CategoryUiModel.IncomeCategoryUiModel(
+                UUID.randomUUID(), "", "", ""
+            )
+            savedStateHandle["amount"] = BigDecimal.TEN.negate()
+
+            CoroutineScope(testDispatcher).launch {
+                _sut.category.collect {}
+            }
+        }
+
+        @Test
+        fun `should change amount sign to negative when category is income`() {
+            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+
+            _sut.categoryId = UUID.randomUUID()
+
+            Assertions.assertEquals(BigDecimal.TEN, _sut.amount)
+        }
+
+        @Test
+        fun `should not change amount sign to negative when category is income but not auto-correction`() {
+            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
+
+            _sut.categoryId = UUID.randomUUID()
+
+            Assertions.assertEquals(BigDecimal.TEN.negate(), _sut.amount)
+        }
+    }
+
+    @Nested
+    inner class OtherAmount {
+        @Test
+        fun `should set other-amount to transaction amount when changing category to transfer`() {
+            val value = BigDecimal(45.76)
+            _sut.amount = value
+            _sut.otherAccountId = UUID.randomUUID()
+
+            Assertions.assertEquals(
+                value,
+                savedStateHandle.get<BigDecimal>("other-amount"),
+                "should set other amount"
+            )
+        }
+
+        @Test
+        fun `should set other-amount to zero when setting category`() {
+            _sut.amount = BigDecimal(564.77)
+            _sut.otherAccountId = UUID.randomUUID()
+            _sut.categoryId = UUID.randomUUID()
+
+            Assertions.assertEquals(
+                BigDecimal.ZERO,
+                savedStateHandle.get<BigDecimal>("other-amount"),
+                "should reset other amount"
+            )
+        }
+    }
+}

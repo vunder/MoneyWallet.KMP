@@ -7,7 +7,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
@@ -22,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.AccountSele
 import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.CategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ProjectsSelectDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ReceiversSelectDialog
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -37,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.Bud
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
 
@@ -70,13 +69,12 @@ fun NavGraphBuilder.budgetsNavigation(
         }
         val budgetDetailsViewModel = hiltViewModel<BudgetDetailsViewModel>(backStackEntry)
         budgetDetailsViewModel.setBudgetId(budgetId)
-        val localContext = LocalContext.current
 
         BudgetDetailsScreen(
             viewModel = budgetDetailsViewModel,
             onEdit = { navController.navigate(Screen.BudgetEdit.edit(budgetId)) },
             onTransactionClick = {
-                localContext.startActivity(TransactionActivity.newIntent(localContext, it))
+                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
             },
             onGoBack = { navController.popBackStack() }
         )

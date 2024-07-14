@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,10 +39,10 @@ fun ShortcutEditPreferencesContent(
     longTitleText: MutableState<String>,
     amountText: State<String>,
     onAmountChangeRequest: () -> Unit,
-    categoryText: String?,
+    categoryText: State<String?>,
     onCategoryChangeRequest: () -> Unit,
     onCategoryClear: () -> Unit,
-    receiverText: String?,
+    receiverText: State<String?>,
     onReceiverChangeRequest: () -> Unit,
     onReceiverClear: () -> Unit,
     accountNameText: String,
@@ -49,7 +50,7 @@ fun ShortcutEditPreferencesContent(
     onAccountChangeRequest: () -> Unit,
     confirmedValue: MutableState<Boolean>,
     memoText: MutableState<String>,
-    projectText: String?,
+    projectText: State<String?>,
     onProjectChangeRequest: () -> Unit,
     onProjectClear: () -> Unit,
     contactText: MutableState<String>,
@@ -89,7 +90,7 @@ fun ShortcutEditPreferencesContent(
         )
         Spacer(modifier = Modifier.size(8.dp))
         ReceiverComponent(
-            valueText = receiverText,
+            value = receiverText,
             onClick = onReceiverChangeRequest,
             onClear = onReceiverClear
         )
@@ -153,16 +154,16 @@ fun ShortcutEditPreferencesContent(
 @PreviewLightDark
 @Composable
 private fun PreviewShortcutEditPreferencesContent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ShortcutEditPreferencesContent(
             shortTitleText = remember { mutableStateOf("Short") },
             longTitleText = remember { mutableStateOf("Long long long") },
             amountText = remember { mutableStateOf("$100.43") },
             onAmountChangeRequest = {},
-            categoryText = "Cat1:Cat2",
+            categoryText = remember { mutableStateOf("Cat1:Cat2") },
             onCategoryChangeRequest = {},
             onCategoryClear = {},
-            receiverText = "Some receiver",
+            receiverText = remember { mutableStateOf("Some receiver") },
             onReceiverChangeRequest = {},
             onReceiverClear = {},
             accountNameText = "Bank account",
@@ -170,7 +171,7 @@ private fun PreviewShortcutEditPreferencesContent() {
             onAccountChangeRequest = {},
             confirmedValue = remember { mutableStateOf(false) },
             memoText = remember { mutableStateOf("Some memo\nNew line") },
-            projectText = "Home",
+            projectText = remember { mutableStateOf("Home") },
             onProjectChangeRequest = {},
             onProjectClear = {},
             contactText = remember { mutableStateOf("John Smith") },

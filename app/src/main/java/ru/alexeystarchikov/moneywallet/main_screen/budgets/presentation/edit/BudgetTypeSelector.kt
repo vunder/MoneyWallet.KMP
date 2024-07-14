@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,7 +89,7 @@ fun BudgetTypeSelector(
 @PreviewLightDark
 @Composable
 private fun PreviewBudgetTypeSelector() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetTypeSelector(
             type = BudgetType.Monthly,
             onChange = {}

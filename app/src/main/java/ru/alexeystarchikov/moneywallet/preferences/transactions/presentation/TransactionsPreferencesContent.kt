@@ -63,7 +63,8 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.ReceiptInfoServiceImpl
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
 import java.util.Locale
 
 @Composable
@@ -240,9 +241,9 @@ fun TransactionsPreferencesContent(
                     password = fnsPassword,
                     onSave = { l, p ->
                         coroutineScope.launch {
-                            val loginResult = ReceiptInfoService().login(l ?: "", p ?: "")
+                            val loginResult = ReceiptInfoServiceImpl().login(l ?: "", p ?: "")
                             withContext(Dispatchers.Main) {
-                                if (loginResult is ReceiptInfoService.NetworkResult.Error) {
+                                if (loginResult is NetworkResult.Error) {
                                     val messageBuilder = StringBuilder(100)
                                         .appendLine("Ошибка входа в сервис")
                                         .append(loginResult.getMessage(localContext))

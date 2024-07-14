@@ -60,7 +60,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
     val schedules = combine(
         _triggerFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
         database.currencyRateDao.latestRates().map { it.associateBy { i -> i.parentCurrencyId } },
-    ) { data, rates ->
+        transactionPrefsAccessor.transactionTemplateFieldsFlow
+    ) { data, rates, fields ->
         val dateFormat = SimpleDateFormat(
             transactionPrefsAccessor.dateFormat,
             Locale.getDefault()
@@ -86,7 +87,6 @@ class ScheduledTransactionsViewModel @Inject constructor(
             )
         }
 
-        val fields = transactionPrefsAccessor.transactionTemplateFields
         val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
@@ -246,24 +246,27 @@ class ScheduledTransactionsViewModel @Inject constructor(
     }
 
     fun delete(id: UUID) {
-        database.scheduledTransactionDao.getDetails(id)?.let { transaction ->
-            //Removing items
-            val scheduledSplits = database.scheduledTransactionDao.getSplits(id)
-            transaction.transaction.delete(database, transaction.otherTransaction)
-            //Updating history
-            transaction.transaction.updateHistory(
-                database,
-                transaction.otherTransaction,
-                scheduledSplits,
-                ScheduleEditHistory.Delete,
-                increaseTime = false
-            )
-            GlobalBus.post(
-                DataChangeNotification(
-                    "ScheduledTransaction",
-                    transaction.transaction
+        viewModelScope.launch {
+            database.scheduledTransactionDao.getItem(id)?.let { transaction ->
+                val otherTransaction = database.scheduledTransactionDao.getOther(id)
+                //Removing items
+                val scheduledSplits = database.scheduledTransactionDao.getSplits(id)
+                transaction.delete(database, otherTransaction)
+                //Updating history
+                transaction.updateHistory(
+                    database,
+                    otherTransaction,
+                    scheduledSplits,
+                    ScheduleEditHistory.Delete,
+                    increaseTime = false
                 )
-            )
+                GlobalBus.post(
+                    DataChangeNotification(
+                        "ScheduledTransaction",
+                        transaction
+                    )
+                )
+            }
         }
     }
 

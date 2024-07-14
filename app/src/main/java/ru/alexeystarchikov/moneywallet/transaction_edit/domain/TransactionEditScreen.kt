@@ -11,7 +11,7 @@ import java.util.UUID
 sealed class TransactionEditScreen(val route: String) {
     data object EditorScreen : TransactionEditScreen("transaction-edit") {
         val routeTemplate =
-            "$route?transaction={transactionId}&duplicate={duplicate}&account={account}&qr={qr}"
+            "$route?transaction={transactionId}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}&scheduleRegular={scheduleRegular}&editAndExecute={editAndExecute}"
 
         fun edit(transactionId: UUID) = buildString {
             append(route)
@@ -36,24 +36,81 @@ sealed class TransactionEditScreen(val route: String) {
             append(route)
             append("?qr=${Uri.encode(qr)}")
         }
+
+        fun newSchedule() = buildString {
+            append(route)
+            append("?schedule=true")
+        }
+
+        fun editSchedule(id: UUID) = buildString {
+            append(edit(id))
+            append("&schedule=true")
+        }
+
+        fun duplicateSchedule(id: UUID) = buildString {
+            append(duplicate(id))
+            append("&schedule=true")
+        }
+
+        fun scheduleRegular(id: UUID) = buildString {
+            append(editSchedule(id))
+            append("&scheduleRegular=true")
+        }
+
+        fun editAndExecuteSchedule(id: UUID) = buildString {
+            append(edit(id))
+            append("&editAndExecute=true")
+        }
     }
 
-    data object AccountSelectScreen : TransactionEditScreen("account-select")
+    data object AccountSelectScreen : TransactionEditScreen("account-select") {
+        val routeTemplate = "$route/{account}"
+
+        fun select(id: UUID) = buildString {
+            append(route)
+            append('/')
+            append(id.asString())
+        }
+    }
+
     data object CategoryTransactionSelectScreen :
-        TransactionEditScreen("category-select-transaction")
+        TransactionEditScreen("category-select-transaction") {
+        val routeTemplate = "$route?category={category}&account={account}"
+
+        fun select(categoryId: UUID?, accountId: UUID?) = buildString {
+            append(route)
+            if (categoryId != null) {
+                append("?category=")
+                append(categoryId.asString())
+            } else if (accountId != null) {
+                append("?account=")
+                append(accountId.asString())
+            }
+        }
+    }
 
     data object AddCategoryScreen : TransactionEditScreen("add-category")
     data object CategorySplitSelectScreen : TransactionEditScreen("category-select-split") {
-        fun route(id: UUID) = buildString {
+        fun route(id: UUID?) = buildString {
             append(route)
-            if (id.isNotEmpty()) {
+            if (id != null && id.isNotEmpty()) {
                 append("?category=")
                 append(id.asString())
             }
         }
     }
 
-    data object ProjectSelectScreen : TransactionEditScreen("project-select")
+    data object ProjectSelectScreen : TransactionEditScreen("project-select") {
+        val routeTemplate = "$route?project={project}"
+
+        fun select(id: UUID?) = buildString {
+            append(route)
+            if (id != null) {
+                append("?project=")
+                append(id.asString())
+            }
+        }
+    }
 
     data object ProjectSplitSelectScreen : TransactionEditScreen("project-select-split") {
         fun route(id: UUID?) = buildString {
@@ -66,10 +123,48 @@ sealed class TransactionEditScreen(val route: String) {
     }
 
     data object AddProjectScreen : TransactionEditScreen("add-project")
-    data object ReceiverSelectScreen : TransactionEditScreen("receiver-select")
+    data object ReceiverSelectScreen : TransactionEditScreen("receiver-select") {
+        val routeTemplate = "$route/{useLocation}?receiver={receiver}"
+
+        fun select(useLocation: Boolean, id: UUID?) = buildString {
+            append(route)
+            append("/$useLocation")
+            if (id != null) {
+                append("?receiver=")
+                append(id.asString())
+            }
+        }
+    }
+
     data object AddReceiverScreen : TransactionEditScreen("add-receiver")
-    data object AmountScreen : TransactionEditScreen("transaction-amount")
-    data object AmountSplitScreen : TransactionEditScreen("split-amount")
+    data object AmountScreen : TransactionEditScreen("transaction-amount") {
+        val routeTemplate = "$route/{amount}/{currencyId}/{isNegative}"
+
+        fun edit(amount: BigDecimal, currencyId: UUID, isNegative: Boolean) = buildString {
+            append(route)
+            append('/')
+            append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
+            append('/')
+            append(currencyId.asString())
+            append('/')
+            append(isNegative)
+        }
+    }
+
+    data object AmountSplitScreen : TransactionEditScreen("split-amount") {
+        val routeTemplate = "$route/{amount}/{currencyId}/{isNegative}"
+
+        fun edit(amount: BigDecimal, currencyId: UUID, isNegative: Boolean) = buildString {
+            append(route)
+            append('/')
+            append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
+            append('/')
+            append(currencyId.asString())
+            append('/')
+            append(isNegative)
+        }
+    }
+
     data object SplitEditScreen : TransactionEditScreen("split-edit") {
         fun new(currencyId: UUID?, amount: BigDecimal? = null) = buildString {
             append(route)

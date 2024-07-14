@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.appAbout
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -48,7 +49,7 @@ fun PurchaseStatusComponent(
 @PreviewLightDark
 @Composable
 private fun PreviewUnknown() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         PurchaseStatusComponent(status = PurchaseStatus.Unknown) {}
     }
 }
@@ -56,7 +57,7 @@ private fun PreviewUnknown() {
 @PreviewLightDark
 @Composable
 private fun PreviewPurchased() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         PurchaseStatusComponent(status = PurchaseStatus.Purchased) {}
     }
 }
@@ -64,7 +65,7 @@ private fun PreviewPurchased() {
 @PreviewLightDark
 @Composable
 private fun PreviewNotPurchased() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         PurchaseStatusComponent(status = PurchaseStatus.NotPurchased) {}
     }
 }

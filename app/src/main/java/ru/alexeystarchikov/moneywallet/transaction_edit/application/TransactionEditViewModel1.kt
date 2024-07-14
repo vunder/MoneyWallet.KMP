@@ -3,15 +3,14 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 import android.util.Log
 import androidx.core.database.getStringOrNull
 import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -29,17 +28,12 @@ import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
-import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
-import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
-import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
-import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -47,192 +41,85 @@ import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.helpers.skip
+import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionImage
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
-import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.services.notifications.models.UpdateAllWidgetsNotification
-import ru.alexeystarchikov.moneywallet.services.retry
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import java.math.BigDecimal
-import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.LocalTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.min
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class TransactionEditViewModel1 @Inject constructor(
-    private val savedStateHandle: SavedStateHandle,
-    private val database: MoneyWalletDatabase,
-    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
-    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val memoProcessor: MemoProcessor,
-    private val locationObserver: LocationObserver,
-    private val categoryUiModelFactory: CategoryUiModelFactory,
-    private val splitDataModelFactory: SplitDataModelFactory,
-    private val contactsReader: SystemContactsProvider
-) : ViewModel() {
+open class TransactionEditViewModel1 @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    database: MoneyWalletDatabase,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
+    appPreferenceAccessor: ApplicationPreferenceAccessor,
+    locationObserver: LocationObserver,
+    categoryUiModelFactory: CategoryUiModelFactory,
+    splitDataModelFactory: SplitDataModelFactory,
+    contactsReader: SystemContactsProvider,
+    private val receiptInfoServiceFactory: ReceiptInfoServiceFactory,
+    private val memoProcessor: MemoProcessor
+) : TransactionEditViewModelBase(
+    savedStateHandle,
+    database,
+    transactionPreferenceAccessor,
+    appPreferenceAccessor,
+    categoryUiModelFactory,
+    splitDataModelFactory,
+    contactsReader
+) {
     private val eventsReceiver = EventsReceiver()
-    private val _id = savedStateHandle.getStateFlow("id", emptyGuid())
-    private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
-    private val _duplicate = savedStateHandle.getStateFlow("duplicate", false)
-    private val _date = savedStateHandle.getStateFlow("date", LocalDateTime.now())
-    private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
-    private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    private val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
-    private val _otherAmount = savedStateHandle.getStateFlow("other-amount", BigDecimal.ZERO)
-    private val _accountId = savedStateHandle.getStateFlow("account", emptyGuid())
-    private val _accountChanged = savedStateHandle.getStateFlow("account-changed", false)
-    private val _accountFlow = _accountId
-        .map { id ->
-            val allAccounts = database.accountRepo.allWithCurrencyAndBalance.first()
-            if (id.isEmpty())
-                allAccounts.firstOrNull { it.account.isOpen } ?: allAccounts.first()
-            else
-                allAccounts.firstOrNull { it.account.id == id } ?: allAccounts.first()
-        }
-        .onEach { it.currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals) }
-    private val _categoryId = savedStateHandle.getStateFlow<UUID?>("category", null)
-    private val _otherAccountId = savedStateHandle.getStateFlow<UUID?>("other-account", null)
-    private val _receiverId = savedStateHandle.getStateFlow<UUID?>("receiver", null)
-    private val _projectId = savedStateHandle.getStateFlow<UUID?>("project", null)
-    private val _confirmed = savedStateHandle.getStateFlow("confirmed", false)
+
     private val _useLocation = savedStateHandle.getStateFlow("use-location", false)
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _locationData =
         savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
-    private val _memo = savedStateHandle.getStateFlow("memo", "")
-    private val _number = savedStateHandle.getStateFlow("number", "")
-    private val _canReadContacts = savedStateHandle.getStateFlow("can-read-contacts", false)
-    private val _contact = savedStateHandle.getStateFlow("contact", "")
+
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
     private val _images = savedStateHandle.getStateFlow("images", emptyList<TransactionImageData>())
 
-    private val _splits = MutableStateFlow<List<SplitDataModel>>(emptyList())
-    val splits = _splits
-        .map { list ->
-            list
-                .filter { it.state != SplitState.Delete }
-                .map { it.item }
-                .toImmutableList()
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
-
-    val editMode = combine(_id, _duplicate) { id, duplicate -> id.isNotEmpty() && !duplicate }
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-
-    val date = _date
-        .map {
-            TransactionDate(
-                year = null,
-                dayMonth = it.toLocalDate(),
-                dateText = _dateFormat.format(it),
-                timeText = _timeFormat.format(it),
-                value = Date.from(it.atZone(ZoneId.systemDefault()).toInstant())
-            )
-        }
-        .stateIn(viewModelScope, SharingStarted.Lazily, TransactionDate.Unknown)
-    val account = _accountFlow
-        .map {
-            AccountUiModel.GenericAccountUiModel(
-                id = it.account.id,
-                name = it.account.name,
-                type = it.account.type,
-                balance = AccountBalance(
-                    it.account.balance!!,
-                    it.currency.amountToText(it.account.balance)
-                )
-            )
-        }
-        .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
-    val sourceAccount = _accountFlow
-    val amountText = combine(_accountFlow, _amount) { account, amount ->
-        account.currency.amountToText(amount)
-    }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
-    val category = combine(_categoryId, _otherAccountId, splits) { categoryId, accountId, splits ->
-        if (splits.isNotEmpty())
-            CategoryData.Splits()
-        else if (categoryId != null) {
-            database.categoryDao[categoryId]?.let { category ->
-                CategoryData.Category(categoryUiModelFactory.from(category))
-            }
-        } else if (accountId != null) {
-            val otherAccount = database.accountRepo.allWithCurrencyAndBalance.first()
-                .first { it.account.id == accountId }
-            CategoryData.Transfer(
-                AccountUiModel.GenericAccountUiModel(
-                    id = otherAccount.account.id,
-                    name = otherAccount.account.name,
-                    type = otherAccount.account.type,
-                    balance = AccountBalance(
-                        otherAccount.account.balance!!,
-                        otherAccount.currency.amountToText(otherAccount.account.balance)
-                    )
-                )
-            )
-        } else {
-            null
-        }
-    }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
-    val receiver = _receiverId
-        .map {
-            if (it != null) database.receiverDao[it]?.let { receiver ->
-                ReceiverUiModel.SimpleReceiverUiModel(receiver.id, receiver.name)
-            } else
-                null
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
-    val project = combine(_projectId, splits) { projectId, splits ->
-        if (splits.isNotEmpty())
-            ProjectData.Splits()
-        else if (projectId != null) database.projectDao[projectId]?.let { project ->
-            ProjectData.Project(project.fullName ?: project.name)
-        } else
-            null
-    }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
-    val confirmed = _confirmed
-
-    val memoText = _memo
-    val numberText = _number
-    val contactText = _contact
-    val systemContacts = _canReadContacts
-        .filter { it }
-        .map { contactsReader.getContacts().toImmutableList() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
-    val hasChanges = _hasChanges
     val images = _images
         .map { list -> list.filter { it !is TransactionImageData.Remove } }
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
+
+    override fun setId(value: UUID) {
+        savedStateHandle["id"] = Id.TransactionId(value)
+    }
+
+    fun editAndExecuteSchedule(id: UUID) {
+        savedStateHandle["id"] = Id.EditAndExecuteScheduleId(id)
+    }
 
     /**
      * Location
@@ -278,254 +165,22 @@ class TransactionEditViewModel1 @Inject constructor(
         changed()
     }
 
-    fun setId(value: UUID) {
-        setDuplicate(false)
-        savedStateHandle["id"] = value
+    fun setUseLocation(value: Boolean) {
+        savedStateHandle["use-location"] = value
+        if (!value)
+            savedStateHandle["location-data"] = LocationData.NoLocation
     }
-
-    fun setDuplicate(value: Boolean) = savedStateHandle.set("duplicate", value)
-
-    private fun changed() = savedStateHandle.set("changed", true)
-    fun discardChanges() = savedStateHandle.set("changed", false)
-
-    fun setDate(value: LocalDate) {
-        savedStateHandle["date"] = value.atTime(_date.value.toLocalTime())
-        changed()
-    }
-
-    fun setTime(value: LocalTime) {
-        val date = _date.value
-        savedStateHandle["date"] =
-            date.toLocalDate().atTime(value.withSecond(date.second).withNano(date.nano))
-        changed()
-    }
-
-    var amount: BigDecimal
-        get() = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO
-        set(value) {
-            savedStateHandle["amount"] = value
-            changed()
-        }
-
-    val otherAmount: BigDecimal
-        get() = savedStateHandle.get<BigDecimal>("other-amount") ?: BigDecimal.ZERO
-
-    var accountId: UUID
-        get() = savedStateHandle.get<UUID>("account") ?: emptyGuid()
-        set(value) {
-            savedStateHandle["account"] = value
-            savedStateHandle["account-changed"] = true
-            changed()
-        }
-
-    fun setDefaultAccountId(value: UUID) = savedStateHandle.set("account", value)
-
-    var categoryId: UUID?
-        get() = savedStateHandle.get<UUID>("category")
-        set(value) {
-            savedStateHandle["category"] = value
-            savedStateHandle["other-account"] = null
-            savedStateHandle["other-amount"] = BigDecimal.ZERO
-            clearSplits()
-            changed()
-        }
-
-    val preferredCategoryId
-        get() = if (categoryId == null && otherAccountId == null) {
-            appPreferenceAccessor.lastUsedCategoryId.let {
-                if (it.isEmpty())
-                    null
-                else
-                    it
-            }
-        } else categoryId
-    val preferredAccountId
-        get() = if (categoryId == null && otherAccountId == null) {
-            appPreferenceAccessor.lastUsedTransferAccountId.let {
-                if (it.isEmpty())
-                    null
-                else
-                    it
-            }
-        } else categoryId
-
-    var otherAccountId: UUID?
-        get() = savedStateHandle.get<UUID>("other-account")
-        set(value) {
-            savedStateHandle["other-account"] = value
-            savedStateHandle["category"] = null
-            savedStateHandle["other-amount"] = _amount.value
-            clearSplits()
-            changed()
-        }
-
-    fun clearCategory() {
-        savedStateHandle["category"] = null
-        savedStateHandle["other-account"] = null
-        clearSplits()
-        changed()
-    }
-
-    var receiverId: UUID?
-        get() = savedStateHandle.get<UUID>("receiver")
-        set(value) {
-            if (value != null && _receiverId.value == null && transactionPreferenceAccessor.transactionAutoFill && !editMode.value) {
-                ///TODO: && !mIsScheduledTransaction
-                fillReceiverData(value)
-            }
-            savedStateHandle["receiver"] = value
-            changed()
-        }
-
-    private fun fillReceiverData(receiverId: UUID) {
-        val transaction = database.transactionDao.getLatestTransactionForReceiver(receiverId)
-        if (transaction != null) {
-            val helper = AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFields)
-            //Account
-            if (!_accountChanged.value && (helper.allFields() || helper.account())) {
-                if (_accountId.value != transaction.accountId) {
-                    setNumber("")
-                }
-                this.accountId = transaction.accountId
-            }
-            //Amount
-            if (_amount.value.compareTo(BigDecimal.ZERO) == 0 && (helper.allFields() || helper.amount())) {
-                amount = transaction.amount
-            }
-            val interrupt =
-                _categoryId.value != null || _otherAccountId.value != null || _projectId.value != null || _contact.value.isNotBlank() || _memo.value.isNotBlank()
-            if (!interrupt) {
-                if (!hasSplits) {
-                    //Category
-                    if (helper.allFields() || helper.category()) {
-                        if (transaction.categoryId != null && _categoryId.value == null) {
-                            this.categoryId = transaction.categoryId
-                            if (transactionPreferenceAccessor.autoCorrectAmount) {
-                                val c = category.value
-                                amount =
-                                    if (c is CategoryData.Category && c.value is CategoryUiModel.IncomeCategoryUiModel) {
-                                        amount.abs()
-                                    } else {
-                                        amount.abs().negate()
-                                    }
-                            }
-                        } else if (transaction.otherTransactionId != null && _otherAccountId.value == null) {
-                            val otherTransaction =
-                                database.transactionDao[transaction.otherTransactionId!!]
-                            otherAccountId = otherTransaction?.accountId
-                        }
-                    }
-                    //Project
-                    if (_projectId.value == null && transaction.projectId != null && (helper.allFields() || helper.project())) {
-                        this.projectId = transaction.projectId
-                    }
-                    //Splits
-                    if (helper.allFields() || helper.splits()) {
-                        val splits = database.transactionDao.getSplits(transaction.id)
-                        val currency = database.currencyDao.getForAccount(transaction.accountId)
-                            ?: Currency.UNKNOWN
-                        currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
-                        if (splits.isNotEmpty()) {
-                            clearSplits()
-                            _splits.update {
-                                splits.map {
-                                    splitDataModelFactory.from(
-                                        it,
-                                        currency,
-                                        SplitState.Add
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                //Memo
-                if (transaction.memo != null && !transaction.memo.isNullOrBlank() && (helper.allFields() || helper.memo())) {
-                    setMemo(transaction.memo.removeLineBreaks() ?: "")
-                }
-                //Contact
-                if (transaction.contact != null && !transaction.contact.isNullOrBlank() && (helper.allFields() || helper.contact())) {
-                    setContact(transaction.contact ?: "")
-                }
-                //Images
-                val localImages = readImages(transaction.id)
-                savedStateHandle["images"] =
-                    localImages.map { it as TransactionImageData.Image }.map {
-                        TransactionImageData.Add(it.data, it.note)
-                    }
-            }
-        }
-    }
-
-    var projectId: UUID?
-        get() = savedStateHandle.get<UUID>("project")
-        set(value) {
-            savedStateHandle["project"] = value
-            clearSplits()
-            changed()
-        }
-
-    val preferredProjectId
-        get() = if (projectId == null) {
-            appPreferenceAccessor.lastUsedProjectId.let {
-                if (it.isEmpty())
-                    null
-                else
-                    it
-            }
-        } else projectId
-
-    fun setUseLocation(value: Boolean) = savedStateHandle.set("use-location", value)
 
     fun setCanTrackLocation(value: Boolean) {
         Log.d("TransactionEditViewModel1", "setCanTrackLocation $value")
-        savedStateHandle.set("can-track-location", value)
+        savedStateHandle["can-track-location"] = value
+        if (!value)
+            savedStateHandle["location-data"] = LocationData.NoLocation
     }
 
     fun setManualLocation(latitude: Double, longitude: Double) {
         savedStateHandle["location-data"] = LocationData.ManualValue(latitude, longitude)
         changed()
-    }
-
-    fun setConfirmed(value: Boolean) {
-        savedStateHandle["confirmed"] = value
-        changed()
-    }
-
-    fun setMemo(value: String) {
-        savedStateHandle["memo"] = value
-        changed()
-    }
-
-    fun setCanReadContacts(value: Boolean) = savedStateHandle.set("can-read-contacts", value)
-
-    fun setContact(value: String) {
-        savedStateHandle["contact"] = value
-        changed()
-    }
-
-    fun setNumber(value: String) {
-        savedStateHandle["number"] = value
-        changed()
-    }
-
-    fun generateNumber() {
-        viewModelScope.launch {
-            setNumber(getNextNumber(_accountId.first()))
-        }
-    }
-
-    private fun getNextNumber(accountId: UUID): String {
-        val numberText = database.transactionDao.getLatestNumber(accountId)
-        if (!numberText.isNullOrBlank()) {
-            try {
-                val number = numberText.toInt() + 1
-                return number.toString()
-            } catch (ignored: NumberFormatException) {
-            }
-            return numberText
-        }
-        return "1"
     }
 
     fun addTag(value: String) {
@@ -538,127 +193,15 @@ class TransactionEditViewModel1 @Inject constructor(
         changed()
     }
 
-    val useContacts get() = transactionPreferenceAccessor.useContacts
+    override fun readTransactionData(id: UUID) {
+        super.readTransactionData(id)
 
-    /**
-     * Splits
-     */
-    val splitsSum = combine(_accountFlow, _amount, splits) { account, amount, splits ->
-        val sum = splits.sumOf { it.amount.value }
-
-        //Calculating extra
-        val extra = amount.subtract(sum)
-        val hasExtra = extra != BigDecimal.ZERO && extra.abs() > BigDecimal.valueOf(1e-6)
-
-        val exceeded = (amount > BigDecimal.ZERO && hasExtra && extra < BigDecimal.ZERO
-                || amount < BigDecimal.ZERO && hasExtra && extra > BigDecimal.ZERO)
-
-        when {
-            splits.isEmpty() || !hasExtra -> SplitSumAmount.Normal(account.currency.amountToText(sum))
-            exceeded -> SplitSumAmount.Exceed(
-                account.currency.amountToText(sum),
-                account.currency.amountToText(extra.abs()),
-                extra
-            )
-
-            else -> SplitSumAmount.NotAssigned(
-                account.currency.amountToText(sum),
-                account.currency.amountToText(extra.abs()),
-                extra
-            )
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), SplitSumAmount.Normal(""))
-
-    fun editSplit(
-        splitId: UUID,
-        categoryId: UUID?,
-        projectId: UUID?,
-        amount: BigDecimal,
-        memo: String
-    ) {
-        viewModelScope.launch {
-            val category = categoryId?.let { database.categoryDao[it] }
-            val project = projectId?.let { database.projectDao[it] }
-            val currency = _accountFlow.first().currency
-            _splits.update { value ->
-                val existing = value.firstOrNull { it.item.id == splitId }
-                if (existing != null) {
-                    value.map {
-                        if (it == existing)
-                            it.copy(
-                                state = if (it.state != SplitState.Add) SplitState.Edit else SplitState.Add,
-                                item = it.item.copy(
-                                    category = categoryUiModelFactory.from(category),
-                                    project = project?.let { p ->
-                                        ProjectUiModel(p.id, p.fullName ?: p.name)
-                                    },
-                                    amount = if (amount > BigDecimal.ZERO
-                                        || amount.abs().toDouble() < 1e-6
-                                    )
-                                        Amount.IncomeAmount(currency.amountToText(amount), amount)
-                                    else
-                                        Amount.ExpenseAmount(currency.amountToText(amount), amount),
-                                    memo = memo
-                                )
-                            )
-                        else
-                            it
-                    }
-                } else {
-                    value + listOf(
-                        SplitDataModel(
-                            SplitState.Add,
-                            SplitUiModel(
-                                splitId,
-                                categoryUiModelFactory.from(category),
-                                project?.let { ProjectUiModel(it.id, it.fullName ?: it.name) },
-                                if (amount > BigDecimal.ZERO || amount.abs().toDouble() < 1e-6)
-                                    Amount.IncomeAmount(currency.amountToText(amount), amount)
-                                else
-                                    Amount.ExpenseAmount(currency.amountToText(amount), amount),
-                                memo
-                            )
-                        )
-                    )
-                }
+        //Images
+        val localImages = readImages(id)
+        savedStateHandle["images"] =
+            localImages.map { it as TransactionImageData.Image }.map {
+                TransactionImageData.Add(it.data, it.note)
             }
-            changed()
-        }
-    }
-
-    fun deleteSplit(item: SplitUiModel) {
-        _splits.update { list ->
-            val listItem = list.find { it.item.id == item.id }
-            if (listItem != null) {
-                if (listItem.state == SplitState.Add) {
-                    changed()
-                    list - setOf(listItem)
-                } else {
-                    list.map {
-                        if (it.item.id == item.id) {
-                            changed()
-                            it.copy(state = SplitState.Delete, item = item)
-                        } else {
-                            it
-                        }
-                    }
-                }
-            } else {
-                list
-            }
-        }
-    }
-
-    val hasSplits get() = _splits.value.any { it.state != SplitState.Delete }
-
-    private fun clearSplits() {
-        _splits.update { list ->
-            if (list.isNotEmpty() && list.any { it.state != SplitState.Delete })
-                changed()
-            list
-                .filter { it.state == SplitState.Add }
-                .map { it.copy(state = SplitState.Delete) }
-        }
     }
 
     /**
@@ -678,8 +221,8 @@ class TransactionEditViewModel1 @Inject constructor(
             else when (it) {
                 is TransactionImageData.Remove -> it
                 is TransactionImageData.Image -> {
-                    TransactionImageData.Remove(it.id)
                     changed()
+                    TransactionImageData.Remove(it.id)
                 }
 
                 is TransactionImageData.Add -> null
@@ -707,130 +250,98 @@ class TransactionEditViewModel1 @Inject constructor(
     /**
      * Save transaction
      */
-    var isCurrencyTransfer: Boolean = false
-        private set
-
-    fun save() {
-        val mIsScheduledTransaction = false
-        val mEditAndExecute = false
-        val mTransactionId = _id.value
-        val mIsDuplicate = _duplicate.value
+    open fun save() {
+        val id = (_id.value as? Id.TransactionId)?.value ?: emptyGuid()
 
         database.runInTransaction {
-            val oldTransaction =
-                if (mTransactionId.isNotEmpty() && !mIsDuplicate && !mEditAndExecute) database.transactionDao[mTransactionId] else null
+            val oldTransaction = if (id.isNotEmpty() && !_duplicate.value)
+                database.transactionDao[id]
+            else
+                null
             val oldTransactionNotification = ModelFactory.toNotification(database, oldTransaction)
-            val transactionId: UUID
             if (transactionPreferenceAccessor.autoCorrectAmount) {
-                category.value?.let {
-                    amount =
-                        if (it is CategoryData.Category && it.value is CategoryUiModel.IncomeCategoryUiModel) {
-                            amount.abs()
-                        } else {
-                            amount.abs().negate()
+                checkAutoCorrectAmount()
+            }
+            val transactionId = saveTransaction(id)
+            saveSplits(transactionId)
+            val transaction = database.transactionDao[transactionId]
+            //updating location
+            saveLocation(transactionId)
+            if (transaction?.otherTransactionId != null)
+                saveLocation(transaction.otherTransactionId!!)
+
+            //Updating images
+            saveImages(transactionId)
+            if (transaction?.otherTransactionId != null) {
+                saveImages(transaction.otherTransactionId!!)
+            }
+            val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+            GlobalBus.post(
+                TransactionNotificationPair(
+                    oldTransactionNotification,
+                    newTransactionNotification
+                )
+            )
+
+            if (_id.value is Id.EditAndExecuteScheduleId) {
+                val scheduleId = (_id.value as Id.EditAndExecuteScheduleId).value
+                val scheduledTransaction =
+                    database.scheduledTransactionDao[scheduleId] ?: return@runInTransaction
+                val otherScheduledTransaction =
+                    database.scheduledTransactionDao.getOther(scheduleId)
+                // Skipping
+                scheduledTransaction.skip(database, otherScheduledTransaction)
+                // Updating history
+                if (transaction != null) {
+                    scheduledTransaction.accountId = transaction.accountId
+                    scheduledTransaction.amount = transaction.amount
+                    scheduledTransaction.memo = transaction.memo
+                    scheduledTransaction.contact = transaction.contact
+                    scheduledTransaction.receiverId = transaction.receiverId
+                    scheduledTransaction.categoryId = transaction.categoryId
+                    scheduledTransaction.projectId = transaction.projectId
+                    scheduledTransaction.isConfirmed = transaction.isConfirmed
+                    scheduledTransaction.number = transaction.number
+                    if (otherScheduledTransaction != null && transaction.otherTransactionId != null)
+                        database.transactionDao[transaction.otherTransactionId!!]?.let { otherTransaction ->
+                            otherScheduledTransaction.accountId = otherTransaction.accountId
+                            otherScheduledTransaction.amount = otherTransaction.amount
+                            otherScheduledTransaction.memo = otherTransaction.memo
+                            otherScheduledTransaction.contact = otherTransaction.contact
+                            otherScheduledTransaction.receiverId = otherTransaction.receiverId
+                            otherScheduledTransaction.categoryId = otherTransaction.categoryId
+                            otherScheduledTransaction.projectId = otherTransaction.projectId
+                            otherScheduledTransaction.isConfirmed = otherTransaction.isConfirmed
+                            otherScheduledTransaction.number = otherTransaction.number
                         }
                 }
-            }
-            if (!mIsScheduledTransaction || mEditAndExecute) {
-                transactionId = saveTransaction()
-                saveSplits(transactionId)
-            } else {
-                TODO("Not implemented")
-//                transactionId = saveScheduledTransaction()
-//                saveScheduledSplits(transactionId)
-            }
-            if (!mIsScheduledTransaction || mEditAndExecute) {
-                val transaction = database.transactionDao[transactionId]
-                //updating location
-                saveLocation(transactionId)
-                if (transaction?.otherTransactionId != null)
-                    saveLocation(transaction.otherTransactionId!!)
-
-                //Updating images
-                saveImages(transactionId)
-                if (transaction?.otherTransactionId != null) {
-                    saveImages(transaction.otherTransactionId!!)
-                }
-                val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-                GlobalBus.post(
-                    TransactionNotificationPair(
-                        oldTransactionNotification,
-                        newTransactionNotification
-                    )
+                val scheduledSplits = database.transactionDao.getSplits(transactionId)
+                    .map {
+                        ScheduledSplit(
+                            amount = it.amount,
+                            categoryId = it.categoryId,
+                            projectId = it.projectId,
+                            memo = it.memo,
+                            transactionId = scheduleId
+                        )
+                    }
+                scheduledTransaction.updateHistory(
+                    database,
+                    otherScheduledTransaction,
+                    scheduledSplits,
+                    ScheduleEditHistory.EditAndExecute,
+                    increaseTime = false
                 )
+                if (scheduledTransaction.isNothingToExecute()) {
+                    scheduledTransaction.updateHistory(
+                        database,
+                        otherScheduledTransaction,
+                        scheduledSplits,
+                        ScheduleEditHistory.NothingToExecute,
+                        increaseTime = true
+                    )
+                }
             }
-
-            ///TODO: Schedule processing
-//            if (mIsScheduledTransaction) {
-//                val id = if (mEditAndExecute) mTransactionId else transactionId
-//                val scheduledTransaction =
-//                    mDatabase.scheduledTransactionDao[id] ?: return@runInTransaction
-//                val otherScheduledTransaction = mDatabase.scheduledTransactionDao.getOther(id)
-//                var scheduledSplits: MutableList<ScheduledSplit> = ArrayList()
-//                if (mEditAndExecute) {
-//                    for ((_, amount1, projectId, categoryId, memo) in mDatabase.transactionDao.getSplits(
-//                        transactionId
-//                    )) {
-//                        val scheduledSplit = ScheduledSplit()
-//                        scheduledSplit.amount = amount1
-//                        scheduledSplit.categoryId = categoryId
-//                        scheduledSplit.projectId = projectId
-//                        scheduledSplit.memo = memo
-//                        scheduledSplit.transactionId = mTransactionId
-//                        scheduledSplits.add(scheduledSplit)
-//                    }
-//                    scheduledTransaction.skip(mDatabase, otherScheduledTransaction)
-//                } else {
-//                    scheduledSplits =
-//                        mDatabase.scheduledTransactionDao.getSplits(id).toMutableList()
-//                }
-//
-//                //Updating history
-//                val editMode =
-//                    if (mEditAndExecute) ScheduleEditHistory.EditAndExecute else if (mTransactionId.isNotEmpty()) ScheduleEditHistory.Edit else ScheduleEditHistory.Create
-//                if (mEditAndExecute) {
-//                    mDatabase.transactionDao[transactionId]?.let { transaction ->
-//                        scheduledTransaction.accountId = transaction.accountId
-//                        scheduledTransaction.amount = transaction.amount
-//                        scheduledTransaction.memo = transaction.memo
-//                        scheduledTransaction.contact = transaction.contact
-//                        scheduledTransaction.receiverId = transaction.receiverId
-//                        scheduledTransaction.categoryId = transaction.categoryId
-//                        scheduledTransaction.projectId = transaction.projectId
-//                        scheduledTransaction.isConfirmed = transaction.isConfirmed
-//                        scheduledTransaction.number = transaction.number
-//                        if (otherScheduledTransaction != null && transaction.otherTransactionId != null)
-//                            mDatabase.transactionDao[transaction.otherTransactionId!!]?.let { otherTransaction ->
-//                                otherScheduledTransaction.accountId = otherTransaction.accountId
-//                                otherScheduledTransaction.amount = otherTransaction.amount
-//                                otherScheduledTransaction.memo = otherTransaction.memo
-//                                otherScheduledTransaction.contact = otherTransaction.contact
-//                                otherScheduledTransaction.receiverId = otherTransaction.receiverId
-//                                otherScheduledTransaction.categoryId = otherTransaction.categoryId
-//                                otherScheduledTransaction.projectId = otherTransaction.projectId
-//                                otherScheduledTransaction.isConfirmed = otherTransaction.isConfirmed
-//                                otherScheduledTransaction.number = otherTransaction.number
-//                            }
-//                    }
-//                }
-//                scheduledTransaction.updateHistory(
-//                    mDatabase,
-//                    otherScheduledTransaction,
-//                    scheduledSplits,
-//                    editMode,
-//                    increaseTime = false
-//                )
-//                if (mEditAndExecute && scheduledTransaction.isNothingToExecute()) {
-//                    scheduledTransaction.updateHistory(
-//                        mDatabase,
-//                        otherScheduledTransaction,
-//                        scheduledSplits,
-//                        ScheduleEditHistory.NothingToExecute,
-//                        increaseTime = true
-//                    )
-//                }
-//            }
-            //        mHasChangedData.setValue(false);
         }
         discardChanges()
     }
@@ -840,13 +351,12 @@ class TransactionEditViewModel1 @Inject constructor(
         save()
     }
 
-    private fun saveTransaction(): UUID {
+    private fun saveTransaction(id: UUID): UUID {
         //updating balance
-        ///TODO: mEditAndExecute
         var accountBalance = account.value.balance.value
         var otherAccountBalance = _otherAccountId.value?.let { database.accountDao.getBalance(it) }
         if (editMode.value) {// && !mEditAndExecute) {
-            val oldTransaction = database.transactionDao[_id.value]
+            val oldTransaction = database.transactionDao[id]
             if (oldTransaction!!.accountId != _accountId.value) {
                 //Changed transaction account
                 val oldAccount = database.accountDao[oldTransaction.accountId]
@@ -885,27 +395,24 @@ class TransactionEditViewModel1 @Inject constructor(
                 }
             }
         }
-        accountBalance = accountBalance.add(_amount.value)
+        accountBalance = accountBalance.add(amount)
         database.accountDao.updateBalance(_accountId.value, accountBalance)
         var otherTransaction: Transaction? = null
         if (_otherAccountId.value != null) {
             otherTransaction =
-                    ///TODO: mEditAndExecute
-                if (editMode.value)// && !mEditAndExecute)
-                    database.transactionDao.getOther(_id.value) ?: Transaction()
+                if (editMode.value)
+                    database.transactionDao.getOther(id) ?: Transaction()
                 else
                     Transaction()
-            //            otherTransaction.setReceiverId(null);
             otherTransaction.receiverId = _receiverId.value
             otherTransaction.date = date.value.value
             otherTransaction.accountId = _otherAccountId.value!!
-//            if (mOtherAccount!!.currencyId != mCurrency!!.id) {
             if (isCurrencyTransfer) {
-                val otherAmount = (_otherAmount.value ?: _amount.value).abs()
-                    .multiply(BigDecimal.valueOf(_amount.value.negate().signum().toLong()))
+                val otherAmount = (_otherAmount.value ?: amount).abs()
+                    .multiply(BigDecimal.valueOf(amount.negate().signum().toLong()))
                 otherTransaction.amount = otherAmount
             } else {
-                otherTransaction.amount = _amount.value.negate()
+                otherTransaction.amount = amount.negate()
             }
             otherTransaction.categoryId = null
             otherTransaction.projectId = _projectId.value
@@ -916,12 +423,10 @@ class TransactionEditViewModel1 @Inject constructor(
             database.accountDao.updateBalance(_otherAccountId.value!!, otherAccountBalance!!)
         }
         //Saving transaction
-        val transaction =
-            ///TODO: mEditAndExecute
-            if (editMode.value)// && !mEditAndExecute)
-                database.transactionDao[_id.value]
-            else
-                Transaction()
+        val transaction = if (editMode.value)
+            database.transactionDao[id]
+        else
+            Transaction()
 
         transaction!!.apply {
             date = this@TransactionEditViewModel1.date.value.value
@@ -953,7 +458,7 @@ class TransactionEditViewModel1 @Inject constructor(
                 database.transactionDao.update(transaction)
             }
             processTransactionTags(otherTransaction.id)
-        } else if (editMode.value) {// && !mEditAndExecute) { ///TODO: mEditAndExecute
+        } else if (editMode.value) {
             transaction.otherTransactionId = null
             database.transactionDao.update(transaction)
         }
@@ -972,10 +477,6 @@ class TransactionEditViewModel1 @Inject constructor(
         for (tag in currentTags) {
             if (!tagsToSave.contains(tag)) {
                 database.tagDao.removeTag(transactionId, tag)
-                //Removing unused tags
-//                if (mDatabase.getTagDao().isTagNotUsing(tag)) {
-//                    mDatabase.getTagDao().removeTag(tag);
-//                }
             }
         }
         //Adding new tags
@@ -1098,25 +599,19 @@ class TransactionEditViewModel1 @Inject constructor(
         return image
     }
 
-    val fieldsOrder = transactionPreferenceAccessor.fieldsOrderFlow
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(1000),
-            transactionPreferenceAccessor.fieldsOrder
-        )
-
     fun setFieldsOrder(value: List<String>) {
         transactionPreferenceAccessor.fieldsOrder = value
     }
 
-    fun handleReceiptInfo(receipt: ReceiptInfo) {
+    /**
+     * Scan receipt
+     */
+    private val _receiptScanState = MutableStateFlow<ReceiptScanStatus>(ReceiptScanStatus.NOP)
+    val receiptScanState = _receiptScanState.asStateFlow()
+
+    suspend fun handleReceiptInfo(receipt: ReceiptInfo) {
         if (receipt is ReceiptInfo.Error) {
-            /// TODO: Show error
-//                AlertDialog.Builder(requireContext())
-//                    .setTitle(R.string.qrcode_error)
-//                    .setMessage(receipt.getError(requireContext()))
-//                    .setPositiveButton(R.string.dialog_ok, null)
-//                    .show()
+            _receiptScanState.emit(ReceiptScanStatus.ReceiptError(receipt))
         } else {
             // Transaction
             val sign = if (receipt.type == 1) -1 else 1
@@ -1131,113 +626,62 @@ class TransactionEditViewModel1 @Inject constructor(
         }
     }
 
-    private fun scanSplits(receiptInfo: ReceiptInfo) {
+    private suspend fun scanSplits(receiptInfo: ReceiptInfo) {
         if (!transactionPreferenceAccessor.fillSplitsFromReceipt)
             return
         val login = transactionPreferenceAccessor.fnsLogin
         val password = transactionPreferenceAccessor.fnsPassword
 
         if (login.isNullOrEmpty() || password.isNullOrEmpty()) {
-            /// TODO: Show error
-//            AlertDialog.Builder(requireContext())
-//                .setTitle(R.string.receipt_no_fns_login_title)
-//                .setMessage(R.string.receipt_no_fns_login_message)
-//                .setPositiveButton(R.string.prefs_trn_scan_receipt_fns_login) { _, _ ->
-//                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://prefs/transactions_preferences?scrollTo=fns_login_key")).apply {
-//                        // Deep link mwapp://prefs/transactions_preferences
-//                        // or navigate to PrefsScreen.TransactionsScreen.route
-//                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-//                    })
-//                }
-//                .setNegativeButton(R.string.dialog_cancel, null)
-//                .show()
+            _receiptScanState.emit(ReceiptScanStatus.LoginDataError)
             return
         }
 
-        viewModelScope.launch(Dispatchers.IO) {
-            val svc = ReceiptInfoService()
-            val sessionResult = suspend { svc.login(login, password) }.retry(3)
-            if (sessionResult is ReceiptInfoService.NetworkResult.Error) {
-                /// TODO: Show error
-//                receiptError(
-//                    requireContext().getString(
-//                        R.string.receipt_error_login,
-//                        sessionResult.getMessage(requireContext())
-//                    )
-//                )
-                return@launch
-            }
-
-            val sessionId = (sessionResult as ReceiptInfoService.NetworkResult.Success).data
-            val ticketResult =
-                suspend { svc.getTicket(sessionId, receiptInfo.qr) }.retry(4)
-            if (ticketResult is ReceiptInfoService.NetworkResult.Error) {
-                /// TODO: Show error
-//                receiptError(
-//                    requireContext().getString(
-//                        R.string.receipt_error_ticket,
-//                        ticketResult.getMessage(requireContext())
-//                    )
-//                )
-                return@launch
-            }
-            val ticket = (ticketResult as ReceiptInfoService.NetworkResult.Success).data
-            if (ticket.isBlank()) {
-                /// TODO: Show error
-//                AlertDialog.Builder(requireContext())
-//                    .setTitle(R.string.receipt_not_found_title)
-//                    .setMessage(R.string.receipt_not_found_message)
-//                    .setNeutralButton(R.string.dialog_ok, null)
-//                    .show()
-                return@launch
-            }
-
-            val receiptResult =
-                suspend { svc.getReceipt(sessionId, ticket) }.retry(4)
-            if (receiptResult is ReceiptInfoService.NetworkResult.Error) {
-                /// TODO: Show error
-//                receiptError(
-//                    requireContext().getString(
-//                        R.string.receipt_error_details,
-//                        receiptResult.getMessage(requireContext())
-//                    )
-//                )
-                return@launch
-            }
-            val receipt = (receiptResult as ReceiptInfoService.NetworkResult.Success).data
-            if (receipt.items == null) {
-                /// TODO: Show error
-//                AlertDialog.Builder(requireContext())
-//                    .setTitle(R.string.receipt_no_data_title)
-//                    .setMessage(R.string.receipt_no_data_message)
-//                    .setNeutralButton(R.string.dialog_ok, null)
-//                    .show()
-                return@launch
-            }
-
-            clearSplits()
-            for (item in receiptResult.data.items) {
-                editSplit(
-                    splitId = UUID.randomUUID(),
-                    categoryId = null,
-                    projectId = null,
-                    amount = BigDecimal(item.sum),
-                    memo = """${item.price} x ${item.quantity}
-${item.name}"""
-                )
-            }
+        _receiptScanState.emit(ReceiptScanStatus.GettingSplits)
+        val svc = receiptInfoServiceFactory.create()
+        val sessionResult = suspend { svc.login(login, password) }.retry(3)
+        if (sessionResult is NetworkResult.Error) {
+            _receiptScanState.emit(ReceiptScanStatus.SignInError(sessionResult))
+            return
         }
-    }
 
-    private fun receiptError(message: String) {
-        /// TODO: Show error
-//        lifecycleScope.launch(Dispatchers.Main) {
-//            AlertDialog.Builder(requireContext())
-//                .setTitle(R.string.receipt_error_title)
-//                .setMessage(message)
-//                .setNeutralButton(R.string.dialog_ok, null)
-//                .show()
-//        }
+        val sessionId = (sessionResult as NetworkResult.Success).data
+        val ticketResult =
+            suspend { svc.getTicket(sessionId, receiptInfo.qr) }.retry(4)
+        if (ticketResult is NetworkResult.Error) {
+            _receiptScanState.emit(ReceiptScanStatus.GettingTicketError(ticketResult))
+            return
+        }
+        val ticket = (ticketResult as NetworkResult.Success).data
+        if (ticket.isBlank()) {
+            _receiptScanState.emit(ReceiptScanStatus.ReceiptNotFoundError)
+            return
+        }
+
+        val receiptResult =
+            suspend { svc.getReceipt(sessionId, ticket) }.retry(4)
+        if (receiptResult is NetworkResult.Error) {
+            _receiptScanState.emit(ReceiptScanStatus.GettingReceiptError(receiptResult))
+            return
+        }
+        val receipt = (receiptResult as NetworkResult.Success).data
+        if (receipt.items.isEmpty()) {// receipt.items == null) {
+            _receiptScanState.emit(ReceiptScanStatus.ReceiptNoDataError)
+            return
+        }
+
+        clearSplits()
+        for (item in receiptResult.data.items) {
+            editSplit(
+                splitId = UUID.randomUUID(),
+                categoryId = null,
+                projectId = null,
+                amount = BigDecimal(item.sum),
+                memo = """${item.price} x ${item.quantity}
+${item.name}"""
+            )
+        }
+        _receiptScanState.emit(ReceiptScanStatus.None)
     }
 
     override fun onCleared() {
@@ -1245,10 +689,47 @@ ${item.name}"""
         eventsReceiver.unsubscribe()
     }
 
+    protected fun fillFieldsFromTransaction(transaction: Transaction?, duplicate: Boolean) {
+        if (_accountId.value.isEmpty()) {
+            savedStateHandle["account"] = transaction?.accountId
+                ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
+                    database.accountDao.firstOpenId()
+                        ?: database.accountDao.first()?.id
+                        ?: emptyGuid()
+                }
+        }
+        savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
+        if (transaction?.otherTransactionId != null) {
+            database.transactionDao[transaction.otherTransactionId!!]?.let {
+                savedStateHandle["other-amount"] = it.amount
+            }
+        }
+        savedStateHandle["category"] = transaction?.categoryId
+        savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
+            database.transactionDao[it]?.accountId
+        }
+        savedStateHandle["receiver"] = transaction?.receiverId
+        savedStateHandle["project"] = transaction?.projectId
+        savedStateHandle["use-location"] =
+            transactionPreferenceAccessor.useLocationByDefault
+        savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
+        savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
+        savedStateHandle["number"] = if (!duplicate && transaction != null)
+            transaction.number ?: ""
+        else if (transactionPreferenceAccessor.generateTransactionNumber)
+            getNextNumber(_accountId.value)
+        else
+            ""
+        savedStateHandle["contact"] = transaction?.contact ?: ""
+    }
+
     init {
         viewModelScope.launch {
-            combine(_id, _duplicate) { id, duplicate ->
-                Pair(id, duplicate)
+            combine(
+                _id.filter { it is Id.TransactionId },
+                _duplicate
+            ) { id, duplicate ->
+                Pair((id as Id.TransactionId).value, duplicate)
             }.collect { (id, duplicate) ->
                 val transaction =
                     if (id.isNotEmpty()) database.transactionDao.getFlow(id).first() else null
@@ -1261,51 +742,91 @@ ${item.name}"""
                         ?: LocalDateTime.now()
                 else
                     LocalDateTime.now()
-                savedStateHandle["account"] = transaction?.accountId
-                    ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
-                        database.accountDao.firstOpenId()
-                            ?: database.accountDao.first()?.id
-                            ?: emptyGuid()
-                    }
-                savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
-                if (transaction?.otherTransactionId != null) {
-                    database.transactionDao[transaction.otherTransactionId!!]?.let {
-                        savedStateHandle["other-amount"] = it.amount
-                    }
-                }
-                savedStateHandle["category"] = transaction?.categoryId
-                savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
-                    database.transactionDao[it]?.accountId
-                }
-                savedStateHandle["receiver"] = transaction?.receiverId
-                savedStateHandle["project"] = transaction?.projectId
-                savedStateHandle["use-location"] =
-                    transactionPreferenceAccessor.useLocationByDefault
-                savedStateHandle["confirmed"] = transaction?.isConfirmed ?: false
-                savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
-                savedStateHandle["number"] = if (!duplicate && transaction != null)
-                    transaction.number ?: ""
-                else if (transactionPreferenceAccessor.generateTransactionNumber)
-                    getNextNumber(_accountId.first())
-                else
-                    ""
-                savedStateHandle["contact"] = transaction?.contact ?: ""
+
+                fillFieldsFromTransaction(transaction, duplicate)
+
                 if (transaction != null) {
-                    val splits = database.transactionDao.getSplits(id)
+                    val splits = database.transactionDao.getSplits(transaction.id)
                     val currency = database.currencyDao.getForAccount(transaction.accountId)
                         ?: Currency.UNKNOWN
                     currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
-                    _splits.update { splits.map { splitDataModelFactory.from(it, currency) } }
-                    savedStateHandle["tags"] = database.tagDao.getTags(id)
+                    _splits.update {
+                        splits.map {
+                            splitDataModelFactory.from(
+                                it,
+                                currency,
+                                if (duplicate) SplitState.Add else SplitState.NoChanges
+                            )
+                        }
+                    }
+                    savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
                     if (!duplicate) {
                         savedStateHandle["location-data"] =
-                            database.transactionDao.getLocation(id)?.let { LocationData.from(it) }
+                            database.transactionDao.getLocation(transaction.id)
+                                ?.let { LocationData.from(it) }
                                 ?: LocationData.NoLocation
 
-                        savedStateHandle["images"] = readImages(id)
+                        savedStateHandle["images"] = readImages(transaction.id)
                     }
                 }
             }
+        }
+
+        viewModelScope.launch {
+            _id.map { (it as? Id.EditAndExecuteScheduleId)?.value }
+                .filterNotNull()
+                .collect { id ->
+                    val transaction = database.scheduledTransactionDao.getItem(id)!!
+
+                    savedStateHandle["date"] = LocalDateTime.now()
+
+                    fillFieldsFromTransaction(
+                        Transaction(
+                            receiverId = transaction.receiverId,
+                            accountId = transaction.accountId,
+                            amount = transaction.amount,
+                            categoryId = transaction.categoryId,
+                            projectId = transaction.projectId,
+                            isConfirmed = transaction.isConfirmed,
+                            memo = memoProcessor.processTemplates(
+                                transaction.memo,
+                                transaction.nextPayDate
+                            ),
+                            number = if (transaction.isGenerateNumber)
+                                getNextNumber(transaction.accountId)
+                            else
+                                transaction.number,
+                            contact = transaction.contact
+                        ),
+                        false
+                    )
+
+                    if (transaction.otherTransactionId != null) {
+                        database.scheduledTransactionDao.getOther(id)?.let { other ->
+                            savedStateHandle["other-account"] = other.accountId
+                            savedStateHandle["other-amount"] = other.amount
+                        }
+                    }
+
+                    val splits = database.scheduledTransactionDao.getSplits(id)
+                    val currency = database.currencyDao.getForAccount(transaction.accountId)
+                        ?: Currency.UNKNOWN
+                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                    _splits.update {
+                        splits.map {
+                            splitDataModelFactory.from(
+                                it.apply {
+                                    memo = memoProcessor.processTemplates(
+                                        memo,
+                                        transaction.nextPayDate
+                                    )
+                                },
+                                currency,
+                                SplitState.Add
+                            )
+                        }
+                    }
+                }
         }
 
         viewModelScope.launch {
@@ -1322,12 +843,9 @@ ${item.name}"""
                         editMode,
                         _duplicate,
                         _useLocation
-                    ) { p1, p2, p3 -> (!p1 || p2) && p3 }
-                }
-                .onEach {
-                    if (!it)
-                        savedStateHandle["location-data"] = LocationData.NoLocation
-                    Log.d("TransactionEditViewModel1", "onEach filter $it")
+                    ) { p1, p2, p3 ->
+                        (!p1 || p2) && p3
+                    }
                 }
                 .combine(_locationData.map { it is LocationData.ManualValue }
                     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
@@ -1346,23 +864,11 @@ ${item.name}"""
         }
 
         viewModelScope.launch {
-            combine(_accountFlow, _otherAccountId) { account, otherId ->
-                if (otherId == null) {
-                    false
-                } else {
-                    val otherCurrency = database.currencyDao.getForAccount(otherId)
-                    otherCurrency?.id != account.currency.id
-                }
-            }.collect {
-                isCurrencyTransfer = it
-            }
-        }
-
-        viewModelScope.launch {
             _locationData.collect { Log.d("TransactionEditViewModel1", "LocationData=$it") }
         }
 
         eventsReceiver.subscribe<ReceiptInfo.Success> {
+            GlobalBus.dropEvent(it.javaClass)
             Log.d("", "Receipt info within TransactionEditViewModel1 $it")
             handleReceiptInfo(it)
         }

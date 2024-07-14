@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 import android.util.Log
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -207,7 +208,7 @@ fun LockInBackgroundComponent(
 @PreviewLightDark
 @Composable
 private fun PreviewPasswordProtectionComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         PasswordProtectionComponent(
             value = remember { mutableStateOf(false) },
             onChange = {}
@@ -218,7 +219,7 @@ private fun PreviewPasswordProtectionComponent() {
 @PreviewLightDark
 @Composable
 private fun PreviewChangePinComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ChangePinComponent(
             enabled = remember { mutableStateOf(true) },
             onClick = {}
@@ -229,7 +230,7 @@ private fun PreviewChangePinComponent() {
 @PreviewLightDark
 @Composable
 private fun PreviewFingerprintsComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         FingerprintsComponent(
             value = remember { mutableStateOf(true) },
             enabled = remember { mutableStateOf(true) },
@@ -241,7 +242,7 @@ private fun PreviewFingerprintsComponent() {
 @PreviewLightDark
 @Composable
 private fun PreviewProtectQuickInputComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ProtectQuickInputComponent(
             value = remember { mutableStateOf(false) },
             enabled = remember { mutableStateOf(false) },
@@ -253,7 +254,7 @@ private fun PreviewProtectQuickInputComponent() {
 @PreviewLightDark
 @Composable
 private fun PreviewLockInBackgroundComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LockInBackgroundComponent(
             value = remember { mutableStateOf(true) },
             enabled = remember { mutableStateOf(true) },

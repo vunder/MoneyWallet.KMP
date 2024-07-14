@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,7 +36,7 @@ fun ContactsPermissionRationaleDialog(
 @PreviewLightDark
 @Composable
 private fun PreviewContactsPermissionRationaleDialog() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ContactsPermissionRationaleDialog({}, {}, {})
     }
 }

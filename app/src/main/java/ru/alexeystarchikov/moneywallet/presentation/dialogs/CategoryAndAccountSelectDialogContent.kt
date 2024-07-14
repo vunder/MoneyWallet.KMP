@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -236,7 +237,7 @@ private fun PreviewCategoryAndAccountSelectDialogContent() {
 @PreviewLightDark
 @Composable
 private fun PreviewPositiveAccount() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountItem(
             modifier = Modifier,
             name = "Bank account",

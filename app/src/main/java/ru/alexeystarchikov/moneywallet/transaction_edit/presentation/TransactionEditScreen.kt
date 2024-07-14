@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -44,8 +45,10 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
@@ -65,11 +68,13 @@ fun TransactionEditScreen(
     onDuplicateSplit: (SplitUiModel) -> Unit,
     onCurrencyTransfer: () -> Unit,
     onTransactionImages: () -> Unit,
+    onNavigateToFnsLogin: () -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
 
-    val pagerState = rememberPagerState(pageCount = { 2 })
+    val hasRecurring = remember { viewModel is ScheduledTransactionEditViewModel }
+    val pagerState = rememberPagerState(pageCount = { if (hasRecurring) 3 else 2 })
     val showLocationRemoveDialog = remember { mutableStateOf(false) }
     LocationRemoveDialog(
         visibleState = showLocationRemoveDialog,
@@ -94,6 +99,11 @@ fun TransactionEditScreen(
         onDismiss = { showFieldsReorderDialog.value = false }
     )
 
+    ReceiptScanResultHandler(
+        status = viewModel.receiptScanState.collectAsState(),
+        onNavigateToFnsLogin = onNavigateToFnsLogin
+    )
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
@@ -115,7 +125,7 @@ fun TransactionEditScreen(
                 actions = {
                     val localContext = LocalContext.current
                     val canChangeLocation by viewModel.canChangeLocation.collectAsState()
-                    if (canChangeLocation)
+                    AnimatedVisibility(visible = canChangeLocation) {
                         IconButton(onClick = {
                             val (transactionLatitude, transactionLongitude) = when (val state =
                                 viewModel.getLocationData()) {
@@ -140,28 +150,38 @@ fun TransactionEditScreen(
                                 stringResource(id = R.string.transaction_set_location)
                             )
                         }
-                    if (pagerState.currentPage == 1) {
+                    }
+
+                    AnimatedVisibility(visible = pagerState.currentPage == 1) {
                         IconButton(onClick = onAddSplit) {
                             Icon(Icons.Default.Add, stringResource(id = R.string.new_item))
                         }
                     }
 
+                    val canSetLocation by viewModel.canSetLocation.collectAsState()
+                    val canRemoveLocation by viewModel.canRemoveLocation.collectAsState()
+                    val showQrScanIcon by scanViewModel.showQrScanIcon.collectAsState()
+                    val showMenu =
+                        !hasRecurring || canSetLocation || canRemoveLocation || showQrScanIcon || pagerState.currentPage == 0
                     var showDropDown by remember { mutableStateOf(false) }
-                    IconButton(onClick = { showDropDown = true }) {
-                        Icon(Icons.Default.MoreVert, null)
+                    AnimatedVisibility(visible = showMenu) {
+                        IconButton(onClick = { showDropDown = true }) {
+                            Icon(Icons.Default.MoreVert, null)
+                        }
                     }
                     DropdownMenu(
                         expanded = showDropDown,
                         onDismissRequest = { showDropDown = false }
                     ) {
-                        DropdownMenuItem(
-                            text = { ContextMenuText(stringResource(id = R.string.transaction_editor_images)) },
-                            onClick = {
-                                showDropDown = false
-                                onTransactionImages()
-                            }
-                        )
-                        val canSetLocation by viewModel.canSetLocation.collectAsState()
+                        if (!hasRecurring) {
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(id = R.string.transaction_editor_images)) },
+                                onClick = {
+                                    showDropDown = false
+                                    onTransactionImages()
+                                }
+                            )
+                        }
                         if (canSetLocation) {
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(id = R.string.transaction_set_location_for_existing_transaction)) },
@@ -188,7 +208,6 @@ fun TransactionEditScreen(
                             )
                         }
 
-                        val canRemoveLocation by viewModel.canRemoveLocation.collectAsState()
                         if (canRemoveLocation) {
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(id = R.string.transaction_remove_location)) },
@@ -200,7 +219,7 @@ fun TransactionEditScreen(
                         }
 
                         ScanQrCodeMenuItemComponent(scanViewModel) {
-                             showDropDown = false
+                            showDropDown = false
                         }
 
                         if (pagerState.currentPage == 0) {
@@ -229,6 +248,15 @@ fun TransactionEditScreen(
                             withDismissAction = true
                         )
                         pagerState.animateScrollToPage(1)
+                    }
+                } else if (viewModel is ScheduledTransactionEditViewModel && !viewModel.isScheduleCorrect()) {
+                    coroutineScope.launch {
+                        snackbarHostState.showSnackbar(
+                            message = localContext.getString(R.string.recurring_options_are_not_correct),
+                            duration = SnackbarDuration.Long,
+                            withDismissAction = true
+                        )
+                        pagerState.animateScrollToPage(2)
                     }
                 } else if (viewModel.isCurrencyTransfer) {
                     onCurrencyTransfer()
@@ -266,15 +294,17 @@ fun TransactionEditScreen(
                         }
                     }
                 )
-//                Tab(
-//                    text = { Text(stringResource(id = R.string.recurring_text)) },
-//                    selected = pagerState.currentPage == 2,
-//                    onClick = {
-//                        coroutineScope.launch {
-//                            pagerState.animateScrollToPage(2)
-//                        }
-//                    }
-//                )
+                if (hasRecurring) {
+                    Tab(
+                        text = { Text(stringResource(id = R.string.recurring_text)) },
+                        selected = pagerState.currentPage == 2,
+                        onClick = {
+                            coroutineScope.launch {
+                                pagerState.animateScrollToPage(2)
+                            }
+                        }
+                    )
+                }
             }
 
             val focusManager = LocalFocusManager.current
@@ -306,12 +336,12 @@ fun TransactionEditScreen(
                         )
                     }
 
-//                    2 -> {
-//                        TransactionEditRecurringScreen(
-//                            modifier = Modifier.fillMaxSize(),
-//                            viewModel = viewModel
-//                        )
-//                    }
+                    2 -> {
+                        TransactionEditRecurringScreen(
+                            modifier = Modifier.fillMaxSize(),
+                            viewModel = viewModel as ScheduledTransactionEditViewModel
+                        )
+                    }
                 }
             }
         }

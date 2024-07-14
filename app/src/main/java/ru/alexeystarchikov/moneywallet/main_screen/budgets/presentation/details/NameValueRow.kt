@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,7 +47,7 @@ fun ValueText(text: String) {
 @PreviewLightDark
 @Composable
 private fun PreviewNameValueRow() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         NameValueRow(name = "Parameter1", value = "Some value")
     }
 }
@@ -54,7 +55,7 @@ private fun PreviewNameValueRow() {
 @PreviewLightDark
 @Composable
 private fun PreviewNameText() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         NameText("Some parameter")
     }
 }
@@ -62,7 +63,7 @@ private fun PreviewNameText() {
 @PreviewLightDark
 @Composable
 private fun PreviewValueText() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ValueText("Some value")
     }
 }

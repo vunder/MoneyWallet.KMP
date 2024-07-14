@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -50,7 +51,7 @@ fun ConfirmationComponent(
 @PreviewLightDark
 @Composable
 private fun PreviewConfirmationComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ConfirmationComponent(remember { mutableStateOf(false) }, {})
     }
 }

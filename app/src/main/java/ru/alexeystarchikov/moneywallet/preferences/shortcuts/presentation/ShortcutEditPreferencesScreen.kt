@@ -50,9 +50,9 @@ fun ShortcutEditPreferencesScreen(
     val longText = remember { mutableStateOf(viewModel.longText) }
     val account by viewModel.account.collectAsState(initial = null)
     val amountText = viewModel.amountText.collectAsState(initial = "?")
-    val categoryText by viewModel.categoryText.collectAsState(initial = null)
-    val receiverText by viewModel.receiverText.collectAsState(initial = null)
-    val projectText by viewModel.projectText.collectAsState(initial = null)
+    val categoryText = viewModel.categoryText.collectAsState(initial = null)
+    val receiverText = viewModel.receiverText.collectAsState(initial = null)
+    val projectText = viewModel.projectText.collectAsState(initial = null)
     val confirmation = remember { mutableStateOf(viewModel.isConfirmed) }
     val memoText = remember { mutableStateOf(viewModel.memoText) }
     val contactText = remember { mutableStateOf(viewModel.contactText) }

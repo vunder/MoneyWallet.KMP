@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,7 +48,7 @@ fun BudgetStatisticsRow(row: StatisticsModel) {
 @PreviewLightDark
 @Composable
 fun PreviewBudgetStatisticsRow() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetStatisticsRow(
             StatisticsModel(
                 "01.11 - 30.11",

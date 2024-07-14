@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.presentation
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -61,7 +62,7 @@ fun AmountComponent(
 @PreviewLightDark
 @Composable
 private fun PreviewAmountComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AmountComponent(remember { mutableStateOf("$100.43") }, {})
     }
 }

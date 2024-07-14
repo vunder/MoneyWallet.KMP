@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +29,7 @@ fun TransactionsGroupDayHeader(
 @PreviewLightDark
 @Composable
 private fun PreviewTransactionsGroupDayHeader() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         TransactionsGroupDayHeader("2024-03-02")
     }
 }

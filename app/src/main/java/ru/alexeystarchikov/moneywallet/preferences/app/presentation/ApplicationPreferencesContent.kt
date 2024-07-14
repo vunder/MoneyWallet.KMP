@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Process
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -162,7 +163,7 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
                             val process = Runtime.getRuntime().exec(command)
 
                             val reader = BufferedReader(InputStreamReader(process.inputStream))
-                            var currentLine: String? = null
+                            var currentLine: String?
                             while ((reader.readLine().also { currentLine = it }) != null) {
 //                                if (currentLine!!.contains(pid.toString())) {
                                     appendLine(currentLine)
@@ -298,7 +299,7 @@ fun ExtendedPreferencesComponent(
 @PreviewLightDark
 @Composable
 private fun PreviewThemeComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ThemeComponent(
             value = remember { mutableStateOf(Theme.System) },
             onChange = {}
@@ -309,7 +310,7 @@ private fun PreviewThemeComponent() {
 @PreviewLightDark
 @Composable
 private fun PreviewLanguageComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LanguageComponent(
             value = remember { mutableStateOf("ru-RU") },
             onChange = {}
@@ -320,7 +321,7 @@ private fun PreviewLanguageComponent() {
 @PreviewLightDark
 @Composable
 private fun PreviewYearlyDashboardValuesComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         YearlyDashboardValuesComponent(
             value = remember { mutableStateOf(false) },
             onChange = {}
@@ -331,7 +332,7 @@ private fun PreviewYearlyDashboardValuesComponent() {
 @PreviewLightDark
 @Composable
 private fun PreviewYearlyDashboardValuesMonthComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         YearlyDashboardValuesMonthComponent(
             value = remember { mutableIntStateOf(0) },
             onChange = {}
@@ -342,7 +343,7 @@ private fun PreviewYearlyDashboardValuesMonthComponent() {
 @PreviewLightDark
 @Composable
 private fun PreviewExtendedPreferencesComponent() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ExtendedPreferencesComponent(
             value = remember { mutableStateOf(false) },
             onChange = {}

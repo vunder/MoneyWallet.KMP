@@ -345,7 +345,6 @@ dependencies {
     implementation(libs.paging.runtime.ktx)
     implementation(libs.paging.compose)
     implementation(libs.startup.runtime)
-    implementation(libs.androidx.adaptive)
 
     //Lifecycle
     implementation(libs.lifecycle.runtime.ktx)

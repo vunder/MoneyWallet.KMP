@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -64,7 +65,7 @@ fun GroupHeader(
 @PreviewLightDark
 @Composable
 private fun PreviewGroupHeader() {
-    AppTheme {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         GroupHeader(
             name = "Some goup",
             balance = "$123 456.789",

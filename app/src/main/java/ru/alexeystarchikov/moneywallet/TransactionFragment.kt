@@ -51,8 +51,9 @@ import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
-import ru.alexeystarchikov.moneywallet.services.ReceiptInfoService
-import ru.alexeystarchikov.moneywallet.services.retry
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.ReceiptInfoServiceImpl
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import ru.alexeystarchikov.moneywallet.viewModels.TransactionEditViewModel
 import java.math.BigDecimal
 import java.util.Date
@@ -482,9 +483,9 @@ class TransactionFragment : FragmentBase(), MenuProvider {
         }
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val svc = ReceiptInfoService()
+            val svc = ReceiptInfoServiceImpl()
             val sessionResult = suspend { svc.login(login, password) }.retry(3)
-            if (sessionResult is ReceiptInfoService.NetworkResult.Error) {
+            if (sessionResult is NetworkResult.Error) {
                 receiptError(
                     requireContext().getString(
                         R.string.receipt_error_login,
@@ -494,10 +495,10 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                 return@launch
             }
 
-            val sessionId = (sessionResult as ReceiptInfoService.NetworkResult.Success).data
+            val sessionId = (sessionResult as NetworkResult.Success).data
             val ticketResult =
                 suspend { svc.getTicket(sessionId, receiptInfo.qr) }.retry(4)
-            if (ticketResult is ReceiptInfoService.NetworkResult.Error) {
+            if (ticketResult is NetworkResult.Error) {
                 receiptError(
                     requireContext().getString(
                         R.string.receipt_error_ticket,
@@ -506,7 +507,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                 )
                 return@launch
             }
-            val ticket = (ticketResult as ReceiptInfoService.NetworkResult.Success).data
+            val ticket = (ticketResult as NetworkResult.Success).data
             if (ticket.isBlank()) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.receipt_not_found_title)
@@ -518,7 +519,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
 
             val receiptResult =
                 suspend { svc.getReceipt(sessionId, ticket) }.retry(4)
-            if (receiptResult is ReceiptInfoService.NetworkResult.Error) {
+            if (receiptResult is NetworkResult.Error) {
                 receiptError(
                     requireContext().getString(
                         R.string.receipt_error_details,
@@ -527,7 +528,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
                 )
                 return@launch
             }
-            val receipt = (receiptResult as ReceiptInfoService.NetworkResult.Success).data
+            val receipt = (receiptResult as NetworkResult.Success).data
             if (receipt.items == null) {
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.receipt_no_data_title)

@@ -257,15 +257,16 @@ fun MainScreen(
                         scheduleViewModel = scheduleViewModel,
                         budgetsViewModel = budgetsViewModel,
                         onDashboardTransactions = {
-                            navController.navigate(
-                                TransactionsScreen.List.navigate(
-                                    it
-                                )
-                            )
+                            navController.navigate(TransactionsScreen.List.navigate(it))
                         },
                         onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) },
                         onScheduleClick = {
                             navController.navigate("schedule-history/${it.asString()}")
+                        },
+                        onEditAndExecuteSchedule = {
+                            navController.navigate(
+                                TransactionEditScreen.EditorScreen.editAndExecuteSchedule(it)
+                            )
                         },
                         onBudgetClick = { navController.navigate(Screen.BudgetDetails.details(it)) }
                     )
@@ -301,7 +302,30 @@ fun MainScreen(
                         }
                     )
 
-                    2 -> ScheduleScreen(scheduleViewModel)
+                    2 -> ScheduleScreen(
+                        viewModel = scheduleViewModel,
+                        onAddSchedule = {
+                            navController.navigate(
+                                TransactionEditScreen.EditorScreen.newSchedule()
+                            )
+                        },
+                        onEditSchedule = {
+                            navController.navigate(
+                                TransactionEditScreen.EditorScreen.editSchedule(it)
+                            )
+                        },
+                        onEditAndExecuteSchedule = {
+                            navController.navigate(
+                                TransactionEditScreen.EditorScreen.editAndExecuteSchedule(it)
+                            )
+                        },
+                        onDuplicateSchedule = {
+                            navController.navigate(
+                                TransactionEditScreen.EditorScreen.duplicateSchedule(it)
+                            )
+                        }
+                    )
+
                     else -> BudgetListScreen(
                         viewModel = budgetsViewModel,
                         onDetails = { navController.navigate(Screen.BudgetDetails.details(it)) },

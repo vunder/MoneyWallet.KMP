@@ -31,6 +31,7 @@ import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import java.time.LocalTime
 import java.time.ZoneId
@@ -48,15 +49,16 @@ fun TransactionEditParametersScreen(
     onAccountSelectRequest: () -> Unit,
     onProjectSelectRequest: () -> Unit
 ) {
+    val isRecurring = remember { viewModel is ScheduledTransactionEditViewModel }
     val date = viewModel.date.collectAsState()
     val account by viewModel.account.collectAsState()
     val amountText = viewModel.amountText.collectAsState()
-    val category by viewModel.category.collectAsState()
-    val receiver by viewModel.receiver.collectAsState()
-    val project by viewModel.project.collectAsState()
+    val category = viewModel.category.collectAsState()
+    val receiver = viewModel.receiverName.collectAsState()
+    val project = viewModel.project.collectAsState()
     val confirmed = viewModel.confirmed.collectAsState()
     val canChangeUseLocation = viewModel.canChangeUseLocation.collectAsState()
-    val useLocation = viewModel.useLocation.collectAsState()
+    val useLocation = viewModel.useLocation.collectAsState(initial = false)
     val memo = viewModel.memoText.collectAsState()
     val contacts = viewModel.systemContacts.collectAsState()
     val contact = viewModel.contactText.collectAsState()
@@ -195,6 +197,7 @@ fun TransactionEditParametersScreen(
     TransactionEditParametersContent(
         modifier = modifier.padding(16.dp),
         fieldsOrderState = fieldsOrder,
+        isRecurring = isRecurring,
         date = date,
         onDateClick = { requestDate = true },
         onTimeClick = { requestTime = true },
