@@ -5,6 +5,9 @@ import android.os.Bundle
 import android.view.MenuItem
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentActivity
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.application.AppTracer
@@ -43,6 +46,12 @@ abstract class ComposableActivityBase : FragmentActivity() {
                 ScreenContent()
             }
         }
+
+//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { view, insets ->
+//            val bottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+//            view.updatePadding(bottom = bottom)
+//            insets
+//        }
     }
 
     override fun attachBaseContext(newBase: Context?) {

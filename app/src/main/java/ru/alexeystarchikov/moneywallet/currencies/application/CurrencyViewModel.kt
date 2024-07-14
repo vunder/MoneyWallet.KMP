@@ -42,6 +42,7 @@ class CurrencyViewModel @Inject constructor(
     private val currencyInfoRepository: CurrencyInfoRepository
 ) : ViewModel() {
     private var _currencyId: UUID = emptyGuid()
+    val isNew get() = _currencyId.isEmpty()
     private val _currencyNameFlow = MutableStateFlow("")
     val currencyName = _currencyNameFlow.asStateFlow()
 

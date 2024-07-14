@@ -44,9 +44,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
-import ru.alexeystarchikov.moneywallet.calendar.CalendarViewActivity
-import ru.alexeystarchikov.moneywallet.currencies.CurrencyListActivity
-import ru.alexeystarchikov.moneywallet.loanCalculator.LoanCalculatorActivity
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsAndGroupsScreen
@@ -63,7 +61,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.Schedul
 import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
@@ -193,9 +190,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.title_activity_currencies)) },
                                 onClick = {
                                     menuExpanded = false
-                                    val currenciesIntent =
-                                        Intent(localContext, CurrencyListActivity::class.java)
-                                    localContext.startActivity(currenciesIntent)
+                                    navController.navigate("currencies")
                                 }
                             )
                             DropdownMenuItem(
@@ -216,18 +211,14 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.loan_calculator_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    val loanCalculatorIntent =
-                                        LoanCalculatorActivity.newIntent(localContext)
-                                    localContext.startActivity(loanCalculatorIntent)
+                                    navController.navigate("loan-calculator")
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(id = R.string.calendar_view_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    val calendarIntent =
-                                        Intent(localContext, CalendarViewActivity::class.java)
-                                    localContext.startActivity(calendarIntent)
+                                    navController.navigate("calendar")
                                 }
                             )
                             DropdownMenuItem(
@@ -256,7 +247,6 @@ fun MainScreen(
                 )
             },
         ) { innerPaddings ->
-            val localContext = LocalContext.current
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.padding(innerPaddings)
@@ -271,9 +261,7 @@ fun MainScreen(
                         },
                         onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) },
                         onScheduleClick = {
-                            localContext.startActivity(
-                                ScheduledTransactionHistoryActivity.newIntent(localContext, it)
-                            )
+                            navController.navigate("schedule-history/${it.asString()}")
                         },
                         onEditAndExecuteSchedule = {
                             navController.navigate(

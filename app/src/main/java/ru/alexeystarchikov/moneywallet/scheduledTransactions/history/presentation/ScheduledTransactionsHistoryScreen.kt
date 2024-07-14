@@ -24,12 +24,9 @@ import java.util.UUID
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduledTransactionsHistoryScreen(
-    scheduleId: UUID,
+    viewModel: ScheduledTransactionHistoryViewModel,
     onBack: () -> Unit
 ) {
-    val viewModel = hiltViewModel<ScheduledTransactionHistoryViewModel>()
-    viewModel.setScheduleId(scheduleId)
-
     Scaffold(
         topBar = {
             TopAppBar(

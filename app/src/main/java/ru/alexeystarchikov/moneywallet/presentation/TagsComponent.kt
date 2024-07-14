@@ -25,8 +25,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.currencies.presentation.AutoCompleteTextField
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -39,13 +39,16 @@ fun TagsComponent(
     modifier: Modifier = Modifier
 ) {
     val text = remember { mutableStateOf("") }
+    val suggestions = remember(allTags, tags) {
+        (allTags - tags).toImmutableList()
+    }
     Column(modifier = modifier) {
         AutoCompleteTextField(
             modifier = Modifier.fillMaxWidth(),
             label = stringResource(id = R.string.transaction_editor_field_tags),
             value = text,
             onValueChange = { text.value = it },
-            suggestions = allTags - tags.toSet(),
+            suggestions = suggestions,
             onQuery = { it.contains(text.value, ignoreCase = true) },
             onItemClick = {
                 onAddTag(text.value)

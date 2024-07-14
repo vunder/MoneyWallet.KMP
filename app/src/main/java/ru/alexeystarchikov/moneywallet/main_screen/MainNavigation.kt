@@ -23,8 +23,11 @@ import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
+import ru.alexeystarchikov.moneywallet.calendar.calendarNavigation
 import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
+import ru.alexeystarchikov.moneywallet.currencies.currenciesNavigation
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
+import ru.alexeystarchikov.moneywallet.loanCalculator.loanCalculatorNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
@@ -33,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsN
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.transactionEditNavigation
 import ru.alexeystarchikov.moneywallet.transactions.presentation.transactionsNavigation
@@ -144,5 +148,13 @@ fun MainNavigation(
                 onGoBack = { navController.navigateUp() }
             )
         }
+
+        calendarNavigation(navController)
+
+        loanCalculatorNavigation(navController)
+
+        scheduledTransactionsHistoryNavigation(navController)
+
+        currenciesNavigation(navController)
     }
 }

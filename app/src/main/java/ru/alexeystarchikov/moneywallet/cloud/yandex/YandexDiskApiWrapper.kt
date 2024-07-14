@@ -19,7 +19,6 @@ import retrofit2.http.PUT
 import retrofit2.http.Query
 import retrofit2.http.Url
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
-import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadResult
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadUrl
@@ -81,8 +80,6 @@ class YandexDiskApiWrapper(
                     .message(response.message)
                     .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
                     .build()
-
-                401 -> throw UnauthorizedException()
 
                 412 -> {
                     // Part upload error

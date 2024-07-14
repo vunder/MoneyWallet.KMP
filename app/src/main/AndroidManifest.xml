@@ -44,7 +44,8 @@
 
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -63,16 +64,11 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
-        <activity android:name=".currencies.CurrencyListActivity" android:exported="false" />
         <activity android:name=".TransactionActivity" android:exported="true" />
 
         <activity
             android:name=".scheduledTransactions.history.ScheduledTransactionHistoryActivity"
             android:exported="false" />
-        <activity
-            android:name=".loanCalculator.LoanCalculatorActivity"
-            android:exported="false"
-            android:label="@string/loan_calculator_title" />
         <activity android:name=".Reports.ReportsActivity" android:exported="false" />
 
         <activity android:name=".accounts_list_widget.AccountsListConfigureActivity"
@@ -100,11 +96,6 @@
             android:name="org.apache.http.legacy"
             android:required="false" />
 
-        <activity
-            android:name=".calendar.CalendarViewActivity"
-            android:exported="false"
-            android:label="@string/calendar_view_title"
-            android:theme="@style/AppTheme.NoActionBar"/>
         <activity
             android:name=".map.MapViewActivity"
             android:label="@string/transactions_on_map"

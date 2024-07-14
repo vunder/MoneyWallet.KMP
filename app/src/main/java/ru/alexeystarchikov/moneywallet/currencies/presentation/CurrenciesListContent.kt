@@ -1,15 +1,12 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
-import android.util.Log
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,27 +14,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.first
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.PersistentList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
-import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import java.util.UUID
 
 @Composable
 fun CurrenciesListContent(
-    viewModel: CurrencyListViewModel,
     modifier: Modifier = Modifier,
-//    currencies: PersistentList<CurrencyModel>,
-    onCurrencyEdit: (UUID) -> Unit
+    currencies: State<ImmutableList<CurrencyModel>>,
+    getUsage: (UUID) -> List<String>,
+    onCurrencyEdit: (UUID) -> Unit,
+    onRefreshCurrencyRate: (CurrencyModel) -> Unit,
+    onSetAsPrimary: (UUID) -> Unit,
+    onDeleteCurrency: (UUID) -> Unit
 ) {
-    val snackbarHostState = LocalSnackbarHostState.current
     var bottomSheetCurrency by remember { mutableStateOf<CurrencyModel?>(null) }
-    Log.d("compose", "CurrenciesListContent with CurrencyListViewModel[${viewModel.hashCode()}]")
-    val currencies by viewModel.currencies.collectAsState()
 
     var primaryCurrencyCandidate by remember { mutableStateOf<CurrencyModel?>(null) }
     var currencyDeleteEvent by remember { mutableStateOf<CurrencyDeleteEvent>(CurrencyDeleteEvent.None) }
@@ -48,21 +43,21 @@ fun CurrenciesListContent(
         CurrencyBottomSheet(
             bottomSheetCurrency!!,
             onDismiss = { bottomSheetCurrency = null },
-            onRefreshRate = viewModel::refreshCurrencyRate,
+            onRefreshRate = onRefreshCurrencyRate,
             onEdit = { onCurrencyEdit(it.id) },
             onDelete = {
                 scope.launch {
-                    val mainCurrency = viewModel.mainCurrency.first()
-                    currencyDeleteEvent = if (it.isMain || it.id == mainCurrency.id) {
+                    currencyDeleteEvent = if (it.isMain) {
                         CurrencyDeleteEvent.CouldNotDeletePrimaryCurrency(it.name, it.isoCode)
                     } else {
-                        val accounts = viewModel.getAccountsWithCurrency(it.id)
+                        val accounts = getUsage(it.id)
 
                         if (accounts.isNotEmpty()) {
                             CurrencyDeleteEvent.CouldNotDeleteCurrencyInUse(
                                 it.name,
                                 it.isoCode,
-                                accounts.map { it.name })
+                                accounts
+                            )
                         } else {
                             CurrencyDeleteEvent.CurrencyDeleteConfirmation(it)
                         }
@@ -87,10 +82,7 @@ fun CurrenciesListContent(
             },
             confirmButton = {
                 TextButton(onClick = {
-                    viewModel.setAsPrimary(primaryCurrencyCandidate!!.id)
-                    // Clearing "Review" data
-                    viewModel.resetDashboard()
-
+                    onSetAsPrimary(primaryCurrencyCandidate!!.id)
                     primaryCurrencyCandidate = null
                 }) {
                     Text(text = stringResource(id = R.string.dialog_ok))
@@ -132,10 +124,7 @@ fun CurrenciesListContent(
                 isoCode = currencyEvent.currency.isoCode,
                 onDismiss = { currencyDeleteEvent = CurrencyDeleteEvent.None },
                 onConfirm = {
-                    viewModel.deleteCurrency(currencyEvent.currency.id)
-                    // Clearing "Review" data
-                    viewModel.resetDashboard()
-
+                    onDeleteCurrency(currencyEvent.currency.id)
                     currencyDeleteEvent = CurrencyDeleteEvent.None
                 }
             )
@@ -144,77 +133,11 @@ fun CurrenciesListContent(
         else -> {}
     }
 
-    val coroutineScope = rememberCoroutineScope()
-    val rateUpdateEvent by viewModel.rateUpdateEvent.collectAsState()
-    when (rateUpdateEvent) {
-        is RateUpdateEvent.GettingValue -> {
-            snack(
-                coroutineScope,
-                snackbarHostState,
-                stringResource(id = R.string.currency_refreshing_rate),
-                SnackbarDuration.Indefinite
-            )
-        }
-
-        is RateUpdateEvent.Error ->
-            snack(
-                coroutineScope,
-                snackbarHostState,
-                "Error while getting currency rate\n${(rateUpdateEvent as RateUpdateEvent.Error).message}"
-            )
-
-        is RateUpdateEvent.NotFound ->
-            snack(
-                coroutineScope,
-                snackbarHostState,
-                "Rate for ${(rateUpdateEvent as RateUpdateEvent.NotFound).isoCode} not found"
-            )
-
-        is RateUpdateEvent.Updated -> viewModel.resetDashboard()
-
-        else -> snackbarHostState.currentSnackbarData?.dismiss()
-    }
-
-    val currenciesUpdateEvent by viewModel.currenciesUpdateEventFlow.collectAsState()
-
-    when (currenciesUpdateEvent) {
-        is RateUpdateEvent.GettingValue -> {
-            val text = stringResource(id = R.string.currency_refreshing_rates)
-            snack(coroutineScope, snackbarHostState, text, SnackbarDuration.Indefinite)
-        }
-
-        is RateUpdateEvent.Error ->
-            snack(coroutineScope, snackbarHostState, "Error while updating currencies rates\n${(currenciesUpdateEvent as RateUpdateEvent.Error).message}")
-
-        is RateUpdateEvent.Updated -> {
-            if ((currenciesUpdateEvent as RateUpdateEvent.Updated).updatedCount > 0)
-                viewModel.resetDashboard()
-            if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite)
-                snackbarHostState.currentSnackbarData?.dismiss()
-        }
-
-        else -> {}
-    }
-
     LazyColumn(modifier = modifier) {
-        items(items = currencies, key = { it.id }) {
+        items(items = currencies.value, key = { it.id }) {
             CurrencyListItem(it) { item ->
                 bottomSheetCurrency = item
             }
         }
-    }
-}
-
-private fun snack(
-    scope: CoroutineScope,
-    snackbarHostState: SnackbarHostState,
-    message: String,
-    duration: SnackbarDuration = SnackbarDuration.Short
-) {
-    scope.launch {
-        snackbarHostState.showSnackbar(
-            message = message,
-            duration = duration
-        )
     }
 }

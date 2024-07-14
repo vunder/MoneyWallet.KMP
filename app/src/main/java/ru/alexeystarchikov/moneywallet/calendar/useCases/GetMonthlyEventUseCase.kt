@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.calendar.useCases
 
 import android.util.Log
 import androidx.sqlite.db.SimpleSQLiteQuery
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -15,7 +15,7 @@ import java.time.ZoneId
 import java.util.Date
 
 class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
-    operator fun invoke(month: YearMonth): Flow<Map<LocalDate, PersistentList<Int>>> {
+    operator fun invoke(month: YearMonth): Flow<Map<LocalDate, ImmutableList<Int>>> {
         val startDate = Date.from(
             month.atDay(1).minusDays(6).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
         )
@@ -39,7 +39,7 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
             database.transactionDao.getTransactionsFlow(transactionQuery),
             database.scheduledTransactionDao.getScheduleFlow(scheduledTransactionQuery)
         ) { transactions, schedules ->
-            val info = mutableMapOf<LocalDate, PersistentList<Int>>()
+            val info = mutableMapOf<LocalDate, ImmutableList<Int>>()
             val sg = schedules.groupBy {
                 it.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
                     .atStartOfDay()

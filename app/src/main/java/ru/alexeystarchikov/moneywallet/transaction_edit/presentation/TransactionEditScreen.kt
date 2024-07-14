@@ -56,7 +56,6 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionEditScreen(
-    modifier: Modifier = Modifier,
     viewModel: TransactionEditViewModel1,
     scanViewModel: ScanQrCodeViewModel,
     onAmountChangeRequest: () -> Unit,
@@ -273,7 +272,7 @@ fun TransactionEditScreen(
             }
         }
     ) { contentPadding ->
-        Column(modifier = modifier.padding(contentPadding)) {
+        Column(modifier = Modifier.padding(contentPadding)) {
             val coroutineScope = rememberCoroutineScope()
 
             TabRow(selectedTabIndex = pagerState.currentPage) {
