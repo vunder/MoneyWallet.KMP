@@ -193,7 +193,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onReceiverChangeRequest = {
                 navController.navigate(
                     TransactionEditScreen.ReceiverSelectScreen.select(
-                        transactionEditViewModel.canChangeLocation.value,
+                        transactionEditViewModel.canChangeLocation.value && !transactionEditViewModel.editMode.value,
                         transactionEditViewModel.receiverId
                     )
                 )
