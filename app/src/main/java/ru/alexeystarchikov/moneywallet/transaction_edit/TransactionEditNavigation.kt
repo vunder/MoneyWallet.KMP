@@ -167,7 +167,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         TransactionEditBackHandler(value = hasChanges) {
             transactionEditViewModel.discardChanges()
-            navController.popBackStack()
+            navController.navigateUp()
         }
 
         TransactionEditScreen(
@@ -278,7 +278,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onAccountSelected = {
                 accountListViewModel.setAccountId(it.id)
                 navController.previousBackStackEntry?.savedStateHandle?.set("account", it.id)
-                navController.popBackStack()
+                navController.navigateUp()
             },
             selectedAccount = selectedId
         )
@@ -313,12 +313,12 @@ fun NavGraphBuilder.transactionEditNavigation(
             onCategorySelect = {
                 categoriesViewModel.setLastUsedCategoryId(it.id)
                 navController.previousBackStackEntry?.savedStateHandle?.set("category", it.id)
-                navController.popBackStack()
+                navController.navigateUp()
             },
             onAccountSelect = {
                 categoriesViewModel.setLastUsedTransferAccountId(it.id)
                 navController.previousBackStackEntry?.savedStateHandle?.set("other-account", it.id)
-                navController.popBackStack()
+                navController.navigateUp()
             },
             searchActive = categoriesViewModel.activateCategorySearch,
             selectedCategory = selectedCategoryId,
@@ -345,7 +345,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     false
                 )
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navController.navigateUp() }
         )
     }
 
@@ -366,7 +366,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onSelected = {
                 projectsViewModel.setLastUsedProjectId(it.id)
                 navController.previousBackStackEntry?.savedStateHandle?.set("project", it.id)
-                navController.popBackStack()
+                navController.navigateUp()
             },
             isSearchActive = projectsViewModel.activateProjectSearch,
             onAddProject = { navController.navigate(TransactionEditScreen.AddProjectScreen.route) }
@@ -390,7 +390,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     false
                 )
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navController.navigateUp() }
         )
     }
 
@@ -423,7 +423,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onQueryChange = receiversViewModel::setQuery,
             onSelected = {
                 navController.previousBackStackEntry?.savedStateHandle?.set("receiver", it.id)
-                navController.popBackStack()
+                navController.navigateUp()
             },
             isSearchActive = receiversViewModel.activateReceiverSearch,
             onAddReceiver = { navController.navigate(TransactionEditScreen.AddReceiverScreen.route) }
@@ -445,7 +445,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     false
                 )
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navController.navigateUp() }
         )
     }
 
@@ -486,13 +486,13 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         AmountSelectDialogContent(
             viewModel = amountViewModel,
-            onDismiss = { navController.popBackStack() },
+            onDismiss = { navController.navigateUp() },
             onAmountSelected = {
                 navController.previousBackStackEntry?.savedStateHandle?.set(
                     "amount",
                     amountViewModel.currentNumber
                 )
-                navController.popBackStack()
+                navController.navigateUp()
             }
         )
     }
@@ -609,7 +609,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             memo,
             onMemoChange = splitEditViewModel::setMemo,
-            onDismiss = { navController.popBackStack() },
+            onDismiss = { navController.navigateUp() },
             onSave = {
                 transactionEditViewModel.editSplit(
                     splitId = splitId,
@@ -618,7 +618,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     amount = splitEditViewModel.amount.value,
                     memo = splitEditViewModel.memo.value
                 )
-                navController.popBackStack()
+                navController.navigateUp()
             }
         )
     }
@@ -647,7 +647,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onCategorySelect = {
                 categoriesViewModel.setLastUsedCategoryId(it.id)
                 splitEditViewModel.setCategoryId(it.id, it is CategoryUiModel.IncomeCategoryUiModel)
-                navController.popBackStack()
+                navController.navigateUp()
             },
             searchActive = categoriesViewModel.activateCategorySearch,
             selectedCategory = categoryId ?: categoriesViewModel.lastUsedCategoryId,
@@ -677,7 +677,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onSelected = {
                 projectsViewModel.setLastUsedProjectId(it.id)
                 splitEditViewModel.setProjectId(it.id)
-                navController.popBackStack()
+                navController.navigateUp()
             },
             isSearchActive = projectsViewModel.activateProjectSearch
         )
@@ -720,13 +720,13 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         AmountSelectDialogContent(
             viewModel = amountViewModel,
-            onDismiss = { navController.popBackStack() },
+            onDismiss = { navController.navigateUp() },
             onAmountSelected = {
                 navController.previousBackStackEntry?.savedStateHandle?.set(
                     "amount",
                     amountViewModel.currentNumber
                 )
-                navController.popBackStack()
+                navController.navigateUp()
             }
         )
     }
@@ -775,7 +775,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     )
                 )
             }
-            navController.popBackStack()
+            navController.navigateUp()
         }
 
         val viewModel = hiltViewModel<CurrencyTransferViewModel>()
@@ -823,7 +823,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.popBackStack()
                 navController.popBackStack()
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navController.navigateUp() }
         )
 
         RefreshCurrencyRateState(refreshState)
