@@ -160,8 +160,9 @@ class YandexDiskApiWrapper(
     }
 
     override suspend fun cancelUploadSession(sessionUrl: String): Boolean {
-        val response = service.deleteUploadSession(sessionUrl)
-        return response.code() == 204
+//        val response = service.deleteUploadSession(sessionUrl)
+//        return response.code() == 204
+        return false
     }
 
     init {
