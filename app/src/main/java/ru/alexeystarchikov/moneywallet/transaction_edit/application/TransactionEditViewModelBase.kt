@@ -387,14 +387,12 @@ abstract class TransactionEditViewModelBase(
         }
 
     val preferredProjectId
-        get() = if (projectId == null) {
-            appPreferenceAccessor.lastUsedProjectId.let {
-                if (it.isEmpty())
-                    null
-                else
-                    it
-            }
-        } else projectId
+        get() = projectId ?: appPreferenceAccessor.lastUsedProjectId.let {
+            if (it.isEmpty())
+                null
+            else
+                it
+        }
 
     fun setConfirmed(value: Boolean) {
         savedStateHandle["confirmed"] = value

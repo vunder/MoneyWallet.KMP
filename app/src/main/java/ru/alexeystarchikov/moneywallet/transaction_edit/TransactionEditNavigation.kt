@@ -353,6 +353,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         route = TransactionEditScreen.ProjectSelectScreen.routeTemplate,
         arguments = listOf(navArgument("project") {
             type = NavType.StringType
+            nullable = true
         })
     ) { backStackEntry ->
         val selectedProject = backStackEntry.arguments?.getString("project")?.toUUID()
