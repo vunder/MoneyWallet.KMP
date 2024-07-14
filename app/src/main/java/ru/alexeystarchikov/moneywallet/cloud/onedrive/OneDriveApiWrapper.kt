@@ -20,18 +20,13 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Url
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
-import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadResult
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadUrl
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Drive
-import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Folder
-import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Item
-import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.ItemsWrapper
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.UploadProgress
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.UploadSession
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.readByteArray
 
 /**
  * Wraps retrofit and REST calls into user methods
@@ -43,56 +38,56 @@ class OneDriveApiWrapper(
         @GET("drive")
         suspend fun getDrive(@Header("AuthHeader") authHeader: String): Drive
 
-        @GET("me/drive/root:{item-path}")
-        suspend fun getItemByPath(
-            @Header("AuthHeader") authHeader: String,
-            @Path("item-path") path: String
-        ): Item?
-
-        @POST("me/drive/items/{parent-item-id}/children")
-        suspend fun createFolder(
-            @Header("AuthHeader") authHeader: String,
-            @Path("parent-item-id") parentId: String,
-            @Body item: Item
-        ): Item
-
-        @POST("me/drive/children")
-        suspend fun createRootFolder(
-            @Header("AuthHeader") authHeader: String,
-            @Body item: Item
-        ): Item
-
-        @GET("drive/items/{item-id}/children")
-        suspend fun listChildren(
-            @Header("AuthHeader") authHeader: String,
-            @Path("item-id") parentId: String
-        ): ItemsWrapper
-
-        @GET
-        suspend fun listChildrenNext(
-            @Header("AuthHeader") authHeader: String,
-            @Url nextList: String
-        ): ItemsWrapper
-
-        @DELETE("me/drive/items/{item-id}")
-        suspend fun deleteItem(
-            @Header("AuthHeader") authHeader: String,
-            @Path("item-id") itemId: String
-        ): retrofit2.Response<ResponseBody>
-
-        @PUT("me/drive/items/{parent-id}:/{filename}:/content")
-        suspend fun upload(
-            @Header("AuthHeader") authHeader: String,
-            @Path("parent-id") parentId: String,
-            @Path("filename") filename: String,
-            @Body content: RequestBody
-        ): Item?
-
-        @GET("me/drive/items/{item-id}/content")
-        suspend fun getContent(
-            @Header("AuthHeader") authHeader: String,
-            @Path("item-id") itemId: String
-        ): retrofit2.Response<ResponseBody>
+//        @GET("me/drive/root:{item-path}")
+//        suspend fun getItemByPath(
+//            @Header("AuthHeader") authHeader: String,
+//            @Path("item-path") path: String
+//        ): Item?
+//
+//        @POST("me/drive/items/{parent-item-id}/children")
+//        suspend fun createFolder(
+//            @Header("AuthHeader") authHeader: String,
+//            @Path("parent-item-id") parentId: String,
+//            @Body item: Item
+//        ): Item
+//
+//        @POST("me/drive/children")
+//        suspend fun createRootFolder(
+//            @Header("AuthHeader") authHeader: String,
+//            @Body item: Item
+//        ): Item
+//
+//        @GET("drive/items/{item-id}/children")
+//        suspend fun listChildren(
+//            @Header("AuthHeader") authHeader: String,
+//            @Path("item-id") parentId: String
+//        ): ItemsWrapper
+//
+//        @GET
+//        suspend fun listChildrenNext(
+//            @Header("AuthHeader") authHeader: String,
+//            @Url nextList: String
+//        ): ItemsWrapper
+//
+//        @DELETE("me/drive/items/{item-id}")
+//        suspend fun deleteItem(
+//            @Header("AuthHeader") authHeader: String,
+//            @Path("item-id") itemId: String
+//        ): retrofit2.Response<ResponseBody>
+//
+//        @PUT("me/drive/items/{parent-id}:/{filename}:/content")
+//        suspend fun upload(
+//            @Header("AuthHeader") authHeader: String,
+//            @Path("parent-id") parentId: String,
+//            @Path("filename") filename: String,
+//            @Body content: RequestBody
+//        ): Item?
+//
+//        @GET("me/drive/items/{item-id}/content")
+//        suspend fun getContent(
+//            @Header("AuthHeader") authHeader: String,
+//            @Path("item-id") itemId: String
+//        ): retrofit2.Response<ResponseBody>
 
         @POST("me/drive/root:/{item-path}:/createUploadSession")
         suspend fun createUploadSession(
@@ -121,7 +116,7 @@ class OneDriveApiWrapper(
                 ?: ""
             val request = chain.request().newBuilder()
                 .removeHeader("AuthHeader")
-                .header("Authorization", authHeader)
+                .header("Authorization", authHeader + "123")
                 .build()
 
             val response = chain.proceed(request)
@@ -134,8 +129,6 @@ class OneDriveApiWrapper(
                     .message(response.message)
                     .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
                     .build()
-
-                401 -> throw UnauthorizedException()
 
                 416 -> {
                     // Part upload error
@@ -177,71 +170,71 @@ class OneDriveApiWrapper(
         // File upload will create a folder
     }
 
-    suspend fun getItemByPath(path: String): Item? =
-        service.getItemByPath(
-            authHeader,
-            path
-        )?.let {
-            return if (it.eTag == "<not exists>") null else it
-        }
-
-    suspend fun createRootFolder(folderName: String): Item =
-        service.createRootFolder(
-            authHeader,
-            Item(
-                name = folderName,
-                folder = Folder()
-            )
-        )
-
-    suspend fun createFolder(
-        parentId: String,
-        folderName: String
-    ): Item =
-        service.createFolder(
-            authHeader,
-            parentId,
-            Item(
-                name = folderName,
-                folder = Folder()
-            )
-        )
-
-    suspend fun listChildren(parentId: String): List<Item> {
-        val items = service.listChildren(authHeader, parentId)
-        val result = items.value.toMutableList()
-        var nextLink = items.nextLink
-        while (!nextLink.isNullOrBlank()) {
-            val nextItems = service.listChildrenNext(authHeader, nextLink)
-            result.addAll(nextItems.value)
-            nextLink = nextItems.nextLink
-        }
-        return result
-    }
-
-    suspend fun deleteItem(itemId: String): Boolean {
-        val response = service.deleteItem(authHeader, itemId)
-        return response.code() == 204
-    }
-
-    suspend fun upload(
-        parentId: String,
-        filename: String,
-        content: String
-    ): Item? =
-        service.upload(
-            authHeader,
-            parentId,
-            filename,
-            content.toRequestBody("text/plain".toMediaType())
-        )
-
-    suspend fun getContent(itemId: String): ByteArray? {
-        val response = service.getContent(authHeader, itemId)
-        if (!response.isSuccessful)
-            return null
-        return response.body()?.readByteArray()
-    }
+//    suspend fun getItemByPath(path: String): Item? =
+//        service.getItemByPath(
+//            authHeader,
+//            path
+//        )?.let {
+//            return if (it.eTag == "<not exists>") null else it
+//        }
+//
+//    suspend fun createRootFolder(folderName: String): Item =
+//        service.createRootFolder(
+//            authHeader,
+//            Item(
+//                name = folderName,
+//                folder = Folder()
+//            )
+//        )
+//
+//    suspend fun createFolder(
+//        parentId: String,
+//        folderName: String
+//    ): Item =
+//        service.createFolder(
+//            authHeader,
+//            parentId,
+//            Item(
+//                name = folderName,
+//                folder = Folder()
+//            )
+//        )
+//
+//    suspend fun listChildren(parentId: String): List<Item> {
+//        val items = service.listChildren(authHeader, parentId)
+//        val result = items.value.toMutableList()
+//        var nextLink = items.nextLink
+//        while (!nextLink.isNullOrBlank()) {
+//            val nextItems = service.listChildrenNext(authHeader, nextLink)
+//            result.addAll(nextItems.value)
+//            nextLink = nextItems.nextLink
+//        }
+//        return result
+//    }
+//
+//    suspend fun deleteItem(itemId: String): Boolean {
+//        val response = service.deleteItem(authHeader, itemId)
+//        return response.code() == 204
+//    }
+//
+//    suspend fun upload(
+//        parentId: String,
+//        filename: String,
+//        content: String
+//    ): Item? =
+//        service.upload(
+//            authHeader,
+//            parentId,
+//            filename,
+//            content.toRequestBody("text/plain".toMediaType())
+//        )
+//
+//    suspend fun getContent(itemId: String): ByteArray? {
+//        val response = service.getContent(authHeader, itemId)
+//        if (!response.isSuccessful)
+//            return null
+//        return response.body()?.readByteArray()
+//    }
 
     override suspend fun createUploadSession(path: String, filename: String): UploadUrl {
         val session = service.createUploadSession(

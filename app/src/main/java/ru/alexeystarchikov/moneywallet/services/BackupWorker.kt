@@ -32,14 +32,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
-import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -166,7 +167,10 @@ class BackupWorker @AssistedInject constructor(
                 if (e is CancellationException)
                     notificationManager?.cancel(notificationId)
                 else
-                    errorNotification(R.string.notifications_backup_error_session_request_error, e.message ?: e.toString())
+                    errorNotification(
+                        R.string.notifications_backup_error_session_request_error,
+                        e.message ?: e.toString()
+                    )
                 if (e !is UnknownHostException && e !is SocketTimeoutException && e !is CancellationException)
                     CrashesHelper.logError(e, "Create session exception")
                 finishWithError(wdb, work, "createUploadSession", e)
@@ -253,18 +257,16 @@ class BackupWorker @AssistedInject constructor(
             return Result.success(resultData)
         } catch (exception: Throwable) {
             file?.delete()
-            when (exception) {
-                is UnauthorizedException -> {
-                    signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
-                    finishWithError(wdb, work, "unauthorized", "Need to sign-in")
-                }
-
+            if (exception is HttpException && exception.code() == 401) {
+                authenticator.signOut().first()
+                signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
+                finishWithError(wdb, work, "unauthorized", "Need to sign-in")
+            } else when (exception) {
                 is CancellationException -> {
                     notificationManager?.cancel(notificationId)
                     if (uploadUrl.isNotBlank())
                         wrapper.cancelUploadSession(uploadUrl)
                     finishWithError(wdb, work, "task", "Task was cancelled")
-                    return Result.failure(resultData)
                 }
 
                 !is CancellationException -> {

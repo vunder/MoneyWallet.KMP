@@ -3,4 +3,5 @@ Added support for Dynamic color for the current theme
 Do not request location permissions if location was disabled in app preferences
 Fixed transaction images behaviour
 Fixed some issues with tag selector
+Fixed app crash when making backup
 Improved app stability in some cases
