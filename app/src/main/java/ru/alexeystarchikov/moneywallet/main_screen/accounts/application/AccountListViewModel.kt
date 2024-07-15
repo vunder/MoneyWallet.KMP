@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -36,38 +35,38 @@ class AccountListViewModel @Inject constructor(
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val accountsFlow = combine(
-        database.accountRepo.allWithCurrencyAndBalance.map { it.toMutableList() },
+        database.accountRepo.allWithBalance.map { it.toMutableList() },
         preferenceAccessor.accountsOrderFlow,
         preferenceAccessor.showClosedAccountsFlow
     ) { accounts, order, showClosed ->
         Log.d("accounts list", "viewmodel: New list of accounts from repo")
         if (order.isNotEmpty()) {
             for ((index, id) in order.withIndex()) {
-                accounts.find { it.account.id == id }?.let {
+                accounts.find { it.id == id }?.let {
                     val newIndex = max(0, min(index, accounts.size - 1))
                     accounts.remove(it)
                     accounts.add(newIndex, it)
                 }
             }
         }
-        accounts.filter { showClosed || it.account.isOpen }
+        accounts.filter { showClosed || it.isOpen }
     }
 
-    val accounts = accountsFlow
-        .onEach {
-            it
-                .filter { account -> account.hasNoCurrency() }
-                .forEach { account -> account.currency = Currency.UNKNOWN }
-        }
-        .map { accounts ->
+    val accounts = combine(
+        accountsFlow,
+        database.currencyRepo.observeAll.map { list ->
             val preserveDecimals = preferenceAccessor.preserveDecimals
-            accounts
-                .map {
-                    it.currency.setPreserveDecimals(preserveDecimals)
-                    accountUiModelFactory.create(it.account, it.currency)
-                }
-                .toImmutableList()
+            list
+                .onEach { it.setPreserveDecimals(preserveDecimals) }
+                .associateBy { it.id }
         }
+    ) { accounts, currencies ->
+        accounts
+            .map {
+                accountUiModelFactory.create(it, currencies[it.currencyId] ?: Currency.UNKNOWN)
+            }
+            .toImmutableList()
+    }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val showClosedAccounts = preferenceAccessor.showClosedAccountsFlow
