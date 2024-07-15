@@ -1,13 +1,23 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
 import androidx.room.Transaction
+import androidx.room.TypeConverters
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
+import ru.alexeystarchikov.moneywallet.models.AccountsGroup
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.math.BigDecimal
-import java.util.*
+import java.util.Date
+import java.util.UUID
 
 @Dao
 abstract class AccountDao {
@@ -57,14 +67,6 @@ abstract class AccountDao {
     @get:Query("SELECT * FROM Account ORDER BY Name")
     abstract val all: Flow<List<Account>>
 
-    @Transaction
-    @Query("SELECT * FROM Account ORDER BY Name")
-    abstract fun allWithCurrency(): Flow<List<AccountWithCurrency>>
-
-    @Transaction
-    @Query("SELECT * FROM Account WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    abstract fun queryWithCurrency(query: String): Flow<List<AccountWithCurrency>>
-
     @Query("SELECT * FROM Account ORDER BY Name")
     abstract fun all(): List<Account>
 
@@ -76,14 +78,6 @@ abstract class AccountDao {
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
     abstract fun getLive(id: UUID): Flow<Account?>
-
-    @Transaction
-    @Query("SELECT * FROM Account WHERE AccountID=:id")
-    abstract fun getWithCurrency(id: UUID): AccountWithCurrency?
-
-    @Transaction
-    @Query("SELECT * FROM Account WHERE AccountID=:id")
-    abstract fun getWithCurrencyFlow(id: UUID): Flow<AccountWithCurrency?>
 
     @Query("SELECT EXISTS(SELECT AccountID FROM Account)")
     abstract fun hasItems(): Boolean
@@ -122,10 +116,6 @@ abstract class AccountDao {
     @Query("SELECT AccountID FROM Account WHERE IsOpen=1 ORDER BY Name LIMIT 1")
     abstract fun firstOpenId(): UUID?
 
-    @Transaction
-    @Query("SELECT * FROM Account LIMIT 1")
-    abstract fun firstWithCurrency(): AccountWithCurrency?
-
     @get:Query("SELECT * FROM AccountsGroup")
     abstract val groups: Flow<List<AccountsGroup>>
 
@@ -145,13 +135,6 @@ abstract class AccountDao {
 
     @Query("SELECT Account.AccountID FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID WHERE AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
     abstract fun getGroupAccountsIds(groupId: UUID): Flow<List<UUID>>
-
-//    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID WHERE AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
-//    abstract fun getAccounts(ids: List<UUID>): Flow<List<AccountWithCurrency>>
-
-    @Transaction
-    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID WHERE AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
-    abstract fun getGroupAccountsWithCurrencies(groupId: UUID): Flow<List<AccountWithCurrency>>
 
     @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
     abstract fun clearGroup(groupId: UUID)
