@@ -266,15 +266,15 @@ class AccountEditViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             _accountIdFlow.filter { it.isNotEmpty() }.collect {
-                database.accountDao.getWithCurrency(it)?.let { account ->
-                    name = account.account.name
-                    setType(account.account.type)
-                    isOpen = account.account.isOpen
-                    considerBalance = account.account.isConsiderBalance
-                    description = account.account.description ?: ""
-                    setImage(account.account.image)
-                    savedStateHandle["currencyId"] = account.currency.id
-                    savedStateHandle["additional_info"] = account.account.additionalInfo
+                database.accountDao[it]?.let { account ->
+                    name = account.name
+                    setType(account.type)
+                    isOpen = account.isOpen
+                    considerBalance = account.isConsiderBalance
+                    description = account.description ?: ""
+                    setImage(account.image)
+                    savedStateHandle["additional_info"] = account.additionalInfo
+                    savedStateHandle["currencyId"] = account.currencyId
                 }
             }
         }
