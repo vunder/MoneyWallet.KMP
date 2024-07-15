@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,24 +38,25 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.math.BigDecimal
+import java.util.UUID
 import javax.inject.Inject
-import kotlin.math.max
-import kotlin.math.min
 
 @AndroidEntryPoint
 class AccountWidgetConfigureActivity : AppCompatActivity() {
@@ -90,19 +92,21 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     @Preview
     @Composable
     private fun Content() {
-        val sourceAccounts by database.accountRepo.allWithCurrencyAndBalance.collectAsState(emptyList())
-        val accounts = sourceAccounts.toMutableList()
+        val sourceAccounts by database.accountRepo.allWithBalance
+            .map { list -> list.associateBy { it.id } }
+            .collectAsState(emptyMap())
+        val sourceCurrencies by database.currencyRepo.observeAll
+            .map { list -> list.associateBy { it.id } }
+            .collectAsState(emptyMap())
         val order = preferenceAccessor.accountsOrder
-        if (order.isNotEmpty()) {
-            for ((index, id) in order.withIndex()) {
-                accounts.find { it.account.id == id }?.let {
-                    accounts.remove(it)
-                    val newIndex = max(0, min(index, accounts.size - 1))
-                    accounts.add(newIndex, it)
-                }
-            }
+        val accounts = if (order.isNotEmpty()) {
+            order.mapNotNull { sourceAccounts[it] }
+        } else {
+            sourceAccounts.values
         }
-        val checkedState = remember { mutableStateOf<AccountWithCurrency?>(null) }
+            .filter { sourceCurrencies.containsKey(it.currencyId) }
+            .map { it to sourceCurrencies[it.currencyId]!! }
+        val checkedState = remember { mutableStateOf<UUID?>(null) }
         val coroutineScope = rememberCoroutineScope()
         Scaffold(
             topBar = {
@@ -119,8 +123,10 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                                     updateAppWidgetState(
                                         this@AccountWidgetConfigureActivity, glanceId
                                     ) {
-                                        val data = checkedState.value!!
-                                        it.saveAccount(data.account, data.currency)
+                                        val id = checkedState.value!!
+                                        val account = sourceAccounts[id]!!
+                                        val currency = sourceCurrencies[account.currencyId]!!
+                                        it.saveAccount(account, currency)
                                     }
                                     widget.update(this@AccountWidgetConfigureActivity, glanceId)
 
@@ -151,36 +157,33 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                     .fillMaxSize()
                     .padding(contentPadding)
             ) {
-                items(accounts) { item ->
-                    AccountItem(item, checkedState)
+                items(items = accounts, key = { it.first.id }) { item ->
+                    AccountItem(item.first, item.second, checkedState)
                 }
             }
         }
     }
 
-    @Preview(heightDp = 50)
     @Composable
     private fun AccountItem(
-        data: AccountWithCurrency = AccountWithCurrency().apply {
-            account = Account(name = "My account")
-            currency = Currency(suffix = "$")
-        },
-        checkedState: MutableState<AccountWithCurrency?> = mutableStateOf(null)
+        account: Account,
+        currency: Currency,
+        checkedState: MutableState<UUID?>
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(vertical = 8.dp)
-                .clickable { checkedState.value = data }
+                .clickable { checkedState.value = account.id }
         ) {
             RadioButton(
-                selected = checkedState.value == data,
-                onClick = { checkedState.value = data }
+                selected = checkedState.value == account.id,
+                onClick = { checkedState.value = account.id }
             )
-            if (data.account.hasImage())
+            if (account.hasImage())
                 Image(
                     bitmap = decodeSampledBitmapFromResource(
-                        data.account.image!!,
+                        account.image!!,
                         100,
                         100
                     ).asImageBitmap(),
@@ -189,7 +192,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                 )
             else
                 Image(
-                    painter = painterResource(id = data.account.type.getImageResource()),
+                    painter = painterResource(id = account.type.getImageResource()),
                     modifier = Modifier.size(40.dp),
                     contentDescription = null
                 )
@@ -201,12 +204,24 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                 horizontalAlignment = Alignment.Start
             ) {
                 Text(
-                    text = data.account.name
+                    text = account.name
                 )
                 Text(
-                    text = data.currency.amountToText(data.account.balance ?: BigDecimal.ZERO)
+                    text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
                 )
             }
+        }
+    }
+
+    @PreviewLightDark
+    @Composable
+    private fun PreviewAccountItem() {
+        AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+            AccountItem(
+                account = Account(name = "My account"),
+                currency = Currency(suffix = "$"),
+                checkedState = remember { mutableStateOf(null) }
+            )
         }
     }
 }
