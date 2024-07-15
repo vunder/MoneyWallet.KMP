@@ -43,7 +43,7 @@ class AccountsListWidgetViewModel @Inject constructor(
             }
         }
         accounts
-            .filter { showClosed || it.isOpen || selected.isEmpty() || selected.contains(it.id) }
+            .filter { showClosed || it.isOpen || (selected.contains(it.id)) }
             .map { accountUiModelFactory.create(it, currencies[it.currencyId] ?: Currency.UNKNOWN) }
     }
 
