@@ -445,18 +445,18 @@ fun NavGraphBuilder.accountDetailsNavigation(
             hiltViewModel<AccountDetailsViewModel>(navController.previousBackStackEntry!!)
         val account by accountDetailsViewModel.accountRaw.collectAsState()
 
-        if (account.currency != Currency.UNKNOWN) {
+        if (account.second != Currency.UNKNOWN) {
             val amountViewModel = hiltViewModel<AmountViewModel>()
-            val amountValue = account.account.balance?.let {
-                val sv = it.scaleByPowerOfTen(account.currency.digits * 2)
+            val amountValue = account.first.balance?.let {
+                val sv = it.scaleByPowerOfTen(account.second.digits * 2)
                 val bi = sv.toBigInteger()
-                val nv = BigDecimal(bi).scaleByPowerOfTen(-account.currency.digits * 2)
+                val nv = BigDecimal(bi).scaleByPowerOfTen(-account.second.digits * 2)
                     .stripTrailingZeros()
                 nv
             } ?: BigDecimal.ZERO
             amountViewModel.setup(
                 amountValue,
-                account.currency.id,
+                account.second.id,
                 amountValue <= BigDecimal.ZERO,
                 NegativeSignUsage.DontCare
             )
@@ -496,9 +496,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
         val account by accountDetailsViewModel.accountRaw.collectAsState()
 
         val value = BigDecimal(base, scale)
-        val difference = value.subtract(account.account.balance!!)
+        val difference = value.subtract(account.first.balance!!)
         val diff = difference
-            .scaleByPowerOfTen(account.currency.digits)
+            .scaleByPowerOfTen(account.second.digits)
             .abs()
         if (diff > BigDecimal.ONE) {
             val localContext = LocalContext.current
@@ -508,9 +508,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     Text(
                         stringResource(
                             id = R.string.account_details_matching_balance_create_transaction,
-                            account.currency.amountToText(difference),
-                            account.account.name,
-                            account.currency.amountToText(value)
+                            account.second.amountToText(difference),
+                            account.first.name,
+                            account.second.amountToText(value)
                         )
                     )
                 },
@@ -518,7 +518,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                 confirmButton = {
                     TextButton(onClick = {
                         accountDetailsViewModel.matchBalanceTo(
-                            account.account,
+                            account.first,
                             difference,
                             localContext.getString(R.string.account_details_matching_balance)
                         )
@@ -542,9 +542,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
                         stringResource(
                             id = R.string.account_details_matching_balance_nothing_to_match,
                             "",
-                            account.currency.amountToText(value),
-                            account.account.name,
-                            account.currency.amountToText(account.account.balance)
+                            account.second.amountToText(value),
+                            account.first.name,
+                            account.second.amountToText(account.first.balance)
                         )
                     )
                 },

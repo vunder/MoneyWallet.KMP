@@ -96,10 +96,11 @@ class AccountDetailsViewModel @Inject constructor(
         }
 
     val accountRaw = _accountFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, AccountWithCurrency().apply {
-            account = Account(balance = BigDecimal.ZERO)
-            currency = Currency.UNKNOWN
-        })
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            Account(balance = BigDecimal.ZERO) to Currency.UNKNOWN
+        )
 
     val accountFlow = combine(_accountFlow, _forceAccountUpdate) { account, _ -> account }
         .map { accountUiModelFactory.create(it.first, it.second) }
