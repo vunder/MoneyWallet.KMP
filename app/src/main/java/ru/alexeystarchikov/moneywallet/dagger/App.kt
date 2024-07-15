@@ -36,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidge
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
@@ -45,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportProcessingRequest
@@ -360,9 +360,12 @@ open class App : Application(),
             .subscribe<DataChangeNotification> {
                 mDatabase.notifyTableChange(it.dataTable)
                 mSyncFlow.emit(Date().time)
-                if (it.dataTable == "AccountWithCurrency") {
-                    val data = it.model as AccountWithCurrency
-                    this.updateAccountWidget(data.account, data.currency)
+                if (it.dataTable == "Account") {
+                    val account = it.model as Account
+                    val currency = mDatabase.currencyRepo.observeAll.first()
+                        .first { c -> c.id == account.currencyId }
+                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                    this.updateAccountWidget(account, currency)
                 }
             }
         mEventsReceiver

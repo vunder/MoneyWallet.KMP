@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -129,7 +128,7 @@ class AccountEditViewModel @Inject constructor(
         savedStateHandle["image"] = value
     }
 
-    fun save(context: Context): AccountWithCurrency {
+    fun save(context: Context): Account {
         val accountId = _accountIdFlow.value
         val accountModel = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
         accountModel!!.name = name
@@ -164,10 +163,7 @@ class AccountEditViewModel @Inject constructor(
         }
         GlobalBus.post(DataChangeNotification("Account", accountModel))
 
-        return AccountWithCurrency().apply {
-            account = accountModel
-            currency = database.currencyRepo.get(this@AccountEditViewModel.currency.value.id)!!
-        }
+        return accountModel
     }
 
     // Bank account
