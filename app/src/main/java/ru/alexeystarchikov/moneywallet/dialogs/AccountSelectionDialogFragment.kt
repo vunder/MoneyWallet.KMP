@@ -78,7 +78,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
                     .flatMapMerge {
-                        mDatabase.accountRepo.allWithCurrency
+                        mDatabase.accountRepo.allWithBalance
                             .map { a ->
                                 Pair(a.toMutableList(), it)
                             }
@@ -96,7 +96,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
     }
 
     private fun setAccounts(
-        list: MutableList<AccountWithCurrency>,
+        list: MutableList<Account>,
         searchText: String = "",
         scrollList: Boolean = true
     ) {
@@ -106,7 +106,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
             var i = 0
             val text = searchText.lowercase(Locale.getDefault())
             while (i < list.size) {
-                if (!list[i].account.name.lowercase(Locale.getDefault()).contains(text)) {
+                if (!list[i].name.lowercase(Locale.getDefault()).contains(text)) {
                     list.removeAt(i)
                 } else {
                     ++i
@@ -117,14 +117,14 @@ class AccountSelectionDialogFragment : DialogFragment() {
         val exclude: List<UUID> =
             arguments?.getStringArray(ARG_EXCLUDE)?.map { it.toUUID() }
                 ?: emptyList()
-        mAdapter?.setItems(list.filter { !exclude.contains(it.account.id) }.map { it.account })
+        mAdapter?.setItems(list.filter { !exclude.contains(it.id) })
 
         setAccountAsDefault = arguments?.getBoolean(ARG_SET_SELECTED_AS_DEFAULT, true) ?: true
 
         if (scrollList) {
             arguments?.getUUID(ARG_ACCOUNT_ID)?.let {
                 for (i in list.indices) {
-                    if (list[i].account.id == it) {
+                    if (list[i].id == it) {
                         (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
                             i,
                             20
