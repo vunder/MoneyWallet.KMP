@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -30,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.util.UUID
 import javax.inject.Inject
@@ -44,27 +46,44 @@ class AccountGroupEditViewModel @Inject constructor(
 ) : ViewModel() {
     private val _idFlow = MutableStateFlow(emptyGuid())
     private val _accounts = savedStateHandle.getStateFlow<List<UUID>>("accounts", emptyList())
+    private val _currencies = database.currencyRepo.observeAll.map { list ->
+        val preserve = preferenceAccessor.preserveDecimals
+        list
+            .onEach { it.setPreserveDecimals(preserve) }
+            .associateBy { it.id }
+    }.shareIn(viewModelScope, SharingStarted.Lazily, 1)
+
 
     val isNewGroup = _idFlow.map { it.isEmpty() }
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     val name = savedStateHandle.getStateFlow("name", "")
     val accounts =
-        combine(database.accountRepo.allWithCurrencyAndBalance, _accounts) { accounts, ids ->
+        combine(
+            database.accountRepo.allWithBalance,
+            _accounts,
+            _currencies
+        ) { accounts, ids, currencies ->
             ids
-                .map { accounts.first { x -> x.account.id == it } }
-                .map { accountUiModelFactory.create(it.account, it.currency) }
+                .map { accounts.first { x -> x.id == it } }
+                .map {
+                    accountUiModelFactory.create(
+                        it,
+                        currencies[it.currencyId] ?: Currency.UNKNOWN
+                    )
+                }
                 .toImmutableList()
         }.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val availableAccounts = combine(
-        database.accountRepo.allWithCurrencyAndBalance,
-        _accounts
-    ) { accounts, groupAccounts ->
+        database.accountRepo.allWithBalance,
+        _accounts,
+        _currencies
+    ) { accounts, groupAccounts, currencies ->
         accounts
-            .filter { it.account.isOpen || preferenceAccessor.showClosedAccounts }
-            .filter { !groupAccounts.contains(it.account.id) }
-            .map { accountUiModelFactory.create(it.account, it.currency) }
+            .filter { it.isOpen || preferenceAccessor.showClosedAccounts }
+            .filter { !groupAccounts.contains(it.id) }
+            .map { accountUiModelFactory.create(it, currencies[it.currencyId] ?: Currency.UNKNOWN) }
             .toImmutableList()
     }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
@@ -128,7 +147,7 @@ class AccountGroupEditViewModel @Inject constructor(
             GlobalBus.post(DataChangeNotification("AccountsGroup", group))
         }
 
-        changed= false
+        changed = false
     }
 
     fun discardChanges() {
