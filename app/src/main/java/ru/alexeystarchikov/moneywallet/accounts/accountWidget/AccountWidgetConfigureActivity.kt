@@ -95,14 +95,16 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     @Composable
     private fun Content() {
         val sourceAccounts by database.accountRepo.allWithBalance
-            .map { list -> list.associateBy { it.id } }
+            .map { list ->
+                val showClosed = preferenceAccessor.showClosedAccounts
+                list.filter { showClosed || it.isOpen }.associateBy { it.id } }
             .collectAsState(emptyMap())
         val sourceCurrencies by database.currencyRepo.observeAll
             .map { list -> list.associateBy { it.id } }
             .collectAsState(emptyMap())
 
         val order = preferenceAccessor.accountsOrder
-        val accounts = remember {
+        val accounts = remember(sourceAccounts, sourceCurrencies) {
             val list = sourceAccounts.values.toMutableList()
             if (order.isNotEmpty()) {
                 for ((index, id) in order.withIndex()) {
