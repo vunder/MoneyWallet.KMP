@@ -57,6 +57,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.math.BigDecimal
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.math.max
+import kotlin.math.min
 
 @AndroidEntryPoint
 class AccountWidgetConfigureActivity : AppCompatActivity() {
@@ -98,14 +100,24 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
         val sourceCurrencies by database.currencyRepo.observeAll
             .map { list -> list.associateBy { it.id } }
             .collectAsState(emptyMap())
+
         val order = preferenceAccessor.accountsOrder
-        val accounts = if (order.isNotEmpty()) {
-            order.mapNotNull { sourceAccounts[it] }
-        } else {
-            sourceAccounts.values
+        val accounts = remember {
+            val list = sourceAccounts.values.toMutableList()
+            if (order.isNotEmpty()) {
+                for ((index, id) in order.withIndex()) {
+                    list.find { it.id == id }?.let {
+                        val newIndex = max(0, min(index, list.size - 1))
+                        list.remove(it)
+                        list.add(newIndex, it)
+                    }
+                }
+            }
+            list
+                .filter { sourceCurrencies.containsKey(it.currencyId) }
+                .map { it to sourceCurrencies[it.currencyId]!! }
         }
-            .filter { sourceCurrencies.containsKey(it.currencyId) }
-            .map { it to sourceCurrencies[it.currencyId]!! }
+
         val checkedState = remember { mutableStateOf<UUID?>(null) }
         val coroutineScope = rememberCoroutineScope()
         Scaffold(

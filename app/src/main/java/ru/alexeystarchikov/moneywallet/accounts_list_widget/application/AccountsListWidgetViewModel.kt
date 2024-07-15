@@ -8,41 +8,44 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
 class AccountsListWidgetViewModel @Inject constructor(
-    private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: ApplicationPreferenceAccessor
+    database: MoneyWalletDatabase,
+    private val preferenceAccessor: ApplicationPreferenceAccessor,
+    private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _selectedItems = MutableStateFlow<List<UUID>>(emptyList())
 
-    val accounts = database.accountRepo.allWithCurrencyAndBalance
-        .map { list ->
+    val accounts = combine(
+        database.accountRepo.allWithBalance.map { it.toMutableList() },
+        database.currencyRepo.observeAll.map { list ->
             val flag = preferenceAccessor.preserveDecimals
-            val accounts = list.onEach { it.currency.setPreserveDecimals(flag) }.toMutableList()
-
-            val order = preferenceAccessor.accountsOrder
-            if (order.isNotEmpty()) {
-                for ((index, id) in order.withIndex()) {
-                    accounts.find { it.account.id == id }?.let {
-                        val newIndex = kotlin.math.max(0, kotlin.math.min(index, accounts.size - 1))
-                        accounts.remove(it)
-                        accounts.add(newIndex, it)
-                    }
+            list
+                .onEach { it.setPreserveDecimals(flag) }
+                .associateBy { it.id }
+        },
+        preferenceAccessor.showClosedAccountsFlow,
+        _selectedItems
+    ) { accounts, currencies, showClosed, selected ->
+        val order = preferenceAccessor.accountsOrder
+        if (order.isNotEmpty()) {
+            for ((index, id) in order.withIndex()) {
+                accounts.find { it.id == id }?.let {
+                    val newIndex = kotlin.math.max(0, kotlin.math.min(index, accounts.size - 1))
+                    accounts.remove(it)
+                    accounts.add(newIndex, it)
                 }
             }
-            accounts
         }
-        .combine(_selectedItems) { accounts, selected ->
-            val showClosed = preferenceAccessor.showClosedAccounts
-            accounts.filter {
-                showClosed || it.account.isOpen || selected.isEmpty() || selected.contains(
-                    it.account.id
-                )
-            }
-        }
+        accounts
+            .filter { showClosed || it.isOpen || selected.isEmpty() || selected.contains(it.id) }
+            .map { accountUiModelFactory.create(it, currencies[it.currencyId] ?: Currency.UNKNOWN) }
+    }
 
     fun setSelectedItems(value: List<UUID>) = _selectedItems.update { value }
 }
