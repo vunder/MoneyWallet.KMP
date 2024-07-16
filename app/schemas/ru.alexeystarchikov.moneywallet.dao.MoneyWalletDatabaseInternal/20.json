@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 20,
-    "identityHash": "58ed575ddb60c2804832284ed0182679",
+    "identityHash": "cfe132a159cf5e2484b6df179aa5059a",
     "entities": [
       {
         "tableName": "Account",
@@ -1987,23 +1987,23 @@
       },
       {
         "tableName": "BudgetTag",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`BudgetTagId` TEXT NOT NULL, `ParentBudgetBudgetId` TEXT NOT NULL, `TagTagId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`BudgetTagId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` TEXT NOT NULL, `ParentBudgetId` TEXT NOT NULL, `TagId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))",
         "fields": [
           {
             "fieldPath": "id",
-            "columnName": "BudgetTagId",
+            "columnName": "Id",
             "affinity": "TEXT",
             "notNull": true
           },
           {
             "fieldPath": "budgetId",
-            "columnName": "ParentBudgetBudgetId",
+            "columnName": "ParentBudgetId",
             "affinity": "TEXT",
             "notNull": true
           },
           {
             "fieldPath": "tagId",
-            "columnName": "TagTagId",
+            "columnName": "TagId",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -2017,38 +2017,10 @@
         "primaryKey": {
           "autoGenerate": false,
           "columnNames": [
-            "BudgetTagId"
+            "Id"
           ]
         },
-        "indices": [
-          {
-            "name": "BudgetTagBudgetIndex",
-            "unique": false,
-            "columnNames": [
-              "ParentBudgetBudgetId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetTagBudgetIndex` ON `${TABLE_NAME}` (`ParentBudgetBudgetId`)"
-          },
-          {
-            "name": "BudgetTagTagIndex",
-            "unique": false,
-            "columnNames": [
-              "TagTagId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetTagTagIndex` ON `${TABLE_NAME}` (`TagTagId`)"
-          },
-          {
-            "name": "BudgetTagIdIndex",
-            "unique": false,
-            "columnNames": [
-              "BudgetTagId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `BudgetTagIdIndex` ON `${TABLE_NAME}` (`BudgetTagId`)"
-          }
-        ],
+        "indices": [],
         "foreignKeys": []
       },
       {
@@ -2104,7 +2076,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '58ed575ddb60c2804832284ed0182679')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'cfe132a159cf5e2484b6df179aa5059a')"
     ]
   }
 }

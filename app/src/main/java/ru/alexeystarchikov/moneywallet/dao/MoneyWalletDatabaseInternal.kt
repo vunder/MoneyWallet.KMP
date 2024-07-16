@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration17
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration18
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration19
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration2
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration20
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
@@ -92,7 +93,8 @@ val ALL_MIGRATIONS = arrayOf(
     Migration16.MIGRATION,
     Migration17.MIGRATION,
     Migration18.MIGRATION,
-    Migration19.MIGRATION
+    Migration19.MIGRATION,
+    Migration20.MIGRATION
 )
 
 @Database(

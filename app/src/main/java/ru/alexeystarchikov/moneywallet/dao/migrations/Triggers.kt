@@ -22,6 +22,7 @@ object Triggers {
                 "  DELETE FROM BudgetAccount WHERE ParentBudgetBudgetID=Old.BudgetID;" +
                 "  DELETE FROM BudgetProject WHERE ParentBudgetBudgetID=Old.BudgetID;" +
                 "  DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=Old.BudgetID;" +
+                "  DELETE FROM BudgetTag WHERE ParentBudgetId=Old.BudgetID;" +
                 "END;")
         db.execSQL("CREATE TRIGGER IF NOT EXISTS delete_account BEFORE DELETE ON Account FOR EACH ROW " +
                 "BEGIN " +
@@ -71,6 +72,7 @@ object Triggers {
         db.execSQL("CREATE TRIGGER IF NOT EXISTS delete_tag BEFORE DELETE ON Tags FOR EACH ROW " +
                 "BEGIN " +
                 "  DELETE FROM TagTransaction WHERE TagId=Old.Id;" +
+                "  DELETE FROM BudgetTag WHERE TagId=Old.Id;" +
                 "END;")
     }
 

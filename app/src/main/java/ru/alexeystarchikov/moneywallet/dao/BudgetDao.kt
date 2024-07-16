@@ -32,6 +32,11 @@ abstract class BudgetDao {
         addBudgetReceiver(budgetReceiver)
     }
 
+    fun add(budgetTag: BudgetTag) {
+        budgetTag.id = UUID.randomUUID()
+        addBudgetTag(budgetTag)
+    }
+
     @Insert
     protected abstract fun addBudget(budget: Budget)
 
@@ -46,6 +51,9 @@ abstract class BudgetDao {
 
     @Insert
     protected abstract fun addBudgetReceiver(budgetReceiver: BudgetReceiver)
+
+    @Insert
+    protected abstract fun addBudgetTag(budgetTag: BudgetTag)
 
     @Update
     abstract fun update(budget: Budget)
