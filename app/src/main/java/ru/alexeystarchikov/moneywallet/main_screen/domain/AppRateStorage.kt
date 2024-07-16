@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.domain
 
+import kotlinx.coroutines.flow.Flow
 import java.util.Date
 
 interface AppRateStorage {
@@ -12,4 +13,6 @@ interface AppRateStorage {
     fun setAgreeShowDialog(value: Boolean)
     fun getRemindInterval(): Long
     fun setRemindInterval()
+
+    val changesFlow: Flow<Unit>
 }
