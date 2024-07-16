@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.models.BudgetAccount
 import ru.alexeystarchikov.moneywallet.models.BudgetCategory
 import ru.alexeystarchikov.moneywallet.models.BudgetProject
 import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
+import ru.alexeystarchikov.moneywallet.models.BudgetTag
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
@@ -72,7 +73,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.random.Random
 
-const val DB_VERSION = 19
+const val DB_VERSION = 20
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -102,7 +103,7 @@ val ALL_MIGRATIONS = arrayOf(
         HistoryScheduledTransaction::class, Option::class, Project::class, Receiver::class,
         ScheduledSplit::class, ScheduledTransaction::class, Split::class, Transaction::class,
         TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
-        TagTransaction::class,
+        TagTransaction::class, BudgetTag::class,
         IdReference::class
     ],
     version = DB_VERSION
