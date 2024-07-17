@@ -6,6 +6,7 @@ object Migration20 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(19, 20) {
         override fun doMigrate(database: SupportSQLiteDatabase) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS `BudgetTag` (`Id` TEXT NOT NULL, `ParentBudgetId` TEXT NOT NULL, `TagId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")
             // Triggers
             database.execSQL("DROP TRIGGER IF EXISTS `delete_budget`")
             database.execSQL("CREATE TRIGGER IF NOT EXISTS delete_budget BEFORE DELETE ON Budget FOR EACH ROW " +
