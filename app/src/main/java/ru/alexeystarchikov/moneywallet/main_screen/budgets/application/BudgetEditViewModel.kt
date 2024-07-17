@@ -245,6 +245,18 @@ class BudgetEditViewModel @Inject constructor(
         }
     }
 
+    private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
+    val tags = _tags.map { it.toImmutableList() }
+    val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
+
+    fun addTag(value: String) {
+        savedStateHandle["tags"] = _tags.value + listOf(value)
+    }
+
+    fun removeTag(value: String) {
+        savedStateHandle["tags"] = _tags.value - setOf(value)
+    }
+
     fun save() {
         var needsUpdate: Boolean
         val budget = if (_budgetIdFlow.value.isEmpty())
@@ -405,6 +417,7 @@ class BudgetEditViewModel @Inject constructor(
                 setSelectedAccounts(accountIds)
                 val receiverIds = database.budgetDao.getReceivers(it).map { i -> i?.id }
                 setSelectedReceivers(receiverIds.contains(null), receiverIds.filterNotNull())
+                savedStateHandle["tags"] = database.budgetDao.getTags(it)
             }
         }
     }
