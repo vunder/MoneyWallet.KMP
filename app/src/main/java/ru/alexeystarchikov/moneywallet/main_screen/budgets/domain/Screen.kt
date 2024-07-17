@@ -8,7 +8,7 @@ sealed class Screen(val route: String) {
     data object BudgetDetails : Screen("budget-details") {
         fun details(budgetId: UUID) = buildString {
             append(route)
-            append("/")
+            append('/')
             append(budgetId.asString())
         }
     }
@@ -31,9 +31,9 @@ sealed class Screen(val route: String) {
     data object BudgetDelete : Screen("budget-delete") {
         fun delete(budgetId: UUID, budgetName: String) = buildString {
             append(route)
-            append("/")
+            append('/')
             append(budgetId.asString())
-            append("/")
+            append('/')
             append(budgetName)
         }
     }

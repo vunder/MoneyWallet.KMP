@@ -25,6 +25,7 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -131,7 +132,7 @@ class BudgetsViewModel @Inject constructor(
 
     private fun updateBalance(budget: Budget): Boolean {
         val balance =
-            BudgetBalanceHelper.getBudgetBalance(budget, database)
+            BudgetBalanceHelper.getBudgetBalance(budget, database, Date())
         if (balance != budget.balance) {
             budget.balance = balance
             budget.lastUpdate =
