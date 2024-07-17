@@ -10,7 +10,6 @@ import androidx.lifecycle.viewmodel.compose.saveable
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
@@ -18,7 +17,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -49,9 +47,7 @@ class BudgetEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
-    private val _budgetIdFlow = MutableStateFlow(emptyGuid())
-
-    fun setId(value: UUID) = _budgetIdFlow.update { value }
+    private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid())
 
     val isNewBudget = _budgetIdFlow.map { it.isEmpty() }
         .stateIn(viewModelScope, SharingStarted.Lazily, true)

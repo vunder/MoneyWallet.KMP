@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
@@ -55,12 +56,13 @@ import javax.inject.Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class BudgetDetailsViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
-    private val _budgetIdFlow = MutableStateFlow(emptyGuid())
+    private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid())
     private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
         .flatMapLatest { _budgetIdFlow }
         .filter { it.isNotEmpty() }
@@ -113,8 +115,6 @@ class BudgetDetailsViewModel @Inject constructor(
     private val _infoWithPeriodsFlow = MutableStateFlow<Pair<AmountLeft, String>?>(null)
     val infoWithPeriods
         get() = _infoWithPeriodsFlow.asStateFlow()
-
-    fun setBudgetId(value: UUID) = _budgetIdFlow.update { value }
 
     val transactions = _budgetFlow
             .map { (id, _, type, _, _, _, startDate, endDate) ->
