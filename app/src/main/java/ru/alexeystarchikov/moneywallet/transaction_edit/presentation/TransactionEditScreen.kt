@@ -157,9 +157,10 @@ fun TransactionEditScreen(
                         }
                     }
 
+                    val hasRemain = viewModel.splitsHasRemain.collectAsState()
                     SplitSumMenu(
                         pagerState = pagerState,
-                        hasRemain = viewModel.splitsHasRemain.collectAsState(),
+                        hasRemain = hasRemain,
                         onShareRemain = viewModel::shareSplit,
                         onChangeAmount = viewModel::changeAmountToSplitSum,
                         onNewSplit = viewModel::newSplitWithExtra

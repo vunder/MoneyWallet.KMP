@@ -173,16 +173,9 @@ abstract class TransactionEditViewModelBase(
         }
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
-    val isNegative = combine(
-        _categoryId.map { database.categoryDao[it] },
-        _amount
-    ) { category, amount ->
-        if (amount.compareTo(BigDecimal.ZERO) == 0)
-            category == null || !category.isIncome
-        else
-            amount < BigDecimal.ZERO
-    }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), true)
+
+    var isNegative = true
+        private set
 
     val receiverName = _receiverId
         .map {
@@ -580,7 +573,7 @@ abstract class TransactionEditViewModelBase(
         val sum = splits.sumOf { it.amount.value }
         //Calculating extra
         val extra = amount.subtract(sum)
-        return@combine extra.abs() > BigDecimal.valueOf(1e-6)
+        return@combine splits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6)
     }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     /**
@@ -666,9 +659,19 @@ abstract class TransactionEditViewModelBase(
 
                     otherCurrency?.id != account.second.id
                 }
-            }.collect {
-                isCurrencyTransfer = it
-            }
+            }.collect { isCurrencyTransfer = it }
+        }
+
+        viewModelScope.launch {
+            combine(
+                _categoryId.map { database.categoryDao[it] },
+                _amount
+            ) { category, amount ->
+                if (amount.compareTo(BigDecimal.ZERO) == 0)
+                    category == null || !category.isIncome
+                else
+                    amount < BigDecimal.ZERO
+            }.collect { isNegative = it }
         }
     }
 }

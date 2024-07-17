@@ -178,7 +178,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     TransactionEditScreen.AmountScreen.edit(
                         amount = transactionEditViewModel.amount,
                         currencyId = transactionEditViewModel.getCurrencyId() ?: emptyGuid(),
-                        isNegative = transactionEditViewModel.isNegative.value
+                        isNegative = transactionEditViewModel.isNegative
                     )
                 )
             },
@@ -604,7 +604,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     TransactionEditScreen.AmountSplitScreen.edit(
                         splitEditViewModel.amount.value,
                         splitEditViewModel.currencyId.value ?: emptyGuid(),
-                        splitEditViewModel.isNegative.value
+                        splitEditViewModel.isNegative
                     )
                 )
             },
