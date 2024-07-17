@@ -80,8 +80,11 @@ fun NavGraphBuilder.budgetsNavigation(
     }
 
     composable(
-        route = Screen.BudgetEdit.route + "/{budgetId}",
-        arguments = listOf(navArgument("budgetId") { type = UUIDNavType() })
+        route = Screen.BudgetEdit.route + "?budgetId={budgetId}",
+        arguments = listOf(navArgument("budgetId") {
+            type = UUIDNavType()
+            nullable = true
+        })
     ) { backStackEntry ->
         val editViewModel = hiltViewModel<BudgetEditViewModel>(backStackEntry)
 

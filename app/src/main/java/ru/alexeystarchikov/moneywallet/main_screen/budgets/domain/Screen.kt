@@ -16,7 +16,7 @@ sealed class Screen(val route: String) {
     data object BudgetEdit : Screen("budget-edit") {
         fun edit(budgetId: UUID) = buildString {
             append(route)
-            append('/')
+            append("?budgetId=")
             append(budgetId.asString())
         }
     }
