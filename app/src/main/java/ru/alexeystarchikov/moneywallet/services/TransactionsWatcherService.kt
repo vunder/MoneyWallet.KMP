@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 class TransactionsWatcherService(
@@ -221,7 +222,7 @@ class TransactionsWatcherService(
         var balance = budget.balance
         val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
         if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart > budget.lastUpdate || budgetTypeHelper.dateEnd <= budget.lastUpdate) {
-            balance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase)
+            balance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase, Date())
         }
         val currency = mDatabase.currencyDao[transaction.Account!!.currencyId]!!
         var rate = BigDecimal.ONE

@@ -10,8 +10,8 @@ import java.math.BigDecimal
 import java.util.*
 
 object BudgetBalanceHelper {
-    fun getBudgetBalance(budget: Budget, db: MoneyWalletDatabase): BigDecimal {
-        val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+    fun getBudgetBalance(budget: Budget, db: MoneyWalletDatabase, date: Date): BigDecimal {
+        val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         return getBudgetBalance(budget.id, db, helper.dateStart, helper.dateEnd)
     }
 

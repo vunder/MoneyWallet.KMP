@@ -67,14 +67,8 @@ abstract class TagDao {
     @Query("SELECT * FROM Tags WHERE Id=:tagId")
     abstract operator fun get(tagId: UUID): Tag?
 
-    @Query("SELECT COUNT(*) <= 0 FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND Tags.Name=:tag")
-    abstract fun isTagNotUsing(tag: String): Boolean
-
     @Query("SELECT EXISTS(SELECT Id FROM Tags WHERE Name=:tag)")
     abstract fun hasTag(tag: String): Boolean
-
-    @Query("SELECT COUNT(*) FROM Tags WHERE Id=:tagId")
-    abstract fun tagUsage(tagId: UUID): Int
 
     @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId")
     abstract fun clear(transactionId: UUID)

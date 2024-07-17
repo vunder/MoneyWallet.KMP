@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.Bud
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
 
@@ -43,8 +44,8 @@ import java.math.BigDecimal
 fun NavGraphBuilder.budgetsNavigation(
     navController: NavHostController
 ) {
-    composable(route = Screen.BudgetsList.route) {
-        val viewModel = hiltViewModel<BudgetsViewModel>()
+    composable(route = Screen.BudgetsList.route) { backStackEntry ->
+        val viewModel = hiltViewModel<BudgetsViewModel>(backStackEntry)
         val additionalActions =
             remember { mutableStateMapOf<Int, @Composable ColumnScope.() -> Unit>() }
         BudgetListScreen(
@@ -62,28 +63,30 @@ fun NavGraphBuilder.budgetsNavigation(
 
     composable(
         route = Screen.BudgetDetails.route + "/{budgetId}",
-        arguments = listOf(navArgument("budgetId") { type = NavType.StringType })
+        arguments = listOf(navArgument("budgetId") { type = UUIDNavType() })
     ) { backStackEntry ->
-        val budgetId = remember(backStackEntry) {
-            backStackEntry.arguments?.getString("budgetId")?.toUUID() ?: emptyGuid()
-        }
         val budgetDetailsViewModel = hiltViewModel<BudgetDetailsViewModel>(backStackEntry)
-        budgetDetailsViewModel.setBudgetId(budgetId)
 
         BudgetDetailsScreen(
             viewModel = budgetDetailsViewModel,
-            onEdit = { navController.navigate(Screen.BudgetEdit.edit(budgetId)) },
+            onEdit = {
+                navController.navigate(Screen.BudgetEdit.edit(budgetDetailsViewModel.budgetId))
+            },
             onTransactionClick = {
                 navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
             },
-            onGoBack = { navController.popBackStack() }
+            onGoBack = { navController.navigateUp() }
         )
     }
 
-    composable(route = Screen.BudgetEdit.route + "?budgetId={budgetId}") { backStackEntry ->
-        val budgetId = backStackEntry.arguments?.getString("budgetId")?.toUUID() ?: emptyGuid()
+    composable(
+        route = Screen.BudgetEdit.route + "?budgetId={budgetId}",
+        arguments = listOf(navArgument("budgetId") {
+            type = UUIDNavType()
+            nullable = true
+        })
+    ) { backStackEntry ->
         val editViewModel = hiltViewModel<BudgetEditViewModel>(backStackEntry)
-        editViewModel.setId(budgetId)
 
         BudgetEditScreen(
             viewModel = editViewModel,
@@ -93,7 +96,7 @@ fun NavGraphBuilder.budgetsNavigation(
             onProjectsClick = { navController.navigate(Screen.BudgetEditProjects.route) },
             onAccountsClick = { navController.navigate(Screen.BudgetEditAccounts.route) },
             onReceiversClick = { navController.navigate(Screen.BudgetEditReceivers.route) },
-            onGoBack = { navController.popBackStack() }
+            onGoBack = { navController.navigateUp() }
         )
     }
 
@@ -111,19 +114,19 @@ fun NavGraphBuilder.budgetsNavigation(
                 Throwable("budgetId is null or empty, $budgetName"),
                 "Navigation.budget-delete"
             )
-            navController.popBackStack()
+            navController.navigateUp()
         }
-        val stack by navController.currentBackStack.collectAsState()
-        val viewModel =
-            hiltViewModel<BudgetsViewModel>(stack.first { it.destination.route == "main" })
+        val entry =
+            remember(backStackEntry) { navController.getBackStackEntry(Screen.BudgetsList.route) }
+        val viewModel = hiltViewModel<BudgetsViewModel>(entry)
 
         BudgetDeleteDialog(
             name = budgetName ?: "",
             onConfirm = {
                 viewModel.delete(budgetId!!)
-                navController.popBackStack()
+                navController.navigateUp()
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navController.navigateUp() }
         )
     }
 
