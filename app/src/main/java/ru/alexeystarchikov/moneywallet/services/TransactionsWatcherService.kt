@@ -4,12 +4,12 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -184,14 +184,15 @@ class TransactionsWatcherService(
                 if (mDatabase.budgetDao.hasNullReceiver(budget.id) && !receivers.contains(null)) {
                     receivers.add(null)
                 }
+                val tags = mDatabase.budgetDao.getTags(budget.id)
                 doProcessTransactionForBudgets(
                     budget, notification.Transaction, categories, accounts,
-                    projects, receivers, negative
+                    projects, receivers, tags, negative
                 )
                 if (notification.OtherTransaction != null) {
                     doProcessTransactionForBudgets(
                         budget, notification.OtherTransaction, categories, accounts,
-                        projects, receivers, negative
+                        projects, receivers, tags, negative
                     )
                 }
             }
@@ -201,8 +202,11 @@ class TransactionsWatcherService(
     private fun doProcessTransactionForBudgets(
         budget: Budget,
         transaction: TransactionNotificationModel?,
-        categories: List<Category>, accounts: List<Account>,
-        projects: List<Project?>, receivers: List<Receiver?>,
+        categories: List<Category>,
+        accounts: List<Account>,
+        projects: List<Project?>,
+        receivers: List<Receiver?>,
+        tags: List<String>,
         negative: Boolean
     ) {
         val hasSplits = transaction!!.Splits != null && transaction.Splits!!.isNotEmpty()
@@ -216,6 +220,9 @@ class TransactionsWatcherService(
             return
         }
         if (receivers.isNotEmpty() && !receivers.contains(transaction.Receiver)) {
+            return
+        }
+        if (tags.isNotEmpty() && transaction.Tags?.isNotEmpty() != true && tags.intersect(transaction.Tags!!).isNotEmpty()) {
             return
         }
         var balance = budget.balance
