@@ -1,6 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.Transaction
+import androidx.room.TypeConverters
+import androidx.room.Update
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
@@ -8,7 +15,8 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import java.util.*
+import java.util.Date
+import java.util.UUID
 
 @Dao
 abstract class ScheduledTransactionDao {
@@ -57,10 +65,6 @@ abstract class ScheduledTransactionDao {
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
     abstract suspend fun getItem(id: UUID): ScheduledTransaction?
-
-    @Transaction
-    @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
-    abstract fun getDetails(id: UUID): ScheduledTransactionDetails?
 
     @Query("SELECT * FROM ScheduledTransaction WHERE OtherTransactionScheduleID=:id LIMIT 1")
     abstract fun getOther(id: UUID): ScheduledTransaction?

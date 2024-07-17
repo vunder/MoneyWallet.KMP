@@ -181,7 +181,11 @@ class ScheduledTransactionsViewModel @Inject constructor(
     }
 
     fun skip(scheduleId: UUID) {
-        database.scheduledTransactionDao.getDetails(scheduleId)?.let { skip(it.transaction, it.otherTransaction) }
+        database.runInTransaction {
+            database.scheduledTransactionDao[scheduleId]?.let {
+                skip(it, database.scheduledTransactionDao.getOther(scheduleId))
+            }
+        }
     }
 
     fun skip(transaction: ScheduledTransaction, otherTransaction: ScheduledTransaction?) {
@@ -217,7 +221,11 @@ class ScheduledTransactionsViewModel @Inject constructor(
     }
 
     fun postpone(id: UUID, date: Date) {
-        database.scheduledTransactionDao.getDetails(id)?.let { postpone(it.transaction, it.otherTransaction, date) }
+        database.runInTransaction {
+            database.scheduledTransactionDao[id]?.let {
+                postpone(it, database.scheduledTransactionDao.getOther(id), date)
+            }
+        }
     }
 
     fun postpone(transaction: ScheduledTransaction, otherTransaction: ScheduledTransaction?, date: Date) {
