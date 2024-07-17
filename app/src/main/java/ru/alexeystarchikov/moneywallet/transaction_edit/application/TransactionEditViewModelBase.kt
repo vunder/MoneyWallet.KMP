@@ -42,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.isNotEmpty
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -564,6 +565,80 @@ abstract class TransactionEditViewModelBase(
             SharingStarted.WhileSubscribed(1000),
             transactionPreferenceAccessor.fieldsOrder
         )
+
+    val splitsHasRemain = combine(splits, _amount) { splits, amount ->
+        val sum = splits.sumOf { it.amount.value }
+        //Calculating extra
+        val extra = amount.subtract(sum)
+        return@combine extra.abs() > BigDecimal.valueOf(1e-6)
+    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
+
+    /**
+     * If split sum does not equal to transaction amount and number of split is 2 or more,
+     * then this will split the rest over all splits
+     */
+    fun shareSplit() {
+        val currency = database.currencyDao[getCurrencyId()!!]
+        val splits = splits.value
+        val sum = splits.sumOf { i -> i.amount.value }
+        val extra = amount.subtract(sum)
+        val portion = extra.divide(
+            splits.size.toBigDecimal(),
+            currency?.digits ?: 2,
+            RoundingMode.HALF_EVEN
+        )
+
+        var splitSum = BigDecimal.ZERO
+        for (i in 0..<(splits.size - 1)) {
+            val s = splits[i]
+            editSplit(
+                splitId = s.id,
+                categoryId = if (s.category is CategoryUiModel.Empty) null else s.category.id,
+                projectId = s.project?.id,
+                amount = s.amount.value + portion,
+                memo = s.memo
+            )
+            splitSum += s.amount.value + portion
+        }
+        val s = splits.last()
+        editSplit(
+            splitId = s.id,
+            categoryId = if (s.category is CategoryUiModel.Empty) null else s.category.id,
+            projectId = s.project?.id,
+            amount = amount - splitSum,
+            memo = s.memo
+        )
+    }
+
+    /**
+     * Change transaction amount to split sum if split sum does not equal transaction amount
+     */
+    fun changeAmountToSplitSum() {
+        val sum = splits.value.sumOf { it.amount.value }
+        val extra = amount.subtract(sum)
+        if (extra.compareTo(BigDecimal.ZERO) == 0)
+            return
+
+        this.amount = sum
+    }
+
+    /**
+     * Creates new splits with the amount that equals to difference between split sum and transaction amount
+     */
+    fun newSplitWithExtra() {
+        val sum = splits.value.sumOf { it.amount.value }
+        val extra = amount.subtract(sum)
+        if (extra.compareTo(BigDecimal.ZERO) == 0)
+            return
+
+        editSplit(
+            splitId = UUID.randomUUID(),
+            categoryId = null,
+            projectId = null,
+            amount = extra,
+            memo = ""
+        )
+    }
 
     /**
      * Save transaction
