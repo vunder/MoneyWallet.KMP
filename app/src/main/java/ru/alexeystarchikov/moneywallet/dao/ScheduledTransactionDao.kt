@@ -11,7 +11,6 @@ import androidx.room.Update
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
-import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -79,8 +78,31 @@ abstract class ScheduledTransactionDao {
     abstract fun getSplit(splitId: UUID): ScheduledSplit?
 
     @Transaction
-    @Query("SELECT * FROM ScheduledTransaction WHERE AccountAccountID=:accountId ORDER BY NextPayDate")
-    abstract fun getProjectionFlow(accountId: UUID): Flow<List<ScheduledTransactionDetails>>
+    @TypeConverters(DateTypeConverter::class)
+    @Query("""
+SELECT
+    t.*,
+    EXISTS(SELECT 1 FROM ScheduledSplit WHERE ParentTransactionScheduleID=t.ScheduleID) as HasSplits,
+    Account.Name AS AccountName,
+    Account.Type AS AccountType,
+    Account.CurrencyCurrencyID AS AccountCurrencyID,
+    Receiver.Name AS ReceiverName,
+    Category.FullName AS CategoryName,
+    Project.FullName AS ProjectName,
+    OtherAccount.Name AS OtherAccountName,
+    OtherAccount.Type AS OtherAccountType
+FROM ScheduledTransaction t
+JOIN Account ON Account.AccountID=t.AccountAccountID
+LEFT JOIN Receiver ON Receiver.ReceiverID=t.ReceiverReceiverID
+LEFT JOIN Category ON Category.CategoryID=t.CategoryCategoryID
+LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
+LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
+LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
+WHERE
+    Account.AccountId=:accountId
+ORDER BY t.NextPayDate
+""")
+    abstract fun getProjectionFlow(accountId: UUID): Flow<List<ScheduleDetails>>
 
     @Transaction
     @TypeConverters(DateTypeConverter::class)
