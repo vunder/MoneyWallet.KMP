@@ -105,7 +105,7 @@ class MainActivity : ComposableActivityBase() {
     @Inject
     lateinit var appRate: AppRate
 
-    private val shouldShowDialog = appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() }
+    private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
 
     private lateinit var billingHelper: BillingHelper
     private lateinit var subscriptionHelper: SubscriptionHelper
