@@ -41,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.accounts_list_widget.presentation.Account
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import java.math.BigDecimal
 import java.util.UUID
 
 class AccountsListConfigureActivity : ComposableActivityBase() {
@@ -118,19 +117,16 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
                                         preferences[AccountsListWidget.ACCOUNTS_LIST_KEY] =
                                             Json.encodeToString(
                                                 accounts
-                                                    .filter { selectedItems.contains(it.account.id) }
+                                                    .filter { selectedItems.contains(it.id) }
                                                     .map {
                                                         AccountModel(
-                                                            id = it.account.id.asString(),
-                                                            name = it.account.name,
-                                                            type = it.account.type,
-                                                            imageData = it.account.image
+                                                            id = it.id.asString(),
+                                                            name = it.name,
+                                                            type = it.type,
+                                                            imageData = it.image
                                                                 ?.let { d -> Json.encodeToString(d) }
                                                                 ?: "",
-                                                            balance = it.currency.amountToText(
-                                                                it.account.balance
-                                                                    ?: BigDecimal.ZERO
-                                                            )
+                                                            balance = it.balance.text
                                                         )
                                                     }
                                             )
@@ -164,12 +160,12 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
                 items(accounts) {
                     AccountsListWidgetItem(
                         account = it,
-                        selected = selectedItems.contains(it.account.id),
+                        selected = selectedItems.contains(it.id),
                         onSelectionChange = { selected ->
                             if (selected)
-                                selectedItems.add(it.account.id)
+                                selectedItems.add(it.id)
                             else
-                                selectedItems.remove(it.account.id)
+                                selectedItems.remove(it.id)
                         }
                     )
                 }

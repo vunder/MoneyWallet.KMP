@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -129,7 +128,7 @@ class AccountEditViewModel @Inject constructor(
         savedStateHandle["image"] = value
     }
 
-    fun save(context: Context): AccountWithCurrency {
+    fun save(context: Context): Account {
         val accountId = _accountIdFlow.value
         val accountModel = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
         accountModel!!.name = name
@@ -164,10 +163,7 @@ class AccountEditViewModel @Inject constructor(
         }
         GlobalBus.post(DataChangeNotification("Account", accountModel))
 
-        return AccountWithCurrency().apply {
-            account = accountModel
-            currency = database.currencyRepo.get(this@AccountEditViewModel.currency.value.id)!!
-        }
+        return accountModel
     }
 
     // Bank account
@@ -266,15 +262,15 @@ class AccountEditViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             _accountIdFlow.filter { it.isNotEmpty() }.collect {
-                database.accountDao.getWithCurrency(it)?.let { account ->
-                    name = account.account.name
-                    setType(account.account.type)
-                    isOpen = account.account.isOpen
-                    considerBalance = account.account.isConsiderBalance
-                    description = account.account.description ?: ""
-                    setImage(account.account.image)
-                    savedStateHandle["currencyId"] = account.currency.id
-                    savedStateHandle["additional_info"] = account.account.additionalInfo
+                database.accountDao[it]?.let { account ->
+                    name = account.name
+                    setType(account.type)
+                    isOpen = account.isOpen
+                    considerBalance = account.isConsiderBalance
+                    description = account.description ?: ""
+                    setImage(account.image)
+                    savedStateHandle["additional_info"] = account.additionalInfo
+                    savedStateHandle["currencyId"] = account.currencyId
                 }
             }
         }

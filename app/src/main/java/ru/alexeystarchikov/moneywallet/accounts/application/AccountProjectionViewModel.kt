@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -65,13 +63,13 @@ class AccountProjectionViewModel @Inject constructor(
         _monthsCountFlow.debounce(500)
             .map { if (it < 12) it + 1 else (it - 10) * 12 }
             .distinctUntilChanged(),
-        database.accountRepo.allWithCurrency
-    ) { schedules, months, accounts ->
+        database.accountRepo.all,
+        database.currencyRepo.observeAll
+    ) { schedules, months, accounts, currencies ->
         schedules.forEach {
-            it.currency = accounts.find { c -> c.account.id == it.account?.id }?.currency
+            it.currency = currencies.first { c -> c.id == it.account!!.currencyId }
             if (it.otherTransaction != null) {
-                it.otherAccount =
-                    accounts.find { c -> c.account.id == it.otherTransaction?.accountId }?.account
+                it.otherAccount = accounts.find { c -> c.id == it.otherTransaction?.accountId }
             }
         }
 

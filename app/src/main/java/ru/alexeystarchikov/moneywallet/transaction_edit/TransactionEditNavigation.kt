@@ -220,7 +220,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 }
                 navController.navigate(
                     TransactionEditScreen.SplitEditScreen.new(
-                        sourceAccount.value?.currency?.id,
+                        sourceAccount.value?.second?.id,
                         amount
                     )
                 )
@@ -229,7 +229,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigate(
                     TransactionEditScreen.SplitEditScreen.edit(
                         it,
-                        sourceAccount.value?.currency?.id
+                        sourceAccount.value?.second?.id
                     )
                 )
             },
@@ -237,7 +237,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigate(
                     TransactionEditScreen.SplitEditScreen.duplicate(
                         it,
-                        sourceAccount.value?.currency?.id
+                        sourceAccount.value?.second?.id
                     )
                 )
             },

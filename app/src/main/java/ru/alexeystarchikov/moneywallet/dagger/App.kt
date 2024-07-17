@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
@@ -35,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidge
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
@@ -45,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportProcessingRequest
@@ -353,9 +354,12 @@ open class App : Application(),
             .subscribe<DataChangeNotification> {
                 mDatabase.notifyTableChange(it.dataTable)
                 mSyncFlow.emit(Date().time)
-                if (it.dataTable == "AccountWithCurrency") {
-                    val data = it.model as AccountWithCurrency
-                    this.updateAccountWidget(data.account, data.currency)
+                if (it.dataTable == "Account") {
+                    val account = it.model as Account
+                    val currency = mDatabase.currencyRepo.observeAll.first()
+                        .first { c -> c.id == account.currencyId }
+                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                    this.updateAccountWidget(account, currency)
                 }
             }
         mEventsReceiver
@@ -401,9 +405,17 @@ open class App : Application(),
         val tempSet = changedAccounts.toSet()
         changedAccounts.clear()
         CoroutineScope(Dispatchers.IO).launch {
-            val accounts = mDatabase.accountRepo.allWithCurrency.first()
-                .filter { tempSet.contains(it.account.id) }
-            this@App.applicationContext.updateAccountWidgets(accounts)
+            val accounts = mDatabase.accountRepo.allWithBalance.first()
+                .filter { tempSet.contains(it.id) }
+            val currencies = mDatabase.currencyRepo.observeAll
+                .map { list ->
+                    val flag = appPreferenceAccessor.preserveDecimals
+                    list
+                        .onEach { it.setPreserveDecimals(flag) }
+                        .associateBy { it.id }
+                }
+                .first()
+            this@App.applicationContext.updateAccountWidgets(accounts, currencies)
         }
         //AccountBalance widgets
         AccountsListUpdateWorker.launchOnce(this)

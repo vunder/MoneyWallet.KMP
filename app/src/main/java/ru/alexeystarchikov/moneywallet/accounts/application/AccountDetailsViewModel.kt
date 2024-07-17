@@ -32,7 +32,6 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -86,23 +85,24 @@ class AccountDetailsViewModel @Inject constructor(
 
     private val _accountFlow = _accountIdFlow
         .filter { it.isNotEmpty() }
-        .flatMapLatest { id -> database.accountRepo.allWithCurrencyAndBalance.map { list -> list.firstOrNull { it.account.id == id } } }
+        .flatMapLatest { id -> database.accountRepo.allWithBalance.map { list -> list.firstOrNull { it.id == id } } }
         .filterNotNull()
+        .combine(database.currencyRepo.observeAll) { account, currencies ->
+            account to (currencies.firstOrNull { it.id == account.currencyId } ?: Currency.UNKNOWN)
+        }
         .onEach {
-            if (it.hasNoCurrency())
-                it.currency = Currency.UNKNOWN
-            else
-                it.currency.setPreserveDecimals(applicationPrefsAccessor.preserveDecimals)
+            it.second.setPreserveDecimals(applicationPrefsAccessor.preserveDecimals)
         }
 
     val accountRaw = _accountFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, AccountWithCurrency().apply {
-            account = Account(balance = BigDecimal.ZERO)
-            currency = Currency.UNKNOWN
-        })
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            Account(balance = BigDecimal.ZERO) to Currency.UNKNOWN
+        )
 
-    val accountFlow = combine(_accountFlow, _forceAccountUpdate) { account, _ -> account}
-        .map { accountUiModelFactory.create(it.account, it.currency) }
+    val accountFlow = combine(_accountFlow, _forceAccountUpdate) { account, _ -> account }
+        .map { accountUiModelFactory.create(it.first, it.second) }
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
 
     val searchText = _searchPattern
@@ -128,7 +128,10 @@ class AccountDetailsViewModel @Inject constructor(
                 enablePlaceholders = true,
                 pageSize = 100
             )
-            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow.map { x -> x to (it.second.isEmpty() && it.third.isNone) }
+            Pager(
+                config,
+                pagingSourceFactory = factory.asPagingSourceFactory()
+            ).flow.map { x -> x to (it.second.isEmpty() && it.third.isNone) }
         }
         .map { (pagingData, hasNoFilter) ->
             val dateFormat = SimpleDateFormat(
@@ -171,7 +174,7 @@ class AccountDetailsViewModel @Inject constructor(
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
             val accountData = _accountFlow.first()
-            var balance = accountData.account.balance ?: BigDecimal.ZERO
+            var balance = accountData.first.balance ?: BigDecimal.ZERO
 
             return@map if (transactionPrefsAccessor.groupTransactions)
                 pagingData.map {
@@ -182,7 +185,10 @@ class AccountDetailsViewModel @Inject constructor(
                         dateProvider,
                         timeProvider,
                         memoProcessor,
-                        balance = if (hasNoFilter) AccountBalance(balance, it.currency.amountToText(balance)) else null,
+                        balance = if (hasNoFilter) AccountBalance(
+                            balance,
+                            it.currency.amountToText(balance)
+                        ) else null,
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
@@ -206,7 +212,10 @@ class AccountDetailsViewModel @Inject constructor(
                         dateProvider,
                         timeProvider,
                         memoProcessor,
-                        balance = if (hasNoFilter) AccountBalance(balance, it.currency.amountToText(balance)) else null,
+                        balance = if (hasNoFilter) AccountBalance(
+                            balance,
+                            it.currency.amountToText(balance)
+                        ) else null,
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
@@ -379,7 +388,8 @@ class AccountDetailsViewModel @Inject constructor(
         transaction.memo = memo
         database.transactionDao.add(transaction)
         GlobalBus.post(
-            DataChangeNotification("Transaction", transaction
+            DataChangeNotification(
+                "Transaction", transaction
             )
         )
         val newTransactionNotification = ModelFactory.toNotification(database, transaction)

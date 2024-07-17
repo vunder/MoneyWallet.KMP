@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
@@ -35,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModelBase
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import java.math.BigDecimal
@@ -86,12 +84,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
         accountDaoMock = mockk<AccountDao> {
             every { firstOpenId() } returns UUID.randomUUID()
-            every { allWithCurrency() } returns flowOf(listOf(
-                AccountWithCurrency().apply {
-                    account = Account(balance = BigDecimal.ZERO)
-                    currency = Currency(isMain = true)
-                }
-            ))
+            every { all } returns flowOf(
+                listOf(Account(balance = BigDecimal.ZERO))
+            )
         }
         transactionDaoMock = mockk<TransactionDao> {
             every { getFlow(any<UUID>()) } returns flowOf(null)
@@ -99,6 +94,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         scheduledTransactionDaoMock = mockk<ScheduledTransactionDao>()
         currencyDaoMock = mockk<CurrencyDao> {
             every { getForAccount(any<UUID>()) } returns null
+            every { byId(any<UUID>()) } returns flowOf(null)
         }
         categoryDaoMock = mockk<CategoryDao>()
 

@@ -17,21 +17,30 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.databinding.DialogCategorySelectionBinding
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.collectLatestChange
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import java.util.*
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -124,28 +133,26 @@ class CategorySelectionDialogFragment : DialogFragment() {
             if (showAccounts)
                 database
                     .accountRepo
-                    .allWithCurrency
-                    .onEach { items ->
-                        items.filter { it.account.balance == null }
-                            .forEach { updateAccountBalance(it.account) }
-                    }
-                    .filter { it.all { item -> item.account.balance != null } }
+                    .allWithBalance
+                    .filter { it.all { item -> item.balance != null } }
                     .map { it.toMutableList() }
             else
-                flowOf(mutableListOf())
-        ) { categories, accounts ->
+                flowOf(mutableListOf()),
+            database.currencyRepo.observeAll
+                .map { list -> list.associateBy { it.id } }
+        ) { categories, accounts, currencies ->
             if (accounts.isNotEmpty())
                 PreferencesHelper.reorderAccountList(accounts, requireContext())
             filterCategories(categories, searchText)
                 .map { CategoryItem.CategoryData(it) } +
                     accounts
                         .filter {
-                            searchText.isBlank() || it.account.name.contains(
+                            searchText.isBlank() || it.name.contains(
                                 searchText,
                                 true
                             )
                         }
-                        .map { CategoryItem.AccountData(it.account, it.currency) }
+                        .map { CategoryItem.AccountData(it, currencies[it.currencyId] ?: Currency.UNKNOWN) }
         }
             .take(1)
             .collect { items ->

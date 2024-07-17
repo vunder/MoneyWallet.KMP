@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -29,12 +28,9 @@ class ShortcutsViewModel @Inject constructor(
         val result = ArrayList<ShortcutData>()
         for (item in data) {
             val account =
-                database.accountRepo.getWithCurrency(item.transaction.accountId)
-                    ?: AccountWithCurrency().apply {
-                        account = Account()
-                        currency = Currency.UNKNOWN
-                    }
-            val amountText = account.currency.amountToText(item.transaction.amount)
+                database.accountRepo.getWithBalance(item.transaction.accountId) ?: Account()
+            val currency = database.currencyDao[account.currencyId] ?: Currency.UNKNOWN
+            val amountText = currency.amountToText(item.transaction.amount)
             val shortcut = ShortcutData(
                 item.id,
                 item.shortText,
@@ -62,8 +58,8 @@ class ShortcutsViewModel @Inject constructor(
                     hasSplits = database.transactionDao.hasSplits(item.transaction.id),
                     hasLocation = database.transactionDao.hasLocation(item.transaction.id),
                     hasImages = database.transactionDao.hasImages(item.transaction.id),
-                    accountName = account.account.name,
-                    accountType = account.account.type,
+                    accountName = account.name,
+                    accountType = account.type,
                     receiverName = database.receiverDao[item.transaction.receiverId]?.name,
                     categoryName = database.categoryDao[item.transaction.categoryId]?.name,
                     projectName = database.projectDao[item.transaction.projectId]?.name

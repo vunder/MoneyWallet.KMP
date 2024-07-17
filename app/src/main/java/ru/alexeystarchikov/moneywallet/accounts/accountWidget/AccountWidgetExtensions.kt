@@ -12,7 +12,6 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
@@ -24,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.Date
+import java.util.UUID
 
 suspend fun Context.updateAllAccountWidgets() {
     val manager = GlanceAppWidgetManager(this)
@@ -37,7 +37,7 @@ suspend fun Context.updateAllAccountWidgets() {
     AccountWidget().updateAll(this)
 }
 
-suspend fun Context.updateAccountWidgets(accounts: List<AccountWithCurrency>) {
+suspend fun Context.updateAccountWidgets(accounts: List<Account>, currencies: Map<UUID, Currency>) {
     Log.d("account widget", "updateAll")
     val manager = GlanceAppWidgetManager(this)
     val widget = AccountWidget()
@@ -48,9 +48,9 @@ suspend fun Context.updateAccountWidgets(accounts: List<AccountWithCurrency>) {
             glanceId
         )[AccountWidget.ACCOUNT_ID_KEY]?.toUUID() ?: emptyGuid()
         if (id.isNotEmpty())
-            accounts.firstOrNull { it.account.id == id }?.let { data ->
+            accounts.firstOrNull { it.id == id }?.let { data ->
                 updateAppWidgetState(this, glanceId) {
-                    it.saveAccount(data.account, data.currency)
+                    it.saveAccount(data, currencies[data.id] ?: Currency.UNKNOWN )
                 }
                 widget.update(this, glanceId)
             }
