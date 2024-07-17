@@ -27,6 +27,8 @@ import java.util.UUID
 fun BudgetDetailsContent(
     modifier: Modifier = Modifier,
     info: State<BudgetInfoModel>,
+    onPrevPeriod: () -> Unit,
+    onNextPeriod: () -> Unit,
     statistics: ImmutableList<StatisticsModel>,
     periodsInfo: Pair<AmountLeft, String>?,
     transactions: LazyPagingItems<TransactionUiModel>,
@@ -38,7 +40,11 @@ fun BudgetDetailsContent(
             .padding(16.dp)
     ) {
         item {
-            BudgetInfo(info = info)
+            BudgetInfo(
+                info = info,
+                onPrevPeriod = onPrevPeriod,
+                onNextPeriod = onNextPeriod
+            )
         }
 
         item {

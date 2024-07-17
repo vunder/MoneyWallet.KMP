@@ -6,6 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,8 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
@@ -25,24 +32,40 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.util.Locale
 
 @Composable
-fun BudgetInfo(info: State<BudgetInfoModel>) {
+fun BudgetInfo(
+    info: State<BudgetInfoModel>,
+    onPrevPeriod: () -> Unit,
+    onNextPeriod: () -> Unit
+) {
     val infoValue = info.value
     Column(
         modifier = Modifier
             .fillMaxWidth()
     ) {
-        Text(
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            text = if (infoValue.periodEnd != null)
-                stringResource(
-                    id = R.string.budget_details_period,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onPrevPeriod) {
+                Icon(Icons.Default.ChevronLeft, null)
+            }
+            Text(
+                modifier = Modifier.weight(1f),
+                text = if (infoValue.periodEnd != null)
+                    stringResource(
+                        id = R.string.budget_details_period,
+                        infoValue.periodStart,
+                        infoValue.periodEnd
+                    )
+                else
                     infoValue.periodStart,
-                    infoValue.periodEnd
-                )
-            else
-                infoValue.periodStart,
-            style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
-        )
+                style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                textAlign = TextAlign.Center
+            )
+            IconButton(onClick = onNextPeriod) {
+                Icon(Icons.Default.ChevronRight, null)
+            }
+        }
 
         NameValueRow(stringResource(id = R.string.budget_limit), infoValue.limit)
 
@@ -88,7 +111,7 @@ fun BudgetInfo(info: State<BudgetInfoModel>) {
 private fun PreviewBudgetInfo() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetInfo(
-            remember {
+            info = remember {
                 mutableStateOf(
                     BudgetInfoModel(
                         name = "Some budget",
@@ -102,7 +125,9 @@ private fun PreviewBudgetInfo() {
                         left = "$23,123.45"
                     )
                 )
-            }
+            },
+            onPrevPeriod = {},
+            onNextPeriod = {}
         )
     }
 }
