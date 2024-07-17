@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.presentation
 
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -85,6 +86,7 @@ fun <T> AutoCompleteTextField(
             onValueChange = onValueChange,
             singleLine = true,
             keyboardOptions = keyboardOptions,
+            keyboardActions = KeyboardActions { onPressEnter?.invoke() },
             isError = hasError,
             supportingText = if (hasError)
                 { -> Text(text = errorText) }

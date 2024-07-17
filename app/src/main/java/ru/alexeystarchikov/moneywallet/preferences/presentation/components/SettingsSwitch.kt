@@ -160,7 +160,7 @@ private fun SettingsSwitchInt(
         Switch(
             enabled = enabled,
             checked = state.value,
-            onCheckedChange = { }
+            onCheckedChange = null
         )
     }
 }
