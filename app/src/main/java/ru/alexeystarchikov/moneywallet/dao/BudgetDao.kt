@@ -32,10 +32,14 @@ abstract class BudgetDao {
         addBudgetReceiver(budgetReceiver)
     }
 
-    fun add(budgetTag: BudgetTag) {
-        budgetTag.id = UUID.randomUUID()
-        addBudgetTag(budgetTag)
-    }
+    fun addTag(budgetId: UUID, tag: String) =
+        addTagInternal(UUID.randomUUID(), budgetId, tag)
+
+    @Query("DELETE FROM BudgetTag WHERE ParentBudgetId=:budgetId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
+    abstract fun removeTag(budgetId: UUID, tag: String)
+
+    @Query("INSERT INTO BudgetTag (Id, ParentBudgetId, TagId) VALUES(:id, :budgetId, (SELECT Id FROM Tags WHERE Name=:tag))")
+    protected abstract fun addTagInternal(id: UUID, budgetId: UUID, tag: String)
 
     @Insert
     protected abstract fun addBudget(budget: Budget)

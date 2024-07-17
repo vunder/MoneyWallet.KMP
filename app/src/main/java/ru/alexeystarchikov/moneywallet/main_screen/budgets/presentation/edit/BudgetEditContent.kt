@@ -166,6 +166,7 @@ fun BudgetEditContent(
         }
 
 //        Spacer(Modifier.size(8.dp))
+
         TagsComponent(
             modifier = Modifier.fillMaxWidth(),
             tags = tags,
