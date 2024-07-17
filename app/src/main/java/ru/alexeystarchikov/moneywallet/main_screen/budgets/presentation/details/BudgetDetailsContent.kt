@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -25,7 +26,7 @@ import java.util.UUID
 @Composable
 fun BudgetDetailsContent(
     modifier: Modifier = Modifier,
-    info: BudgetInfoModel?,
+    info: State<BudgetInfoModel>,
     statistics: ImmutableList<StatisticsModel>,
     periodsInfo: Pair<AmountLeft, String>?,
     transactions: LazyPagingItems<TransactionUiModel>,
@@ -36,10 +37,8 @@ fun BudgetDetailsContent(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        info?.let {
-            item {
-                BudgetInfo(info = it)
-            }
+        item {
+            BudgetInfo(info = info)
         }
 
         item {
@@ -72,11 +71,7 @@ fun BudgetDetailsContent(
                         .padding(top = 8.dp)
                 )
             }
-//                if (transactions.isNotEmpty()) {
-//                    item {
-//                        Text(text = stringResource(id = R.string.prefs_transactions))
-//                    }
-//                }
+
         items(
             count = transactions.itemCount,
             key = {
