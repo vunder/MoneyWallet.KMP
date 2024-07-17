@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
@@ -95,6 +96,9 @@ open class App : Application(),
 
     @Inject
     lateinit var dashboardTotalsStorage: DashboardTotalsStorage
+
+    @Inject
+    lateinit var appRate: AppRate
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -197,7 +201,7 @@ open class App : Application(),
                                 fragmentManager
                             )
                                 .filter { it }
-                                .collect { createRateAppReminder(activity) }
+                                .collect { createRateAppReminder() }
                         }
                     }
                 }
@@ -210,7 +214,7 @@ open class App : Application(),
                 TransactionsWatcherService(mDatabase, appPreferenceAccessor, dashboardTotalsStorage)
         }
         if (runReviewCheck) {
-            createRateAppReminder(activity)
+            createRateAppReminder()
         }
         ++activitiesRunning
         createdActivityHash = 0
@@ -303,18 +307,8 @@ open class App : Application(),
             }
         }
 
-    private fun createRateAppReminder(activity: Activity) {
-//        TODO: Rewrite to compose
-//        AppRate(activity)
-//            .setInstallDays(3) // default 10, 0 means install day.
-//            .setLaunchTimes(10) // default 10
-//            .setRemindInterval(2) // default 1
-//            .apply {  // default false
-//                monitor()
-//
-//                // Show a dialog if meets conditions
-//                showRateDialogIfMeetsConditions(activity)
-//            }
+    private fun createRateAppReminder() {
+        appRate.monitor()
     }
 
     @OptIn(FlowPreview::class)
