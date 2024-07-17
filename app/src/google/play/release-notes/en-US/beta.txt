@@ -1,1 +1,2 @@
+Navigation within the budget details
 Improved app stability in some cases
