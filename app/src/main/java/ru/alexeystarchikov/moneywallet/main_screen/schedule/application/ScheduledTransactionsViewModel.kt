@@ -19,7 +19,6 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
@@ -159,16 +158,6 @@ class ScheduledTransactionsViewModel @Inject constructor(
     fun hasNoAccounts() = !database.accountDao.hasItems()
 
     fun needAskScheduleExecution() = preferenceAccessor.scheduledTransactionExecution
-
-    fun execute(transaction: ScheduledTransactionDetails) {
-        viewModelScope.launch {
-            transaction.transaction.execute(
-                database,
-                memoProcessor,
-                sync = true
-            )
-        }
-    }
 
     fun execute(transactionId: UUID) {
         viewModelScope.launch {
