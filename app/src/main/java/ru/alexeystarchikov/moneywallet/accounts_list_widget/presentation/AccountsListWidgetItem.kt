@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts_list_widget.presentation
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,22 +15,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountImage
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.math.BigDecimal
 
 @Composable
 fun AccountsListWidgetItem(
-    account: AccountWithCurrency,
+    account: AccountUiModel,
     selected: Boolean,
     onSelectionChange: (Boolean) -> Unit
 ) {
@@ -54,23 +47,7 @@ fun AccountsListWidgetItem(
 
         Spacer(modifier = Modifier.size(8.dp))
 
-        if (account.account.hasImage()) {
-            Image(
-                bitmap = decodeSampledBitmapFromResource(
-                    account.account.image!!,
-                    100,
-                    100
-                ).asImageBitmap(),
-                modifier = Modifier.size(40.dp),
-                contentDescription = null
-            )
-        } else {
-            Image(
-                painter = painterResource(id = account.account.type.getImageResource()),
-                modifier = Modifier.size(40.dp),
-                contentDescription = null
-            )
-        }
+        AccountImage(item = account, dbSize = 40)
 
         Spacer(modifier = Modifier.size(8.dp))
 
@@ -80,11 +57,11 @@ fun AccountsListWidgetItem(
             horizontalAlignment = Alignment.Start
         ) {
             Text(
-                text = account.account.name,
+                text = account.name,
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                text = account.currency.amountToText(account.account.balance ?: BigDecimal.ZERO),
+                text = account.balance.text,
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -96,10 +73,7 @@ fun AccountsListWidgetItem(
 private fun PreviewAccountsListWidgetItem() {
     AppTheme {
         AccountsListWidgetItem(
-            account = AccountWithCurrency().apply {
-                account = Account(name = "Some account", balance = BigDecimal(436223.23))
-                currency = Currency(suffix = "$")
-            },
+            account = AccountUiModel.EMPTY,
             selected = true,
             onSelectionChange = {}
         )

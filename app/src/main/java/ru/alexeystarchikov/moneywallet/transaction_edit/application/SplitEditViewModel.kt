@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import java.math.BigDecimal
@@ -49,16 +50,9 @@ class SplitEditViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
 
     fun getCategoryId() = _cid.value
-    val isNegative = combine(
-        _cid.map { database.categoryDao[it] },
-        _amount
-    ) { category, amount ->
-        if (amount.compareTo(BigDecimal.ZERO) == 0)
-            category == null || !category.isIncome
-        else
-            amount < BigDecimal.ZERO
-    }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), true)
+
+    var isNegative = true
+        private set
 
     val projectName = _pid.map { database.projectDao[it]?.fullName }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
@@ -73,4 +67,18 @@ class SplitEditViewModel @Inject constructor(
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
     val memo = _memo
+
+    init {
+        viewModelScope.launch {
+            combine(
+                _cid.map { database.categoryDao[it] },
+                _amount
+            ) { category, amount ->
+                if (amount.compareTo(BigDecimal.ZERO) == 0)
+                    category == null || !category.isIncome
+                else
+                    amount < BigDecimal.ZERO
+            }.collect { isNegative = it }
+        }
+    }
 }

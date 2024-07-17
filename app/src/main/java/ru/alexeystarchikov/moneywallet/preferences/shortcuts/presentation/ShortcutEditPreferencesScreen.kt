@@ -86,7 +86,7 @@ fun ShortcutEditPreferencesScreen(
             val amountViewModel = hiltViewModel<AmountViewModel>()
             amountViewModel.setup(
                 viewModel.amount,
-                account?.currency?.id ?: emptyGuid(),
+                account?.first?.currencyId ?: emptyGuid(),
                 viewModel.amount <= BigDecimal.ZERO,
                 NegativeSignUsage.DontCare
             )
@@ -139,9 +139,9 @@ fun ShortcutEditPreferencesScreen(
             receiverText = receiverText,
             onReceiverChangeRequest = { onReceiverChangeRequest(viewModel.getReceiverId()) },
             onReceiverClear = { viewModel.setReceiverId(null) },
-            accountNameText = account?.account?.name ?: "",
-            accountBalanceText = account?.currency?.amountToText(
-                account?.account?.balance ?: BigDecimal.ZERO
+            accountNameText = account?.first?.name ?: "",
+            accountBalanceText = account?.second?.amountToText(
+                account?.first?.balance ?: BigDecimal.ZERO
             ) ?: "",
             onAccountChangeRequest = { onAccountSelectRequest(viewModel.getAccountId()) },
             confirmedValue = confirmation,

@@ -48,7 +48,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
@@ -157,6 +156,15 @@ fun TransactionEditScreen(
                             Icon(Icons.Default.Add, stringResource(id = R.string.new_item))
                         }
                     }
+
+                    val hasRemain = viewModel.splitsHasRemain.collectAsState()
+                    SplitSumMenu(
+                        pagerState = pagerState,
+                        hasRemain = hasRemain,
+                        onShareRemain = viewModel::shareSplit,
+                        onChangeAmount = viewModel::changeAmountToSplitSum,
+                        onNewSplit = viewModel::newSplitWithExtra
+                    )
 
                     val canSetLocation by viewModel.canSetLocation.collectAsState()
                     val canRemoveLocation by viewModel.canRemoveLocation.collectAsState()

@@ -18,10 +18,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
-import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.UUID
 
@@ -49,21 +47,15 @@ class AccountRepositoryUnitTest {
     @Test
     fun allWithCurrencyAndBalance_shouldUpdateBalance() = runTest {
         every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(2)
-        every { accountDaoMock.allWithCurrency() } returns flowOf(
+        every { accountDaoMock.all } returns flowOf(
             listOf(
-                AccountWithCurrency().apply {
-                    account = Account(name = "b1", balance = null)
-                    currency = Currency()
-                },
-                AccountWithCurrency().apply {
-                    account = Account(name = "b2", balance = BigDecimal(15))
-                    currency = Currency()
-                }
+                Account(name = "b1", balance = null),
+                Account(name = "b2", balance = BigDecimal(15))
             ),
             emptyList()
         )
 
-        sut.allWithCurrencyAndBalance.firstOrNull()
+        sut.allWithBalance.firstOrNull()
 
         verify(exactly = 1) {
             accountDaoMock.getBalance(any<UUID>())
@@ -73,24 +65,18 @@ class AccountRepositoryUnitTest {
 
     @Test
     fun allWithCurrencyAndBalance_shouldReturnBalance() = runTest {
-        every { accountDaoMock.allWithCurrency() } returns flowOf(
+        every { accountDaoMock.all } returns flowOf(
             listOf(
-                AccountWithCurrency().apply {
-                    account = Account(name = "a1", balance = BigDecimal(7))
-                    currency = Currency()
-                },
-                AccountWithCurrency().apply {
-                    account = Account(name = "a2", balance = BigDecimal(9))
-                    currency = Currency()
-                }
+                Account(name = "a1", balance = BigDecimal(7)),
+                Account(name = "a2", balance = BigDecimal(9))
             )
         )
 
-        val accounts = sut.allWithCurrencyAndBalance.first()
+        val accounts = sut.allWithBalance.first()
 
         Assertions.assertTrue(accounts.isNotEmpty())
-        Assertions.assertEquals(BigDecimal(7), accounts[0].account.balance)
-        Assertions.assertEquals(BigDecimal(9), accounts[1].account.balance)
+        Assertions.assertEquals(BigDecimal(7), accounts[0].balance)
+        Assertions.assertEquals(BigDecimal(9), accounts[1].balance)
 
         verify(exactly = 0) {
             accountDaoMock.getBalance(any<UUID>())

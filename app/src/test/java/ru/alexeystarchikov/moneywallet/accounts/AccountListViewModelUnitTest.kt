@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
@@ -48,7 +47,7 @@ class AccountListViewModelUnitTest {
     private lateinit var accountUiModelFactory: AccountUiModelFactory
     private val _showAccountGroupsFlow = MutableStateFlow(false)
     private val _showClosedAccountsFlow = MutableStateFlow(true)
-    private val _allWithCurrency = MutableSharedFlow<List<AccountWithCurrency>>(replay = 2)
+    private val _all = MutableSharedFlow<List<Account>>(replay = 2)
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
@@ -60,7 +59,7 @@ class AccountListViewModelUnitTest {
         Dispatchers.setMain(testDispatcher)
 
         accountDaoMock = mockk<AccountDao> {
-            every { allWithCurrency() } returns _allWithCurrency
+            every { all } returns _all
             every { update(any<Account>()) } returns Unit
         }
 
@@ -110,24 +109,15 @@ class AccountListViewModelUnitTest {
     @Test
     @Disabled
     fun accountsFetch_shouldReturnAllAccounts_byDefault() = runTest {
-        _allWithCurrency.emit(emptyList())
-        _allWithCurrency.emit(
+        _all.emit(emptyList())
+        _all.emit(
             listOf(
-                AccountWithCurrency().apply {
-                    account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
-                    currency = Currency()
-                },
-                AccountWithCurrency().apply {
-                    account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
-                    currency = Currency()
-                },
-                AccountWithCurrency().apply {
-                    account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
-                    currency = Currency()
-                }
+                Account(name = "a1", balance = BigDecimal(1), isOpen = true),
+                Account(name = "a2", balance = BigDecimal(2), isOpen = false),
+                Account(name = "a3", balance = BigDecimal(3), isOpen = true)
             )
         )
-        _allWithCurrency.emit(emptyList())
+        _all.emit(emptyList())
 
         val accounts = sut.accounts.drop(1).first()
 
@@ -142,20 +132,11 @@ class AccountListViewModelUnitTest {
     @Disabled
     fun accountsFetch_shouldReturnAllAccounts_whenShowClosed() = runTest {
         _showClosedAccountsFlow.update { true }
-        _allWithCurrency.emit(
+        _all.emit(
             listOf(
-                AccountWithCurrency().apply {
-                    account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
-                    currency = Currency()
-                },
-                AccountWithCurrency().apply {
-                    account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
-                    currency = Currency()
-                },
-                AccountWithCurrency().apply {
-                    account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
-                    currency = Currency()
-                }
+                Account(name = "a1", balance = BigDecimal(1), isOpen = true),
+                Account(name = "a2", balance = BigDecimal(2), isOpen = false),
+                Account(name = "a3", balance = BigDecimal(3), isOpen = true)
             )
         )
         _showClosedAccountsFlow.update { true }
@@ -173,20 +154,11 @@ class AccountListViewModelUnitTest {
     @Disabled
     fun accountsFetch_shouldReturnOnlyOpenAccounts_whenNotShowClosed() = runTest {
         _showClosedAccountsFlow.update { false }
-        _allWithCurrency.emit(
+        _all.emit(
             listOf(
-                AccountWithCurrency().apply {
-                    account = Account(name = "a1", balance = BigDecimal(1), isOpen = true)
-                    currency = Currency()
-                },
-                AccountWithCurrency().apply {
-                    account = Account(name = "a2", balance = BigDecimal(2), isOpen = false)
-                    currency = Currency()
-                },
-                AccountWithCurrency().apply {
-                    account = Account(name = "a3", balance = BigDecimal(3), isOpen = true)
-                    currency = Currency()
-                }
+                Account(name = "a1", balance = BigDecimal(1), isOpen = true),
+                Account(name = "a2", balance = BigDecimal(2), isOpen = false),
+                Account(name = "a3", balance = BigDecimal(3), isOpen = true)
             )
         )
         _showClosedAccountsFlow.update { false }

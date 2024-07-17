@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.accounts_list_widget.domain.AccountModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.util.UUID
 
@@ -32,7 +33,8 @@ class AccountsListUpdateWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val manager = GlanceAppWidgetManager(applicationContext)
         val glanceIds = manager.getGlanceIds(AccountsListWidget::class.java)
-        val accounts = database.accountRepo.allWithCurrencyAndBalance.first()
+        val accounts = database.accountRepo.allWithBalance.first()
+        val currencies = database.currencyRepo.observeAll.first().associateBy { it.id }
         val widget = AccountsListWidget()
 
         try {
@@ -42,18 +44,18 @@ class AccountsListUpdateWorker @AssistedInject constructor(
                     if (!json.isNullOrBlank()) {
                         val glanceAccounts = Json.decodeFromString<List<AccountModel>>(json)
                         val updatedAccounts = glanceAccounts.map { old ->
-                            accounts.firstOrNull { it.account.id.asString() == old.id }
+                            accounts.firstOrNull { it.id.asString() == old.id }
                                 ?.let { new ->
                                     AccountModel(
-                                        id = new.account.id.asString(),
-                                        name = new.account.name,
-                                        type = new.account.type,
-                                        imageData = new.account.image
+                                        id = new.id.asString(),
+                                        name = new.name,
+                                        type = new.type,
+                                        imageData = new.image
                                             ?.let { d -> Json.encodeToString(d) }
                                             ?: "",
-                                        balance = new.currency.amountToText(
-                                            new.account.balance
-                                                ?: BigDecimal.ZERO
+                                        balance = (currencies[new.currencyId]
+                                            ?: Currency.UNKNOWN).amountToText(
+                                            new.balance ?: BigDecimal.ZERO
                                         )
                                     )
                                 } ?: old

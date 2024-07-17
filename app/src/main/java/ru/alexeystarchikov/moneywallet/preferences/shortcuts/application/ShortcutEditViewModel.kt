@@ -13,19 +13,17 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import java.math.BigDecimal
@@ -38,7 +36,7 @@ class ShortcutEditViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
-    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val provider: ShortcutsProvider,
     private val contactsReader: SystemContactsProvider
 ) : ViewModel() {
@@ -79,29 +77,27 @@ class ShortcutEditViewModel @Inject constructor(
         }
     val account = accountId
         .flatMapLatest { id ->
-            database.accountDao.getWithCurrencyFlow(id)
+            database.accountDao.getLive(id)
                 .map {
                     it?.let {
                         if (savedStateHandle.get<UUID>("accountId")?.isNotEmpty() != true)
-                            savedStateHandle["accountId"] = it.account.id
+                            savedStateHandle["accountId"] = it.id
                         it
-                    } ?: database.accountDao.firstWithCurrency()?.let { item ->
-                        savedStateHandle["accountId"] = item.account.id
+                    } ?: database.accountDao.first()?.let { item ->
+                        savedStateHandle["accountId"] = item.id
                         item
                     }
                 }
         }
-        .map {
-            it ?: AccountWithCurrency().apply {
-                account = Account()
-                currency = Currency.UNKNOWN
-            }
+        .filterNotNull()
+        .flatMapLatest { account ->
+            database.currencyRepo.byId(account.currencyId).filterNotNull().map { account to it }
         }
     val amountText = combine(
         account,
         savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
     ) { account, amount ->
-        account.currency.amountToText(amount)
+        account.second.amountToText(amount)
     }
     val receiverText = savedStateHandle.getStateFlow<UUID?>("receiverId", null)
         .map { if (it != null) database.receiverDao[it] else null }
@@ -197,7 +193,7 @@ class ShortcutEditViewModel @Inject constructor(
     fun getAccountId(): UUID? = savedStateHandle["accountId"]
 
     fun addTag(value: String) {
-        savedStateHandle["tags"] =  _tags.value + listOf(value)
+        savedStateHandle["tags"] = _tags.value + listOf(value)
     }
 
     fun removeTag(value: String) {

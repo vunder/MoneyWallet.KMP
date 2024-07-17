@@ -5,11 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
@@ -42,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.isNotEmpty
 import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -51,6 +54,7 @@ import java.time.format.FormatStyle
 import java.util.Date
 import java.util.UUID
 
+@OptIn(ExperimentalCoroutinesApi::class)
 abstract class TransactionEditViewModelBase(
     protected val savedStateHandle: SavedStateHandle,
     protected val database: MoneyWalletDatabase,
@@ -72,13 +76,17 @@ abstract class TransactionEditViewModelBase(
     private val _accountChanged = savedStateHandle.getStateFlow("account-changed", false)
     protected val _accountFlow = _accountId
         .map { id ->
-            val allAccounts = database.accountRepo.allWithCurrencyAndBalance.first()
+            val allAccounts = database.accountRepo.allWithBalance.first()
             if (id.isEmpty())
-                allAccounts.firstOrNull { it.account.isOpen } ?: allAccounts.first()
+                allAccounts.firstOrNull { it.isOpen } ?: allAccounts.first()
             else
-                allAccounts.firstOrNull { it.account.id == id } ?: allAccounts.first()
+                allAccounts.firstOrNull { it.id == id } ?: allAccounts.first()
         }
-        .onEach { it.currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals) }
+        .flatMapLatest { account ->
+            database.currencyRepo.byId(account.currencyId)
+                .onEach { it?.setPreserveDecimals(appPreferenceAccessor.preserveDecimals) }
+                .map { account to (it ?: Currency.UNKNOWN) }
+        }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
     protected val _categoryId = savedStateHandle.getStateFlow<UUID?>("category", null)
     protected val _otherAccountId = savedStateHandle.getStateFlow<UUID?>("other-account", null)
@@ -121,12 +129,12 @@ abstract class TransactionEditViewModelBase(
     val account = _accountFlow
         .map {
             AccountUiModel.GenericAccountUiModel(
-                id = it.account.id,
-                name = it.account.name,
-                type = it.account.type,
+                id = it.first.id,
+                name = it.first.name,
+                type = it.first.type,
                 balance = AccountBalance(
-                    it.account.balance!!,
-                    it.currency.amountToText(it.account.balance)
+                    it.first.balance!!,
+                    it.second.amountToText(it.first.balance)
                 )
             )
         }
@@ -134,7 +142,7 @@ abstract class TransactionEditViewModelBase(
     val sourceAccount = _accountFlow
     fun getCurrencyId() = database.accountDao[_accountId.value]?.currencyId
     val amountText = combine(_accountFlow, _amount) { account, amount ->
-        account.currency.amountToText(amount)
+        account.second.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
     val category = combine(_categoryId, _otherAccountId, splits) { categoryId, accountId, splits ->
         if (splits.isNotEmpty())
@@ -144,16 +152,19 @@ abstract class TransactionEditViewModelBase(
                 CategoryData.Category(categoryUiModelFactory.from(category))
             }
         } else if (accountId != null) {
-            val otherAccount = database.accountRepo.allWithCurrencyAndBalance.first()
-                .first { it.account.id == accountId }
+            val otherAccount = database.accountRepo.allWithBalance.first()
+                .first { it.id == accountId }
+            val currency = database.currencyRepo.observeAll.first()
+                .first { it.id == otherAccount.currencyId }
+            currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
             CategoryData.Transfer(
                 AccountUiModel.GenericAccountUiModel(
-                    id = otherAccount.account.id,
-                    name = otherAccount.account.name,
-                    type = otherAccount.account.type,
+                    id = otherAccount.id,
+                    name = otherAccount.name,
+                    type = otherAccount.type,
                     balance = AccountBalance(
-                        otherAccount.account.balance!!,
-                        otherAccount.currency.amountToText(otherAccount.account.balance)
+                        otherAccount.balance!!,
+                        currency.amountToText(otherAccount.balance)
                     )
                 )
             )
@@ -162,16 +173,9 @@ abstract class TransactionEditViewModelBase(
         }
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
-    val isNegative = combine(
-        _categoryId.map { database.categoryDao[it] },
-        _amount
-    ) { category, amount ->
-        if (amount.compareTo(BigDecimal.ZERO) == 0)
-            category == null || !category.isIncome
-        else
-            amount < BigDecimal.ZERO
-    }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), true)
+
+    var isNegative = true
+        private set
 
     val receiverName = _receiverId
         .map {
@@ -451,16 +455,16 @@ abstract class TransactionEditViewModelBase(
                 || amount < BigDecimal.ZERO && hasExtra && extra > BigDecimal.ZERO)
 
         when {
-            splits.isEmpty() || !hasExtra -> SplitSumAmount.Normal(account.currency.amountToText(sum))
+            splits.isEmpty() || !hasExtra -> SplitSumAmount.Normal(account.second.amountToText(sum))
             exceeded -> SplitSumAmount.Exceed(
-                account.currency.amountToText(sum),
-                account.currency.amountToText(extra.abs()),
+                account.second.amountToText(sum),
+                account.second.amountToText(extra.abs()),
                 extra
             )
 
             else -> SplitSumAmount.NotAssigned(
-                account.currency.amountToText(sum),
-                account.currency.amountToText(extra.abs()),
+                account.second.amountToText(sum),
+                account.second.amountToText(extra.abs()),
                 extra
             )
         }
@@ -476,7 +480,7 @@ abstract class TransactionEditViewModelBase(
         viewModelScope.launch {
             val category = categoryId?.let { database.categoryDao[it] }
             val project = projectId?.let { database.projectDao[it] }
-            val currency = _accountFlow.first().currency
+            val currency = _accountFlow.first().second
             _splits.update { value ->
                 val existing = value.firstOrNull { it.item.id == splitId }
                 if (existing != null) {
@@ -565,6 +569,80 @@ abstract class TransactionEditViewModelBase(
             transactionPreferenceAccessor.fieldsOrder
         )
 
+    val splitsHasRemain = combine(splits, _amount) { splits, amount ->
+        val sum = splits.sumOf { it.amount.value }
+        //Calculating extra
+        val extra = amount.subtract(sum)
+        return@combine splits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6)
+    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
+
+    /**
+     * If split sum does not equal to transaction amount and number of split is 2 or more,
+     * then this will split the rest over all splits
+     */
+    fun shareSplit() {
+        val currency = database.currencyDao[getCurrencyId()!!]
+        val splits = splits.value
+        val sum = splits.sumOf { i -> i.amount.value }
+        val extra = amount.subtract(sum)
+        val portion = extra.divide(
+            splits.size.toBigDecimal(),
+            currency?.digits ?: 2,
+            RoundingMode.HALF_EVEN
+        )
+
+        var splitSum = BigDecimal.ZERO
+        for (i in 0..<(splits.size - 1)) {
+            val s = splits[i]
+            editSplit(
+                splitId = s.id,
+                categoryId = if (s.category is CategoryUiModel.Empty) null else s.category.id,
+                projectId = s.project?.id,
+                amount = s.amount.value + portion,
+                memo = s.memo
+            )
+            splitSum += s.amount.value + portion
+        }
+        val s = splits.last()
+        editSplit(
+            splitId = s.id,
+            categoryId = if (s.category is CategoryUiModel.Empty) null else s.category.id,
+            projectId = s.project?.id,
+            amount = amount - splitSum,
+            memo = s.memo
+        )
+    }
+
+    /**
+     * Change transaction amount to split sum if split sum does not equal transaction amount
+     */
+    fun changeAmountToSplitSum() {
+        val sum = splits.value.sumOf { it.amount.value }
+        val extra = amount.subtract(sum)
+        if (extra.compareTo(BigDecimal.ZERO) == 0)
+            return
+
+        this.amount = sum
+    }
+
+    /**
+     * Creates new splits with the amount that equals to difference between split sum and transaction amount
+     */
+    fun newSplitWithExtra() {
+        val sum = splits.value.sumOf { it.amount.value }
+        val extra = amount.subtract(sum)
+        if (extra.compareTo(BigDecimal.ZERO) == 0)
+            return
+
+        editSplit(
+            splitId = UUID.randomUUID(),
+            categoryId = null,
+            projectId = null,
+            amount = extra,
+            memo = ""
+        )
+    }
+
     /**
      * Save transaction
      */
@@ -578,11 +656,22 @@ abstract class TransactionEditViewModelBase(
                     false
                 } else {
                     val otherCurrency = database.currencyDao.getForAccount(otherId)
-                    otherCurrency?.id != account.currency.id
+
+                    otherCurrency?.id != account.second.id
                 }
-            }.collect {
-                isCurrencyTransfer = it
-            }
+            }.collect { isCurrencyTransfer = it }
+        }
+
+        viewModelScope.launch {
+            combine(
+                _categoryId.map { database.categoryDao[it] },
+                _amount
+            ) { category, amount ->
+                if (amount.compareTo(BigDecimal.ZERO) == 0)
+                    category == null || !category.isIncome
+                else
+                    amount < BigDecimal.ZERO
+            }.collect { isNegative = it }
         }
     }
 }
