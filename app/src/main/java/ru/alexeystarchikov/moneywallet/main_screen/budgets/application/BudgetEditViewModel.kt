@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.math.BigDecimal
 import java.text.DateFormatSymbols
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -379,7 +380,7 @@ class BudgetEditViewModel @Inject constructor(
             }
         }
         if (needsUpdate) {
-            budget.balance = BudgetBalanceHelper.getBudgetBalance(budget, database)
+            budget.balance = BudgetBalanceHelper.getBudgetBalance(budget, database, Date())
             budget.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
             database.budgetDao.update(budget)
         }
