@@ -42,7 +42,10 @@ fun ProjectionContent(
         )
 
     Column(modifier = modifier) {
-        Text(text = label)
+        Text(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            text = label
+        )
 
         Slider(
             modifier = Modifier.padding(horizontal = 16.dp),
@@ -70,6 +73,7 @@ fun ProjectionContent(
                     ProjectionItem(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
                             .animateItem(),
                         item = i
                     )
