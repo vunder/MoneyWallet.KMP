@@ -51,7 +51,7 @@ fun TagsComponent(
             suggestions = suggestions,
             onQuery = { it.contains(text.value, ignoreCase = true) },
             onItemClick = {
-                onAddTag(text.value)
+                onAddTag(it)
                 text.value = ""
             },
             itemContent = { Text(it) },
