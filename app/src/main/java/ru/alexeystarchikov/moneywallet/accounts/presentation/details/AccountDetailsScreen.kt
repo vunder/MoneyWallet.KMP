@@ -149,7 +149,7 @@ fun AccountDetailsScreen(
     }
 
     val transactionsListState = rememberLazyListState()
-    var accountDetails by remember { mutableStateOf<AccountUiModel?>(null) }
+    val accountDetails = remember { mutableStateOf<AccountUiModel?>(null) }
     val account by viewModel.accountFlow.collectAsState()
 
     Scaffold(
@@ -179,7 +179,7 @@ fun AccountDetailsScreen(
                             }
                         } else if (!searchMode) {
                             Row(
-                                modifier = Modifier.clickable { accountDetails = account },
+                                modifier = Modifier.clickable { accountDetails.value = account },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 if (account.image != null) {
@@ -295,7 +295,7 @@ fun AccountDetailsScreen(
                             onMatchBalance = onMatchBalance,
                             onProjection = onProjection,
                             onEdit = { onEdit(account.id) },
-                            onDetails = { accountDetails = account },
+                            onDetails = { accountDetails.value = account },
                             onDelete = { onDelete(account.name) }
                         )
                     } else {
@@ -328,12 +328,10 @@ fun AccountDetailsScreen(
             }
         }
     ) { innerPaddings ->
-        if (accountDetails != null) {
-            AccountDetailsBottomSheet(
-                item = accountDetails!!,
-                onDismiss = { accountDetails = null }
-            )
-        }
+        AccountDetailsBottomSheet(
+            item = accountDetails,
+            onDismiss = { accountDetails.value = null }
+        )
 
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
         val haptics = LocalHapticFeedback.current

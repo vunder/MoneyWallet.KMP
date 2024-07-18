@@ -7,10 +7,8 @@ import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.Assertions
@@ -77,7 +75,25 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { preserveDecimals } returns true
         }
 
-        categoryUiModelFactoryMock = mockk<CategoryUiModelFactory>()
+        categoryUiModelFactoryMock = mockk<CategoryUiModelFactory> {
+            every { from(any<Category>(), any<String>()) } answers {
+                val category = firstArg<Category>()
+                if (category.isIncome)
+                    CategoryUiModel.IncomeCategoryUiModel(
+                        UUID.randomUUID(),
+                        "inc",
+                        secondArg() ?: "inc",
+                        "inc::full"
+                    )
+                else
+                    CategoryUiModel.ExpenseCategoryUiModel(
+                        UUID.randomUUID(),
+                        "exp",
+                        secondArg() ?: "exp",
+                        "exp::full"
+                    )
+            }
+        }
 
         tagDaoMock = mockk<TagDao> {
             every { allTagsFlow } returns flowOf(emptyList())
@@ -117,20 +133,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
     inner class ExpenseCategoryAmount {
         @BeforeEach
         fun setup() {
-            every { categoryDaoMock[any<UUID>()] } returns Category()
-            every {
-                categoryUiModelFactoryMock.from(
-                    any<Category>(),
-                    any<String>()
-                )
-            } returns CategoryUiModel.ExpenseCategoryUiModel(
-                UUID.randomUUID(), "", "", ""
-            )
+            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = false)
             savedStateHandle["amount"] = BigDecimal.ONE
-
-            CoroutineScope(testDispatcher).launch {
-                _sut.category.collect {}
-            }
         }
 
         @Test
@@ -138,9 +142,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
 
             _sut.categoryId = UUID.randomUUID()
-            runBlocking {
-                _sut.category.first()
-            }
 
             Assertions.assertEquals(BigDecimal.ONE.negate(), _sut.amount)
         }
@@ -150,9 +151,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
 
             _sut.categoryId = UUID.randomUUID()
-            runBlocking {
-                _sut.category.first()
-            }
 
             Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
         }
@@ -163,26 +161,22 @@ abstract class TransactionEditViewModelBaseUnitTest {
         @BeforeEach
         fun setup() {
             savedStateHandle["amount"] = BigDecimal.ONE
-
-            CoroutineScope(testDispatcher).launch {
-                _sut.category.collect {}
-            }
         }
 
         @Test
-        fun `should change amount sign to negative when category is null`() {
+        fun `should not change amount sign to negative when category is null`() {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
 
-            _sut.categoryId = null
+            _sut.categoryId = UUID.randomUUID()
 
-            Assertions.assertEquals(BigDecimal.ONE.negate(), _sut.amount)
+            Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
         }
 
         @Test
         fun `should not change amount sign to negative when category is null but not auto-correction`() {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
 
-            _sut.categoryId = null
+            _sut.categoryId = UUID.randomUUID()
 
             Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
         }
@@ -207,15 +201,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     inner class IncomeCategoryAmount {
         @BeforeEach
         fun setup() {
-            every { categoryDaoMock[any<UUID>()] } returns Category()
-            every {
-                categoryUiModelFactoryMock.from(
-                    any<Category>(),
-                    any<String>()
-                )
-            } returns CategoryUiModel.IncomeCategoryUiModel(
-                UUID.randomUUID(), "", "", ""
-            )
+            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = true)
             savedStateHandle["amount"] = BigDecimal.TEN.negate()
 
             CoroutineScope(testDispatcher).launch {

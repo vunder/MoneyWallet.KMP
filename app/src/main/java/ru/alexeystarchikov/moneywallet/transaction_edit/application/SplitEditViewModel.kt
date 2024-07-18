@@ -68,6 +68,16 @@ class SplitEditViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
     val memo = _memo
 
+    fun checkAmount() {
+        if (_cid.value != null && transactionPreferenceAccessor.autoCorrectAmount) {
+            val category = database.categoryDao[_cid.value]
+            if (category?.isIncome == false)
+                setAmount(_amount.value.abs().negate())
+            else if (category?.isIncome == true)
+                setAmount(_amount.value.abs())
+        }
+    }
+
     init {
         viewModelScope.launch {
             combine(

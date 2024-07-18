@@ -612,6 +612,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onMemoChange = splitEditViewModel::setMemo,
             onDismiss = { navController.navigateUp() },
             onSave = {
+                splitEditViewModel.checkAmount()
                 transactionEditViewModel.editSplit(
                     splitId = splitId,
                     categoryId = splitEditViewModel.getCategoryId(),

@@ -158,7 +158,7 @@ fun MainScreen(
                         // Sync
                         SyncButtonComponent(viewModel)
                         // List/Groups for accounts
-                        AnimatedVisibility(visible = pagerState.currentPage == 1) {
+                        if (pagerState.currentPage == 1) {
                             val showAccounts by accountListViewModel.showAccounts.collectAsState()
 
                             IconButton(onClick = {
