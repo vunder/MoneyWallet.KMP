@@ -90,7 +90,7 @@ fun getVersionTag(): String {
 android {
     namespace = "ru.alexeystarchikov.moneywallet"
     compileSdk = 34
-    buildToolsVersion = "35.0.0"
+    buildToolsVersion = "34.0.0"
     defaultConfig {
         applicationId = "ru.alexeystarchikov.moneywallet"
         minSdk = 23
@@ -499,8 +499,8 @@ dependencies {
 //    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
 }
 
-kotlin {
-    compilerOptions {
-        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
-    }
-}
+//kotlin {
+//    compilerOptions {
+//        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+//    }
+//}
