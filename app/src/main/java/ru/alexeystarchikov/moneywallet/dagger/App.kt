@@ -57,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotific
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 import java.lang.ref.WeakReference
 import java.util.Date
 import java.util.UUID
@@ -360,6 +361,8 @@ open class App : Application(),
                         .first { c -> c.id == account.currencyId }
                     currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
                     this.updateAccountWidget(account, currency)
+                } else if (it.dataTable == "Transaction") {
+                    TransactionsWidgetUpdateWorker.launchOnce(this)
                 }
             }
         mEventsReceiver
