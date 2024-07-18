@@ -5,20 +5,26 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.util.UUID
 
 @Composable
 fun DeleteAccountDialog(
-    accountName: String,
+    item: State<Pair<UUID, String>?>,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: (UUID) -> Unit
 ) {
+    val itemValue = item.value ?: return
+
     AlertDialog(
         title = { Text(stringResource(id = R.string.account_delete_title)) },
-        text = { Text(stringResource(id = R.string.account_delete_message, accountName)) },
+        text = { Text(stringResource(id = R.string.account_delete_message, itemValue.second)) },
         onDismissRequest = onDismiss,
         dismissButton = {
             TextButton(onClick = onDismiss) {
@@ -26,7 +32,7 @@ fun DeleteAccountDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TextButton(onClick = { onConfirm(itemValue.first) }) {
                 Text(stringResource(id = R.string.account_delete_button_yes))
             }
         }
@@ -38,7 +44,7 @@ fun DeleteAccountDialog(
 private fun PreviewDeleteAccountDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DeleteAccountDialog(
-            accountName = "Bank account",
+            item = remember { mutableStateOf(UUID.randomUUID() to "Some account") },
             onDismiss = {},
             onConfirm = {}
         )

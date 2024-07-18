@@ -419,12 +419,12 @@ fun NavGraphBuilder.accountDetailsNavigation(
         val localContext = LocalContext.current
 
         DeleteAccountDialog(
-            accountName = accountName,
+            item = remember { mutableStateOf(accountId to accountName) },
             onDismiss = { navController.popBackStack() },
             onConfirm = {
                 navController.popBackStack()
                 navController.popBackStack()
-                accountDetailsViewModel.deleteAccount(accountId, localContext)
+                accountDetailsViewModel.deleteAccount(it, localContext)
             }
         )
     }
