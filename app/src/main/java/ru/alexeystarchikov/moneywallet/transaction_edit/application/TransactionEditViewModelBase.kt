@@ -229,10 +229,10 @@ abstract class TransactionEditViewModelBase(
         }
 
     protected fun checkAutoCorrectAmount() {
-        val c = category.value
-        if (c !is CategoryData.Transfer) {
+        val c = database.categoryDao[categoryId]
+        if (c != null) {
             amount =
-                if (c is CategoryData.Category && c.value is CategoryUiModel.IncomeCategoryUiModel) {
+                if (c.isIncome) {
                     amount.abs()
                 } else {
                     amount.abs().negate()
