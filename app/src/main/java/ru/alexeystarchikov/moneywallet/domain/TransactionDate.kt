@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Immutable
+import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.util.Date
 
 @Immutable
+@Serializable
 data class TransactionDate(
     /**
      * Year value
@@ -12,6 +14,7 @@ data class TransactionDate(
      */
     val year: Int?,
 
+    @Serializable(with = LocalDateSerializer::class)
     val dayMonth: LocalDate,
 
     /**
@@ -24,6 +27,7 @@ data class TransactionDate(
      */
     val timeText: String,
 
+    @Serializable(with = DateSerializer::class)
     val value: Date
 ) {
     companion object {
