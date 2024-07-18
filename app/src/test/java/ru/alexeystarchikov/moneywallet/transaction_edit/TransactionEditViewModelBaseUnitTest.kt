@@ -96,7 +96,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { getForAccount(any<UUID>()) } returns null
             every { byId(any<UUID>()) } returns flowOf(null)
         }
-        categoryDaoMock = mockk<CategoryDao>()
+        categoryDaoMock = mockk<CategoryDao> {
+            every { get(any<UUID>()) } returns null
+        }
 
         val dbMock = mockk<MoneyWalletDatabaseInternal> {
             every { tagDao } returns tagDaoMock
