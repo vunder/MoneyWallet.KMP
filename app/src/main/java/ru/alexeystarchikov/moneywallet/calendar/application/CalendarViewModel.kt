@@ -102,7 +102,6 @@ class CalendarViewModel @Inject constructor(
                                     yearProvider,
                                     dateProvider,
                                     timeProvider,
-                                    memoProcessor,
                                     hasReceiver = hasReceiverField,
                                     hasProject = hasProjectField,
                                     hasMemo = hasMemoField,

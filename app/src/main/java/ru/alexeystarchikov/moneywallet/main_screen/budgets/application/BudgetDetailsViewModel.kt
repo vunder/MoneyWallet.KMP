@@ -29,12 +29,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -43,7 +38,10 @@ import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -65,8 +63,7 @@ import javax.inject.Inject
 class BudgetDetailsViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor,
-    private val memoProcessor: MemoProcessor
+    private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
     private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid())
@@ -195,7 +192,6 @@ class BudgetDetailsViewModel @Inject constructor(
                             yearProvider,
                             dateProvider,
                             timeProvider,
-                            memoProcessor,
                             hasReceiver = hasReceiverField,
                             hasProject = hasProjectField,
                             hasMemo = hasMemoField,

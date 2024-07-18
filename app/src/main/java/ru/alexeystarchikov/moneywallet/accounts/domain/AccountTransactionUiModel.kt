@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.accounts.domain
 import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
@@ -47,7 +46,6 @@ sealed interface AccountTransactionUiModel {
                 yearProvider: (LocalDate) -> Int?,
                 dateProvider: (Date) -> String,
                 timeProvider: (Date) -> String,
-                memoProcessor: MemoProcessor,
                 balance: AccountBalance?,
                 hasReceiver: Boolean = true,
                 hasProject: Boolean = true,
@@ -81,10 +79,7 @@ sealed interface AccountTransactionUiModel {
                     },
                     isConfirmed = details.transaction.isConfirmed,
                     number = details.transaction.number,
-                    memo = if (hasMemo) memoProcessor.processTemplates(
-                        details.transaction.memo,
-                        details.transaction.date
-                    ) else null,
+                    memo = if (hasMemo) details.transaction.memo else null,
                     contact = details.transaction.contact,
                     hasSplits = details.hasSplits,
                     hasLocation = details.hasLocation,

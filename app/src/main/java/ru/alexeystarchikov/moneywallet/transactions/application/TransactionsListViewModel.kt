@@ -28,7 +28,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -53,7 +52,6 @@ class TransactionsListViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val applicationPrefsAccessor: ApplicationPreferenceAccessor,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
-    private val memoProcessor: MemoProcessor,
     private val useCasesFactory: TransactionsUseCasesFactory
 ) : ViewModel() {
     private val _reviewTypeFlow = MutableSharedFlow<ReviewType>(1)
@@ -139,7 +137,6 @@ class TransactionsListViewModel @Inject constructor(
                         yearProvider,
                         dateProvider,
                         timeProvider,
-                        memoProcessor,
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
@@ -161,14 +158,12 @@ class TransactionsListViewModel @Inject constructor(
                         yearProvider,
                         dateProvider,
                         timeProvider,
-                        memoProcessor,
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
                         hasMemo = hasMemoField,
                         hasTags = hasTagsField
                     ) as TransactionUiModel
                 }
-
         }
         .cachedIn(viewModelScope)
 
