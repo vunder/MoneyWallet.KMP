@@ -79,7 +79,7 @@ fun DebitCardListItem(
                         text = item.available.text,
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontSize = 12.sp,
-                            color = if (item.balance.value < BigDecimal.ZERO && item.balance.value.abs().toDouble() > 1e-6)
+                            color = if (item.available.value < BigDecimal.ZERO && item.available.value.abs().toDouble() > 1e-6)
                                 customColors.accountNegativeBalanceColor
                             else
                                 customColors.accountPositiveBalanceColor
