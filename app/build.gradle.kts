@@ -95,7 +95,7 @@ android {
         applicationId = "ru.alexeystarchikov.moneywallet"
         minSdk = 23
         targetSdk = 34
-        multiDexEnabled = true
+        multiDexEnabled = true // for Calendar lib (when minSdkVersion<26)
         versionCode = getVersionCode()
         versionName = getFullVersion()
 
@@ -185,9 +185,6 @@ android {
         compose = true
         buildConfig = true
     }
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
-    }
     // Configuring release uploads
     playConfigs {
         create("google") {
@@ -196,7 +193,7 @@ android {
     }
 
     compileOptions {
-        isCoreLibraryDesugaringEnabled = true
+        isCoreLibraryDesugaringEnabled = true // for Calendar lib (when minSdkVersion<26)
         // Enable support for the new language APIs - for Calendar lib (when minSdkVersion<26)
         sourceCompatibility = JavaVersion.VERSION_18
         targetCompatibility = JavaVersion.VERSION_18
@@ -321,7 +318,7 @@ val amazonImplementation by configurations
 val rustoreImplementation by configurations
 
 dependencies {
-    coreLibraryDesugaring(libs.desugar.jdk.libs)// for Calendar lib (when minSdkVersion<26)
+    coreLibraryDesugaring(libs.desugar.jdk.libs) // for Calendar lib (when minSdkVersion<26)
     implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1") {
         exclude(group = "com.android.support", module = "support-annotations")
@@ -502,9 +499,8 @@ dependencies {
 //    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
 }
 
-//configurations.all {
-//    resolutionStrategy {
-//        failOnChangingVersions()
-//        force "androidx.core:core-ktx:1.12.0"
-//    }
-//}
+kotlin {
+    compilerOptions {
+        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
+    }
+}
