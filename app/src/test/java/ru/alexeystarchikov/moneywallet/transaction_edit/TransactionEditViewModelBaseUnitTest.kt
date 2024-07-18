@@ -270,4 +270,85 @@ abstract class TransactionEditViewModelBaseUnitTest {
             )
         }
     }
+
+    @Nested
+    inner class IsNegative {
+        @Test
+        fun `should be true for null category and zero amount`() {
+            _sut.categoryId = null
+            _sut.amount = BigDecimal.ZERO
+
+            Assertions.assertTrue(_sut.isNegative)
+        }
+
+        @Test
+        fun `should be true for negative amount`() {
+            _sut.categoryId = null
+            _sut.amount = BigDecimal(-3.2)
+
+            Assertions.assertTrue(_sut.isNegative)
+        }
+
+        @Test
+        fun `should be true for negative amount and income category`() {
+            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = true)
+            _sut.categoryId = UUID.randomUUID()
+            _sut.amount = BigDecimal(-3.2)
+
+            Assertions.assertTrue(_sut.isNegative)
+        }
+
+        @Test
+        fun `should be true for negative amount and expense category`() {
+            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = false)
+            _sut.categoryId = UUID.randomUUID()
+            _sut.amount = BigDecimal(-3.2)
+
+            Assertions.assertTrue(_sut.isNegative)
+        }
+
+        @Test
+        fun `should be false for positive amount`() {
+            _sut.categoryId = null
+            _sut.amount = BigDecimal(40.2)
+
+            Assertions.assertFalse(_sut.isNegative)
+        }
+
+        @Test
+        fun `should be false for positive amount and income category`() {
+            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = true)
+            _sut.categoryId = UUID.randomUUID()
+            _sut.amount = BigDecimal(10.2)
+
+            Assertions.assertFalse(_sut.isNegative)
+        }
+
+        @Test
+        fun `should be false for positive amount and expense category`() {
+            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = false)
+            _sut.categoryId = UUID.randomUUID()
+            _sut.amount = BigDecimal(10.2)
+
+            Assertions.assertFalse(_sut.isNegative)
+        }
+
+        @Test
+        fun `should be true for zero amount and expense category`() {
+            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = false)
+            _sut.categoryId = UUID.randomUUID()
+            _sut.amount = BigDecimal.ZERO
+
+            Assertions.assertTrue(_sut.isNegative)
+        }
+
+        @Test
+        fun `should be false for zero amount and income category`() {
+            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = true)
+            _sut.categoryId = UUID.randomUUID()
+            _sut.amount = BigDecimal.ZERO
+
+            Assertions.assertFalse(_sut.isNegative)
+        }
+    }
 }
