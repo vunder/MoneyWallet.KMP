@@ -17,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 
 @Composable
-fun RowScope.FilteringToolbarButton(
+fun FilteringToolbarButton(
     filterMode: TransactionFilterModeEnum,
     onChange:(TransactionFilterModeEnum)->Unit
 ) {
