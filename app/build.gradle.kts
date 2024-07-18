@@ -93,9 +93,8 @@ android {
     buildToolsVersion = "34.0.0"
     defaultConfig {
         applicationId = "ru.alexeystarchikov.moneywallet"
-        minSdk = 23
+        minSdk = 26
         targetSdk = 34
-        multiDexEnabled = true // for Calendar lib (when minSdkVersion<26)
         versionCode = getVersionCode()
         versionName = getFullVersion()
 
@@ -108,7 +107,6 @@ android {
                 "YANDEX_CLIENT_ID" to "4abd8c6ecda64839a6b98469effa898b"
             )
         )
-        multiDexEnabled = true // for Calendar lib (when minSdkVersion<26)
     }
     signingConfigs {
         create("release") {
@@ -193,7 +191,6 @@ android {
     }
 
     compileOptions {
-        isCoreLibraryDesugaringEnabled = true // for Calendar lib (when minSdkVersion<26)
         // Enable support for the new language APIs - for Calendar lib (when minSdkVersion<26)
         sourceCompatibility = JavaVersion.VERSION_18
         targetCompatibility = JavaVersion.VERSION_18
@@ -318,7 +315,6 @@ val amazonImplementation by configurations
 val rustoreImplementation by configurations
 
 dependencies {
-    coreLibraryDesugaring(libs.desugar.jdk.libs) // for Calendar lib (when minSdkVersion<26)
     implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1") {
         exclude(group = "com.android.support", module = "support-annotations")

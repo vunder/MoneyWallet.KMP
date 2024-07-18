@@ -18,3 +18,4 @@
 .project
 app/.classpath
 .idea
+.kotlin
