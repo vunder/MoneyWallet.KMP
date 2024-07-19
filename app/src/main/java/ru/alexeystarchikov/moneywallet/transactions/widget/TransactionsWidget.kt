@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.glance.Button
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -15,7 +16,10 @@ import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
 import androidx.glance.appwidget.provideContent
 import androidx.glance.currentState
+import androidx.glance.layout.Alignment
+import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -45,12 +49,14 @@ class TransactionsWidget : GlanceAppWidget() {
 
     @Composable
     private fun WidgetContent(transactions: List<TransactionUiModel.DataUiModel>?) {
+        val localContext = LocalContext.current
+
         Scaffold(
             modifier = GlanceModifier.fillMaxSize(),
             titleBar = {
                 Text(
                     modifier = GlanceModifier.padding(start = 16.dp),
-                    text = LocalContext.current.getString(R.string.prefs_transactions),
+                    text = localContext.getString(R.string.prefs_transactions),
                     style = TextStyle(fontSize = 16.sp)
                 )
             }
@@ -59,15 +65,28 @@ class TransactionsWidget : GlanceAppWidget() {
                 if (transactions.isNullOrEmpty()) {
                     item {
                         Text(
-                            if (transactions == null)
-                                "Loading data..."
-                            else
-                                LocalContext.current.getString(R.string.account_details_no_transactions)
+                            localContext.getString(
+                                if (transactions == null)
+                                    R.string.transactions_widget_loading
+                                else
+                                    R.string.account_details_no_transactions
+                            )
                         )
                     }
                 } else {
                     items(transactions) {
                         TransactionItem(item = it)
+                    }
+                    item {
+                        Row(
+                            modifier = GlanceModifier.fillMaxWidth().padding(bottom = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Button(
+                                text = localContext.getString(R.string.transactions_widget_see_more),
+                                onClick = {}
+                            )
+                        }
                     }
                 }
             }
