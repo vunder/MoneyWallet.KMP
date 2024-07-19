@@ -79,7 +79,7 @@ class TransactionsWidget : GlanceAppWidget() {
                     }
                     item {
                         Row(
-                            modifier = GlanceModifier.fillMaxWidth().padding(bottom = 8.dp),
+                            modifier = GlanceModifier.fillMaxWidth().padding(vertical = 8.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Button(
