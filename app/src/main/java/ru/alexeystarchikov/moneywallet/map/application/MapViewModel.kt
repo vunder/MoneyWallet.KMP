@@ -1,5 +1,6 @@
-package ru.alexeystarchikov.moneywallet.map
+package ru.alexeystarchikov.moneywallet.map.application
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.sqlite.db.SimpleSQLiteQuery
@@ -15,19 +16,47 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.map.GeoBounds
+import ru.alexeystarchikov.moneywallet.map.MapMode
+import ru.alexeystarchikov.moneywallet.map.TransactionInfo
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class MapViewModel @Inject constructor(
-    private val mDatabase: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val locationObserver: LocationObserver,
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+    private val _locationData =
+        savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
+    private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
+    private val _requireLocation = savedStateHandle.getStateFlow("require-location", true)
+
+    val location = _locationData
+        .mapNotNull { it as? LocationData.Value }
+        .map { it.lat to it.lon }
+
+    fun gotLocation() = savedStateHandle.set("require-location", false)
+
+    fun setCanTrackLocation(value: Boolean) {
+        savedStateHandle["can-track-location"] = value
+        if (!value)
+            savedStateHandle["location-data"] = LocationData.NoLocation
+    }
+
     private val mViewMode = MutableStateFlow(MapMode.Markers)
     private val mBoundariesFlow = MutableSharedFlow<GeoBounds>(
         replay = 1,
@@ -66,15 +95,15 @@ class MapViewModel @Inject constructor(
                     AND TransactionLocation.Longitude<=?
                 """.trimIndent()
         return combine(
-            mDatabase.transactionDao
+            database.transactionDao
                 .getList(
                     SimpleSQLiteQuery(
                         query,
                         arrayOf(bottomRightLat, topLeftLat, bottomRightLon, topLeftLon),
                     )
                 ),
-            mDatabase.accountRepo.all,
-            mDatabase.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }
+            database.accountRepo.all,
+            database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }
         ) { transactions, accounts, currencies ->
             val map = accounts.associate { it.id to currencies[it.currencyId] }
             transactions.map {
@@ -95,4 +124,15 @@ class MapViewModel @Inject constructor(
 
     fun viewHeatmap() =
         viewModelScope.launch { mViewMode.emit(MapMode.Heatmap) }
+
+    init {
+        viewModelScope.launch {
+            combine(_canTrackLocation, _requireLocation) { p1, p2 -> p1 && p2 }
+                .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
+                .filterNotNull()
+                .collect {
+                    savedStateHandle["location-data"] = LocationData.from(it)
+                }
+        }
+    }
 }
