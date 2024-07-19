@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.map.presentation
 
 import android.Manifest
+import android.util.Log
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -36,27 +37,31 @@ import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.MapsComposeExperimentalApi
+import com.google.maps.android.compose.TileOverlay
 import com.google.maps.android.compose.clustering.Clustering
 import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.maps.android.heatmaps.HeatmapTileProvider
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.map.GeoBounds
-import ru.alexeystarchikov.moneywallet.map.GeoPos
-import ru.alexeystarchikov.moneywallet.map.MapMode
 import ru.alexeystarchikov.moneywallet.map.MapViewFragment.MapMarker
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
+import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
+import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class,
+@OptIn(
+    ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class,
     MapsComposeExperimentalApi::class
 )
 @Composable
 fun MapViewScreen(
     modifier: Modifier = Modifier,
     viewModel: MapViewModel,
+    onMarkerClick: (UUID) -> Unit,
     onGoBack: () -> Unit
 ) {
     Scaffold(
@@ -169,6 +174,7 @@ fun MapViewScreen(
 
         LaunchedEffect(Unit) {
             viewModel.location.collect {
+                Log.d("", "got location $it")
                 cameraPositionState.move(
                     CameraUpdateFactory.newCameraPosition(
                         CameraPosition.fromLatLngZoom(
@@ -196,6 +202,7 @@ fun MapViewScreen(
         }
 
         val points by viewModel.data.collectAsState(initial = emptyList())
+        val mode by viewModel.mode.collectAsState()
 
         GoogleMap(
             modifier = Modifier
@@ -205,24 +212,35 @@ fun MapViewScreen(
             properties = properties,
             cameraPositionState = cameraPositionState
         ) {
-            val markers = points
-                .map { GeoPos(it.location.latitude, it.location.longitude) to it }
-                .map {
-                    MapMarker(
-                        it.second.transaction.id,
-//                        "${mFormatter?.format(it.second.transaction.date)}: ${
-                        "${it.second.transaction.date}: ${
-                            it.second.currency.amountToText(
-                                it.second.transaction.amount
+            if (mode == MapMode.Markers) {
+                val markers = remember(points) {
+                    points
+                        .map {
+                            MapMarker(
+                                it.id,
+                                "${it.date}: ${it.amount}",
+                                LatLng(it.lat, it.lon)
                             )
-                        }",
-                        LatLng(it.first.lat, it.first.lon)
-                    )
+                        }
+                }
+
+                Clustering(
+                    items = markers,
+                    onClusterItemInfoWindowClick = {
+                        onMarkerClick(it.id)
+                    }
+                )
+            } else {
+                val heatPoints = remember(points) { points.map { LatLng(it.lat, it.lon) } }
+
+                TileOverlay(
+                    tileProvider = HeatmapTileProvider.Builder()
+                        .radius(20)
+                        .maxIntensity(1.0)
+                        .data(heatPoints)
+                        .build()
+                )
             }
-            Clustering(
-                items = markers,
-                onClusterItemInfoWindowClick = {}
-            )
         }
     }
 }

@@ -18,6 +18,9 @@ import com.google.maps.android.clustering.ClusterManager
 import com.google.maps.android.heatmaps.HeatmapTileProvider
 import dagger.hilt.android.AndroidEntryPoint
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
+import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
+import ru.alexeystarchikov.moneywallet.map.domain.GeoPos
+import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import java.util.UUID
 
 @AndroidEntryPoint
@@ -126,16 +129,12 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
         }
     }
 
-    override fun drawMarkers(points: List<Pair<GeoPos, TransactionInfo>>) {
+    override fun drawMarkers(points: List<TransactionInfo>) {
         val markers = points.map {
             MapMarker(
-                it.second.transaction.id,
-                "${mFormatter?.format(it.second.transaction.date)}: ${
-                    it.second.currency.amountToText(
-                        it.second.transaction.amount
-                    )
-                }",
-                LatLng(it.first.lat, it.first.lon)
+                it.id,
+                "${it.date}: ${it.amount}",
+                LatLng(it.lat, it.lon)
             )
         }
         mClusterManager?.clearItems()
@@ -143,8 +142,8 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
         mClusterManager?.cluster()
     }
 
-    override fun drawHeatmap(points: List<Pair<GeoPos, TransactionInfo>>) {
-        val heatPoints = points.map { LatLng(it.first.lat, it.first.lon) }
+    override fun drawHeatmap(points: List<TransactionInfo>) {
+        val heatPoints = points.map { LatLng(it.lat, it.lon) }
         if (mTileOverlay == null && points.isNotEmpty()) {
             mHeatmapTileProvider = HeatmapTileProvider.Builder()
                 .radius(20)
