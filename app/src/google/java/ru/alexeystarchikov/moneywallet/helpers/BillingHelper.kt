@@ -80,7 +80,7 @@ class BillingHelper(
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(activity)
             .setListener(this)
-            .enablePendingPurchases(PendingPurchasesParams.newBuilder().build())
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .build()
         googleBillingClient?.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
