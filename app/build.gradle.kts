@@ -440,6 +440,8 @@ dependencies {
     googleImplementation(libs.play.app.update.ktx)
     googleImplementation(libs.play.review.ktx)
     googleImplementation(libs.notification.hubs.android.sdk.fcm)
+    googleImplementation(libs.maps.compose)
+    googleImplementation(libs.maps.compose.util)
     //Amazon
     amazonImplementation(libs.play.services.maps)
     amazonImplementation(libs.android.maps.utils)

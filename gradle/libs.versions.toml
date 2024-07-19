@@ -53,6 +53,7 @@ kotlin-csv-jvm = "1.9.3"
 kotlin-ksp = "2.0.0-1.0.23"
 kotlinx-collections-immutable = "0.3.7"
 lifecycle = "2.8.3"
+maps-compose = "6.1.0"
 material = "1.10.0"
 mockk = "1.13.11"
 mp-android-chart = "3.1.0"
@@ -160,6 +161,8 @@ lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", v
 lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }
+maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "maps-compose" }
+maps-compose-util = { module = "com.google.maps.android:maps-compose-utils", version.ref = "maps-compose" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp-android-chart" }

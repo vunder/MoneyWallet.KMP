@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
 import android.content.Intent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -58,7 +57,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.presentation.ScanQrButtonComp
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.ScheduleScreen
-import ru.alexeystarchikov.moneywallet.map.MapViewActivity
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
@@ -225,12 +223,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.transactions_on_map)) },
                                 onClick = {
                                     menuExpanded = false
-                                    localContext.startActivity(
-                                        Intent(
-                                            localContext,
-                                            MapViewActivity::class.java
-                                        )
-                                    )
+                                    navController.navigate("map-view")
                                 }
                             )
                             DropdownMenuItem(

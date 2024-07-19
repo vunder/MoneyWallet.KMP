@@ -28,6 +28,9 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
+import ru.alexeystarchikov.moneywallet.map.domain.GeoPos
+import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.UUID
@@ -36,7 +39,6 @@ import javax.inject.Inject
 abstract class MapViewFragmentBase : FragmentBase(), MenuProvider {
     protected val mViewModel: MapViewModel by activityViewModels()
     private var mMapItem: MenuItem? = null
-    protected var mFormatter: SimpleDateFormat? = null
 
     private val mLocationPermissionObserver =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions())
@@ -100,18 +102,14 @@ abstract class MapViewFragmentBase : FragmentBase(), MenuProvider {
     protected fun observeMapData() {
         moveCameraToCurrentLocation()
         lifecycleScope.launch {
-            val dateFormat = PreferencesHelper.getTransactionDateFormat(requireContext())
-            mFormatter = SimpleDateFormat(dateFormat, Locale.getDefault())
             mViewModel.mode
                 .onEach { onMapModeChanged(it) }
                 .flatMapLatest { mode -> mViewModel.data.map { mode to it } }
                 .collect { (mode, transactions) ->
-                    val points = transactions
-                        .map { GeoPos(it.location.latitude, it.location.longitude) to it }
                     if (mode == MapMode.Markers) {
-                        drawMarkers(points)
+                        drawMarkers(transactions)
                     } else if (mode == MapMode.Heatmap) {
-                        drawHeatmap(points)
+                        drawHeatmap(transactions)
                     }
                 }
         }
@@ -119,8 +117,8 @@ abstract class MapViewFragmentBase : FragmentBase(), MenuProvider {
 
     protected abstract fun doMoveMapCamera(lat: Double, lon: Double)
     protected abstract fun onMapModeChanged(mode: MapMode)
-    protected abstract fun drawMarkers(points: List<Pair<GeoPos, TransactionInfo>>)
-    protected abstract fun drawHeatmap(points: List<Pair<GeoPos, TransactionInfo>>)
+    protected abstract fun drawMarkers(points: List<TransactionInfo>)
+    protected abstract fun drawHeatmap(points: List<TransactionInfo>)
     protected fun markerClicked(id: UUID) =
         requireContext().startActivity(TransactionActivity.newIntent(requireContext(), id))
 
