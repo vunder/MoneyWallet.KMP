@@ -33,7 +33,6 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
@@ -70,7 +69,6 @@ class AccountDetailsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
-    private val memoProcessor: MemoProcessor,
     private val applicationPrefsAccessor: ApplicationPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory,
     private val useCasesFactory: TransactionsUseCasesFactory,
@@ -184,7 +182,6 @@ class AccountDetailsViewModel @Inject constructor(
                         yearProvider,
                         dateProvider,
                         timeProvider,
-                        memoProcessor,
                         balance = if (hasNoFilter) AccountBalance(
                             balance,
                             it.currency.amountToText(balance)
@@ -211,7 +208,6 @@ class AccountDetailsViewModel @Inject constructor(
                         yearProvider,
                         dateProvider,
                         timeProvider,
-                        memoProcessor,
                         balance = if (hasNoFilter) AccountBalance(
                             balance,
                             it.currency.amountToText(balance)
@@ -224,7 +220,6 @@ class AccountDetailsViewModel @Inject constructor(
                     balance = balance.minus(it.transaction.amount)
                     model
                 }
-
         }
 
     val selectedAmountText = combine(

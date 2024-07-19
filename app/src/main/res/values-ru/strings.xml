@@ -1044,4 +1044,9 @@
 Удалите неиспользуемые файлы или увеличьте объем хранилища</string>
     <string name="onedrive_insufficient_space_button">Открыть OneDrive</string>
 
+    <!-- Transactions widget -->
+    <string name="transactions_widget_title">Платежи</string>
+    <string name="transactions_widget_loading">Загрузка данных</string>
+    <string name="transactions_widget_see_more">Другие платежи</string>
+
 </resources>

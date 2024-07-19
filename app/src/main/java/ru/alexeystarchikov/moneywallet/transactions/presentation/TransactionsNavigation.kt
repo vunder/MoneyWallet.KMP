@@ -14,6 +14,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
@@ -45,6 +46,7 @@ fun NavGraphBuilder.transactionsNavigation(
 ) {
     composable(
         route = TransactionsScreen.List.route + "/{reviewType}",
+        deepLinks = listOf(navDeepLink { uriPattern = "mwapp://${TransactionsScreen.List.route}/{reviewType}" }),
         arguments = listOf(navArgument("reviewType") { type = NavType.StringType })
     ) { backStackEntry ->
         val reviewType =

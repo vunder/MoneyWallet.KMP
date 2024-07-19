@@ -38,8 +38,6 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -62,7 +60,6 @@ open class CustomReportViewModel @Inject constructor(
     protected val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
 ) : ViewModel() {
-    private lateinit var memoProcessor: MemoProcessor
     private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())
     private val _progressFlow = MutableStateFlow<Int?>(null)
     lateinit var configuration: ReportConfiguration
@@ -92,8 +89,6 @@ open class CustomReportViewModel @Inject constructor(
         reCreate: Boolean,
         resetSelected: Boolean = false
     ) {
-        memoProcessor = MemoProcessorImpl(context)
-
         if (resetSelected)
             _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
 
@@ -506,7 +501,6 @@ open class CustomReportViewModel @Inject constructor(
                     yearProvider,
                     dateProvider,
                     timeProvider,
-                    memoProcessor,
                     hasReceiver = hasReceiverField,
                     hasProject = hasProjectField,
                     hasMemo = hasMemoField,

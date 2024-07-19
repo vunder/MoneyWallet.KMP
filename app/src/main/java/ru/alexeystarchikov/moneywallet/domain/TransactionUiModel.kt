@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Immutable
+import com.mimetis.dotmim.sync.UUIDSerializer
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -15,7 +17,9 @@ sealed interface TransactionUiModel {
     data class SeparatorUiModel(val text: String) : TransactionUiModel
 
     @Immutable
+    @Serializable
     data class DataUiModel(
+        @Serializable(with = UUIDSerializer::class)
         val id: UUID = emptyGuid(),
         val date: TransactionDate = TransactionDate.Unknown,
         val amount: Amount = Amount.Unknown,
@@ -42,7 +46,6 @@ sealed interface TransactionUiModel {
                 yearProvider: (LocalDate) -> Int?,
                 dateProvider: (Date) -> String,
                 timeProvider: (Date) -> String,
-                memoProcessor: MemoProcessor,
                 hasReceiver: Boolean = true,
                 hasProject: Boolean = true,
                 hasMemo: Boolean = true,
@@ -75,10 +78,7 @@ sealed interface TransactionUiModel {
                     },
                     isConfirmed = details.transaction.isConfirmed,
                     number = details.transaction.number,
-                    memo = if (hasMemo) memoProcessor.processTemplates(
-                        details.transaction.memo,
-                        details.transaction.date
-                    ) else null,
+                    memo = if (hasMemo) details.transaction.memo else null,
                     contact = details.transaction.contact,
                     hasSplits = details.hasSplits,
                     hasLocation = details.hasLocation,
