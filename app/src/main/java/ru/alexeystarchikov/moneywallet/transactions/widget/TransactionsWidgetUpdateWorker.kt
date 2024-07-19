@@ -42,7 +42,7 @@ class TransactionsWidgetUpdateWorker @AssistedInject constructor(
 
         val transactions = database.transactionDao.getTransactionsDetailsList(
             database.transactionDao.createTransactionsDetailsQuery(
-                "SELECT TransactionID FROM `Transaction` ORDER BY Date DESC LIMIT 5",
+                "SELECT TransactionID FROM `Transaction` ORDER BY Date DESC LIMIT 50",
                 emptyList()
             )
         ).first()
