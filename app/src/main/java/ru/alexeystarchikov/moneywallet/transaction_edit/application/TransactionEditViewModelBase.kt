@@ -95,6 +95,10 @@ abstract class TransactionEditViewModelBase(
     protected val _confirmed = savedStateHandle.getStateFlow("confirmed", false)
     protected val _memo = savedStateHandle.getStateFlow("memo", "")
     protected val _number = savedStateHandle.getStateFlow("number", "")
+    private val _autoGenerateNumber = savedStateHandle.getStateFlow(
+        "auto-generate-number",
+        transactionPreferenceAccessor.generateTransactionNumber
+    )
     private val _canReadContacts = savedStateHandle.getStateFlow("can-read-contacts", false)
     protected val _contact = savedStateHandle.getStateFlow("contact", "")
 
@@ -248,6 +252,10 @@ abstract class TransactionEditViewModelBase(
         set(value) {
             savedStateHandle["account"] = value
             savedStateHandle["account-changed"] = true
+            viewModelScope.launch {
+                if (_autoGenerateNumber.first() && !editMode.first())
+                    savedStateHandle["number"] = getNextNumber(value)
+            }
             changed()
         }
 
@@ -303,9 +311,14 @@ abstract class TransactionEditViewModelBase(
     var receiverId: UUID?
         get() = savedStateHandle.get<UUID>("receiver")
         set(value) {
-            if (value != null && _receiverId.value == null && transactionPreferenceAccessor.transactionAutoFill && !editMode.value) {
-                ///TODO: && !mIsScheduledTransaction
-                fillReceiverData(value)
+            viewModelScope.launch {
+                if (value != null
+                    && _receiverId.value == null
+                    && transactionPreferenceAccessor.transactionAutoFill
+                    && !editMode.first()
+                    && _id.first() !is Id.ScheduledTransactionId) {
+                    fillReceiverData(value)
+                }
             }
             savedStateHandle["receiver"] = value
             changed()
@@ -417,6 +430,7 @@ abstract class TransactionEditViewModelBase(
 
     fun setNumber(value: String) {
         savedStateHandle["number"] = value
+        savedStateHandle["auto-generate-number"] = false
         changed()
     }
 
