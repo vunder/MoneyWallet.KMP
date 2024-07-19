@@ -28,7 +28,6 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.text.Text
-import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R

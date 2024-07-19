@@ -1,2 +1,3 @@
 Navigation within the budget details
+New transactions widget
 Improved app stability in some cases
