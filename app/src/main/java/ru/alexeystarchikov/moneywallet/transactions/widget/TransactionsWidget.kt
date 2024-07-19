@@ -10,6 +10,7 @@ import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.LocalContext
+import androidx.glance.action.actionParametersOf
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.components.Scaffold
@@ -27,6 +28,7 @@ import androidx.glance.text.TextStyle
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.helpers.asString
 
 class TransactionsWidget : GlanceAppWidget() {
     //    override val sizeMode: SizeMode
@@ -76,7 +78,12 @@ class TransactionsWidget : GlanceAppWidget() {
                     }
                 } else {
                     items(transactions) {
-                        TransactionItem(item = it)
+                        TransactionItem(
+                            item = it,
+                            onClick = actionRunCallback<EditTransactionAction>(
+                                actionParametersOf(EditTransactionAction.TRANSACTION_ID to it.id.asString())
+                            )
+                        )
                     }
                     item {
                         Row(

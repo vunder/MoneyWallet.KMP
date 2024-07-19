@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.LocalContext
+import androidx.glance.action.Action
 import androidx.glance.action.clickable
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
@@ -27,12 +28,13 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
 @Composable
 fun TransactionItem(
-    item: TransactionUiModel.DataUiModel
+    item: TransactionUiModel.DataUiModel,
+    onClick: Action
 ) {
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .clickable({})
+            .clickable(onClick)
             .padding(vertical = 10.dp)
 //            .then(modifier)
     ) {
