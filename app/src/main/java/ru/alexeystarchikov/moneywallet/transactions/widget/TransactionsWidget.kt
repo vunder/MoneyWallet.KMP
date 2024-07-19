@@ -77,7 +77,10 @@ class TransactionsWidget : GlanceAppWidget() {
                         )
                     }
                 } else {
-                    items(transactions) {
+                    items(
+                        items = transactions,
+                        itemId = { it.id.leastSignificantBits xor it.id.mostSignificantBits }
+                    ) {
                         TransactionItem(
                             item = it,
                             onClick = actionRunCallback<EditTransactionAction>(

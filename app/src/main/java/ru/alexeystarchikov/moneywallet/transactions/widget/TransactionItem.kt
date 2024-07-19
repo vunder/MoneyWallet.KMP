@@ -3,17 +3,23 @@ package ru.alexeystarchikov.moneywallet.transactions.widget
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.layout.wrapContentHeight
+import androidx.glance.layout.wrapContentSize
 import androidx.glance.layout.wrapContentWidth
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
@@ -36,66 +42,53 @@ fun TransactionItem(
             .fillMaxWidth()
             .clickable(onClick)
             .padding(vertical = 10.dp)
-//            .then(modifier)
     ) {
-//        ConstraintLayout(
-//            modifier = Modifier
-//                .padding(top = 2.dp, end = 2.dp, start = 0.dp)
-//        ) {
-//            val (transactionIcon, locationIcon, imagesIcon, confirmationIcon) = createRefs()
-//            //Income or Expense
-//            DrawableResource(
-//                modifier = Modifier
-//                    .size(14.dp)
-//                    .constrainAs(transactionIcon) {
-//                        bottom.linkTo(parent.bottom, margin = 10.dp)
-//                        end.linkTo(parent.end, margin = 4.dp)
-//                        start.linkTo(parent.start, margin = 4.dp)
-//                        top.linkTo(parent.top, margin = 10.dp)
-//                    },
-//                drawableResId = when (item.amount) {
-//                    is Amount.TransferAmount -> R.drawable.ic_arrow_transfer_24dp
-//                    is Amount.IncomeAmount -> R.drawable.ic_arrow_income_24dp
-//                    else -> R.drawable.ic_arrow_expense_24dp
-//                }
-//            )
-//            //Location
-//            if (item.hasLocation)
-//                Icon(
-//                    modifier = Modifier
-//                        .size(9.dp)
-//                        .constrainAs(locationIcon) {
-//                            bottom.linkTo(parent.bottom, margin = 5.dp)
-//                            start.linkTo(parent.start)
-//                        },
-//                    imageVector = Icons.Default.MyLocation,
-//                    contentDescription = null
-//                )
-//            //Images
-//            if (item.hasImages)
-//                Icon(
-//                    modifier = Modifier
-//                        .size(10.dp)
-//                        .constrainAs(imagesIcon) {
-//                            top.linkTo(parent.top, margin = 1.dp)
-//                            start.linkTo(parent.start)
-//                        },
-//                    imageVector = Icons.Default.AttachFile,
-//                    contentDescription = null
-//                )
-//            //Confirmation
-//            if (item.isConfirmed)
-//                DrawableResource(
-//                    modifier = Modifier
-//                        .size(10.dp)
-//                        .constrainAs(confirmationIcon) {
-//                            bottom.linkTo(parent.bottom, margin = 8.dp)
-//                            end.linkTo(parent.end)
-//                        },
-//                    drawableResId = R.drawable.ic_confirmed_black_24dp,
-//                    tint = MaterialTheme.colorScheme.onSurface
-//                )
-//        }
+        Box(
+            modifier = GlanceModifier.wrapContentSize()
+        ) {
+            //Income or Expense
+            Image(
+                provider = ImageProvider(
+                    when (item.amount) {
+                        is Amount.TransferAmount -> R.drawable.ic_arrow_transfer_24dp
+                        is Amount.IncomeAmount -> R.drawable.ic_arrow_income_24dp
+                        else -> R.drawable.ic_arrow_expense_24dp
+                    }
+                ),
+                modifier = GlanceModifier
+                    .size((14 + 8).dp)
+                    .padding(start = 0.dp, top = 8.dp),
+                contentDescription = null
+            )
+            //Location
+            if (item.hasLocation)
+                Box(modifier = GlanceModifier.padding(top = 18.dp)) {
+                    Image(
+                        provider = ImageProvider(R.drawable.ic_my_location_black_24dp),
+                        modifier = GlanceModifier.size(9.dp),
+                        contentDescription = null
+                    )
+                }
+            //Images
+            if (item.hasImages)
+                Box {
+                    Image(
+                        provider = ImageProvider(R.drawable.ic_attach_file_black_24dp),
+                        contentDescription = null,
+                        modifier = GlanceModifier.size(10.dp)
+                    )
+                }
+            //Confirmation
+            if (item.isConfirmed)
+                Box(modifier = GlanceModifier.padding(start = 13.dp, top = 14.dp)) {
+                    Image(
+                        provider = ImageProvider(R.drawable.ic_confirmed_black_24dp),
+                        contentDescription = null,
+                        modifier = GlanceModifier.size(10.dp),
+                        colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurface)
+                    )
+                }
+        }
 
         Column(
             modifier = GlanceModifier.wrapContentHeight(),
