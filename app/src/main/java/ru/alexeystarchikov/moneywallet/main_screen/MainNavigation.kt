@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsVi
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
+import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
@@ -156,5 +157,7 @@ fun MainNavigation(
         scheduledTransactionsHistoryNavigation(navController)
 
         currenciesNavigation(navController)
+
+        mapViewNavigation(navController)
     }
 }
