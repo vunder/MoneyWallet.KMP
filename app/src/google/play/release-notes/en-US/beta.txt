@@ -1,3 +1,4 @@
 Navigation within the budget details
 New transactions widget
+Fixed "available" amount color for debit/credit card accounts
 Improved app stability in some cases
