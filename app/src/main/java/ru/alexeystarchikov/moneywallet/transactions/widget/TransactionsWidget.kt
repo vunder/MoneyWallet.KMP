@@ -11,6 +11,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.LocalContext
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.components.Scaffold
 import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.appwidget.lazy.items
@@ -84,7 +85,7 @@ class TransactionsWidget : GlanceAppWidget() {
                         ) {
                             Button(
                                 text = localContext.getString(R.string.transactions_widget_see_more),
-                                onClick = {}
+                                onClick = actionRunCallback<ViewAllTransactionsAction>()
                             )
                         }
                     }
