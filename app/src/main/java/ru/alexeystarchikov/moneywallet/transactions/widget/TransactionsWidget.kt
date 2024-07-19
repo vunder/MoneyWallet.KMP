@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 
 class TransactionsWidget : GlanceAppWidget() {
-//    override val sizeMode: SizeMode
+    //    override val sizeMode: SizeMode
 //        get() = SizeMode.Exact
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
@@ -32,8 +32,10 @@ class TransactionsWidget : GlanceAppWidget() {
             if (rawData.isNullOrBlank())
                 TransactionsWidgetUpdateWorker.launchOnce(context)
 
-            val transactionsJson =  rawData ?: "[]"
-            val transactions = Json.decodeFromString<List<TransactionUiModel.DataUiModel>>(transactionsJson)
+            val transactions = if (rawData.isNullOrBlank())
+                null
+            else
+                Json.decodeFromString<List<TransactionUiModel.DataUiModel>>(rawData)
 
             GlanceTheme {
                 WidgetContent(transactions)
@@ -42,7 +44,7 @@ class TransactionsWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun WidgetContent(transactions: List<TransactionUiModel.DataUiModel>) {
+    private fun WidgetContent(transactions: List<TransactionUiModel.DataUiModel>?) {
         Scaffold(
             modifier = GlanceModifier.fillMaxSize(),
             titleBar = {
@@ -54,13 +56,19 @@ class TransactionsWidget : GlanceAppWidget() {
             }
         ) {
             LazyColumn(GlanceModifier.fillMaxSize()) {
-                if (transactions.isEmpty()) {
+                if (transactions.isNullOrEmpty()) {
                     item {
-                        Text(LocalContext.current.getString(R.string.account_details_no_transactions))
+                        Text(
+                            if (transactions == null)
+                                "Loading data..."
+                            else
+                                LocalContext.current.getString(R.string.account_details_no_transactions)
+                        )
                     }
-                }
-                items(transactions) {
-                    TransactionItem(item = it)
+                } else {
+                    items(transactions) {
+                        TransactionItem(item = it)
+                    }
                 }
             }
         }
