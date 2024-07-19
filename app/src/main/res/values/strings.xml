@@ -1055,8 +1055,10 @@ Or you can restore all data from server</string>
 Insufficient free space on your OneDrive account (%1$.1fMb available)\n
 Delete unused files or increase storage capacity</string>
     <string name="onedrive_insufficient_space_button">Open OneDrive</string>
-    <string name="title_activity_account_widget_debug">AccountWidgetDebugActivity</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- Transactions widget -->
+    <string name="transactions_widget_title">Transactions</string>
+    <string name="transactions_widget_loading">Loading data…</string>
+    <string name="transactions_widget_see_more">Other transactions</string>
 
 </resources>
