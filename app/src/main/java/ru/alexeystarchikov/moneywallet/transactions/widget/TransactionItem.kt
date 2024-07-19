@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 @Composable
 fun TransactionItem(
     item: TransactionUiModel.DataUiModel,
+    viewMode: ViewMode,
     onClick: Action
 ) {
     Row(
@@ -43,51 +44,51 @@ fun TransactionItem(
             .clickable(onClick)
             .padding(vertical = 10.dp)
     ) {
-        Box(
-            modifier = GlanceModifier.wrapContentSize()
-        ) {
-            //Income or Expense
-            Image(
-                provider = ImageProvider(
-                    when (item.amount) {
-                        is Amount.TransferAmount -> R.drawable.ic_arrow_transfer_24dp
-                        is Amount.IncomeAmount -> R.drawable.ic_arrow_income_24dp
-                        else -> R.drawable.ic_arrow_expense_24dp
+        if (viewMode > ViewMode.Slim) {
+            Box(modifier = GlanceModifier.wrapContentSize()) {
+                //Income or Expense
+                Image(
+                    provider = ImageProvider(
+                        when (item.amount) {
+                            is Amount.TransferAmount -> R.drawable.ic_arrow_transfer_24dp
+                            is Amount.IncomeAmount -> R.drawable.ic_arrow_income_24dp
+                            else -> R.drawable.ic_arrow_expense_24dp
+                        }
+                    ),
+                    modifier = GlanceModifier
+                        .size((14 + 8).dp)
+                        .padding(start = 0.dp, top = 8.dp),
+                    contentDescription = null
+                )
+                //Location
+                if (item.hasLocation)
+                    Box(modifier = GlanceModifier.padding(top = 18.dp)) {
+                        Image(
+                            provider = ImageProvider(R.drawable.ic_my_location_black_24dp),
+                            modifier = GlanceModifier.size(9.dp),
+                            contentDescription = null
+                        )
                     }
-                ),
-                modifier = GlanceModifier
-                    .size((14 + 8).dp)
-                    .padding(start = 0.dp, top = 8.dp),
-                contentDescription = null
-            )
-            //Location
-            if (item.hasLocation)
-                Box(modifier = GlanceModifier.padding(top = 18.dp)) {
-                    Image(
-                        provider = ImageProvider(R.drawable.ic_my_location_black_24dp),
-                        modifier = GlanceModifier.size(9.dp),
-                        contentDescription = null
-                    )
-                }
-            //Images
-            if (item.hasImages)
-                Box {
-                    Image(
-                        provider = ImageProvider(R.drawable.ic_attach_file_black_24dp),
-                        contentDescription = null,
-                        modifier = GlanceModifier.size(10.dp)
-                    )
-                }
-            //Confirmation
-            if (item.isConfirmed)
-                Box(modifier = GlanceModifier.padding(start = 13.dp, top = 14.dp)) {
-                    Image(
-                        provider = ImageProvider(R.drawable.ic_confirmed_black_24dp),
-                        contentDescription = null,
-                        modifier = GlanceModifier.size(10.dp),
-                        colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurface)
-                    )
-                }
+                //Images
+                if (item.hasImages)
+                    Box {
+                        Image(
+                            provider = ImageProvider(R.drawable.ic_attach_file_black_24dp),
+                            contentDescription = null,
+                            modifier = GlanceModifier.size(10.dp)
+                        )
+                    }
+                //Confirmation
+                if (item.isConfirmed)
+                    Box(modifier = GlanceModifier.padding(start = 13.dp, top = 14.dp)) {
+                        Image(
+                            provider = ImageProvider(R.drawable.ic_confirmed_black_24dp),
+                            contentDescription = null,
+                            modifier = GlanceModifier.size(10.dp),
+                            colorFilter = ColorFilter.tint(GlanceTheme.colors.onSurface)
+                        )
+                    }
+            }
         }
 
         Column(
@@ -134,71 +135,72 @@ fun TransactionItem(
                 )
         }
 
-        Column(
-            modifier = GlanceModifier
-                .defaultWeight()
-                .padding(horizontal = 8.dp)
-        ) {
-            //Category or transfer
-            val paymentSourceText = getSourceString(item)
-            if (paymentSourceText.isNotBlank())
-                Text(
-                    modifier = GlanceModifier.wrapContentWidth(),
-                    text = paymentSourceText,
-                    maxLines = 1,
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        color = GlanceTheme.colors.onSurface
+        if (viewMode >= ViewMode.Medium) {
+            Column(
+                modifier = GlanceModifier
+                    .defaultWeight()
+                    .padding(horizontal = 8.dp)
+            ) {
+                //Category or transfer
+                val paymentSourceText = getSourceString(item)
+                if (paymentSourceText.isNotBlank())
+                    Text(
+                        modifier = GlanceModifier.wrapContentWidth(),
+                        text = paymentSourceText,
+                        maxLines = 1,
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            color = GlanceTheme.colors.onSurface
+                        )
                     )
-                )
-            val paymentDestText = getDestString(item)
-            if (paymentDestText.isNotBlank())
-                Text(
-                    modifier = GlanceModifier.wrapContentWidth(),
-                    text = paymentDestText,
-                    maxLines = 1,
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        color = GlanceTheme.colors.onSurface
+                val paymentDestText = getDestString(item)
+                if (paymentDestText.isNotBlank())
+                    Text(
+                        modifier = GlanceModifier.wrapContentWidth(),
+                        text = paymentDestText,
+                        maxLines = 1,
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            color = GlanceTheme.colors.onSurface
+                        )
                     )
-                )
-            //Receiver
-            if (!item.receiverName.isNullOrBlank())
-                Text(
-                    modifier = GlanceModifier.wrapContentWidth(),
-                    text = item.receiverName,
-                    maxLines = 1,
-                    style = TextStyle(
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = GlanceTheme.colors.onSurface
+                //Receiver
+                if (!item.receiverName.isNullOrBlank())
+                    Text(
+                        modifier = GlanceModifier.wrapContentWidth(),
+                        text = item.receiverName,
+                        maxLines = 1,
+                        style = TextStyle(
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = GlanceTheme.colors.onSurface
+                        )
                     )
-                )
-            //Project
-            if (!item.projectName.isNullOrBlank())
-                Text(
-                    modifier = GlanceModifier.wrapContentWidth(),
-                    text = item.projectName,
-                    maxLines = 1,
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        color = GlanceTheme.colors.onSurface
+                //Project
+                if (!item.projectName.isNullOrBlank())
+                    Text(
+                        modifier = GlanceModifier.wrapContentWidth(),
+                        text = item.projectName,
+                        maxLines = 1,
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            color = GlanceTheme.colors.onSurface
+                        )
                     )
-                )
-            //Memo
-            val memoText = item.memo ?: ""
-            if (memoText.isNotBlank())
-                Text(
-                    modifier = GlanceModifier
-                        .wrapContentWidth()
-                        .padding(top = 2.dp),
-                    text = memoText,
-                    style = TextStyle(
-                        color = GlanceTheme.colors.onSurface,
-                        fontSize = 10.sp
+                //Memo
+                val memoText = item.memo ?: ""
+                if (memoText.isNotBlank())
+                    Text(
+                        modifier = GlanceModifier
+                            .wrapContentWidth()
+                            .padding(top = 2.dp),
+                        text = memoText,
+                        style = TextStyle(
+                            color = GlanceTheme.colors.onSurface,
+                            fontSize = 10.sp
+                        )
                     )
-                )
-            // Tags
+                // Tags
 //            if (!item.tags.isNullOrEmpty()) {
 //                Spacer(Modifier.size(4.dp))
 //                FlowRow {
@@ -217,10 +219,14 @@ fun TransactionItem(
 //                    }
 //                }
 //            }
+            }
         }
+
         Column(
-            modifier = GlanceModifier
-                .wrapContentHeight(),
+            modifier = if (viewMode >= ViewMode.Medium)
+                GlanceModifier.wrapContentHeight()
+            else
+                GlanceModifier.defaultWeight().padding(start = 8.dp),
             horizontalAlignment = Alignment.End
         ) {
             Text(
