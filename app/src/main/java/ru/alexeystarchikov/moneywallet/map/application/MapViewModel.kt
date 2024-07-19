@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.map.application
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
@@ -106,6 +108,7 @@ class MapViewModel @Inject constructor(
             database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }
         ) { transactions, accounts, currencies ->
             val map = accounts.associate { it.id to currencies[it.currencyId] }
+            Log.d("", "points for map ${transactions.size}")
             transactions.map {
                 TransactionInfo(
                     it.transaction,
@@ -120,10 +123,10 @@ class MapViewModel @Inject constructor(
         viewModelScope.launch { mBoundariesFlow.emit(bounds) }
 
     fun viewMarkers() =
-        viewModelScope.launch { mViewMode.emit(MapMode.Markers) }
+        mViewMode.update { MapMode.Markers }
 
     fun viewHeatmap() =
-        viewModelScope.launch { mViewMode.emit(MapMode.Heatmap) }
+        mViewMode.update { MapMode.Heatmap }
 
     init {
         viewModelScope.launch {
