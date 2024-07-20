@@ -20,6 +20,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import ru.alexeystarchikov.moneywallet.databinding.FragmentMapviewBinding
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
+import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import java.util.UUID
 
 @AndroidEntryPoint
@@ -135,39 +137,33 @@ class MapViewFragment : MapViewFragmentBase(), OnMapReadyCallback {
         }
     }
 
-    override fun drawMarkers(points: List<Pair<GeoPos, TransactionInfo>>) {
+    override fun drawMarkers(points: List<TransactionInfo>) {
         hMap?.clear()
         hMap?.setMarkersClustering(true)
         _markers.clear()
         points.forEach {
             val marker = hMap?.addMarker(
                 MarkerOptions()
-                    .position(LatLng(it.first.lat, it.first.lon))
+                    .position(LatLng(it.lat, it.lon))
                     .clusterable(true)
-                    .title(
-                        "${mFormatter?.format(it.second.transaction.date)}: ${
-                            it.second.currency.amountToText(
-                                it.second.transaction.amount
-                            )
-                        }"
-                    )
+                    .title("${it.date}: ${it.amount}")
             )
             if (marker != null)
-                _markers[marker.id] = it.second.transaction.id
+                _markers[marker.id] = it.id
         }
     }
 
-    override fun drawHeatmap(points: List<Pair<GeoPos, TransactionInfo>>) {
+    override fun drawHeatmap(points: List<TransactionInfo>) {
         val features = points.map {
             JsonObject(
                 mapOf(
                     "type" to JsonPrimitive("Feature"),
-                    "properties" to JsonObject(mapOf("id" to JsonPrimitive(it.second.transaction.id.asString()))),
+                    "properties" to JsonObject(mapOf("id" to JsonPrimitive(it.id.asString()))),
                     "geometry" to JsonObject(
                         mapOf(
                             "type" to JsonPrimitive("Point"),
                             "coordinates" to JsonArray(
-                                listOf(JsonPrimitive(it.first.lon), JsonPrimitive(it.first.lat))
+                                listOf(JsonPrimitive(it.lon), JsonPrimitive(it.lat))
                             )
                         )
                     )

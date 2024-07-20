@@ -1,8 +1,9 @@
 package ru.alexeystarchikov.moneywallet.map.presentation
 
 import android.Manifest
+import android.content.pm.PackageManager
 import android.util.Log
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -23,29 +24,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.MapProperties
-import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.MapsComposeExperimentalApi
-import com.google.maps.android.compose.TileOverlay
-import com.google.maps.android.compose.clustering.Clustering
-import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.heatmaps.HeatmapTileProvider
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.map
+import com.huawei.hms.maps.CameraUpdateFactory
+import com.huawei.hms.maps.HuaweiMap
+import com.huawei.hms.maps.model.HeatMap
+import com.huawei.hms.maps.model.HeatMapOptions
+import com.huawei.hms.maps.model.LatLng
+import com.huawei.hms.maps.model.MarkerOptions
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.map.MapViewFragment.MapMarker
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
@@ -53,10 +51,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRa
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.util.UUID
 
-@OptIn(
-    ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class,
-    MapsComposeExperimentalApi::class
-)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 fun MapViewScreen(
     modifier: Modifier = Modifier,
@@ -125,19 +120,6 @@ fun MapViewScreen(
             )
         }
     ) { contentPadding ->
-        val uiSettings by remember {
-            mutableStateOf(
-                MapUiSettings(
-                    zoomControlsEnabled = true,
-                    myLocationButtonEnabled = true
-                )
-            )
-        }
-        var properties by remember {
-            mutableStateOf(
-                MapProperties(isMyLocationEnabled = false, isIndoorEnabled = true)
-            )
-        }
         var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
         val locationPermission = rememberMultiplePermissionsState(
             permissions = listOf(
@@ -147,7 +129,6 @@ fun MapViewScreen(
             onPermissionsResult = {
                 val available = it.values.contains(true)
                 viewModel.setCanTrackLocation(available)
-                properties = properties.copy(isMyLocationEnabled = available)
             }
         )
 
@@ -156,7 +137,6 @@ fun MapViewScreen(
                 showLocationRationalDialog = true
             } else if (locationPermission.permissions.any { it.status.isGranted }) {
                 viewModel.setCanTrackLocation(true)
-                properties = properties.copy(isMyLocationEnabled = true)
             }
         }
         if (showLocationRationalDialog) {
@@ -170,77 +150,148 @@ fun MapViewScreen(
             )
         }
 
-        val cameraPositionState = rememberCameraPositionState()
+        val hMap = remember { mutableStateOf<HuaweiMap?>(null) }
+        val heatMap = remember { mutableStateOf<HeatMap?>(null) }
+        val markers = remember { mutableStateOf<Map<String, UUID>>(emptyMap()) }
 
         LaunchedEffect(Unit) {
             viewModel.location.collect {
                 Log.d("", "got location $it")
-                cameraPositionState.move(
-                    CameraUpdateFactory.newCameraPosition(
-                        CameraPosition.fromLatLngZoom(
-                            LatLng(it.first, it.second), 17f
-                        )
+                hMap.value?.moveCamera(
+                    CameraUpdateFactory.newLatLngZoom(
+                        LatLng(
+                            it.first,
+                            it.second
+                        ), 18f
                     )
                 )
                 viewModel.gotLocation()
             }
         }
 
-        LaunchedEffect(cameraPositionState) {
-            snapshotFlow { cameraPositionState.position }
-                .map { cameraPositionState.projection?.visibleRegion }
-                .filterNotNull()
-                .collect {
-                    val bounds = it.latLngBounds
-                    viewModel.setBounds(
-                        GeoBounds(
-                            bounds.southwest.latitude, bounds.southwest.longitude,
-                            bounds.northeast.latitude, bounds.northeast.longitude
-                        )
-                    )
+        LaunchedEffect(Unit) {
+            viewModel.mode.collect {
+                if (it == MapMode.Markers) {
+                    heatMap.value?.remove()
+                    heatMap.value = null
+                } else {
+                    hMap.value?.clear()
+                    markers.value = emptyMap()
                 }
+            }
         }
 
         val points by viewModel.data.collectAsState(initial = emptyList())
         val mode by viewModel.mode.collectAsState()
 
-        GoogleMap(
-            modifier = Modifier
+        AndroidView(
+            modifier = modifier
                 .padding(contentPadding)
-                .fillMaxWidth(),
-            uiSettings = uiSettings,
-            properties = properties,
-            cameraPositionState = cameraPositionState
-        ) {
-            if (mode == MapMode.Markers) {
-                val markers = remember(points) {
-                    points
-                        .map {
-                            MapMarker(
-                                it.id,
-                                "${it.date}: ${it.amount}",
-                                LatLng(it.lat, it.lon)
-                            )
+                .fillMaxSize(),
+            factory = { context ->
+                com.huawei.hms.maps.MapView(context).apply {
+                    onCreate(null) // savedInstanceState?.getBundle("MapViewBundleKey"))
+                    getMapAsync { map ->
+                        hMap.value = map
+                        map?.setOnMapLoadedCallback {
+                            map.setOnCameraIdleListener {
+                                val bounds = map.projection.visibleRegion.latLngBounds
+                                viewModel.setBounds(
+                                    GeoBounds(
+                                        bounds.southwest.latitude, bounds.southwest.longitude,
+                                        bounds.northeast.latitude, bounds.northeast.longitude
+                                    )
+                                )
+                            }
+                            map.setOnInfoWindowClickListener { marker ->
+                                markers.value[marker.id]?.let {
+                                    onMarkerClick(it)
+                                }
+                            }
                         }
-                }
-
-                Clustering(
-                    items = markers,
-                    onClusterItemInfoWindowClick = {
-                        onMarkerClick(it.id)
+                        map?.uiSettings?.isZoomControlsEnabled = true
+                        map?.uiSettings?.isMyLocationButtonEnabled = true
+                        if (ActivityCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.ACCESS_FINE_LOCATION
+                            ) == PackageManager.PERMISSION_GRANTED
+                            || ActivityCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) {
+                            map?.isMyLocationEnabled = true
+                        }
                     }
-                )
-            } else {
-                val heatPoints = remember(points) { points.map { LatLng(it.lat, it.lon) } }
-
-                TileOverlay(
-                    tileProvider = HeatmapTileProvider.Builder()
-                        .radius(20)
-                        .maxIntensity(1.0)
-                        .data(heatPoints)
-                        .build()
-                )
+                }
+            },
+            update = {
+                val map = hMap.value
+                if (mode == MapMode.Markers) {
+                    heatMap.value?.let {
+                        it.remove()
+                        heatMap.value = null
+                    }
+                    map?.clear()
+                    map?.setMarkersClustering(true)
+                    markers.value = emptyMap()
+                    if (map != null) {
+                        markers.value = points.associate {
+                            val marker = map.addMarker(
+                                MarkerOptions()
+                                    .position(LatLng(it.lat, it.lon))
+                                    .clusterable(true)
+                                    .title("${it.date}: ${it.amount}")
+                            )
+                            marker.id to it.id
+                        }
+                    }
+                } else {
+                    val hm = heatMap.value
+                    val features = points.map {
+                        JsonObject(
+                            mapOf(
+                                "type" to JsonPrimitive("Feature"),
+                                "properties" to JsonObject(mapOf("id" to JsonPrimitive(it.id.asString()))),
+                                "geometry" to JsonObject(
+                                    mapOf(
+                                        "type" to JsonPrimitive("Point"),
+                                        "coordinates" to JsonArray(
+                                            listOf(JsonPrimitive(it.lon), JsonPrimitive(it.lat))
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    }
+                    val geoJson = JsonObject(
+                        mapOf(
+                            "type" to JsonPrimitive("FeatureCollection"),
+                            "crs" to JsonObject(
+                                mapOf(
+                                    "type" to JsonPrimitive("name"),
+                                    "FeatureCollection" to JsonObject(
+                                        mapOf(
+                                            "name" to JsonPrimitive(
+                                                "urn:ogc:def:crs:OGC:1.3:CRS84"
+                                            )
+                                        )
+                                    )
+                                )
+                            ),
+                            "features" to JsonArray(features)
+                        )
+                    )
+                    if (hm == null) {
+                        val heatMapOptions = HeatMapOptions()
+                        heatMapOptions.intensity(1f)
+                        heatMapOptions.radius(15f)
+                        heatMapOptions.dataSet(geoJson.toString())
+                        heatMap.value = map?.addHeatMap("heatmap", heatMapOptions)
+                    }
+                    heatMap.value?.changeDataSet(geoJson.toString())
+                }
             }
-        }
+        )
     }
 }
