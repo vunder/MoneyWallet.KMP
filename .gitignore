@@ -13,7 +13,6 @@
 /app/release
 /app/google/release
 /app/huawei/release
-/app/amazon/release
 /app/rustore/release
 .project
 app/.classpath

@@ -136,11 +136,6 @@ android {
         create("huawei") {
             dimension = "store"
         }
-        create("amazon") {
-            dimension = "store"
-            buildConfigField("String", "MapsApiKey", googleMapsApiKey)
-            resValue("string", "maps_api_key", googleMapsApiKey)
-        }
         create("rustore") {
             dimension = "store"
 //            googleMapsApiKey = "2d9db676-29e3-4403-ab70-0aff5092ae1e"
@@ -205,11 +200,7 @@ android {
         getByName("androidTest").assets.srcDirs("$projectDir/schemas")
         getByName("google").java.srcDirs("src/google/java")
         getByName("huawei").java.srcDirs("src/huawei/java")
-        getByName("amazon").java.srcDirs("src/amazon/java")
         getByName("rustore").java.srcDirs("src/rustore/java")
-        if (taskName.contains("amazon")) {
-            getByName("main").jniLibs.srcDirs("libs-amazon")
-        }
     }
     packaging {
         jniLibs {

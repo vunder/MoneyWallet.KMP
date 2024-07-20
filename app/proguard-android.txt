@@ -67,10 +67,5 @@
 -keep class com.huawei.updatesdk.**{*;}
 -keep class com.huawei.hms.**{*;}
 
-#Amazon Appstore SDK
--dontwarn com.amazon.**
--keep class com.amazon.** {*;}
--keepattributes *Annotation*
-
 #RuStore
 -keep public class com.vk.push.** extends android.os.Parcelable
