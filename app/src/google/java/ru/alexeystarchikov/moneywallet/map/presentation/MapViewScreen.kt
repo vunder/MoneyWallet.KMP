@@ -45,9 +45,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.map.MapViewFragment.MapMarker
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
+import ru.alexeystarchikov.moneywallet.map.domain.MapMarker
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault

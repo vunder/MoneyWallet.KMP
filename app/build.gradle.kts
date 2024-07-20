@@ -311,7 +311,6 @@ ksp {
 
 val googleImplementation by configurations
 val huaweiImplementation by configurations
-val amazonImplementation by configurations
 val rustoreImplementation by configurations
 
 dependencies {
@@ -442,10 +441,6 @@ dependencies {
     googleImplementation(libs.notification.hubs.android.sdk.fcm)
     googleImplementation(libs.maps.compose)
     googleImplementation(libs.maps.compose.util)
-    //Amazon
-    amazonImplementation(libs.play.services.maps)
-    amazonImplementation(libs.android.maps.utils)
-    amazonImplementation(libs.amazon.appstore.sdk)
     //RuStore
     rustoreImplementation(libs.rustore.billingclient)
     rustoreImplementation(libs.rustore.pushclient)
@@ -456,6 +451,8 @@ dependencies {
     rustoreImplementation(libs.play.services.location)
 //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
     rustoreImplementation(libs.rustore.appupdate)
+    rustoreImplementation(libs.maps.compose)
+    rustoreImplementation(libs.maps.compose.util)
 
     // MS Auth
     implementation(libs.msal)
