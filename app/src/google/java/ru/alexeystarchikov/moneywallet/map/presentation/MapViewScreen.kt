@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.map.presentation
 
 import android.Manifest
 import android.util.Log
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
