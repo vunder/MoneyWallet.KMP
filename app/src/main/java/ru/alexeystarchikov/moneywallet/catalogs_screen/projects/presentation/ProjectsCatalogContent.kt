@@ -49,7 +49,7 @@ fun ProjectsCatalogContent(
                         modifier = Modifier.weight(1f),
                         text = it.name,
                         style = MaterialTheme.typography.bodyLarge.copy(
-                            fontSize = 20.sp
+                            fontSize = 18.sp
                         ),
                         maxLines = 1,
                         softWrap = false
