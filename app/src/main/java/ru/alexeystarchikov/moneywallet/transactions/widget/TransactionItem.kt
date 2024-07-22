@@ -246,8 +246,10 @@ fun TransactionItem(
                 text = item.accountName ?: "[unknown]",
                 style = TextStyle(
                     color = GlanceTheme.colors.onSurface,
-                    fontSize = 11.sp
-                )
+                    fontSize = 11.sp,
+                    textAlign = TextAlign.End
+                ),
+                maxLines = 1
             )
         }
     }

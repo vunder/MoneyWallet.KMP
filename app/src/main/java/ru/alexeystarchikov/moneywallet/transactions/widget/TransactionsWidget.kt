@@ -28,6 +28,7 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
@@ -63,9 +64,13 @@ class TransactionsWidget : GlanceAppWidget() {
             modifier = GlanceModifier.fillMaxSize(),
             titleBar = {
                 Text(
-                    modifier = GlanceModifier.padding(start = 16.dp),
+                    modifier = GlanceModifier.padding(horizontal = 16.dp).fillMaxWidth(),
                     text = localContext.getString(R.string.prefs_transactions),
-                    style = TextStyle(fontSize = 16.sp)
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        color = GlanceTheme.colors.onSurface,
+                        textAlign = TextAlign.Center
+                    )
                 )
             }
         ) {
