@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -34,7 +35,7 @@ fun CurrencyListScreen(
 ) {
     Log.d("", "composable CurrenciesScreen")
 
-    val snackbarHostState = ru.alexeystarchikov.moneywallet.LocalSnackbarHostState.current
+    val snackbarHostState = LocalSnackbarHostState.current
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
