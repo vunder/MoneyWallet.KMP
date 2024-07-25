@@ -113,7 +113,9 @@ fun NavGraphBuilder.transactionsNavigation(
                         navController.navigate(TransactionsScreen.RemoveLocationData.route)
                 }
             },
-            onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) }
+            onAddTransaction = {
+                navController.navigate(TransactionEditScreen.EditorScreen.route)
+            }
         )
     }
 

@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
+import android.location.Location
 import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +28,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
@@ -35,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.map.presentation.LocationSelectionDialog
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
@@ -47,9 +51,12 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTransferViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocationViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeDouble
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
@@ -160,6 +167,12 @@ fun NavGraphBuilder.transactionEditNavigation(
         }
         backStackEntry.PassViaState<UUID>("project") { transactionEditViewModel.projectId = it }
         backStackEntry.PassViaState<UUID>("receiver") { transactionEditViewModel.receiverId = it }
+        backStackEntry.PassViaState<DoubleArray>("location") {
+            transactionEditViewModel.setManualLocation(
+                it[0],
+                it[1]
+            )
+        }
 
         val sourceAccount = transactionEditViewModel.sourceAccount.collectAsState(initial = null)
         val hasChanges = transactionEditViewModel.hasChanges.collectAsState()
@@ -255,6 +268,28 @@ fun NavGraphBuilder.transactionEditNavigation(
             onTransactionImages = { navController.navigate(TransactionEditScreen.TransactionImagesScreen.route) },
             onNavigateToFnsLogin = {
                 navController.navigate(PrefsScreen.TransactionsScreen.route + "?scrollTo=fns_login_key")
+            },
+            onChangeLocation = {
+                when (it) {
+                    is LocationData.Value ->
+                        navController.navigate(
+                            TransactionEditScreen.TransactionLocation.select(
+                                it.lat,
+                                it.lon,
+                                // It is temporary only when creating a new transaction
+                                !transactionEditViewModel.editMode.value
+                            )
+                        )
+
+                    is LocationData.ManualValue ->
+                        navController.navigate(
+                            TransactionEditScreen.TransactionLocation.select(it.lat, it.lon, false)
+                        )
+
+                    else ->
+                        navController.navigate(TransactionEditScreen.TransactionLocation.select())
+                }
+
             },
             onGoBack = {
                 (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
@@ -838,6 +873,55 @@ fun NavGraphBuilder.transactionEditNavigation(
         TransactionImagesScreen(
             viewModel = transactionEditViewModel,
             onGoBack = { navController.navigateUp() }
+        )
+    }
+
+    dialog(
+        route = TransactionEditScreen.TransactionLocation.routeTemplate,
+        arguments = listOf(
+            navArgument("latitude") {
+                type = NavTypeDouble()
+                nullable = true
+            },
+            navArgument("longitude") {
+                type = NavTypeDouble()
+                nullable = true
+            },
+            navArgument("temp") {
+                type = NavType.BoolType
+                defaultValue = true
+            }
+        )
+    ) { backStackEntry ->
+        val latitude = if (backStackEntry.arguments?.containsKey("latitude") == true)
+            backStackEntry.arguments?.getDouble("latitude")
+        else
+            null
+        val longitude = if (backStackEntry.arguments?.containsKey("latitude") == true)
+            backStackEntry.arguments?.getDouble("longitude")
+        else
+            null
+        val temp = backStackEntry.arguments?.getBoolean("temp") ?: true
+
+        val locationsFlow = if (latitude == null)
+            hiltViewModel<CurrentLocationViewModel>(backStackEntry).locations
+        else
+            flowOf<Location?>()
+
+        LocationSelectionDialog(
+            modifier = Modifier.fillMaxSize(),
+            lat = latitude,
+            lon = longitude,
+            temp,
+            locationsFlow,
+            onConfirm = { lat, lon ->
+                val value = DoubleArray(2)
+                value[0] = lat
+                value[1] = lon
+                navController.previousBackStackEntry?.savedStateHandle?.set("location", value)
+                navController.navigateUp()
+            },
+            onDismiss = { navController.navigateUp() }
         )
     }
 }

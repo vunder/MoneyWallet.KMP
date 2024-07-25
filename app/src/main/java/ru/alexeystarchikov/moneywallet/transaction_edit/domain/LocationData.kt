@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import android.location.Location
 import android.location.LocationManager
-import android.os.Build
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
@@ -35,7 +34,7 @@ sealed interface LocationData : Parcelable {
             lon = location.longitude,
             alt = if (location.hasAltitude()) location.altitude else null,
             acc = location.accuracy.toDouble(),
-            altAcc = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && location.hasVerticalAccuracy())
+            altAcc = if (location.hasVerticalAccuracy())
                 location.verticalAccuracyMeters.toDouble()
             else
                 null,

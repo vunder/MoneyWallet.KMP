@@ -37,13 +37,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
-import ru.alexeystarchikov.moneywallet.map.LocationSelectionDialogFragmentBase
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
@@ -68,6 +66,7 @@ fun TransactionEditScreen(
     onCurrencyTransfer: () -> Unit,
     onTransactionImages: () -> Unit,
     onNavigateToFnsLogin: () -> Unit,
+    onChangeLocation: (LocationData) -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -122,28 +121,9 @@ fun TransactionEditScreen(
                     }
                 },
                 actions = {
-                    val localContext = LocalContext.current
                     val canChangeLocation by viewModel.canChangeLocation.collectAsState()
                     AnimatedVisibility(visible = canChangeLocation) {
-                        IconButton(onClick = {
-                            val (transactionLatitude, transactionLongitude) = when (val state =
-                                viewModel.getLocationData()) {
-                                is LocationData.Value -> state.lat to state.lon
-                                is LocationData.ManualValue -> state.lat to state.lon
-                                else -> null to null
-                            }
-                            val dialog = LocationSelectionDialogFragmentBase.newInstance(
-                                latitude = transactionLatitude,
-                                longitude = transactionLongitude,
-                            )
-                            dialog.setOnLocationSelectionDialogListener { lt, ln ->
-                                viewModel.setManualLocation(lt, ln)
-                            }
-                            dialog.show(
-                                (localContext as FragmentActivity).supportFragmentManager,
-                                "LocationSelectionDialog"
-                            )
-                        }) {
+                        IconButton(onClick = { onChangeLocation(viewModel.getLocationData()) }) {
                             Icon(
                                 Icons.Default.LocationOn,
                                 stringResource(id = R.string.transaction_set_location)
@@ -195,23 +175,7 @@ fun TransactionEditScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.transaction_set_location_for_existing_transaction)) },
                                 onClick = {
                                     showDropDown = false
-                                    val (transactionLatitude, transactionLongitude) = when (val d =
-                                        viewModel.getLocationData()) {
-                                        is LocationData.ManualValue -> d.lat to d.lon
-                                        is LocationData.Value -> d.lat to d.lon
-                                        else -> null to null
-                                    }
-                                    val dialog = LocationSelectionDialogFragmentBase.newInstance(
-                                        latitude = transactionLatitude,
-                                        longitude = transactionLongitude
-                                    )
-                                    dialog.setOnLocationSelectionDialogListener { lt, ln ->
-                                        viewModel.setManualLocation(lt, ln)
-                                    }
-                                    dialog.show(
-                                        (localContext as FragmentActivity).supportFragmentManager,
-                                        "LocationSelectionDialog"
-                                    )
+                                    onChangeLocation(LocationData.NoLocation)
                                 }
                             )
                         }
