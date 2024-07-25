@@ -50,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTran
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeDouble
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
@@ -839,5 +840,21 @@ fun NavGraphBuilder.transactionEditNavigation(
             viewModel = transactionEditViewModel,
             onGoBack = { navController.navigateUp() }
         )
+    }
+
+    dialog(
+        route = TransactionEditScreen.TransactionLocation.routeTemplate,
+        arguments = listOf(
+            navArgument("latitude") {
+                type = NavTypeDouble()
+                nullable = true
+            },
+            navArgument("longitude") {
+                type = NavTypeDouble()
+                nullable = true
+            }
+        )
+    ) { backStackEntry ->
+
     }
 }

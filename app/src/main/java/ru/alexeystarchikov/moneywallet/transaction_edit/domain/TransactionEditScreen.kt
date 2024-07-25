@@ -240,4 +240,15 @@ sealed class TransactionEditScreen(val route: String) {
     }
 
     data object TransactionImagesScreen : TransactionEditScreen("transaction-images")
+
+    data object TransactionLocation : TransactionEditScreen("transaction-location") {
+        val routeTemplate = "$route?latitude={latitude}&longitude={longitude}"
+
+        fun select(lat: Double?, lon: Double?) = buildString {
+            append(route)
+            if (lat != null && lon != null) {
+                append("?latitude=$lat&longitude=$lon")
+            }
+        }
+    }
 }
