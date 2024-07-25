@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -75,12 +77,14 @@ import java.util.UUID
 
 @Composable
 private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit) {
-    LaunchedEffect(Unit) {
+    var seed by remember { mutableStateOf(0) }
+    LaunchedEffect(seed) {
         savedStateHandle.getStateFlow<T?>(name, null)
             .filterNotNull()
             .collect {
                 setter(it)
                 savedStateHandle.remove<T?>(name)
+                ++seed
             }
     }
 }
