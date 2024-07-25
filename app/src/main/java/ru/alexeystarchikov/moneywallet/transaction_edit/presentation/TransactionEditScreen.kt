@@ -68,6 +68,7 @@ fun TransactionEditScreen(
     onCurrencyTransfer: () -> Unit,
     onTransactionImages: () -> Unit,
     onNavigateToFnsLogin: () -> Unit,
+    onChangeLocation: (LocationData) -> Unit,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
@@ -125,26 +126,7 @@ fun TransactionEditScreen(
                     val localContext = LocalContext.current
                     val canChangeLocation by viewModel.canChangeLocation.collectAsState()
                     AnimatedVisibility(visible = canChangeLocation) {
-                        IconButton(onClick = {
-                            val (transactionLatitude, transactionLongitude) = when (val state =
-                                viewModel.getLocationData()) {
-                                is LocationData.Value -> state.lat to state.lon
-                                is LocationData.ManualValue -> state.lat to state.lon
-                                else -> null to null
-                            }
-                            val dialog = LocationSelectionDialogFragmentBase.newInstance(
-                                latitude = transactionLatitude,
-                                longitude = transactionLongitude,
-                                temp = transactionLatitude == null && transactionLongitude == null
-                            )
-                            dialog.setOnLocationSelectionDialogListener { lt, ln ->
-                                viewModel.setManualLocation(lt, ln)
-                            }
-                            dialog.show(
-                                (localContext as FragmentActivity).supportFragmentManager,
-                                "LocationSelectionDialog"
-                            )
-                        }) {
+                        IconButton(onClick = { onChangeLocation(viewModel.getLocationData()) }) {
                             Icon(
                                 Icons.Default.LocationOn,
                                 stringResource(id = R.string.transaction_set_location)

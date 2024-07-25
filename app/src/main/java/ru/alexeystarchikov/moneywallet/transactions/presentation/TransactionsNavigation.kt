@@ -17,6 +17,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
@@ -56,10 +57,12 @@ fun NavGraphBuilder.transactionsNavigation(
         viewModel.setReviewType(reviewType)
         val selectedItems by viewModel.selectedIds.collectAsState()
 
+        val localContext = LocalContext.current
         TransactionsListScreen(
             viewModel = viewModel,
             onTransactionEdit = {
-                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+                localContext.startActivity(TransactionActivity.newIntent(localContext, it))
+//                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
             },
             onNavigateBack = { navController.popBackStack() },
             onActionOverSelection = {
@@ -113,7 +116,10 @@ fun NavGraphBuilder.transactionsNavigation(
                         navController.navigate(TransactionsScreen.RemoveLocationData.route)
                 }
             },
-            onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) }
+            onAddTransaction = {
+                localContext.startActivity(TransactionActivity.newIntent(localContext))
+//                navController.navigate(TransactionEditScreen.EditorScreen.route)
+            }
         )
     }
 
