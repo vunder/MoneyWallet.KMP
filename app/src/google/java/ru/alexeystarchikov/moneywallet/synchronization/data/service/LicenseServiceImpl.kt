@@ -241,7 +241,7 @@ class LicenseServiceImpl(
 
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(context)
-            .enablePendingPurchases(PendingPurchasesParams.newBuilder().build())
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .setListener { _, _ -> }
             .build()
         googleBillingClient?.startConnection(object : BillingClientStateListener {

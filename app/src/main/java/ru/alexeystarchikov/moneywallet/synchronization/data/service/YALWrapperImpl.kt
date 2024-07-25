@@ -48,7 +48,7 @@ class YALWrapperImpl(
             if (jwtResult)
                 if (jwt.isNullOrBlank()) "" else "Bearer $jwt"
             else
-                if (oauthToken == null ) "" else "OAuth ${oauthToken?.value}"
+                if (oauthToken == null) "" else "OAuth ${oauthToken?.value}"
 
     override val userId: String
         get() = userInfo?.psuid ?: "" // Not Signed-In
@@ -187,10 +187,20 @@ class YALWrapperImpl(
             name,
             sdk.contract
         ) {
-            if (it is YandexAuthResult.Success)
+            if (it is YandexAuthResult.Success) {
                 channel.trySend(it.token)
-            else
+            } else {
+                if (it is YandexAuthResult.Failure)
+                    CrashesHelper.logError(
+                        it.exception,
+                        "YALWrapperImpl.doSigninInternal.error",
+                        it.exception.errors.mapIndexed { index, s -> "error $index" to s }
+                            .toMap().toMutableMap()
+                    )
+                else if (it is YandexAuthResult.Cancelled)
+                    CrashesHelper.logError(Throwable(), "YALWrapperImpl.doSigninInternal.calcelled")
                 channel.trySend(null)
+            }
         }
         contract.launch(YandexAuthLoginOptions(LoginType.NATIVE))
         oauthToken = channel.receive()

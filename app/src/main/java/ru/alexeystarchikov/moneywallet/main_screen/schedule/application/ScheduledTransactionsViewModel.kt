@@ -19,7 +19,6 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
@@ -160,16 +159,6 @@ class ScheduledTransactionsViewModel @Inject constructor(
 
     fun needAskScheduleExecution() = preferenceAccessor.scheduledTransactionExecution
 
-    fun execute(transaction: ScheduledTransactionDetails) {
-        viewModelScope.launch {
-            transaction.transaction.execute(
-                database,
-                memoProcessor,
-                sync = true
-            )
-        }
-    }
-
     fun execute(transactionId: UUID) {
         viewModelScope.launch {
             database.scheduledTransactionDao[transactionId]?.execute(
@@ -181,27 +170,31 @@ class ScheduledTransactionsViewModel @Inject constructor(
     }
 
     fun skip(scheduleId: UUID) {
-        database.scheduledTransactionDao.getDetails(scheduleId)?.let { skip(it) }
+        database.runInTransaction {
+            database.scheduledTransactionDao[scheduleId]?.let {
+                skip(it, database.scheduledTransactionDao.getOther(scheduleId))
+            }
+        }
     }
 
-    fun skip(transaction: ScheduledTransactionDetails) {
+    fun skip(transaction: ScheduledTransaction, otherTransaction: ScheduledTransaction?) {
         viewModelScope.launch {
             //Skipping item
             val scheduledSplits =
-                database.scheduledTransactionDao.getSplits(transaction.transaction.id)
-            transaction.transaction.skip(database, transaction.otherTransaction)
+                database.scheduledTransactionDao.getSplits(transaction.id)
+            transaction.skip(database, otherTransaction)
             //Updating history
-            transaction.transaction.updateHistory(
+            transaction.updateHistory(
                 database,
-                transaction.otherTransaction,
+                otherTransaction,
                 scheduledSplits,
                 ScheduleEditHistory.Skip,
                 increaseTime = false
             )
-            if (transaction.transaction.isNothingToExecute()) {
-                transaction.transaction.updateHistory(
+            if (transaction.isNothingToExecute()) {
+                transaction.updateHistory(
                     database,
-                    transaction.otherTransaction,
+                    otherTransaction,
                     scheduledSplits,
                     ScheduleEditHistory.NothingToExecute,
                     increaseTime = true
@@ -210,29 +203,33 @@ class ScheduledTransactionsViewModel @Inject constructor(
             GlobalBus.post(
                 DataChangeNotification(
                     "ScheduledTransaction",
-                    transaction.transaction
+                    transaction
                 )
             )
         }
     }
 
     fun postpone(id: UUID, date: Date) {
-        database.scheduledTransactionDao.getDetails(id)?.let { postpone(it, date) }
+        database.runInTransaction {
+            database.scheduledTransactionDao[id]?.let {
+                postpone(it, database.scheduledTransactionDao.getOther(id), date)
+            }
+        }
     }
 
-    fun postpone(transaction: ScheduledTransactionDetails, date: Date) {
+    fun postpone(transaction: ScheduledTransaction, otherTransaction: ScheduledTransaction?, date: Date) {
         //Postponing item
         val scheduledSplits =
-            database.scheduledTransactionDao.getSplits(transaction.transaction.id)
+            database.scheduledTransactionDao.getSplits(transaction.id)
         postponeScheduledTransaction(
-            transaction.transaction,
-            transaction.otherTransaction,
+            transaction,
+            otherTransaction,
             date
         )
         //Updating history
-        transaction.transaction.updateHistory(
+        transaction.updateHistory(
             database,
-            transaction.otherTransaction,
+            otherTransaction,
             scheduledSplits,
             ScheduleEditHistory.Postpone,
             increaseTime = false
@@ -240,7 +237,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         GlobalBus.post(
             DataChangeNotification(
                 "ScheduledTransaction",
-                transaction.transaction
+                transaction
             )
         )
     }
@@ -272,7 +269,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
 
     private fun postponeScheduledTransaction(
         model: ScheduledTransaction,
-        otherModel: ScheduledTransaction?, nextPayDate: Date
+        otherModel: ScheduledTransaction?,
+        nextPayDate: Date
     ) {
         val dao = database.scheduledTransactionDao
         model.nextPayDate = nextPayDate

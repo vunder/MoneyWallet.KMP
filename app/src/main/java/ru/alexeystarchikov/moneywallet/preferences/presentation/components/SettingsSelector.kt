@@ -70,7 +70,7 @@ fun <T> SettingsSelector(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(if (enabled) 1f else .5f)
-            .clickable { isDialogShown = true }
+            .clickable { if (enabled) isDialogShown = true }
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween

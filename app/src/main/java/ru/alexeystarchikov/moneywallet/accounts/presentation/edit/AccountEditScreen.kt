@@ -80,7 +80,7 @@ fun AccountEditScreen(
                     }
                 } else {
                     val updatedAccount = viewModel.save(localContext)
-                    GlobalBus.post(DataChangeNotification("AccountWithCurrency", updatedAccount))
+                    GlobalBus.post(DataChangeNotification("Account", updatedAccount))
                     if (viewModel.getBalanceValue().abs() > BigDecimal(1e-6)) {
                         WidgetHelper.updateAllWidgets(localContext)
                     }

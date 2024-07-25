@@ -78,48 +78,42 @@ fun AccountsAndGroupsScreen(
         )
     }
 
-    var selectedAccount by remember { mutableStateOf<AccountUiModel?>(null) }
-    var account2Delete by remember { mutableStateOf<AccountUiModel?>(null) }
-    var accountDetails by remember { mutableStateOf<AccountUiModel?>(null) }
-    if (selectedAccount != null) {
-        AccountMenuBottomSheet(
-            item = selectedAccount!!,
-            onDismiss = { selectedAccount = null },
-            onProjectionClick = {
-                onAccountProjection(selectedAccount!!.id)
-                selectedAccount = null
-            },
-            onEditClick = {
-                onAccountEdit(selectedAccount!!.id)
-                selectedAccount = null
-            },
-            onDeleteClick = {
-                account2Delete = selectedAccount
-                selectedAccount = null
-            },
-            onDetailsClick = {
-                accountDetails = selectedAccount
-                selectedAccount = null
-            }
-        )
-    }
-    if (account2Delete != null) {
-        val localContext = LocalContext.current
-        DeleteAccountDialog(
-            accountName = account2Delete!!.name,
-            onDismiss = { account2Delete = null },
-            onConfirm = {
-                viewModel.deleteAccount(account2Delete!!.id, localContext)
-                account2Delete = null
-            }
-        )
-    }
-    if (accountDetails != null) {
-        AccountDetailsBottomSheet(
-            item = accountDetails!!,
-            onDismiss = { accountDetails = null }
-        )
-    }
+    val selectedAccount = remember { mutableStateOf<AccountUiModel?>(null) }
+    val account2Delete = remember { mutableStateOf<Pair<UUID, String>?>(null) }
+    val accountDetails = remember { mutableStateOf<AccountUiModel?>(null) }
+    AccountMenuBottomSheet(
+        item = selectedAccount,
+        onDismiss = { selectedAccount.value = null },
+        onProjectionClick = {
+            onAccountProjection(selectedAccount.value!!.id)
+            selectedAccount.value = null
+        },
+        onEditClick = {
+            onAccountEdit(selectedAccount.value!!.id)
+            selectedAccount.value = null
+        },
+        onDeleteClick = {
+            account2Delete.value = selectedAccount.value?.let { it.id to it.name }
+            selectedAccount.value = null
+        },
+        onDetailsClick = {
+            accountDetails.value = selectedAccount.value
+            selectedAccount.value = null
+        }
+    )
+    val localContext = LocalContext.current
+    DeleteAccountDialog(
+        item = account2Delete,
+        onDismiss = { account2Delete.value = null },
+        onConfirm = {
+            viewModel.deleteAccount(it, localContext)
+            account2Delete.value = null
+        }
+    )
+    AccountDetailsBottomSheet(
+        item = accountDetails,
+        onDismiss = { accountDetails.value = null }
+    )
 
     if (viewAccounts) {
         AccountsListScreen(
@@ -129,7 +123,7 @@ fun AccountsAndGroupsScreen(
                 viewModel.setAccountId(it.id)
                 onAccountClick(it.id)
             },
-            onLongClick = { selectedAccount = it }
+            onLongClick = { selectedAccount.value = it }
         )
     } else {
         val groups by groupsViewModel.accountGroups.collectAsState()
@@ -171,7 +165,7 @@ fun AccountsAndGroupsScreen(
                 viewModel.setAccountId(it.id)
                 onAccountClick(it.id)
             },
-            onAccountLongClick = { selectedAccount = it }
+            onAccountLongClick = { selectedAccount.value = it }
         )
     }
 }

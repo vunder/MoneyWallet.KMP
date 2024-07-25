@@ -17,21 +17,34 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapMerge
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Settings
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.databinding.DialogAccountSelectionBinding
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.rxExtensions.queryTextChangeFlow
 import java.math.BigDecimal
-import java.util.*
+import java.util.Dictionary
+import java.util.Hashtable
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -78,7 +91,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
                     .debounce(Settings.SEARCH_DELAY)
                     .distinctUntilChanged()
                     .flatMapMerge {
-                        mDatabase.accountRepo.allWithCurrency
+                        mDatabase.accountRepo.allWithBalance
                             .map { a ->
                                 Pair(a.toMutableList(), it)
                             }
@@ -96,7 +109,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
     }
 
     private fun setAccounts(
-        list: MutableList<AccountWithCurrency>,
+        list: MutableList<Account>,
         searchText: String = "",
         scrollList: Boolean = true
     ) {
@@ -106,7 +119,7 @@ class AccountSelectionDialogFragment : DialogFragment() {
             var i = 0
             val text = searchText.lowercase(Locale.getDefault())
             while (i < list.size) {
-                if (!list[i].account.name.lowercase(Locale.getDefault()).contains(text)) {
+                if (!list[i].name.lowercase(Locale.getDefault()).contains(text)) {
                     list.removeAt(i)
                 } else {
                     ++i
@@ -117,14 +130,14 @@ class AccountSelectionDialogFragment : DialogFragment() {
         val exclude: List<UUID> =
             arguments?.getStringArray(ARG_EXCLUDE)?.map { it.toUUID() }
                 ?: emptyList()
-        mAdapter?.setItems(list.filter { !exclude.contains(it.account.id) }.map { it.account })
+        mAdapter?.setItems(list.filter { !exclude.contains(it.id) })
 
         setAccountAsDefault = arguments?.getBoolean(ARG_SET_SELECTED_AS_DEFAULT, true) ?: true
 
         if (scrollList) {
             arguments?.getUUID(ARG_ACCOUNT_ID)?.let {
                 for (i in list.indices) {
-                    if (list[i].account.id == it) {
+                    if (list[i].id == it) {
                         (binding.recyclerView.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(
                             i,
                             20

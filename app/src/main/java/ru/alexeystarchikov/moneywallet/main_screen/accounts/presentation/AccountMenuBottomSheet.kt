@@ -17,6 +17,9 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,13 +43,15 @@ import java.util.UUID
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountMenuBottomSheet(
-    item: AccountUiModel,
+    item: State<AccountUiModel?>,
     onDismiss: () -> Unit,
     onProjectionClick: () -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
     onDetailsClick: () -> Unit
 ) {
+    val itemValue = item.value ?: return
+
     val modalBottomSheetState = rememberModalBottomSheetState()
     val coroutineScope = rememberCoroutineScope()
 
@@ -61,7 +66,7 @@ fun AccountMenuBottomSheet(
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AccountImage(item = item, dbSize = 50)
+            AccountImage(item = itemValue, dbSize = 50)
             Text(
                 modifier = Modifier
                     .weight(1f)
@@ -71,9 +76,9 @@ fun AccountMenuBottomSheet(
                 overflow = TextOverflow.Ellipsis,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                text = "${item.name} [${item.currencyCode}]"
+                text = "${itemValue.name} [${itemValue.currencyCode}]"
             )
-            if (item.details.isNotEmpty())
+            if (itemValue.details.isNotEmpty())
                 Icon(
                     modifier = Modifier
                         .clickable {
@@ -90,7 +95,7 @@ fun AccountMenuBottomSheet(
         }
         BottomSheetDivider()
 
-        if (item.hasProjection)
+        if (itemValue.hasProjection)
             BottomSheetItem(
                 text = stringResource(id = R.string.account_details_projection),
                 icon = Icons.Default.Timelapse,
@@ -116,12 +121,16 @@ fun AccountMenuBottomSheet(
 private fun PreviewAccountMenuBottomSheet() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountMenuBottomSheet(
-            item = AccountUiModel.GenericAccountUiModel(
-                id = UUID.randomUUID(),
-                name = "Some account",
-                type = AccountType.Loan,
-                balance = AccountBalance.ZERO
-            ),
+            item = remember {
+                mutableStateOf(
+                    AccountUiModel.GenericAccountUiModel(
+                        id = UUID.randomUUID(),
+                        name = "Some account",
+                        type = AccountType.Loan,
+                        balance = AccountBalance.ZERO
+                    )
+                )
+            },
             onDismiss = {},
             onProjectionClick = {},
             onEditClick = {},

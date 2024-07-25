@@ -4,7 +4,6 @@ activity-ktx = "1.9.0"
 agconnect-apms = "1.6.2.300"
 agconnect-crash = "1.9.1.301"
 agp = "8.1.4"
-amazon-appstore-sdk = "3.0.4"
 android-billing-ktx = "7.0.0"
 android-maps-utils = "3.8.2"
 appcenter = "5.0.4"
@@ -22,10 +21,10 @@ core-ktx = "1.13.1"
 core-testing = "2.2.0"
 coroutines = "1.8.1"
 datastore-preferences = "1.1.1"
-desugar_jdk_libs = "2.0.3"
+desugar_jdk_libs = "2.0.4"
 dotmimsync = "1.0.5"
 exifinterface = "1.3.7"
-firebase-bom = "33.1.1"
+firebase-bom = "33.1.2"
 flow-bus = "1.1"
 fragment-ktx = "1.8.1"
 glance = "1.1.0"
@@ -47,12 +46,13 @@ hms-scanplus = "2.12.0.301"
 huawei-publish = "1.4.2"
 junit-jupiter = "5.10.2"
 junit-platform-launcher = "1.10.2"
-kotlin = "1.9.24"
+kotlin = "2.0.0"
 kotlin-coroutines-okhttp = "1.0"
 kotlin-csv-jvm = "1.9.3"
-kotlin-ksp = "1.9.24-1.0.20"
+kotlin-ksp = "2.0.0-1.0.23"
 kotlinx-collections-immutable = "0.3.7"
 lifecycle = "2.8.3"
+maps-compose = "6.1.0"
 material = "1.10.0"
 mockk = "1.13.11"
 mp-android-chart = "3.1.0"
@@ -76,7 +76,7 @@ rustore-appupdate = "6.0.0"
 rustore-billingclient = "6.0.0"
 rustore-pushclient = "6.0.0"
 rustore-review = "6.0.0"
-serialization = "1.6.3"
+serialization = "1.7.0"
 startup-runtime = "1.1.1"
 stickyheaders = "0.6.2"
 work-runtime-ktx = "2.9.0"
@@ -88,7 +88,6 @@ accompanist-permissions = { module = "com.google.accompanist:accompanist-permiss
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
 agconnect-apms = { module = "com.huawei.agconnect:agconnect-apms", version.ref = "agconnect-apms" }
 agconnect-crash = { module = "com.huawei.agconnect:agconnect-crash", version.ref = "agconnect-crash" }
-amazon-appstore-sdk = { module = "com.amazon.device:amazon-appstore-sdk", version.ref = "amazon-appstore-sdk" }
 android-maps-utils = { module = "com.google.maps.android:android-maps-utils", version.ref = "android-maps-utils" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
 androidx-compose-animation-graphics = { group = "androidx.compose.animation", name = "animation-graphics" }
@@ -160,6 +159,8 @@ lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", v
 lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 lifecycle-viewmodel-savedstate = { module = "androidx.lifecycle:lifecycle-viewmodel-savedstate", version.ref = "lifecycle" }
+maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "maps-compose" }
+maps-compose-util = { module = "com.google.maps.android:maps-compose-utils", version.ref = "maps-compose" }
 material = { module = "com.google.android.material:material", version.ref = "material" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp-android-chart" }
@@ -207,3 +208,4 @@ jetbrainsKotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" 
 jetbrainsKotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

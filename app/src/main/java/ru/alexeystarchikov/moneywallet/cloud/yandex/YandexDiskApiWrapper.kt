@@ -99,8 +99,13 @@ class YandexDiskApiWrapper(
                     // Folder already exists
                 }
 
-                else -> if (!response.isSuccessful)
-                    CrashesHelper.logError(response, "YandexDiskApiWrapper.request")
+                else -> if (!response.isSuccessful) {
+                    val props = if (response.code == 401)
+                        mutableMapOf("authHeader" to authHeader)
+                    else
+                        mutableMapOf()
+                    CrashesHelper.logError(response, "YandexDiskApiWrapper.request", props)
+                }
             }
 
             return@addInterceptor response

@@ -55,7 +55,7 @@ fun CategoriesCatalogContent(
                         text = it.name,
                         maxLines = 1,
                         style = MaterialTheme.typography.bodyLarge.copy(
-                            fontSize = 20.sp
+                            fontSize = 18.sp
                         )
                     )
                     val isIncome = it is CategoryUiModel.IncomeCategoryUiModel
@@ -63,7 +63,7 @@ fun CategoriesCatalogContent(
                         text = stringResource(id = if (isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
                         style = MaterialTheme.typography.bodyLarge.copy(
                             color = if (isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor,
-                            fontSize = 20.sp
+                            fontSize = 18.sp
                         )
                     )
                 }

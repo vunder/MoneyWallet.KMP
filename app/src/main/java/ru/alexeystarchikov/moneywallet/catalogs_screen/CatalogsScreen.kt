@@ -145,7 +145,7 @@ fun CatalogsScreen(
             TabRow(selectedTabIndex = pagerState.currentPage) {
                 Tab(
                     selected = pagerState.currentPage == 0,
-                    text = { Text(stringResource(id = R.string.catalogs_receivers)) },
+                    text = { Text(text = stringResource(id = R.string.catalogs_receivers), fontSize = 10.sp) },
                     onClick = {
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(0)
@@ -154,7 +154,7 @@ fun CatalogsScreen(
                 )
                 Tab(
                     selected = pagerState.currentPage == 1,
-                    text = { Text(stringResource(id = R.string.catalogs_categories)) },
+                    text = { Text(text = stringResource(id = R.string.catalogs_categories), fontSize = 11.sp) },
                     onClick = {
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(1)
@@ -163,7 +163,7 @@ fun CatalogsScreen(
                 )
                 Tab(
                     selected = pagerState.currentPage == 2,
-                    text = { Text(stringResource(id = R.string.catalogs_projects)) },
+                    text = { Text(text = stringResource(id = R.string.catalogs_projects), fontSize = 13.sp) },
                     onClick = {
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(2)

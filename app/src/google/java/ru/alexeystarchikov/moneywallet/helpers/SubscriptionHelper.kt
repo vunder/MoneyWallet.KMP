@@ -42,7 +42,7 @@ class SubscriptionHelper(
     fun launchBilling(activity: Activity, onError: (String) -> Unit) {
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(activity)
-            .enablePendingPurchases()
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .setListener { billingResult, purchases ->
                 var subscriptionPurchase: Purchase? = null
                 if ((billingResult.responseCode == BillingClient.BillingResponseCode.OK || billingResult.responseCode == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) && purchases != null) {
@@ -89,7 +89,7 @@ class SubscriptionHelper(
                     destroyGoogleBillingClient()
                 }
             }
-            .enablePendingPurchases()
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .build()
         googleBillingClient?.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {

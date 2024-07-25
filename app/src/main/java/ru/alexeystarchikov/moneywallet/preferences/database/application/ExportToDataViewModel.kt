@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
 import java.io.File
@@ -65,16 +66,21 @@ class ExportToDataViewModel @Inject constructor(
     fun setAllAccounts(value: Boolean) =
         _allAccountsFlow.update { value }
 
-    val accounts = database.accountRepo.allWithCurrencyAndBalance
-        .map { list ->
-            val showClosedAccounts = appPreferenceAccessor.showClosedAccounts
-            val preserveDecimals = appPreferenceAccessor.preserveDecimals
-            list
-                .filter { showClosedAccounts || it.account.isOpen }
-                .onEach { it.currency.setPreserveDecimals(preserveDecimals) }
-                .map { accountModelFactory.create(it.account, it.currency) }
-                .toImmutableList()
-        }
+    val accounts = combine(
+        database.accountRepo.allWithBalance,
+        database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }
+    ) { accounts, currencies ->
+        val showClosedAccounts = appPreferenceAccessor.showClosedAccounts
+        val preserveDecimals = appPreferenceAccessor.preserveDecimals
+        accounts
+            .filter { showClosedAccounts || it.isOpen }
+            .map {
+                val currency = currencies[it.currencyId] ?: Currency.UNKNOWN
+                currency.setPreserveDecimals(preserveDecimals)
+                accountModelFactory.create(it, currency)
+            }
+            .toImmutableList()
+    }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val selectedAccount = combine(

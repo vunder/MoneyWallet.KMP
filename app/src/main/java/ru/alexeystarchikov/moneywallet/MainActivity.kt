@@ -15,16 +15,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.util.Consumer
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
@@ -43,6 +43,10 @@ import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
+import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
 import ru.alexeystarchikov.moneywallet.presentation.SendingCrashReportsDialog
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
@@ -92,12 +96,24 @@ class MainActivity : ComposableActivityBase() {
     @Inject
     lateinit var licenseService: LicenseService
 
+    @Inject
+    lateinit var appReviewLauncher: AppReviewLauncher
+
+    @Inject
+    lateinit var appRateStorage: AppRateStorage
+
+    @Inject
+    lateinit var appRate: AppRate
+
+    private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
+
     private lateinit var billingHelper: BillingHelper
     private lateinit var subscriptionHelper: SubscriptionHelper
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val crashReportsEventsReceiver = EventsReceiver()
 
+    @Deprecated("")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
@@ -256,7 +272,7 @@ class MainActivity : ComposableActivityBase() {
     override fun ScreenContent() {
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
-        var showCrashReportsDialog by remember { mutableStateOf(false) }
+        val showCrashReportsDialog = remember { mutableStateOf(false) }
 
         LaunchedEffect(Unit) {
             lifecycleScope.launch {
@@ -266,29 +282,12 @@ class MainActivity : ComposableActivityBase() {
             }
         }
 
-        if (showCrashReportsDialog) {
-            SendingCrashReportsDialog(
-                onDismiss = { showCrashReportsDialog = false },
-                onSendClick = {
-                    preferenceAccessor.autoSendCrashReports = false
-                    preferenceAccessor.crashReports = true
-                    showCrashReportsDialog = false
-                },
-                onDoNotSendClick = {
-                    preferenceAccessor.crashReports = false
-                    showCrashReportsDialog = false
-                },
-                onAlwaysSendClick = {
-                    preferenceAccessor.autoSendCrashReports = true
-                    showCrashReportsDialog = false
-                },
-            )
-        }
+        CrashDialogWrapper(state = showCrashReportsDialog)
 
         DisposableEffect(Unit) {
             crashReportsEventsReceiver.unsubscribe()
             crashReportsEventsReceiver.subscribe<CrashReportProcessingRequest> {
-                showCrashReportsDialog = true
+                showCrashReportsDialog.value = true
             }
             crashReportsEventsReceiver.subscribe<CrashReportSendingNotification> {
                 snackbarHostState.showSnackbar(
@@ -323,6 +322,15 @@ class MainActivity : ComposableActivityBase() {
             }
         }
 
+        val showAppRateDialog = remember { mutableStateOf(false) }
+        AppRateDialogWrapper(showAppRateDialog)
+        LaunchedEffect(Unit) {
+            shouldShowDialog.collect {
+                if (it && !showAppRateDialog.value)
+                    showAppRateDialog.value = true
+            }
+        }
+
         CompositionLocalProvider(
             LocalBillingHelper provides billingHelper,
             LocalSubscriptionHelper provides subscriptionHelper,
@@ -335,6 +343,49 @@ class MainActivity : ComposableActivityBase() {
                 onGoBack = {
                     if (!navController.popBackStack())
                         onBackPressedDispatcher.onBackPressed()
+                }
+            )
+        }
+    }
+
+    @Composable
+    private fun CrashDialogWrapper(state: MutableState<Boolean>) {
+        if (state.value) {
+            SendingCrashReportsDialog(
+                onDismiss = { state.value = false },
+                onSendClick = {
+                    preferenceAccessor.autoSendCrashReports = false
+                    preferenceAccessor.crashReports = true
+                    state.value = false
+                },
+                onDoNotSendClick = {
+                    preferenceAccessor.crashReports = false
+                    state.value = false
+                },
+                onAlwaysSendClick = {
+                    preferenceAccessor.autoSendCrashReports = true
+                    state.value = false
+                },
+            )
+        }
+    }
+
+    @Composable
+    private fun AppRateDialogWrapper(state: MutableState<Boolean>) {
+        if (state.value) {
+            AppRateDialog(
+                onDismiss = { state.value = false },
+                onLaunchReview = {
+                    state.value = false
+                    appReviewLauncher.launchReview(this)
+                },
+                onDeclineReview = {
+                    state.value = false
+                    appRateStorage.setAgreeShowDialog(false)
+                },
+                onReviewLater = {
+                    state.value = false
+                    appRateStorage.setRemindInterval()
                 }
             )
         }

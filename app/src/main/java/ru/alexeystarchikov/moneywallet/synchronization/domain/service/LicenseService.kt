@@ -17,7 +17,6 @@ interface LicenseService {
 
     suspend fun getGooglePurchase(context: Context, productId: String): GooglePurchaseModel? = null
     suspend fun getHuaweiPurchase(context: Context, productId: String): Pair<String, String>? = null
-    suspend fun getAmazonPurchase(context: Context, productId: String): AmazonPurchaseModel? = null
     suspend fun getRuStorePurchase(context: Context, productId: String): RuStorePurchaseModel? =
         null
 }

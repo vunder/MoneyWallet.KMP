@@ -178,7 +178,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     TransactionEditScreen.AmountScreen.edit(
                         amount = transactionEditViewModel.amount,
                         currencyId = transactionEditViewModel.getCurrencyId() ?: emptyGuid(),
-                        isNegative = transactionEditViewModel.isNegative.value
+                        isNegative = transactionEditViewModel.isNegative
                     )
                 )
             },
@@ -220,7 +220,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 }
                 navController.navigate(
                     TransactionEditScreen.SplitEditScreen.new(
-                        sourceAccount.value?.currency?.id,
+                        sourceAccount.value?.second?.id,
                         amount
                     )
                 )
@@ -229,7 +229,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigate(
                     TransactionEditScreen.SplitEditScreen.edit(
                         it,
-                        sourceAccount.value?.currency?.id
+                        sourceAccount.value?.second?.id
                     )
                 )
             },
@@ -237,7 +237,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigate(
                     TransactionEditScreen.SplitEditScreen.duplicate(
                         it,
-                        sourceAccount.value?.currency?.id
+                        sourceAccount.value?.second?.id
                     )
                 )
             },
@@ -604,7 +604,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     TransactionEditScreen.AmountSplitScreen.edit(
                         splitEditViewModel.amount.value,
                         splitEditViewModel.currencyId.value ?: emptyGuid(),
-                        splitEditViewModel.isNegative.value
+                        splitEditViewModel.isNegative
                     )
                 )
             },
@@ -612,6 +612,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onMemoChange = splitEditViewModel::setMemo,
             onDismiss = { navController.navigateUp() },
             onSave = {
+                splitEditViewModel.checkAmount()
                 transactionEditViewModel.editSplit(
                     splitId = splitId,
                     categoryId = splitEditViewModel.getCategoryId(),

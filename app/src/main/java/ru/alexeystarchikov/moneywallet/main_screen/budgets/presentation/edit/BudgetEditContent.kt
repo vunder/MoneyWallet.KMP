@@ -11,8 +11,10 @@ import androidx.compose.material3.ElevatedButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -59,7 +61,12 @@ fun BudgetEditContent(
             modifier = Modifier.fillMaxWidth(),
             value = name,
             onValueChange = onNameChanged,
-            label = { Text(stringResource(id = R.string.budget_name)) }
+            label = { Text(stringResource(id = R.string.budget_name)) },
+            singleLine = true,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent
+            )
         )
 
         Spacer(Modifier.size(8.dp))

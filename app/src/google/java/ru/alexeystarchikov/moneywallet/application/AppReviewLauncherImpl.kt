@@ -1,0 +1,30 @@
+package ru.alexeystarchikov.moneywallet.application
+
+import android.app.Activity
+import com.google.android.play.core.review.ReviewManagerFactory
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
+
+class AppReviewLauncherImpl(private val storage: AppRateStorage) : AppReviewLauncher {
+    override fun launchReview(activity: Activity) {
+        val manager = ReviewManagerFactory.create(activity)
+        val reviewRequest = manager.requestReviewFlow()
+        reviewRequest.addOnCompleteListener { request ->
+            if (request.isSuccessful) {
+                // We got the ReviewInfo object
+                val reviewInfo = request.result
+                val flow = manager.launchReviewFlow(activity, reviewInfo)
+                flow.addOnSuccessListener {
+                    storage.setAgreeShowDialog(false)
+                }
+                flow.addOnFailureListener {
+                    //Error while review, postponing review to later
+                    storage.setRemindInterval()
+                }
+            } else {
+                // There was some problem, continue regardless of the result.
+                storage.setRemindInterval()
+            }
+        }
+    }
+}

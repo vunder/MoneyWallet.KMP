@@ -32,8 +32,8 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
-import ru.alexeystarchikov.moneywallet.dao.pojo.AccountWithCurrency
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
@@ -1569,7 +1569,7 @@ object PreferencesHelper {
     }
 
     fun reorderAccountList(
-        list: MutableList<AccountWithCurrency>,
+        list: MutableList<Account>,
         context: Context,
         filterHidden: Boolean = true
     ) {
@@ -1583,7 +1583,7 @@ object PreferencesHelper {
                 var i = 0
                 var changed = false
                 while (i < itemsList.size) {
-                    val account = list.firstOrNull { it.account.id.asString() == itemsList[i] }
+                    val account = list.firstOrNull { it.id.asString() == itemsList[i] }
                     if (account != null) {
                         list.remove(account)
                         list.add(i, account)
@@ -1609,7 +1609,7 @@ object PreferencesHelper {
             if (!showClosedAccounts) {
                 var i = 0
                 while (i < list.size) {
-                    if (!list[i].account.isOpen) {
+                    if (!list[i].isOpen) {
                         list.removeAt(i)
                     } else {
                         ++i

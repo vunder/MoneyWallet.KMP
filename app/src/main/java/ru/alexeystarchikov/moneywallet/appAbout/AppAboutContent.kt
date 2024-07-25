@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet.appAbout
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -102,14 +105,29 @@ fun AppAboutContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     )
                     {
-                        Text(
-                            modifier = Modifier.padding(top = 9.dp),
-                            text = stringResource(R.string.prefs_about_version)
-                        )
-                        Text(
-                            fontSize = 18.sp,
-                            text = BuildConfig.VERSION_NAME
-                        )
+                        Column(
+                            modifier = Modifier
+                                .clickable {
+                                    // copy to clipboard
+                                    (localContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                                        .setPrimaryClip(
+                                            ClipData.newPlainText(
+                                                "version",
+                                                BuildConfig.VERSION_NAME
+                                            )
+                                        )
+                                },
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                modifier = Modifier.padding(top = 9.dp),
+                                text = stringResource(R.string.prefs_about_version)
+                            )
+                            Text(
+                                fontSize = 18.sp,
+                                text = BuildConfig.VERSION_NAME
+                            )
+                        }
                         Row {
                             Text(
                                 style = MaterialTheme.typography.bodySmall,

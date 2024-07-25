@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,7 +21,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduledTransactionDetails
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -36,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -64,23 +62,15 @@ class AccountProjectionViewModel @Inject constructor(
             .flatMapLatest { database.scheduledTransactionDao.getProjectionFlow(it) },
         _monthsCountFlow.debounce(500)
             .map { if (it < 12) it + 1 else (it - 10) * 12 }
-            .distinctUntilChanged(),
-        database.accountRepo.allWithCurrency
-    ) { schedules, months, accounts ->
-        schedules.forEach {
-            it.currency = accounts.find { c -> c.account.id == it.account?.id }?.currency
-            if (it.otherTransaction != null) {
-                it.otherAccount =
-                    accounts.find { c -> c.account.id == it.otherTransaction?.accountId }?.account
-            }
-        }
+            .distinctUntilChanged()
+    ) { schedules, months ->
 
         val maxDate = Calendar.getInstance(Locale.getDefault()).apply {
             resetTime()
             set(Calendar.DATE, 1)
             add(Calendar.MONTH, months)
         }.time
-        val list = mutableListOf<ScheduledTransactionDetails>()
+        val list = mutableListOf<ScheduleDetails>()
         for (schedule in schedules) {
             val item = schedule.copy(transaction = schedule.transaction.copy())
             if (item.transaction.type == ScheduleType.None || item.transaction.type == ScheduleType.Once) {
@@ -123,17 +113,17 @@ class AccountProjectionViewModel @Inject constructor(
 
     val projection =
         combine(_schedules, _accountBalance, _currency) { list, accountBalance, currency ->
-            list.forEach { x -> x.currency?.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
+            list.forEach { x -> x.currency.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
             val data = list.map {
                 ProjectionModel.ProjectionData(
                     it.transaction.date,
                     it.transaction.amount,
-                    it.currency ?: currency,
-                    it.account!!.name,
-                    it.project?.fullName,
-                    it.category?.fullName,
-                    it.receiver?.name,
-                    it.otherAccount?.name,
+                    it.currency,
+                    it.accountName ?: "",
+                    it.projectName,
+                    it.categoryName,
+                    it.receiverName,
+                    it.otherAccountName,
                     it.transaction.memo
                 )
             }
@@ -169,7 +159,11 @@ class AccountProjectionViewModel @Inject constructor(
                     time = it
                 }
 
-                LocalDate.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DAY_OF_MONTH])
+                LocalDate.of(
+                    calendar[Calendar.YEAR],
+                    calendar[Calendar.MONTH] + 1,
+                    calendar[Calendar.DAY_OF_MONTH]
+                )
             }
             val dateFormatter = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
             val fields = transactionPreferenceAccessor.transactionTemplateFields
@@ -187,7 +181,7 @@ class AccountProjectionViewModel @Inject constructor(
                     currency.amountToText(amount),
                     currency.amountToText(balance)
                 ) to it.value
-                    .map {item ->
+                    .map { item ->
                         val dayMonth = dayMonthProvider(item.date)
                         TransactionUiModel.DataUiModel(
                             id = UUID.randomUUID(),
@@ -198,7 +192,10 @@ class AccountProjectionViewModel @Inject constructor(
                                 timeText = timeProvider(item.date),
                                 value = item.date
                             ),
-                            amount = Amount.ExpenseAmount(item.currency.amountToText(item.amount), item.amount),
+                            amount = Amount.ExpenseAmount(
+                                item.currency.amountToText(item.amount),
+                                item.amount
+                            ),
                             memo = if (hasMemoField) memoProcessor.processTemplates(
                                 item.memo,
                                 item.date

@@ -67,7 +67,7 @@ fun ReceiversCatalogContent(
                             Text(
                                 text = group.key,
                                 style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontSize = 26.sp,
+                                    fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimary
                                 )
@@ -86,7 +86,7 @@ fun ReceiversCatalogContent(
                             modifier = Modifier.weight(1f),
                             text = it.name,
                             style = MaterialTheme.typography.bodyLarge.copy(
-                                fontSize = 20.sp
+                                fontSize = 18.sp
                             )
                         )
                     }

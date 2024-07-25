@@ -14,6 +14,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,9 +28,11 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountDetailsBottomSheet(
-    item: AccountUiModel,
+    item: State<AccountUiModel?>,
     onDismiss:()->Unit
 ) {
+    val itemValue = item.value ?: return
+
     val modalBottomSheetState = rememberModalBottomSheetState()
     val localContext = LocalContext.current
 
@@ -44,7 +47,7 @@ fun AccountDetailsBottomSheet(
                 .padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AccountImage(item = item, dbSize = 50)
+            AccountImage(item = itemValue, dbSize = 50)
             Text(
                 modifier = Modifier
                     .weight(1f)
@@ -54,13 +57,13 @@ fun AccountDetailsBottomSheet(
                 overflow = TextOverflow.Ellipsis,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                text = "${item.name} [${item.currencyCode}]"
+                text = "${itemValue.name} [${itemValue.currencyCode}]"
             )
         }
         BottomSheetDivider()
 
         LazyColumn {
-            items(items = item.details) {
+            items(items = itemValue.details) {
                 Column(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp)) {
                     val id = localContext.resources.getIdentifier(
                         "account_details_${it.first}",

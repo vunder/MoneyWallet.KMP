@@ -1,0 +1,1 @@
+/Users/astarchikov/repos/MoneyWallet.Android/app/src/google/java/ru/alexeystarchikov/moneywallet/map/presentation/MapViewScreen.kt

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -17,11 +18,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,7 +34,7 @@ fun BudgetDetailsScreen(
     onTransactionClick: (UUID) -> Unit,
     onGoBack: () -> Unit
 ) {
-    val info by viewModel.budgetInfo.collectAsState(initial = null)
+    val info = viewModel.budgetInfo.collectAsState()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -40,14 +42,15 @@ fun BudgetDetailsScreen(
             TopAppBar(
                 colors = topAppBarColorsDefault(),
                 title = {
-                    info?.let {
-                        Text(
-                            text = stringResource(
-                                R.string.budget_details_title,
-                                it.name.replace("\"", "\\\"")
-                            )
-                        )
-                    }
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(
+                            R.string.budget_details_title,
+                            info.value.name.replace("\"", "\\\"")
+                        ),
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
@@ -69,6 +72,8 @@ fun BudgetDetailsScreen(
         BudgetDetailsContent(
             modifier = Modifier.padding(innerPaddings),
             info = info,
+            onPrevPeriod = viewModel::prevPeriod,
+            onNextPeriod = viewModel::nextPeriod,
             statistics = statistics,
             periodsInfo = periodsInfo,
             transactions = transactions,

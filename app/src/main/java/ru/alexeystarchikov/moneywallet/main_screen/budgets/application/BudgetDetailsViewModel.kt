@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.insertSeparators
@@ -11,23 +13,23 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.StatisticsModel
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -36,6 +38,10 @@ import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -55,12 +61,13 @@ import javax.inject.Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class BudgetDetailsViewModel @Inject constructor(
+    private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor,
-    private val memoProcessor: MemoProcessor
+    private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<String>()
-    private val _budgetIdFlow = MutableStateFlow(emptyGuid())
+    private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid())
+    private val _dateFlow = savedStateHandle.getStateFlow("date", Date())
     private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
         .flatMapLatest { _budgetIdFlow }
         .filter { it.isNotEmpty() }
@@ -68,32 +75,39 @@ class BudgetDetailsViewModel @Inject constructor(
     private val _budgetFlow = _triggerFlow
         .flatMapLatest { database.budgetDao.getLive(it) }
         .filterNotNull()
+    private val _mainCurrencyFlow = database.currencyRepo.mainCurrency
+        .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
+        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
 
-    val budgetInfo
-        get() = _budgetFlow
-            .map { budget ->
-                val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
-                val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database)
-                val budgetChanged = budget.balance?.compareTo(budgetBalance) != 0
-                if (budgetChanged || (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart)) {
-                    budget.balance = budgetBalance
-                    budget.lastUpdate =
-                        Calendar.getInstance(Locale.getDefault()).time
-                    database.budgetDao.update(budget)
-                    return@map null
-                }
-                return@map budget
-            }
-            .filterNotNull()
-            .combine(
-                database.currencyRepo.mainCurrency
-                    .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
-            ) { b, c ->
-                b.toBudgetInfo(c)
-            }
+    val budgetId get() = _budgetIdFlow.value
 
-    val statistics
-        get() = _budgetFlow
+    val budgetInfo = combine(
+        _budgetFlow,
+        _dateFlow,
+        _mainCurrencyFlow
+    ) { budget, date, mainCurrency ->
+        val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
+        val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database, date)
+        val now = Date()
+        val budgetChanged = budget.balance?.compareTo(budgetBalance) != 0 && (now >= helper.dateStart && now <= helper.budgetDateEnd)
+        budget.balance = budgetBalance
+        if (budgetChanged || (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart)) {
+            budget.lastUpdate =
+                Calendar.getInstance(Locale.getDefault()).time
+            database.budgetDao.update(budget)
+            return@combine null
+        }
+        return@combine budget.toBudgetInfo(mainCurrency, date)
+    }
+        .filterNotNull()
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            BudgetInfoModel("", "", "", "", AmountSpend.Unknown, "", 0f, AmountLeft.Unknown, "")
+        )
+
+    val statistics = combine(
+        _budgetFlow
             .filter { it.balance != null }
             .distinctUntilChanged { old, new ->
                 old.balance != new.balance
@@ -101,103 +115,100 @@ class BudgetDetailsViewModel @Inject constructor(
                         && old.type == new.type
                         && old.startDate == new.startDate
                         && old.endDate == new.endDate
-            }
-            .combine(
-                database.currencyRepo.mainCurrency
-                    .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
-            ) { budget, currency ->
-                getStatistics(budget, currency)
-            }
-            .map { it.toImmutableList() }
+            },
+        _dateFlow,
+        _mainCurrencyFlow
+    ) { budget, date, mainCurrency ->
+        getStatistics(budget, mainCurrency, date).toImmutableList()
+    }
 
     private val _infoWithPeriodsFlow = MutableStateFlow<Pair<AmountLeft, String>?>(null)
-    val infoWithPeriods
-        get() = _infoWithPeriodsFlow.asStateFlow()
+    val infoWithPeriods = _infoWithPeriodsFlow.asStateFlow()
 
-    fun setBudgetId(value: UUID) = _budgetIdFlow.update { value }
-
-    val transactions = _budgetFlow
-            .map { (id, _, type, _, _, _, startDate, endDate) ->
-                val budgetTypeHelper = BudgetTypeHelper(type, startDate, endDate)
-                database.transactionDao.getTransactionsDetails(
-                    SimpleSQLiteQuery(
-                        getBudgetTransactionsQuery(id),
-                        arrayOf(
-                            DateTypeConverter.toString(budgetTypeHelper.dateStart),
-                            DateTypeConverter.toString(budgetTypeHelper.dateEnd),
-                            DateTypeConverter.toString(budgetTypeHelper.dateStart),
-                            DateTypeConverter.toString(budgetTypeHelper.dateEnd)
-                        )
+    val transactions = combine(_budgetFlow, _dateFlow) { budget, date ->
+        val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
+        database.transactionDao.getTransactionsDetails(
+            SimpleSQLiteQuery(
+                getBudgetTransactionsQuery(budget.id),
+                arrayOf(
+                    DateTypeConverter.toString(budgetTypeHelper.dateStart),
+                    DateTypeConverter.toString(budgetTypeHelper.dateEnd),
+                    DateTypeConverter.toString(budgetTypeHelper.dateStart),
+                    DateTypeConverter.toString(budgetTypeHelper.dateEnd)
+                )
+            )
+        )
+    }
+        .flatMapLatest { factory ->
+            val config = PagingConfig(
+                enablePlaceholders = false,
+                prefetchDistance = 50,
+                pageSize = 25,
+                initialLoadSize = 50
+            )
+            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
+                .map { pagingData ->
+                    val dateFormat = SimpleDateFormat(
+                        preferenceAccessor.dateFormat,
+                        Locale.getDefault()
                     )
-                )
-            }
-            .flatMapLatest { factory ->
-                val config = PagingConfig(
-                    enablePlaceholders = false,
-                    prefetchDistance = 50,
-                    pageSize = 25,
-                    initialLoadSize = 50
-                )
-                Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
-                    .map { pagingData ->
-                        val dateFormat = SimpleDateFormat(
-                            preferenceAccessor.dateFormat,
-                            Locale.getDefault()
+                    val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+                    val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
+                    val timeProvider: ((Date) -> String) =
+                        if (preferenceAccessor.showTime) { date ->
+                            timeFormat.format(date)
+                        } else { _ -> "" }
+                    val currentYear = YearMonth.now().year
+                    val yearProvider: ((LocalDate) -> Int?) = {
+                        val yearValue = it.year
+                        if (yearValue != currentYear)
+                            yearValue
+                        else
+                            null
+                    }
+                    val dayMonthProvider: ((Date) -> LocalDate) = {
+                        val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                            time = it
+                        }
+
+                        LocalDate.of(
+                            calendar[Calendar.YEAR],
+                            calendar[Calendar.MONTH] + 1,
+                            calendar[Calendar.DAY_OF_MONTH]
                         )
-                        val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-                        val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-                        val timeProvider: ((Date) -> String) =
-                            if (preferenceAccessor.showTime) { date ->
-                                timeFormat.format(date)
-                            } else { _ -> "" }
-                        val currentYear = YearMonth.now().year
-                        val yearProvider: ((LocalDate) -> Int?) = {
-                            val yearValue = it.year
-                            if (yearValue != currentYear)
-                                yearValue
+                    }
+                    val preserveDecimals = preferenceAccessor.preserveDecimals
+                    val fields = preferenceAccessor.transactionTemplateFields
+                    val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+                    val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+                    val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+                    val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+
+                    pagingData.map {
+                        it.currency.setPreserveDecimals(preserveDecimals)
+                        TransactionUiModel.DataUiModel.from(
+                            it,
+                            dayMonthProvider,
+                            yearProvider,
+                            dateProvider,
+                            timeProvider,
+                            hasReceiver = hasReceiverField,
+                            hasProject = hasProjectField,
+                            hasMemo = hasMemoField,
+                            hasTags = hasTagsField
+                        )
+                    }
+                        .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
+                            if (preferenceAccessor.groupTransactions
+                                && after != null
+                                && before?.date?.dayMonth != after.date.dayMonth
+                            )
+                                TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
                             else
                                 null
                         }
-                        val dayMonthProvider: ((Date) -> LocalDate) = {
-                            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                                time = it
-                            }
-
-                            LocalDate.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DAY_OF_MONTH])
-                        }
-                        val preserveDecimals = preferenceAccessor.preserveDecimals
-                        val fields = preferenceAccessor.transactionTemplateFields
-                        val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
-                        val hasProjectField = fields.contains(TransactionTemplateFields.Project)
-                        val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
-                        val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
-
-                        pagingData.map {
-                            it.currency.setPreserveDecimals(preserveDecimals)
-                            TransactionUiModel.DataUiModel.from(
-                                it,
-                                dayMonthProvider,
-                                yearProvider,
-                                dateProvider,
-                                timeProvider,
-                                memoProcessor,
-                                hasReceiver = hasReceiverField,
-                                hasProject = hasProjectField,
-                                hasMemo = hasMemoField,
-                                hasTags = hasTagsField
-                            )
-                        }
-                            .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
-                                if (preferenceAccessor.groupTransactions
-                                    && after != null
-                                    && before?.date?.dayMonth != after.date.dayMonth
-                                )
-                                    TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
-                                else
-                                    null
-                            }
-                    }
-            }
+                }
+        }
 
     private fun getBudgetTransactionsQuery(budgetId: UUID): String {
         val builder = StringBuilder()
@@ -347,9 +358,13 @@ class BudgetDetailsViewModel @Inject constructor(
             """
     }
 
-    private fun getStatistics(budget: Budget, currency: Currency): List<StatisticsModel> {
+    private fun getStatistics(
+        budget: Budget,
+        currency: Currency,
+        date: Date
+    ): List<StatisticsModel> {
         val periods: MutableList<StatisticsModel> = ArrayList()
-        val calendar = Calendar.getInstance(Locale.getDefault())
+        val calendar = Calendar.getInstance(Locale.getDefault()).apply { time = date }
         var totalAmount = BigDecimal.ZERO
         var totalDiff = BigDecimal.ZERO
         for (i in 0..2) {
@@ -453,7 +468,7 @@ class BudgetDetailsViewModel @Inject constructor(
         return periods
     }
 
-    private fun Budget.toBudgetInfo(currency: Currency): BudgetInfoModel {
+    private fun Budget.toBudgetInfo(currency: Currency, date: Date): BudgetInfoModel {
         val amount = limit.subtract(balance)
         val spendStatus: AmountSpend
         val leftStatus: AmountLeft
@@ -478,7 +493,7 @@ class BudgetDetailsViewModel @Inject constructor(
                 .abs()
                 .toFloat() else 0f
 
-        val periods = getBudgetPeriodTitle(this)
+        val periods = getBudgetPeriodTitle(this, date)
         return BudgetInfoModel(
             name = this.name,
             periodStart = periods.first,
@@ -492,8 +507,8 @@ class BudgetDetailsViewModel @Inject constructor(
         )
     }
 
-    private fun getBudgetPeriodTitle(budget: Budget): Pair<String, String?> {
-        val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+    private fun getBudgetPeriodTitle(budget: Budget, date: Date): Pair<String, String?> {
+        val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         if (budget.type === BudgetType.Weekly) {
             val sdf = SimpleDateFormat("EEEE", Locale.getDefault())
             return sdf.format(budgetTypeHelper.dateStart) to sdf.format(budgetTypeHelper.budgetDateEnd)
@@ -515,5 +530,39 @@ class BudgetDetailsViewModel @Inject constructor(
             }
         } else
             return "UNKNOWN" to null
+    }
+
+    fun prevPeriod() {
+        viewModelScope.launch {
+            val budget = _budgetFlow.first()
+            val date = _dateFlow.first()
+
+            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                time = date
+                when (budget.type) {
+                    BudgetType.Weekly -> add(Calendar.DATE, -7)
+                    BudgetType.Monthly -> add(Calendar.MONTH, -1)
+                    BudgetType.Yearly -> add(Calendar.YEAR, -1)
+                }
+            }
+            savedStateHandle["date"] = calendar.time
+        }
+    }
+
+    fun nextPeriod() {
+        viewModelScope.launch {
+            val budget = _budgetFlow.first()
+            val date = _dateFlow.first()
+
+            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                time = date
+                when (budget.type) {
+                    BudgetType.Weekly -> add(Calendar.DATE, 7)
+                    BudgetType.Monthly -> add(Calendar.MONTH, 1)
+                    BudgetType.Yearly -> add(Calendar.YEAR, 1)
+                }
+            }
+            savedStateHandle["date"] = calendar.time
+        }
     }
 }

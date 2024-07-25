@@ -1,0 +1,151 @@
+package ru.alexeystarchikov.moneywallet.map.application
+
+import android.util.Log
+import androidx.compose.runtime.Stable
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.sqlite.db.SimpleSQLiteQuery
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.map.TransactionInfo
+import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
+import ru.alexeystarchikov.moneywallet.map.domain.MapMode
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import java.text.SimpleDateFormat
+import java.util.Locale
+import javax.inject.Inject
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+@Stable
+class MapViewModel @Inject constructor(
+    private val database: MoneyWalletDatabase,
+    private val locationObserver: LocationObserver,
+    private val savedStateHandle: SavedStateHandle,
+    preferenceAccessor: TransactionPreferenceAccessor
+) : ViewModel() {
+    private val _locationData =
+        savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
+    private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
+    private val _requireLocation = savedStateHandle.getStateFlow("require-location", true)
+    private val _formatter = SimpleDateFormat(preferenceAccessor.dateFormat, Locale.getDefault())
+
+    val location = _locationData
+        .mapNotNull { it as? LocationData.Value }
+        .map { it.lat to it.lon }
+
+    fun gotLocation() = savedStateHandle.set("require-location", false)
+
+    fun setCanTrackLocation(value: Boolean) {
+        savedStateHandle["can-track-location"] = value
+        if (!value)
+            savedStateHandle["location-data"] = LocationData.NoLocation
+    }
+
+    private val mViewMode = MutableStateFlow(MapMode.Markers)
+    private val mBoundariesFlow = MutableSharedFlow<GeoBounds>(
+        replay = 1,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+
+    val mode = mViewMode.asStateFlow()
+    val data = mBoundariesFlow
+        .distinctUntilChanged()
+        .flatMapLatest {
+            getTransactions(
+                it.northEast.lat,
+                it.northEast.lon,
+                it.southWest.lat,
+                it.southWest.lon
+            )
+        }
+        .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
+
+    private fun getTransactions(
+        topLeftLat: Double,
+        topLeftLon: Double,
+        bottomRightLat: Double,
+        bottomRightLon: Double
+    ): Flow<List<TransactionInfo>> {
+        val query =
+            """
+                SELECT
+                    *
+                FROM `Transaction`
+                INNER JOIN TransactionLocation ON ParentTransactionTransactionID=TransactionID
+                WHERE
+                    TransactionLocation.Latitude>=?
+                    AND TransactionLocation.Latitude<=?
+                    AND TransactionLocation.Longitude>=?
+                    AND TransactionLocation.Longitude<=?
+                """.trimIndent()
+        return combine(
+            database.transactionDao
+                .getList(
+                    SimpleSQLiteQuery(
+                        query,
+                        arrayOf(bottomRightLat, topLeftLat, bottomRightLon, topLeftLon),
+                    )
+                ),
+            database.accountRepo.all,
+            database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }
+        ) { transactions, accounts, currencies ->
+            val accountCurrencyMap = accounts.associate { it.id to currencies[it.currencyId] }
+            Log.d("", "points for map ${transactions.size}")
+            transactions.map {
+                TransactionInfo(
+                    it.transaction.id,
+                    _formatter.format(it.transaction.date),
+                    (accountCurrencyMap[it.transaction.accountId] ?: Currency.UNKNOWN).amountToText(
+                        it.transaction.amount
+                    ),
+                    it.location.latitude,
+                    it.location.longitude
+                )
+            }
+        }
+    }
+
+    fun setBounds(bounds: GeoBounds) =
+        viewModelScope.launch { mBoundariesFlow.emit(bounds) }
+
+    fun viewMarkers() =
+        mViewMode.update { MapMode.Markers }
+
+    fun viewHeatmap() =
+        mViewMode.update { MapMode.Heatmap }
+
+    init {
+        viewModelScope.launch {
+            combine(_canTrackLocation, _requireLocation) { p1, p2 -> p1 && p2 }
+                .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
+                .filterNotNull()
+                .collect {
+                    savedStateHandle["location-data"] = LocationData.from(it)
+                }
+        }
+    }
+}

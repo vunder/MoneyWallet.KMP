@@ -36,13 +36,6 @@ class PurchaseServiceImpl : PurchaseService {
             @Body model: GooglePurchaseModel
         ): DataResponse<GooglePurchaseResponse>
 
-        @POST("purchase/amazon")
-        suspend fun amazonPurchase(
-            @Header("Store") store: String,
-            @Header("AuthHeader") authHeader: String,
-            @Body model: AmazonPurchaseModel
-        ): DataResponse<AmazonPurchaseResponse>
-
         @POST("purchase/rustore")
         suspend fun rustorePurchase(
             @Header("Store") store: String,
@@ -70,14 +63,6 @@ class PurchaseServiceImpl : PurchaseService {
     ): DataResponse<GooglePurchaseResponse> {
         Log.d(TAG, model.toString())
         return service.googlePurchase("google", authHeader, model)
-    }
-
-    override suspend fun amazonPurchase(
-        authHeader: String,
-        model: AmazonPurchaseModel
-    ): DataResponse<AmazonPurchaseResponse> {
-        Log.d(TAG, model.toString())
-        return service.amazonPurchase("amazon", authHeader, model)
     }
 
     override suspend fun rustorePurchase(
@@ -118,10 +103,6 @@ class PurchaseServiceImpl : PurchaseService {
                         )
                         "google" -> json.decodeFromString(
                             serializer<DataResponse<GooglePurchaseResponse>>(),
-                            responseJson
-                        )
-                        "amazon" -> json.decodeFromString(
-                            serializer<DataResponse<AmazonPurchaseResponse>>(),
                             responseJson
                         )
                         "rustore" -> json.decodeFromString(
