@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.map.presentation
 
+import android.location.Location
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +27,9 @@ import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberMarkerState
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.take
 import ru.alexeystarchikov.moneywallet.R
 
 @Composable
@@ -33,6 +38,7 @@ fun LocationSelectionDialog(
     lat: Double?,
     lon: Double?,
     isTempPosition: Boolean,
+    locationsFlow: Flow<Location?>,
     onConfirm: (Double, Double) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -65,19 +71,17 @@ fun LocationSelectionDialog(
         }
     }
 
-//    LaunchedEffect(Unit) {
-//        viewModel.location.collect {
-//            Log.d("", "got location $it")
-//            cameraPositionState.move(
-//                CameraUpdateFactory.newCameraPosition(
-//                    CameraPosition.fromLatLngZoom(
-//                        LatLng(it.first, it.second), 17f
-//                    )
-//                )
-//            )
-//            viewModel.gotLocation()
-//        }
-//    }
+    LaunchedEffect(Unit) {
+        locationsFlow.filterNotNull().take(1).collect {
+            cameraPositionState.move(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition.fromLatLngZoom(
+                        LatLng(it.latitude, it.longitude), 17f
+                    )
+                )
+            )
+        }
+    }
 
     var markerPosition by remember {
         mutableStateOf(

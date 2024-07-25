@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
+import android.location.Location
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
@@ -49,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTransferViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocationViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
@@ -900,11 +903,17 @@ fun NavGraphBuilder.transactionEditNavigation(
             null
         val temp = backStackEntry.arguments?.getBoolean("temp") ?: true
 
+        val locationsFlow = if (latitude == null)
+            hiltViewModel<CurrentLocationViewModel>(backStackEntry).locations
+        else
+            flowOf<Location?>()
+
         LocationSelectionDialog(
             modifier = Modifier.fillMaxSize(),
             lat = latitude,
             lon = longitude,
             temp,
+            locationsFlow,
             onConfirm = { lat, lon ->
                 val value = DoubleArray(2)
                 value[0] = lat
