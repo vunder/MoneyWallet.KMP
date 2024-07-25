@@ -60,12 +60,7 @@ fun LocationSelectionDialog(
         if (lat != null && lon != null) {
             move(
                 CameraUpdateFactory.newCameraPosition(
-                    CameraPosition.fromLatLngZoom(
-                        LatLng(
-                            lat,
-                            lon
-                        ), 17f
-                    )
+                    CameraPosition.fromLatLngZoom(LatLng(lat, lon), 17f)
                 )
             )
         }
@@ -85,10 +80,10 @@ fun LocationSelectionDialog(
 
     var markerPosition by remember {
         mutableStateOf(
-            if (lat != null && lon != null) LatLng(
-                lat,
-                lon
-            ) else null
+            if (lat != null && lon != null)
+                LatLng(lat, lon)
+            else
+                null
         )
     }
     val markerState = rememberMarkerState(position = LatLng(lat ?: 0.0, lon ?: 0.0))
