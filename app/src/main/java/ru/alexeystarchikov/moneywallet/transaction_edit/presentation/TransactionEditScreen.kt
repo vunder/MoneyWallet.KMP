@@ -135,6 +135,7 @@ fun TransactionEditScreen(
                             val dialog = LocationSelectionDialogFragmentBase.newInstance(
                                 latitude = transactionLatitude,
                                 longitude = transactionLongitude,
+                                temp = transactionLatitude == null && transactionLongitude == null
                             )
                             dialog.setOnLocationSelectionDialogListener { lt, ln ->
                                 viewModel.setManualLocation(lt, ln)
