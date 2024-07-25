@@ -1,6 +1,6 @@
 [versions]
 accompanist-permissions = "0.35.1-alpha"
-activity-ktx = "1.9.0"
+activity-ktx = "1.9.1"
 agconnect-apms = "1.6.2.300"
 agconnect-crash = "1.9.1.301"
 agp = "8.1.4"
@@ -21,12 +21,11 @@ core-ktx = "1.13.1"
 core-testing = "2.2.0"
 coroutines = "1.8.1"
 datastore-preferences = "1.1.1"
-desugar_jdk_libs = "2.0.4"
 dotmimsync = "1.0.5"
 exifinterface = "1.3.7"
 firebase-bom = "33.1.2"
 flow-bus = "1.1"
-fragment-ktx = "1.8.1"
+fragment-ktx = "1.8.2"
 glance = "1.1.0"
 google-app-update-ktx = "2.1.0"
 google-play-services-basement = "18.4.0"
@@ -51,7 +50,7 @@ kotlin-coroutines-okhttp = "1.0"
 kotlin-csv-jvm = "1.9.3"
 kotlin-ksp = "2.0.0-1.0.23"
 kotlinx-collections-immutable = "0.3.7"
-lifecycle = "2.8.3"
+lifecycle = "2.8.4"
 maps-compose = "6.1.0"
 material = "1.10.0"
 mockk = "1.13.11"
@@ -60,8 +59,8 @@ msal = "5.4.0"
 navigation-compose = "2.7.7"
 notification-hubs-android-sdk-fcm = "2.0.0"
 okhttp = "5.0.0-alpha.2"
-paging-compose = "3.3.0"
-paging-runtime-ktx = "3.3.0"
+paging-compose = "3.3.1"
+paging-runtime-ktx = "3.3.1"
 play-services-base = "18.5.0"
 play-services-maps = "19.0.0"
 preference-ktx = "1.2.1"
@@ -81,7 +80,7 @@ startup-runtime = "1.1.1"
 stickyheaders = "0.6.2"
 work-runtime-ktx = "2.9.0"
 yandex-authsdk = "3.1.0"
-material3-adaptive-navigation-suite-android = "1.3.0-beta04"
+material3-adaptive-navigation-suite-android = "1.3.0-beta05"
 
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist-permissions" }
@@ -119,7 +118,6 @@ constraintlayout = { module = "androidx.constraintlayout:constraintlayout", vers
 constraintlayout-solver = { module = "androidx.constraintlayout:constraintlayout-solver", version.ref = "constraintlayout-solver" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore-preferences" }
-desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
 dotmimsync = { module = "com.github.vunder:dotmimsync", version.ref = "dotmimsync" }
 exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
 flowbus = { module = "com.github.Kosert.FlowBus:FlowBus", version.ref = "flow-bus" }
