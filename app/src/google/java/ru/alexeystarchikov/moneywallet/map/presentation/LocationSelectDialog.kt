@@ -103,11 +103,11 @@ fun LocationSelectionDialog(
                     tempPosition = false
                 }
             ) {
-                if (markerPosition != null)
-                    Marker(
-                        state = markerState,
-                        alpha = if (tempPosition) .6f else 1f
-                    )
+                Marker(
+                    state = markerState,
+                    alpha = if (tempPosition) .6f else 1f,
+                    visible = markerPosition != null
+                )
             }
 
             Row(

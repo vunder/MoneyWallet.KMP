@@ -267,33 +267,24 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigate(PrefsScreen.TransactionsScreen.route + "?scrollTo=fns_login_key")
             },
             onChangeLocation = {
-                when (val location = transactionEditViewModel.getLocationData()) {
+                when (it) {
                     is LocationData.Value ->
                         navController.navigate(
                             TransactionEditScreen.TransactionLocation.select(
-                                location.lat,
-                                location.lon,
+                                it.lat,
+                                it.lon,
+                                // It is temporary only when creating a new transaction
                                 !transactionEditViewModel.editMode.value
                             )
                         )
 
                     is LocationData.ManualValue ->
                         navController.navigate(
-                            TransactionEditScreen.TransactionLocation.select(
-                                location.lat,
-                                location.lon,
-                                false
-                            )
+                            TransactionEditScreen.TransactionLocation.select(it.lat, it.lon, false)
                         )
 
                     else ->
-                        navController.navigate(
-                            TransactionEditScreen.TransactionLocation.select(
-                                null,
-                                null,
-                                true
-                            )
-                        )
+                        navController.navigate(TransactionEditScreen.TransactionLocation.select())
                 }
 
             },
@@ -899,8 +890,14 @@ fun NavGraphBuilder.transactionEditNavigation(
             }
         )
     ) { backStackEntry ->
-        val latitude = backStackEntry.arguments?.getDouble("latitude")
-        val longitude = backStackEntry.arguments?.getDouble("longitude")
+        val latitude = if (backStackEntry.arguments?.containsKey("latitude") == true)
+            backStackEntry.arguments?.getDouble("latitude")
+        else
+            null
+        val longitude = if (backStackEntry.arguments?.containsKey("latitude") == true)
+            backStackEntry.arguments?.getDouble("longitude")
+        else
+            null
         val temp = backStackEntry.arguments?.getBoolean("temp") ?: true
 
         LocationSelectionDialog(

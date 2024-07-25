@@ -244,7 +244,7 @@ sealed class TransactionEditScreen(val route: String) {
     data object TransactionLocation : TransactionEditScreen("transaction-location") {
         val routeTemplate = "$route?latitude={latitude}&longitude={longitude}&temp={temp}"
 
-        fun select(lat: Double?, lon: Double?, isTemp: Boolean) = buildString {
+        fun select(lat: Double? = null, lon: Double? = null, isTemp: Boolean = true) = buildString {
             append(route)
             if (lat != null && lon != null) {
                 append("?latitude=$lat&longitude=$lon&temp=$isTemp")
