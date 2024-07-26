@@ -16,16 +16,4 @@ class CurrencyConvertViewModelUnitTest {
         val internalMock = mockk<MoneyWalletDatabaseInternal>()
         mViewModel = CurrencyConvertViewModel(MoneyWalletDatabase(internalMock))
     }
-
-    @Test
-    fun round() {
-        val result = mViewModel!!.round(BigDecimal.valueOf(10.122422), 3)
-        Assertions.assertEquals("10.122", result.toString())
-    }
-
-    @Test
-    fun round_stripZeros() {
-        val result = mViewModel!!.round(BigDecimal.valueOf(10.1), 3)
-        Assertions.assertEquals("10.1", result.toString())
-    }
 }

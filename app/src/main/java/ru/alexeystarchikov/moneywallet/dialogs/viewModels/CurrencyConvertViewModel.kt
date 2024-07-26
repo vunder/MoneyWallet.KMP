@@ -11,10 +11,12 @@ import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.math.MathContext
-import java.util.*
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.abs
 
@@ -73,7 +75,7 @@ class CurrencyConvertViewModel @Inject constructor(
             mExchangeRate = BigDecimal.valueOf(rate1 / rate2)
             mRevertRate = false
         }
-        mExchangeRate = round(mExchangeRate!!, digits)
+        mExchangeRate = mExchangeRate!!.roundBy(digits)
         _exchangeRateTextFlow.update {
             String.format(
                 Locale.getDefault(),
@@ -88,7 +90,7 @@ class CurrencyConvertViewModel @Inject constructor(
                     mExchangeRate,
                     MathContext.DECIMAL128
                 ) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
-            destinationAmount = round(destinationAmount!!, mDestCurrency!!.digits)
+            destinationAmount = destinationAmount!!.roundBy(mDestCurrency!!.digits)
         }
         _destAmountFlow.update { destinationAmount }
     }
@@ -126,7 +128,7 @@ class CurrencyConvertViewModel @Inject constructor(
     private fun updateRate(rate: Double, raiseRate: Boolean) {
         if (abs(rate - mExchangeRate!!.toDouble()) > 1e-6) {
             mExchangeRate = BigDecimal.valueOf(rate)
-            mExchangeRate = round(mExchangeRate!!, mDestCurrency!!.digits * 2)
+            mExchangeRate = mExchangeRate!!.roundBy(mDestCurrency!!.digits * 2)
             if (raiseRate) {
                 _exchangeRateTextFlow.update {
                     String.format(
@@ -141,7 +143,7 @@ class CurrencyConvertViewModel @Inject constructor(
                     mExchangeRate,
                     MathContext.DECIMAL128
                 ) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
-            destAmount = round(destAmount!!, mDestCurrency!!.digits)
+            destAmount = destAmount!!.roundBy(mDestCurrency!!.digits)
             _destAmountFlow.update { destAmount }
         }
     }
@@ -180,7 +182,7 @@ class CurrencyConvertViewModel @Inject constructor(
                     mSourceAmount,
                     MathContext.DECIMAL128
                 ).abs()
-            mExchangeRate = round(mExchangeRate!!, mDestCurrency!!.digits * 2)
+            mExchangeRate = mExchangeRate!!.roundBy(mDestCurrency!!.digits * 2)
             _exchangeRateTextFlow.update {
                 String.format(
                     Locale.getDefault(),
@@ -192,7 +194,9 @@ class CurrencyConvertViewModel @Inject constructor(
     }
 
     fun sourceAmountText() = _sourceAmountFlow.map { it.abs().toString() }
-    val sourceCurrency = _sourceCurrencyIdFlow.filter { it.isNotEmpty() }.map { mDatabase.currencyDao[it]!! }
+    val sourceCurrency =
+        _sourceCurrencyIdFlow.filter { it.isNotEmpty() }.map { mDatabase.currencyDao[it]!! }
+
     fun currencyCode() = _currencyCodeFlow.asStateFlow()
     fun rateText() = _exchangeRateTextFlow.asStateFlow()
     fun rateCode() = _exchangeCodeFlow.asStateFlow()
@@ -207,10 +211,7 @@ class CurrencyConvertViewModel @Inject constructor(
             amount.abs().toFloat()
         )
     }
-    val destCurrency = _destCurrencyIdFlow.filter { it.isNotEmpty() }.map { mDatabase.currencyDao[it]!! }
 
-    fun round(value: BigDecimal, decimalPoints: Int): BigDecimal {
-        val scaled = value.scaleByPowerOfTen(decimalPoints).toLong()
-        return BigDecimal.valueOf(scaled).scaleByPowerOfTen(-decimalPoints).stripTrailingZeros()
-    }
+    val destCurrency =
+        _destCurrencyIdFlow.filter { it.isNotEmpty() }.map { mDatabase.currencyDao[it]!! }
 }

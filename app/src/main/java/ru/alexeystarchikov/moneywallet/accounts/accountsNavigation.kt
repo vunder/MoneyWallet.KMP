@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.accounts.presentation.details.accountDeta
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountEditScreen
 import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupEditScreen
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
@@ -67,7 +68,7 @@ fun NavGraphBuilder.accountsNavigation(
             val currency by viewModel.currency.collectAsState()
 
             amountViewModel.setup(
-                amountDialogValue!!.round(MathContext(currency.digits * 2)),
+                amountDialogValue!!.roundBy(currency.digits * 2),
                 currency.id,
                 false,
                 NegativeSignUsage.DontCare
