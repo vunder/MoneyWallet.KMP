@@ -32,6 +32,15 @@ abstract class BudgetDao {
         addBudgetReceiver(budgetReceiver)
     }
 
+    fun addTag(budgetId: UUID, tag: String) =
+        addTagInternal(UUID.randomUUID(), budgetId, tag)
+
+    @Query("DELETE FROM BudgetTag WHERE ParentBudgetId=:budgetId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
+    abstract fun removeTag(budgetId: UUID, tag: String)
+
+    @Query("INSERT INTO BudgetTag (Id, ParentBudgetId, TagId) VALUES(:id, :budgetId, (SELECT Id FROM Tags WHERE Name=:tag))")
+    protected abstract fun addTagInternal(id: UUID, budgetId: UUID, tag: String)
+
     @Insert
     protected abstract fun addBudget(budget: Budget)
 
@@ -46,6 +55,9 @@ abstract class BudgetDao {
 
     @Insert
     protected abstract fun addBudgetReceiver(budgetReceiver: BudgetReceiver)
+
+    @Insert
+    protected abstract fun addBudgetTag(budgetTag: BudgetTag)
 
     @Update
     abstract fun update(budget: Budget)
@@ -82,6 +94,9 @@ abstract class BudgetDao {
 
     @Query("SELECT COUNT(*)>0 FROM BudgetReceiver WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId AND BudgetReceiver.ReceiverReceiverID IS NULL")
     abstract fun hasNullReceiver(budgetId: UUID): Boolean
+
+    @Query("SELECT Tags.Name FROM BudgetTag INNER JOIN Tags ON Tags.Id=BudgetTag.TagId WHERE BudgetTag.ParentBudgetId=:budgetId")
+    abstract fun getTags(budgetId: UUID): List<String>
 
     @Query("DELETE FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId AND CategoryCategoryID=:categoryId")
     abstract fun removeCategory(budgetId: UUID, categoryId: UUID)

@@ -20,8 +20,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.BudgetType
+import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -42,7 +45,11 @@ fun BudgetEditContent(
     accounts: String,
     onAccountsClick: () -> Unit,
     receivers: String,
-    onReceiversClick: () -> Unit
+    onReceiversClick: () -> Unit,
+    tags: ImmutableList<String>,
+    allTags: ImmutableList<String>,
+    onAddTag: (String) -> Unit,
+    onRemoveTag: (String) -> Unit
 ) {
     val scrollState = rememberScrollState()
     Column(
@@ -164,6 +171,16 @@ fun BudgetEditContent(
                 overflow = TextOverflow.Ellipsis
             )
         }
+
+//        Spacer(Modifier.size(8.dp))
+
+        TagsComponent(
+            modifier = Modifier.fillMaxWidth(),
+            tags = tags,
+            allTags = allTags,
+            onAddTag = onAddTag,
+            onRemoveTag = onRemoveTag
+        )
     }
 }
 
@@ -187,7 +204,11 @@ private fun PreviewBudgetEditContent() {
             accounts = "",
             onAccountsClick = {},
             receivers = "",
-            onReceiversClick = {}
+            onReceiversClick = {},
+            tags = persistentListOf("111", "aaa", "ccc"),
+            allTags = persistentListOf(),
+            onAddTag = {},
+            onRemoveTag = {}
         )
     }
 }

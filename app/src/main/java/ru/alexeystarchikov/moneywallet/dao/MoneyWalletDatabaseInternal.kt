@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration17
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration18
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration19
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration2
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration20
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
@@ -47,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.models.BudgetAccount
 import ru.alexeystarchikov.moneywallet.models.BudgetCategory
 import ru.alexeystarchikov.moneywallet.models.BudgetProject
 import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
+import ru.alexeystarchikov.moneywallet.models.BudgetTag
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
@@ -72,7 +74,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.random.Random
 
-const val DB_VERSION = 19
+const val DB_VERSION = 20
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -91,7 +93,8 @@ val ALL_MIGRATIONS = arrayOf(
     Migration16.MIGRATION,
     Migration17.MIGRATION,
     Migration18.MIGRATION,
-    Migration19.MIGRATION
+    Migration19.MIGRATION,
+    Migration20.MIGRATION
 )
 
 @Database(
@@ -102,7 +105,7 @@ val ALL_MIGRATIONS = arrayOf(
         HistoryScheduledTransaction::class, Option::class, Project::class, Receiver::class,
         ScheduledSplit::class, ScheduledTransaction::class, Split::class, Transaction::class,
         TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
-        TagTransaction::class,
+        TagTransaction::class, BudgetTag::class,
         IdReference::class
     ],
     version = DB_VERSION

@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.models.BudgetCategory
 import ru.alexeystarchikov.moneywallet.models.BudgetProject
 import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
 import ru.alexeystarchikov.moneywallet.models.BudgetType
+import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
 import java.text.DateFormatSymbols
@@ -58,12 +59,12 @@ class BudgetEditViewModel @Inject constructor(
     fun setType(value: BudgetType) {
         savedStateHandle["type"] = value
         if (savedStateHandle.contains("date-start") || savedStateHandle.contains("date-end")) {
-            val startValue = when(type.value) {
+            val startValue = when (type.value) {
                 BudgetType.Weekly -> min(max(1, dateStart.value), 7)
                 BudgetType.Monthly -> min(max(1, dateStart.value), 31)
                 BudgetType.Yearly -> min(max(1, dateStart.value), 12)
             }
-            val endValue = when(type.value) {
+            val endValue = when (type.value) {
                 BudgetType.Weekly -> min(max(1, dateEnd.value), 7)
                 BudgetType.Monthly -> min(max(1, dateEnd.value), 31)
                 BudgetType.Yearly -> min(max(1, dateEnd.value), 12)
@@ -71,6 +72,7 @@ class BudgetEditViewModel @Inject constructor(
             setDateRange(startValue, endValue)
         }
     }
+
     val limit = savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
     fun getLimit(): BigDecimal = savedStateHandle.get<BigDecimal>("limit") ?: BigDecimal.ZERO
     fun setLimit(value: BigDecimal) = savedStateHandle.set("limit", value)
@@ -242,6 +244,18 @@ class BudgetEditViewModel @Inject constructor(
         }
     }
 
+    private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
+    val tags = _tags.map { it.toImmutableList() }
+    val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
+
+    fun addTag(value: String) {
+        savedStateHandle["tags"] = _tags.value + listOf(value)
+    }
+
+    fun removeTag(value: String) {
+        savedStateHandle["tags"] = _tags.value - setOf(value)
+    }
+
     fun save() {
         var needsUpdate: Boolean
         val budget = if (_budgetIdFlow.value.isEmpty())
@@ -284,6 +298,7 @@ class BudgetEditViewModel @Inject constructor(
             if (this.getNullReceiver()) {
                 database.budgetDao.add(BudgetReceiver(budgetId = budget.id, receiverId = null))
             }
+
             needsUpdate = true
         } else {
             needsUpdate = database.budgetDao[budget.id]!!.type !== budget.type
@@ -379,12 +394,34 @@ class BudgetEditViewModel @Inject constructor(
                 database.budgetDao.add(BudgetReceiver(budgetId = budget.id, receiverId = null))
             }
         }
+
+        processTags(budget.id)
+
         if (needsUpdate) {
             budget.balance = BudgetBalanceHelper.getBudgetBalance(budget, database, Date())
             budget.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
             database.budgetDao.update(budget)
         }
         GlobalBus.post(DataChangeNotification("Budget", budget))
+    }
+
+    private fun processTags(budgetId: UUID) {
+        val tagsToSave: Set<String> = HashSet(_tags.value)
+        val currentTags = database.budgetDao.getTags(budgetId)
+        //Removing tags
+        for (tag in currentTags) {
+            if (!tagsToSave.contains(tag)) {
+                database.budgetDao.removeTag(budgetId, tag)
+            }
+        }
+        //Adding new tags
+        val allTags = database.tagDao.allTags
+        for (tag in tagsToSave) {
+            if (!currentTags.contains(tag)) {
+                if (!allTags.contains(tag)) database.tagDao.add(Tag(tag))
+                database.budgetDao.addTag(budgetId, tag)
+            }
+        }
     }
 
     init {
@@ -402,6 +439,7 @@ class BudgetEditViewModel @Inject constructor(
                 setSelectedAccounts(accountIds)
                 val receiverIds = database.budgetDao.getReceivers(it).map { i -> i?.id }
                 setSelectedReceivers(receiverIds.contains(null), receiverIds.filterNotNull())
+                savedStateHandle["tags"] = database.budgetDao.getTags(it)
             }
         }
     }
