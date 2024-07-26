@@ -77,8 +77,9 @@ fun MainNavigation(
             LaunchedEffect(Unit) {
                 val e = EventsReceiver()
                 navController.currentBackStackEntryFlow.collect {
+                    Log.d("main-navigation", "currentBackStackEntryFlow=$it")
                     if (it.destination.route == "main") {
-                        Log.d("", "subscribe")
+                        Log.d("main-navigation", "subscribe")
                         e.subscribe<ReceiptInfo.Success> { r ->
                             GlobalBus.dropEvent(r.javaClass)
                             delay(300)
