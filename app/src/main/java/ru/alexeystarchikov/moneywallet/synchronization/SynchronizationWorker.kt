@@ -610,6 +610,7 @@ class SynchronizationWorker @AssistedInject constructor(
                                 || args.tableChangesApplied.tableName == "BudgetProject"
                                 || args.tableChangesApplied.tableName == "BudgetCategory"
                                 || args.tableChangesApplied.tableName == "BudgetReceiver"
+                                || args.tableChangesApplied.tableName == "BudgetTag"
                         schedulesUpdated = schedulesUpdated
                                 || args.tableChangesApplied.tableName == "ScheduledTransaction"
                                 || args.tableChangesApplied.tableName == "ScheduledSplit"
