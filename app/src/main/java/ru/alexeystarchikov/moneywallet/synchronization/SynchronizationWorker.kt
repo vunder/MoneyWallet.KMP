@@ -620,6 +620,11 @@ class SynchronizationWorker @AssistedInject constructor(
             val agent =
                 SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
 //                    localOrchestrator.onMigrating { args -> args.cancel = true }
+                    localOrchestrator.provision(
+                        localOrchestrator.getSchema(),
+                        EnumSet.of(SyncProvision.TrackingTable),
+                        progress = null
+                    )
                     localOrchestrator.onTableChangesApplied { args ->
                         Log.d(
                             "sync",
