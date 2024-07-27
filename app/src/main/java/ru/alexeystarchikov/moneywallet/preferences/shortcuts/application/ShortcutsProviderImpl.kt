@@ -23,8 +23,8 @@ import javax.inject.Inject
 class ShortcutsProviderImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : ShortcutsProvider {
-    override fun shortcutsSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1
-    override fun pinningSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+    override fun shortcutsSupported(): Boolean = true
+    override fun pinningSupported(): Boolean = true
 
     override fun getShortcuts(): List<ShortcutsInfo> =
         if (shortcutsSupported()) {
@@ -144,7 +144,6 @@ class ShortcutsProviderImpl @Inject constructor(
             shortcutManager.disableShortcuts(listOf(id))
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     private fun pinShortcut(shortcutManager: ShortcutManager, info: ShortcutInfo) {
         if (!shortcutManager.isRequestPinShortcutSupported)
             return
@@ -159,7 +158,6 @@ class ShortcutsProviderImpl @Inject constructor(
         shortcutManager.requestPinShortcut(info, successCallback.intentSender)
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.N_MR1)
     fun transactionToShortcut(
         context: Context,
         id: String,

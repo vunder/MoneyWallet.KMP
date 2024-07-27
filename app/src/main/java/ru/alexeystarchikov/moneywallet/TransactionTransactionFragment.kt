@@ -5,13 +5,20 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.DialogInterface
 import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.text.format.DateFormat
 import android.util.Log
-import android.view.*
-import android.widget.*
+import android.view.KeyEvent
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
@@ -25,11 +32,25 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.databinding.FragmentTransactionTransactionBinding
-import ru.alexeystarchikov.moneywallet.dialogs.*
+import ru.alexeystarchikov.moneywallet.dialogs.AccountSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.AmountDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment
 import ru.alexeystarchikov.moneywallet.dialogs.CategorySelectionDialogFragment.CategorySelectionDialogListener
+import ru.alexeystarchikov.moneywallet.dialogs.ProjectSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.ReceiverSelectionDialogFragment
+import ru.alexeystarchikov.moneywallet.dialogs.TransactionFieldsReorderDialogFragment
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -41,7 +62,9 @@ import java.math.BigDecimal
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 
 class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
@@ -393,16 +416,14 @@ class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
         calendar.time = viewModel.date
         var millis = viewModel.date.time
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val local = LocalDateTime.of(
-                calendar[Calendar.YEAR],
-                calendar[Calendar.MONTH] + 1,
-                calendar[Calendar.DATE],
-                0,
-                0
-            )
-            millis = local.atZone(ZoneId.ofOffset("UTC", ZoneOffset.UTC)).toInstant().toEpochMilli()
-        }
+        val local = LocalDateTime.of(
+            calendar[Calendar.YEAR],
+            calendar[Calendar.MONTH] + 1,
+            calendar[Calendar.DATE],
+            0,
+            0
+        )
+        millis = local.atZone(ZoneId.ofOffset("UTC", ZoneOffset.UTC)).toInstant().toEpochMilli()
 
         MaterialDatePicker.Builder.datePicker()
             .setInputMode(MaterialDatePicker.INPUT_MODE_CALENDAR)

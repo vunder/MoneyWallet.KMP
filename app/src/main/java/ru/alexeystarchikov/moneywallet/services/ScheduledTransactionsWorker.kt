@@ -316,7 +316,6 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val name = getString(R.string.notifications_schedule_execution_channel_name)
             val descriptionText =
                 getString(R.string.notifications_schedule_execution_channel_description)
@@ -328,7 +327,6 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
             val notificationManager =
                 applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(channel)
-        }
     }
 
     private fun isTimeForScheduledNotification(

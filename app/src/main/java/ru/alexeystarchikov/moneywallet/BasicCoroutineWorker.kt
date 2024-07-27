@@ -44,10 +44,7 @@ abstract class BasicCoroutineWorker(
         channelId: String,
         groupId: String = ""
     ): Notification.Builder {
-        val builder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            Notification.Builder(applicationContext, channelId)
-        else
-            Notification.Builder(applicationContext))
+        val builder = Notification.Builder(applicationContext, channelId)
         if (groupId.isNotBlank())
             builder.setGroup(groupId)
 

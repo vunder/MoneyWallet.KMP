@@ -202,24 +202,18 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
             } catch (error: Exception) {
                 CrashesHelper.logError(error, "MoneyWalletDatabaseInternal.createInstance")
 
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    val name = context.getString(R.string.notifications_db_error_channel_name)
-                    val descriptionText =
-                        context.getString(R.string.notifications_db_error_channel_description)
-                    val importance = NotificationManager.IMPORTANCE_DEFAULT
-                    val channel = NotificationChannel(CHANNEL_ID, name, importance)
-                    channel.setShowBadge(false)
-                    channel.description = descriptionText
-                    // Register the channel with the system
-                    val notificationManager =
-                        context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                    notificationManager.createNotificationChannel(channel)
-                }
-                val notificationBuilder = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                    Notification.Builder(context, CHANNEL_ID)
-                else Notification.Builder(context))
-                    .setSmallIcon(R.drawable.ic_stat_tile)
-                notificationBuilder
+                val name = context.getString(R.string.notifications_db_error_channel_name)
+                val descriptionText =
+                    context.getString(R.string.notifications_db_error_channel_description)
+                val importance = NotificationManager.IMPORTANCE_DEFAULT
+                val channel = NotificationChannel(CHANNEL_ID, name, importance)
+                channel.setShowBadge(false)
+                channel.description = descriptionText
+                // Register the channel with the system
+                val notificationManager =
+                    context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                notificationManager.createNotificationChannel(channel)
+                val notificationBuilder = Notification.Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_stat_tile)
                     .setContentTitle(context.getString(R.string.notifications_db_error_load_title))
 
@@ -257,7 +251,10 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     }
 
                     val notificationId = Random.nextInt()
-                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://prefs/database_preferences?scrollTo=saved_backups&notificationId=$notificationId")).apply {
+                    val intent = Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("mwapp://prefs/database_preferences?scrollTo=saved_backups&notificationId=$notificationId")
+                    ).apply {
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK
                     }
                     val contentIntent = PendingIntent.getActivity(

@@ -119,26 +119,25 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
                 helper.execSQL("VACUUM;")
             finishWithSuccess(wdb, work, "db-maintenance", "DB is OK")
             if (inputData.getBoolean(IS_MANUAL_LAUNCH, false)
-                && !inputData.getBoolean(SUPPRESS_SUCCESS_NOTIFICATION, false))
+                && !inputData.getBoolean(SUPPRESS_SUCCESS_NOTIFICATION, false)
+            )
                 notifySuccessCheck()
         }
         return Result.success(resultData)
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = getString(R.string.notifications_database_check_channel_name)
-            val descriptionText =
-                getString(R.string.notifications_database_check_channel_description)
-            val importance = NotificationManager.IMPORTANCE_HIGH
-            val channel = NotificationChannel(CHANNEL_ID, name, importance)
-            channel.setShowBadge(false)
-            channel.description = descriptionText
-            // Register the channel with the system
-            val notificationManager =
-                applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
-        }
+        val name = getString(R.string.notifications_database_check_channel_name)
+        val descriptionText =
+            getString(R.string.notifications_database_check_channel_description)
+        val importance = NotificationManager.IMPORTANCE_HIGH
+        val channel = NotificationChannel(CHANNEL_ID, name, importance)
+        channel.setShowBadge(false)
+        channel.description = descriptionText
+        // Register the channel with the system
+        val notificationManager =
+            applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
     }
 
     private fun integrityCheck(helper: SupportSQLiteDatabase, wdb: WorkDatabase, work: Work) {
@@ -245,7 +244,10 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             .use { cursor ->
                 while (cursor.moveToNext()) {
                     val id = cursor.getUUID(1)!!
-                    val activityIntent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(id)}"))
+                    val activityIntent = Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(id)}")
+                    )
                     // Using different requestCode to avoid the same intent for all notifications
                     // Other way - set different action for activityIntent
                     // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
@@ -505,7 +507,10 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             ) != PackageManager.PERMISSION_GRANTED
         ) return
 
-        val activityIntent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(transaction.id)}"))
+        val activityIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(transaction.id)}")
+        )
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
@@ -545,7 +550,10 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             ) != PackageManager.PERMISSION_GRANTED
         ) return
 
-        val activityIntent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(transaction.id)}"))
+        val activityIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(transaction.id)}")
+        )
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83

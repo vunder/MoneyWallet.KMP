@@ -9,14 +9,25 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.hilt.work.HiltWorker
-import androidx.work.*
-import com.mimetis.dotmim.sync.*
+import androidx.work.Constraints
+import androidx.work.Data
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
+import androidx.work.PeriodicWorkRequest
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import com.mimetis.dotmim.sync.Progress
+import com.mimetis.dotmim.sync.SyncAgent
+import com.mimetis.dotmim.sync.SyncOptions
+import com.mimetis.dotmim.sync.SyncResult
 import com.mimetis.dotmim.sync.args.ProgressArgs
 import com.mimetis.dotmim.sync.args.onApplyChangesFailed
 import com.mimetis.dotmim.sync.args.onTableChangesApplied
@@ -28,13 +39,21 @@ import com.mimetis.dotmim.sync.serialization.Converter
 import com.mimetis.dotmim.sync.set.SyncRow
 import com.mimetis.dotmim.sync.setup.SyncSetup
 import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
+import com.mimetis.dotmim.sync.utcNow
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
@@ -44,11 +63,17 @@ import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.AppHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
+import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
@@ -64,7 +89,9 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncServic
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.util.*
+import java.util.Date
+import java.util.EnumSet
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
 import kotlin.math.pow
@@ -767,31 +794,29 @@ class SynchronizationWorker @AssistedInject constructor(
     }
 
     private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = getString(R.string.notifications_sync_channel_name)
-            val descriptionText = getString(R.string.notifications_sync_channel_description)
-            val importance = NotificationManager.IMPORTANCE_MIN
-            val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
-                setShowBadge(false)
-                description = descriptionText
-            }
-            // Register the channel with the system
-            val notificationManager =
-                applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
-
-            // Important messages channel
-            notificationManager.createNotificationChannel(
-                NotificationChannel(
-                    IMPORTANT_CHANNEL_ID,
-                    getString(R.string.notifications_sync_important_channel_name),
-                    NotificationManager.IMPORTANCE_DEFAULT
-                ).apply {
-                    description =
-                        getString(R.string.notifications_sync_important_channel_description)
-                }
-            )
+        val name = getString(R.string.notifications_sync_channel_name)
+        val descriptionText = getString(R.string.notifications_sync_channel_description)
+        val importance = NotificationManager.IMPORTANCE_MIN
+        val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
+            setShowBadge(false)
+            description = descriptionText
         }
+        // Register the channel with the system
+        val notificationManager =
+            applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
+
+        // Important messages channel
+        notificationManager.createNotificationChannel(
+            NotificationChannel(
+                IMPORTANT_CHANNEL_ID,
+                getString(R.string.notifications_sync_important_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description =
+                    getString(R.string.notifications_sync_important_channel_description)
+            }
+        )
     }
 
     private suspend fun updateNotification(messageId: Int, subId: Int = 0) {
@@ -972,7 +997,10 @@ class SynchronizationWorker @AssistedInject constructor(
         )
 
         val purchaseIntent =
-            Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://prefs/sync_preferences?action=ResetLicense&notificationId=$notificationId")).apply {
+            Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("mwapp://prefs/sync_preferences?action=ResetLicense&notificationId=$notificationId")
+            ).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
         // Create the TaskStackBuilder and add the intent, which inflates the back stack

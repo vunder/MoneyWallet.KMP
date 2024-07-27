@@ -4,9 +4,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -100,7 +98,7 @@ fun ScheduledTransactionsComponent(
         name = stringResource(id = R.string.notifications_schedule_execution_channel_name),
         description = if (channel == null) stringResource(id = R.string.prefs_notifications_specific_never_show) else null,
         state = remember { mutableStateOf(channel != null) },
-        enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,
+        enabled = channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,
         onClick = { }
     )
 }
@@ -113,7 +111,7 @@ fun DatabaseBackupComponent(
         name = stringResource(id = R.string.notifications_backup_channel_name),
         description = if (channel == null) stringResource(id = R.string.prefs_notifications_specific_never_show) else null,
         state = remember { mutableStateOf(channel != null) },
-        enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,
+        enabled = channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,
         onClick = { }
     )
 }
@@ -126,7 +124,7 @@ fun SynchronizationComponent(
         name = stringResource(id = R.string.notifications_sync_channel_name),
         description = if (channel == null) stringResource(id = R.string.prefs_notifications_specific_never_show) else null,
         state = remember { mutableStateOf(channel != null) },
-        enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,
+        enabled = channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,
         onClick = { }
     )
 }
@@ -139,7 +137,7 @@ fun DatabaseCheckComponent(
         name = stringResource(id = R.string.notifications_database_check_channel_name),
         description = if (channel == null) stringResource(id = R.string.prefs_notifications_specific_never_show) else null,
         state = remember { mutableStateOf(channel != null) },
-        enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,
+        enabled = channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,
         onClick = { }
     )
 }
@@ -152,7 +150,7 @@ fun DatabaseErrorsComponent(
         name = stringResource(id = R.string.notifications_db_error_channel_name),
         description = if (channel == null) stringResource(id = R.string.prefs_notifications_specific_never_show) else null,
         state = remember { mutableStateOf(channel != null) },
-        enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,
+        enabled = channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,
         onClick = { }
     )
 }
@@ -168,7 +166,6 @@ private fun PreviewNotificationsComponent() {
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Preview
 @Composable
 private fun PreviewScheduledTransactionsComponent() {
@@ -179,7 +176,6 @@ private fun PreviewScheduledTransactionsComponent() {
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Preview
 @Composable
 private fun PreviewDatabaseBackupComponent() {
@@ -190,7 +186,6 @@ private fun PreviewDatabaseBackupComponent() {
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Preview
 @Composable
 private fun PreviewSynchronizationComponent() {
