@@ -1,10 +1,8 @@
 package ru.alexeystarchikov.moneywallet.appAbout
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,11 +25,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -105,18 +106,17 @@ fun AppAboutContent(
                         horizontalAlignment = Alignment.CenterHorizontally
                     )
                     {
+                        val localClipboardManager = LocalClipboardManager.current
                         Column(
                             modifier = Modifier
-                                .clickable {
-                                    // copy to clipboard
-                                    (localContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                                        .setPrimaryClip(
-                                            ClipData.newPlainText(
-                                                "version",
-                                                BuildConfig.VERSION_NAME
-                                            )
-                                        )
-                                },
+                                .clickable(
+                                    indication = null,
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    onClick = {
+                                        // copy to clipboard
+                                        localClipboardManager.setText(AnnotatedString(BuildConfig.VERSION_NAME))
+                                    }
+                                ),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
