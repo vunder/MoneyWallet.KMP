@@ -210,6 +210,7 @@ fun TransactionEditScreen(
         floatingActionButton = {
             val coroutineScope = rememberCoroutineScope()
             val localContext = LocalContext.current
+            val saving = remember { mutableStateOf(false) }
 
             FloatingActionButton(onClick = {
                 if (viewModel.splitsSum.value !is SplitSumAmount.Normal) {
@@ -232,7 +233,8 @@ fun TransactionEditScreen(
                     }
                 } else if (viewModel.isCurrencyTransfer) {
                     onCurrencyTransfer()
-                } else {
+                } else if (!saving.value) {
+                    saving.value = true
                     viewModel.save()
                     coroutineScope.launch {
                         delay(50)
