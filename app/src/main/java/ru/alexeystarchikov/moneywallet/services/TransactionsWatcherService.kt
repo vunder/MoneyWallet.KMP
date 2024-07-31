@@ -29,14 +29,14 @@ import java.util.Date
 import java.util.Locale
 
 class TransactionsWatcherService(
-    private val mDatabase: MoneyWalletDatabase,
+    private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage
 ) {
-    private var mEventsReceiver = EventsReceiver()
+    private var _eventsReceiver = EventsReceiver()
 
     fun destroy() {
-        mEventsReceiver.unsubscribe()
+        _eventsReceiver.unsubscribe()
     }
 
     private suspend fun onTransactionNotification(pair: TransactionNotificationPair) {
@@ -82,15 +82,15 @@ class TransactionsWatcherService(
         negative: Boolean
     ) {
         if (transaction!!.Amount!!.compareTo(BigDecimal.ZERO) == 0 ||
-            !mDatabase.accountDao.isConsidered(transaction.Account!!.id)
+            !database.accountDao.isConsidered(transaction.Account!!.id)
         ) {
             return
         }
         var amount = transaction.Amount ?: BigDecimal.ZERO
         val currency =
-            mDatabase.currencyDao.getForAccount(transaction.Account!!.id) ?: Currency.UNKNOWN
+            database.currencyDao.getForAccount(transaction.Account!!.id) ?: Currency.UNKNOWN
         if (!currency.isMain) {
-            val cursor = mDatabase.query(
+            val cursor = database.query(
                 SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"),
                 arrayOf(DateTypeConverter.toString(transaction.Date), currency.id.asString())
             )
@@ -180,23 +180,23 @@ class TransactionsWatcherService(
         ) {
             return
         }
-        val budgets = mDatabase.budgetDao.all
+        val budgets = database.budgetDao.all
         for (budget in budgets) {
             val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
             if (notification.Transaction!!.Date!! >= budgetTypeHelper.dateStart &&
                 notification.Transaction!!.Date!! < budgetTypeHelper.dateEnd
             ) {
-                val categories = mDatabase.budgetDao.getCategories(budget.id)
-                val accounts = mDatabase.budgetDao.getAccounts(budget.id)
-                val projects = mDatabase.budgetDao.getProjects(budget.id).toMutableList()
-                if (mDatabase.budgetDao.hasNullProject(budget.id) && !projects.contains(null)) {
+                val categories = database.budgetDao.getCategories(budget.id)
+                val accounts = database.budgetDao.getAccounts(budget.id)
+                val projects = database.budgetDao.getProjects(budget.id).toMutableList()
+                if (database.budgetDao.hasNullProject(budget.id) && !projects.contains(null)) {
                     projects.add(null)
                 }
-                val receivers = mDatabase.budgetDao.getReceivers(budget.id).toMutableList()
-                if (mDatabase.budgetDao.hasNullReceiver(budget.id) && !receivers.contains(null)) {
+                val receivers = database.budgetDao.getReceivers(budget.id).toMutableList()
+                if (database.budgetDao.hasNullReceiver(budget.id) && !receivers.contains(null)) {
                     receivers.add(null)
                 }
-                val tags = mDatabase.budgetDao.getTags(budget.id)
+                val tags = database.budgetDao.getTags(budget.id)
                 doProcessTransactionForBudgets(
                     budget, notification.Transaction, categories, accounts,
                     projects, receivers, tags, negative
@@ -242,11 +242,11 @@ class TransactionsWatcherService(
         var balance = budget.balance
         val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
         if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart > budget.lastUpdate || budgetTypeHelper.dateEnd <= budget.lastUpdate) {
-            balance = BudgetBalanceHelper.getBudgetBalance(budget, mDatabase, Date())
+            balance = BudgetBalanceHelper.getBudgetBalance(budget, database, Date())
         }
-        val currency = mDatabase.currencyDao[transaction.Account!!.currencyId]!!
+        val currency = database.currencyDao[transaction.Account!!.currencyId]!!
         var rate = BigDecimal.ONE
-        mDatabase.query(
+        database.query(
             SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"),
             arrayOf(currency.id.asString())
         ).use { cursor ->
@@ -276,11 +276,11 @@ class TransactionsWatcherService(
         if (budget.balance == null || budget.balance!!.compareTo(balance) != 0) {
             budget.balance = balance
             budget.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
-            mDatabase.budgetDao.update(budget)
+            database.budgetDao.update(budget)
         }
     }
 
     init {
-        mEventsReceiver.subscribe<TransactionNotificationPair> { onTransactionNotification(it) }
+        _eventsReceiver.subscribe<TransactionNotificationPair> { onTransactionNotification(it) }
     }
 }
