@@ -1,11 +1,14 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -37,13 +40,21 @@ class TransactionsWatcherService(
     }
 
     private suspend fun onTransactionNotification(pair: TransactionNotificationPair) {
-        if (pair.first != null) {
-            processTransactionForReview(pair.first, true)
-            processTransactionForBudgets(pair.first, true)
-        }
-        if (pair.second != null) {
-            processTransactionForReview(pair.second, false)
-            processTransactionForBudgets(pair.second, false)
+        try {
+            if (pair.first != null) {
+                processTransactionForReview(pair.first, true)
+                processTransactionForBudgets(pair.first, true)
+            }
+            if (pair.second != null) {
+                processTransactionForReview(pair.second, false)
+                processTransactionForBudgets(pair.second, false)
+            }
+        } catch (ex: Throwable) {
+            CrashesHelper.logError(
+                ex,
+                "onTransactionNotification",
+                mutableMapOf("pair" to Json.encodeToString(pair))
+            )
         }
     }
 
@@ -223,7 +234,9 @@ class TransactionsWatcherService(
         if (receivers.isNotEmpty() && !receivers.contains(transaction.Receiver)) {
             return
         }
-        if (tags.isNotEmpty() && transaction.Tags?.isNotEmpty() != true && tags.intersect(transaction.Tags!!).isNotEmpty()) {
+        if (tags.isNotEmpty() && transaction.Tags != null && tags.intersect(transaction.Tags!!)
+                .isNotEmpty()
+        ) {
             return
         }
         var balance = budget.balance
