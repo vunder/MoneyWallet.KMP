@@ -42,7 +42,6 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -162,14 +161,6 @@ class ReportsActivity : ComposableActivityBase() {
         val navController = rememberNavController()
         var newReportDialogOpened by remember { mutableStateOf(false) }
         val selectedReport by _viewModel.selectedReport.collectAsState()
-
-        val lifeCycleOwner = LocalLifecycleOwner.current
-        LaunchedEffect(lifeCycleOwner.lifecycle) {
-            navController.currentBackStackEntryFlow.collect { entry ->
-                val entryName = entry.destination.route ?: entry.id
-                screenLogger.pageStart(entryName, entryName)
-            }
-        }
 
         val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
         if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED) {
