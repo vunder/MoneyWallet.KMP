@@ -32,6 +32,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
@@ -67,6 +68,7 @@ import java.util.Date
 import java.util.Locale
 
 
+@OptIn(FlowPreview::class)
 class TransactionTransactionFragment : TransactionFragmentBase(), MenuProvider {
     private var _binding: FragmentTransactionTransactionBinding? = null
     private val binding get() = _binding!!
