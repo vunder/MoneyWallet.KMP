@@ -22,6 +22,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.paging.compose.collectAsLazyPagingItems
+import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
@@ -53,7 +54,7 @@ fun ReportsTabletNavigation(
             val reportViewModel =
                 remember(selectedReport.reportType.name, selectedReport.configName) {
                     ViewModelProvider(
-                        localContext as MainActivity,
+                        localContext as ComposableActivityBase,
                         viewModelFactory
                     )[selectedReport.reportType].apply {
                         setPresenter(selectedReport, localContext)
@@ -138,7 +139,7 @@ fun ReportsTabletNavigation(
             val reportViewModel =
                 remember(selectedReport.reportType.name, selectedReport.configName) {
                     ViewModelProvider(
-                        localContext as MainActivity,
+                        localContext as ComposableActivityBase,
                         viewModelFactory
                     )[selectedReport.reportType].apply {
                         setPresenter(selectedReport, localContext)
