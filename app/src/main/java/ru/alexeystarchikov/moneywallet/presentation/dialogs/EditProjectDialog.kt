@@ -72,7 +72,7 @@ fun EditProjectDialog(
         ) {
             Text(
                 text = stringResource(id = if (n.isBlank()) R.string.project_new_project else R.string.project_edit_project),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface)
             )
 
             Spacer(Modifier.size(8.dp))

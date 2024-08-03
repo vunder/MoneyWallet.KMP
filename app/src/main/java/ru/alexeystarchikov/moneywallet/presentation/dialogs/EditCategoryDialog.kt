@@ -85,7 +85,7 @@ fun EditCategoryDialog(
         ) {
             Text(
                 text = stringResource(id = if (n.isBlank()) R.string.category_new_category else R.string.category_edit_category),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface)
             )
 
             Spacer(Modifier.size(8.dp))

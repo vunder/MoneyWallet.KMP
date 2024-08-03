@@ -1,6 +1,2 @@
-Added support for tags in budgets
-Navigation within the budget details
-New transactions widget
-Fixed "available" amount color for debit/credit card accounts
-Fixed several records creation when saving transaction
+Minor dark theme improvements
 Improved app stability in some cases

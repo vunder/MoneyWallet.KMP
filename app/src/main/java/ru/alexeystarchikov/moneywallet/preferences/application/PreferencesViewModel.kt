@@ -14,15 +14,8 @@ import javax.inject.Inject
 @HiltViewModel
 class PreferencesViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
-    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val tracer: AppTracer,
-    private val screenLogger: ScreenLogger
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
-    fun traceScreen(screenName: String) {
-        screenLogger.pageStart(screenName, screenName)
-        tracer.event("PreferenceNavigation", mapOf("screen" to screenName))
-    }
-
     val extendedPreferences
         get() = appPreferenceAccessor.extendedPreferencesFlow.stateIn(
             viewModelScope,

@@ -53,7 +53,7 @@ fun EditReceiverDialog(
                 .padding(16.dp)) {
             Text(
                 text = stringResource(id = if (n.isBlank()) R.string.receiver_new_receiver else R.string.receiver_edit_receiver),
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface)
             )
 
             Spacer(Modifier.size(8.dp))
