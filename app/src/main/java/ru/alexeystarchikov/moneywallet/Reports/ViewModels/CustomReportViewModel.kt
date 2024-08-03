@@ -57,7 +57,7 @@ import javax.inject.Inject
 
 @Stable
 open class CustomReportViewModel @Inject constructor(
-    protected val database: MoneyWalletDatabase,
+    public val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
 ) : ViewModel() {
     private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())

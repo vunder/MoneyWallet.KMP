@@ -64,7 +64,7 @@ import java.time.ZoneId
 import java.util.Date
 
 @Composable
-fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWalletDatabase) {
+fun ReportSettingsScreen(viewModel: CustomReportViewModel) {
     val reportSettings = remember { viewModel.getReportSettings() }
     var currentSettings by remember { mutableStateOf(ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Dates) }
     val configuration = viewModel.configuration
@@ -84,7 +84,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         items(count = reportSettings.size) { index ->
-            ReportSettingsItem(viewModel, reportSettings[index], database) { clickedSettings ->
+            ReportSettingsItem(viewModel, reportSettings[index], viewModel.database) { clickedSettings ->
                 currentSettings = clickedSettings
 
                 when (clickedSettings) {
@@ -155,7 +155,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openAccountsDialog) {
-        val accounts by database.accountRepo.all.collectAsState(initial = emptyList())
+        val accounts by viewModel.database.accountRepo.all.collectAsState(initial = emptyList())
 
         AccountSelectDialog(
             allAccounts = accounts,
@@ -171,7 +171,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openCategoriesDialog) {
-        val categories by database.categoryDao.getStructured()
+        val categories by viewModel.database.categoryDao.getStructured()
             .collectAsState(initial = emptyList())
         val items = categories.filter {
             currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Categories
@@ -184,7 +184,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
         var selected = remember { configuration.categories }
         if (selected == null && currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.SeveralCategories) {
             //Getting top 5 most frequently used categories for Dynamics in Categories report
-            val topCategories = database.categoryDao.getTopFrequentCategories(5)
+            val topCategories = viewModel.database.categoryDao.getTopFrequentCategories(5)
             if (topCategories.isNotEmpty()) {
                 selected = topCategories.map { it.id }
             }
@@ -207,7 +207,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openProjectsDialog) {
-        val projects by database.projectDao.getStructured()
+        val projects by viewModel.database.projectDao.getStructured()
             .collectAsState(initial = emptyList())
         val canHasEmptyProject =
             currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Projects
@@ -229,7 +229,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openReceiversDialog) {
-        val receivers by database.receiverDao.all.collectAsState(initial = emptyList())
+        val receivers by viewModel.database.receiverDao.all.collectAsState(initial = emptyList())
         val canHasEmptyReceiver =
             currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Receivers
 
@@ -261,8 +261,8 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openCurrencyDialog) {
-        val currencies by database.currencyRepo.observeAll.collectAsState(initial = emptyList())
-        val mainCurrency by database.currencyRepo.mainCurrency.collectAsState(initial = Currency.UNKNOWN)
+        val currencies by viewModel.database.currencyRepo.observeAll.collectAsState(initial = emptyList())
+        val mainCurrency by viewModel.database.currencyRepo.mainCurrency.collectAsState(initial = Currency.UNKNOWN)
         val currencyId = if (configuration.currencyId.isEmpty())
             mainCurrency.id
         else
@@ -321,7 +321,7 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel, database: MoneyWallet
     }
 
     if (openTagsSelectDialog) {
-        val tags by database.tagDao.allFlow().collectAsState(initial = emptyList())
+        val tags by viewModel.database.tagDao.allFlow().collectAsState(initial = emptyList())
 
         TagsSelectionDialog(
             allItems = tags,
