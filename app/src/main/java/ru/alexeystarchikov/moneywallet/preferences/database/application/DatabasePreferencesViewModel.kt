@@ -242,6 +242,7 @@ class DatabasePreferencesViewModel @Inject constructor(
                 clearTable(db, "BudgetAccount")
                 clearTable(db, "BudgetProject")
                 clearTable(db, "BudgetReceiver")
+                clearTable(db, "BudgetTag")
                 clearTable(db, "Budget")
                 appPreferenceAccessor.budgetsOrder = emptyList()
             }
