@@ -93,10 +93,8 @@ fun ReportsScreen(
             count = customReports.size,
             key = { customReports[it].reportType.name + customReports[it].configName }
         ) {
-            Modifier
-                .fillMaxWidth()
             ReportItem(
-                modifier = Modifier.animateItem(),
+                modifier = Modifier.fillMaxWidth().animateItem(),
                 presenter = customReports[it],
                 onClick = { presenter -> onSelectReport(presenter) },
                 onShowMenu = { presenter ->
