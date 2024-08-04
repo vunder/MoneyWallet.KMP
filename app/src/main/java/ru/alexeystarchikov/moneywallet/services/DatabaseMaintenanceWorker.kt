@@ -464,13 +464,13 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
      * Transaction locations might get duplicates
      */
     private fun checkTransactionLocationDuplications(database: SupportSQLiteDatabase): Int {
-        val idsToRemove = mutableListOf<UUID>()
+        val idsToRemove = mutableListOf<String>()
         database.query(
             "SELECT MAX(TransactionLocationID) FROM TransactionLocation GROUP BY ParentTransactionTransactionID HAVING COUNT(*)>1"
         )
             .use { cursor ->
                 while (cursor.moveToNext()) {
-                    val id = cursor.getUUID(0) ?: continue
+                    val id = cursor.getString(0) ?: continue
                     idsToRemove.add(id)
                 }
             }
