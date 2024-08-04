@@ -995,6 +995,8 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_database_check_account_title">Error in account</string>
     <string name="notifications_database_check_account_message">Account is inconsistent: linked currency is not present in the current database</string>
     <string name="notifications_database_check_account_message_details">Account [%1$s] is pointing to the currency that does not exists</string>
+    <string name="notifications_database_check_transaction_location_duplication_title">Error in transaction locations</string>
+    <string name="notifications_database_check_transaction_location_duplication_message">Transaction locations contained %1$d duplicates. They were removed to prevent errors in the application</string>
     <string name="notifications_database_check_no_error">No error found</string>
     <string name="notifications_database_check_running_reindex">Found error in database indices. Running recovery operation</string>
 

@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
@@ -103,6 +102,7 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
             checkIdUpperCase(helper)
             checkEmptyCurrencyRateDate(helper)
             checkMainCurrencyRate(helper)
+            hasError = checkTransactionLocationDuplications(helper) > 0 || hasError
             if (helper.inTransaction())
                 helper.setTransactionSuccessful()
         } catch (e: Throwable) {
@@ -459,6 +459,29 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         }
     }
 
+
+    /**
+     * Transaction locations might get duplicates
+     */
+    private fun checkTransactionLocationDuplications(database: SupportSQLiteDatabase): Int {
+        val idsToRemove = mutableListOf<UUID>()
+        database.query(
+            "SELECT MAX(TransactionLocationID) FROM TransactionLocation GROUP BY ParentTransactionTransactionID HAVING COUNT(*)>1"
+        )
+            .use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getUUID(0) ?: continue
+                    idsToRemove.add(id)
+                }
+            }
+        if (idsToRemove.isNotEmpty()) {
+            val list = idsToRemove.joinToString(", ") { "'$it'" }
+            database.execSQL("DELETE FROM TransactionLocation WHERE TransactionLocationID IN ($list)")
+            notifyTransactionLocations(idsToRemove.size)
+        }
+        return idsToRemove.size
+    }
+
     private fun notifyWrongAccountWithoutCurrency(id: UUID, name: String) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
@@ -543,7 +566,10 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         notificationManager.notify(transaction.id.hashCode(), builder.build())
     }
 
-    private fun notifyWrongTransactionAccount(transaction: Transaction, digits: Int) {
+    private fun notifyWrongTransactionAccount(
+        transaction: Transaction,
+        digits: Int
+    ) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -636,16 +662,42 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         notificationManager.notify(transaction.id.hashCode(), builder.build())
     }
 
+    private fun notifyTransactionLocations(count: Int) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val builder = createNotificationBuilder(CHANNEL_ID)
+            .setContentTitle(getString(R.string.notifications_database_check_transaction_location_duplication_title))
+            .setContentText(
+                getString(
+                    R.string.notifications_database_check_transaction_location_duplication_message,
+                    count
+                )
+            )
+            .setAutoCancel(true)
+        val notificationManager = NotificationManagerCompat.from(applicationContext)
+        notificationManager.notify(notificationId, builder.build())
+    }
+
     private fun checkBudgetCategoriesDuplicates(database: SupportSQLiteDatabase) {
         database.query("SELECT min(BudgetCategoryID) as ID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1")
             .use { cursor ->
                 while (cursor.moveToNext()) {
                     val id = cursor.getUUID(cursor.getColumnIndex("ID"))!!
-                    val categoryId = cursor.getUUID(cursor.getColumnIndex("CategoryCategoryID"))!!
-                    val budgetId = cursor.getUUID(cursor.getColumnIndex("ParentBudgetBudgetID"))!!
+                    val categoryId =
+                        cursor.getUUID(cursor.getColumnIndex("CategoryCategoryID"))!!
+                    val budgetId =
+                        cursor.getUUID(cursor.getColumnIndex("ParentBudgetBudgetID"))!!
                     database.execSQL(
                         "DELETE FROM BudgetCategory WHERE BudgetCategoryID<>? AND CategoryCategoryID=? AND ParentBudgetBudgetID=?",
-                        arrayOf<Any>(id.asString(), categoryId.asString(), budgetId.asString())
+                        arrayOf<Any>(
+                            id.asString(),
+                            categoryId.asString(),
+                            budgetId.asString()
+                        )
                     )
                 }
             }

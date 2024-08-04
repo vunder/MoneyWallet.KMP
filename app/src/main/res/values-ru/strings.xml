@@ -983,6 +983,8 @@
     <string name="notifications_database_check_account_title">Ошибка в счете</string>
     <string name="notifications_database_check_account_message">Данные счета не согласованы: связанная валюта не существует</string>
     <string name="notifications_database_check_account_message_details">Счет [%1$s] указывает на несуществующeю валюту</string>
+    <string name="notifications_database_check_transaction_location_duplication_title">Ошибка в данным по координатам платежей</string>
+    <string name="notifications_database_check_transaction_location_duplication_message">Данные координат платежей содержали %1$d дубликата(ов). Они были удалены для предотвращения некорректной работы приложения</string>
     <string name="notifications_database_check_no_error">Ошибок не обнаружено</string>
     <string name="notifications_database_check_running_reindex">Обнаружена ошибка индексов базы данных. Выполняется операция восстановления целостности</string>
 
