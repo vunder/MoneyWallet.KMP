@@ -133,7 +133,7 @@ private fun FieldMappingsList(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(modifier = modifier) {
-        items(items = list, key = { it.field }) {
+        items(items = list) {
             FieldMappingListItem(
                 item = it,
                 modifier = Modifier

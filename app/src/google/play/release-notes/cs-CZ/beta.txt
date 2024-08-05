@@ -1,2 +1,3 @@
 Minor dark theme improvements
+Fixed exception while configuring csv import
 Improved app stability in some cases
