@@ -380,7 +380,10 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun fillFieldsFromScheduledTransaction(transaction: ScheduledTransaction?, duplicate: Boolean) {
+    private fun fillFieldsFromScheduledTransaction(
+        transaction: ScheduledTransaction?,
+        duplicate: Boolean
+    ) {
         if (_accountId.value.isEmpty()) {
             savedStateHandle["account"] = transaction?.accountId
                 ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
@@ -390,14 +393,12 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 }
         }
         savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
-        if (transaction?.otherTransactionId != null) {
-            database.transactionDao[transaction.otherTransactionId!!]?.let {
-                savedStateHandle["other-amount"] = it.amount
-            }
-        }
         savedStateHandle["category"] = transaction?.categoryId
-        savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
-            database.transactionDao[it]?.accountId
+        if (transaction?.otherTransactionId != null) {
+            database.scheduledTransactionDao.getOther(transaction.id)?.let { other ->
+                savedStateHandle["other-account"] = other.accountId
+                savedStateHandle["other-amount"] = other.amount
+            }
         }
         savedStateHandle["receiver"] = transaction?.receiverId
         savedStateHandle["project"] = transaction?.projectId
