@@ -82,7 +82,7 @@ fun MainNavigation(
                         Log.d("main-navigation", "subscribe")
                         e.subscribe<ReceiptInfo.Success> { r ->
                             GlobalBus.dropEvent(r.javaClass)
-                            delay(300)
+//                            delay(300)
                             lifeCycleOwner.lifecycle.withCreated {
                                 navController.navigate(
                                     TransactionEditScreen.EditorScreen.scanResult(r.qr)
