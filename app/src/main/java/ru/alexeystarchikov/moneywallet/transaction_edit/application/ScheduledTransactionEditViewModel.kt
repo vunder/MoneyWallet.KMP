@@ -187,14 +187,17 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     fun setGenerateNumber(value: Boolean) = savedStateHandle.set("schedule-generate-number", value)
 
     override fun save() {
-        val id = (_id.value as? Id.ScheduledTransactionId)?.value ?: emptyGuid()
+        val sourceId = if (!_duplicate.value)
+            (_id.value as? Id.ScheduledTransactionId)?.value ?: emptyGuid()
+        else
+            emptyGuid()
 
         database.runInTransaction {
             if (transactionPreferenceAccessor.autoCorrectAmount) {
                 checkAutoCorrectAmount()
             }
 
-            val transactionId = saveScheduledTransaction(id)
+            val transactionId = saveScheduledTransaction(sourceId)
             saveScheduledSplits(transactionId)
 
             val scheduledTransaction =
@@ -203,7 +206,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             val scheduledSplits = database.scheduledTransactionDao.getSplits(transactionId)
 
             //Updating history
-            val editMode = if (id.isEmpty())
+            val historyEditMode = if (sourceId.isEmpty())
                 ScheduleEditHistory.Create
             else
                 ScheduleEditHistory.Edit
@@ -211,7 +214,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 database,
                 otherScheduledTransaction,
                 scheduledSplits,
-                editMode,
+                historyEditMode,
                 increaseTime = false
             )
         }
@@ -231,10 +234,21 @@ class ScheduledTransactionEditViewModel @Inject constructor(
 
     private fun saveScheduledTransaction(id: UUID): UUID {
         val scheduledTransaction = if (id.isNotEmpty())
-            database.scheduledTransactionDao[id]
+            database.scheduledTransactionDao[id] ?: return id
         else
             ScheduledTransaction()
-        scheduledTransaction!!.receiverId = _receiverId.value
+
+        scheduledTransaction.type = _scheduleType.value
+        scheduledTransaction.repeatPeriod = _repeatPeriod.value
+        scheduledTransaction.repeatCount = _repeatCount.value
+        scheduledTransaction.nextPayDate =
+            savedStateHandle.get<Date>("schedule-next-pay-date") ?: date.value.value
+        scheduledTransaction.payedCount = _payedCount.value
+        scheduledTransaction.isBusinessDaysOnly = _businessDaysOnly.value
+        scheduledTransaction.isExecuteAutomatically = _executeAutomatically.value
+        scheduledTransaction.isGenerateNumber = _generateNumber.value
+
+        scheduledTransaction.receiverId = _receiverId.value
         scheduledTransaction.date = date.value.value
         scheduledTransaction.accountId = _accountId.value
         scheduledTransaction.amount = amount
@@ -307,16 +321,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 database.scheduledTransactionDao.update(scheduledTransaction)
             }
         }
-        scheduledTransaction.type = _scheduleType.value
-        scheduledTransaction.repeatPeriod = _repeatPeriod.value
-        scheduledTransaction.repeatCount = _repeatCount.value
-        scheduledTransaction.nextPayDate =
-            savedStateHandle.get<Date>("schedule-next-pay-date") ?: date.value.value
-        scheduledTransaction.payedCount = _payedCount.value
-        scheduledTransaction.isBusinessDaysOnly = _businessDaysOnly.value
-        scheduledTransaction.isExecuteAutomatically = _executeAutomatically.value
-        scheduledTransaction.isGenerateNumber = _generateNumber.value
-        database.scheduledTransactionDao.update(scheduledTransaction)
+
         if (scheduledTransaction.otherTransactionId != null && otherScheduledTransaction != null) {
             otherScheduledTransaction.type = ScheduleType.None
             otherScheduledTransaction.repeatPeriod = scheduledTransaction.repeatPeriod
@@ -427,16 +432,19 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun fillScheduleFields(transaction: ScheduledTransaction?) {
-        savedStateHandle["schedule-type"] = transaction?.type ?: ScheduleType.Once
+    private fun fillScheduleFields(transaction: ScheduledTransaction?, duplicate: Boolean) {
+        savedStateHandle["schedule-type"] =
+            if (!duplicate) (transaction?.type ?: ScheduleType.Once) else ScheduleType.Once
         savedStateHandle["schedule-repeat-period"] = transaction?.repeatPeriod
         savedStateHandle["schedule-repeat-count"] = transaction?.repeatCount
-        savedStateHandle["schedule-payed-count"] = transaction?.payedCount ?: 0
+        savedStateHandle["schedule-payed-count"] =
+            if (!duplicate) (transaction?.payedCount ?: 0) else 0
         savedStateHandle["schedule-business-days-only"] = transaction?.isBusinessDaysOnly ?: false
         savedStateHandle["schedule-execute-automatically"] =
             transaction?.isExecuteAutomatically ?: false
         savedStateHandle["schedule-generate-number"] = transaction?.isGenerateNumber ?: false
-        savedStateHandle["schedule-next-pay-date"] = transaction?.nextPayDate ?: Date()
+        savedStateHandle["schedule-next-pay-date"] =
+            if (!duplicate) (transaction?.nextPayDate ?: Date()) else Date()
     }
 
     init {
@@ -463,7 +471,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
 
                 fillFieldsFromScheduledTransaction(transaction, duplicate)
                 // Schedule parameters
-                fillScheduleFields(if (duplicate) null else transaction)
+                fillScheduleFields(transaction, duplicate)
             }
         }
 
@@ -480,7 +488,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                     savedStateHandle["number"] = ""
                     savedStateHandle["tags"] = emptyList<String>()
                     // Schedule parameters
-                    fillScheduleFields(null)
+                    fillScheduleFields(null, false)
                 }
         }
 

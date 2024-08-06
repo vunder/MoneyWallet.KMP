@@ -20,6 +20,7 @@ import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
+import ru.alexeystarchikov.moneywallet.dao.HistoryScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
@@ -48,6 +49,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var tagDaoMock: TagDao
     protected lateinit var transactionDaoMock: TransactionDao
     protected lateinit var scheduledTransactionDaoMock: ScheduledTransactionDao
+    protected lateinit var historyScheduledTransactionDaoMock: HistoryScheduledTransactionDao
     protected lateinit var currencyDaoMock: CurrencyDao
     protected lateinit var splitDataModelFactoryMock: SplitDataModelFactory
     protected lateinit var databaseMock: MoneyWalletDatabase
@@ -108,6 +110,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { getFlow(any<UUID>()) } returns flowOf(null)
         }
         scheduledTransactionDaoMock = mockk<ScheduledTransactionDao>()
+        historyScheduledTransactionDaoMock = mockk<HistoryScheduledTransactionDao>()
         currencyDaoMock = mockk<CurrencyDao> {
             every { getForAccount(any<UUID>()) } returns null
             every { byId(any<UUID>()) } returns flowOf(null)
@@ -121,8 +124,12 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { accountDao } returns accountDaoMock
             every { transactionDao } returns transactionDaoMock
             every { scheduledTransactionDao } returns scheduledTransactionDaoMock
+            every { historyScheduledTransactionDao } returns historyScheduledTransactionDaoMock
             every { currencyDao } returns currencyDaoMock
             every { categoryDao } returns categoryDaoMock
+            every { runInTransaction(any<Runnable>()) } answers {
+                (firstArg() as Runnable).run()
+            }
         }
         databaseMock = MoneyWalletDatabase(dbMock)
 
@@ -277,7 +284,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be true for negative amount and income category`() {
-            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = true)
+            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = true)
             _sut.categoryId = UUID.randomUUID()
             _sut.amount = BigDecimal(-3.2)
 
@@ -286,7 +293,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be true for negative amount and expense category`() {
-            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = false)
+            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = false)
             _sut.categoryId = UUID.randomUUID()
             _sut.amount = BigDecimal(-3.2)
 
@@ -303,7 +310,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be false for positive amount and income category`() {
-            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = true)
+            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = true)
             _sut.categoryId = UUID.randomUUID()
             _sut.amount = BigDecimal(10.2)
 
@@ -312,7 +319,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be false for positive amount and expense category`() {
-            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = false)
+            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = false)
             _sut.categoryId = UUID.randomUUID()
             _sut.amount = BigDecimal(10.2)
 
@@ -321,7 +328,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be true for zero amount and expense category`() {
-            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = false)
+            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = false)
             _sut.categoryId = UUID.randomUUID()
             _sut.amount = BigDecimal.ZERO
 
@@ -330,7 +337,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be false for zero amount and income category`() {
-            every { categoryDaoMock.get(any<UUID>()) } returns Category(isIncome = true)
+            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = true)
             _sut.categoryId = UUID.randomUUID()
             _sut.amount = BigDecimal.ZERO
 

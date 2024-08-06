@@ -4,6 +4,7 @@ import android.location.Location
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -17,6 +18,8 @@ import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
@@ -39,6 +42,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             every { locations } returns locationsFlow
         }
 
+        every { scheduledTransactionDaoMock.getSplits(any<UUID>()) } returns emptyList()
         every { scheduledTransactionDaoMock.getSplits(any<UUID>()) } returns emptyList()
 
         _sut = ScheduledTransactionEditViewModel(
@@ -274,16 +278,72 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
     }
 
     @Nested
-    inner class Duplication {
+    inner class ScheduleDuplication {
+        @BeforeEach
+        fun setup() {
+            savedStateHandle["duplicate"] = true
+        }
+
         @Test
         fun `should have Once recurring type when duplicating`() = runTest {
             coEvery { scheduledTransactionDaoMock.getItem(any<UUID>()) } returns ScheduledTransaction(
                 type = ScheduleType.EveryWeek
             )
             sut.setId(UUID.randomUUID())
-            savedStateHandle["duplicate"] = true
 
             Assertions.assertEquals(ScheduleType.Once, sut.scheduleType.first())
+        }
+
+        @Test
+        fun `should add a new scheduled transaction while duplication`() {
+            every { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) } returns Unit
+            every { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) } returns Unit
+            every { scheduledTransactionDaoMock[any<UUID>()] } returns ScheduledTransaction()
+            coEvery { scheduledTransactionDaoMock.getItem(any<UUID>()) } returns ScheduledTransaction()
+            every { scheduledTransactionDaoMock.getOther(any<UUID>()) } returns null
+            every { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
+
+            sut.setId(UUID.randomUUID())
+            sut.save()
+
+            verify(exactly = 1) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
+            verify(exactly = 0) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
+        }
+    }
+
+    @Nested
+    inner class SavingSchedule {
+        private val id = UUID.randomUUID()
+
+        @BeforeEach
+        fun setup() {
+            every { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) } returns Unit
+            every { scheduledTransactionDaoMock[id] } returns ScheduledTransaction(id = id)
+            coEvery { scheduledTransactionDaoMock.getItem(any<UUID>()) } returns ScheduledTransaction(id = id)
+            every { scheduledTransactionDaoMock.getOther(any<UUID>()) } returns null
+            every { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
+        }
+
+        @Test
+        fun `should add to db when creating new scheduled transaction`() {
+            every { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) } answers {
+                (firstArg() as ScheduledTransaction).id = id
+            }
+
+            sut.setId(emptyGuid())
+            sut.save()
+
+            verify(exactly = 1) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
+            verify(exactly = 0) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
+        }
+
+        @Test
+        fun `should update to db when creating new scheduled transaction`() {
+            sut.setId(id)
+            sut.save()
+
+            verify(exactly = 0) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
+            verify(exactly = 1) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
         }
     }
 }
