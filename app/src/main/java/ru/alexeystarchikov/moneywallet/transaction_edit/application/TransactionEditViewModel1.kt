@@ -721,6 +721,38 @@ ${item.name}"""
         else
             ""
         savedStateHandle["contact"] = transaction?.contact ?: ""
+
+        if (transaction != null && transaction.id.isNotEmpty()) {
+            val splits = database.transactionDao.getSplits(transaction.id)
+            val currency = database.currencyDao.getForAccount(transaction.accountId)
+                ?: Currency.UNKNOWN
+            currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+            _splits.update {
+                splits.map {
+                    splitDataModelFactory.from(
+                        it,
+                        currency,
+                        if (duplicate) SplitState.Add else SplitState.NoChanges
+                    )
+                }
+            }
+            if (splits.isNotEmpty()) {
+                savedStateHandle["project"] = null
+                savedStateHandle["category"] = null
+            }
+            savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
+            if (!duplicate) {
+                savedStateHandle["location-data"] =
+                    database.transactionDao.getLocation(transaction.id)
+                        ?.let { LocationData.from(it) }
+                        ?: LocationData.NoLocation
+
+                savedStateHandle["images"] = readImages(transaction.id)
+            }
+        } else {
+            savedStateHandle["tags"] = emptyList<String>()
+            savedStateHandle["images"] = emptyList<TransactionImageData>()
+        }
     }
 
     init {
@@ -744,31 +776,6 @@ ${item.name}"""
                     LocalDateTime.now()
 
                 fillFieldsFromTransaction(transaction, duplicate)
-
-                if (transaction != null) {
-                    val splits = database.transactionDao.getSplits(transaction.id)
-                    val currency = database.currencyDao.getForAccount(transaction.accountId)
-                        ?: Currency.UNKNOWN
-                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
-                    _splits.update {
-                        splits.map {
-                            splitDataModelFactory.from(
-                                it,
-                                currency,
-                                if (duplicate) SplitState.Add else SplitState.NoChanges
-                            )
-                        }
-                    }
-                    savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
-                    if (!duplicate) {
-                        savedStateHandle["location-data"] =
-                            database.transactionDao.getLocation(transaction.id)
-                                ?.let { LocationData.from(it) }
-                                ?: LocationData.NoLocation
-
-                        savedStateHandle["images"] = readImages(transaction.id)
-                    }
-                }
             }
         }
 
@@ -825,6 +832,10 @@ ${item.name}"""
                                 SplitState.Add
                             )
                         }
+                    }
+                    if (splits.isNotEmpty()) {
+                        savedStateHandle["project"] = null
+                        savedStateHandle["category"] = null
                     }
                 }
         }

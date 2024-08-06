@@ -426,6 +426,10 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                     )
                 }
             }
+            if (splits.isNotEmpty()) {
+                savedStateHandle["project"] = null
+                savedStateHandle["category"] = null
+            }
             savedStateHandle["tags"] = emptyList<String>()
         }
     }
@@ -484,7 +488,6 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                     fillFieldsFromTransaction(transaction, true)
                     savedStateHandle["use-location"] = false
                     savedStateHandle["number"] = ""
-                    savedStateHandle["tags"] = emptyList<String>()
                     // Schedule parameters
                     fillScheduleFields(null, false)
                 }

@@ -491,6 +491,8 @@ abstract class TransactionEditViewModelBase(
         amount: BigDecimal,
         memo: String
     ) {
+        savedStateHandle["project"] = null
+        savedStateHandle["category"] = null
         viewModelScope.launch {
             val category = categoryId?.let { database.categoryDao[it] }
             val project = projectId?.let { database.projectDao[it] }
