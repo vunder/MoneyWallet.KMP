@@ -26,7 +26,7 @@ class TransactionActivity : SingleFragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+        if (savedInstanceState == null) {
             val shortcutId = intent.extras?.getString(ShortcutsHelper.ID)
             if (!shortcutId.isNullOrBlank()) {
                 getSystemService(ShortcutManager::class.java)?.reportShortcutUsed(shortcutId)
