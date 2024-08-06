@@ -279,6 +279,14 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 }
             }
         }
+
+        //Saving transaction
+        if (scheduledTransaction.id.isNotEmpty()) {
+            database.scheduledTransactionDao.update(scheduledTransaction)
+        } else {
+            database.scheduledTransactionDao.add(scheduledTransaction)
+        }
+
         var otherScheduledTransaction: ScheduledTransaction? = null
         if (_otherAccountId.value != null) {
             otherScheduledTransaction =
@@ -286,7 +294,17 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                     database.scheduledTransactionDao.getOther(id) ?: ScheduledTransaction()
                 else
                     ScheduledTransaction()
+            // Recurring parameters for paired schedule
             otherScheduledTransaction.type = ScheduleType.None
+            otherScheduledTransaction.repeatPeriod = scheduledTransaction.repeatPeriod
+            otherScheduledTransaction.repeatCount = scheduledTransaction.repeatCount
+            otherScheduledTransaction.nextPayDate = scheduledTransaction.nextPayDate
+            otherScheduledTransaction.payedCount = scheduledTransaction.payedCount
+            otherScheduledTransaction.isBusinessDaysOnly = scheduledTransaction.isBusinessDaysOnly
+            otherScheduledTransaction.isExecuteAutomatically =
+                scheduledTransaction.isExecuteAutomatically
+            otherScheduledTransaction.isGenerateNumber = scheduledTransaction.isGenerateNumber
+            // Transaction parameters for paired schedule
             otherScheduledTransaction.receiverId = _receiverId.value
             otherScheduledTransaction.date = date.value.value
             otherScheduledTransaction.accountId = _otherAccountId.value!!
@@ -302,15 +320,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             otherScheduledTransaction.isConfirmed = _confirmed.value
             otherScheduledTransaction.memo = _memo.value.trim { it <= ' ' }.ifBlank { null }
             otherScheduledTransaction.contact = _contact.value.trim { it <= ' ' }.ifBlank { null }
-        }
-        //Saving transaction
-        if (scheduledTransaction.id.isNotEmpty()) {
-            database.scheduledTransactionDao.update(scheduledTransaction)
-        } else {
-            database.scheduledTransactionDao.add(scheduledTransaction)
-        }
-        //Saving other transaction
-        if (otherScheduledTransaction != null) {
+            // Saving other transaction
             if (otherScheduledTransaction.id.isNotEmpty()) {
                 database.scheduledTransactionDao.update(otherScheduledTransaction)
             } else {
@@ -322,18 +332,6 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             }
         }
 
-        if (scheduledTransaction.otherTransactionId != null && otherScheduledTransaction != null) {
-            otherScheduledTransaction.type = ScheduleType.None
-            otherScheduledTransaction.repeatPeriod = scheduledTransaction.repeatPeriod
-            otherScheduledTransaction.repeatCount = scheduledTransaction.repeatCount
-            otherScheduledTransaction.nextPayDate = scheduledTransaction.nextPayDate
-            otherScheduledTransaction.payedCount = scheduledTransaction.payedCount
-            otherScheduledTransaction.isBusinessDaysOnly = scheduledTransaction.isBusinessDaysOnly
-            otherScheduledTransaction.isExecuteAutomatically =
-                scheduledTransaction.isExecuteAutomatically
-            otherScheduledTransaction.isGenerateNumber = scheduledTransaction.isGenerateNumber
-            database.scheduledTransactionDao.update(otherScheduledTransaction)
-        }
         GlobalBus.post(DataChangeNotification("ScheduledTransaction", scheduledTransaction))
         if (otherScheduledTransaction != null) {
             GlobalBus.post(
