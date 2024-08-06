@@ -1,3 +1,4 @@
-Minor dark theme improvements
 Fixed exception while configuring csv import
+Fixed scheduled transaction duplication
+Minor dark theme improvements
 Improved app stability in some cases
