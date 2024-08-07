@@ -101,14 +101,14 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         }
 
         val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
-        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
-            && (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED)
-        ) {
-            // Tablet mode, selecting report
-            LaunchedEffect(Unit) {
-                viewModel.selectReport(viewModel.reports.value.first { it.configName.isNullOrEmpty() })
-            }
-        }
+//        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
+//            && (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED)
+//        ) {
+//            // Tablet mode, selecting report
+//            LaunchedEffect(Unit) {
+//                viewModel.selectReport(viewModel.reports.value.first { it.configName.isNullOrEmpty() })
+//            }
+//        }
 
         val launchedFromWidget = widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
 
