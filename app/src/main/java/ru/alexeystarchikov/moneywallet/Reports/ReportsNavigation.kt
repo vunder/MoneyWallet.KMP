@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.appwidget.AppWidgetManager
+import android.util.Log
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
@@ -14,31 +18,67 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.window.core.layout.WindowHeightSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportsScreen
+import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidget
-import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
+    composable(route = ReportsScreen.ReportsListScreen.route) { backStackEntry ->
+        val viewModel = hiltViewModel<ReportsViewModel>(backStackEntry)
+        val localContext = LocalContext.current
+
+        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+        LaunchedEffect(Unit) {
+            viewModel.initialize(localContext)
+            if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
+                || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED
+            ) {
+                // Tablet mode, selecting report
+                viewModel.selectReport(viewModel.reports.value.first { it.configName.isNullOrEmpty() })
+            }
+        }
+
+        val reports by viewModel.reports.collectAsState()
+        ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen(
+            reports = reports,
+            onDeleteReport = { reportPresenter ->
+                viewModel.deleteCustomReport(
+                    reportPresenter,
+                    localContext
+                )
+            },
+            onSelectReport = { reportPresenter ->
+                viewModel.selectReport(reportPresenter)
+                navController.navigate(Screen.ReportScreen.route)
+            }
+        )
+    }
+
     composable(
-        route = "reports?widgetId={widgetId}",
-        deepLinks = listOf(navDeepLink { uriPattern = "mwapp://reports?widgetId={widgetId}" }),
+        route = ReportsScreen.ReportScreen.routeTemplate,
+        deepLinks = listOf(navDeepLink {
+            uriPattern = "mwapp://${ReportsScreen.ReportScreen.routeTemplate}"
+        }),
         arguments = listOf(navArgument("widgetId") {
             type = NavType.IntType
             defaultValue = AppWidgetManager.INVALID_APPWIDGET_ID
         })
     ) { backStackEntry ->
-        val viewModel = hiltViewModel<ReportsViewModel>()
-        val localContext = LocalContext.current
-
-        LaunchedEffect(Unit) {
-            viewModel.initialize(localContext)
+        val entry = remember(backStackEntry) {
+            navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
         }
+        val viewModel = hiltViewModel<ReportsViewModel>(entry)
+        val localContext = LocalContext.current
 
         // Selecting report from widget
         val widgetId =
@@ -72,9 +112,90 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 
         val launchedFromWidget = widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
 
-        ReportsScreen(
-            navController = navController,
-            launchedFromWidget = launchedFromWidget
+        val selectedReport by viewModel.selectedReport.collectAsState()
+        if (selectedReport == EmptyReportPresenter)
+            return@composable
+        val reportViewModel = reportsViewModelFactory(
+            selectedReport.reportType,
+            localContext as ComposableActivityBase
+        ).apply {
+            if (!backStackEntry.savedStateHandle.contains("foo")) {
+                backStackEntry.savedStateHandle["foo"] = true
+                Log.d(
+                    "reports",
+                    "Screen.ReportScreen.route getting vm ${this.hashCode()}}"
+                )
+                setPresenter(
+                    presenter = selectedReport,
+                    context = localContext,
+                    reCreate = true,
+                    resetSelected = true
+                )
+            }
+        }
+
+        Log.d("reports", "Screen.ReportScreen.route over ${viewModel.hashCode()}")
+        reportViewModel.refreshIfChanged()
+
+        ReportViewScreen(navController, reportViewModel)
+    }
+
+    composable(route = ReportsScreen.ReportSettingsScreen.route) { backStackEntry ->
+        val entry = remember(backStackEntry) {
+            navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+        }
+        val viewModel = hiltViewModel<ReportsViewModel>(entry)
+        val selectedReport by viewModel.selectedReport.collectAsState()
+        if (selectedReport == EmptyReportPresenter)
+            return@composable
+        val localContext = LocalContext.current
+        val reportViewModel =
+            reportsViewModelFactory(
+                selectedReport.reportType,
+                localContext as ComposableActivityBase
+            ).apply {
+                setPresenter(selectedReport, localContext)
+            }
+
+        ReportSettingsScreen(reportViewModel)
+    }
+
+    composable(route = ReportsScreen.ReportTransactionsScreen.route) { backStackEntry ->
+        val entry = remember(backStackEntry) {
+            navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+        }
+        val viewModel = hiltViewModel<ReportsViewModel>(entry)
+        val selectedReport by viewModel.selectedReport.collectAsState()
+        if (selectedReport == EmptyReportPresenter)
+            return@composable
+        val localContext = LocalContext.current
+        val reportViewModel =
+            reportsViewModelFactory(
+                selectedReport.reportType,
+                localContext as ComposableActivityBase
+            ).apply {
+                setPresenter(selectedReport, localContext)
+            }
+
+        val transactions = reportViewModel.getTransactionsList.collectAsLazyPagingItems()
+
+        Log.d("report", "Screen.ReportTransactionsScreen.route")
+
+        ReportTransactionsScreen(
+            transactions = transactions,
+            onClick = {
+                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+                // TODO: Edit transaction and refresh viewmodel if changed
+//                    if (it) {
+//                        val selectedReport = _viewModel.selectedReport.value
+//                        ViewModelProvider(
+//                            this@ReportsActivity,
+//                            viewModelFactory
+//                        )[selectedReport.reportType].apply {
+//                            dataChanged()
+//                        }
+//                    }
+            }
         )
     }
 }
