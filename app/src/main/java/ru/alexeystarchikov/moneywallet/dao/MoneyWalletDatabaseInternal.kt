@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.room.Database
@@ -31,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration18
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration19
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration2
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration20
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration21
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
@@ -74,7 +74,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.random.Random
 
-const val DB_VERSION = 20
+const val DB_VERSION = 21
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -94,7 +94,8 @@ val ALL_MIGRATIONS = arrayOf(
     Migration17.MIGRATION,
     Migration18.MIGRATION,
     Migration19.MIGRATION,
-    Migration20.MIGRATION
+    Migration20.MIGRATION,
+    Migration21.MIGRATION
 )
 
 @Database(
