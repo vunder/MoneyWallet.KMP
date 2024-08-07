@@ -116,9 +116,9 @@ fun NavGraphBuilder.budgetsNavigation(
             )
             navController.navigateUp()
         }
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(Screen.BudgetsList.route) }
-        val viewModel = hiltViewModel<BudgetsViewModel>(entry)
+//        val entry =
+//            remember(backStackEntry) { navController.getBackStackEntry(Screen.BudgetsList.route) }
+        val viewModel = hiltViewModel<BudgetsViewModel>(navController.previousBackStackEntry!!)
 
         BudgetDeleteDialog(
             name = budgetName ?: "",
