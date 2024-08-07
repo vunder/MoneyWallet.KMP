@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
+import android.content.Intent
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -32,12 +33,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportsScreen
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -145,6 +149,8 @@ fun MainScreen(
                     colors = topAppBarColorsDefault(),
                     title = { Text(text = stringResource(id = R.string.app_name)) },
                     actions = {
+                        val localContext = LocalContext.current
+
                         // QR Code scan
                         if (pagerState.currentPage == 0)
                             ScanQrButtonComponent(scanViewModel)
@@ -174,7 +180,10 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.title_activity_reports)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate("reports")
+//                                    val reportsIntent =
+//                                        Intent(localContext, ReportsActivity::class.java)
+//                                    localContext.startActivity(reportsIntent)
+                                    navController.navigate(ReportsScreen.ReportsListScreen.route)
                                 }
                             )
                             DropdownMenuItem(

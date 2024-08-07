@@ -432,7 +432,7 @@ open class CustomReportViewModel @Inject constructor(
     open fun hasListView(): Boolean = false
 
     fun setChartItem(chartItem: ChartItem) {
-        Log.d("report", "setChartItem ${chartItem.Id}")
+        Log.d("report", "setChartItem ${chartItem.Id} ${chartItem.Title}")
         if (this is ReportItemTransaction) {
             _selectedChartItemFlow.update { chartItem }
         }

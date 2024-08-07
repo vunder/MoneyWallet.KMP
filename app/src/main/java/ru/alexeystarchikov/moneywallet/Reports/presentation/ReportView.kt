@@ -123,7 +123,6 @@ fun ReportViewScreen(
                 val chartItems by viewModel.chartItems().collectAsState()
                 val reportCurrency by viewModel.reportCurrency()
                     .collectAsState(initial = Currency.UNKNOWN)
-                reportCurrency.setPreserveDecimals(viewModel.preserveDecimals)
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
                     // Getting custom renderer class
