@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReportsScreen(
+    modifier: Modifier = Modifier,
     reports: PersistentList<ReportPresenter>,
     onDeleteReport: (ReportPresenter) -> Unit,
     onSelectReport: (ReportPresenter) -> Unit
@@ -80,7 +81,7 @@ fun ReportsScreen(
             }
         )
 
-    LazyColumn(modifier = Modifier.fillMaxWidth()) {
+    LazyColumn(modifier = modifier.fillMaxWidth()) {
         val customReports = reports.filter { !it.configName.isNullOrBlank() }
         if (customReports.isNotEmpty())
             stickyHeader {

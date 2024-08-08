@@ -2,12 +2,25 @@ package ru.alexeystarchikov.moneywallet.Reports
 
 import android.appwidget.AppWidgetManager
 import android.util.Log
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
@@ -23,6 +36,7 @@ import androidx.window.core.layout.WindowHeightSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportsScreen
 import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
@@ -30,8 +44,10 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidget
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 
+@OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     composable(route = ReportsScreen.ReportsListScreen.route) { backStackEntry ->
         val viewModel = hiltViewModel<ReportsViewModel>(backStackEntry)
@@ -48,20 +64,36 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
 
-        val reports by viewModel.reports.collectAsState()
-        ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen(
-            reports = reports,
-            onDeleteReport = { reportPresenter ->
-                viewModel.deleteCustomReport(
-                    reportPresenter,
-                    localContext
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                TopAppBar(
+                    colors = topAppBarColorsDefault(),
+                    title = { Text(stringResource(id = R.string.title_activity_reports)) },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        }
+                    }
                 )
-            },
-            onSelectReport = { reportPresenter ->
-                viewModel.selectReport(reportPresenter)
-                navController.navigate(Screen.ReportScreen.route)
             }
-        )
+        ) { contentPadding ->
+            val reports by viewModel.reports.collectAsState()
+            ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen(
+                modifier = Modifier.padding(contentPadding),
+                reports = reports,
+                onDeleteReport = { reportPresenter ->
+                    viewModel.deleteCustomReport(
+                        reportPresenter,
+                        localContext
+                    )
+                },
+                onSelectReport = { reportPresenter ->
+                    viewModel.selectReport(reportPresenter)
+                    navController.navigate(Screen.ReportScreen.route)
+                }
+            )
+        }
     }
 
     composable(
