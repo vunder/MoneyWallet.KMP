@@ -307,11 +307,35 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 
         Log.d("report", "Screen.ReportTransactionsScreen.route")
 
-        ReportTransactionsScreen(
-            transactions = transactions,
-            onClick = {
-                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
-                // TODO: Edit transaction and refresh viewmodel if changed
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    colors = topAppBarColorsDefault(),
+                    title = {
+                        val title = reportViewModel.reportTitle().collectAsState()
+                        Text(
+                            stringResource(
+                                id = R.string.report_transactions,
+                                title
+                            )
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        }
+                    }
+                )
+            }
+        ) { innerPaddings ->
+            ReportTransactionsScreen(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPaddings),
+                transactions = transactions,
+                onClick = {
+                    navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+                    // TODO: Edit transaction and refresh viewmodel if changed
 //                    if (it) {
 //                        val selectedReport = _viewModel.selectedReport.value
 //                        ViewModelProvider(
@@ -321,7 +345,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //                            dataChanged()
 //                        }
 //                    }
-            }
-        )
+                }
+            )
+        }
     }
 }
