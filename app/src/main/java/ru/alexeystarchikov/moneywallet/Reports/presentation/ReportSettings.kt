@@ -2,10 +2,10 @@ package ru.alexeystarchikov.moneywallet.Reports.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -66,11 +66,11 @@ import java.util.Date
 @Composable
 fun ReportSettingsScreen(
     modifier: Modifier = Modifier,
-    viewModel: CustomReportViewModel
+    viewModel: CustomReportViewModel,
 ) {
     val reportSettings = remember { viewModel.getReportSettings() }
     var currentSettings by remember { mutableStateOf(ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Dates) }
-    val configuration = viewModel.configuration
+    val configuration = remember { viewModel.configuration }
 
     var openDatesDialog by remember { mutableStateOf(false) }
     var openAccountsDialog by remember { mutableStateOf(false) }
@@ -86,10 +86,10 @@ fun ReportSettingsScreen(
     var openTagsSelectDialog by remember { mutableStateOf(false) }
 
     LazyColumn(modifier = modifier) {
-        items(count = reportSettings.size) { index ->
+        items(items = reportSettings.toList()) { item ->
             ReportSettingsItem(
                 viewModel,
-                reportSettings[index],
+                item,
                 viewModel.database
             ) { clickedSettings ->
                 currentSettings = clickedSettings

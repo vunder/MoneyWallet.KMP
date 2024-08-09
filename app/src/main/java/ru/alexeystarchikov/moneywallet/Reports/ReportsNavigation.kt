@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,7 +49,8 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
-import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewPhoneScreen
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewTabletScreen
 import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidget
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
@@ -132,7 +132,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         // Selecting report from widget
         val widgetId =
             backStackEntry.arguments?.getInt("widgetId") ?: AppWidgetManager.INVALID_APPWIDGET_ID
-        var defaultModel by remember { mutableIntStateOf(-1) }
+        var defaultMode by remember { mutableIntStateOf(-1) }
         LaunchedEffect(widgetId) {
             if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 if (entry == null)
@@ -145,7 +145,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 ReportWidget().getAppWidgetState<Preferences>(localContext, glanceId).let {
                     className = it[ReportWidget.CLASS_KEY]
                     config = it[ReportWidget.CONFIG_KEY]
-                    defaultModel = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
+                    defaultMode = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
                 }
                 reports
                     .firstOrNull { p -> p.reportType.name == className && p.configName == config }
@@ -153,7 +153,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
 
-//        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+        val windowInfo = currentWindowAdaptiveInfo()
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
 //            && (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED)
 //        ) {
@@ -168,7 +168,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             return@composable
         val reportViewModel = reportsViewModelFactory(
             selectedReport.reportType,
-            localContext as ComposableActivityBase
+            entry ?: backStackEntry
         ).apply {
             if (!backStackEntry.savedStateHandle.contains("foo")) {
                 backStackEntry.savedStateHandle["foo"] = true
@@ -185,41 +185,23 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
 
-        Log.d("reports", "Screen.ReportScreen.route over ${viewModel.hashCode()}")
         reportViewModel.refreshIfChanged()
 
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    colors = topAppBarColorsDefault(),
-                    title = {
-                        val title = reportViewModel.reportTitle().collectAsState()
-                        Text(text = title.value, maxLines = 1)
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = { navController.navigate(ReportsScreen.ReportSettingsScreen.route) }) {
-                            Icon(Icons.Default.Settings, null)
-                        }
-                    }
-                )
-            },
-        ) { innerPaddings ->
-            ReportViewScreen(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPaddings),
-                viewModel = reportViewModel,
-                defaultModel = defaultModel,
-                onReportTransactionsClick = {
-                    navController.navigate(Screen.ReportTransactionsScreen.route)
-                }
+//        if (windowInfo.windowPosture.isTabletop || (windowInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED ))
+//            ReportViewTabletScreen(
+//                reportViewModel = reportViewModel,
+//                defaultMode = defaultMode,
+//                onReportTransactions = { navController.navigate(Screen.ReportTransactionsScreen.route) },
+//                onGoBack = { navController.navigateUp() }
+//            )
+//        else
+            ReportViewPhoneScreen(
+                reportViewModel = reportViewModel,
+                defaultMode = defaultMode,
+                onReportSettings = { navController.navigate(ReportsScreen.ReportSettingsScreen.route) },
+                onReportTransactions = { navController.navigate(Screen.ReportTransactionsScreen.route) },
+                onGoBack = { navController.navigateUp() }
             )
-        }
     }
 
     composable(route = ReportsScreen.ReportSettingsScreen.route) { backStackEntry ->
