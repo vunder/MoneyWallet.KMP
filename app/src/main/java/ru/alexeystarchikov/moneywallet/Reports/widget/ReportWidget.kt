@@ -43,6 +43,8 @@ class ReportWidget : GlanceAppWidget() {
         provideContent {
             if (file.exists()) {
                 bitmap = BitmapFactory.decodeFile(file.path)
+            } else {
+                return@provideContent
             }
 
             val name = currentState(key = NAME_KEY) ?: ""
