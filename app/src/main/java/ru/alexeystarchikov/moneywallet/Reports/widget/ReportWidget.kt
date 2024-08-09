@@ -20,6 +20,7 @@ import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.components.CircleIconButton
 import androidx.glance.appwidget.components.Scaffold
 import androidx.glance.appwidget.components.TitleBar
@@ -30,7 +31,6 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ReportsActivity
 import java.io.File
 
 class ReportWidget : GlanceAppWidget() {
@@ -68,13 +68,7 @@ class ReportWidget : GlanceAppWidget() {
                             modifier = GlanceModifier
                                 .fillMaxSize()
                                 .padding(bottom = 12.dp)
-                                .clickable(
-                                    actionStartActivity<ReportsActivity>(
-                                        actionParametersOf(
-                                            ActionParameters.Key<Int>(AppWidgetManager.EXTRA_APPWIDGET_ID) to widgetId,
-                                        )
-                                    )
-                                ),
+                                .clickable(actionRunCallback<OpenReportAction>()),
                             provider = ImageProvider(bitmap!!),
                             contentDescription = null
                         )
