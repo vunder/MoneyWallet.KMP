@@ -6,18 +6,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -40,6 +42,8 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportsScreen
 import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
+import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewScreen
@@ -184,7 +188,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     },
                     actions = {
                         IconButton(onClick = { navController.navigate(ReportsScreen.ReportSettingsScreen.route) }) {
-                            Icon(Icons.Default.MoreVert, null)
+                            Icon(Icons.Default.Settings, null)
                         }
                     }
                 )
@@ -219,7 +223,67 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 setPresenter(selectedReport, localContext)
             }
 
-        ReportSettingsScreen(reportViewModel)
+        var newReportDialogOpened by remember { mutableStateOf(false) }
+
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    colors = topAppBarColorsDefault(),
+                    title = {
+                        val title = reportViewModel.reportTitle().collectAsState()
+                        Text(title.value)
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        }
+                    },
+                    actions = {
+                        Log.d("report", "Render ReportCreationMenu for tablet")
+                        val configurationChangeCounter by reportViewModel.configurationChangeCounter.collectAsState()
+
+                        ReportCreationMenu(
+                            enabled = configurationChangeCounter > 0,
+                            onNewReportClick = { newReportDialogOpened = true },
+                            onSaveReportClick = {
+                                reportViewModel.saveCurrentConfiguration(localContext)
+                            }
+                        )
+                    }
+                )
+            }
+        ) { innerPaddings ->
+            if (newReportDialogOpened) {
+                val newViewModel = reportsViewModelFactory(
+                    selectedReport.reportType,
+                    localContext
+                )
+
+                NewReportDialog(
+                    presenter = selectedReport,
+                    onDismissRequest = { newReportDialogOpened = false },
+                    onConfirm = {
+                        newReportDialogOpened = false
+                        newViewModel.setPresenter(
+                            presenter = selectedReport,
+                            context = localContext,
+                            reCreate = false,
+                            resetSelected = false
+                        )
+
+                        newViewModel.saveNewReport(localContext, it)
+                        viewModel.addCustomReport(it, localContext)
+                    }
+                )
+            }
+
+            ReportSettingsScreen(
+                modifier = Modifier
+                    .padding(innerPaddings)
+                    .fillMaxSize(),
+                viewModel = reportViewModel
+            )
+        }
     }
 
     composable(route = ReportsScreen.ReportTransactionsScreen.route) { backStackEntry ->
