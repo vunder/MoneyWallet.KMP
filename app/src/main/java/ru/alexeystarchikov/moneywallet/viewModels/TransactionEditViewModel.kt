@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper.updateAllWidgets
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -1522,7 +1523,12 @@ class TransactionEditViewModel @Inject constructor(
             try {
                 val number = numberText.toInt() + 1
                 return number.toString()
-            } catch (ignored: NumberFormatException) {
+            } catch (e: NumberFormatException) {
+                CrashesHelper.logError(
+                    e,
+                    "TransactionEditViewModel.getNextNumber.numberText",
+                    mutableMapOf("numberText" to numberText)
+                )
             }
         }
         return numberText

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.services
 
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.util.Calendar
@@ -26,7 +27,15 @@ object TransactionFactory {
             val numberText = db?.transactionDao?.getLatestNumber(transaction.accountId)
             var number = 1
             if (!numberText.isNullOrEmpty()) {
-                number = numberText.toInt() + 1
+                try {
+                    number = numberText.toInt() + 1
+                } catch (e: Throwable) {
+                    CrashesHelper.logError(
+                        e,
+                        "TransactionFactory.fromScheduledTransaction.numberText",
+                        mutableMapOf("numberText" to numberText)
+                    )
+                }
             }
             transaction.number = number.toString()
         }

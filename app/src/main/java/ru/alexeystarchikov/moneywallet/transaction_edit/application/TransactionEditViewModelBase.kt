@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
@@ -446,7 +447,12 @@ abstract class TransactionEditViewModelBase(
             try {
                 val number = numberText.toInt() + 1
                 return number.toString()
-            } catch (ignored: NumberFormatException) {
+            } catch (e: NumberFormatException) {
+                CrashesHelper.logError(
+                    e,
+                    "TransactionEditViewModelBase.getNextNumber.numberText",
+                    mutableMapOf("numberText" to numberText)
+                )
             }
             return numberText
         }

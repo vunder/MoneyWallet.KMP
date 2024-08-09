@@ -268,7 +268,7 @@ abstract class TransactionDao {
         project: String?
     ): Transaction?
 
-    @Query("SELECT Number FROM `Transaction` WHERE (AccountAccountID=:accountId) AND Number ORDER BY Date DESC LIMIT 1")
+    @Query("SELECT Number FROM `Transaction` WHERE (AccountAccountID=:accountId) AND CAST(CAST(Number as NUMBER) as TEXT) = Number ORDER BY Date DESC LIMIT 1")
     abstract fun getLatestNumber(accountId: UUID): String?
 
     @Query("SELECT * FROM `Transaction` WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
