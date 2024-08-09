@@ -169,7 +169,37 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         Log.d("reports", "Screen.ReportScreen.route over ${viewModel.hashCode()}")
         reportViewModel.refreshIfChanged()
 
-        ReportViewScreen(navController, reportViewModel)
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    colors = topAppBarColorsDefault(),
+                    title = {
+                        val title = reportViewModel.reportTitle().collectAsState()
+                        Text(title.value)
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { navController.navigate(ReportsScreen.ReportSettingsScreen.route) }) {
+                            Icon(Icons.Default.MoreVert, null)
+                        }
+                    }
+                )
+            },
+        ) { innerPaddings ->
+            ReportViewScreen(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPaddings),
+                viewModel = reportViewModel,
+                onReportTransactionsClick = {
+                    navController.navigate(Screen.ReportTransactionsScreen.route)
+                }
+            )
+        }
     }
 
     composable(route = ReportsScreen.ReportSettingsScreen.route) { backStackEntry ->
