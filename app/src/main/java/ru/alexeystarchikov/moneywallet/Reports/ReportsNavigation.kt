@@ -14,9 +14,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -27,6 +29,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType
@@ -36,6 +39,7 @@ import androidx.navigation.navDeepLink
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.window.core.layout.WindowHeightSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
@@ -308,6 +312,10 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 setPresenter(selectedReport, localContext)
             }
 
+        backStackEntry.PassViaState<Boolean>("changed") {
+            if (it)
+                reportViewModel.dataChanged()
+        }
         val transactions = reportViewModel.getTransactionsList.collectAsLazyPagingItems()
 
         Log.d("report", "Screen.ReportTransactionsScreen.route")
@@ -339,20 +347,22 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     .fillMaxSize()
                     .padding(innerPaddings),
                 transactions = transactions,
-                onClick = {
-                    navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
-                    // TODO: Edit transaction and refresh viewmodel if changed
-//                    if (it) {
-//                        val selectedReport = _viewModel.selectedReport.value
-//                        ViewModelProvider(
-//                            this@ReportsActivity,
-//                            viewModelFactory
-//                        )[selectedReport.reportType].apply {
-//                            dataChanged()
-//                        }
-//                    }
-                }
+                onClick = { navController.navigate(TransactionEditScreen.EditorScreen.edit(it)) }
             )
         }
+    }
+}
+
+@Composable
+private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit) {
+    var seed by remember { mutableIntStateOf(0) }
+    LaunchedEffect(seed) {
+        savedStateHandle.getStateFlow<T?>(name, null)
+            .filterNotNull()
+            .collect {
+                setter(it)
+                savedStateHandle.remove<T?>(name)
+                ++seed
+            }
     }
 }

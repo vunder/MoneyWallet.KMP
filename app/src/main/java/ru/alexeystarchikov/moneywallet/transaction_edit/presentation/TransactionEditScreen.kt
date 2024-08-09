@@ -67,7 +67,7 @@ fun TransactionEditScreen(
     onTransactionImages: () -> Unit,
     onNavigateToFnsLogin: () -> Unit,
     onChangeLocation: (LocationData) -> Unit,
-    onGoBack: () -> Unit
+    onGoBack: (Boolean?) -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
 
@@ -116,7 +116,7 @@ fun TransactionEditScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onGoBack) {
+                    IconButton(onClick = { onGoBack(null) }) {
                         Icon(Icons.AutoMirrored.Default.ArrowBack, null)
                     }
                 },
@@ -235,10 +235,10 @@ fun TransactionEditScreen(
                     onCurrencyTransfer()
                 } else if (!saving.value) {
                     saving.value = true
-                    viewModel.save()
+                    val hadChanges = viewModel.save()
                     coroutineScope.launch {
                         delay(50)
-                        onGoBack()
+                        onGoBack(hadChanges)
                     }
                 }
             }) {

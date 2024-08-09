@@ -250,7 +250,7 @@ open class TransactionEditViewModel1 @Inject constructor(
     /**
      * Save transaction
      */
-    open fun save() {
+    open fun save(): Boolean {
         val id = (_id.value as? Id.TransactionId)?.value ?: emptyGuid()
 
         database.runInTransaction {
@@ -343,12 +343,15 @@ open class TransactionEditViewModel1 @Inject constructor(
                 }
             }
         }
+
+        val changed = this.hasChanges.value
         discardChanges()
+        return changed
     }
 
-    fun confirmTransfer(destAmount: BigDecimal) {
+    fun confirmTransfer(destAmount: BigDecimal): Boolean {
         savedStateHandle["other-amount"] = destAmount
-        save()
+        return save()
     }
 
     private fun saveTransaction(id: UUID): UUID {
