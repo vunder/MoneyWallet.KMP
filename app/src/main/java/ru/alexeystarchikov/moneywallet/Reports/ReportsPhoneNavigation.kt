@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
 import android.util.Log
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -13,7 +14,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.paging.compose.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
-import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
@@ -82,7 +82,10 @@ fun ReportsPhoneNavigation(
             Log.d("reports", "Screen.ReportScreen.route over ${viewModel.hashCode()}")
             reportViewModel.refreshIfChanged()
 
-            ReportViewScreen(navController, reportViewModel)
+            ReportViewScreen(
+                viewModel = reportViewModel,
+                onReportTransactionsClick = { navController.navigate(Screen.ReportTransactionsScreen.route) }
+            )
         }
 
         composable(route = Screen.ReportSettingsScreen.route) {
@@ -100,7 +103,10 @@ fun ReportsPhoneNavigation(
                     }
                 }
 
-            ReportSettingsScreen(reportViewModel)
+            ReportSettingsScreen(
+                Modifier.fillMaxSize(),
+                reportViewModel
+            )
         }
 
         composable(route = Screen.ReportTransactionsScreen.route) {

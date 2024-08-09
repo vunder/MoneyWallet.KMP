@@ -23,7 +23,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.paging.compose.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
-import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
@@ -84,7 +83,12 @@ fun ReportsTabletNavigation(
                                 )
                             }
 
-                            ReportViewScreen(navController, reportViewModel)
+                            ReportViewScreen(
+                                viewModel = reportViewModel,
+                                onReportTransactionsClick = {
+                                    navController.navigate(Screen.ReportTransactionsScreen.route)
+                                }
+                            )
                         }
                     }
                     Column(
@@ -92,7 +96,7 @@ fun ReportsTabletNavigation(
                             .fillMaxHeight()
                             .weight(.3f)
                     ) {
-                        ReportSettingsScreen(reportViewModel)
+                        ReportSettingsScreen(viewModel = reportViewModel)
                     }
                 }
             } else {
@@ -104,7 +108,7 @@ fun ReportsTabletNavigation(
                             .weight(.4f)
                             .padding(bottom = 16.dp)
                     ) {
-                        ReportSettingsScreen(reportViewModel)
+                        ReportSettingsScreen(viewModel = reportViewModel)
                     }
 
                     HorizontalDivider()
@@ -123,7 +127,12 @@ fun ReportsTabletNavigation(
                                 )
                             }
 
-                            ReportViewScreen(navController, reportViewModel)
+                            ReportViewScreen(
+                                viewModel = reportViewModel,
+                                onReportTransactionsClick = {
+                                    navController.navigate(Screen.ReportTransactionsScreen.route)
+                                }
+                            )
                         }
                     }
                 }
@@ -135,7 +144,7 @@ fun ReportsTabletNavigation(
             if (selectedReport == EmptyReportPresenter)
                 return@composable
 
-            val localContext  = LocalContext.current
+            val localContext = LocalContext.current
             val reportViewModel =
                 remember(selectedReport.reportType.name, selectedReport.configName) {
                     ViewModelProvider(

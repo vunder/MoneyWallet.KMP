@@ -64,7 +64,10 @@ import java.time.ZoneId
 import java.util.Date
 
 @Composable
-fun ReportSettingsScreen(viewModel: CustomReportViewModel) {
+fun ReportSettingsScreen(
+    modifier: Modifier = Modifier,
+    viewModel: CustomReportViewModel
+) {
     val reportSettings = remember { viewModel.getReportSettings() }
     var currentSettings by remember { mutableStateOf(ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Dates) }
     val configuration = viewModel.configuration
@@ -82,9 +85,13 @@ fun ReportSettingsScreen(viewModel: CustomReportViewModel) {
     var openSplitProjectsDialog by remember { mutableStateOf(false) }
     var openTagsSelectDialog by remember { mutableStateOf(false) }
 
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(modifier = modifier) {
         items(count = reportSettings.size) { index ->
-            ReportSettingsItem(viewModel, reportSettings[index], viewModel.database) { clickedSettings ->
+            ReportSettingsItem(
+                viewModel,
+                reportSettings[index],
+                viewModel.database
+            ) { clickedSettings ->
                 currentSettings = clickedSettings
 
                 when (clickedSettings) {
