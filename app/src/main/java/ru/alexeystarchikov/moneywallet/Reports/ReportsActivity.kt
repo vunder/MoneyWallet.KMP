@@ -243,75 +243,75 @@ class ReportsActivity : ComposableActivityBase() {
                 currentBackStackEntry?.destination?.route == Screen.ReportTransactionsScreen.route
             }
 
-            Scaffold(
-                modifier = Modifier.fillMaxSize(),
-                topBar = {
-                    TopAppBar(
-                        colors = topAppBarColorsDefault(),
-                        title = {
-                            Text(
-                                if (isReportList)
-                                    stringResource(id = R.string.title_activity_reports)
-                                else if (isReportTransactions)
-                                    stringResource(
-                                        id = R.string.report_transactions,
-                                        selectedReport.name
-                                    )
-                                else
-                                    selectedReport.name,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        },
-                        navigationIcon = {
-                            IconButton(onClick = {
-                                if (!navController.popBackStack())
-                                    onBackPressedDispatcher.onBackPressed()
-                            }) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                            }
-                        },
-                        actions = {
-                            if (isReport)
-                                IconButton(onClick = { navController.navigate(Screen.ReportSettingsScreen.route) }) {
-                                    Icon(Icons.Default.Settings, contentDescription = null)
-                                }
-                            else if (isReportSettings) {
-                                Log.d("report", "Render ReportCreationMenu for phone")
-                                val viewModel = ViewModelProvider(
-                                    this@ReportsActivity,
-                                    viewModelFactory
-                                )[selectedReport.reportType].apply {
-                                    setPresenter(
-                                        presenter = selectedReport,
-                                        context = this@ReportsActivity,
-                                        reCreate = false,
-                                        resetSelected = false
-                                    )
-                                }
-                                val localContext = LocalContext.current
-                                val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
-
-                                ReportCreationMenu(
-                                    enabled = configurationChangeCounter > 0,
-                                    onNewReportClick = { newReportDialogOpened = true },
-                                    onSaveReportClick = {
-                                        viewModel.saveCurrentConfiguration(localContext)
-                                    }
-                                )
-                            }
-                        }
-                    )
-                }
-            ) { innerPadding ->
-                ReportsPhoneNavigation(
-                    modifier = Modifier.padding(innerPadding),
-                    navController = navController,
-                    startDestination = if (launchedFromWidget) Screen.ReportScreen.route else Screen.ReportsListScreen.route,
-                    viewModel = _viewModel,
-                    viewModelFactory = viewModelFactory
-                )
-            }
+//            Scaffold(
+//                modifier = Modifier.fillMaxSize(),
+//                topBar = {
+//                    TopAppBar(
+//                        colors = topAppBarColorsDefault(),
+//                        title = {
+//                            Text(
+//                                if (isReportList)
+//                                    stringResource(id = R.string.title_activity_reports)
+//                                else if (isReportTransactions)
+//                                    stringResource(
+//                                        id = R.string.report_transactions,
+//                                        selectedReport.name
+//                                    )
+//                                else
+//                                    selectedReport.name,
+//                                maxLines = 1,
+//                                softWrap = false
+//                            )
+//                        },
+//                        navigationIcon = {
+//                            IconButton(onClick = {
+//                                if (!navController.popBackStack())
+//                                    onBackPressedDispatcher.onBackPressed()
+//                            }) {
+//                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+//                            }
+//                        },
+//                        actions = {
+//                            if (isReport)
+//                                IconButton(onClick = { navController.navigate(Screen.ReportSettingsScreen.route) }) {
+//                                    Icon(Icons.Default.Settings, contentDescription = null)
+//                                }
+//                            else if (isReportSettings) {
+//                                Log.d("report", "Render ReportCreationMenu for phone")
+//                                val viewModel = ViewModelProvider(
+//                                    this@ReportsActivity,
+//                                    viewModelFactory
+//                                )[selectedReport.reportType].apply {
+//                                    setPresenter(
+//                                        presenter = selectedReport,
+//                                        context = this@ReportsActivity,
+//                                        reCreate = false,
+//                                        resetSelected = false
+//                                    )
+//                                }
+//                                val localContext = LocalContext.current
+//                                val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
+//
+//                                ReportCreationMenu(
+//                                    enabled = configurationChangeCounter > 0,
+//                                    onNewReportClick = { newReportDialogOpened = true },
+//                                    onSaveReportClick = {
+//                                        viewModel.saveCurrentConfiguration(localContext)
+//                                    }
+//                                )
+//                            }
+//                        }
+//                    )
+//                }
+//            ) { innerPadding ->
+//                ReportsPhoneNavigation(
+//                    modifier = Modifier.padding(innerPadding),
+//                    navController = navController,
+//                    startDestination = if (launchedFromWidget) Screen.ReportScreen.route else Screen.ReportsListScreen.route,
+//                    viewModel = _viewModel,
+//                    viewModelFactory = viewModelFactory
+//                )
+//            }
         }
 
         if (newReportDialogOpened) {
