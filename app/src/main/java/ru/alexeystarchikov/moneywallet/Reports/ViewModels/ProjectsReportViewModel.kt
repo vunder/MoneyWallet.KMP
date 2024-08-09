@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem
@@ -20,6 +20,7 @@ import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
+@HiltViewModel
 class ProjectsReportViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor

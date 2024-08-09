@@ -61,7 +61,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ReportsActivity : ComposableActivityBase() {
-    @Inject
+//    @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
     @Inject

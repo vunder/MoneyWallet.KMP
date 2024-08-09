@@ -1,11 +1,13 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Category
 import javax.inject.Inject
 
+@HiltViewModel
 class IncomeCategoriesReportViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor

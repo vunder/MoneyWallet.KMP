@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
@@ -21,6 +21,7 @@ import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
+@HiltViewModel
 class DailyExpensesReportViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor
