@@ -73,7 +73,12 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             topBar = {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
-                    title = { Text(stringResource(id = R.string.title_activity_reports)) },
+                    title = {
+                        Text(
+                            text = stringResource(id = R.string.title_activity_reports),
+                            maxLines = 1
+                        )
+                    },
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
@@ -179,7 +184,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     colors = topAppBarColorsDefault(),
                     title = {
                         val title = reportViewModel.reportTitle().collectAsState()
-                        Text(title.value)
+                        Text(text = title.value, maxLines = 1)
                     },
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
@@ -231,7 +236,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     colors = topAppBarColorsDefault(),
                     title = {
                         val title = reportViewModel.reportTitle().collectAsState()
-                        Text(title.value)
+                        Text(text = title.value, maxLines = 1)
                     },
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
@@ -314,10 +319,11 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     title = {
                         val title = reportViewModel.reportTitle().collectAsState()
                         Text(
-                            stringResource(
+                            text = stringResource(
                                 id = R.string.report_transactions,
-                                title
-                            )
+                                title.value
+                            ),
+                            maxLines = 1
                         )
                     },
                     navigationIcon = {
