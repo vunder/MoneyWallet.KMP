@@ -29,6 +29,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -110,9 +111,9 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     }
 
     composable(
-        route = ReportsScreen.ReportScreen.routeTemplate,
+        route = ReportsScreen.ReportScreen.route,
         deepLinks = listOf(navDeepLink {
-            uriPattern = "mwapp://${ReportsScreen.ReportScreen.routeTemplate}"
+            uriPattern = "mwapp://report-details/{widgetId}"
         }),
         arguments = listOf(navArgument("widgetId") {
             type = NavType.IntType
@@ -120,9 +121,14 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         })
     ) { backStackEntry ->
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+            try {
+                navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+            } catch (e: Throwable) {
+                null
+            }
         }
-        val viewModel = hiltViewModel<ReportsViewModel>(entry)
+        val viewModel =
+            entry?.let { hiltViewModel<ReportsViewModel>(it) } ?: hiltViewModel<ReportsViewModel>()
         val localContext = LocalContext.current
 
         // Selecting report from widget
@@ -130,6 +136,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             backStackEntry.arguments?.getInt("widgetId") ?: AppWidgetManager.INVALID_APPWIDGET_ID
         LaunchedEffect(widgetId) {
             if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                if (entry == null)
+                    viewModel.initialize(localContext)
                 val glanceId = GlanceAppWidgetManager(localContext).getGlanceIdBy(widgetId)
 
                 var className: String?

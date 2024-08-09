@@ -43,8 +43,6 @@ class ReportWidget : GlanceAppWidget() {
         provideContent {
             if (file.exists()) {
                 bitmap = BitmapFactory.decodeFile(file.path)
-            } else {
-                return@provideContent
             }
 
             val name = currentState(key = NAME_KEY) ?: ""
@@ -66,14 +64,15 @@ class ReportWidget : GlanceAppWidget() {
                         modifier = GlanceModifier.fillMaxSize(),
                         contentAlignment = Alignment.TopEnd
                     ) {
-                        Image(
-                            modifier = GlanceModifier
-                                .fillMaxSize()
-                                .padding(bottom = 12.dp)
-                                .clickable(actionRunCallback<OpenReportAction>()),
-                            provider = ImageProvider(bitmap!!),
-                            contentDescription = null
-                        )
+                        if (bitmap != null)
+                            Image(
+                                modifier = GlanceModifier
+                                    .fillMaxSize()
+                                    .padding(bottom = 12.dp)
+                                    .clickable(actionRunCallback<OpenReportAction>()),
+                                provider = ImageProvider(bitmap!!),
+                                contentDescription = null
+                            )
 
                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
                             CircleIconButton(
