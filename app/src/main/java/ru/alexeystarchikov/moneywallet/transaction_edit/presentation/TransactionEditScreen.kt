@@ -37,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -67,7 +66,7 @@ fun TransactionEditScreen(
     onTransactionImages: () -> Unit,
     onNavigateToFnsLogin: () -> Unit,
     onChangeLocation: (LocationData) -> Unit,
-    onGoBack: (Boolean?) -> Unit
+    onGoBack: (Boolean?, Boolean) -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
 
@@ -116,7 +115,7 @@ fun TransactionEditScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onGoBack(null) }) {
+                    IconButton(onClick = { onGoBack(null, false) }) {
                         Icon(Icons.AutoMirrored.Default.ArrowBack, null)
                     }
                 },
@@ -236,10 +235,7 @@ fun TransactionEditScreen(
                 } else if (!saving.value) {
                     saving.value = true
                     val hadChanges = viewModel.save()
-                    coroutineScope.launch {
-                        delay(50)
-                        onGoBack(hadChanges)
-                    }
+                    onGoBack(hadChanges, true)
                 }
             }) {
                 Icon(Icons.Default.Save, stringResource(id = R.string.dialog_save))

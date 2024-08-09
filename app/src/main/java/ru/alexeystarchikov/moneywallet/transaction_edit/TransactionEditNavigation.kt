@@ -297,8 +297,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 }
 
             },
-            onGoBack = { hadChanges ->
-                if (hadChanges != null)
+            onGoBack = { hadChanges, force ->
+                if (!force && hadChanges != null)
                     navController.previousBackStackEntry?.savedStateHandle?.set(
                         "changed",
                         hadChanges
@@ -306,8 +306,12 @@ fun NavGraphBuilder.transactionEditNavigation(
                 else
                     navController.previousBackStackEntry?.savedStateHandle?.remove("changed")
 
-                (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
-                    ?: navController.navigateUp()
+                if (force)
+                    // Force "back" to skip transaction changes back handler
+                    navController.navigateUp()
+                else
+                    (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
+                        ?: navController.navigateUp()
             }
         )
     }
@@ -869,7 +873,8 @@ fun NavGraphBuilder.transactionEditNavigation(
             destAmount = destAmountText,
             onDestAmountChange = viewModel::updateAmount,
             onConfirm = {
-                val hadChanges = transactionEditViewModel.confirmTransfer(viewModel.destAmount().value)
+                val hadChanges =
+                    transactionEditViewModel.confirmTransfer(viewModel.destAmount().value)
                 val stack = navController.currentBackStack.value
                 stack[stack.size - 2].savedStateHandle["changed"] = hadChanges
                 // Popping current and transaction edit
