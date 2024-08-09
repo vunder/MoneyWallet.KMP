@@ -36,12 +36,16 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 fun ReportViewScreen(
     modifier: Modifier = Modifier,
     viewModel: CustomReportViewModel,
+    defaultModel: Int = -1,
     onReportTransactionsClick: () -> Unit
 ) {
     Log.d("", "viewModel.javaClass.name=${viewModel.javaClass.name}")
-    var reportViewPresenter by rememberSaveable(viewModel.javaClass.name) {
+    var reportViewPresenter by rememberSaveable(viewModel.javaClass.name, defaultModel) {
         mutableStateOf(
             when {
+                defaultModel == 0 && viewModel.hasLineView() -> ReportViewPresenter.LineChartView
+                defaultModel == 1 && viewModel.hasBarView() -> ReportViewPresenter.BarChartView
+                defaultModel == 2 && viewModel.hasPieView() -> ReportViewPresenter.PieChartView
                 viewModel.hasLineView() -> ReportViewPresenter.LineChartView
                 viewModel.hasBarView() -> ReportViewPresenter.BarChartView
                 viewModel.hasPieView() -> ReportViewPresenter.PieChartView
@@ -121,8 +125,7 @@ fun ReportViewScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 val reportTitle by viewModel.reportTitle().collectAsState()
                 val chartItems by viewModel.chartItems().collectAsState()
-                val reportCurrency by viewModel.reportCurrency()
-                    .collectAsState(initial = Currency.UNKNOWN)
+                val reportCurrency by viewModel.reportCurrency.collectAsState(initial = Currency.UNKNOWN)
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
                     // Getting custom renderer class

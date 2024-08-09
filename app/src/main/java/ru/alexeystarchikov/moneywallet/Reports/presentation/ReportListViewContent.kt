@@ -39,8 +39,7 @@ fun ReportListViewContent(
         value = navigator.scaffoldValue,
         listPane = {
             val chartItems by viewModel.chartItems().collectAsState()
-            val reportCurrency by viewModel.reportCurrency()
-                .collectAsState(initial = Currency.UNKNOWN)
+            val reportCurrency by viewModel.reportCurrency.collectAsState(initial = Currency.UNKNOWN)
             val totalValueText by viewModel.totalValueText().collectAsState()
 
             AnimatedPane {
@@ -63,7 +62,7 @@ fun ReportListViewContent(
                 return@ListDetailPaneScaffold
 
             AnimatedPane {
-                val title = navigator.currentDestination?.content?.toString() ?:  ""
+                val title = navigator.currentDestination?.content?.toString() ?: ""
                 val transactions = viewModel.getTransactionsList.collectAsLazyPagingItems()
 
                 ReportTransactionsScreen(

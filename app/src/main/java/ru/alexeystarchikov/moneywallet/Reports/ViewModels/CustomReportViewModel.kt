@@ -57,7 +57,7 @@ import javax.inject.Inject
 
 @Stable
 open class CustomReportViewModel @Inject constructor(
-    public val database: MoneyWalletDatabase,
+    val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
 ) : ViewModel() {
     private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())
@@ -95,6 +95,7 @@ open class CustomReportViewModel @Inject constructor(
         if (reCreate)
             _reportItemsFlow = MutableStateFlow(persistentListOf())
         _presenter = presenter
+        Log.d("", "setPresenter $presenter")
         _reportTitleFlow.update { presenter.name }
         if (!::configuration.isInitialized || reCreate) {
             configuration = ReportConfiguration(
@@ -148,7 +149,7 @@ open class CustomReportViewModel @Inject constructor(
             viewModelScope.launch(Dispatchers.IO + reportJob!!) {
                 setProgress(0)
                 try {
-                    val currency = reportCurrency().first()
+                    val currency = reportCurrency.first()
                     updateInternal(currency)
                 } finally {
                     reportJob = null
@@ -371,14 +372,17 @@ open class CustomReportViewModel @Inject constructor(
     open fun getReportSettings(): Array<ReportSettings> =
         emptyArray()
 
-    fun reportCurrency(): Flow<Currency> {
-        val currencyId = configuration.currencyId
-        val currencyFlow =
-            if (currencyId.isNotEmpty()) database.currencyDao.byId(currencyId)
-                .filterNotNull() else database.currencyRepo.mainCurrency
-        return currencyFlow
-            .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
-    }
+    val reportCurrency: Flow<Currency>
+        get() {
+            if (!::configuration.isInitialized)
+                Log.e("", "configuration.isInitialized ${this.javaClass.name}")
+            val currencyId = configuration.currencyId
+            val currencyFlow =
+                if (currencyId.isNotEmpty()) database.currencyDao.byId(currencyId)
+                    .filterNotNull() else database.currencyRepo.mainCurrency
+            return currencyFlow
+                .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
+        }
 
     fun saveNewReport(context: Context, presenter: ReportPresenter) {
         _presenter = presenter
@@ -485,7 +489,11 @@ open class CustomReportViewModel @Inject constructor(
                     time = it
                 }
 
-                LocalDate.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DAY_OF_MONTH])
+                LocalDate.of(
+                    calendar[Calendar.YEAR],
+                    calendar[Calendar.MONTH] + 1,
+                    calendar[Calendar.DAY_OF_MONTH]
+                )
             }
 
             val fields = preferenceAccessor.transactionTemplateFields

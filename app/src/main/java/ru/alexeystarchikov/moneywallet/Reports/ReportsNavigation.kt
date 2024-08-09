@@ -127,13 +127,13 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 null
             }
         }
-        val viewModel =
-            entry?.let { hiltViewModel<ReportsViewModel>(it) } ?: hiltViewModel<ReportsViewModel>()
+        val viewModel = hiltViewModel<ReportsViewModel>(entry ?: backStackEntry)
         val localContext = LocalContext.current
 
         // Selecting report from widget
         val widgetId =
             backStackEntry.arguments?.getInt("widgetId") ?: AppWidgetManager.INVALID_APPWIDGET_ID
+        var defaultModel by remember { mutableIntStateOf(-1) }
         LaunchedEffect(widgetId) {
             if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 if (entry == null)
@@ -146,6 +146,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 ReportWidget().getAppWidgetState<Preferences>(localContext, glanceId).let {
                     className = it[ReportWidget.CLASS_KEY]
                     config = it[ReportWidget.CONFIG_KEY]
+                    defaultModel = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
                 }
                 reports
                     .firstOrNull { p -> p.reportType.name == className && p.configName == config }
@@ -153,7 +154,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
 
-        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+//        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
 //            && (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED)
 //        ) {
@@ -162,8 +163,6 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //                viewModel.selectReport(viewModel.reports.value.first { it.configName.isNullOrEmpty() })
 //            }
 //        }
-
-        val launchedFromWidget = widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
 
         val selectedReport by viewModel.selectedReport.collectAsState()
         if (selectedReport == EmptyReportPresenter)
@@ -216,6 +215,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     .fillMaxSize()
                     .padding(innerPaddings),
                 viewModel = reportViewModel,
+                defaultModel = defaultModel,
                 onReportTransactionsClick = {
                     navController.navigate(Screen.ReportTransactionsScreen.route)
                 }
@@ -225,7 +225,11 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 
     composable(route = ReportsScreen.ReportSettingsScreen.route) { backStackEntry ->
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+            try {
+                navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+            } catch (e: Throwable) {
+                navController.getBackStackEntry(ReportsScreen.ReportScreen.route)
+            }
         }
         val viewModel = hiltViewModel<ReportsViewModel>(entry)
         val selectedReport by viewModel.selectedReport.collectAsState()
@@ -305,7 +309,11 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 
     composable(route = ReportsScreen.ReportTransactionsScreen.route) { backStackEntry ->
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+            try {
+                navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+            } catch (e: Throwable) {
+                navController.getBackStackEntry(ReportsScreen.ReportScreen.route)
+            }
         }
         val viewModel = hiltViewModel<ReportsViewModel>(entry)
         val selectedReport by viewModel.selectedReport.collectAsState()
