@@ -33,6 +33,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
+import androidx.navigation.toRoute
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.window.core.layout.WindowHeightSizeClass
 import androidx.window.core.layout.WindowWidthSizeClass
@@ -122,14 +123,13 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         val localContext = LocalContext.current
 
         // Selecting report from widget
-        val widgetId =
-            backStackEntry.arguments?.getInt("widgetId") ?: AppWidgetManager.INVALID_APPWIDGET_ID
+        val args = backStackEntry.toRoute<ReportsScreen.ReportScreen>()
         var defaultMode by remember { mutableIntStateOf(-1) }
-        LaunchedEffect(widgetId) {
-            if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+        LaunchedEffect(args) {
+            if (args.widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 if (entry == null)
                     viewModel.initialize(localContext)
-                val glanceId = GlanceAppWidgetManager(localContext).getGlanceIdBy(widgetId)
+                val glanceId = GlanceAppWidgetManager(localContext).getGlanceIdBy(args.widgetId)
 
                 var className: String?
                 var config: String?
