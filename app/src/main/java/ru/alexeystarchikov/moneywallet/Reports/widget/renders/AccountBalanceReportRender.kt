@@ -7,7 +7,7 @@ import ru.alexeystarchikov.moneywallet.Reports.models.AccountChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import java.math.BigDecimal
 import java.math.MathContext
-import java.util.*
+import java.util.Date
 
 class AccountBalanceReportRender : LineChartRenderInterface {
     override fun renderLineChart(chartItems: List<ChartItem>, canvas: Canvas) {

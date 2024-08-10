@@ -10,34 +10,13 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentActivity
 import dagger.hilt.android.AndroidEntryPoint
-import ru.alexeystarchikov.moneywallet.application.AppTracer
-import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import javax.inject.Inject
 
 @AndroidEntryPoint
 abstract class ComposableActivityBase : FragmentActivity() {
-    @Inject
-    lateinit var screenLogger: ScreenLogger
-
-    @Inject
-    lateinit var tracer: AppTracer
-
-    override fun onStart() {
-        super.onStart()
-        screenLogger.pageStart(this.javaClass.simpleName, this.javaClass.name)
-    }
-
-    override fun onStop() {
-        super.onStop()
-        screenLogger.pageEnd(this.javaClass.simpleName)
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        tracer.event("Navigation", mapOf("screen" to this.javaClass.name))
 
         onSettingContent(savedInstanceState)
 

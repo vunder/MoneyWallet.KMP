@@ -6,9 +6,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
-import me.kosert.flowbus.EventsReceiver
+import ru.alexeystarchikov.moneywallet.application.AppTracer
+import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import javax.inject.Inject
 import javax.inject.Named
@@ -18,9 +18,10 @@ import javax.inject.Named
 class MainViewModel @Inject constructor(
     private val preferenceAccessor: PreferenceAccessor,
     @Named("GenericSync")
-    private val authWrapper: AuthLayerWrapper
+    private val authWrapper: AuthLayerWrapper,
+    private val tracer: AppTracer,
+    private val screenLogger: ScreenLogger
 ) : ViewModel() {
-    private val eventsReceiver = EventsReceiver()
 
     val syncEnabled = preferenceAccessor.syncEnabledFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.syncEnabled)
@@ -42,12 +43,8 @@ class MainViewModel @Inject constructor(
         )
     val isRussian get() = preferenceAccessor.isRussian
 
-    var onReceiptInfo: ((ReceiptInfo) -> Unit)? = null
-
-//    init {
-//        eventsReceiver.subscribe<ReceiptInfo.Success> {
-//            Log.d("", "Receipt info within MainViewModel $it")
-//            onReceiptInfo?.invoke(it)
-//        }
-//    }
+    fun traceScreen(screenName: String) {
+        screenLogger.pageStart(screenName, screenName)
+        tracer.event("Navigation", mapOf("screen" to screenName))
+    }
 }

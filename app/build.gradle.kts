@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.jetbrainsKotlin)
     alias(libs.plugins.jetbrainsKotlinParcelize)
     alias(libs.plugins.jetbrainsKotlinSerialization)
+    id("kotlin-parcelize")
     alias(libs.plugins.daggerHilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.compose.compiler)
@@ -89,12 +90,12 @@ fun getVersionTag(): String {
 
 android {
     namespace = "ru.alexeystarchikov.moneywallet"
-    compileSdk = 34
-    buildToolsVersion = "34.0.0"
+    compileSdk = 35
+    buildToolsVersion = "35.0.0"
     defaultConfig {
         applicationId = "ru.alexeystarchikov.moneywallet"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 35
         versionCode = getVersionCode()
         versionName = getFullVersion()
 
@@ -386,6 +387,8 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.material3.adaptive.navigation.suite.android)
+    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
+    implementation(libs.androidx.compose.material3.adaptive.navigation)
     implementation(libs.androidx.compose.animation.graphics)
     // Android Studio Preview support
     implementation(libs.androidx.compose.ui.tooling.preview)

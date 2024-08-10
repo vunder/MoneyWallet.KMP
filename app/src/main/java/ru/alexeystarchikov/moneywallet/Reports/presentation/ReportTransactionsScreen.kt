@@ -16,12 +16,13 @@ import java.util.UUID
 
 @Composable
 fun ReportTransactionsScreen(
+    modifier: Modifier = Modifier,
     transactions: LazyPagingItems<TransactionUiModel>,
     onClick: (UUID) -> Unit
 ) {
     Log.d("report", "ReportTransactionsScreen ${transactions.itemCount}")
 
-    LazyColumn(modifier = Modifier.padding(horizontal = 8.dp)) {
+    LazyColumn(modifier = modifier.padding(horizontal = 8.dp)) {
         items(
             count = transactions.itemCount,
             key = {

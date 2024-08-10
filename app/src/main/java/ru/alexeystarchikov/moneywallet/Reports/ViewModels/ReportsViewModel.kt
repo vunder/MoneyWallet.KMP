@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.io.File
 import javax.inject.Inject
 
+@HiltViewModel
 class ReportsViewModel @Inject constructor() : ViewModel() {
     private val _reportsFlow = MutableStateFlow(persistentListOf<ReportPresenter>())
     private val _selectedReportFlow = MutableStateFlow(EmptyReportPresenter)

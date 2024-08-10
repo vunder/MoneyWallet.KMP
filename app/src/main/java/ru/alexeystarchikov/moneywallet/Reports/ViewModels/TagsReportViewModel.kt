@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import androidx.sqlite.db.SupportSQLiteQuery
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -14,6 +15,7 @@ import java.math.BigDecimal
 import java.util.Date
 import javax.inject.Inject
 
+@HiltViewModel
 class TagsReportViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor

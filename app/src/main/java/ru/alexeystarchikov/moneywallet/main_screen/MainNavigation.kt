@@ -19,6 +19,7 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
+import ru.alexeystarchikov.moneywallet.Reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
@@ -76,6 +77,9 @@ fun MainNavigation(
             LaunchedEffect(Unit) {
                 val e = EventsReceiver()
                 navController.currentBackStackEntryFlow.collect {
+                    val entryName = it.destination.route ?: it.id
+                    mainViewModel.traceScreen(entryName)
+
                     Log.d("main-navigation", "currentBackStackEntryFlow=$it")
                     if (it.destination.route == "main") {
                         Log.d("main-navigation", "subscribe")
@@ -159,5 +163,7 @@ fun MainNavigation(
         currenciesNavigation(navController)
 
         mapViewNavigation(navController)
+
+        reportsNavigation(navController)
     }
 }

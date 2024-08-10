@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
-import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
@@ -21,6 +21,7 @@ import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
+@HiltViewModel
 class ProfitAndLossReportViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor

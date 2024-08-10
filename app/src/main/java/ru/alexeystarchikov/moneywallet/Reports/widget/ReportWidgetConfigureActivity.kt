@@ -40,7 +40,7 @@ import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.lifecycle.ViewModelProvider
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
@@ -54,13 +54,9 @@ import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInte
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class ReportWidgetConfigureActivity : ComposableActivityBase() {
-    @Inject
-    lateinit var viewModelFactory: ViewModelProvider.Factory
-
     private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var glanceId: GlanceId
 
@@ -90,7 +86,7 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
     @Composable
     override fun ScreenContent() {
-        val viewModel = ViewModelProvider(this, viewModelFactory)[ReportsViewModel::class.java]
+        val viewModel = hiltViewModel<ReportsViewModel>(this)
         viewModel.initialize(this)
 
         var className by remember { mutableStateOf("") }

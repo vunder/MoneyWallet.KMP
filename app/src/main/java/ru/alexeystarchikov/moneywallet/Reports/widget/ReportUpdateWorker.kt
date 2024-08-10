@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.util.Log
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
@@ -41,6 +42,7 @@ class ReportUpdateWorker @AssistedInject constructor(
     override suspend fun doWork(): Result {
         val inputData = inputData
         val widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
+        Log.d("", "ReportUpdateWorker.doWork with widgetId=$widgetId")
         val manager = GlanceAppWidgetManager(applicationContext)
         val glanceId = manager.getGlanceIdBy(widgetId)
 

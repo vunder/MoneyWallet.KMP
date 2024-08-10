@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
+import android.annotation.SuppressLint
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
@@ -88,6 +89,7 @@ private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit
     }
 }
 
+@SuppressLint("RestrictedApi")
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
@@ -183,6 +185,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         TransactionEditBackHandler(value = hasChanges) {
             transactionEditViewModel.discardChanges()
+            navController.previousBackStackEntry?.savedStateHandle?.set("changed", false)
             navController.navigateUp()
         }
 
@@ -294,9 +297,21 @@ fun NavGraphBuilder.transactionEditNavigation(
                 }
 
             },
-            onGoBack = {
-                (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
-                    ?: navController.navigateUp()
+            onGoBack = { hadChanges, force ->
+                if (!force && hadChanges != null)
+                    navController.previousBackStackEntry?.savedStateHandle?.set(
+                        "changed",
+                        hadChanges
+                    )
+                else
+                    navController.previousBackStackEntry?.savedStateHandle?.remove("changed")
+
+                if (force)
+                    // Force "back" to skip transaction changes back handler
+                    navController.navigateUp()
+                else
+                    (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
+                        ?: navController.navigateUp()
             }
         )
     }
@@ -858,7 +873,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             destAmount = destAmountText,
             onDestAmountChange = viewModel::updateAmount,
             onConfirm = {
-                transactionEditViewModel.confirmTransfer(viewModel.destAmount().value)
+                val hadChanges =
+                    transactionEditViewModel.confirmTransfer(viewModel.destAmount().value)
+                val stack = navController.currentBackStack.value
+                stack[stack.size - 2].savedStateHandle["changed"] = hadChanges
                 // Popping current and transaction edit
                 navController.popBackStack()
                 navController.popBackStack()

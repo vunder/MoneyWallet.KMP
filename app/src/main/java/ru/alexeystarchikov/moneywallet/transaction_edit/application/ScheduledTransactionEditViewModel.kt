@@ -186,7 +186,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
 
     fun setGenerateNumber(value: Boolean) = savedStateHandle.set("schedule-generate-number", value)
 
-    override fun save() {
+    override fun save(): Boolean {
         val sourceId = if (!_duplicate.value)
             (_id.value as? Id.ScheduledTransactionId)?.value ?: emptyGuid()
         else
@@ -218,7 +218,10 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 increaseTime = false
             )
         }
+
+        val changed = this.hasChanges.value
         discardChanges()
+        return changed
     }
 
     private fun updateNextPayDate() {

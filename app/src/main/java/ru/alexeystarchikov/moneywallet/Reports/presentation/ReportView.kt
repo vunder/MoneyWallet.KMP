@@ -24,9 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavController
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.Screen
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportItemTransaction
 import ru.alexeystarchikov.moneywallet.Reports.domain.CustomBarChartReportPresenter
@@ -36,13 +34,18 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 
 @Composable
 fun ReportViewScreen(
-    navController: NavController,
-    viewModel: CustomReportViewModel
+    modifier: Modifier = Modifier,
+    viewModel: CustomReportViewModel,
+    defaultMode: Int = -1,
+    onReportTransactionsClick: () -> Unit
 ) {
     Log.d("", "viewModel.javaClass.name=${viewModel.javaClass.name}")
-    var reportViewPresenter by rememberSaveable(viewModel.javaClass.name) {
+    var reportViewPresenter by rememberSaveable(viewModel.javaClass.name, defaultMode) {
         mutableStateOf(
             when {
+                defaultMode == 0 && viewModel.hasLineView() -> ReportViewPresenter.LineChartView
+                defaultMode == 1 && viewModel.hasBarView() -> ReportViewPresenter.BarChartView
+                defaultMode == 2 && viewModel.hasPieView() -> ReportViewPresenter.PieChartView
                 viewModel.hasLineView() -> ReportViewPresenter.LineChartView
                 viewModel.hasBarView() -> ReportViewPresenter.BarChartView
                 viewModel.hasPieView() -> ReportViewPresenter.PieChartView
@@ -53,6 +56,7 @@ fun ReportViewScreen(
     }
 
     Scaffold(
+        modifier = modifier,
         bottomBar = {
             NavigationBar {
                 if (viewModel.hasLineView())
@@ -121,9 +125,7 @@ fun ReportViewScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 val reportTitle by viewModel.reportTitle().collectAsState()
                 val chartItems by viewModel.chartItems().collectAsState()
-                val reportCurrency by viewModel.reportCurrency()
-                    .collectAsState(initial = Currency.UNKNOWN)
-                reportCurrency.setPreserveDecimals(viewModel.preserveDecimals)
+                val reportCurrency by viewModel.reportCurrency.collectAsState(initial = Currency.UNKNOWN)
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
                     // Getting custom renderer class
@@ -135,23 +137,21 @@ fun ReportViewScreen(
                     } catch (e: Exception) {
                         null
                     }
-                    val modifier = Modifier
+                    val viewModifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
 
                     (clazz?.getDeclaredConstructor()
                         ?.newInstance() as? CustomLineChartReportPresenter)
                         ?.Render(
-                            modifier = modifier,
+                            modifier = viewModifier,
                             title = reportTitle,
                             frequency = remember { viewModel.frequency },
                             list = chartItems,
                             reportCurrency = reportCurrency
                         ) ?: run {
                         ReportLineChartView(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
+                            modifier = viewModifier,
                             remember { viewModel.frequency },
                             reportTitle,
                             chartItems,
@@ -170,20 +170,20 @@ fun ReportViewScreen(
                     } catch (e: Exception) {
                         null
                     }
-                    val modifier = Modifier
+                    val viewModifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
                     (clazz?.getDeclaredConstructor()
                         ?.newInstance() as? CustomBarChartReportPresenter)
                         ?.Render(
-                            modifier = modifier,
+                            modifier = viewModifier,
                             title = reportTitle,
                             frequency = remember { viewModel.frequency },
                             list = chartItems,
                             reportCurrency = reportCurrency
                         ) ?: run {
                         ReportBarChartView(
-                            modifier = modifier,
+                            modifier = viewModifier,
                             title = reportTitle,
                             list = chartItems
                         )
@@ -212,14 +212,13 @@ fun ReportViewScreen(
                     } catch (e: Exception) {
                         null
                     }
-                    val modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
 
                     (clazz?.getDeclaredConstructor()
                         ?.newInstance() as? CustomListViewReportPresenter)
                         ?.Render(
-                            modifier = modifier,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
                             title = reportTitle,
                             frequency = remember { viewModel.frequency },
                             list = chartItems,
@@ -227,7 +226,7 @@ fun ReportViewScreen(
                             onItemClick = {
                                 if (viewModel is ReportItemTransaction) {
                                     viewModel.setChartItem(it)
-                                    navController.navigate(Screen.ReportTransactionsScreen.route)
+                                    onReportTransactionsClick()
                                 }
                             }
                         ) ?: run {
@@ -241,7 +240,7 @@ fun ReportViewScreen(
                             onItemClick = {
                                 if (viewModel is ReportItemTransaction) {
                                     viewModel.setChartItem(it)
-                                    navController.navigate(Screen.ReportTransactionsScreen.route)
+                                    onReportTransactionsClick()
                                 }
                             }
                         )

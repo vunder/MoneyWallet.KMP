@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
+import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.AccountChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
@@ -19,6 +20,7 @@ import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
+@HiltViewModel
 class AccountBalanceReportViewModel @Inject constructor(
     database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor
