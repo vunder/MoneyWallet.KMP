@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -374,8 +375,10 @@ open class CustomReportViewModel @Inject constructor(
 
     val reportCurrency: Flow<Currency>
         get() {
-            if (!::configuration.isInitialized)
+            if (!::configuration.isInitialized) {
                 Log.e("", "configuration.isInitialized ${this.javaClass.name}")
+                return flowOf(Currency.UNKNOWN)
+            }
             val currencyId = configuration.currencyId
             val currencyFlow =
                 if (currencyId.isNotEmpty()) database.currencyDao.byId(currencyId)

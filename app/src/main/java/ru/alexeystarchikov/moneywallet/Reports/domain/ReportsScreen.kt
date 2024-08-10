@@ -1,8 +1,18 @@
 package ru.alexeystarchikov.moneywallet.Reports.domain
 
-sealed class ReportsScreen(val route: String) {
-    data object ReportsListScreen : ReportsScreen("reports")
-    data object ReportScreen : ReportsScreen("report")
-    data object ReportSettingsScreen : ReportsScreen("report-settings")
-    data object ReportTransactionsScreen : ReportsScreen("report-transactions")
+import android.appwidget.AppWidgetManager
+import kotlinx.serialization.Serializable
+
+sealed class ReportsScreen {
+    @Serializable
+    object ReportsListScreen
+
+    @Serializable
+    data class ReportScreen(val widgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID)
+
+    @Serializable
+    object ReportSettingsScreen
+
+    @Serializable
+    object ReportTransactionsScreen
 }

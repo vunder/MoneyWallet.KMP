@@ -175,7 +175,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.title_activity_reports)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(ReportsScreen.ReportsListScreen.route)
+                                    navController.navigate(ReportsScreen.ReportsListScreen)
                                 }
                             )
                             DropdownMenuItem(

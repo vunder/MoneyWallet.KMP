@@ -57,7 +57,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditSc
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
-    composable(route = ReportsScreen.ReportsListScreen.route) { backStackEntry ->
+    composable<ReportsScreen.ReportsListScreen> { backStackEntry ->
         val viewModel = hiltViewModel<ReportsViewModel>(backStackEntry)
         val localContext = LocalContext.current
 
@@ -103,25 +103,20 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 },
                 onSelectReport = { reportPresenter ->
                     viewModel.selectReport(reportPresenter)
-                    navController.navigate(Screen.ReportScreen.route)
+                    navController.navigate(ReportsScreen.ReportScreen())
                 }
             )
         }
     }
 
-    composable(
-        route = ReportsScreen.ReportScreen.route,
+    composable<ReportsScreen.ReportScreen>(
         deepLinks = listOf(navDeepLink {
             uriPattern = "mwapp://report-details/{widgetId}"
-        }),
-        arguments = listOf(navArgument("widgetId") {
-            type = NavType.IntType
-            defaultValue = AppWidgetManager.INVALID_APPWIDGET_ID
         })
     ) { backStackEntry ->
         val entry = remember(backStackEntry) {
             try {
-                navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+                navController.getBackStackEntry<ReportsScreen.ReportsListScreen>()
             } catch (e: Throwable) {
                 null
             }
@@ -195,21 +190,21 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //                onGoBack = { navController.navigateUp() }
 //            )
 //        else
-            ReportViewPhoneScreen(
-                reportViewModel = reportViewModel,
-                defaultMode = defaultMode,
-                onReportSettings = { navController.navigate(ReportsScreen.ReportSettingsScreen.route) },
-                onReportTransactions = { navController.navigate(Screen.ReportTransactionsScreen.route) },
-                onGoBack = { navController.navigateUp() }
-            )
+        ReportViewPhoneScreen(
+            reportViewModel = reportViewModel,
+            defaultMode = defaultMode,
+            onReportSettings = { navController.navigate(ReportsScreen.ReportSettingsScreen) },
+            onReportTransactions = { navController.navigate(ReportsScreen.ReportTransactionsScreen) },
+            onGoBack = { navController.navigateUp() }
+        )
     }
 
-    composable(route = ReportsScreen.ReportSettingsScreen.route) { backStackEntry ->
+    composable<ReportsScreen.ReportSettingsScreen> { backStackEntry ->
         val entry = remember(backStackEntry) {
             try {
-                navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+                navController.getBackStackEntry<ReportsScreen.ReportsListScreen>()
             } catch (e: Throwable) {
-                navController.getBackStackEntry(ReportsScreen.ReportScreen.route)
+                navController.getBackStackEntry<ReportsScreen.ReportScreen>()
             }
         }
         val viewModel = hiltViewModel<ReportsViewModel>(entry)
@@ -288,12 +283,12 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         }
     }
 
-    composable(route = ReportsScreen.ReportTransactionsScreen.route) { backStackEntry ->
+    composable<ReportsScreen.ReportTransactionsScreen> { backStackEntry ->
         val entry = remember(backStackEntry) {
             try {
-                navController.getBackStackEntry(ReportsScreen.ReportsListScreen.route)
+                navController.getBackStackEntry<ReportsScreen.ReportsListScreen>()
             } catch (e: Throwable) {
-                navController.getBackStackEntry(ReportsScreen.ReportScreen.route)
+                navController.getBackStackEntry<ReportsScreen.ReportScreen>()
             }
         }
         val viewModel = hiltViewModel<ReportsViewModel>(entry)
