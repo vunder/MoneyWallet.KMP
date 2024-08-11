@@ -38,7 +38,7 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.domain.ReportsScreen
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -175,7 +175,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(id = R.string.title_activity_reports)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(ReportsScreen.ReportsListScreen)
+                                    navController.navigate(ReportRoutes.ReportsListScreen)
                                 }
                             )
                             DropdownMenuItem(

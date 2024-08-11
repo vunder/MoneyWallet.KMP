@@ -42,7 +42,7 @@ import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.Reports.domain.ReportsScreen
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
@@ -55,7 +55,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditSc
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
-    composable<ReportsScreen.ReportsListScreen> { backStackEntry ->
+    composable<ReportRoutes.ReportsListScreen> { backStackEntry ->
         val viewModel = hiltViewModel<ReportsViewModel>(backStackEntry)
 
         val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
@@ -94,20 +94,20 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 onDeleteReport = { viewModel.deleteCustomReport(it) },
                 onSelectReport = { reportPresenter ->
                     viewModel.selectReport(reportPresenter)
-                    navController.navigate(ReportsScreen.ReportScreen())
+                    navController.navigate(ReportRoutes.ReportScreen())
                 }
             )
         }
     }
 
-    composable<ReportsScreen.ReportScreen>(
+    composable<ReportRoutes.ReportScreen>(
         deepLinks = listOf(navDeepLink {
             uriPattern = "mwapp://report-details/{widgetId}"
         })
     ) { backStackEntry ->
         val entry = remember(backStackEntry) {
             try {
-                navController.getBackStackEntry<ReportsScreen.ReportsListScreen>()
+                navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
             } catch (e: Throwable) {
                 null
             }
@@ -116,7 +116,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         val localContext = LocalContext.current
 
         // Selecting report from widget
-        val args = backStackEntry.toRoute<ReportsScreen.ReportScreen>()
+        val args = backStackEntry.toRoute<ReportRoutes.ReportScreen>()
         var defaultMode by remember { mutableIntStateOf(-1) }
         LaunchedEffect(args) {
             if (args.widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
@@ -180,18 +180,18 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         ReportViewPhoneScreen(
             reportViewModel = reportViewModel,
             defaultMode = defaultMode,
-            onReportSettings = { navController.navigate(ReportsScreen.ReportSettingsScreen) },
-            onReportTransactions = { navController.navigate(ReportsScreen.ReportTransactionsScreen) },
+            onReportSettings = { navController.navigate(ReportRoutes.ReportSettingsScreen) },
+            onReportTransactions = { navController.navigate(ReportRoutes.ReportTransactionsScreen) },
             onGoBack = { navController.navigateUp() }
         )
     }
 
-    composable<ReportsScreen.ReportSettingsScreen> { backStackEntry ->
+    composable<ReportRoutes.ReportSettingsScreen> { backStackEntry ->
         val entry = remember(backStackEntry) {
             try {
-                navController.getBackStackEntry<ReportsScreen.ReportsListScreen>()
+                navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
             } catch (e: Throwable) {
-                navController.getBackStackEntry<ReportsScreen.ReportScreen>()
+                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
             }
         }
         val viewModel = hiltViewModel<ReportsViewModel>(entry)
@@ -269,12 +269,12 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         }
     }
 
-    composable<ReportsScreen.ReportTransactionsScreen> { backStackEntry ->
+    composable<ReportRoutes.ReportTransactionsScreen> { backStackEntry ->
         val entry = remember(backStackEntry) {
             try {
-                navController.getBackStackEntry<ReportsScreen.ReportsListScreen>()
+                navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
             } catch (e: Throwable) {
-                navController.getBackStackEntry<ReportsScreen.ReportScreen>()
+                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
             }
         }
         val viewModel = hiltViewModel<ReportsViewModel>(entry)
