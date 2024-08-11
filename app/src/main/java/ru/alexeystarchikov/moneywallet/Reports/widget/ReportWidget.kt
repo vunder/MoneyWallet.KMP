@@ -46,6 +46,8 @@ class ReportWidget : GlanceAppWidget() {
             }
 
             val name = currentState(key = NAME_KEY) ?: ""
+            val typeName = currentState(key = TYPE_KEY) ?: ""
+            val configName = currentState(key = CONFIG_KEY) ?: ""
             Log.d("", "provideContent $id $name")
 
             GlanceTheme {
@@ -69,7 +71,14 @@ class ReportWidget : GlanceAppWidget() {
                                 modifier = GlanceModifier
                                     .fillMaxSize()
                                     .padding(bottom = 12.dp)
-                                    .clickable(actionRunCallback<OpenReportAction>()),
+                                    .clickable(
+                                        actionRunCallback<OpenReportAction>(
+                                            actionParametersOf(
+                                                OpenReportAction.TYPE to typeName,
+                                                OpenReportAction.CONFIG to configName,
+                                            )
+                                        )
+                                    ),
                                 provider = ImageProvider(bitmap!!),
                                 contentDescription = null
                             )
@@ -103,7 +112,7 @@ class ReportWidget : GlanceAppWidget() {
 
     companion object {
         val CONFIG_KEY = stringPreferencesKey("CONFIG_KEY")
-        val CLASS_KEY = stringPreferencesKey("CLASS_KEY")
+        val TYPE_KEY = stringPreferencesKey("TYPE_KEY")
         val NAME_KEY = stringPreferencesKey("NAME_KEY")
         val VIEW_TYPE_KEY = intPreferencesKey("VIEW_TYPE_KEY")
     }

@@ -18,6 +18,7 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportConfigLoaderImpl
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
@@ -48,20 +49,21 @@ class ReportUpdateWorker @AssistedInject constructor(
         val manager = GlanceAppWidgetManager(applicationContext)
         val glanceId = manager.getGlanceIdBy(widgetId)
 
-        var className: String
+        var typeName: String
         var config: String
         var mode: Int
 
         ReportWidget().getAppWidgetState<Preferences>(applicationContext, glanceId).let {
-            className = it[ReportWidget.CLASS_KEY] ?: ""
+            typeName = it[ReportWidget.TYPE_KEY] ?: ""
             config = it[ReportWidget.CONFIG_KEY] ?: ""
             mode = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
         }
 
-        if (className.isBlank() || mode < 0) return Result.failure()
+        if (typeName.isBlank() || mode < 0) return Result.failure()
         val chartItems: List<ChartItem>?
         val clazz: Class<out CustomReportViewModel> = try {
-            Class.forName(className).asSubclass(CustomReportViewModel::class.java)
+            ReportClassType.valueOf(typeName).toClass()
+//            Class.forName(className).asSubclass(CustomReportViewModel::class.java)
         } catch (e: ClassNotFoundException) {
             return Result.failure()
         }
@@ -87,7 +89,7 @@ class ReportUpdateWorker @AssistedInject constructor(
         }
         if (chartItems.isEmpty()) return Result.failure()
         val renderClassName =
-            className.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
+            clazz.name.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
         val renderClazz: Class<*>? = try {
             Class.forName(renderClassName)
         } catch (e: ClassNotFoundException) {

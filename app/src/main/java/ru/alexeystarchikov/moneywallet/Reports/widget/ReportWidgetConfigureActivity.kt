@@ -49,6 +49,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
@@ -88,7 +89,7 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
     override fun ScreenContent() {
         val viewModel = hiltViewModel<ReportsViewModel>(this)
 
-        var className by remember { mutableStateOf("") }
+        var typeName by remember { mutableStateOf("") }
         var config by remember { mutableStateOf<String?>(null) }
         var viewMode by remember { mutableIntStateOf(-1) }
 
@@ -124,11 +125,11 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                 this@ReportWidgetConfigureActivity,
                 glanceId
             )
-            className = preferences[ReportWidget.CLASS_KEY] ?: ""
+            typeName = preferences[ReportWidget.TYPE_KEY] ?: ""
             config = preferences[ReportWidget.CONFIG_KEY]
             viewMode = preferences[ReportWidget.VIEW_TYPE_KEY] ?: 0
             selectedReportItem =
-                reports.firstOrNull { it.presenter.reportType.name == className && it.presenter.configName == config }
+                reports.firstOrNull { it.presenter.reportType.toReportType().name == typeName && it.presenter.configName == config }
                     ?.apply {
                         viewMode = this.verifyMode(viewMode)
                     }
@@ -160,8 +161,8 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                                         else
                                             it[ReportWidget.CONFIG_KEY] =
                                                 selectedReportItem!!.presenter.configName!!
-                                        it[ReportWidget.CLASS_KEY] =
-                                            selectedReportItem!!.presenter.reportType.name
+                                        it[ReportWidget.TYPE_KEY] =
+                                            selectedReportItem!!.presenter.reportType.toReportType().name
                                         it[ReportWidget.VIEW_TYPE_KEY] = viewMode
                                     }
 

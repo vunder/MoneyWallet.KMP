@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
-import android.appwidget.AppWidgetManager
 import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,9 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.datastore.preferences.core.Preferences
-import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
@@ -51,7 +47,6 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewPhoneScreen
-import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidget
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 
@@ -109,7 +104,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 
     composable<ReportRoutes.ReportScreen>(
         deepLinks = listOf(navDeepLink {
-            uriPattern = "mwapp://report-details/{widgetId}"
+            uriPattern = "mwapp://report-details/{reportType}?configName={configName}"
         })
     ) { backStackEntry ->
         val entry = remember(backStackEntry) {
@@ -120,27 +115,15 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
         val viewModel = hiltViewModel<ReportsViewModel>(entry ?: backStackEntry)
-        val localContext = LocalContext.current
 
         // Selecting report from widget
         val args = backStackEntry.toRoute<ReportRoutes.ReportScreen>()
         var defaultMode by remember { mutableIntStateOf(-1) }
         LaunchedEffect(args) {
-            if (args.widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                val glanceId = GlanceAppWidgetManager(localContext).getGlanceIdBy(args.widgetId)
-
-                var className: String?
-                var config: String?
-                val reports = viewModel.reports.first()
-                ReportWidget().getAppWidgetState<Preferences>(localContext, glanceId).let {
-                    className = it[ReportWidget.CLASS_KEY]
-                    config = it[ReportWidget.CONFIG_KEY]
-                    defaultMode = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
-                }
-                reports
-                    .firstOrNull { p -> p.reportType.name == className && p.configName == config }
-                    ?.let { p -> viewModel.selectReport(p) }
-            }
+            val reports = viewModel.reports.first()
+            reports
+                .firstOrNull { p -> p.reportType.toReportType() == ReportClassType.valueOf(args.reportType) && p.configName == args.configName }
+                ?.let { p -> viewModel.selectReport(p) }
         }
 
         val windowInfo = currentWindowAdaptiveInfo()

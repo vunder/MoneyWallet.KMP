@@ -49,6 +49,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSimpleSelector
@@ -102,15 +103,15 @@ class ReportsActivity : ComposableActivityBase() {
             val manager = GlanceAppWidgetManager(applicationContext)
             val glanceId = manager.getGlanceIdBy(widgetId)
             CoroutineScope(Dispatchers.IO).launch {
-                var className: String?
+                var typeName: String?
                 var config: String?
                 val reports = _viewModel.reports.first()
                 ReportWidget().getAppWidgetState<Preferences>(this@ReportsActivity, glanceId).let {
-                    className = it[ReportWidget.CLASS_KEY]
+                    typeName = it[ReportWidget.TYPE_KEY]
                     config = it[ReportWidget.CONFIG_KEY]
                 }
                 reports
-                    .firstOrNull { p -> p.reportType.name == className && p.configName == config }
+                    .firstOrNull { p -> p.reportType.toReportType().name == typeName && p.configName == config }
                     ?.let { p -> _viewModel.selectReport(p) }
             }
         }

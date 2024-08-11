@@ -10,9 +10,8 @@ sealed class ReportRoutes {
 
     @Serializable
     data class ReportScreen(
-        val reportType: String = "",
-        val configName: String? = null,
-        val widgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+        val reportType: String,
+        val configName: String? = null
     ) :
         ReportRoutes()
 
