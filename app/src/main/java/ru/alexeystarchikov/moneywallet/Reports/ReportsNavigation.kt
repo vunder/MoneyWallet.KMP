@@ -11,7 +11,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -21,27 +20,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.window.core.layout.WindowHeightSizeClass
-import androidx.window.core.layout.WindowWidthSizeClass
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
-import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
-import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
@@ -49,21 +43,12 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsSc
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewPhoneScreen
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import kotlin.reflect.typeOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     composable<ReportRoutes.ReportsListScreen> { backStackEntry ->
         val viewModel = hiltViewModel<ReportsViewModel>(backStackEntry)
-
-        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
-        LaunchedEffect(Unit) {
-            if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
-                || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED
-            ) {
-                // Tablet mode, selecting report
-                viewModel.selectReport(viewModel.reports.value.first { it.configName.isNullOrEmpty() })
-            }
-        }
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -90,10 +75,9 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 reports = reports,
                 onDeleteReport = { viewModel.deleteCustomReport(it) },
                 onSelectReport = { reportPresenter ->
-                    viewModel.selectReport(reportPresenter)
                     navController.navigate(
                         ReportRoutes.ReportScreen(
-                            reportPresenter.reportType.toReportType().name,
+                            reportPresenter.reportType.toReportType(),
                             reportPresenter.configName
                         )
                     )
@@ -103,30 +87,15 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     }
 
     composable<ReportRoutes.ReportScreen>(
+        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java)),
         deepLinks = listOf(navDeepLink {
             uriPattern = "mwapp://report-details/{reportType}?configName={configName}"
         })
     ) { backStackEntry ->
-        val entry = remember(backStackEntry) {
-            try {
-                navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-            } catch (e: Throwable) {
-                null
-            }
-        }
-        val viewModel = hiltViewModel<ReportsViewModel>(entry ?: backStackEntry)
-
         // Selecting report from widget
         val args = backStackEntry.toRoute<ReportRoutes.ReportScreen>()
-        var defaultMode by remember { mutableIntStateOf(-1) }
-        LaunchedEffect(args) {
-            val reports = viewModel.reports.first()
-            reports
-                .firstOrNull { p -> p.reportType.toReportType() == ReportClassType.valueOf(args.reportType) && p.configName == args.configName }
-                ?.let { p -> viewModel.selectReport(p) }
-        }
 
-        val windowInfo = currentWindowAdaptiveInfo()
+//        val windowInfo = currentWindowAdaptiveInfo()
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
 //            && (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED)
 //        ) {
@@ -137,8 +106,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //        }
 
         val reportViewModel = reportsViewModelFactory(
-            ReportClassType.valueOf(args.reportType).toClass(),
-            entry ?: backStackEntry
+            args.reportType.toClass(),
+            backStackEntry
         ).apply {
             if (!backStackEntry.savedStateHandle.contains("foo")) {
                 backStackEntry.savedStateHandle["foo"] = true
@@ -146,7 +115,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     "reports",
                     "Screen.ReportScreen.route getting vm ${this.hashCode()}}"
                 )
-                load(ReportClassType.valueOf(args.reportType), args.configName)
+                load(args.reportType, args.configName)
             }
         }
 
@@ -162,32 +131,39 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //        else
         ReportViewPhoneScreen(
             reportViewModel = reportViewModel,
-            defaultMode = defaultMode,
-            onReportSettings = { navController.navigate(ReportRoutes.ReportSettingsScreen) },
-            onReportTransactions = { navController.navigate(ReportRoutes.ReportTransactionsScreen) },
+            onReportSettings = {
+                navController.navigate(
+                    ReportRoutes.ReportSettingsScreen(
+                        reportViewModel.reportType,
+                        reportViewModel.configName
+                    )
+                )
+            },
+            onReportTransactions = {
+                navController.navigate(
+                    ReportRoutes.ReportTransactionsScreen(
+                        reportViewModel.reportType,
+                        reportViewModel.configName
+                    )
+                )
+            },
             onGoBack = { navController.navigateUp() }
         )
     }
 
-    composable<ReportRoutes.ReportSettingsScreen> { backStackEntry ->
+    composable<ReportRoutes.ReportSettingsScreen>(
+        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
+    ) { backStackEntry ->
         val entry = remember(backStackEntry) {
-            try {
-                navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-            } catch (e: Throwable) {
-                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
-            }
+            navController.getBackStackEntry<ReportRoutes.ReportScreen>()
         }
-        val viewModel = hiltViewModel<ReportsViewModel>(entry)
-        val selectedReport by viewModel.selectedReport.collectAsState()
-        if (selectedReport == EmptyReportPresenter)
-            return@composable
-        val localContext = LocalContext.current
+        val args = backStackEntry.toRoute<ReportRoutes.ReportSettingsScreen>()
         val reportViewModel =
             reportsViewModelFactory(
-                selectedReport.reportType,
-                localContext as ComposableActivityBase
+                args.reportType.toClass(),
+                entry
             ).apply {
-                setPresenter(selectedReport)
+                load(args.reportType, args.configName)
             }
 
         var newReportDialogOpened by remember { mutableStateOf(false) }
@@ -212,33 +188,35 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                         ReportCreationMenu(
                             enabled = configurationChangeCounter > 0,
                             onNewReportClick = { newReportDialogOpened = true },
-                            onSaveReportClick = {
-                                reportViewModel.saveCurrentConfiguration(localContext)
-                            }
+                            onSaveReportClick = { reportViewModel.saveCurrentConfiguration() }
                         )
                     }
                 )
             }
         ) { innerPaddings ->
             if (newReportDialogOpened) {
+                val rootEntry = remember(backStackEntry) {
+                    try {
+                        navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
+                    } catch (e: Throwable) {
+                        null
+                    }
+                }
+                val viewModel = hiltViewModel<ReportsViewModel>(rootEntry ?: backStackEntry)
                 val newViewModel = reportsViewModelFactory(
-                    selectedReport.reportType,
-                    localContext
+                    reportViewModel.reportType.toClass(),
+                    entry
                 )
 
                 NewReportDialog(
-                    presenter = selectedReport,
+                    reportType = reportViewModel.reportType.toClass(),
+                    sourceName = "",
+                    sourceDescription = "",
                     onDismissRequest = { newReportDialogOpened = false },
                     onConfirm = {
                         newReportDialogOpened = false
-                        newViewModel.setPresenter(
-                            presenter = selectedReport,
-                            reCreate = false,
-                            resetSelected = false
-                        )
-
-                        newViewModel.saveNewReport(localContext, it)
                         viewModel.addCustomReport(it)
+                        newViewModel.saveNewReport(it)
                     }
                 )
             }
@@ -252,25 +230,19 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         }
     }
 
-    composable<ReportRoutes.ReportTransactionsScreen> { backStackEntry ->
+    composable<ReportRoutes.ReportTransactionsScreen>(
+        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
+    ) { backStackEntry ->
         val entry = remember(backStackEntry) {
-            try {
-                navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-            } catch (e: Throwable) {
-                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
-            }
+            navController.getBackStackEntry<ReportRoutes.ReportScreen>()
         }
-        val viewModel = hiltViewModel<ReportsViewModel>(entry)
-        val selectedReport by viewModel.selectedReport.collectAsState()
-        if (selectedReport == EmptyReportPresenter)
-            return@composable
-        val localContext = LocalContext.current
+        val args = backStackEntry.toRoute<ReportRoutes.ReportTransactionsScreen>()
         val reportViewModel =
             reportsViewModelFactory(
-                selectedReport.reportType,
-                localContext as ComposableActivityBase
+                args.reportType.toClass(),
+                entry
             ).apply {
-                setPresenter(selectedReport)
+                load(args.reportType, args.configName)
             }
 
         backStackEntry.PassViaState<Boolean>("changed") {

@@ -17,17 +17,20 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import java.util.UUID
 
 @Composable
 fun NewReportDialog(
-    presenter: ReportPresenter,
+    reportType: Class<out CustomReportViewModel>,
+    sourceName: String,
+    sourceDescription: String?,
     onDismissRequest: () -> Unit,
     onConfirm: (ReportPresenter) -> Unit
 ) {
-    var reportName by remember { mutableStateOf(presenter.name) }
-    var reportDescription by remember { mutableStateOf(presenter.description ?: "") }
+    var reportName by remember { mutableStateOf(sourceName) }
+    var reportDescription by remember { mutableStateOf(sourceDescription ?: "") }
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
@@ -69,7 +72,7 @@ fun NewReportDialog(
             TextButton(
                 onClick = {
                     val newPresenter = ReportPresenter(
-                        reportType = presenter.reportType,
+                        reportType = reportType,
                         name = reportName,
                         description = reportDescription,
                         configName = UUID.randomUUID().toString()
@@ -80,6 +83,6 @@ fun NewReportDialog(
             ) {
                 Text(text = stringResource(id = R.string.dialog_ok))
             }
-        },
+        }
     )
 }

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports.domain
 
-import android.appwidget.AppWidgetManager
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -10,14 +9,19 @@ sealed class ReportRoutes {
 
     @Serializable
     data class ReportScreen(
-        val reportType: String,
+        val reportType: ReportClassType,
         val configName: String? = null
-    ) :
-        ReportRoutes()
+    ) : ReportRoutes()
 
     @Serializable
-    data object ReportSettingsScreen : ReportRoutes()
+    data class ReportSettingsScreen(
+        val reportType: ReportClassType,
+        val configName: String? = null
+    ) : ReportRoutes()
 
     @Serializable
-    data object ReportTransactionsScreen : ReportRoutes()
+    data class ReportTransactionsScreen(
+        val reportType: ReportClassType,
+        val configName: String? = null
+    ) : ReportRoutes()
 }

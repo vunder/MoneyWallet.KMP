@@ -21,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 @Composable
 fun ReportViewPhoneScreen(
     reportViewModel: CustomReportViewModel,
-    defaultMode: Int = -1,
     onReportSettings: () -> Unit,
     onReportTransactions: () -> Unit,
     onGoBack: () -> Unit
@@ -52,7 +51,6 @@ fun ReportViewPhoneScreen(
                 .fillMaxSize()
                 .padding(innerPaddings),
             viewModel = reportViewModel,
-            defaultMode = defaultMode,
             onReportTransactionsClick = onReportTransactions
         )
     }

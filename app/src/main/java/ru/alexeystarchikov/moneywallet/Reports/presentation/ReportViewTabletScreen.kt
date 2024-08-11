@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 @Composable
 fun ReportViewTabletScreen(
     reportViewModel: CustomReportViewModel,
-    defaultMode: Int = -1,
     onReportTransactions: () -> Unit,
     onGoBack: () -> Unit
 ) {
@@ -66,7 +65,6 @@ fun ReportViewTabletScreen(
                 ReportViewScreen(
                     modifier = Modifier.fillMaxSize(),
                     viewModel = reportViewModel,
-                    defaultMode = defaultMode,
                     onReportTransactionsClick = onReportTransactions
                 )
             },

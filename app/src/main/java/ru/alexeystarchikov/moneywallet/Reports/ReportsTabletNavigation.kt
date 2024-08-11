@@ -23,6 +23,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.paging.compose.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
@@ -44,19 +45,15 @@ fun ReportsTabletNavigation(
         startDestination = startDestination
     ) {
         composable(route = Screen.ReportsListScreen.route) {
-            val selectedReport by viewModel.selectedReport.collectAsState()
-            if (selectedReport == EmptyReportPresenter)
-                return@composable
-
             val localContext = LocalContext.current
 
             val reportViewModel =
-                remember(selectedReport.reportType.name, selectedReport.configName) {
+                remember {
                     ViewModelProvider(
                         localContext as ComposableActivityBase,
                         viewModelFactory
-                    )[selectedReport.reportType].apply {
-                        setPresenter(selectedReport)
+                    )[CustomReportViewModel::class.java].apply {
+//                        setPresenter(selectedReport)
                     }
                 }
 
@@ -140,18 +137,14 @@ fun ReportsTabletNavigation(
         }
 
         composable(route = Screen.ReportTransactionsScreen.route) {
-            val selectedReport by viewModel.selectedReport.collectAsState()
-            if (selectedReport == EmptyReportPresenter)
-                return@composable
-
             val localContext = LocalContext.current
             val reportViewModel =
-                remember(selectedReport.reportType.name, selectedReport.configName) {
+                remember {
                     ViewModelProvider(
                         localContext as ComposableActivityBase,
                         viewModelFactory
-                    )[selectedReport.reportType].apply {
-                        setPresenter(selectedReport)
+                    )[CustomReportViewModel::class.java].apply {
+//                        setPresenter(selectedReport)
                     }
                 }
 

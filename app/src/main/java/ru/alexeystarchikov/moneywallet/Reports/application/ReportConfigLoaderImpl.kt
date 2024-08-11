@@ -35,4 +35,17 @@ class ReportConfigLoaderImpl(
             enumerator.getCustomReports().first { it.reportType == type && it.configName == configName }
         }
     }
+
+    override fun save(type: Class<out CustomReportViewModel>, configName: String?, configuration: ReportConfiguration) {
+        val reportKey = String.format(
+            "Report_%s_%s",
+            type.name,
+            if (configName.isNullOrBlank()) "Default" else configName
+        )
+        val preferences = context.getSharedPreferences(
+            reportKey,
+            Context.MODE_PRIVATE
+        )
+        configuration.saveTo(preferences)
+    }
 }

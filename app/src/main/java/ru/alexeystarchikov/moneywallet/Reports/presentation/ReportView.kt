@@ -36,16 +36,12 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 fun ReportViewScreen(
     modifier: Modifier = Modifier,
     viewModel: CustomReportViewModel,
-    defaultMode: Int = -1,
     onReportTransactionsClick: () -> Unit
 ) {
     Log.d("", "viewModel.javaClass.name=${viewModel.javaClass.name}")
-    var reportViewPresenter by rememberSaveable(viewModel.javaClass.name, defaultMode) {
+    var reportViewPresenter by rememberSaveable(viewModel.javaClass.name) {
         mutableStateOf(
             when {
-                defaultMode == 0 && viewModel.hasLineView() -> ReportViewPresenter.LineChartView
-                defaultMode == 1 && viewModel.hasBarView() -> ReportViewPresenter.BarChartView
-                defaultMode == 2 && viewModel.hasPieView() -> ReportViewPresenter.PieChartView
                 viewModel.hasLineView() -> ReportViewPresenter.LineChartView
                 viewModel.hasBarView() -> ReportViewPresenter.BarChartView
                 viewModel.hasPieView() -> ReportViewPresenter.PieChartView

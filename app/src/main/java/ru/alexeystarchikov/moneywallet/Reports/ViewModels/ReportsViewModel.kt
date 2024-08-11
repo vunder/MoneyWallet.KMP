@@ -18,24 +18,13 @@ class ReportsViewModel @Inject constructor(
     private val enumerator: ReportEnumerator
 ) : ViewModel() {
     private val _reportsFlow = MutableStateFlow(persistentListOf<ReportPresenter>())
-    private val _selectedReportFlow = MutableStateFlow(EmptyReportPresenter)
     private val _reports: MutableList<ReportPresenter> = ArrayList()
     private val _customReports: MutableList<ReportPresenter> = ArrayList()
 
     val reports = _reportsFlow.asStateFlow()
-    val selectedReport = _selectedReportFlow.asStateFlow()
-
-    fun selectReport(selected: ReportPresenter) {
-        Log.d(
-            "reports",
-            "selectReport ${selected.reportType.name} with config=${selected.configName}"
-        )
-        _selectedReportFlow.update { selected }
-    }
 
     fun addCustomReport(presenter: ReportPresenter) {
         enumerator.addCustomReport(presenter)
-        selectReport(presenter)
         _reports.removeAll(_customReports)
         _customReports.add(presenter)
         _reports.addAll(_customReports.sortedBy { it.name })

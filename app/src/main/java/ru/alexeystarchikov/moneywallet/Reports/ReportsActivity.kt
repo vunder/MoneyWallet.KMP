@@ -48,8 +48,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSimpleSelector
@@ -80,15 +82,15 @@ class ReportsActivity : ComposableActivityBase() {
 
     private val editTransactionObserver =
         registerForActivityResult(TransactionEditActivityContract()) {
-            if (it) {
-                val selectedReport = _viewModel.selectedReport.value
-                ViewModelProvider(
-                    this@ReportsActivity,
-                    viewModelFactory
-                )[selectedReport.reportType].apply {
-                    dataChanged()
-                }
-            }
+//            if (it) {
+//                val selectedReport = _viewModel.selectedReport.value
+//                ViewModelProvider(
+//                    this@ReportsActivity,
+//                    viewModelFactory
+//                )[selectedReport.reportType].apply {
+//                    dataChanged()
+//                }
+//            }
         }
 
     override fun onSettingContent(savedInstanceState: Bundle?) {
@@ -110,9 +112,9 @@ class ReportsActivity : ComposableActivityBase() {
                     typeName = it[ReportWidget.TYPE_KEY]
                     config = it[ReportWidget.CONFIG_KEY]
                 }
-                reports
-                    .firstOrNull { p -> p.reportType.toReportType().name == typeName && p.configName == config }
-                    ?.let { p -> _viewModel.selectReport(p) }
+//                reports
+//                    .firstOrNull { p -> p.reportType.toReportType().name == typeName && p.configName == config }
+//                    ?.let { p -> _viewModel.selectReport(p) }
             }
         }
     }
@@ -129,7 +131,7 @@ class ReportsActivity : ComposableActivityBase() {
         ) {
             // Tablet mode, selecting report
             LaunchedEffect(true) {
-                _viewModel.selectReport(_viewModel.reports.value.first { it.configName.isNullOrEmpty() })
+//                _viewModel.selectReport(_viewModel.reports.value.first { it.configName.isNullOrEmpty() })
             }
         }
 
@@ -143,25 +145,21 @@ class ReportsActivity : ComposableActivityBase() {
     fun ScreenContent(launchedFromWidget: Boolean) {
         val navController = rememberNavController()
         var newReportDialogOpened by remember { mutableStateOf(false) }
-        val selectedReport by _viewModel.selectedReport.collectAsState()
+//        val selectedReport by _viewModel.selectedReport.collectAsState()
 
         val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
         if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED) {
             // Tablet, landscape
-            val viewModel = remember(selectedReport.reportType.name, selectedReport.configName) {
-                Log.d(
-                    "reports",
-                    "Tablet mode, getting vm ${selectedReport.reportType}"
-                )
+            val viewModel = remember {
                 ViewModelProvider(
                     this@ReportsActivity,
                     viewModelFactory
-                )[selectedReport.reportType].apply {
-                    setPresenter(
-                        presenter = selectedReport,
-                        reCreate = true,
-                        resetSelected = true
-                    )
+                )[CustomReportViewModel::class.java].apply {
+//                    setPresenter(
+//                        presenter = selectedReport,
+//                        reCreate = true,
+//                        resetSelected = true
+//                    )
                 }
             }
 
@@ -186,9 +184,11 @@ class ReportsActivity : ComposableActivityBase() {
                                     ReportSimpleSelector(
                                         modifier = Modifier
                                             .padding(start = 16.dp),
-                                        selectedReport = selectedReport,
+                                        selectedReport = ReportPresenter(CustomReportViewModel::class.java, ""),
                                         reports = sortedReports
-                                    ) { _viewModel.selectReport(it) }
+                                    ) {
+//                                        _viewModel.selectReport(it)
+                                    }
                             }
                         },
                         navigationIcon = {
@@ -208,7 +208,7 @@ class ReportsActivity : ComposableActivityBase() {
                                 enabled = configurationChangeCounter > 0,
                                 onNewReportClick = { newReportDialogOpened = true },
                                 onSaveReportClick = {
-                                    viewModel.saveCurrentConfiguration(localContext)
+                                    viewModel.saveCurrentConfiguration()
                                 }
                             )
                         }
@@ -275,17 +275,17 @@ class ReportsActivity : ComposableActivityBase() {
 //                                }
 //                            else if (isReportSettings) {
 //                                Log.d("report", "Render ReportCreationMenu for phone")
-//                                val viewModel = ViewModelProvider(
-//                                    this@ReportsActivity,
-//                                    viewModelFactory
-//                                )[selectedReport.reportType].apply {
+                                val viewModel = ViewModelProvider(
+                                    this@ReportsActivity,
+                                    viewModelFactory
+                                )[CustomReportViewModel::class.java].apply {
 //                                    setPresenter(
 //                                        presenter = selectedReport,
 //                                        context = this@ReportsActivity,
 //                                        reCreate = false,
 //                                        resetSelected = false
 //                                    )
-//                                }
+                                }
 //                                val localContext = LocalContext.current
 //                                val configurationChangeCounter by viewModel.configurationChangeCounter.collectAsState()
 //
@@ -314,25 +314,25 @@ class ReportsActivity : ComposableActivityBase() {
         if (newReportDialogOpened) {
             val localContext = LocalContext.current
 
-            NewReportDialog(
-                presenter = selectedReport,
-                onDismissRequest = { newReportDialogOpened = false },
-                onConfirm = {
-                    newReportDialogOpened = false
-                    val viewModel = ViewModelProvider(
-                        this@ReportsActivity,
-                        viewModelFactory
-                    )[selectedReport.reportType]
-                    viewModel.setPresenter(
-                        presenter = selectedReport,
-                        reCreate = false,
-                        resetSelected = false
-                    )
-
-                    viewModel.saveNewReport(localContext, it)
-                    _viewModel.addCustomReport(it)
-                }
-            )
+//            NewReportDialog(
+//                presenter = selectedReport,
+//                onDismissRequest = { newReportDialogOpened = false },
+//                onConfirm = {
+//                    newReportDialogOpened = false
+//                    val viewModel = ViewModelProvider(
+//                        this@ReportsActivity,
+//                        viewModelFactory
+//                    )[selectedReport.reportType]
+//                    viewModel.setPresenter(
+//                        presenter = selectedReport,
+//                        reCreate = false,
+//                        resetSelected = false
+//                    )
+//
+//                    viewModel.saveNewReport(localContext, it)
+//                    _viewModel.addCustomReport(it)
+//                }
+//            )
         }
     }
 }

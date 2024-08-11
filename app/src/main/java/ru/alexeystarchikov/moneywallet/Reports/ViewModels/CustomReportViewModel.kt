@@ -69,8 +69,7 @@ open class CustomReportViewModel @Inject constructor(
     private val configLoader: ReportConfigLoader
 ) : ViewModel() {
     private val _configPresenter = MutableStateFlow<ReportConfigPresenter?>(null)
-    private val _reportType = MutableStateFlow<ReportClassType>(ReportClassType.None)
-    private val _reportClassType = MutableStateFlow<Class<out CustomReportViewModel>?>(null)
+    private val _reportType = MutableStateFlow(ReportClassType.None)
     private val _configName = MutableStateFlow<String?>(null)
 
     val reportTitle =
@@ -103,6 +102,11 @@ open class CustomReportViewModel @Inject constructor(
 
             return@combine _presenter!!.name
         }
+
+    val reportType
+        get() = _reportType.value
+    val configName
+        get() = _configName.value
 
     fun load(reportType: ReportClassType, configName: String?) {
         _reportType.update { reportType }
@@ -427,23 +431,14 @@ open class CustomReportViewModel @Inject constructor(
                 .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
         }
 
-    fun saveNewReport(context: Context, presenter: ReportPresenter) {
+    fun saveNewReport(presenter: ReportPresenter) {
         _presenter = presenter
-        saveCurrentConfiguration(context)
-        setPresenter(presenter, reCreate = true, resetSelected = true)
+        saveCurrentConfiguration()
+        load(presenter.reportType.toReportType(), presenter.configName)
     }
 
-    fun saveCurrentConfiguration(context: Context) {
-        val reportKey = String.format(
-            "Report_%s_%s",
-            this.javaClass.name,
-            if (_presenter!!.configName.isNullOrBlank()) "Default" else _presenter!!.configName
-        )
-        val preferences = context.getSharedPreferences(
-            reportKey,
-            Context.MODE_PRIVATE
-        )
-        configuration.saveTo(preferences)
+    fun saveCurrentConfiguration() {
+        configLoader.save(_presenter!!.reportType, _presenter!!.configName, configuration)
         _needToRefreshReport = false
         _configurationChangeCounter.update { 0 }
     }
