@@ -249,7 +249,6 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             if (it)
                 reportViewModel.dataChanged()
         }
-        val transactions = reportViewModel.getTransactionsList.collectAsLazyPagingItems()
 
         Log.d("report", "Screen.ReportTransactionsScreen.route")
 
@@ -275,6 +274,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 )
             }
         ) { innerPaddings ->
+            val transactions = reportViewModel.getTransactionsList.collectAsLazyPagingItems()
+
             ReportTransactionsScreen(
                 modifier = Modifier
                     .fillMaxSize()
