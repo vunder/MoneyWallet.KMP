@@ -5,6 +5,7 @@ import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 
 class ReportConfigLoaderImpl(
     private val context: Context
@@ -22,4 +23,16 @@ class ReportConfigLoaderImpl(
                 )
             )
         )
+
+    override fun loadPresenter(
+        type: Class<out CustomReportViewModel>,
+        configName: String?
+    ): ReportPresenter {
+        val enumerator = ReportEnumeratorImpl(context)
+        return if (configName.isNullOrBlank()) {
+            enumerator.getStandardReports().first { it.reportType == type }
+        } else {
+            enumerator.getCustomReports().first { it.reportType == type && it.configName == configName }
+        }
+    }
 }

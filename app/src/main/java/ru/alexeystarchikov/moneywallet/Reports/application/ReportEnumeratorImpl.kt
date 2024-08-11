@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.application
 
 import android.content.Context
-import kotlinx.collections.immutable.toPersistentList
-import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
@@ -86,10 +84,11 @@ class ReportEnumeratorImpl(
         val customReports = ArrayList<ReportPresenter>(count)
         for (i in 0 until count) {
             try {
+                val classType = Class.forName(preferences.getString("Class$i", "")!!)
+                    .asSubclass(CustomReportViewModel::class.java)
                 customReports.add(
                     ReportPresenter(
-                        Class.forName(preferences.getString("Class$i", "")!!)
-                            .asSubclass(CustomReportViewModel::class.java),
+                        classType,
                         preferences.getString("Name$i", "")!!,
                         preferences.getString("Description$i", ""),
                         preferences.getString("ConfigName$i", null)

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.Stable
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
@@ -22,6 +23,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -31,7 +34,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigPresenter
+import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
@@ -62,6 +68,47 @@ open class CustomReportViewModel @Inject constructor(
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val configLoader: ReportConfigLoader
 ) : ViewModel() {
+    private val _configPresenter = MutableStateFlow<ReportConfigPresenter?>(null)
+    private val _reportType = MutableStateFlow<ReportClassType>(ReportClassType.None)
+    private val _reportClassType = MutableStateFlow<Class<out CustomReportViewModel>?>(null)
+    private val _configName = MutableStateFlow<String?>(null)
+
+    val reportTitle =
+        combine(_reportType.filter { it != ReportClassType.None }, _configName) { type, config ->
+            val classType = when (type) {
+                ReportClassType.NetWorth -> NetWorthReportViewModel::class.java
+                ReportClassType.AccountBalance -> AccountBalanceReportViewModel::class.java
+                ReportClassType.ProfitAndLoss -> ProfitAndLossReportViewModel::class.java
+                ReportClassType.Projects -> ProjectsReportViewModel::class.java
+                ReportClassType.IncomeCategory -> IncomeCategoriesReportViewModel::class.java
+                ReportClassType.ExpenseCategory -> ExpenseCategoriesReportViewModel::class.java
+                ReportClassType.DynamicsInCategories -> DynamicsInCategoriesReportViewModel::class.java
+                ReportClassType.DailyExpenses -> DailyExpensesReportViewModel::class.java
+                ReportClassType.Receivers -> ReceiversReportViewModel::class.java
+                ReportClassType.Tags -> TagsReportViewModel::class.java
+                else -> throw ClassNotFoundException(type.name)
+            }
+            configuration = configLoader.load(classType, config)
+            _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
+            _reportItemsFlow = MutableStateFlow(persistentListOf())
+            _presenter = configLoader.loadPresenter(classType, config)
+//            _reportTitleFlow.update { _presenter!!.name }
+            // No configuration change when applying new config
+            _needToRefreshReport = true
+            _configurationChangeCounter.update { 0 }
+            configuration.setOnChangeListener {
+                _needToRefreshReport = true
+                _configurationChangeCounter.update { it + 1 }
+            }
+
+            return@combine _presenter!!.name
+        }
+
+    fun load(reportType: ReportClassType, configName: String?) {
+        _reportType.update { reportType }
+        _configName.update { configName }
+    }
+
     private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())
     private val _progressFlow = MutableStateFlow<Int?>(null)
     lateinit var configuration: ReportConfiguration
@@ -90,6 +137,9 @@ open class CustomReportViewModel @Inject constructor(
         reCreate: Boolean,
         resetSelected: Boolean = false
     ) {
+        load(presenter.reportType.toReportType(), presenter.configName)
+        return
+
         if (resetSelected)
             _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
 
@@ -113,7 +163,8 @@ open class CustomReportViewModel @Inject constructor(
     fun chartItems() = _reportItemsFlow.asStateFlow()
 
     fun totalValueText() = _totalValueTextFlow.asStateFlow()
-    fun reportTitle() = _reportTitleFlow.asStateFlow()
+
+    //    fun reportTitle() = _reportTitleFlow.asStateFlow()
     fun progress() = _progressFlow.asStateFlow()
 
     protected fun setResults(results: List<ChartItem>) {

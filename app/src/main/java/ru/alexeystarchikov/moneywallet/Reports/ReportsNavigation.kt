@@ -214,7 +214,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
                     title = {
-                        val title = reportViewModel.reportTitle().collectAsState()
+                        val title = reportViewModel.reportTitle.collectAsState("")
                         Text(text = title.value, maxLines = 1)
                     },
                     navigationIcon = {
@@ -303,7 +303,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
                     title = {
-                        val title = reportViewModel.reportTitle().collectAsState()
+                        val title = reportViewModel.reportTitle.collectAsState("")
                         Text(
                             text = stringResource(
                                 id = R.string.report_transactions,

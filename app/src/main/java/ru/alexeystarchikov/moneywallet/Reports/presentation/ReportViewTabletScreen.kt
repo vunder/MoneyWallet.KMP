@@ -17,9 +17,7 @@ import androidx.compose.material3.adaptive.navigation.rememberSupportingPaneScaf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
@@ -36,7 +34,7 @@ fun ReportViewTabletScreen(
             TopAppBar(
                 colors = topAppBarColorsDefault(),
                 title = {
-                    val title = reportViewModel.reportTitle().collectAsState()
+                    val title = reportViewModel.reportTitle.collectAsState("")
                     Text(text = title.value, maxLines = 1)
                 },
                 navigationIcon = {

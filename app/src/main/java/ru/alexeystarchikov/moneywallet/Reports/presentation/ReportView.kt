@@ -123,7 +123,7 @@ fun ReportViewScreen(
             }
 
             Column(modifier = Modifier.fillMaxSize()) {
-                val reportTitle by viewModel.reportTitle().collectAsState()
+                val reportTitle by viewModel.reportTitle.collectAsState("")
                 val chartItems by viewModel.chartItems().collectAsState()
                 val reportCurrency by viewModel.reportCurrency.collectAsState(initial = Currency.UNKNOWN)
 

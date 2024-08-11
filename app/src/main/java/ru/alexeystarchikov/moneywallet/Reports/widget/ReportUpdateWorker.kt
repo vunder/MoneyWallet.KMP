@@ -19,8 +19,8 @@ import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportConfigLoaderImpl
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
+import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
@@ -48,13 +48,11 @@ class ReportUpdateWorker @AssistedInject constructor(
         val manager = GlanceAppWidgetManager(applicationContext)
         val glanceId = manager.getGlanceIdBy(widgetId)
 
-        var name: String
         var className: String
         var config: String
         var mode: Int
 
         ReportWidget().getAppWidgetState<Preferences>(applicationContext, glanceId).let {
-            name = it[ReportWidget.NAME_KEY] ?: ""
             className = it[ReportWidget.CLASS_KEY] ?: ""
             config = it[ReportWidget.CONFIG_KEY] ?: ""
             mode = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
@@ -74,8 +72,8 @@ class ReportUpdateWorker @AssistedInject constructor(
                 ReportConfigLoader::class.java
             )
             val vm = ctor.newInstance(mDatabase, preferenceAccessor, ReportConfigLoaderImpl(applicationContext))
-            val reportPresenter = ReportPresenter(clazz, name, "", config)
-            vm.setPresenter(reportPresenter)
+            vm.load(clazz.toReportType(), config)
+            vm.reportTitle.first()
             vm.updateInternal(mDatabase.currencyRepo.mainCurrency.first())
             chartItems = vm.chartItems().first()
         } catch (e: IllegalAccessException) {

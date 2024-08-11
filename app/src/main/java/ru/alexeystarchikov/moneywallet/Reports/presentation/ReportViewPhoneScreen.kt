@@ -31,7 +31,7 @@ fun ReportViewPhoneScreen(
             TopAppBar(
                 colors = topAppBarColorsDefault(),
                 title = {
-                    val title = reportViewModel.reportTitle().collectAsState()
+                    val title = reportViewModel.reportTitle.collectAsState("")
                     Text(text = title.value, maxLines = 1)
                 },
                 navigationIcon = {
