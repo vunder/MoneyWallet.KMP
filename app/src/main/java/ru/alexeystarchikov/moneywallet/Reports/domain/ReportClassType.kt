@@ -13,7 +13,32 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewMod
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel
 
 enum class ReportClassType {
-    None, NetWorth, AccountBalance, ProfitAndLoss, Projects, IncomeCategory, ExpenseCategory, DynamicsInCategories, DailyExpenses, Receivers, Tags
+    None,
+    NetWorth,
+    AccountBalance,
+    ProfitAndLoss,
+    Projects,
+    IncomeCategory,
+    ExpenseCategory,
+    DynamicsInCategories,
+    DailyExpenses,
+    Receivers,
+    Tags;
+
+    fun toClass() =
+        when (this) {
+            NetWorth -> NetWorthReportViewModel::class.java
+            AccountBalance -> AccountBalanceReportViewModel::class.java
+            ProfitAndLoss -> ProfitAndLossReportViewModel::class.java
+            Projects -> ProjectsReportViewModel::class.java
+            IncomeCategory -> IncomeCategoriesReportViewModel::class.java
+            ExpenseCategory -> ExpenseCategoriesReportViewModel::class.java
+            DynamicsInCategories -> DynamicsInCategoriesReportViewModel::class.java
+            DailyExpenses -> DailyExpensesReportViewModel::class.java
+            Receivers -> ReceiversReportViewModel::class.java
+            Tags -> TagsReportViewModel::class.java
+            else -> throw ClassNotFoundException(this.name)
+        }
 }
 
 fun Class<out CustomReportViewModel>.toReportType(): ReportClassType =

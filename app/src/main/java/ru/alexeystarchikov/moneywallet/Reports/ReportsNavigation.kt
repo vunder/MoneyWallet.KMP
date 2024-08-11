@@ -42,7 +42,9 @@ import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportRoutes
+import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
 import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
@@ -94,7 +96,12 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 onDeleteReport = { viewModel.deleteCustomReport(it) },
                 onSelectReport = { reportPresenter ->
                     viewModel.selectReport(reportPresenter)
-                    navController.navigate(ReportRoutes.ReportScreen())
+                    navController.navigate(
+                        ReportRoutes.ReportScreen(
+                            reportPresenter.reportType.toReportType().name,
+                            reportPresenter.configName
+                        )
+                    )
                 }
             )
         }
@@ -146,11 +153,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //            }
 //        }
 
-        val selectedReport by viewModel.selectedReport.collectAsState()
-        if (selectedReport == EmptyReportPresenter)
-            return@composable
         val reportViewModel = reportsViewModelFactory(
-            selectedReport.reportType,
+            ReportClassType.valueOf(args.reportType).toClass(),
             entry ?: backStackEntry
         ).apply {
             if (!backStackEntry.savedStateHandle.contains("foo")) {
@@ -159,11 +163,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     "reports",
                     "Screen.ReportScreen.route getting vm ${this.hashCode()}}"
                 )
-                setPresenter(
-                    presenter = selectedReport,
-                    reCreate = true,
-                    resetSelected = true
-                )
+                load(ReportClassType.valueOf(args.reportType), args.configName)
             }
         }
 
