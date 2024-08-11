@@ -57,11 +57,9 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditSc
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     composable<ReportsScreen.ReportsListScreen> { backStackEntry ->
         val viewModel = hiltViewModel<ReportsViewModel>(backStackEntry)
-        val localContext = LocalContext.current
 
         val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
         LaunchedEffect(Unit) {
-            viewModel.initialize(localContext)
             if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED
                 || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED
             ) {
@@ -93,12 +91,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             ru.alexeystarchikov.moneywallet.Reports.presentation.ReportsScreen(
                 modifier = Modifier.padding(contentPadding),
                 reports = reports,
-                onDeleteReport = { reportPresenter ->
-                    viewModel.deleteCustomReport(
-                        reportPresenter,
-                        localContext
-                    )
-                },
+                onDeleteReport = { viewModel.deleteCustomReport(it) },
                 onSelectReport = { reportPresenter ->
                     viewModel.selectReport(reportPresenter)
                     navController.navigate(ReportsScreen.ReportScreen())
@@ -127,8 +120,6 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         var defaultMode by remember { mutableIntStateOf(-1) }
         LaunchedEffect(args) {
             if (args.widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                if (entry == null)
-                    viewModel.initialize(localContext)
                 val glanceId = GlanceAppWidgetManager(localContext).getGlanceIdBy(args.widgetId)
 
                 var className: String?
@@ -266,7 +257,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                         )
 
                         newViewModel.saveNewReport(localContext, it)
-                        viewModel.addCustomReport(it, localContext)
+                        viewModel.addCustomReport(it)
                     }
                 )
             }

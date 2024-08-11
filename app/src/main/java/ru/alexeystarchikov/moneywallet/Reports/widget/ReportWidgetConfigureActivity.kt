@@ -87,7 +87,6 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
     @Composable
     override fun ScreenContent() {
         val viewModel = hiltViewModel<ReportsViewModel>(this)
-        viewModel.initialize(this)
 
         var className by remember { mutableStateOf("") }
         var config by remember { mutableStateOf<String?>(null) }

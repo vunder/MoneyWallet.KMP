@@ -422,7 +422,7 @@ open class CustomReportViewModel @Inject constructor(
     private val defaultFrequency: ReportFrequency
         get() = ReportFrequency.Month
     val frequency: ReportFrequency
-        get() = configuration.reportFrequency(defaultFrequency)
+        get() = if (::configuration.isInitialized) configuration.reportFrequency(defaultFrequency) else defaultFrequency
     var customYearDate: LocalDate
         get() = configuration.yearStartMonth.atStartOfMonth()
         set(value) {

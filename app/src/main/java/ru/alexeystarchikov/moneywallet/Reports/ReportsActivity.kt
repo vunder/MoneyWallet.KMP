@@ -93,9 +93,6 @@ class ReportsActivity : ComposableActivityBase() {
     override fun onSettingContent(savedInstanceState: Bundle?) {
         super.onSettingContent(savedInstanceState)
 
-        if (savedInstanceState == null)
-            _viewModel.initialize(this)
-
         val widgetId = intent?.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
             AppWidgetManager.INVALID_APPWIDGET_ID
@@ -334,7 +331,7 @@ class ReportsActivity : ComposableActivityBase() {
                     )
 
                     viewModel.saveNewReport(localContext, it)
-                    _viewModel.addCustomReport(it, localContext)
+                    _viewModel.addCustomReport(it)
                 }
             )
         }
