@@ -158,7 +158,6 @@ class ReportsActivity : ComposableActivityBase() {
                 )[selectedReport.reportType].apply {
                     setPresenter(
                         presenter = selectedReport,
-                        context = this@ReportsActivity,
                         reCreate = true,
                         resetSelected = true
                     )
@@ -325,7 +324,6 @@ class ReportsActivity : ComposableActivityBase() {
                     )[selectedReport.reportType]
                     viewModel.setPresenter(
                         presenter = selectedReport,
-                        context = this@ReportsActivity,
                         reCreate = false,
                         resetSelected = false
                     )

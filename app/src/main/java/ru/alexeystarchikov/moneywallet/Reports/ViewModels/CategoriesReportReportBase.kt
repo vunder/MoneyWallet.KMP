@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.models.CategoryChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -20,8 +21,9 @@ import javax.inject.Inject
 
 open class CategoriesReportReportBase @Inject constructor(
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : CustomReportViewModel(database, preferenceAccessor), ReportItemTransaction {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    configLoader: ReportConfigLoader
+) : CustomReportViewModel(database, preferenceAccessor, configLoader), ReportItemTransaction {
     override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 

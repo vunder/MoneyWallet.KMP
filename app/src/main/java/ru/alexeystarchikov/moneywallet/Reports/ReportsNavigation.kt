@@ -161,7 +161,6 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 )
                 setPresenter(
                     presenter = selectedReport,
-                    context = localContext,
                     reCreate = true,
                     resetSelected = true
                 )
@@ -205,7 +204,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 selectedReport.reportType,
                 localContext as ComposableActivityBase
             ).apply {
-                setPresenter(selectedReport, localContext)
+                setPresenter(selectedReport)
             }
 
         var newReportDialogOpened by remember { mutableStateOf(false) }
@@ -251,7 +250,6 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                         newReportDialogOpened = false
                         newViewModel.setPresenter(
                             presenter = selectedReport,
-                            context = localContext,
                             reCreate = false,
                             resetSelected = false
                         )
@@ -289,7 +287,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 selectedReport.reportType,
                 localContext as ComposableActivityBase
             ).apply {
-                setPresenter(selectedReport, localContext)
+                setPresenter(selectedReport)
             }
 
         backStackEntry.PassViaState<Boolean>("changed") {

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
@@ -23,8 +24,9 @@ import javax.inject.Inject
 @HiltViewModel
 class NetWorthReportViewModel @Inject constructor(
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : CustomReportViewModel(database, preferenceAccessor) {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    configLoader: ReportConfigLoader
+) : CustomReportViewModel(database, preferenceAccessor, configLoader) {
     override suspend fun updateInternal(currency: Currency) {
         if (database.transactionDao.noTransactions()) return
 

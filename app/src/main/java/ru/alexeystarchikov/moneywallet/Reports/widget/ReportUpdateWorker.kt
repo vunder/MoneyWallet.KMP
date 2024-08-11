@@ -17,6 +17,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportConfigLoaderImpl
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
@@ -37,7 +39,7 @@ class ReportUpdateWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
     private val mDatabase: MoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor
+    private val preferenceAccessor: TransactionPreferenceAccessor,
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
         val inputData = inputData
@@ -68,11 +70,12 @@ class ReportUpdateWorker @AssistedInject constructor(
         try {
             val ctor = clazz.getConstructor(
                 MoneyWalletDatabase::class.java,
-                TransactionPreferenceAccessor::class.java
+                TransactionPreferenceAccessor::class.java,
+                ReportConfigLoader::class.java
             )
-            val vm = ctor.newInstance(mDatabase, preferenceAccessor)
+            val vm = ctor.newInstance(mDatabase, preferenceAccessor, ReportConfigLoaderImpl(applicationContext))
             val reportPresenter = ReportPresenter(clazz, name, "", config)
-            vm.setPresenter(reportPresenter, applicationContext)
+            vm.setPresenter(reportPresenter)
             vm.updateInternal(mDatabase.currencyRepo.mainCurrency.first())
             chartItems = vm.chartItems().first()
         } catch (e: IllegalAccessException) {

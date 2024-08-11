@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 import androidx.sqlite.db.SupportSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
@@ -23,8 +24,9 @@ import javax.inject.Inject
 @HiltViewModel
 class ProjectsReportViewModel @Inject constructor(
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) :    CustomReportViewModel(database, preferenceAccessor), ReportItemTransaction {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    configLoader: ReportConfigLoader
+) :    CustomReportViewModel(database, preferenceAccessor, configLoader), ReportItemTransaction {
     override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
             ReportSettings.AtLeastOneProject, ReportSettings.SplitProjects, ReportSettings.Dates,

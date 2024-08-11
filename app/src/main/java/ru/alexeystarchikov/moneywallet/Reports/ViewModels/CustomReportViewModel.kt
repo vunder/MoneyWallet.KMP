@@ -30,8 +30,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences.Companion.fromSharedPreferences
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
@@ -60,6 +60,7 @@ import javax.inject.Inject
 open class CustomReportViewModel @Inject constructor(
     val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
+    private val configLoader: ReportConfigLoader
 ) : ViewModel() {
     private var _reportItemsFlow = MutableStateFlow<PersistentList<ChartItem>>(persistentListOf())
     private val _progressFlow = MutableStateFlow<Int?>(null)
@@ -81,12 +82,11 @@ open class CustomReportViewModel @Inject constructor(
     val preserveDecimals
         get() = preferenceAccessor.preserveDecimals
 
-    fun setPresenter(presenter: ReportPresenter, context: Context) =
-        setPresenter(presenter, context, false)
+    fun setPresenter(presenter: ReportPresenter) =
+        setPresenter(presenter, false)
 
     fun setPresenter(
         presenter: ReportPresenter,
-        context: Context,
         reCreate: Boolean,
         resetSelected: Boolean = false
     ) {
@@ -99,18 +99,7 @@ open class CustomReportViewModel @Inject constructor(
         Log.d("", "setPresenter $presenter")
         _reportTitleFlow.update { presenter.name }
         if (!::configuration.isInitialized || reCreate) {
-            configuration = ReportConfiguration(
-                fromSharedPreferences(
-                    context.getSharedPreferences(
-                        String.format(
-                            "Report_%s_%s",
-                            this.javaClass.name,
-                            if (presenter.configName.isNullOrBlank()) "Default" else presenter.configName
-                        ),
-                        Context.MODE_PRIVATE
-                    )
-                )
-            )
+            configuration = configLoader.load(presenter.reportType, presenter.configName)
             // No configuration change when applying new config
             _needToRefreshReport = true
             _configurationChangeCounter.update { 0 }
@@ -390,7 +379,7 @@ open class CustomReportViewModel @Inject constructor(
     fun saveNewReport(context: Context, presenter: ReportPresenter) {
         _presenter = presenter
         saveCurrentConfiguration(context)
-        setPresenter(presenter, context, reCreate = true, resetSelected = true)
+        setPresenter(presenter, reCreate = true, resetSelected = true)
     }
 
     fun saveCurrentConfiguration(context: Context) {

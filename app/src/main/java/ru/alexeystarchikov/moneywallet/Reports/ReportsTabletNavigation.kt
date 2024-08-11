@@ -56,7 +56,7 @@ fun ReportsTabletNavigation(
                         localContext as ComposableActivityBase,
                         viewModelFactory
                     )[selectedReport.reportType].apply {
-                        setPresenter(selectedReport, localContext)
+                        setPresenter(selectedReport)
                     }
                 }
 
@@ -151,7 +151,7 @@ fun ReportsTabletNavigation(
                         localContext as ComposableActivityBase,
                         viewModelFactory
                     )[selectedReport.reportType].apply {
-                        setPresenter(selectedReport, localContext)
+                        setPresenter(selectedReport)
                     }
                 }
 

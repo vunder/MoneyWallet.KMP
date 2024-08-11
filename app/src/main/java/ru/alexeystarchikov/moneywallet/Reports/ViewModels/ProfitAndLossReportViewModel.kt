@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 
 import androidx.sqlite.db.SupportSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
@@ -24,8 +25,9 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfitAndLossReportViewModel @Inject constructor(
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : CustomReportViewModel(database, preferenceAccessor), ReportItemTransaction {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    configLoader: ReportConfigLoader
+) : CustomReportViewModel(database, preferenceAccessor, configLoader), ReportItemTransaction {
     override fun getReportSettings(): Array<ReportSettings> {
         return arrayOf(
             ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
