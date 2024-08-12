@@ -33,6 +33,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.filterNotNull
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
@@ -94,6 +95,9 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     ) { backStackEntry ->
         // Selecting report from widget
         val args = backStackEntry.toRoute<ReportRoutes.ReportScreen>()
+        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(backStackEntry).apply {
+            setReport(args.reportType, args.configName)
+        }
 
 //        val windowInfo = currentWindowAdaptiveInfo()
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
