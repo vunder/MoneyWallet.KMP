@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -212,30 +213,30 @@ fun TransactionEditScreen(
             val saving = remember { mutableStateOf(false) }
 
             FloatingActionButton(onClick = {
-                if (viewModel.splitsSum.value !is SplitSumAmount.Normal) {
-                    coroutineScope.launch {
+                coroutineScope.launch {
+                    if (viewModel.splitsSum.first() !is SplitSumAmount.Normal) {
+                        snackbarHostState.currentSnackbarData?.dismiss()
                         snackbarHostState.showSnackbar(
                             message = localContext.getString(R.string.split_sum_not_matches_transaction),
                             duration = SnackbarDuration.Long,
                             withDismissAction = true
                         )
                         pagerState.animateScrollToPage(1)
-                    }
-                } else if (viewModel is ScheduledTransactionEditViewModel && !viewModel.isScheduleCorrect()) {
-                    coroutineScope.launch {
+                    } else if (viewModel is ScheduledTransactionEditViewModel && !viewModel.isScheduleCorrect()) {
+                        snackbarHostState.currentSnackbarData?.dismiss()
                         snackbarHostState.showSnackbar(
                             message = localContext.getString(R.string.recurring_options_are_not_correct),
                             duration = SnackbarDuration.Long,
                             withDismissAction = true
                         )
                         pagerState.animateScrollToPage(2)
+                    } else if (viewModel.isCurrencyTransfer) {
+                        onCurrencyTransfer()
+                    } else if (!saving.value) {
+                        saving.value = true
+                        val hadChanges = viewModel.save()
+                        onGoBack(hadChanges, true)
                     }
-                } else if (viewModel.isCurrencyTransfer) {
-                    onCurrencyTransfer()
-                } else if (!saving.value) {
-                    saving.value = true
-                    val hadChanges = viewModel.save()
-                    onGoBack(hadChanges, true)
                 }
             }) {
                 Icon(Icons.Default.Save, stringResource(id = R.string.dialog_save))
