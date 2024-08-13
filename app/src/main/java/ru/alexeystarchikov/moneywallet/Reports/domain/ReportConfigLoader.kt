@@ -5,7 +5,7 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 
 interface ReportConfigLoader {
-    fun load(type: Class<out CustomReportViewModel>, configName: String?): ReportConfiguration
-    fun loadPresenter(type: Class<out CustomReportViewModel>, configName: String?): ReportPresenter
-    fun save(type: Class<out CustomReportViewModel>, configName: String?, configuration: ReportConfiguration)
+    fun load(type: ReportClassType, configName: String?): ReportConfiguration
+    fun loadPresenter(type: ReportClassType, configName: String?): ReportPresenter
+    fun save(type: ReportClassType, configName: String?, configuration: ReportConfiguration)
 }

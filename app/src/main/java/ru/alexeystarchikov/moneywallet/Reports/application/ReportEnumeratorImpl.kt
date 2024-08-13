@@ -2,17 +2,7 @@ package ru.alexeystarchikov.moneywallet.Reports.application
 
 import android.content.Context
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -24,52 +14,52 @@ class ReportEnumeratorImpl(
 ) : ReportEnumerator {
     override fun getStandardReports(): List<ReportPresenter> = listOf(
         ReportPresenter(
-            NetWorthReportViewModel::class.java,
+            ReportClassType.NetWorth,
             context.getString(R.string.report_net_worth),
             context.getString(R.string.report_net_worth_description)
         ),
         ReportPresenter(
-            AccountBalanceReportViewModel::class.java,
+            ReportClassType.AccountBalance,
             context.getString(R.string.report_account_balance),
             context.getString(R.string.report_account_balance_description)
         ),
         ReportPresenter(
-            ProfitAndLossReportViewModel::class.java,
+            ReportClassType.ProfitAndLoss,
             context.getString(R.string.report_profit_and_loss),
             context.getString(R.string.report_profit_and_loss_description)
         ),
         ReportPresenter(
-            ProjectsReportViewModel::class.java,
+            ReportClassType.Projects,
             context.getString(R.string.report_projects),
             context.getString(R.string.report_projects_description)
         ),
         ReportPresenter(
-            IncomeCategoriesReportViewModel::class.java,
+            ReportClassType.IncomeCategory,
             context.getString(R.string.report_income_categories),
             context.getString(R.string.report_income_categories_description)
         ),
         ReportPresenter(
-            ExpenseCategoriesReportViewModel::class.java,
+            ReportClassType.ExpenseCategory,
             context.getString(R.string.report_expense_categories),
             context.getString(R.string.report_expense_categories_description)
         ),
         ReportPresenter(
-            DynamicsInCategoriesReportViewModel::class.java,
+            ReportClassType.DynamicsInCategories,
             context.getString(R.string.report_dynamics_in_categories),
             context.getString(R.string.report_dynamics_in_categories_description)
         ),
         ReportPresenter(
-            DailyExpensesReportViewModel::class.java,
+            ReportClassType.DailyExpenses,
             context.getString(R.string.report_daily_expenses),
             context.getString(R.string.report_daily_expenses_description)
         ),
         ReportPresenter(
-            ReceiversReportViewModel::class.java,
+            ReportClassType.Receivers,
             context.getString(R.string.report_receivers),
             context.getString(R.string.report_receivers_description)
         ),
         ReportPresenter(
-            TagsReportViewModel::class.java,
+            ReportClassType.Tags,
             context.getString(R.string.report_tags),
             context.getString(R.string.report_tags_description)
         )
@@ -84,11 +74,10 @@ class ReportEnumeratorImpl(
         val customReports = ArrayList<ReportPresenter>(count)
         for (i in 0 until count) {
             try {
-                val classType = Class.forName(preferences.getString("Class$i", "")!!)
-                    .asSubclass(CustomReportViewModel::class.java)
+                val type = ReportClassType.valueOf(preferences.getString("Type$i", "")!!)
                 customReports.add(
                     ReportPresenter(
-                        classType,
+                        type,
                         preferences.getString("Name$i", "")!!,
                         preferences.getString("Description$i", ""),
                         preferences.getString("ConfigName$i", null)

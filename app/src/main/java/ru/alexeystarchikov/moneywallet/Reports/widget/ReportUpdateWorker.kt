@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
+import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -50,6 +51,7 @@ class ReportUpdateWorker @AssistedInject constructor(
         val glanceId = manager.getGlanceIdBy(widgetId)
 
         var typeName: String
+        var className = ""
         var config: String
         var mode: Int
 
@@ -57,6 +59,28 @@ class ReportUpdateWorker @AssistedInject constructor(
             typeName = it[ReportWidget.TYPE_KEY] ?: ""
             config = it[ReportWidget.CONFIG_KEY] ?: ""
             mode = it[ReportWidget.VIEW_TYPE_KEY] ?: -1
+            if (typeName.isBlank()) {
+                className = it[ReportWidget.CLASS_KEY] ?: ""
+                typeName = when (className) {
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel" -> ReportClassType.NetWorth.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel" -> ReportClassType.AccountBalance.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel" -> ReportClassType.ProfitAndLoss.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel" -> ReportClassType.Projects.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel" -> ReportClassType.IncomeCategory.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel" -> ReportClassType.ExpenseCategory.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel" -> ReportClassType.DynamicsInCategories.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel" -> ReportClassType.DailyExpenses.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel" -> ReportClassType.Receivers.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel" -> ReportClassType.Tags.name
+                    else -> ""
+                }
+            }
+        }
+        if (className.isNotBlank()) {
+            updateAppWidgetState(applicationContext, glanceId) {
+                it.remove(ReportWidget.CLASS_KEY)
+                it[ReportWidget.TYPE_KEY] = typeName
+            }
         }
 
         if (typeName.isBlank() || mode < 0) return Result.failure()

@@ -3,14 +3,14 @@ package ru.alexeystarchikov.moneywallet.Reports.application
 import android.content.Context
 import ru.alexeystarchikov.moneywallet.Reports.InMemorySharedPreferences
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 
 class ReportConfigLoaderImpl(
     private val context: Context
 ) : ReportConfigLoader {
-    override fun load(type: Class<out CustomReportViewModel>, configName: String?): ReportConfiguration =
+    override fun load(type: ReportClassType, configName: String?): ReportConfiguration =
         ReportConfiguration(
             InMemorySharedPreferences.fromSharedPreferences(
                 context.getSharedPreferences(
@@ -25,7 +25,7 @@ class ReportConfigLoaderImpl(
         )
 
     override fun loadPresenter(
-        type: Class<out CustomReportViewModel>,
+        type: ReportClassType,
         configName: String?
     ): ReportPresenter {
         val enumerator = ReportEnumeratorImpl(context)
@@ -36,7 +36,7 @@ class ReportConfigLoaderImpl(
         }
     }
 
-    override fun save(type: Class<out CustomReportViewModel>, configName: String?, configuration: ReportConfiguration) {
+    override fun save(type: ReportClassType, configName: String?, configuration: ReportConfiguration) {
         val reportKey = String.format(
             "Report_%s_%s",
             type.name,

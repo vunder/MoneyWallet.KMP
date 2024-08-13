@@ -184,7 +184,7 @@ class ReportsActivity : ComposableActivityBase() {
                                     ReportSimpleSelector(
                                         modifier = Modifier
                                             .padding(start = 16.dp),
-                                        selectedReport = ReportPresenter(CustomReportViewModel::class.java, ""),
+                                        selectedReport = ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter,
                                         reports = sortedReports
                                     ) {
 //                                        _viewModel.selectReport(it)

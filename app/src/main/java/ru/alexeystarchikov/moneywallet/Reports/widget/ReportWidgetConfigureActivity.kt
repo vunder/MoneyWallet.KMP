@@ -49,7 +49,6 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
@@ -129,7 +128,7 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
             config = preferences[ReportWidget.CONFIG_KEY]
             viewMode = preferences[ReportWidget.VIEW_TYPE_KEY] ?: 0
             selectedReportItem =
-                reports.firstOrNull { it.presenter.reportType.toReportType().name == typeName && it.presenter.configName == config }
+                reports.firstOrNull { it.presenter.reportType.name == typeName && it.presenter.configName == config }
                     ?.apply {
                         viewMode = this.verifyMode(viewMode)
                     }
@@ -162,7 +161,7 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                                             it[ReportWidget.CONFIG_KEY] =
                                                 selectedReportItem!!.presenter.configName!!
                                         it[ReportWidget.TYPE_KEY] =
-                                            selectedReportItem!!.presenter.reportType.toReportType().name
+                                            selectedReportItem!!.presenter.reportType.name
                                         it[ReportWidget.VIEW_TYPE_KEY] = viewMode
                                     }
 

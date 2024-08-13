@@ -31,6 +31,18 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import java.io.File
 
 class ReportWidget : GlanceAppWidget() {
@@ -46,7 +58,23 @@ class ReportWidget : GlanceAppWidget() {
             }
 
             val name = currentState(key = NAME_KEY) ?: ""
-            val typeName = currentState(key = TYPE_KEY) ?: ""
+            var typeName = currentState(key = TYPE_KEY) ?: ""
+            if (typeName.isBlank()) {
+                val className = currentState(key = CLASS_KEY) ?: ""
+                typeName = when (className) {
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel" -> ReportClassType.NetWorth.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel" -> ReportClassType.AccountBalance.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel" -> ReportClassType.ProfitAndLoss.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel" -> ReportClassType.Projects.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel" -> ReportClassType.IncomeCategory.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel" -> ReportClassType.ExpenseCategory.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel" -> ReportClassType.DynamicsInCategories.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel" -> ReportClassType.DailyExpenses.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel" -> ReportClassType.Receivers.name
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel" -> ReportClassType.Tags.name
+                    else -> ""
+                }
+            }
             val configName = currentState(key = CONFIG_KEY) ?: ""
             Log.d("", "provideContent $id $name")
 
@@ -112,6 +140,7 @@ class ReportWidget : GlanceAppWidget() {
 
     companion object {
         val CONFIG_KEY = stringPreferencesKey("CONFIG_KEY")
+        val CLASS_KEY = stringPreferencesKey("CLASS_KEY")
         val TYPE_KEY = stringPreferencesKey("TYPE_KEY")
         val NAME_KEY = stringPreferencesKey("NAME_KEY")
         val VIEW_TYPE_KEY = intPreferencesKey("VIEW_TYPE_KEY")

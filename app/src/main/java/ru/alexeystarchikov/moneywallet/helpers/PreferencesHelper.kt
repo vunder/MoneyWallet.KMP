@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
-import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
@@ -17,16 +16,7 @@ import kotlinx.coroutines.launch
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
@@ -324,9 +314,7 @@ object PreferencesHelper {
                     }
             }
         }
-        if (version < 11 && Locale.getDefault().language.lowercase()
-                .contains("ru") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1
-        ) {
+        if (version < 11 && Locale.getDefault().language.lowercase().contains("ru")) {
             ShortcutsHelper.installQrCodeScanShortcut(context)
         }
         if (version < 12) {
@@ -437,7 +425,55 @@ object PreferencesHelper {
             }
         }
 
-        sharedPreferences.edit { putInt(PREFS_VERSION, 18) }
+        if (version < 19) {
+            // Changing custom report class name to enum value
+            val reportPrefs =
+                context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+            val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
+            for (i in 0 until reportPrefs.getInt("Count", 0)) {
+                val className = reportPrefs.getString("Class$i", "")!!
+                val reportType = when (className) {
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.NetWorthReportViewModel" -> ReportClassType.NetWorth
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.AccountBalanceReportViewModel" -> ReportClassType.AccountBalance
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProfitAndLossReportViewModel" -> ReportClassType.ProfitAndLoss
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ProjectsReportViewModel" -> ReportClassType.Projects
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.IncomeCategoriesReportViewModel" -> ReportClassType.IncomeCategory
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ExpenseCategoriesReportViewModel" -> ReportClassType.ExpenseCategory
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.DynamicsInCategoriesReportViewModel" -> ReportClassType.DynamicsInCategories
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.DailyExpensesReportViewModel" -> ReportClassType.DailyExpenses
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReceiversReportViewModel" -> ReportClassType.Receivers
+                    "ru.alexeystarchikov.moneywallet.Reports.ViewModels.TagsReportViewModel" -> ReportClassType.Tags
+                    else -> ReportClassType.None
+                }
+                val configName = reportPrefs.getString("ConfigName$i", "")
+
+                val oldFileName = String.format(
+                    "Report_%s_%s",
+                    className,
+                    if (configName.isNullOrBlank()) "Default" else configName
+                )
+                val newFileName = String.format(
+                    "Report_%s_%s",
+                    reportType.name,
+                    if (configName.isNullOrBlank()) "Default" else configName
+                )
+                File(prefsDir, oldFileName).renameTo(File(prefsDir, newFileName))
+
+                reportPrefs.edit {
+                    putString("Type$i", reportType.name)
+                    remove("Class$i")
+                }
+                context.deleteSharedPreferences(
+                    String.format(
+                        "Report_%s_%s",
+                        className,
+                        configName
+                    )
+                )
+            }
+        }
+
+        sharedPreferences.edit { putInt(PREFS_VERSION, 19) }
     }
 
     fun readyToRestore(context: Context) {
@@ -474,7 +510,7 @@ object PreferencesHelper {
             val list = prefsDir.list()
             if (list != null) {
                 for (reportPrefName in list) {
-                    if (reportPrefName.startsWith("Report")) {
+                    if (reportPrefName.startsWith("Report_")) {
                         val reportPrefName1 = reportPrefName.replace(".xml", "")
                         val preferences =
                             activity.getSharedPreferences(reportPrefName1, Context.MODE_PRIVATE)
@@ -734,7 +770,7 @@ object PreferencesHelper {
         database: SupportSQLiteDatabase
     ) {
         val factory = DocumentBuilderFactory.newInstance()
-        val configs = HashMap<String, String?>()
+        val configs = ArrayList<Triple<String, String, String>>()
         try {
             val builder = factory.newDocumentBuilder()
             val dom = builder.parse(InputSource(StringReader(xmlString)))
@@ -751,7 +787,8 @@ object PreferencesHelper {
                 var configName = ""
                 var name: String? = ""
                 var description: String? = ""
-                var className: String? = ""
+                var className = ""
+                var reportType: String? = ""
                 for (j in 0 until reportInfoNodes.length) {
                     val childNode = reportInfoNodes.item(j)
                     val value = childNode.textContent
@@ -759,19 +796,20 @@ object PreferencesHelper {
                         "ConfigName" -> configName = value
                         "Description" -> description = value
                         "Name" -> name = value
-                        "ReportType" -> className = getReportClassName(value)
+                        "ReportType" -> {
+                            className = value
+                            reportType = getReportClassType(value)
+                        }
                     }
                 }
-                if (!name.isNullOrBlank() && configName.isNotBlank()
-                    && !className.isNullOrBlank()
-                ) {
+                if (!name.isNullOrBlank() && configName.isNotBlank() && !reportType.isNullOrBlank()) {
                     prefsEditor.putString("ConfigName$index", configName)
                     if (!description.isNullOrBlank()) {
                         prefsEditor.putString("Description$index", description)
                     }
                     prefsEditor.putString("Name$index", name)
-                    prefsEditor.putString("Class$index", className)
-                    configs[configName] = className
+                    prefsEditor.putString("Type$index", reportType)
+                    configs.add(Triple(className, configName, reportType))
                     ++index
                 }
             }
@@ -787,22 +825,24 @@ object PreferencesHelper {
             CrashesHelper.logError(e, properties)
         }
         if (configs.isNotEmpty()) {
-            for (config in configs.keys) {
-                for ((_, name, value) in options) {
-                    if (name.startsWith("container_report_") && name.endsWith(config)) {
-                        val className = configs[config]
+            for (config in configs) {
+                options.find {
+                    it.name.equals(
+                        "container_report_${config.first}_${config.second}",
+                        true
+                    )
+                }
+                    ?.let {
                         val prefs = activity.getSharedPreferences(
                             String.format(
                                 "Report_%s_%s",
-                                className,
-                                config
+                                config.third,
+                                config.second
                             ),
                             Context.MODE_PRIVATE
                         )
-                        processReportConfiguration(prefs, value!!, database)
-                        break
+                        processReportConfiguration(prefs, it.value!!, database)
                     }
-                }
             }
         }
     }
@@ -1020,102 +1060,60 @@ object PreferencesHelper {
     ) {
         for (containerName in containers!!.split(",".toRegex()).toTypedArray()) {
             if (containerName.startsWith("Report_") && containerName.endsWith("_Default")) {
-                for ((_, name, value) in options) {
-                    if (name.startsWith("container_" + containerName.lowercase(Locale.getDefault()))) {
-                        val className = getReportClassName(
+                options.find { it.name.startsWith("container_$containerName", true) }
+                    ?.let { option ->
+                        val reportType = getReportClassType(
                             containerName.replace("Report_", "").replace("_Default", "")
+                        ) ?: return@let
+
+                        val prefs = activity.getSharedPreferences(
+                            String.format(
+                                "Report_%s_%s",
+                                reportType,
+                                "Default"
+                            ),
+                            Context.MODE_PRIVATE
                         )
-                        if (!className.isNullOrBlank()) {
-                            val prefs = activity.getSharedPreferences(
-                                String.format(
-                                    "Report_%s_%s",
-                                    className,
-                                    "Default"
-                                ),
-                                Context.MODE_PRIVATE
-                            )
-                            processReportConfiguration(prefs, value!!, database)
-                        }
-                        break
+                        processReportConfiguration(prefs, option.value!!, database)
                     }
-                }
             }
         }
     }
 
-    private fun getReportClassName(className: String): String? {
+    private fun getReportClassType(className: String): String? =
         when (className) {
-            "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel" -> return AccountBalanceReportViewModel::class.java.name
-            "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel" -> return DailyExpensesReportViewModel::class.java.name
-            "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel" -> return DynamicsInCategoriesReportViewModel::class.java.name
-            "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel" -> return ExpenseCategoriesReportViewModel::class.java.name
-            "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel" -> return IncomeCategoriesReportViewModel::class.java.name
-            "MoneyWallet.Reports.ViewModel.NetWorthViewModel" -> return NetWorthReportViewModel::class.java.name
-            "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel" -> return ProfitAndLossReportViewModel::class.java.name
-            "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel" -> return ProjectsReportViewModel::class.java.name
-            "MoneyWallet.Reports.ViewModel.ReceiversViewModel" -> return ReceiversReportViewModel::class.java.name
-            "MoneyWallet.Reports.ViewModel.TagsViewModel" -> return TagsReportViewModel::class.java.name
+            "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel" -> ReportClassType.AccountBalance.name
+            "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel" -> ReportClassType.DailyExpenses.name
+            "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel" -> ReportClassType.DynamicsInCategories.name
+            "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel" -> ReportClassType.ExpenseCategory.name
+            "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel" -> ReportClassType.IncomeCategory.name
+            "MoneyWallet.Reports.ViewModel.NetWorthViewModel" -> ReportClassType.NetWorth.name
+            "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel" -> ReportClassType.ProfitAndLoss.name
+            "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel" -> ReportClassType.Projects.name
+            "MoneyWallet.Reports.ViewModel.ReceiversViewModel" -> ReportClassType.Receivers.name
+            "MoneyWallet.Reports.ViewModel.TagsViewModel" -> ReportClassType.Tags.name
+            else -> null
         }
-        return null
-    }
 
     private fun getReportExternalClassName(reportType: String?): String? {
         return when (reportType) {
-            AccountBalanceReportViewModel::class.java.name -> {
-                "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel"
-            }
-
-            DailyExpensesReportViewModel::class.java.name -> {
-                "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel"
-            }
-
-            DynamicsInCategoriesReportViewModel::class.java.name -> {
-                "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel"
-            }
-
-            ExpenseCategoriesReportViewModel::class.java.name -> {
-                "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel"
-            }
-
-            IncomeCategoriesReportViewModel::class.java.name -> {
-                "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel"
-            }
-
-            NetWorthReportViewModel::class.java.name -> {
-                "MoneyWallet.Reports.ViewModel.NetWorthViewModel"
-            }
-
-            ProfitAndLossReportViewModel::class.java.name -> {
-                "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel"
-            }
-
-            ProjectsReportViewModel::class.java.name -> {
-                "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel"
-            }
-
-            ReceiversReportViewModel::class.java.name -> {
-                "MoneyWallet.Reports.ViewModel.ReceiversViewModel"
-            }
-
-            TagsReportViewModel::class.java.name -> {
-                "MoneyWallet.Reports.ViewModel.TagsViewModel"
-            }
-
-            else -> {
-                null
-            }
+            ReportClassType.AccountBalance.name -> "MoneyWallet.Reports.ViewModel.AccountBalanceViewModel"
+            ReportClassType.DailyExpenses.name -> "MoneyWallet.Reports.ViewModel.DailyExpensesViewModel"
+            ReportClassType.DynamicsInCategories.name -> "MoneyWallet.Reports.ViewModel.DynamicsInCategoriesViewModel"
+            ReportClassType.ExpenseCategory.name -> "MoneyWallet.Reports.ViewModel.ExpenseCategoriesViewModel"
+            ReportClassType.IncomeCategory.name -> "MoneyWallet.Reports.ViewModel.IncomeCategoriesViewModel"
+            ReportClassType.NetWorth.name -> "MoneyWallet.Reports.ViewModel.NetWorthViewModel"
+            ReportClassType.ProfitAndLoss.name -> "MoneyWallet.Reports.ViewModel.ProfitAndLossViewModel"
+            ReportClassType.Projects.name -> "MoneyWallet.Reports.ViewModel.ProjectsReportViewModel"
+            ReportClassType.Receivers.name -> "MoneyWallet.Reports.ViewModel.ReceiversViewModel"
+            ReportClassType.Tags.name -> "MoneyWallet.Reports.ViewModel.TagsViewModel"
+            else -> null
         }
     }
 
-    fun getPreserveDecimals(context: Context): Boolean =
-        PreferenceManager.getDefaultSharedPreferences(context).getBoolean(PRESERVE_DECIMALS, false)
-
-    fun getTransactionDateFormat(preferences: SharedPreferences): String {
+    private fun getTransactionDateFormat(preferences: SharedPreferences): String {
         return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
     }
-
-    fun getTransactionDateFormat(context: Context): String =
-        getTransactionDateFormat(PreferenceManager.getDefaultSharedPreferences(context))
 
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
         preferences.edit {
@@ -1637,7 +1635,11 @@ object PreferencesHelper {
                     backupCustomReportPreferences(customReportPrefs, configBuilder)
                     configBuilder.append("</ArrayOfContainerValue>")
                     //Сохраняем параметры конректного отчета
-                    val containerName = "container_" + prefsFileName1.lowercase(Locale.getDefault())
+                    val reportClassName = getReportExternalClassName(
+                        prefsFileName1.replace("Report_", "").replace("_Default", "")
+                    ) ?: continue
+                    val containerName =
+                        "container_report_" + reportClassName.lowercase(Locale.getDefault())
                     var reportOptions = dao.find(containerName)
                     if (reportOptions == null) {
                         reportOptions = Option()
@@ -1670,10 +1672,8 @@ object PreferencesHelper {
                         "<ArrayOfReportInfo xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">"
             )
             for (i in 0 until count) {
-                var reportType = preferences.getString("Class$i", "")
-                if (reportType.isNullOrBlank()) continue
-                reportType = getReportExternalClassName(reportType)
-                if (reportType.isNullOrBlank()) continue
+                val reportType = preferences.getString("Type$i", null) ?: continue
+                val reportClass = getReportExternalClassName(reportType) ?: continue
                 val configName = preferences.getString("ConfigName$i", "")
                 val description = preferences.getString("Description$i", "")
                 val reportName = preferences.getString("Name$i", "")
@@ -1694,7 +1694,7 @@ object PreferencesHelper {
                     .append(reportName)
                     .append("</Name>")
                     .append("<ReportType>")
-                    .append(reportType)
+                    .append(reportClass)
                     .append("</ReportType>")
                     .append("</ReportInfo>")
                 //Записываем параметры конкретного отчета
@@ -1705,7 +1705,7 @@ object PreferencesHelper {
                 val customReportPrefs = context.getSharedPreferences(
                     String.format(
                         "Report_%s_%s",
-                        preferences.getString("Class$i", ""),
+                        reportType,
                         configName
                     ),
                     Context.MODE_PRIVATE
@@ -1716,7 +1716,7 @@ object PreferencesHelper {
                 if (configName.isNullOrBlank()) continue
                 val containerName = String.format(
                     "container_report_%s_%s",
-                    reportType.lowercase(Locale.getDefault()),
+                    reportClass.lowercase(Locale.getDefault()),
                     configName.lowercase(Locale.getDefault())
                 )
                 var reportOptions = dao.find(containerName)

@@ -74,23 +74,10 @@ open class CustomReportViewModel @Inject constructor(
 
     val reportTitle =
         combine(_reportType.filter { it != ReportClassType.None }, _configName) { type, config ->
-            val classType = when (type) {
-                ReportClassType.NetWorth -> NetWorthReportViewModel::class.java
-                ReportClassType.AccountBalance -> AccountBalanceReportViewModel::class.java
-                ReportClassType.ProfitAndLoss -> ProfitAndLossReportViewModel::class.java
-                ReportClassType.Projects -> ProjectsReportViewModel::class.java
-                ReportClassType.IncomeCategory -> IncomeCategoriesReportViewModel::class.java
-                ReportClassType.ExpenseCategory -> ExpenseCategoriesReportViewModel::class.java
-                ReportClassType.DynamicsInCategories -> DynamicsInCategoriesReportViewModel::class.java
-                ReportClassType.DailyExpenses -> DailyExpensesReportViewModel::class.java
-                ReportClassType.Receivers -> ReceiversReportViewModel::class.java
-                ReportClassType.Tags -> TagsReportViewModel::class.java
-                else -> throw ClassNotFoundException(type.name)
-            }
-            configuration = configLoader.load(classType, config)
+            configuration = configLoader.load(type, config)
             _selectedChartItemFlow.update { ChartItem(emptyGuid()) }
             _reportItemsFlow = MutableStateFlow(persistentListOf())
-            _presenter = configLoader.loadPresenter(classType, config)
+            _presenter = configLoader.loadPresenter(type, config)
 //            _reportTitleFlow.update { _presenter!!.name }
             // No configuration change when applying new config
             _needToRefreshReport = true
@@ -141,7 +128,7 @@ open class CustomReportViewModel @Inject constructor(
         reCreate: Boolean,
         resetSelected: Boolean = false
     ) {
-        load(presenter.reportType.toReportType(), presenter.configName)
+        load(presenter.reportType, presenter.configName)
         return
 
         if (resetSelected)
@@ -434,7 +421,7 @@ open class CustomReportViewModel @Inject constructor(
     fun saveNewReport(presenter: ReportPresenter) {
         _presenter = presenter
         saveCurrentConfiguration()
-        load(presenter.reportType.toReportType(), presenter.configName)
+        load(presenter.reportType, presenter.configName)
     }
 
     fun saveCurrentConfiguration() {

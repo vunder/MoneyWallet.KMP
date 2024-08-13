@@ -17,13 +17,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import java.util.UUID
 
 @Composable
 fun NewReportDialog(
-    reportType: Class<out CustomReportViewModel>,
+    reportType: ReportClassType,
     sourceName: String,
     sourceDescription: String?,
     onDismissRequest: () -> Unit,

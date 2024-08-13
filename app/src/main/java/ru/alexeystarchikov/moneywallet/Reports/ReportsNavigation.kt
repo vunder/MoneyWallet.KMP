@@ -78,7 +78,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 onSelectReport = { reportPresenter ->
                     navController.navigate(
                         ReportRoutes.ReportScreen(
-                            reportPresenter.reportType.toReportType(),
+                            reportPresenter.reportType,
                             reportPresenter.configName
                         )
                     )
@@ -213,7 +213,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 )
 
                 NewReportDialog(
-                    reportType = reportViewModel.reportType.toClass(),
+                    reportType = reportViewModel.reportType,
                     sourceName = "",
                     sourceDescription = "",
                     onDismissRequest = { newReportDialogOpened = false },
