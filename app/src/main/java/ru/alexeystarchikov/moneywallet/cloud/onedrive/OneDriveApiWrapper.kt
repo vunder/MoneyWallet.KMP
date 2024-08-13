@@ -239,7 +239,7 @@ class OneDriveApiWrapper(
     override suspend fun createUploadSession(path: String, filename: String): UploadUrl {
         val session = service.createUploadSession(
             authHeader,
-            "$path/$filename",
+            "${path.trimStart('/')}/$filename",
             ("{\n" +
                     "  \"item\": {\n" +
                     "    \"@odata.type\": \"microsoft.graph.driveItemUploadableProperties\",\n" +
