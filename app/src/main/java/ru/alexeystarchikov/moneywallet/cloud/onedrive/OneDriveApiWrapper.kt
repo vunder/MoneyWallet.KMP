@@ -92,7 +92,7 @@ class OneDriveApiWrapper(
         @POST("me/drive/root:/{item-path}:/createUploadSession")
         suspend fun createUploadSession(
             @Header("AuthHeader") authHeader: String,
-            @Path("item-path") path: String,
+            @Path(value = "item-path", encoded = true) path: String,
             @Body content: RequestBody
         ): UploadSession
 
