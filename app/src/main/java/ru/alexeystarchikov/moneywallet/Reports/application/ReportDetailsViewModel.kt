@@ -10,13 +10,14 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
@@ -35,23 +36,38 @@ class ReportDetailsViewModel @Inject constructor(
     private val _presenter =
         savedStateHandle.getStateFlow<ReportConfigPresenter?>("presenter", null)
     private val _changes = MutableStateFlow(0)
+    private val _progress = MutableStateFlow<Int?>(null)
 
-    lateinit var configuration: ReportConfiguration
-        private set
+    private val _configuration = _presenter.filterNotNull()
+        .map {
+            val reportConfiguration = configLoader.load(it.type, it.configName)
+            reportConfiguration.setOnChangeListener {
+                // refresh
+                _changes.update { x -> x + 1 }
+            }
+            return@map reportConfiguration
+        }
 
     val reportTitle = _presenter
         .filterNotNull()
         .map { reportEnumerator.getTitle(it.type, it.configName) }
-    val reportDescription = _presenter
-        .filterNotNull()
-        .map { reportEnumerator.getDescription(it.type, it.configName) }
+
+    //    val reportDescription = _presenter
+//        .filterNotNull()
+//        .map { reportEnumerator.getDescription(it.type, it.configName) }
     val items = _presenter
         .filterNotNull()
-        .map { reportCalculatorFactory.createCalculator(it.type, configuration) }
+        .zip(_configuration) { p, c -> reportCalculatorFactory.createCalculator(p.type, c) }
         .flatMapLatest { calculator -> _changes.map { calculator } }
-        .map { it.calculate { } }
+        .map {
+            _progress.update { 0 }
+            val result = it.calculate { x -> _progress.update { x } }
+            _progress.update { null }
+            return@map result
+        }
         .map { it.toPersistentList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
+    val progress = _progress.asStateFlow()
 
     fun setReport(type: ReportClassType, config: String?) =
         savedStateHandle.set("presenter", ReportConfigPresenter(type, config))
@@ -60,12 +76,6 @@ class ReportDetailsViewModel @Inject constructor(
         viewModelScope.launch {
             _presenter.filterNotNull().collect {
                 Log.d("", "collect ${it.type} ${it.configName}")
-                val reportConfiguration = configLoader.load(it.type, it.configName)
-                configuration = reportConfiguration
-                reportConfiguration.setOnChangeListener {
-                    // refresh
-                    _changes.update { x -> x + 1 }
-                }
             }
         }
     }
