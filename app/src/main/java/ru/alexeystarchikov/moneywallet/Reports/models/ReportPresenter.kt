@@ -7,8 +7,8 @@ import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 data class ReportPresenter(
     val reportType: ReportClassType,
     val name: String,
-    val description: String? = null,
+    val description: String,
     val configName: String? = null
 )
 
-val EmptyReportPresenter = ReportPresenter(ReportClassType.None, "")
+val EmptyReportPresenter = ReportPresenter(ReportClassType.None, "", "")
