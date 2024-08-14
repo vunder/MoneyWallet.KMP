@@ -79,7 +79,7 @@ class ReportEnumeratorImpl(
                     ReportPresenter(
                         type,
                         preferences.getString("Name$i", "")!!,
-                        preferences.getString("Description$i", ""),
+                        preferences.getString("Description$i", "")!!,
                         preferences.getString("ConfigName$i", null)
                     )
                 )
@@ -151,4 +151,18 @@ class ReportEnumeratorImpl(
             }
         }
     }
+
+    override fun getTitle(reportClassType: ReportClassType, configName: String?): String =
+        if (configName.isNullOrBlank() || configName == "Default") {
+            getStandardReports().first { it.reportType == reportClassType }.name
+        } else {
+            getCustomReports().first { it.reportType == reportClassType && it.configName == configName }.name
+        }
+
+    override fun getDescription(reportClassType: ReportClassType, configName: String?): String =
+        if (configName.isNullOrBlank() || configName == "Default") {
+            getStandardReports().first { it.reportType == reportClassType }.description
+        } else {
+            getCustomReports().first { it.reportType == reportClassType && it.configName == configName }.description
+        }
 }
