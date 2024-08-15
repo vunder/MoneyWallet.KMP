@@ -62,11 +62,11 @@ fun ReportViewTabletScreen(
             directive = navigator.scaffoldDirective,
             value = navigator.scaffoldValue,
             mainPane = {
-                ReportViewScreen(
-                    modifier = Modifier.fillMaxSize(),
-                    viewModel = reportViewModel,
-                    onReportTransactionsClick = onReportTransactions
-                )
+//                ReportViewScreen(
+//                    modifier = Modifier.fillMaxSize(),
+//                    viewModel = reportViewModel,
+//                    onReportTransactionsClick = onReportTransactions
+//                )
             },
             supportingPane = {
                 LaunchedEffect(Unit) {

@@ -18,7 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ISecondaryValue
@@ -31,7 +31,7 @@ import java.util.UUID
 @Composable
 fun ReportListView(
     modifier: Modifier,
-    list: PersistentList<ChartItem>,
+    list: ImmutableList<ChartItem>,
     reportCurrency: Currency,
     totalValueText: String,
     onItemClick: (ChartItem) -> Unit
@@ -74,11 +74,7 @@ private fun ChartItemRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(
-                onClick = { onClick(item) },
-//                interactionSource = remember { MutableInteractionSource() },
-//                indication = rememberRipple(bounded = true)
-            )
+            .clickable { onClick(item) }
             .padding(8.dp),
         verticalAlignment = Alignment.Bottom
     ) {

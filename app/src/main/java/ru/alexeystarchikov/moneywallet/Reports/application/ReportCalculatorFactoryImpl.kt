@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.Reports.application
 
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.domain.AvailableViews
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
@@ -16,7 +17,25 @@ class ReportCalculatorFactoryImpl(
         configuration: ReportConfiguration
     ): ReportCalculator =
         when (reportClassType) {
-            ReportClassType.NetWorth -> NetWorthReportCalculator(configuration, database, preferenceAccessor)
+            ReportClassType.NetWorth -> NetWorthReportCalculator(
+                configuration,
+                database,
+                preferenceAccessor
+            )
+
+            else -> TODO("Not yet implemented")
+        }
+
+    override fun getAvailableViews(reportClassType: ReportClassType): AvailableViews =
+        when (reportClassType) {
+            ReportClassType.NetWorth -> AvailableViews(
+                lineView = true,
+                barView = false,
+                pieView = false,
+                listView = true,
+                transactionsView = false
+            )
+
             else -> TODO("Not yet implemented")
         }
 }

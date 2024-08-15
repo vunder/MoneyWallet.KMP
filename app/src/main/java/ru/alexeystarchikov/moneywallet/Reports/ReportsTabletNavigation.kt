@@ -80,12 +80,12 @@ fun ReportsTabletNavigation(
                                 )
                             }
 
-                            ReportViewScreen(
-                                viewModel = reportViewModel,
-                                onReportTransactionsClick = {
-                                    navController.navigate(Screen.ReportTransactionsScreen.route)
-                                }
-                            )
+//                            ReportViewScreen(
+//                                viewModel = reportViewModel,
+//                                onReportTransactionsClick = {
+//                                    navController.navigate(Screen.ReportTransactionsScreen.route)
+//                                }
+//                            )
                         }
                     }
                     Column(
@@ -124,12 +124,12 @@ fun ReportsTabletNavigation(
                                 )
                             }
 
-                            ReportViewScreen(
-                                viewModel = reportViewModel,
-                                onReportTransactionsClick = {
-                                    navController.navigate(Screen.ReportTransactionsScreen.route)
-                                }
-                            )
+//                            ReportViewScreen(
+//                                viewModel = reportViewModel,
+//                                onReportTransactionsClick = {
+//                                    navController.navigate(Screen.ReportTransactionsScreen.route)
+//                                }
+//                            )
                         }
                     }
                 }

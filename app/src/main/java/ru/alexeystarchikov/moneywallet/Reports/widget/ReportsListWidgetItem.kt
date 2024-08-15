@@ -9,7 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ShowChart
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -61,15 +64,13 @@ fun ReportsListWidgetItem(
         if (selected) {
             IconButton(onClick = onChangeMode, modifier = Modifier.padding(end = 8.dp)) {
                 Icon(
-                    painterResource(
-                        id = when (mode) {
-                            0 -> R.drawable.ic_show_chart_black_24dp
-                            1 -> R.drawable.ic_equalizer_black_24dp
-                            2 -> R.drawable.ic_pie_chart_black_24dp
-                            else -> R.drawable.ic_show_chart_black_24dp
-                        }
-                    ),
-                    contentDescription = null
+                    when (mode) {
+                        0 -> Icons.AutoMirrored.Filled.ShowChart
+                        1 -> Icons.Default.BarChart
+                        2 -> Icons.Default.PieChart
+                        else -> Icons.AutoMirrored.Filled.ShowChart
+                    },
+                    null
                 )
             }
         }

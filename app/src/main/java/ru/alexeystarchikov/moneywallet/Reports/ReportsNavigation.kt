@@ -109,22 +109,6 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //            }
 //        }
 
-        val reportViewModel = reportsViewModelFactory(
-            args.reportType.toClass(),
-            backStackEntry
-        ).apply {
-            if (!backStackEntry.savedStateHandle.contains("foo")) {
-                backStackEntry.savedStateHandle["foo"] = true
-                Log.d(
-                    "reports",
-                    "Screen.ReportScreen.route getting vm ${this.hashCode()}}"
-                )
-                load(args.reportType, args.configName)
-            }
-        }
-
-        reportViewModel.refreshIfChanged()
-
 //        if (windowInfo.windowPosture.isTabletop || (windowInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED ))
 //            ReportViewTabletScreen(
 //                reportViewModel = reportViewModel,
@@ -134,21 +118,15 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //            )
 //        else
         ReportViewPhoneScreen(
-            reportViewModel = reportViewModel,
+            reportViewModel = reportDetailsViewModel,
             onReportSettings = {
                 navController.navigate(
-                    ReportRoutes.ReportSettingsScreen(
-                        reportViewModel.reportType,
-                        reportViewModel.configName
-                    )
+                    ReportRoutes.ReportSettingsScreen(args.reportType, args.configName)
                 )
             },
             onReportTransactions = {
                 navController.navigate(
-                    ReportRoutes.ReportTransactionsScreen(
-                        reportViewModel.reportType,
-                        reportViewModel.configName
-                    )
+                    ReportRoutes.ReportTransactionsScreen(args.reportType, args.configName)
                 )
             },
             onGoBack = { navController.navigateUp() }

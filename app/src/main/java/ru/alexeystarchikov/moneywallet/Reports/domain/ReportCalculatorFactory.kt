@@ -7,4 +7,6 @@ interface ReportCalculatorFactory {
         reportClassType: ReportClassType,
         configuration: ReportConfiguration
     ): ReportCalculator
+
+    fun getAvailableViews(reportClassType: ReportClassType): AvailableViews
 }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -18,11 +19,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.Reports.domain.AvailableViews
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigPresenter
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportEnumerator
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.models.Currency
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -31,7 +36,8 @@ class ReportDetailsViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     private val configLoader: ReportConfigLoader,
     private val reportEnumerator: ReportEnumerator,
-    private val reportCalculatorFactory: ReportCalculatorFactory
+    private val reportCalculatorFactory: ReportCalculatorFactory,
+    private val database: MoneyWalletDatabase
 ) : ViewModel() {
     private val _presenter =
         savedStateHandle.getStateFlow<ReportConfigPresenter?>("presenter", null)
@@ -51,10 +57,37 @@ class ReportDetailsViewModel @Inject constructor(
     val reportTitle = _presenter
         .filterNotNull()
         .map { reportEnumerator.getTitle(it.type, it.configName) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
 
     //    val reportDescription = _presenter
 //        .filterNotNull()
 //        .map { reportEnumerator.getDescription(it.type, it.configName) }
+//        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
+    val availableViews = _presenter.filterNotNull()
+        .map { reportCalculatorFactory.getAvailableViews(it.type) }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(1000),
+            AvailableViews(
+                lineView = false,
+                barView = false,
+                pieView = false,
+                listView = false,
+                transactionsView = false
+            )
+        )
+    val reportCurrency = _configuration
+        .map { it.currencyId }
+        .distinctUntilChanged()
+        .map {
+            val currency = if (it.isEmpty())
+                database.currencyDao.main()
+            else
+                database.currencyDao[it]
+            currency ?: Currency.UNKNOWN
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), Currency.UNKNOWN)
+
     val items = _presenter
         .filterNotNull()
         .zip(_configuration) { p, c -> reportCalculatorFactory.createCalculator(p.type, c) }
