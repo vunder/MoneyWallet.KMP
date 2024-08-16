@@ -116,7 +116,7 @@ fun ReportViewScreen(
             Column(modifier = Modifier.fillMaxSize()) {
 //                val reportTitle by viewModel.reportTitle.collectAsState()
                 val chartItems by viewModel.items.collectAsState()
-                val reportCurrency by viewModel.reportCurrency.collectAsState()
+//                val reportCurrency by viewModel.reportCurrency.collectAsState()
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
                     Text("Line chart")
@@ -203,7 +203,6 @@ fun ReportViewScreen(
                             .fillMaxWidth()
                             .weight(1f),
                         list = chartItems,
-                        reportCurrency = reportCurrency,
                         totalValueText = "totalValueText",
                         onItemClick = {
                             if (availableViews.transactionsView) {

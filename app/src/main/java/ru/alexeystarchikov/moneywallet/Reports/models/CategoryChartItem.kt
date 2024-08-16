@@ -6,9 +6,12 @@ import java.util.*
 class CategoryChartItem(id: UUID) : ChartItem(id), ISecondaryValue {
     override val secondaryValue: BigDecimal
         get() = valueWithChildren
+    override val secondaryValueText: String
+        get() = valueWithChildrenText
 
     var countWithChildren = 0
     var valueWithChildren: BigDecimal = BigDecimal.ZERO
+    var valueWithChildrenText = ""
 
     override fun sameAs(other: ChartItem): Boolean {
         other as CategoryChartItem?

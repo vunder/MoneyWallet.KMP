@@ -23,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
 import java.util.UUID
@@ -32,7 +31,6 @@ import java.util.UUID
 fun ReportListView(
     modifier: Modifier,
     list: ImmutableList<ChartItem>,
-    reportCurrency: Currency,
     totalValueText: String,
     onItemClick: (ChartItem) -> Unit
 ) {
@@ -49,7 +47,6 @@ fun ReportListView(
             ) { index ->
                 ChartItemRow(
                     item = list[index],
-                    amountFormatProvider = { reportCurrency.amountToText(it) },
                     onClick = onItemClick
                 )
             }
@@ -68,7 +65,6 @@ fun ReportListView(
 @Composable
 private fun ChartItemRow(
     item: ChartItem,
-    amountFormatProvider: (BigDecimal) -> String,
     onClick: (ChartItem) -> Unit
 ) {
     Row(
@@ -95,7 +91,7 @@ private fun ChartItemRow(
                     modifier = Modifier.padding(horizontal = 4.dp),
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onSurface,
-                    text = amountFormatProvider(value)
+                    text = (item as ISecondaryValue).secondaryValueText
                 )
             }
         }
@@ -104,7 +100,7 @@ private fun ChartItemRow(
             modifier = Modifier.padding(start = 4.dp),
             fontSize = 16.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
-            text = amountFormatProvider(item.Value)
+            text = item.ValueText
         )
     }
 }
@@ -142,7 +138,6 @@ fun PreviewChartItemRowLongText() {
                     Title = "SomeTitle: AndOtherLongLongText",
                     Value = BigDecimal.valueOf(1234835.22)
                 ),
-                amountFormatProvider = { "$$it" },
                 onClick = {}
             )
         }
@@ -159,7 +154,6 @@ fun PreviewChartItemRowShortText() {
                     Title = "Some title",
                     Value = BigDecimal.valueOf(12335.22)
                 ),
-                amountFormatProvider = { "$$it" },
                 onClick = {}
             )
         }
@@ -177,7 +171,6 @@ fun PreviewChartItemRowTwoValues() {
                     Value = BigDecimal.valueOf(12335.22)
                     valueWithChildren = BigDecimal.valueOf(564.12)
                 },
-                amountFormatProvider = { "$$it" },
                 onClick = {}
             )
         }

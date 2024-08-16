@@ -133,6 +133,7 @@ open class CategoriesReportReportBase @Inject constructor(
         //Summing subcategories
         items.forEach { item ->
             item.valueWithChildren = sumSubcategories(item, items, categories, 0)
+            item.valueWithChildrenText = currency.amountToText(item.valueWithChildren)
             item.countWithChildren = countSubcategories(item, items, categories, 0)
             if (!splitCategories) {
                 //Only root categories. To view sum with children reassigning value

@@ -46,7 +46,6 @@ fun ReportListViewContent(
                 ReportListView(
                     modifier = Modifier.fillMaxWidth(),
                     list = chartItems,
-                    reportCurrency = reportCurrency,
                     totalValueText = totalValueText,
                     onItemClick = {
                         if (viewModel is ReportItemTransaction) {

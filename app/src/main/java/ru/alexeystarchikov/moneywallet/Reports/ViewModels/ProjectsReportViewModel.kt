@@ -138,6 +138,7 @@ class ProjectsReportViewModel @Inject constructor(
         //Summing subprojects
         items.forEach { item ->
             item.valueWithChildren = sumSubprojects(item, items, projects, 0)
+            item.valueWithChildrenText = currency.amountToText(item.valueWithChildren)
             item.countWithChildren = countSubprojects(item, items, projects, 0)
             if (!splitProjects) {
                 //Only root projects. To view sum with children reassigning value
