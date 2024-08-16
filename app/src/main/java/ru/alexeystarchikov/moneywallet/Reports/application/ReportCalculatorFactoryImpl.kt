@@ -29,6 +29,18 @@ class ReportCalculatorFactoryImpl(
                 preferenceAccessor
             )
 
+            ReportClassType.IncomeCategory -> IncomeCategoriesReportCalculator(
+                configuration,
+                database,
+                preferenceAccessor
+            )
+
+            ReportClassType.ExpenseCategory -> ExpenseCategoriesReportCalculator(
+                configuration,
+                database,
+                preferenceAccessor
+            )
+
             else -> TODO("Not yet implemented")
         }
 
