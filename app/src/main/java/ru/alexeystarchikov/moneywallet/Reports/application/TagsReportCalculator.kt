@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.application
 
+import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
@@ -105,5 +106,27 @@ class TagsReportCalculator(
 //        updateTotalValueText(currency.amountToText(totalValue))
 
         return items
+    }
+
+    override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+        val transactionsConditions = StringBuilder("(TagTransaction.TagId=?)")
+        transactionsConditions.append(" AND (`t`.Date>=?) AND (`t`.Date<?)")
+        applyAccountsFilter(transactionsConditions, "t")
+        applyReceiversFilter(transactionsConditions, "t")
+        applyCategoriesFilter(transactionsConditions, "t")
+        applyProjectsFilter(transactionsConditions, "t")
+        applyConfirmationFilter(transactionsConditions, "t")
+
+        val dates = arrayOfNulls<Date>(2)
+        getDateRange(dates)
+
+        return database.transactionDao.createTransactionsDetailsQuery(
+            "SELECT t.TransactionID FROM `Transaction` t JOIN TagTransaction ON TagTransaction.TransactionId=t.TransactionID WHERE $transactionsConditions",
+            listOf(
+                chartItem.Id.asString(),
+                DateTypeConverter.toString(dates[0]),
+                DateTypeConverter.toString(dates[1])
+            )
+        )
     }
 }

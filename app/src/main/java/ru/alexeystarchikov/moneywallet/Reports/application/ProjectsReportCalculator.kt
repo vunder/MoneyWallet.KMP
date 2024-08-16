@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.application
 
+import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel.Companion.MAX_PARENT_LEVEL
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculator
@@ -190,6 +191,51 @@ class ProjectsReportCalculator(
         return items
     }
 
+    override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+        val projects = if (configuration.splitProjects()) {
+            listOf(chartItem.Id)
+        } else {
+            val ids = ArrayList<UUID>()
+            fillProjects(chartItem.Id, ids)
+            ids
+        }
+
+        val formatted = projects.joinToString(",") { "'${it.asString()}'" }
+        val transactionsConditions =
+            StringBuilder("(`Transaction`.ProjectProjectID IN ($formatted))")
+        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        applyAccountsFilter(transactionsConditions)
+        applyReceiversFilter(transactionsConditions)
+        applyCategoriesFilter(transactionsConditions, "Transaction")
+        applyConfirmationFilter(transactionsConditions)
+        applyTagsFilter(transactionsConditions)
+        transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        val splitsConditions = StringBuilder("(Split.ProjectProjectID IN ($formatted))")
+        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        applyAccountsFilter(splitsConditions)
+        applyReceiversFilter(splitsConditions)
+        applyCategoriesFilter(splitsConditions, "Split")
+        applyConfirmationFilter(splitsConditions)
+        val transactionsQuery =
+            "SELECT `Transaction`.TransactionID FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery =
+            "SELECT `Transaction`.TransactionID FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+
+        //Date range
+        val dates = arrayOfNulls<Date>(2)
+        getDateRange(dates)
+
+        return database.transactionDao.createTransactionsDetailsQuery(
+            "$transactionsQuery UNION $splitsQuery",
+            listOf(
+                DateTypeConverter.toString(dates[0]),
+                DateTypeConverter.toString(dates[1]),
+                DateTypeConverter.toString(dates[0]),
+                DateTypeConverter.toString(dates[1])
+            )
+        )
+    }
+
     private fun sumSubprojects(
         item: ProjectChartItem,
         items: List<ProjectChartItem>,
@@ -246,6 +292,14 @@ class ProjectsReportCalculator(
             for (subProject in subProjects) {
                 reorderProject(subProject, index, list)
             }
+        }
+    }
+
+    private fun fillProjects(parentId: UUID, ids: MutableList<UUID>) {
+        ids.add(parentId)
+        val projects = database.projectDao.getSubProjects(parentId)
+        for ((id) in projects) {
+            fillProjects(id, ids)
         }
     }
 }

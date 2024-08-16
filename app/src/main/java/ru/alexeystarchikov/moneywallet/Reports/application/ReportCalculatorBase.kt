@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.Reports.application
 
+import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
@@ -22,6 +24,10 @@ abstract class ReportCalculatorBase(
     private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ReportCalculator {
     open val defaultDateRange: ReportDateRange = ReportDateRange.Months3
+
+    open fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+        TODO("Not implemented")
+    }
 
     val frequency: ReportFrequency
         get() = configuration.reportFrequency(ReportFrequency.Month)

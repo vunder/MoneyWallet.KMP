@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.Reports.application
 
+import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
@@ -139,5 +140,40 @@ class DailyExpensesReportCalculator(
 //        updateTotalValueText(currency.amountToText(totalValue))
 
         return items
+    }
+
+    override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+        val transactionsConditions =
+            StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)")
+        applyAccountsFilter(transactionsConditions)
+        applyReceiversFilter(transactionsConditions)
+        applyCategoriesFilter(transactionsConditions, "Transaction")
+        applyProjectsFilter(transactionsConditions, "Transaction")
+        applyConfirmationFilter(transactionsConditions)
+        applyTagsFilter(transactionsConditions)
+        transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        val splitsConditions =
+            StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (Split.Amount<0)")
+        applyAccountsFilter(splitsConditions)
+        applyReceiversFilter(splitsConditions)
+        applyCategoriesFilter(splitsConditions, "Split")
+        applyProjectsFilter(splitsConditions, "Split")
+        applyConfirmationFilter(splitsConditions)
+        val transactionsQuery =
+            "SELECT `Transaction`.TransactionID FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery =
+            "SELECT `Transaction`.TransactionID FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar.time = chartItem.Date
+        increaseDate(calendar, frequency)
+        return database.transactionDao.createTransactionsDetailsQuery(
+            "$transactionsQuery UNION $splitsQuery",
+            listOf(
+                DateTypeConverter.toString(chartItem.Date),
+                DateTypeConverter.toString(calendar.time),
+                DateTypeConverter.toString(chartItem.Date),
+                DateTypeConverter.toString(calendar.time)
+            )
+        )
     }
 }
