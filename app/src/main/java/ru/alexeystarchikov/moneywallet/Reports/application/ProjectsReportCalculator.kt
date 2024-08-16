@@ -1,0 +1,251 @@
+package ru.alexeystarchikov.moneywallet.Reports.application
+
+import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel.Companion.MAX_PARENT_LEVEL
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.models.Project
+import java.math.BigDecimal
+import java.util.Arrays
+import java.util.Date
+import java.util.UUID
+
+class ProjectsReportCalculator(
+    configuration: ReportConfiguration,
+    database: MoneyWalletDatabase,
+    preferenceAccessor: TransactionPreferenceAccessor
+) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
+    override fun calculate(progress: (Int) -> Unit): List<ChartItem> {
+        if (database.transactionDao.noTransactions())
+            return emptyList()
+
+        val currency = getCurrency()
+        //Projects
+        val projects =
+            (configuration.projects?.mapNotNull { database.projectDao[it] }
+                ?: database.projectDao.all())
+                .toMutableList()
+        val splitProjects = configuration.splitProjects()
+        //Date range
+        val dates = arrayOfNulls<Date>(2)
+        getDateRange(dates)
+        val transactionsConditions = StringBuilder("`Transaction`.ProjectProjectID=?")
+        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        applyAccountsFilter(transactionsConditions)
+        applyReceiversFilter(transactionsConditions)
+        applyCategoriesFilter(transactionsConditions, "Transaction")
+        applyConfirmationFilter(transactionsConditions)
+        applyTagsFilter(transactionsConditions)
+        transactionsConditions.append(" AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        val splitsConditions = StringBuilder("(Split.ProjectProjectID=?)")
+        splitsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+        applyAccountsFilter(splitsConditions)
+        applyReceiversFilter(splitsConditions)
+        applyCategoriesFilter(splitsConditions, "Split")
+        applyConfirmationFilter(splitsConditions)
+        val currencyStatement =
+            if (currency.isMain)
+                currencyRateStatement
+            else
+                "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
+        val transactionsQuery =
+            "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val transactionsCountQuery =
+            "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+        val splitsQuery =
+            "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val splitsCountQuery =
+            "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
+        val items = ArrayList<ProjectChartItem>()
+        for (i in projects.indices) {
+            val project = projects[i]
+            //Transactions
+            var sum = database.query(
+                transactionsQuery,
+                arrayOf(
+                    project.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            ).use { cursor ->
+                if (cursor.moveToNext())
+                    BigDecimal.valueOf(cursor.getDouble(0))
+                else
+                    BigDecimal.ZERO
+            }
+            val tCount = database.query(
+                transactionsCountQuery,
+                arrayOf(
+                    project.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            ).use { cursor ->
+                if (cursor.moveToNext()) cursor.getInt(0) else 0
+            }
+            //Splits
+            sum += database.query(
+                splitsQuery,
+                arrayOf(
+                    project.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            ).use { cursor ->
+                if (cursor.moveToNext())
+                    BigDecimal.valueOf(cursor.getDouble(0))
+                else
+                    BigDecimal.ZERO
+            }
+            val sCount = database.query(
+                splitsCountQuery,
+                arrayOf(
+                    project.id.asString(),
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(dates[1])
+                )
+            ).use { cursor ->
+                if (cursor.moveToNext()) cursor.getInt(0) else 0
+            }
+
+            val item = ProjectChartItem(project.id)
+            item.Title = project.name
+            item.Value = sum
+            item.count = tCount + sCount
+            items.add(item)
+            progress((i.toDouble() / projects.size * 100).toInt())
+        }
+
+        //Summing subprojects
+        items.forEach { item ->
+            item.valueWithChildren = sumSubprojects(item, items, projects, 0)
+            item.valueWithChildrenText = currency.amountToText(item.valueWithChildren)
+            item.countWithChildren = countSubprojects(item, items, projects, 0)
+            if (!splitProjects) {
+                //Only root projects. To view sum with children reassigning value
+                item.Value = item.valueWithChildren
+                item.count = item.countWithChildren
+            }
+            item.ValueText = currency.amountToText(item.Value)
+        }
+
+        //Removing items with zero values
+        var i = 0
+        while (i < items.size) {
+            val item = items[i]
+            if (item.count == 0 && (!splitProjects || item.countWithChildren == 0)) {
+                items.removeAt(i)
+                projects.removeAt(i)
+            } else {
+                ++i
+            }
+        }
+        val rootIds = HashSet<UUID>()
+        for (project in projects) {
+            var isChild = false
+            for (item in projects) {
+                if (project !== item && project.parentId == item.id) {
+                    isChild = true
+                }
+            }
+            if (!isChild) rootIds.add(project.id)
+        }
+        if (!splitProjects) {
+            //Removing subprojects
+            i = 0
+            while (i < projects.size) {
+                val (id) = projects[i]
+                if (!rootIds.contains(id)) {
+                    items.removeAt(i)
+                    projects.removeAt(i)
+                } else {
+                    ++i
+                }
+            }
+        }
+        //Reordering projects as a tree
+        val newList = ArrayList<Project>()
+        for (project in projects) {
+            if (rootIds.contains(project.id) || project.parentId == null) {
+                newList.add(project)
+            }
+        }
+        newList.sortBy { x -> x.name }
+        val index = intArrayOf(0)
+        for (project in newList) {
+            reorderProject(project, index, items)
+        }
+
+        //Calculating total value
+//        val totalValue = items.sumOf { x -> x.Value }
+//        updateTotalValueText(currency.amountToText(totalValue))
+
+        return items
+    }
+
+    private fun sumSubprojects(
+        item: ProjectChartItem,
+        items: List<ProjectChartItem>,
+        projects: List<Project>,
+        level: Int
+    ): BigDecimal {
+        var result = BigDecimal.ZERO
+        if (level < MAX_PARENT_LEVEL) {
+            result = item.Value + projects.filter { it.parentId == item.Id }.sumOf {
+                sumSubprojects(
+                    items.first { x -> x.Id == it.id },
+                    items,
+                    projects,
+                    level + 1
+                )
+            }
+        }
+        return result
+    }
+
+    private fun countSubprojects(
+        item: ProjectChartItem,
+        items: List<ProjectChartItem>,
+        projects: List<Project>,
+        level: Int
+    ): Int {
+        var result = 0
+        if (level < MAX_PARENT_LEVEL) {
+            result = item.count + projects.filter { it.parentId == item.Id }.sumOf {
+                countSubprojects(
+                    items.first { x -> x.Id == it.id },
+                    items,
+                    projects,
+                    level + 1
+                )
+            }
+        }
+        return result
+    }
+
+    private fun reorderProject(
+        project: Project,
+        index: IntArray,
+        list: MutableList<ProjectChartItem>
+    ) {
+        list.firstOrNull { it.Id == project.id }?.let { item ->
+            list.remove(item)
+            list.add(index[0]++, item)
+            val level = database.projectDao.getLevel(project.id)
+            val prefix = CharArray(5 * level)
+            Arrays.fill(prefix, ' ')
+            item.Title = String(prefix) + item.Title
+            val subProjects = database.projectDao.getSubProjects(project.id)
+            for (subProject in subProjects) {
+                reorderProject(subProject, index, list)
+            }
+        }
+    }
+}

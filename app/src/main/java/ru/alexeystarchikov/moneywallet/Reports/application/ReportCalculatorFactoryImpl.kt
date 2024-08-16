@@ -23,6 +23,12 @@ class ReportCalculatorFactoryImpl(
                 preferenceAccessor
             )
 
+            ReportClassType.Projects -> ProjectsReportCalculator(
+                configuration,
+                database,
+                preferenceAccessor
+            )
+
             else -> TODO("Not yet implemented")
         }
 
@@ -34,6 +40,54 @@ class ReportCalculatorFactoryImpl(
                 pieView = false,
                 listView = true,
                 transactionsView = false
+            )
+
+            ReportClassType.Projects -> AvailableViews(
+                lineView = false,
+                barView = false,
+                pieView = true,
+                listView = true,
+                transactionsView = true
+            )
+
+            ReportClassType.IncomeCategory -> AvailableViews(
+                lineView = false,
+                barView = false,
+                pieView = true,
+                listView = true,
+                transactionsView = true
+            )
+
+            ReportClassType.ExpenseCategory -> AvailableViews(
+                lineView = false,
+                barView = false,
+                pieView = true,
+                listView = true,
+                transactionsView = true
+            )
+
+            ReportClassType.DailyExpenses -> AvailableViews(
+                lineView = true,
+                barView = false,
+                pieView = false,
+                listView = true,
+                transactionsView = true
+            )
+
+            ReportClassType.Receivers -> AvailableViews(
+                lineView = false,
+                barView = false,
+                pieView = true,
+                listView = true,
+                transactionsView = true
+            )
+
+            ReportClassType.Tags -> AvailableViews(
+                lineView = false,
+                barView = false,
+                pieView = true,
+                listView = true,
+                transactionsView = true
             )
 
             else -> TODO("Not yet implemented")

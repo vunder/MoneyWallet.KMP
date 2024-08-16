@@ -17,11 +17,11 @@ import java.util.Locale
 import java.util.UUID
 
 abstract class ReportCalculatorBase(
-    private val configuration: ReportConfiguration,
+    protected val configuration: ReportConfiguration,
     protected val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ReportCalculator {
-    abstract val defaultDateRange: ReportDateRange
+    open val defaultDateRange: ReportDateRange = ReportDateRange.Months3
 
     val frequency: ReportFrequency
         get() = configuration.reportFrequency(ReportFrequency.Month)
