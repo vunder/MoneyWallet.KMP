@@ -23,6 +23,18 @@ class ReportCalculatorFactoryImpl(
                 preferenceAccessor
             )
 
+            ReportClassType.AccountBalance -> AccountBalabceReportCalculator(
+                configuration,
+                database,
+                preferenceAccessor
+            )
+
+            ReportClassType.ProfitAndLoss -> ProfitAndLossReportCalculator(
+                configuration,
+                database,
+                preferenceAccessor
+            )
+
             ReportClassType.Projects -> ProjectsReportCalculator(
                 configuration,
                 database,
@@ -36,6 +48,12 @@ class ReportCalculatorFactoryImpl(
             )
 
             ReportClassType.ExpenseCategory -> ExpenseCategoriesReportCalculator(
+                configuration,
+                database,
+                preferenceAccessor
+            )
+
+            ReportClassType.DynamicsInCategories -> DynamicsInCategoriesReportCalculator(
                 configuration,
                 database,
                 preferenceAccessor
@@ -72,6 +90,22 @@ class ReportCalculatorFactoryImpl(
                 transactionsView = false
             )
 
+            ReportClassType.AccountBalance -> AvailableViews(
+                lineView = true,
+                barView = false,
+                pieView = false,
+                listView = false,
+                transactionsView = false
+            )
+
+            ReportClassType.ProfitAndLoss -> AvailableViews(
+                lineView = false,
+                barView = true,
+                pieView = false,
+                listView = true,
+                transactionsView = true
+            )
+
             ReportClassType.Projects -> AvailableViews(
                 lineView = false,
                 barView = false,
@@ -94,6 +128,14 @@ class ReportCalculatorFactoryImpl(
                 pieView = true,
                 listView = true,
                 transactionsView = true
+            )
+
+            ReportClassType.DynamicsInCategories -> AvailableViews(
+                lineView = false,
+                barView = true,
+                pieView = false,
+                listView = false,
+                transactionsView = false
             )
 
             ReportClassType.DailyExpenses -> AvailableViews(
