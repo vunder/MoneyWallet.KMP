@@ -41,6 +41,24 @@ class ReportCalculatorFactoryImpl(
                 preferenceAccessor
             )
 
+            ReportClassType.DailyExpenses -> DailyExpensesReportCalculator(
+                configuration,
+                database,
+                preferenceAccessor
+            )
+
+            ReportClassType.Receivers -> ReceiversReportCalculator(
+                configuration,
+                database,
+                preferenceAccessor
+            )
+
+            ReportClassType.Tags -> TagsReportCalculator(
+                configuration,
+                database,
+                preferenceAccessor
+            )
+
             else -> TODO("Not yet implemented")
         }
 
