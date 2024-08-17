@@ -21,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportConfigLoaderImpl
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
-import ru.alexeystarchikov.moneywallet.Reports.domain.toReportType
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
@@ -86,7 +85,8 @@ class ReportUpdateWorker @AssistedInject constructor(
         if (typeName.isBlank() || mode < 0) return Result.failure()
         val chartItems: List<ChartItem>?
         val clazz: Class<out CustomReportViewModel> = try {
-            ReportClassType.valueOf(typeName).toClass()
+            CustomReportViewModel::class.java
+//            ReportClassType.valueOf(typeName).toClass()
 //            Class.forName(className).asSubclass(CustomReportViewModel::class.java)
         } catch (e: ClassNotFoundException) {
             return Result.failure()
@@ -98,7 +98,7 @@ class ReportUpdateWorker @AssistedInject constructor(
                 ReportConfigLoader::class.java
             )
             val vm = ctor.newInstance(mDatabase, preferenceAccessor, ReportConfigLoaderImpl(applicationContext))
-            vm.load(clazz.toReportType(), config)
+            vm.load(/*clazz**/ReportClassType.None, config)
             vm.reportTitle.first()
             vm.updateInternal(mDatabase.currencyRepo.mainCurrency.first())
             chartItems = vm.chartItems().first()
