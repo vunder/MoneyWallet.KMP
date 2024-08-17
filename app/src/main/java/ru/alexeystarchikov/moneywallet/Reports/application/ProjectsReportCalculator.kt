@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.Reports.application
 
 import androidx.sqlite.db.SupportSQLiteQuery
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel.Companion.MAX_PARENT_LEVEL
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProjectChartItem

@@ -239,4 +239,8 @@ abstract class ReportCalculatorBase(
             }
         }
     }
+
+    companion object {
+        const val MAX_PARENT_LEVEL = 128
+    }
 }
