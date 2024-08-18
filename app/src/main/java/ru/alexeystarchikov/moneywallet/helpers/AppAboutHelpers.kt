@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 
 object AppAboutHelpers {
-    fun sendEmail(context: Context, isProVersion: Boolean) {
+    fun sendEmail(context: Context) {
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
             val subject = String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME)
             val body = buildString(500) {
@@ -18,7 +18,6 @@ object AppAboutHelpers {
                     .appendLine(Build.VERSION.SDK_INT)
                 appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
                 append("Flavor=").appendLine(BuildConfig.FLAVOR)
-                appendLine(if (isProVersion) "Pro" else "(NoPro)")
                 append("DB_VERSION=").appendLine(DB_VERSION)
 //                database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC")
 //                    .use { cursor ->

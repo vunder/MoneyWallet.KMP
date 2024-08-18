@@ -20,9 +20,7 @@ Obsahuje:
  * úvěrovou kalkulačku
  * zobrazení info přehledu na aplikační dlaždici
  * ochranu heslem
-
-Omezení free verze:
-  - no data export (CSV/Excel)
-  - no data import from Excel
+ * CSV/Excel data export
+ * CSV data import
 
 Uživatelský manuál: https://www.dropbox.com/s/v1n8hl2dvqzts5v/Money%20Wallet%20%28en%29.pdf?dl=0

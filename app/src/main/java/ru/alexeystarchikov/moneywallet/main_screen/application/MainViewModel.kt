@@ -35,12 +35,6 @@ class MainViewModel @Inject constructor(
             SharingStarted.Lazily,
             preferenceAccessor.proVersionStatus
         )
-    val isProVersion
-        get() = preferenceAccessor.isProVersionFlow.stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            preferenceAccessor.isProVersion
-        )
     val isRussian get() = preferenceAccessor.isRussian
 
     fun traceScreen(screenName: String) {

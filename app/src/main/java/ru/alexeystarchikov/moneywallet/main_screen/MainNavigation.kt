@@ -120,11 +120,9 @@ fun MainNavigation(
             val billingHelper = LocalBillingHelper.current
             val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
             val mainViewModel = hiltViewModel<MainViewModel>(rootEntry)
-            val isProVersion by mainViewModel.isProVersion.collectAsState()
             val proVersionStatus by mainViewModel.proVersionStatus.collectAsState()
 
             AppAboutContent(
-                isProVersion = isProVersion,
                 purchaseStatus = proVersionStatus,
                 isRussian = mainViewModel.isRussian,
                 onRequestPurchase = { billingHelper.purchaseProVersion() },

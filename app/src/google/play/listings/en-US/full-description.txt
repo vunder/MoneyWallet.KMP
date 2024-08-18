@@ -10,7 +10,5 @@ Features:
  * scheduled transactions
  * weekly, monthly and yearly budgets
  * database backup/restore (Microsoft OneDrive)
-
-Free-version limitations:
- - no data export (CSV/Excel)
- - no data import from Excel
+ * CSV/Excel data export
+ * CSV data import

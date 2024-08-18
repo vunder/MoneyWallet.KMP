@@ -50,7 +50,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 @Composable
 fun AppAboutContent(
     modifier: Modifier = Modifier,
-    isProVersion: Boolean,
     purchaseStatus: PurchaseStatus,
     isRussian: Boolean,
     onRequestPurchase: () -> Unit,
@@ -63,7 +62,7 @@ fun AppAboutContent(
         modifier = modifier,
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                AppAboutHelpers.sendEmail(localContext, isProVersion)
+                AppAboutHelpers.sendEmail(localContext)
             }) {
                 Icon(Icons.Filled.Email, "")
             }
@@ -217,7 +216,6 @@ fun AppAboutContent(
 private fun PreviewAppAbout() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AppAboutContent(
-            isProVersion = true,
             purchaseStatus = PurchaseStatus.Purchased,
             isRussian = false,
             onRequestPurchase = {},
