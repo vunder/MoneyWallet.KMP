@@ -1,13 +1,17 @@
 package ru.alexeystarchikov.moneywallet.Reports
 
-import android.util.Log
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -19,8 +23,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
@@ -36,9 +42,6 @@ import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportRoutes
-import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
-import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
-import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewPhoneScreen
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -137,6 +140,78 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         )
     }
 
+    composable<ReportRoutes.ReportTransactionsScreen>(
+        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
+    ) { backStackEntry ->
+        val entry = remember(backStackEntry) {
+            try {
+                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
+            } catch (e: Throwable) {
+                backStackEntry
+            }
+        }
+        val args = backStackEntry.toRoute<ReportRoutes.ReportTransactionsScreen>()
+
+        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry).apply {
+            setReport(args.reportType, args.configName)
+        }
+
+//        backStackEntry.PassViaState<Boolean>("changed") {
+//            if (it)
+//                reportDetailsViewModel.dataChanged()
+//        }
+
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    colors = topAppBarColorsDefault(),
+                    title = {
+                        Column(Modifier.fillMaxWidth()) {
+                            val reportTitle = reportDetailsViewModel.reportTitle.collectAsState()
+                            Text(
+                                text = reportTitle.value,
+                                maxLines = 1,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            val selectedItem = reportDetailsViewModel.selectedItem.collectAsState()
+                            Row(
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.Bottom
+                            ) {
+                                Text(
+                                    text = selectedItem.value?.Title ?: "",
+                                    maxLines = 1
+                                )
+                                Text(
+                                    modifier = Modifier.weight(1f),
+                                    text = selectedItem.value?.ValueText ?: "",
+                                    textAlign = TextAlign.End,
+                                    maxLines = 1,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        }
+                    }
+                )
+            }
+        ) { innerPaddings ->
+            val transactions = reportDetailsViewModel.transactions.collectAsLazyPagingItems()
+
+            ReportTransactionsScreen(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPaddings),
+                transactions = transactions,
+                onClick = { navController.navigate(TransactionEditScreen.EditorScreen.edit(it)) }
+            )
+        }
+    }
+
     composable<ReportRoutes.ReportSettingsScreen>(
         typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
     ) { backStackEntry ->
@@ -152,7 +227,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             setReport(args.reportType, args.configName)
         }
 
-        var newReportDialogOpened by remember { mutableStateOf(false) }
+        val newReportDialogOpened = remember { mutableStateOf(false) }
 
         Scaffold(
             topBar = {
@@ -172,14 +247,14 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 
 //                        ReportCreationMenu(
 //                            enabled = configurationChangeCounter > 0,
-//                            onNewReportClick = { newReportDialogOpened = true },
+//                            onNewReportClick = { newReportDialogOpened.value = true },
 //                            onSaveReportClick = { reportViewModel.saveCurrentConfiguration() }
 //                        )
                     }
                 )
             }
         ) { innerPaddings ->
-            if (newReportDialogOpened) {
+            if (newReportDialogOpened.value) {
                 val rootEntry = remember(backStackEntry) {
                     try {
                         navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
@@ -212,61 +287,6 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //                    .fillMaxSize(),
 //                viewModel = reportViewModel
 //            )
-        }
-    }
-
-    composable<ReportRoutes.ReportTransactionsScreen>(
-        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
-    ) { backStackEntry ->
-        val entry = remember(backStackEntry) {
-            try {
-                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
-            } catch (e: Throwable) {
-                backStackEntry
-            }
-        }
-        val args = backStackEntry.toRoute<ReportRoutes.ReportTransactionsScreen>()
-
-        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry).apply {
-            setReport(args.reportType, args.configName)
-        }
-
-//        backStackEntry.PassViaState<Boolean>("changed") {
-//            if (it)
-//                reportDetailsViewModel.dataChanged()
-//        }
-
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    colors = topAppBarColorsDefault(),
-                    title = {
-                        val title = reportDetailsViewModel.reportTitle.collectAsState()
-                        Text(
-                            text = stringResource(
-                                id = R.string.report_transactions,
-                                title.value
-                            ),
-                            maxLines = 1
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
-                        }
-                    }
-                )
-            }
-        ) { innerPaddings ->
-            val transactions = reportDetailsViewModel.transactions.collectAsLazyPagingItems()
-
-            ReportTransactionsScreen(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPaddings),
-                transactions = transactions,
-                onClick = { navController.navigate(TransactionEditScreen.EditorScreen.edit(it)) }
-            )
         }
     }
 }

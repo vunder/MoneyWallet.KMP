@@ -134,71 +134,78 @@ class ReportDetailsViewModel @Inject constructor(
 
     fun setSelected(item: ChartItem) = _selectedItem.update { item }
 
+    val selectedItem = _selectedItem.asStateFlow()
+
     val transactions =
         combine(_calculator, _selectedItem.filterNotNull()) { calc, item -> Pair(calc, item) }
             .flatMapLatest { (calc, item) -> calc.getChartItemTransactions(item) }
-            .map { list ->
-                val dateFormat = SimpleDateFormat(
-                    preferenceAccessor.dateFormat,
-                    Locale.getDefault()
-                )
-                val timeFormat = SimpleDateFormat(
-                    preferenceAccessor.timeFormat,
-                    Locale.getDefault()
-                )
-                val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-                val timeProvider: ((Date) -> String) =
-                    if (preferenceAccessor.showTime) { date ->
-                        timeFormat.format(date)
-                    } else { _ -> "" }
-                val currentYear = YearMonth.now().year
-                val yearProvider: ((LocalDate) -> Int?) = {
-                    val yearValue = it.year
-                    if (yearValue != currentYear)
-                        yearValue
-                    else
-                        null
-                }
-                val dayMonthProvider: ((Date) -> LocalDate) = {
-                    val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                        time = it
-                    }
-
-                    LocalDate.of(
-                        calendar[Calendar.YEAR],
-                        calendar[Calendar.MONTH] + 1,
-                        calendar[Calendar.DAY_OF_MONTH]
-                    )
-                }
-
-                val fields = preferenceAccessor.transactionTemplateFields
-                val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
-                val hasProjectField = fields.contains(TransactionTemplateFields.Project)
-                val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
-                val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
-
-                list.map {
-                    TransactionUiModel.DataUiModel.from(
-                        it,
-                        dayMonthProvider,
-                        yearProvider,
-                        dateProvider,
-                        timeProvider,
-                        hasReceiver = hasReceiverField,
-                        hasProject = hasProjectField,
-                        hasMemo = hasMemoField,
-                        hasTags = hasTagsField
-                    )
-                }
-                    .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
-                        if (preferenceAccessor.groupTransactions
-                            && after != null
-                            && before?.date?.dayMonth != after.date.dayMonth
+            .flatMapLatest { list ->
+                flow {
+                    val result = CoroutineScope(Dispatchers.IO).async {
+                        val dateFormat = SimpleDateFormat(
+                            preferenceAccessor.dateFormat,
+                            Locale.getDefault()
                         )
-                            TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
-                        else
-                            null
+                        val timeFormat = SimpleDateFormat(
+                            preferenceAccessor.timeFormat,
+                            Locale.getDefault()
+                        )
+                        val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
+                        val timeProvider: ((Date) -> String) =
+                            if (preferenceAccessor.showTime) { date ->
+                                timeFormat.format(date)
+                            } else { _ -> "" }
+                        val currentYear = YearMonth.now().year
+                        val yearProvider: ((LocalDate) -> Int?) = {
+                            val yearValue = it.year
+                            if (yearValue != currentYear)
+                                yearValue
+                            else
+                                null
+                        }
+                        val dayMonthProvider: ((Date) -> LocalDate) = {
+                            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                                time = it
+                            }
+
+                            LocalDate.of(
+                                calendar[Calendar.YEAR],
+                                calendar[Calendar.MONTH] + 1,
+                                calendar[Calendar.DAY_OF_MONTH]
+                            )
+                        }
+
+                        val fields = preferenceAccessor.transactionTemplateFields
+                        val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+                        val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+                        val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+                        val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+
+                        list.map {
+                            TransactionUiModel.DataUiModel.from(
+                                it,
+                                dayMonthProvider,
+                                yearProvider,
+                                dateProvider,
+                                timeProvider,
+                                hasReceiver = hasReceiverField,
+                                hasProject = hasProjectField,
+                                hasMemo = hasMemoField,
+                                hasTags = hasTagsField
+                            )
+                        }
+                            .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
+                                if (preferenceAccessor.groupTransactions
+                                    && after != null
+                                    && before?.date?.dayMonth != after.date.dayMonth
+                                )
+                                    TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
+                                else
+                                    null
+                            }
                     }
+                    emit(result.await())
+                }
             }
             .cachedIn(viewModelScope)
 }
