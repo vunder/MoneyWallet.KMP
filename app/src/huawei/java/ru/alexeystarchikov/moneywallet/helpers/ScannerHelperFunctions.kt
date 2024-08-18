@@ -73,8 +73,7 @@ fun onScanActivityResult(
     activity: Activity,
     requestCode: Int,
     resultCode: Int,
-    data: Intent?,
-    isProVersion: Boolean
+    data: Intent?
 ) {
     if (resultCode == Activity.RESULT_OK && requestCode == HMS_REQUEST_CODE_SCAN) {
         val obj: HmsScan? = data?.getParcelableExtra(ScanUtil.RESULT)
@@ -102,8 +101,7 @@ fun onScanActivityResult(
                             )
                             putExtra(
                                 Intent.EXTRA_TEXT,
-                                "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} " +
-                                        if (isProVersion) "Pro" else "(NoPro)"
+                                "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} "
                             )
                         }
                         activity.startActivity(Intent.createChooser(emailIntent, "Send email..."))

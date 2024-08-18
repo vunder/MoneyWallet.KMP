@@ -97,7 +97,7 @@ class TransactionActivity : SingleFragmentActivity() {
         super.onActivityResult(requestCode, resultCode, data)
 
         // HMS Scan Kit result for QR-code scan
-        onScanActivityResult(this, requestCode, resultCode, data, preferenceAccessor.isProVersion)
+        onScanActivityResult(this, requestCode, resultCode, data)
     }
 
     companion object {

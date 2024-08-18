@@ -121,7 +121,7 @@ class MainActivity : ComposableActivityBase() {
         subscriptionHelper.onActivityResult(requestCode, data)
 
         // HMS Scan Kit result for QR-code scan
-        onScanActivityResult(this, requestCode, resultCode, data, preferenceAccessor.isProVersion)
+        onScanActivityResult(this, requestCode, resultCode, data)
     }
 
     override fun onSettingContent(savedInstanceState: Bundle?) {
