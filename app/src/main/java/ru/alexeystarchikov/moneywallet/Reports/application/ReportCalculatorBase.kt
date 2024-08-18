@@ -1,6 +1,10 @@
 package ru.alexeystarchikov.moneywallet.Reports.application
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import androidx.sqlite.db.SupportSQLiteQuery
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
@@ -8,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -25,7 +30,21 @@ abstract class ReportCalculatorBase(
 ) : ReportCalculator {
     open val defaultDateRange: ReportDateRange = ReportDateRange.Months3
 
-    open fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+    override fun getChartItemTransactions(chartItem: ChartItem): Flow<PagingData<TransactionDetails>> {
+        val factory =
+            database.transactionDao.getTransactionsDetails(createTransactionsQuery(chartItem))
+                .asPagingSourceFactory()
+        val config = PagingConfig(
+            enablePlaceholders = false,
+            prefetchDistance = 50,
+            pageSize = 25,
+            initialLoadSize = 50,
+            maxSize = 200 // Must be at least pageSize + 2*prefetchDist
+        )
+        return Pager(config = config, pagingSourceFactory = factory).flow
+    }
+
+    protected open fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
         TODO("Not implemented")
     }
 

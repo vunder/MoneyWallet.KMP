@@ -136,16 +136,16 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
     ) { backStackEntry ->
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry<ReportRoutes.ReportScreen>()
+            try {
+                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
+            } catch (e: Throwable) {
+                backStackEntry
+            }
         }
         val args = backStackEntry.toRoute<ReportRoutes.ReportSettingsScreen>()
-//        val reportViewModel =
-//            reportsViewModelFactory(
-//                args.reportType.toClass(),
-//                entry
-//            ).apply {
-//                load(args.reportType, args.configName)
-//            }
+        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry).apply {
+            setReport(args.reportType, args.configName)
+        }
 
         var newReportDialogOpened by remember { mutableStateOf(false) }
 
@@ -154,8 +154,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
                     title = {
-//                        val title = reportViewModel.reportTitle.collectAsState("")
-//                        Text(text = title.value, maxLines = 1)
+                        val title = reportDetailsViewModel.reportTitle.collectAsState()
+                        Text(text = title.value, maxLines = 1)
                     },
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
@@ -163,9 +163,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                         }
                     },
                     actions = {
-                        Log.d("report", "Render ReportCreationMenu for tablet")
-//                        val configurationChangeCounter by reportViewModel.configurationChangeCounter.collectAsState()
-//
+                        val configurationChangeCounter by reportDetailsViewModel.configurationChangeCounter.collectAsState()
+
 //                        ReportCreationMenu(
 //                            enabled = configurationChangeCounter > 0,
 //                            onNewReportClick = { newReportDialogOpened = true },
@@ -215,7 +214,11 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
     ) { backStackEntry ->
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry<ReportRoutes.ReportScreen>()
+            try {
+                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
+            } catch (e: Throwable) {
+                backStackEntry
+            }
         }
         val args = backStackEntry.toRoute<ReportRoutes.ReportTransactionsScreen>()
 //        val reportViewModel =
@@ -231,21 +234,23 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //                reportViewModel.dataChanged()
 //        }
 
-        Log.d("report", "Screen.ReportTransactionsScreen.route")
+        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry).apply {
+            setReport(args.reportType, args.configName)
+        }
 
         Scaffold(
             topBar = {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
                     title = {
-//                        val title = reportViewModel.reportTitle.collectAsState("")
-//                        Text(
-//                            text = stringResource(
-//                                id = R.string.report_transactions,
-//                                title.value
-//                            ),
-//                            maxLines = 1
-//                        )
+                        val title = reportDetailsViewModel.reportTitle.collectAsState()
+                        Text(
+                            text = stringResource(
+                                id = R.string.report_transactions,
+                                title.value
+                            ),
+                            maxLines = 1
+                        )
                     },
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
@@ -255,15 +260,15 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 )
             }
         ) { innerPaddings ->
-//            val transactions = reportViewModel.getTransactionsList.collectAsLazyPagingItems()
+            val transactions = reportDetailsViewModel.transactions.collectAsLazyPagingItems()
 
-//            ReportTransactionsScreen(
-//                modifier = Modifier
-//                    .fillMaxSize()
-//                    .padding(innerPaddings),
-//                transactions = transactions,
-//                onClick = { navController.navigate(TransactionEditScreen.EditorScreen.edit(it)) }
-//            )
+            ReportTransactionsScreen(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPaddings),
+                transactions = transactions,
+                onClick = { navController.navigate(TransactionEditScreen.EditorScreen.edit(it)) }
+            )
         }
     }
 }
