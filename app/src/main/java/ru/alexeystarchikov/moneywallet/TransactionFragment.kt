@@ -314,24 +314,7 @@ class TransactionFragment : FragmentBase(), MenuProvider {
             }
 
             R.id.menu_transaction_scan_qr -> {
-                if (preferenceAccessor.isProVersion) {
                     startScanQrCode(requireActivity())
-                } else {
-                    AlertDialog.Builder(requireContext())
-                        .setTitle(R.string.prefs_purchase_unlock_title)
-                        .setMessage(R.string.qrcode_not_available_in_free_version)
-                        .setPositiveButton(R.string.dialog_purchase) { _, _ ->
-                            mBillingHelper = BillingHelper(requireActivity())
-                                .setOnPurchaseListener {
-                                    preferenceAccessor.fulfillProVersion(it)
-                                    if (it) startScanQrCode(requireActivity())
-                                    mBillingHelper = null
-                                }
-                                .also { it.purchaseProVersion() }
-                        }
-                        .setNegativeButton(R.string.dialog_no, null)
-                        .show()
-                }
             }
         }
         return false

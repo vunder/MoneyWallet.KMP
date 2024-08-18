@@ -66,10 +66,4 @@ sealed class PrefsScreen(val route: String) {
     data object SynchronizationLogScreen : PrefsScreen("prefs-synchronization-log")
     data object NotificationsScreen : PrefsScreen("prefs-notifications")
     data object AnalyticsScreen : PrefsScreen("prefs-analytics")
-    data object UnavailableInFreeVersionScreen : PrefsScreen("prefs-unavailable-in-free-version") {
-        fun feature(name: String) = buildString {
-            append(route)
-            append("?feature=$name")
-        }
-    }
 }

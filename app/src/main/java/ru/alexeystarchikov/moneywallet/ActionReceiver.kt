@@ -54,7 +54,6 @@ class ActionReceiver : BroadcastReceiver() {
                 .appendLine()
                 .appendLine("App ${BuildConfig.VERSION_NAME}")
                 .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
-                .append(if (preferenceAccessor.isProVersion) "Pro" else "(NoPro)")
 
             val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                 data = Uri.parse("mailto:")

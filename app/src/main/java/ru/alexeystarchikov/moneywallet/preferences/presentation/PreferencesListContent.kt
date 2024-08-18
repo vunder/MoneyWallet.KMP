@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
@@ -37,7 +36,6 @@ fun PreferencesListContent(
     modifier: Modifier = Modifier,
     syncStatus: SyncStatus?,
     extendedPreferences: Boolean,
-    showPurchase: Boolean,
     onScreenClick: (PreferenceScreen) -> Unit
 ) {
     val scrollState = rememberScrollState()
@@ -154,15 +152,6 @@ fun PreferencesListContent(
         ) {
             onScreenClick(PreferenceScreen.AppAbout)
         }
-
-        if (extendedPreferences && showPurchase)
-            SettingsClickable(
-                name = stringResource(id = R.string.prefs_purchase),
-                description = stringResource(id = R.string.prefs_purchase_description),
-                icon = { Icon(Icons.Default.ShoppingCart, null) }
-            ) {
-                onScreenClick(PreferenceScreen.Purchase)
-            }
     }
 }
 
@@ -173,7 +162,6 @@ private fun PreviewPreferencesListContent() {
         PreferencesListContent(
             syncStatus = null,
             extendedPreferences = true,
-            showPurchase = true,
             onScreenClick = {}
         )
     }

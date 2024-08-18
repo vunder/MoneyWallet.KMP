@@ -20,8 +20,7 @@ import kotlinx.coroutines.delay
 fun DatabasePreferencesContent(
     modifier: Modifier = Modifier,
     destination: String = "",
-    onNavigateToImport: () -> Unit,
-    onPurchaseDialog: (String) -> Unit
+    onNavigateToImport: () -> Unit
 ) {
     val scrollState = rememberScrollState()
     var savedBackupsItemPosition by remember { mutableFloatStateOf(0f) }
@@ -48,9 +47,7 @@ fun DatabasePreferencesContent(
         DatabaseSavedBackupsPreferencesContent()
 
         DatabaseImportExportPreferencesContent(
-            onNavigateToImport = onNavigateToImport,
-            onCsvExportLimitations = { onPurchaseDialog("csv-export") },
-            onExcelExportLimitations = { onPurchaseDialog("excel-export") }
+            onNavigateToImport = onNavigateToImport
         )
 
         DatabaseOtherPreferencesContent()

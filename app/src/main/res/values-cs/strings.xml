@@ -360,8 +360,6 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_sync_notifications_show_only_with_results">Show only with results</string>
     <string name="prefs_sync_notifications_show_only_with_results_summary">Keep notification only if there were data to synchronize</string>
     <string name="prefs_purchase">Purchase</string>
-    <string name="prefs_purchase_description">Unlock all features</string>
-    <string name="prefs_purchase_unlock_title">Tato možnost není dostupná ve free verzi</string>
     <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
     <string name="prefs_purchase_google_sign_in">Sign-in</string>
     <string name="prefs_app_theme">Motiv aplikace</string>
@@ -438,7 +436,6 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_import_export">Import or Export data</string>
     <string name="prefs_database_import_from_csv_title">Importovat z CSV</string>
     <string name="prefs_database_import_from_csv_summary">Imporovat data z CSV formátu</string>
-    <string name="prefs_database_import_from_csv_not_available_in_free_version">Import from CSV is not available in free version.\nYou can purchase Pro version in order to unlock this feature</string>
     <string name="prefs_database_import_from_csv_welcome_message">Import finance data from CSV-format file\n\n
 1. Select file to import\n
 2. Setup import options\n
@@ -462,14 +459,12 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_not_available_without_accounts">Import/Export not available since there are no accounts</string>
     <string name="prefs_database_export_excel_title">Export to Excel</string>
     <string name="prefs_database_export_excel_summary">Export transactions data to Excel file</string>
-    <string name="prefs_database_export_excel_not_available">Excel export is not available\nYou need to purchase PRO-version to unlock this feature</string>
     <string name="prefs_database_export_excel_select_target_title">Send excel file to…</string>
     <string name="prefs_database_export_excel_error">Error while exporting data to Excel. Please contact support\n%1$s</string>
     <string name="prefs_database_export_excel_progress_all">Exporting to Excel all accounts</string>
     <string name="prefs_database_export_excel_progress_single_account">Exporting to Excel account \"%1$s\"</string>
     <string name="prefs_database_export_csv_title">Export to CSV</string>
     <string name="prefs_database_export_csv_summary">Export transactions data to CSV file</string>
-    <string name="prefs_database_export_csv_not_available">CSV export is not available\nYou need to purchase PRO-version to unlock this feature</string>
     <string name="prefs_database_export_csv_all_accounts">Všechny účty</string>
     <string name="prefs_database_export_csv_start_date">Od</string>
     <string name="prefs_database_export_csv_end_date">Do</string>
@@ -909,7 +904,6 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="qrcode_error_wrong_amount">Error while processing amount value (%1$s)</string>
     <string name="qrcode_error_no_date">Date value was not found in receipt info (%1$s)</string>
     <string name="qrcode_error_no_fn">FN value was not found in receipt info (%1$s)</string>
-    <string name="qrcode_not_available_in_free_version">QR-code scan is not available in free version.\nYou can purchase Pro version in order to unlock this feature</string>
 
     <!-- Receipt info -->
     <string name="receipt_no_fns_login_title">No login or password for FNS</string>

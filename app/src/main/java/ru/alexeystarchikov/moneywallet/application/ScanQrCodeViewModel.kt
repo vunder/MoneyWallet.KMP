@@ -30,17 +30,9 @@ class ScanQrCodeViewModel @Inject constructor(
             applicationPreferenceAccessor.showQrScanIcon && applicationPreferenceAccessor.isRussian
         )
 
-    fun isNotProVersion() = !preferenceAccessor.isProVersion
     fun hasNoAccounts() = !database.accountDao.hasItems()
 
     fun fulfillProVersion(purchased: Boolean) = preferenceAccessor.fulfillProVersion(purchased)
 
-    val isProVersion
-        get() = preferenceAccessor.isProVersionFlow.stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            preferenceAccessor.isProVersion
-        )
     val isRussian get() = preferenceAccessor.isRussian
-
 }

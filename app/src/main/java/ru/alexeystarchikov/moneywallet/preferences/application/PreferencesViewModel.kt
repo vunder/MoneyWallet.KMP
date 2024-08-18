@@ -21,13 +21,5 @@ class PreferencesViewModel @Inject constructor(
             appPreferenceAccessor.extendedPreferences
         )
 
-    val isProVersion
-        get() = preferenceAccessor.isProVersionFlow.stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            preferenceAccessor.isProVersion
-        )
-    val isProVersionValue get() = preferenceAccessor.isProVersion
-
     val isRussian get() = preferenceAccessor.isRussian
 }

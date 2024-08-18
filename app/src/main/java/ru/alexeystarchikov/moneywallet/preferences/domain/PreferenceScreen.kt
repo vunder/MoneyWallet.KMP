@@ -11,7 +11,6 @@ sealed class PreferenceScreen {
     data object Notifications : PreferenceScreen()
     data object Analytics : PreferenceScreen()
     data object AppAbout : PreferenceScreen()
-    data object Purchase : PreferenceScreen()
 
     override fun toString(): String =
         this.javaClass.name
@@ -29,7 +28,6 @@ sealed class PreferenceScreen {
                 "Notifications" -> Notifications
                 "Analytics" -> Analytics
                 "AppAbout" -> AppAbout
-                "Purchase" -> Purchase
                 else -> Application
             }
 

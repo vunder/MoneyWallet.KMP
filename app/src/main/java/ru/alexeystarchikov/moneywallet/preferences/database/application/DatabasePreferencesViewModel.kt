@@ -35,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -70,8 +69,6 @@ class DatabasePreferencesViewModel @Inject constructor(
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
     val hasAccounts = database.accountDao.hasItems()
-    val hasNoProLicense
-        get() = preferenceAccessor.proVersionStatus != PurchaseStatus.Purchased
 
     val autoBackup
         get() = preferenceAccessor.autoBackupFlow.stateIn(

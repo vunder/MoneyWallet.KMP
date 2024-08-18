@@ -223,7 +223,6 @@ class SynchronizationPreferencesViewModel @Inject constructor(
             .appendLine(Build.VERSION.SDK_INT)
             .appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
             .append("Flavor=").appendLine(BuildConfig.FLAVOR)
-            .appendLine(if (preferenceAccessor.isProVersion) "Pro" else "(NoPro)")
             .appendLine("DB_VERSION=$DB_VERSION")
 //                    database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC").use {cursor ->
 //                        if (cursor.moveToNext()) {

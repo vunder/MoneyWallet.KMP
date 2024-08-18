@@ -224,22 +224,7 @@ class MainActivity : ComposableActivityBase() {
 //            putExtra("scrollTo", "sync_notifications")
 //        })
         if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
-            if (preferenceAccessor.isProVersion) {
-                startScanQrCode(this)
-            } else {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.prefs_purchase_unlock_title)
-                    .setMessage(R.string.qrcode_not_available_in_free_version)
-                    .setPositiveButton(R.string.dialog_purchase) { _, _ ->
-                        billingHelper.setOnPurchaseListener {
-                            preferenceAccessor.fulfillProVersion(it)
-                            if (it) startScanQrCode(this)
-                        }
-                            .also { it.purchaseProVersion() }
-                    }
-                    .setNegativeButton(R.string.dialog_no, null)
-                    .show()
-            }
+            startScanQrCode(this)
         } else {
             val prefs = getSharedPreferences("analytics_data", MODE_PRIVATE)
             if (prefs.getLong("ever_asked", 0L) == 0L) {

@@ -34,9 +34,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun DatabaseImportExportPreferencesContent(
-    onNavigateToImport: () -> Unit,
-    onCsvExportLimitations: () -> Unit,
-    onExcelExportLimitations: () -> Unit
+    onNavigateToImport: () -> Unit
 ) {
     val localContext = LocalContext.current
 //    val coroutineScope = rememberCoroutineScope()
@@ -69,12 +67,7 @@ fun DatabaseImportExportPreferencesContent(
         ExportToCsvComponent(
             enabled = exportState.isNotInProgress(),
             available = viewModel.hasAccounts,
-            onClick = {
-                if (viewModel.hasNoProLicense) {
-                    onCsvExportLimitations()
-                } else
-                    showCsvExportDialog = true
-            }
+            onClick = { showCsvExportDialog = true }
         )
 
         var showExcelExportDialog by remember { mutableStateOf(false) }
@@ -91,12 +84,7 @@ fun DatabaseImportExportPreferencesContent(
         ExportToExcelComponent(
             enabled = exportState.isNotInProgress(),
             available = viewModel.hasAccounts,
-            onClick = {
-                if (viewModel.hasNoProLicense) {
-                    onExcelExportLimitations()
-                } else
-                    showExcelExportDialog = true
-            }
+            onClick = { showExcelExportDialog = true }
         )
     }
     PrefsDivider()

@@ -364,8 +364,6 @@
     <string name="dialog_permissions_never_ask">Больше не спрашивать</string>
 
     <string name="prefs_purchase">Купить</string>
-    <string name="prefs_purchase_description">Разблокировать все функции</string>
-    <string name="prefs_purchase_unlock_title">Эта функция недоступна в бесплатной версии</string>
     <string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
     <string name="prefs_purchase_google_sign_in">Войти</string>
     <string name="prefs_app_theme">Тема</string>
@@ -442,7 +440,6 @@
     <string name="prefs_database_import_export">Импорт или Экспорт данных</string>
     <string name="prefs_database_import_from_csv_title">Импорт из CSV</string>
     <string name="prefs_database_import_from_csv_summary">Импорт финансовых данных из файла формата CSV</string>
-    <string name="prefs_database_import_from_csv_not_available_in_free_version">Импорт данных из CSV недоступен в бесплатной версии.\nВы можете приобрести Pro-версию, чтобы разблокировать данный функционал</string>
     <string name="prefs_database_import_from_csv_welcome_message">Импортировать данные по финансовым операциях из файла в формате CSV\n\n
 1. Выберите файл для импорта\n
 2. Задайте параметры импорта\n
@@ -466,14 +463,12 @@
     <string name="prefs_database_export_not_available_without_accounts">Импорт/Экспорт недоступен, т.к. нет ни одного счета</string>
     <string name="prefs_database_export_excel_title">Экспорт в Excel</string>
     <string name="prefs_database_export_excel_summary">Экспортировать данные платежей в Excel файл</string>
-    <string name="prefs_database_export_excel_not_available">Экспорт в Excel недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
     <string name="prefs_database_export_excel_select_target_title">Отправить excel файл в…</string>
     <string name="prefs_database_export_excel_error">Ошибка экспорта в Excel. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
     <string name="prefs_database_export_excel_progress_all">Экспорт в Excel всех счетов</string>
     <string name="prefs_database_export_excel_progress_single_account">Экспорт данных в Excel из счета \"%1$s\"</string>
     <string name="prefs_database_export_csv_title">Экспорт в CSV</string>
     <string name="prefs_database_export_csv_summary">Экспортировать данные платежей в CSV файл</string>
-    <string name="prefs_database_export_csv_not_available">Экспорт в CSV недоступен\nВам необходимо приобрести PRO-версию, чтобы разблокировать данную фунцию</string>
     <string name="prefs_database_export_csv_all_accounts">Все счета</string>
     <string name="prefs_database_export_csv_start_date">С</string>
     <string name="prefs_database_export_csv_end_date">По</string>
@@ -909,7 +904,6 @@
     <string name="qrcode_error_wrong_amount">Ошибка обработки значения суммы чека (%1$s)</string>
     <string name="qrcode_error_no_date">Значение даты не обнаружено в информации о чеке (%1$s)</string>
     <string name="qrcode_error_no_fn">Значение ФН не обнаружено в информации о чеке (%1$s)</string>
-    <string name="qrcode_not_available_in_free_version">Сканирование QR-кода недоступно в бесплатной версии.\nВы можете приобрести Pro-версию, чтобы разблокировать данный функционал</string>
 
     <!-- Receipt info -->
     <string name="receipt_no_fns_login_title">Не указаны логин или пароль для ЛК ФНС</string>
