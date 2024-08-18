@@ -115,9 +115,9 @@ fun ReportViewScreen(
             }
 
             Column(modifier = Modifier.fillMaxSize()) {
-//                val reportTitle by viewModel.reportTitle.collectAsState()
+                val reportTitle by viewModel.reportTitle.collectAsState()
                 val chartItems by viewModel.items.collectAsState()
-//                val reportCurrency by viewModel.reportCurrency.collectAsState()
+                val reportCurrency by viewModel.reportCurrency.collectAsState()
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
                     Text("Line chart")
@@ -185,15 +185,14 @@ fun ReportViewScreen(
                 }
 
                 if (reportViewPresenter == ReportViewPresenter.PieChartView) {
-                    Text("Pie chart")
-//                    ReportPieChartView(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .weight(1f),
-//                        reportTitle,
-//                        chartItems,
-//                        reportCurrency
-//                    )
+                    ReportPieChartView(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        reportTitle,
+                        chartItems,
+                        reportCurrency
+                    )
                 }
 
                 if (reportViewPresenter == ReportViewPresenter.ListItemsView) {
