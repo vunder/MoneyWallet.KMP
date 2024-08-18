@@ -10,7 +10,7 @@ import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.LargeValueFormatter
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.views.CurrencyValueFormatter
@@ -25,7 +25,7 @@ fun ReportLineChartView(
     modifier: Modifier = Modifier,
     reportFrequency: ReportFrequency,
     title: String,
-    list: PersistentList<ChartItem>,
+    list: ImmutableList<ChartItem>,
     currency: Currency
 ) {
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()

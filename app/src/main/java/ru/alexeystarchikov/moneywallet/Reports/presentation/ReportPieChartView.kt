@@ -27,7 +27,7 @@ import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.formatter.PercentFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.views.CurrencyValueFormatter
@@ -39,7 +39,7 @@ import java.math.MathContext
 fun ReportPieChartView(
     modifier: Modifier = Modifier,
     title: String,
-    list: PersistentList<ChartItem>,
+    list: ImmutableList<ChartItem>,
     currency: Currency
 ) {
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()

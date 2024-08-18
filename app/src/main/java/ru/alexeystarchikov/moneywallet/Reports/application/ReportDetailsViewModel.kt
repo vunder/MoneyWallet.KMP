@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports.application
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,7 +9,10 @@ import androidx.paging.map
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,11 +20,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.zip
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.Reports.domain.AvailableViews
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
@@ -112,13 +114,17 @@ class ReportDetailsViewModel @Inject constructor(
 
     val items = _calculator
         .flatMapLatest { calculator -> _changes.map { calculator } }
-        .map {
-            _progress.update { 0 }
-            val result = it.calculate { x -> _progress.update { x } }
-            _progress.update { null }
-            return@map result
+        .flatMapLatest {
+            flow {
+                val result = CoroutineScope(Dispatchers.IO).async {
+                    _progress.update { 0 }
+                    val list = it.calculate { x -> _progress.update { x } }
+                    _progress.update { null }
+                    return@async list.toPersistentList()
+                }
+                emit(result.await())
+            }
         }
-        .map { it.toPersistentList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
     val progress = _progress.asStateFlow()
     val configurationChangeCounter = _changes.asStateFlow()
@@ -195,12 +201,4 @@ class ReportDetailsViewModel @Inject constructor(
                     }
             }
             .cachedIn(viewModelScope)
-
-    init {
-        viewModelScope.launch {
-            _presenter.filterNotNull().collect {
-                Log.d("", "collect ${it.type} ${it.configName}")
-            }
-        }
-    }
 }
