@@ -44,8 +44,7 @@ class PreferenceScreenUnitTest {
                 PreferenceScreen.Synchronization to "Synchronization",
                 PreferenceScreen.Notifications to "Notifications",
                 PreferenceScreen.Analytics to "Analytics",
-                PreferenceScreen.AppAbout to "AppAbout",
-                PreferenceScreen.Purchase to "Purchase",
+                PreferenceScreen.AppAbout to "AppAbout"
             )
 
         @JvmStatic
@@ -60,8 +59,7 @@ class PreferenceScreenUnitTest {
                 "Synchronization" to PreferenceScreen.Synchronization,
                 "Notifications" to PreferenceScreen.Notifications,
                 "Analytics" to PreferenceScreen.Analytics,
-                "AppAbout" to PreferenceScreen.AppAbout,
-                "Purchase" to PreferenceScreen.Purchase
+                "AppAbout" to PreferenceScreen.AppAbout
             )
     }
 }
