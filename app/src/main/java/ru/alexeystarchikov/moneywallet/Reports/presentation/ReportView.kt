@@ -120,7 +120,6 @@ fun ReportViewScreen(
                 val reportCurrency by viewModel.reportCurrency.collectAsState()
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
-                    Text("Line chart")
 //                    // Getting custom renderer class
 //                    val prefix = viewModel.javaClass.name
 //                        .replace("ReportViewModel", "")
@@ -130,9 +129,9 @@ fun ReportViewScreen(
 //                    } catch (e: Exception) {
 //                        null
 //                    }
-//                    val viewModifier = Modifier
-//                        .fillMaxWidth()
-//                        .weight(1f)
+                    val viewModifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
 //
 //                    (clazz?.getDeclaredConstructor()
 //                        ?.newInstance() as? CustomLineChartReportPresenter)
@@ -151,6 +150,14 @@ fun ReportViewScreen(
 //                            reportCurrency
 //                        )
 //                    }
+                    val frequency by viewModel.reportFrequency.collectAsState()
+                    ReportLineChartView(
+                        modifier = viewModifier,
+                        frequency,
+                        reportTitle,
+                        chartItems,
+                        reportCurrency
+                    )
                 }
 
                 if (reportViewPresenter == ReportViewPresenter.BarChartView) {

@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigPresenter
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
@@ -105,6 +106,9 @@ class ReportDetailsViewModel @Inject constructor(
             currency ?: Currency.UNKNOWN
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), Currency.UNKNOWN)
+    val reportFrequency = _configuration
+        .map { it.reportFrequency(ReportFrequency.Month) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), ReportFrequency.Month)
 
     val items = _calculator
         .flatMapLatest { calculator -> _changes.map { calculator } }
