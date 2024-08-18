@@ -122,6 +122,8 @@ class ReportDetailsViewModel @Inject constructor(
     fun setReport(type: ReportClassType, config: String?) =
         savedStateHandle.set("presenter", ReportConfigPresenter(type, config))
 
+    fun setSelected(item: ChartItem) = _selectedItem.update { item }
+
     val transactions =
         combine(_calculator, _selectedItem.filterNotNull()) { calc, item -> Pair(calc, item) }
             .flatMapLatest { (calc, item) -> calc.getChartItemTransactions(item) }

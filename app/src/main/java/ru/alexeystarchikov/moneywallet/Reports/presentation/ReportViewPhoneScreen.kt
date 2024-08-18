@@ -16,13 +16,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportViewPhoneScreen(
     reportViewModel: ReportDetailsViewModel,
     onReportSettings: () -> Unit,
-    onReportTransactions: () -> Unit,
+    onReportTransactions: (UUID) -> Unit,
     onGoBack: () -> Unit
 ) {
     Scaffold(

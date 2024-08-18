@@ -26,12 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewModel
+import java.util.UUID
 
 @Composable
 fun ReportViewScreen(
     modifier: Modifier = Modifier,
     viewModel: ReportDetailsViewModel,
-    onReportTransactionsClick: () -> Unit
+    onReportTransactionsClick: (UUID) -> Unit
 ) {
     val availableViews by viewModel.availableViews.collectAsState()
     var reportViewPresenter by rememberSaveable(availableViews) {
@@ -206,7 +207,8 @@ fun ReportViewScreen(
                         totalValueText = "totalValueText",
                         onItemClick = {
                             if (availableViews.transactionsView) {
-                                onReportTransactionsClick()
+                                viewModel.setSelected(it)
+                                onReportTransactionsClick(it.Id)
                             }
                         }
                     )

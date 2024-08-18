@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewPhoneScreen
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import kotlin.reflect.typeOf
@@ -125,7 +126,11 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             },
             onReportTransactions = {
                 navController.navigate(
-                    ReportRoutes.ReportTransactionsScreen(args.reportType, args.configName)
+                    ReportRoutes.ReportTransactionsScreen(
+                        args.reportType,
+                        args.configName,
+                        it.asString()
+                    )
                 )
             },
             onGoBack = { navController.navigateUp() }
@@ -221,22 +226,15 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
         val args = backStackEntry.toRoute<ReportRoutes.ReportTransactionsScreen>()
-//        val reportViewModel =
-//            reportsViewModelFactory(
-//                args.reportType.toClass(),
-//                entry
-//            ).apply {
-//                load(args.reportType, args.configName)
-//            }
-
-//        backStackEntry.PassViaState<Boolean>("changed") {
-//            if (it)
-//                reportViewModel.dataChanged()
-//        }
 
         val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry).apply {
             setReport(args.reportType, args.configName)
         }
+
+//        backStackEntry.PassViaState<Boolean>("changed") {
+//            if (it)
+//                reportDetailsViewModel.dataChanged()
+//        }
 
         Scaffold(
             topBar = {
