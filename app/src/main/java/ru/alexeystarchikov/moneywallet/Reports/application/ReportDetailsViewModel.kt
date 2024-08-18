@@ -78,7 +78,7 @@ class ReportDetailsViewModel @Inject constructor(
     val reportTitle = _presenter
         .filterNotNull()
         .map { reportEnumerator.getTitle(it.type, it.configName) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
+        .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     //    val reportDescription = _presenter
 //        .filterNotNull()
@@ -88,7 +88,7 @@ class ReportDetailsViewModel @Inject constructor(
         .map { reportCalculatorFactory.getAvailableViews(it.type) }
         .stateIn(
             viewModelScope,
-            SharingStarted.WhileSubscribed(1000),
+            SharingStarted.Lazily,
             AvailableViews(
                 lineView = false,
                 barView = false,
@@ -107,10 +107,10 @@ class ReportDetailsViewModel @Inject constructor(
                 database.currencyDao[it]
             currency ?: Currency.UNKNOWN
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), Currency.UNKNOWN)
+        .stateIn(viewModelScope, SharingStarted.Lazily, Currency.UNKNOWN)
     val reportFrequency = _configuration
         .map { it.reportFrequency(ReportFrequency.Month) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), ReportFrequency.Month)
+        .stateIn(viewModelScope, SharingStarted.Lazily, ReportFrequency.Month)
 
     val items = _calculator
         .flatMapLatest { calculator -> _changes.map { calculator } }
@@ -125,7 +125,7 @@ class ReportDetailsViewModel @Inject constructor(
                 emit(result.await())
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
     val progress = _progress.asStateFlow()
     val configurationChangeCounter = _changes.asStateFlow()
 
