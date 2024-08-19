@@ -304,7 +304,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                         hadChanges
                     )
                 else
-                    navController.previousBackStackEntry?.savedStateHandle?.remove("changed")
+                    navController.previousBackStackEntry?.savedStateHandle?.remove<Boolean>("changed")
 
                 if (force)
                     // Force "back" to skip transaction changes back handler
