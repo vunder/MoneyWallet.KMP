@@ -146,19 +146,29 @@ fun ReportViewScreen(
                 }
 
                 if (reportViewPresenter == ReportViewPresenter.BarChartView) {
-                    if (reportType == ReportClassType.DynamicsInCategories) {
-                        DynamicsInCategoriesBarChartView(
-                            modifier = viewModifier,
-                            list = chartItems
-                        )
-                    } else if (reportType == ReportClassType.ProfitAndLoss) {
-                        ProfitAndLossBarChartView(
-                            modifier = viewModifier,
-                            title = reportTitle,
-                            frequency = frequency,
-                            list = chartItems,
-                            currency = reportCurrency
-                        )
+                    when (reportType) {
+                        ReportClassType.DynamicsInCategories -> {
+                            DynamicsInCategoriesBarChartView(
+                                modifier = viewModifier,
+                                list = chartItems
+                            )
+                        }
+                        ReportClassType.ProfitAndLoss -> {
+                            ProfitAndLossBarChartView(
+                                modifier = viewModifier,
+                                title = reportTitle,
+                                frequency = frequency,
+                                list = chartItems,
+                                currency = reportCurrency
+                            )
+                        }
+                        else -> {
+                            ReportBarChartView(
+                                modifier = viewModifier,
+                                title = reportTitle,
+                                list = chartItems
+                            )
+                        }
                     }
                 }
 
@@ -176,19 +186,31 @@ fun ReportViewScreen(
                 if (reportViewPresenter == ReportViewPresenter.ListItemsView) {
 //                    val totalValueText by viewModel.totalValueText().collectAsState()
 
-                    ReportListView(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        list = chartItems,
-                        totalValueText = "totalValueText",
-                        onItemClick = {
-                            if (availableViews.transactionsView) {
-                                viewModel.setSelected(it)
-                                onReportTransactionsClick(it.Id)
+                    if (reportType == ReportClassType.ProfitAndLoss) {
+                        ProfitAndLossTableView(
+                            modifier = viewModifier,
+                            list = chartItems,
+                            currency = reportCurrency,
+                            onItemClick = {
+                                if (availableViews.transactionsView) {
+                                    viewModel.setSelected(it)
+                                    onReportTransactionsClick(it.Id)
+                                }
                             }
-                        }
-                    )
+                        )
+                    } else {
+                        ReportListView(
+                            modifier = viewModifier,
+                            list = chartItems,
+                            totalValueText = "totalValueText",
+                            onItemClick = {
+                                if (availableViews.transactionsView) {
+                                    viewModel.setSelected(it)
+                                    onReportTransactionsClick(it.Id)
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }

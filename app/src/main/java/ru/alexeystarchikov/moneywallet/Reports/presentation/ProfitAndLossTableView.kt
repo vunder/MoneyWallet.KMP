@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports.presentation.ProfitAndLoss
+package ru.alexeystarchikov.moneywallet.Reports.presentation
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -24,41 +24,37 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toPersistentList
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.domain.CustomListViewReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
 import kotlin.math.max
 
-class ReportListViewPresenter : CustomListViewReportPresenter {
-    @Composable
-    override fun Render(
-        modifier: Modifier,
-        title: String,
-        frequency: ReportFrequency,
-        list: PersistentList<ChartItem>,
-        reportCurrency: Currency,
-        onItemClick: (ChartItem) -> Unit
-    ) {
-        val chartItems = remember(list) { list.map { it as ProfitAndLossChartItem } }
+@Composable
+fun ProfitAndLossTableView(
+    modifier: Modifier,
+    list: ImmutableList<ChartItem>,
+    currency: Currency,
+    onItemClick: (ChartItem) -> Unit
+) {
+    val chartItems = remember(list) { list.map { it as ProfitAndLossChartItem }.toPersistentList() }
 
-        ReportTable(
-            chartItems,
-            decimalFormatter = { reportCurrency.amountToText(it) },
-            onItemClick = onItemClick,
-            modifier = modifier.padding(vertical = 8.dp, horizontal = 4.dp)
-        )
-    }
+    ReportTable(
+        chartItems,
+        decimalFormatter = { currency.amountToText(it) },
+        onItemClick = onItemClick,
+        modifier = modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+    )
 }
 
 @Composable
 private fun ReportTable(
-    chartItems: List<ProfitAndLossChartItem>,
+    chartItems: ImmutableList<ProfitAndLossChartItem>,
     decimalFormatter: (BigDecimal) -> String,
     onItemClick: (ChartItem) -> Unit,
     modifier: Modifier = Modifier
@@ -208,7 +204,7 @@ fun PreviewReportTable() {
     val currency = Currency(suffix = "Kč")
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReportTable(
-            chartItems = listOf(
+            chartItems = persistentListOf(
                 ProfitAndLossChartItem().apply {
                     Title = "dec 22"
                     profit = BigDecimal(1150911.31)

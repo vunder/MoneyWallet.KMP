@@ -11,14 +11,14 @@ import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.LargeValueFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 
 @Composable
 fun ReportBarChartView(
     modifier: Modifier = Modifier,
     title: String,
-    list: PersistentList<ChartItem>
+    list: ImmutableList<ChartItem>
 ) {
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
 
