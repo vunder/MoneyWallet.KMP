@@ -121,11 +121,11 @@ fun ReportViewScreen(
                 val chartItems by viewModel.items.collectAsState()
                 val reportCurrency by viewModel.reportCurrency.collectAsState()
 
-                if (reportViewPresenter == ReportViewPresenter.LineChartView) {
-                    val viewModifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
+                val viewModifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
 
+                if (reportViewPresenter == ReportViewPresenter.LineChartView) {
                     val frequency by viewModel.reportFrequency.collectAsState()
 
                     if (reportType == ReportClassType.AccountBalance) {
@@ -147,34 +147,12 @@ fun ReportViewScreen(
                 }
 
                 if (reportViewPresenter == ReportViewPresenter.BarChartView) {
-                    Text("Bar chart")
-//                    // Getting custom renderer class
-//                    val prefix = viewModel.javaClass.name
-//                        .replace("ReportViewModel", "")
-//                        .replace(".ViewModels.", ".presentation.")
-//                    val clazz = try {
-//                        Class.forName("$prefix.ReportBarChartPresenter")
-//                    } catch (e: Exception) {
-//                        null
-//                    }
-//                    val viewModifier = Modifier
-//                        .fillMaxWidth()
-//                        .weight(1f)
-//                    (clazz?.getDeclaredConstructor()
-//                        ?.newInstance() as? CustomBarChartReportPresenter)
-//                        ?.Render(
-//                            modifier = viewModifier,
-//                            title = reportTitle,
-//                            frequency = remember { viewModel.frequency },
-//                            list = chartItems,
-//                            reportCurrency = reportCurrency
-//                        ) ?: run {
-//                        ReportBarChartView(
-//                            modifier = viewModifier,
-//                            title = reportTitle,
-//                            list = chartItems
-//                        )
-//                    }
+                    if (reportType == ReportClassType.DynamicsInCategories) {
+                        DynamicsInCategoriesBarChartView(
+                            modifier = viewModifier,
+                            list = chartItems
+                        )
+                    }
                 }
 
                 if (reportViewPresenter == ReportViewPresenter.PieChartView) {
@@ -204,49 +182,6 @@ fun ReportViewScreen(
                             }
                         }
                     )
-
-//                    // Getting custom renderer class
-//                    val prefix = viewModel.javaClass.name
-//                        .replace("ReportViewModel", "")
-//                        .replace(".ViewModels.", ".presentation.")
-//                    val clazz = try {
-//                        Class.forName("$prefix.ReportListViewPresenter")
-//                    } catch (e: Exception) {
-//                        null
-//                    }
-//
-//                    (clazz?.getDeclaredConstructor()
-//                        ?.newInstance() as? CustomListViewReportPresenter)
-//                        ?.Render(
-//                            modifier = Modifier
-//                                .fillMaxWidth()
-//                                .weight(1f),
-//                            title = reportTitle,
-//                            frequency = remember { viewModel.frequency },
-//                            list = chartItems,
-//                            reportCurrency = reportCurrency,
-//                            onItemClick = {
-//                                if (viewModel is ReportItemTransaction) {
-//                                    viewModel.setChartItem(it)
-//                                    onReportTransactionsClick()
-//                                }
-//                            }
-//                        ) ?: run {
-//                        ReportListView(
-//                            modifier = Modifier
-//                                .fillMaxWidth()
-//                                .weight(1f),
-//                            list = chartItems,
-//                            reportCurrency = reportCurrency,
-//                            totalValueText = totalValueText,
-//                            onItemClick = {
-//                                if (viewModel is ReportItemTransaction) {
-//                                    viewModel.setChartItem(it)
-//                                    onReportTransactionsClick()
-//                                }
-//                            }
-//                        )
-//                    }
                 }
             }
         }
