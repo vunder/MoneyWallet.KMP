@@ -338,7 +338,7 @@ open class CustomReportViewModel @Inject constructor(
         }
     }
 
-    fun getDateRange(dates: Array<Date?>) {
+    fun getDateRange(dates: Array<Date>) {
         if (!configuration.isAllTheTime(dateRange)) {
             configuration.getDateRange(dates, dateRange)
         } else {
@@ -387,7 +387,7 @@ open class CustomReportViewModel @Inject constructor(
         }
     }
 
-    private fun getAllDateRange(dates: Array<Date?>) {
+    private fun getAllDateRange(dates: Array<Date>) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = database.transactionDao.minDate() ?: Date()
         calendar.resetTime()
@@ -436,7 +436,7 @@ open class CustomReportViewModel @Inject constructor(
         get() = configuration.getDateRange(defaultDateRange)
         set(value) = configuration.setDateRange(value, defaultDateRange)
 
-    fun getDates(dates: Array<Date?>) {
+    fun getDates(dates: Array<Date>) {
         configuration.getDateRange(dates, defaultDateRange)
     }
 

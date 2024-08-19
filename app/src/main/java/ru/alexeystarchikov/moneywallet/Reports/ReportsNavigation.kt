@@ -300,7 +300,9 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             val vm = hiltViewModel<ReportSettingsViewModel>()
             LaunchedEffect(Unit) {
                 reportDetailsViewModel.configuration.zip(reportDetailsViewModel.calculator) { config, calculator ->
-                    vm.setConfiguration(config, calculator)
+                    Pair(config, calculator)
+                }.zip(reportDetailsViewModel.reportType) { pair, type ->
+                    vm.setConfiguration(type, pair.first, pair.second)
                 }
             }
 

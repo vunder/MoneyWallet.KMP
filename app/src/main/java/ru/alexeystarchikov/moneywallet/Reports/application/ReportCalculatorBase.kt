@@ -28,7 +28,7 @@ abstract class ReportCalculatorBase(
     protected val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ReportCalculator {
-    open val defaultDateRange: ReportDateRange = ReportDateRange.Months3
+    override val defaultDateRange: ReportDateRange = ReportDateRange.Months3
 
     override fun getChartItemTransactions(chartItem: ChartItem): Flow<PagingData<TransactionDetails>> {
         val factory =

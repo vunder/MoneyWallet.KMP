@@ -22,6 +22,8 @@ import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
@@ -66,15 +68,15 @@ import java.util.Date
 @Composable
 fun ReportSettingsScreen(
     modifier: Modifier = Modifier,
-    viewModel: CustomReportViewModel,
+    viewModel: ReportSettingsViewModel
 ) {
-    val reportSettings = remember { viewModel.getReportSettings() }
-    var currentSettings by remember { mutableStateOf(ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Dates) }
-    val configuration = remember { viewModel.configuration }
+    val reportSettings by viewModel.settings.collectAsState()
+    var currentSettings by remember { mutableStateOf(ReportSettings.Dates) }
 
     var openDatesDialog by remember { mutableStateOf(false) }
     var openAccountsDialog by remember { mutableStateOf(false) }
     var openCategoriesDialog by remember { mutableStateOf(false) }
+    var openSeveralCategoriesDialog by remember { mutableStateOf(false) }
     var openProjectsDialog by remember { mutableStateOf(false) }
     var openReceiversDialog by remember { mutableStateOf(false) }
     var openConfirmStatusDialog by remember { mutableStateOf(false) }
@@ -85,262 +87,285 @@ fun ReportSettingsScreen(
     var openSplitProjectsDialog by remember { mutableStateOf(false) }
     var openTagsSelectDialog by remember { mutableStateOf(false) }
 
-    LazyColumn(modifier = modifier) {
-        items(items = reportSettings.toList()) { item ->
-            ReportSettingsItem(
-                viewModel,
-                item,
-                viewModel.database
-            ) { clickedSettings ->
-                currentSettings = clickedSettings
-
-                when (clickedSettings) {
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Dates -> openDatesDialog =
-                        true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Accounts, ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.SeveralAccounts ->
-                        openAccountsDialog = true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Categories, ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.IncomeCategories, ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.ExpenseCategories, ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.SeveralCategories ->
-                        openCategoriesDialog = true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Projects, ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.AtLeastOneProject ->
-                        openProjectsDialog = true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Receivers, ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.AtLeastOneReceiver ->
-                        openReceiversDialog = true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.TransactionConfirmStatus -> openConfirmStatusDialog =
-                        true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.ReportCurrency -> openCurrencyDialog =
-                        true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.ReportFrequency -> openReportFrequencyDialog =
-                        true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.SplitCategories -> openSplitCategoriesDialog =
-                        true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.IncludeSubcategories -> openIncludeSubcategoriesDialog =
-                        true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.SplitProjects -> openSplitProjectsDialog =
-                        true
-
-                    ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Tags, ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.AtLeastOneTag ->
-                        openTagsSelectDialog = true
-
-                    else -> {}
-                }
-            }
-        }
-    }
+//    LazyColumn(modifier = modifier) {
+//        items(items = reportSettings) { item ->
+//            ReportSettingsItem(
+//                viewModel,
+//                item,
+//                viewModel.database
+//            ) { clickedSettings ->
+//                currentSettings = clickedSettings
+//
+//                when (clickedSettings) {
+//                    ReportSettings.Dates -> openDatesDialog =
+//                        true
+//
+//                    ReportSettings.Accounts, ReportSettings.SeveralAccounts ->
+//                        openAccountsDialog = true
+//
+//                    ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories ->
+//                        openCategoriesDialog = true
+//
+//                    ReportSettings.SeveralCategories ->
+//                        openSeveralCategoriesDialog = true
+//
+//                    ReportSettings.Projects, ReportSettings.AtLeastOneProject ->
+//                        openProjectsDialog = true
+//
+//                    ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver ->
+//                        openReceiversDialog = true
+//
+//                    ReportSettings.TransactionConfirmStatus -> openConfirmStatusDialog =
+//                        true
+//
+//                    ReportSettings.ReportCurrency -> openCurrencyDialog =
+//                        true
+//
+//                    ReportSettings.ReportFrequency -> openReportFrequencyDialog =
+//                        true
+//
+//                    ReportSettings.SplitCategories -> openSplitCategoriesDialog =
+//                        true
+//
+//                    ReportSettings.IncludeSubcategories -> openIncludeSubcategoriesDialog =
+//                        true
+//
+//                    ReportSettings.SplitProjects -> openSplitProjectsDialog =
+//                        true
+//
+//                    ReportSettings.Tags, ReportSettings.AtLeastOneTag ->
+//                        openTagsSelectDialog = true
+//
+//                    else -> {}
+//                }
+//            }
+//        }
+//    }
 
     if (openDatesDialog) {
-        val dates = arrayOf<Date?>(Date(), Date())
-        viewModel.getDates(dates)
+        val dates by viewModel.dates.collectAsState()
+        val dateRange by viewModel.dateRange.collectAsState()
         DatesSelectDialog(
-            dateRange = viewModel.dateRange,
-            startDate = dates[0]!!.toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
-            endDate = dates[1]!!.toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
+            dateRange = dateRange,
+            startDate = dates[0].toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
+            endDate = dates[1].toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
             onDismiss = { openDatesDialog = false },
             onConfirm = { (range, startDate, endDate) ->
                 openDatesDialog = false
-                viewModel.dateRange = range
+                viewModel.setDateRange(range)
                 if (range == ReportDateRange.Custom) {
-                    viewModel.configuration.setDates(
+                    viewModel.setDates(
                         arrayOf(
                             startDate.toDateWithoutTime(),
                             endDate.toDateAtEndOfDay()
                         )
                     )
                 }
-//                        refresh(ReportSettings.TransactionConfirmStatus)
             }
         )
     }
 
     if (openAccountsDialog) {
-        val accounts by viewModel.database.accountRepo.all.collectAsState(initial = emptyList())
+        val allAccounts by viewModel.allAccounts.collectAsState(initial = emptyList())
+        val selectedAccounts by viewModel.selectedAccounts.collectAsState(initial = null)
 
         AccountSelectDialog(
-            allAccounts = accounts,
-            selectedIds = remember { viewModel.configuration.accounts },
+            allAccounts = allAccounts,
+            selectedIds = selectedAccounts,
             currentSettings,
             onDismiss = { openAccountsDialog = false },
             onConfirm = { value ->
                 openAccountsDialog = false
-                configuration.accounts = value
+                viewModel.setAccounts(value)
 //                        refresh(ReportSettings.TransactionConfirmStatus)
             }
         )
     }
 
     if (openCategoriesDialog) {
-        val categories by viewModel.database.categoryDao.getStructured()
-            .collectAsState(initial = emptyList())
+        val categories by viewModel.allCategories.collectAsState(initial = emptyList())
         val items = categories.filter {
-            currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Categories
-                    || currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.SeveralCategories
-                    || currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.IncomeCategories && it.isIncome
-                    || currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.ExpenseCategories && !it.isIncome
+            currentSettings == ReportSettings.Categories
+                    || currentSettings == ReportSettings.IncomeCategories && it.isIncome
+                    || currentSettings == ReportSettings.ExpenseCategories && !it.isIncome
         }
-        val canHasEmptyCategory =
-            currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Categories
-        var selected = remember { configuration.categories }
-        if (selected == null && currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.SeveralCategories) {
-            //Getting top 5 most frequently used categories for Dynamics in Categories report
-            val topCategories = viewModel.database.categoryDao.getTopFrequentCategories(5)
-            if (topCategories.isNotEmpty()) {
-                selected = topCategories.map { it.id }
-            }
-        }
+        val canHasEmptyCategory = currentSettings == ReportSettings.Categories
+        val selected by viewModel.categories.collectAsState(initial = null)
+        val considerEmptyCategory by viewModel.considerEmptyCategory.collectAsState(initial = false)
 
         CategoriesSelectDialog(
             title = getSettingsName(settings = currentSettings),
             categories = items,
             selected = selected,
             canHasEmptyCategory = canHasEmptyCategory,
-            includeEmptyCategory = remember { configuration.considerEmptyCategory() },
+            includeEmptyCategory = considerEmptyCategory,
             onDismiss = { openCategoriesDialog = false },
             onConfirm = { value ->
                 openCategoriesDialog = false
-                configuration.categories = value.first
+                viewModel.setCategories(value.first)
                 if (canHasEmptyCategory)
-                    configuration.setConsiderEmptyCategory(value.second)
+                    viewModel.setConsiderEmptyCategory(value.second)
+            }
+        )
+    }
+
+    if (openSeveralCategoriesDialog) {
+        val categories by viewModel.allCategories.collectAsState(initial = emptyList())
+        val selected by viewModel.severalCategories.collectAsState(initial = emptyList())
+
+        CategoriesSelectDialog(
+            title = getSettingsName(settings = currentSettings),
+            categories = categories,
+            selected = selected,
+            canHasEmptyCategory = false,
+            includeEmptyCategory = false,
+            onDismiss = { openSeveralCategoriesDialog = false },
+            onConfirm = { value ->
+                openSeveralCategoriesDialog = false
+                viewModel.setCategories(value.first)
             }
         )
     }
 
     if (openProjectsDialog) {
-        val projects by viewModel.database.projectDao.getStructured()
-            .collectAsState(initial = emptyList())
+        val projects by viewModel.allProjects.collectAsState(initial = emptyList())
         val canHasEmptyProject =
-            currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Projects
+            currentSettings == ReportSettings.Projects
+        val selectedProjects by viewModel.projects.collectAsState(initial = null)
+        val considerEmptyProject by viewModel.considerEmptyProject.collectAsState(initial = false)
 
         ProjectsSelectDialog(
             title = getSettingsName(settings = currentSettings),
             projects = projects,
-            selected = remember { configuration.projects },
+            selected = selectedProjects,
             canHasEmptyProject = canHasEmptyProject,
-            includeEmptyProject = remember { configuration.considerEmptyProject() },
+            includeEmptyProject = considerEmptyProject,
             onDismiss = { openProjectsDialog = false },
             onConfirm = { value ->
                 openProjectsDialog = false
-                configuration.projects = value.first
+                viewModel.setProjects(value.first)
                 if (canHasEmptyProject)
-                    configuration.setConsiderEmptyProject(value.second)
+                    viewModel.setConsiderEmptyProject(value.second)
             }
         )
     }
 
     if (openReceiversDialog) {
-        val receivers by viewModel.database.receiverDao.all.collectAsState(initial = emptyList())
+        val receivers by viewModel.allReceivers.collectAsState(initial = emptyList())
         val canHasEmptyReceiver =
-            currentSettings == ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.Receivers
+            currentSettings == ReportSettings.Receivers
+        val selectedReceivers by viewModel.receivers.collectAsState(initial = null)
+        val considerEmptyReceiver by viewModel.considerEmptyReceiver.collectAsState(initial = false)
 
         ReceiversSelectDialog(
             title = getSettingsName(settings = currentSettings),
             receivers = receivers,
-            selected = remember { configuration.receivers },
+            selected = selectedReceivers,
             canHasEmptyReceiver = canHasEmptyReceiver,
-            includeEmptyReceiver = remember { configuration.considerEmptyReceiver() },
+            includeEmptyReceiver = considerEmptyReceiver,
             onDismiss = { openReceiversDialog = false },
             onConfirm = { value ->
                 openReceiversDialog = false
-                configuration.receivers = value.first
+                viewModel.setReceivers(value.first)
                 if (canHasEmptyReceiver)
-                    configuration.setConsiderEmptyReceiver(value.second)
+                    viewModel.setConsiderEmptyReceiver(value.second)
 //                    refresh(ReportSettings.TransactionConfirmStatus)
             }
         )
     }
 
     if (openConfirmStatusDialog) {
-        ConfirmStatusSelectDialog(configuration.confirmation()) { value ->
+        val confirmationStatus by viewModel.confirmationStatus.collectAsState(initial = ConfirmStatus.AnyTransaction)
+        ConfirmStatusSelectDialog(confirmationStatus) { value ->
             openConfirmStatusDialog = false
             if (value != null) {
-                configuration.setConfirmStatus(value)
-//                refresh(ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.TransactionConfirmStatus)
+                viewModel.setConfirmationStatus(value)
+//                refresh(ReportSettings.TransactionConfirmStatus)
             }
         }
     }
 
     if (openCurrencyDialog) {
-        val currencies by viewModel.database.currencyRepo.observeAll.collectAsState(initial = emptyList())
-        val mainCurrency by viewModel.database.currencyRepo.mainCurrency.collectAsState(initial = Currency.UNKNOWN)
-        val currencyId = if (configuration.currencyId.isEmpty())
-            mainCurrency.id
-        else
-            configuration.currencyId
-        CurrencySelectDialog(currencies, currencyId) { currency ->
+        val currencies by viewModel.allCurrencies.collectAsState(initial = emptyList())
+        val currency by viewModel.currency.collectAsState(initial = Currency.UNKNOWN)
+        CurrencySelectDialog(currencies, currency!!.id) { choice ->
             openCurrencyDialog = false
-            if (currency != null) {
-                configuration.currencyId = currency.id
-//                refresh(ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings.ReportCurrency)
+            if (choice != null) {
+                viewModel.setCurrencyId(choice.id)
+//                refreshReportSettings.ReportCurrency)
             }
         }
     }
 
     if (openReportFrequencyDialog) {
+        val frequency by viewModel.frequency.collectAsState()
+        val customYearDate by viewModel.customYearDate.collectAsState()
+
         ReportFrequencySelectDialog(
-            viewModel.frequency,
-            viewModel.customYearDate,
+            frequency,
+            customYearDate,
             onDismiss = { openReportFrequencyDialog = false },
             onConfirm = { value, date ->
                 openReportFrequencyDialog = false
-                configuration.setReportFrequency(value)
+                viewModel.setReportFrequency(value)
                 if (value == ReportFrequency.CustomYear)
-                    viewModel.customYearDate = date
+                    viewModel.setCustomYearDate(date)
             }
         )
     }
 
     if (openSplitCategoriesDialog) {
-        SplitCategoriesSelectDialog(configuration.splitCategories()) { value ->
+        val splitCategories by viewModel.splitCategories.collectAsState(initial = false)
+
+        SplitCategoriesSelectDialog(splitCategories) { value ->
             openSplitCategoriesDialog = false
             if (value != null) {
-                configuration.setSplitCategories(value)
+                viewModel.setSplitCategories(value)
 //                    refresh(ReportSettings.SplitProjects)
             }
         }
     }
 
     if (openIncludeSubcategoriesDialog) {
-        IncludeSubcategoriesSelectDialog(configuration.includeSubcategories()) { value ->
+        val includeSubcategories by viewModel.includeSubcategories.collectAsState(initial = false)
+
+        IncludeSubcategoriesSelectDialog(includeSubcategories) { value ->
             openIncludeSubcategoriesDialog = false
             if (value != null) {
-                configuration.setIncludeSubcategories(value)
+                viewModel.setIncludeSubcategories(value)
 //                    refresh(ReportSettings.SplitProjects)
             }
         }
     }
 
     if (openSplitProjectsDialog) {
-        SplitProjectsSelectDialog(configuration.splitProjects()) { value ->
+        val splitProjects by viewModel.splitProjects.collectAsState(initial = false)
+
+        SplitProjectsSelectDialog(splitProjects) { value ->
             openSplitProjectsDialog = false
             if (value != null) {
-                configuration.setSplitProjects(value)
+                viewModel.setSplitProjects(value)
 //                    refresh(ReportSettings.SplitProjects)
             }
         }
     }
 
     if (openTagsSelectDialog) {
-        val tags by viewModel.database.tagDao.allFlow().collectAsState(initial = emptyList())
+        val tags by viewModel.allTags.collectAsState(initial = emptyList())
+        val selectedTags by viewModel.tags.collectAsState(initial = null)
+        val withoutTags by viewModel.withoutTags.collectAsState(initial = false)
 
         TagsSelectionDialog(
             allItems = tags,
-            selected = viewModel.configuration.tags,
+            selected = selectedTags,
             hasNoTagsOption = currentSettings == ReportSettings.Tags,
-            allowNullTags = configuration.withoutTags(),
+            allowNullTags = withoutTags,
             onDismiss = { openTagsSelectDialog = false },
             onConfirm = {
                 openTagsSelectDialog = false
-                configuration.tags = it.first
+                viewModel.setTags(it.first)
                 if (currentSettings == ReportSettings.Tags)
-                    configuration.setWithoutTags(it.second)
+                    viewModel.setWithoutTags(it.second)
             }
         )
     }
