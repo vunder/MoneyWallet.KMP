@@ -37,11 +37,15 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.zip
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportRoutes
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewPhoneScreen
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -234,8 +238,18 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
                     title = {
-                        val title = reportDetailsViewModel.reportTitle.collectAsState()
-                        Text(text = title.value, maxLines = 1)
+                        Column(Modifier.fillMaxWidth()) {
+                            val reportTitle = reportDetailsViewModel.reportTitle.collectAsState()
+                            Text(
+                                text = stringResource(id = R.string.prefs_activity_title),
+                                maxLines = 1,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Text(
+                                text = reportTitle.value,
+                                maxLines = 1
+                            )
+                        }
                     },
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
@@ -245,24 +259,26 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     actions = {
                         val configurationChangeCounter by reportDetailsViewModel.configurationChangeCounter.collectAsState()
 
-//                        ReportCreationMenu(
-//                            enabled = configurationChangeCounter > 0,
-//                            onNewReportClick = { newReportDialogOpened.value = true },
-//                            onSaveReportClick = { reportViewModel.saveCurrentConfiguration() }
-//                        )
+                        ReportCreationMenu(
+                            enabled = configurationChangeCounter > 0,
+                            onNewReportClick = { newReportDialogOpened.value = true },
+                            onSaveReportClick = {
+//                                reportViewModel.saveCurrentConfiguration()
+                            }
+                        )
                     }
                 )
             }
         ) { innerPaddings ->
             if (newReportDialogOpened.value) {
-                val rootEntry = remember(backStackEntry) {
-                    try {
-                        navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-                    } catch (e: Throwable) {
-                        null
-                    }
-                }
-                val viewModel = hiltViewModel<ReportsViewModel>(rootEntry ?: backStackEntry)
+//                val rootEntry = remember(backStackEntry) {
+//                    try {
+//                        navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
+//                    } catch (e: Throwable) {
+//                        null
+//                    }
+//                }
+//                val reportsViewModel = hiltViewModel<ReportsViewModel>(rootEntry ?: backStackEntry)
 //                val newViewModel = reportsViewModelFactory(
 //                    reportViewModel.reportType.toClass(),
 //                    entry
@@ -275,18 +291,25 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //                    onDismissRequest = { newReportDialogOpened = false },
 //                    onConfirm = {
 //                        newReportDialogOpened = false
-//                        viewModel.addCustomReport(it)
+//                        reportsViewModel.addCustomReport(it)
 //                        newViewModel.saveNewReport(it)
 //                    }
 //                )
             }
 
-//            ReportSettingsScreen(
-//                modifier = Modifier
-//                    .padding(innerPaddings)
-//                    .fillMaxSize(),
-//                viewModel = reportViewModel
-//            )
+            val vm = hiltViewModel<ReportSettingsViewModel>()
+            LaunchedEffect(Unit) {
+                reportDetailsViewModel.configuration.zip(reportDetailsViewModel.calculator) { config, calculator ->
+                    vm.setConfiguration(config, calculator)
+                }
+            }
+
+            ReportSettingsScreen(
+                modifier = Modifier
+                    .padding(innerPaddings)
+                    .fillMaxSize(),
+                viewModel = vm
+            )
         }
     }
 }

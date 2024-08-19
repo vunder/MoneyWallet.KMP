@@ -133,16 +133,16 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         editor.apply()
     }
 
-    fun setDates(value: Array<Date?>) {
-        if (value.size == 2 && value[0] != null && value[1] != null) {
+    fun setDates(value: Array<Date>) {
+        if (value.size == 2) {
             preferences.edit()
                 .putString(
                     DateRangeStartName,
-                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0]!!)
+                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0])
                 )
                 .putString(
                     DateRangeEndName,
-                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[1]!!)
+                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[1])
                 )
                 .apply()
         }
