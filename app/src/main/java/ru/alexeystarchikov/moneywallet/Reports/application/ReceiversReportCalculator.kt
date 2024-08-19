@@ -11,7 +11,6 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateSta
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
-import java.util.Date
 
 class ReceiversReportCalculator(
     configuration: ReportConfiguration,
@@ -29,8 +28,7 @@ class ReceiversReportCalculator(
                 ?: database.receiverDao.all())
                 .toMutableList()
         //Date range
-        val dates = arrayOfNulls<Date>(2)
-        getDateRange(dates)
+        val dates = getDateRange()
         val transactionsConditions = StringBuilder("`Transaction`.ReceiverReceiverID=?")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
         applyAccountsFilter(transactionsConditions)
@@ -117,8 +115,7 @@ class ReceiversReportCalculator(
         applyTagsFilter(transactionsConditions, "t")
 
         //Date range
-        val dates = arrayOfNulls<Date>(2)
-        getDateRange(dates)
+        val dates = getDateRange()
         return database.transactionDao.createTransactionsDetailsQuery(
             "SELECT TransactionID FROM `Transaction` t WHERE $transactionsConditions",
             listOf(

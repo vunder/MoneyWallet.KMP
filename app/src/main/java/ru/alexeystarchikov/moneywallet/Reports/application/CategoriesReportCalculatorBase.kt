@@ -14,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.util.Arrays
-import java.util.Date
 import java.util.UUID
 
 abstract class CategoriesReportCalculatorBase(
@@ -37,8 +36,7 @@ abstract class CategoriesReportCalculatorBase(
                 .toMutableList()
         val splitCategories = configuration.splitCategories()
         //Date range
-        val dates = arrayOfNulls<Date>(2)
-        getDateRange(dates)
+        val dates = getDateRange()
         val transactionsConditions = StringBuilder("(`Transaction`.CategoryCategoryID=?)")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
         transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
@@ -232,8 +230,7 @@ abstract class CategoriesReportCalculatorBase(
             "SELECT `Transaction`.TransactionID FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
 
         //Date range
-        val dates = arrayOfNulls<Date>(2)
-        getDateRange(dates)
+        val dates = getDateRange()
         return database.transactionDao.createTransactionsDetailsQuery(
             "$transactionsQuery UNION $splitsQuery",
             listOf(

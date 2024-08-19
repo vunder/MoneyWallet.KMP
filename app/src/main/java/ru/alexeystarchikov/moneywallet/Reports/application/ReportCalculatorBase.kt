@@ -62,16 +62,18 @@ abstract class ReportCalculatorBase(
         return currency ?: Currency.UNKNOWN
     }
 
-    fun getDateRange(dates: Array<Date?>) {
+    fun getDateRange(): Array<Date> {
+        val dates = Array(2) { Date() }
         val dateRange = configuration.getDateRange(defaultDateRange)
         if (!configuration.isAllTheTime(dateRange)) {
             configuration.getDateRange(dates, dateRange)
         } else {
             getAllDateRange(dates)
         }
+        return dates
     }
 
-    private fun getAllDateRange(dates: Array<Date?>) {
+    private fun getAllDateRange(dates: Array<Date>) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = database.transactionDao.minDate() ?: Date()
         calendar.resetTime()

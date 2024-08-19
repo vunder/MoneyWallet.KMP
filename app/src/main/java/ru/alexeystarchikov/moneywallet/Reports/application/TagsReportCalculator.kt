@@ -11,7 +11,6 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateSta
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
-import java.util.Date
 
 class TagsReportCalculator(
     configuration: ReportConfiguration,
@@ -31,8 +30,7 @@ class TagsReportCalculator(
             .sortedBy { it.name }
             .toMutableList()
         //Date range
-        val dates = arrayOfNulls<Date>(2)
-        getDateRange(dates)
+        val dates = getDateRange()
         val transactionsConditions = StringBuilder("(TagTransaction.TagId=?)")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
         applyAccountsFilter(transactionsConditions)
@@ -117,8 +115,7 @@ class TagsReportCalculator(
         applyProjectsFilter(transactionsConditions, "t")
         applyConfirmationFilter(transactionsConditions, "t")
 
-        val dates = arrayOfNulls<Date>(2)
-        getDateRange(dates)
+        val dates = getDateRange()
 
         return database.transactionDao.createTransactionsDetailsQuery(
             "SELECT t.TransactionID FROM `Transaction` t JOIN TagTransaction ON TagTransaction.TransactionId=t.TransactionID WHERE $transactionsConditions",

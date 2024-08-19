@@ -14,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
@@ -31,8 +30,7 @@ class NetWorthReportCalculator(
 
         val currency = getCurrency()
         //Date range
-        val dates = arrayOfNulls<Date>(2)
-        getDateRange(dates)
+        val dates = getDateRange()
         val transactionsConditions = StringBuilder()
         applyAccountsFilter(transactionsConditions)
         applyReceiversFilter(transactionsConditions)
@@ -77,9 +75,9 @@ class NetWorthReportCalculator(
             })
         }
         val items = ArrayList<ChartItem>()
-        val total = dates[1]!!.time - dates[0]!!.time.toDouble()
+        val total = dates[1].time - dates[0].time.toDouble()
         val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = dates[0]!!
+        calendar.time = dates[0]
         val sdf = when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat(
                 "d MMMM",
@@ -90,7 +88,7 @@ class NetWorthReportCalculator(
             ReportFrequency.Year, ReportFrequency.CustomYear ->
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
-        while (dates[0]!! < dates[1]) {
+        while (dates[0] < dates[1]) {
             increaseDate(calendar, frequency)
             val date = calendar.time
             //Transactions
@@ -119,9 +117,9 @@ class NetWorthReportCalculator(
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 val item = ChartItem(
                     Id = UUID.randomUUID(),
-                    Date = dates[0]!!,
+                    Date = dates[0],
                     Value = sum,
-                    Title = sdf.format(dates[0]!!),
+                    Title = sdf.format(dates[0]),
                     ValueText = currency.amountToText(sum),
                 )
                 items.add(item)
@@ -133,7 +131,7 @@ class NetWorthReportCalculator(
                     items.removeAt(index)
                 }
             }
-            progress(100 - ((dates[1]!!.time - date.time) / total * 100).toInt())
+            progress(100 - ((dates[1].time - date.time) / total * 100).toInt())
             dates[0] = date
         }
         return items

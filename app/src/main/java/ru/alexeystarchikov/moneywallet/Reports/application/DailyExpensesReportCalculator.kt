@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
@@ -32,8 +31,7 @@ class DailyExpensesReportCalculator(
 
         val currency = getCurrency()
         //Date range
-        val dates = arrayOfNulls<Date>(2)
-        getDateRange(dates)
+        val dates = getDateRange()
         val transactionsConditions =
             StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)")
         applyAccountsFilter(transactionsConditions)
@@ -64,9 +62,9 @@ class DailyExpensesReportCalculator(
         val splitsCountQuery =
             "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val items = ArrayList<ChartItem>()
-        val total = dates[1]!!.time - dates[0]!!.time.toDouble()
+        val total = dates[1].time - dates[0].time.toDouble()
         val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = dates[0]!!
+        calendar.time = dates[0]
         val sdf = when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat(
                 "d MMMM",
@@ -77,7 +75,7 @@ class DailyExpensesReportCalculator(
             ReportFrequency.Year, ReportFrequency.CustomYear ->
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
-        while (dates[0]!! < dates[1]) {
+        while (dates[0] < dates[1]) {
             increaseDate(calendar, frequency)
             val date = calendar.time
             //Transactions
@@ -115,7 +113,7 @@ class DailyExpensesReportCalculator(
             //Creating chart item
             if ((transactionsCount + splitsCount) > 0) {
                 val item = ChartItem(Id = UUID.randomUUID())
-                item.Date = dates[0]!!
+                item.Date = dates[0]
                 item.Value = sum.abs()
                 item.Title = sdf.format(item.Date)
                 item.ValueText = currency.amountToText(item.Value)
@@ -130,7 +128,7 @@ class DailyExpensesReportCalculator(
                 }
             }
             if (total > 0) {
-                progress(100 - ((dates[1]!!.time - date.time) / total * 100).toInt())
+                progress(100 - ((dates[1].time - date.time) / total * 100).toInt())
             }
             dates[0] = date
         }

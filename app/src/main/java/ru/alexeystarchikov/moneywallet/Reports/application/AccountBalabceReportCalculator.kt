@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 class AccountBalabceReportCalculator(
@@ -31,8 +30,7 @@ class AccountBalabceReportCalculator(
 
         val currency = getCurrency()
         //Date range
-        val dates = arrayOfNulls<Date>(2)
-        getDateRange(dates)
+        val dates = getDateRange()
         //Accounts
         val accounts = configuration.accounts
             ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }
@@ -93,10 +91,10 @@ class AccountBalabceReportCalculator(
                         BigDecimal.ZERO
                 })
             }
-            val total = dates[1]!!.time - dates[0]!!.time.toDouble()
+            val total = dates[1].time - dates[0].time.toDouble()
             val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.time = dates[0]!!
-            while (dates[0]!! < dates[1]) {
+            calendar.time = dates[0]
+            while (dates[0] < dates[1]) {
                 increaseDate(calendar, frequency)
                 val date = calendar.time
                 //Transactions
@@ -133,7 +131,7 @@ class AccountBalabceReportCalculator(
                 // Do not adding zero values, except chart already have some data
                 if (sum.compareTo(BigDecimal.ZERO) != 0 || chartItem.data.isNotEmpty()) {
                     val item = ChartItem()
-                    item.Date = dates[0]!!
+                    item.Date = dates[0]
                     item.Value = sum
                     item.Title = sdf.format(item.Date)
                     item.ValueText = currency.amountToText(item.Value)
@@ -147,7 +145,7 @@ class AccountBalabceReportCalculator(
                         chartItem.data.removeAt(index + 1)
                     }
                 }
-                progress(100 - ((dates[1]!!.time - date.time) / total / accounts.size * 100).toInt())
+                progress(100 - ((dates[1].time - date.time) / total / accounts.size * 100).toInt())
                 dates[0] = date
             }
             items.add(chartItem)

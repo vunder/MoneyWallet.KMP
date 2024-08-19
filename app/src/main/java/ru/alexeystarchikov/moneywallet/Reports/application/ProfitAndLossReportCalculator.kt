@@ -16,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 class ProfitAndLossReportCalculator(
@@ -32,8 +31,7 @@ class ProfitAndLossReportCalculator(
 
         val currency = getCurrency()
         //Date range
-        val dates = arrayOfNulls<Date>(2)
-        getDateRange(dates)
+        val dates = getDateRange()
         val transactionsConditions = StringBuilder()
         applyAccountsFilter(transactionsConditions)
         applyReceiversFilter(transactionsConditions)
@@ -56,9 +54,9 @@ class ProfitAndLossReportCalculator(
             getCurrencyRateStatementForCurrency(currency.id.asString())
         )
         val items = ArrayList<ProfitAndLossChartItem>()
-        val total = dates[1]!!.time - dates[0]!!.time.toDouble()
+        val total = dates[1].time - dates[0].time.toDouble()
         val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = dates[0]!!
+        calendar.time = dates[0]
         val sdf = when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week ->
                 SimpleDateFormat("d MMMM", Locale.getDefault())
@@ -67,7 +65,7 @@ class ProfitAndLossReportCalculator(
             ReportFrequency.Year, ReportFrequency.CustomYear ->
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
-        while (dates[0]!! < dates[1]) {
+        while (dates[0] < dates[1]) {
             increaseDate(calendar, frequency)
             val date = calendar.time
             //Profit
@@ -135,7 +133,7 @@ class ProfitAndLossReportCalculator(
             //Diff
             if ((pCount + lCount) > 0) {
                 val item = ProfitAndLossChartItem()
-                item.Date = dates[0]!!
+                item.Date = dates[0]
                 item.Title = sdf.format(item.Date)
                 item.profit = psum
                 item.profitText = currency.amountToText(psum)
@@ -145,7 +143,7 @@ class ProfitAndLossReportCalculator(
                 item.ValueText = currency.amountToText(item.Value)
                 items.add(item)
             }
-            progress(100 - ((dates[1]!!.time - date.time) / total * 100).toInt())
+            progress(100 - ((dates[1].time - date.time) / total * 100).toInt())
             dates[0] = date
         }
 

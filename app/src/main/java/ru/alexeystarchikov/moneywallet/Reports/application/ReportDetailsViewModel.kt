@@ -75,6 +75,8 @@ class ReportDetailsViewModel @Inject constructor(
         .filterNotNull()
         .zip(_configuration) { p, c -> reportCalculatorFactory.createCalculator(p.type, c) }
 
+    val calculator = _calculator
+
     val reportTitle = _presenter
         .filterNotNull()
         .map { reportEnumerator.getTitle(it.type, it.configName) }
@@ -130,6 +132,8 @@ class ReportDetailsViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
     val progress = _progress.asStateFlow()
+
+    val configuration = _configuration
     val configurationChangeCounter = _changes.asStateFlow()
 
     fun setReport(type: ReportClassType, config: String?) =

@@ -16,7 +16,6 @@ import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
@@ -41,7 +40,7 @@ class DynamicsInCategoriesReportCalculator(
 
         val currency = getCurrency()
         //Date range
-        val dates = arrayOfNulls<Date>(2)
+        val dates = getDateRange()
         val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
             "(%s) / (%s)",
             currencyRateStatement,
@@ -90,14 +89,13 @@ class DynamicsInCategoriesReportCalculator(
                         id.asString()
                     )
                 }"
-            getDateRange(dates)
-            val totalDate = dates[1]!!.time.toFloat() - dates[0]!!.time
+            val totalDate = dates[1].time.toFloat() - dates[0].time
             val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.time = dates[0]!!
+            calendar.time = dates[0]
             val chartItem = DynamicsInCategoryChartItem()
             chartItem.Id = id
             chartItem.Title = name
-            while (dates[0]!! < dates[1]) {
+            while (dates[0] < dates[1]) {
                 increaseDate(calendar, frequency)
                 val date = calendar.time
                 var sum = database.query(
@@ -122,13 +120,13 @@ class DynamicsInCategoriesReportCalculator(
                     }
                 val item = ChartItem()
                 item.Id = UUID.randomUUID()
-                item.Date = dates[0]!!
+                item.Date = dates[0]
                 item.Value = sum
-                item.Title = sdf.format(dates[0]!!)
+                item.Title = sdf.format(dates[0])
                 item.ValueText = currency.amountToText(sum)
                 chartItem.months.add(item)
                 dates[0] = date
-                val dateProgress = 1 - (dates[1]!!.time - date.time) / totalDate
+                val dateProgress = 1 - (dates[1].time - date.time) / totalDate
                 val categoryProgress = i.toFloat() / categories.size
                 progress((100 * (categoryProgress + dateProgress / categories.size)).toInt())
             }
