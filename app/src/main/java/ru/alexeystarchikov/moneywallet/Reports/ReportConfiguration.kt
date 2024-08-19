@@ -83,7 +83,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         return getDateRange(defaultRange) == ReportDateRange.AllTheTime
     }
 
-    fun getDateRange(dates: Array<Date?>, defaultRange: ReportDateRange) {
+    fun getDateRange(dates: Array<Date>, defaultRange: ReportDateRange) {
         val range = getDateRange(defaultRange)
         if (range == ReportDateRange.Custom
             && preferences.contains(DateRangeStartName)

@@ -8,18 +8,18 @@ import java.util.Locale
 enum class ReportDateRange {
     Months1, PrevMonth, Months3, HalfYear, Year, Custom, AllTheTime;
 
-    fun getDates(dates: Array<Date?>) {
+    fun getDates(dates: Array<Date>) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         getDates(calendar, dates)
     }
 
-    fun getDates(date: Date, dates: Array<Date?>) {
+    fun getDates(date: Date, dates: Array<Date>) {
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.time = date
         getDates(calendar, dates)
     }
 
-    private fun getDates(calendar: Calendar, dates: Array<Date?>) {
+    private fun getDates(calendar: Calendar, dates: Array<Date>) {
         calendar.resetTime().apply {
             add(Calendar.DATE, 1)
             add(Calendar.MILLISECOND, -1)
