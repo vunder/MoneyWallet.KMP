@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.Reports.widget.renders
 
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ProfitAndLossChartItem
-import ru.alexeystarchikov.moneywallet.Reports.presentation.ProfitAndLoss.ReportBarChartPresenter
 import java.math.BigDecimal
 import java.math.MathContext
 
@@ -23,29 +23,30 @@ class ProfitAndLossReportRender : BarChartRenderInterface {
         }
         val diff = maxValue.subtract(minValue)
         if (diff.compareTo(BigDecimal.ZERO) == 0) return
-        val baseLine = maxValue.abs().divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
+        val baseLine = maxValue.abs().divide(diff, MathContext.DECIMAL128)
+            .multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
         val profitFillPaint = Paint()
-        profitFillPaint.color = ReportBarChartPresenter.PROFIT_COLOR
+        profitFillPaint.color = PROFIT_COLOR
         profitFillPaint.alpha = 150
         profitFillPaint.style = Paint.Style.FILL
         val profitStrokePaint = Paint()
-        profitStrokePaint.color = ReportBarChartPresenter.PROFIT_COLOR
+        profitStrokePaint.color = PROFIT_COLOR
         profitStrokePaint.style = Paint.Style.STROKE
         profitStrokePaint.strokeWidth = 1f
         val lossFillPaint = Paint()
-        lossFillPaint.color = ReportBarChartPresenter.LOSS_COLOR
+        lossFillPaint.color = LOSS_COLOR
         lossFillPaint.alpha = 150
         lossFillPaint.style = Paint.Style.FILL
         val lossStrokePaint = Paint()
-        lossStrokePaint.color = ReportBarChartPresenter.LOSS_COLOR
+        lossStrokePaint.color = LOSS_COLOR
         lossStrokePaint.style = Paint.Style.STROKE
         lossStrokePaint.strokeWidth = 1f
         val diffFillPaint = Paint()
-        diffFillPaint.color = ReportBarChartPresenter.DIFF_COLOR
+        diffFillPaint.color = DIFF_COLOR
         diffFillPaint.alpha = 150
         diffFillPaint.style = Paint.Style.FILL
         val diffStrokePaint = Paint()
-        diffStrokePaint.color = ReportBarChartPresenter.DIFF_COLOR
+        diffStrokePaint.color = DIFF_COLOR
         diffStrokePaint.style = Paint.Style.STROKE
         diffStrokePaint.strokeWidth = 1f
         val diffPath = Path()
@@ -54,9 +55,32 @@ class ProfitAndLossReportRender : BarChartRenderInterface {
             val plItem = chartItems[i] as ProfitAndLossChartItem?
             val left = i * barWidth
             val right = (i + 1) * barWidth - 1
-            drawBar(canvas, left, right, plItem!!.profit, maxValue, baseLine, profitStrokePaint, profitFillPaint, imageHeight, diff)
-            drawBar(canvas, left, right, plItem.loss, maxValue, baseLine, lossStrokePaint, lossFillPaint, imageHeight, diff)
-            val y = maxValue.subtract(plItem.Value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
+            drawBar(
+                canvas,
+                left,
+                right,
+                plItem!!.profit,
+                maxValue,
+                baseLine,
+                profitStrokePaint,
+                profitFillPaint,
+                imageHeight,
+                diff
+            )
+            drawBar(
+                canvas,
+                left,
+                right,
+                plItem.loss,
+                maxValue,
+                baseLine,
+                lossStrokePaint,
+                lossFillPaint,
+                imageHeight,
+                diff
+            )
+            val y = maxValue.subtract(plItem.Value).divide(diff, MathContext.DECIMAL128)
+                .multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
             diffPath.lineTo(i * barWidth + barWidth / 2f, y)
         }
         diffPath.lineTo(imageWidth - 1.toFloat(), baseLine)
@@ -66,22 +90,41 @@ class ProfitAndLossReportRender : BarChartRenderInterface {
         canvas.drawPath(diffPath, diffStrokePaint)
     }
 
-    private fun drawBar(canvas: Canvas, left: Int, right: Int, value: BigDecimal, maxValue: BigDecimal, baseLine: Float, stroke: Paint, fill: Paint, imageHeight: Int, diff: BigDecimal) {
-        val y = maxValue.subtract(value).divide(diff, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
+    private fun drawBar(
+        canvas: Canvas,
+        left: Int,
+        right: Int,
+        value: BigDecimal,
+        maxValue: BigDecimal,
+        baseLine: Float,
+        stroke: Paint,
+        fill: Paint,
+        imageHeight: Int,
+        diff: BigDecimal
+    ) {
+        val y = maxValue.subtract(value).divide(diff, MathContext.DECIMAL128)
+            .multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
         val isPositive = value >= BigDecimal.ZERO
         canvas.drawRect(
-                left.toFloat(),
-                if (isPositive) y else baseLine,
-                right.toFloat(),
-                if (isPositive) baseLine else y,
-                fill
+            left.toFloat(),
+            if (isPositive) y else baseLine,
+            right.toFloat(),
+            if (isPositive) baseLine else y,
+            fill
         )
         canvas.drawRect(
-                left.toFloat(),
-                if (isPositive) y else baseLine,
-                right.toFloat(),
-                if (isPositive) baseLine else y,
-                stroke
+            left.toFloat(),
+            if (isPositive) y else baseLine,
+            right.toFloat(),
+            if (isPositive) baseLine else y,
+            stroke
         )
+    }
+
+    companion object {
+        val LOSS_COLOR = Color.argb(0xCF, 0xFF, 0, 0)
+        val PROFIT_COLOR = Color.argb(0xCF, 0, 0x80, 0)
+        const val DIFF_ALPHA = 0xCF
+        val DIFF_COLOR = Color.argb(DIFF_ALPHA, 0, 0, 0xFF)
     }
 }

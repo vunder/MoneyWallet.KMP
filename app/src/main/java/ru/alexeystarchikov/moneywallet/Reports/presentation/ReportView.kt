@@ -118,6 +118,7 @@ fun ReportViewScreen(
 
             Column(modifier = Modifier.fillMaxSize()) {
                 val reportTitle by viewModel.reportTitle.collectAsState()
+                val frequency by viewModel.reportFrequency.collectAsState()
                 val chartItems by viewModel.items.collectAsState()
                 val reportCurrency by viewModel.reportCurrency.collectAsState()
 
@@ -126,8 +127,6 @@ fun ReportViewScreen(
                     .weight(1f)
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
-                    val frequency by viewModel.reportFrequency.collectAsState()
-
                     if (reportType == ReportClassType.AccountBalance) {
                         AccountBalanceLineChartView(
                             modifier = viewModifier,
@@ -151,6 +150,14 @@ fun ReportViewScreen(
                         DynamicsInCategoriesBarChartView(
                             modifier = viewModifier,
                             list = chartItems
+                        )
+                    } else if (reportType == ReportClassType.ProfitAndLoss) {
+                        ProfitAndLossBarChartView(
+                            modifier = viewModifier,
+                            title = reportTitle,
+                            frequency = frequency,
+                            list = chartItems,
+                            currency = reportCurrency
                         )
                     }
                 }
