@@ -84,6 +84,9 @@ class ReportDetailsViewModel @Inject constructor(
 //        .filterNotNull()
 //        .map { reportEnumerator.getDescription(it.type, it.configName) }
 //        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
+    val reportType = _presenter.filterNotNull()
+        .map { it.type }
+        .stateIn(viewModelScope, SharingStarted.Lazily, ReportClassType.None)
     val availableViews = _presenter.filterNotNull()
         .map { reportCalculatorFactory.getAvailableViews(it.type) }
         .stateIn(

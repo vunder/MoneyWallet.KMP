@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import java.util.UUID
 
 @Composable
@@ -35,6 +36,7 @@ fun ReportViewScreen(
     onReportTransactionsClick: (UUID) -> Unit
 ) {
     val availableViews by viewModel.availableViews.collectAsState()
+    val reportType by viewModel.reportType.collectAsState()
     var reportViewPresenter by rememberSaveable(availableViews) {
         mutableStateOf(
             when {
@@ -120,44 +122,28 @@ fun ReportViewScreen(
                 val reportCurrency by viewModel.reportCurrency.collectAsState()
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
-//                    // Getting custom renderer class
-//                    val prefix = viewModel.javaClass.name
-//                        .replace("ReportViewModel", "")
-//                        .replace(".ViewModels.", ".presentation.")
-//                    val clazz = try {
-//                        Class.forName("$prefix.ReportLineChartPresenter")
-//                    } catch (e: Exception) {
-//                        null
-//                    }
                     val viewModifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)
-//
-//                    (clazz?.getDeclaredConstructor()
-//                        ?.newInstance() as? CustomLineChartReportPresenter)
-//                        ?.Render(
-//                            modifier = viewModifier,
-//                            title = reportTitle,
-//                            frequency = remember { viewModel.frequency },
-//                            list = chartItems,
-//                            reportCurrency = reportCurrency
-//                        ) ?: run {
-//                        ReportLineChartView(
-//                            modifier = viewModifier,
-//                            remember { viewModel.frequency },
-//                            reportTitle,
-//                            chartItems,
-//                            reportCurrency
-//                        )
-//                    }
+
                     val frequency by viewModel.reportFrequency.collectAsState()
-                    ReportLineChartView(
-                        modifier = viewModifier,
-                        frequency,
-                        reportTitle,
-                        chartItems,
-                        reportCurrency
-                    )
+
+                    if (reportType == ReportClassType.AccountBalance) {
+                        AccountBalanceLineChartView(
+                            modifier = viewModifier,
+                            frequency = frequency,
+                            list = chartItems,
+                            currency = reportCurrency
+                        )
+                    } else {
+                        ReportLineChartView(
+                            modifier = viewModifier,
+                            frequency = frequency,
+                            title = reportTitle,
+                            list = chartItems,
+                            currency = reportCurrency
+                        )
+                    }
                 }
 
                 if (reportViewPresenter == ReportViewPresenter.BarChartView) {

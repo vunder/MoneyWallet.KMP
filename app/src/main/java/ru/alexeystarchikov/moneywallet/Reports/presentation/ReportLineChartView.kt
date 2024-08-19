@@ -23,7 +23,7 @@ import java.util.Locale
 @Composable
 fun ReportLineChartView(
     modifier: Modifier = Modifier,
-    reportFrequency: ReportFrequency,
+    frequency: ReportFrequency,
     title: String,
     list: ImmutableList<ChartItem>,
     currency: Currency
@@ -36,7 +36,7 @@ fun ReportLineChartView(
             com.github.mikephil.charting.charts.LineChart(context).apply {
                 axisRight.isEnabled = false
                 axisLeft.valueFormatter = LargeValueFormatter()
-                val dateFormat: DateFormat = when (reportFrequency) {
+                val dateFormat: DateFormat = when (frequency) {
                     ReportFrequency.Day, ReportFrequency.Week ->
                         DateFormat.getDateInstance(DateFormat.SHORT)
 
