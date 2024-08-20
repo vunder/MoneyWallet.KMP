@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class ReportCalculatorFactoryImpl(
     private val database: MoneyWalletDatabase,
@@ -162,6 +163,19 @@ class ReportCalculatorFactoryImpl(
                 transactionsView = true
             )
 
-            else -> TODO("Not yet implemented")
+            else -> {
+                CrashesHelper.logError(
+                    Throwable(),
+                    "Unknown report type",
+                    mutableMapOf("type" to reportClassType.name)
+                )
+                AvailableViews(
+                    lineView = false,
+                    barView = false,
+                    pieView = false,
+                    listView = false,
+                    transactionsView = false
+                )
+            }
         }
 }
