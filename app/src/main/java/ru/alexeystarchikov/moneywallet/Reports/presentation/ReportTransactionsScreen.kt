@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.Reports.presentation
 
-import android.util.Log
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,8 +19,6 @@ fun ReportTransactionsScreen(
     transactions: LazyPagingItems<TransactionUiModel>,
     onClick: (UUID) -> Unit
 ) {
-    Log.d("report", "ReportTransactionsScreen ${transactions.itemCount}")
-
     LazyColumn(modifier = modifier.padding(horizontal = 8.dp)) {
         items(
             count = transactions.itemCount,

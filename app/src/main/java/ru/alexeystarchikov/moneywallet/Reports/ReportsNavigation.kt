@@ -157,10 +157,10 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 
         val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry)
 
-//        backStackEntry.PassViaState<Boolean>("changed") {
-//            if (it)
-//                reportDetailsViewModel.dataChanged()
-//        }
+        backStackEntry.PassViaState<Boolean>("changed") {
+            if (it)
+                reportDetailsViewModel.dataChanged()
+        }
 
         Scaffold(
             topBar = {

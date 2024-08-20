@@ -238,4 +238,6 @@ class ReportDetailsViewModel @Inject constructor(
             _changes.update { 0 }
         }
     }
+
+    fun dataChanged() = _changes.update { it + 1 }
 }
