@@ -27,6 +27,8 @@ import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
 import java.math.BigDecimal
 import java.math.MathContext
+import java.text.DecimalFormat
+import java.text.NumberFormat
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -97,7 +99,7 @@ class CurrencyTransferViewModel @Inject constructor(
                 Locale.getDefault(),
                 "%." + mDestCurrency!!.digits * 2 + "f",
                 mExchangeRate!!.toFloat()
-            )
+            ).trimEnd('0', (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator)
         }
         var destinationAmount = destAmount
         if (destinationAmount == null) {
@@ -114,6 +116,7 @@ class CurrencyTransferViewModel @Inject constructor(
     fun updateRate(value: String) {
         val rate = parseDouble(value)
         updateRate(rate, false)
+        _exchangeRateTextFlow.update { value }
     }
 
     private fun parseDouble(value: String): Double {
@@ -180,7 +183,7 @@ class CurrencyTransferViewModel @Inject constructor(
                         Locale.getDefault(),
                         "%." + mDestCurrency!!.digits * 2 + "f",
                         mExchangeRate!!.toFloat()
-                    )
+                    ).trimEnd('0', (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator)
                 }
             }
             var destAmount =
@@ -233,7 +236,7 @@ class CurrencyTransferViewModel @Inject constructor(
                     Locale.getDefault(),
                     "%." + mDestCurrency!!.digits * 2 + "f",
                     mExchangeRate!!.toFloat()
-                )
+                ).trimEnd('0', (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator)
             }
         }
     }
