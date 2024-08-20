@@ -71,7 +71,7 @@ class ReportDetailsViewModel @Inject constructor(
     private val _configuration = _presenter
         .map { (reportType, configName) ->
             val reportConfiguration = configLoader.load(reportType, configName)
-            reportConfiguration.setOnChangeListener {
+            reportConfiguration.addOnChangeListener {
                 // refresh
                 _changes.update { x -> x + 1 }
             }

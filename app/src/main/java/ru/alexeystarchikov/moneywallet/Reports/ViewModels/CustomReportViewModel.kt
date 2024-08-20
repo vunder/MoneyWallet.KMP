@@ -81,7 +81,7 @@ open class CustomReportViewModel @Inject constructor(
             // No configuration change when applying new config
             _needToRefreshReport = true
             _configurationChangeCounter.update { 0 }
-            configuration.setOnChangeListener {
+            configuration.addOnChangeListener {
                 _needToRefreshReport = true
                 _configurationChangeCounter.update { it + 1 }
             }
@@ -143,7 +143,7 @@ open class CustomReportViewModel @Inject constructor(
             // No configuration change when applying new config
             _needToRefreshReport = true
             _configurationChangeCounter.update { 0 }
-            configuration.setOnChangeListener {
+            configuration.addOnChangeListener {
                 _needToRefreshReport = true
                 _configurationChangeCounter.update { it + 1 }
             }

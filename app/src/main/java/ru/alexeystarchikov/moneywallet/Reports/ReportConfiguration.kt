@@ -15,7 +15,7 @@ import java.util.*
 
 class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferenceChangeListener {
     private var changed = false
-    private var changeListener: (() -> Unit)? = null
+    private val changeListeners = mutableListOf<() -> Unit>()
 
     fun getDateRange(defaultRange: ReportDateRange): ReportDateRange {
         val range =
@@ -322,12 +322,12 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         raiseChanged()
     }
 
-    fun setOnChangeListener(listener: (() -> Unit)?) {
-        changeListener = listener
+    fun addOnChangeListener(listener: () -> Unit) {
+        changeListeners.add(listener)
     }
 
     private fun raiseChanged() {
-        changeListener?.invoke()
+        changeListeners.forEach { it.invoke() }
     }
 
     companion object {
