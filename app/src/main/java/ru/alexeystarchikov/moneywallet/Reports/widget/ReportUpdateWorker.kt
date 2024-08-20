@@ -12,16 +12,18 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.hilt.work.HiltWorker
+import androidx.lifecycle.SavedStateHandle
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportCalculatorFactoryImpl
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportConfigLoaderImpl
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportEnumeratorImpl
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
-import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
-import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.Reports.widget.renders.PieChartRenderInterface
@@ -39,11 +41,10 @@ import java.lang.reflect.InvocationTargetException
 class ReportUpdateWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
-    private val mDatabase: MoneyWalletDatabase,
+    private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
-        val inputData = inputData
         val widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
         Log.d("", "ReportUpdateWorker.doWork with widgetId=$widgetId")
         val manager = GlanceAppWidgetManager(applicationContext)
@@ -83,37 +84,20 @@ class ReportUpdateWorker @AssistedInject constructor(
         }
 
         if (typeName.isBlank() || mode < 0) return Result.failure()
-        val chartItems: List<ChartItem>?
-        val clazz: Class<out CustomReportViewModel> = try {
-            CustomReportViewModel::class.java
-//            ReportClassType.valueOf(typeName).toClass()
-//            Class.forName(className).asSubclass(CustomReportViewModel::class.java)
-        } catch (e: ClassNotFoundException) {
-            return Result.failure()
-        }
-        try {
-            val ctor = clazz.getConstructor(
-                MoneyWalletDatabase::class.java,
-                TransactionPreferenceAccessor::class.java,
-                ReportConfigLoader::class.java
-            )
-            val vm = ctor.newInstance(mDatabase, preferenceAccessor, ReportConfigLoaderImpl(applicationContext))
-            vm.load(/*clazz**/ReportClassType.None, config)
-            vm.reportTitle.first()
-            vm.updateInternal(mDatabase.currencyRepo.mainCurrency.first())
-            chartItems = vm.chartItems().first()
-        } catch (e: IllegalAccessException) {
-            return Result.failure()
-        } catch (e: InstantiationException) {
-            return Result.failure()
-        } catch (e: InvocationTargetException) {
-            return Result.failure()
-        } catch (e: NoSuchMethodException) {
-            return Result.failure()
-        }
+
+        val reportDetailsViewModel = ReportDetailsViewModel(
+            SavedStateHandle(mapOf("reportType" to ReportClassType.valueOf(typeName), "configName" to config)),
+            ReportConfigLoaderImpl(applicationContext),
+            ReportEnumeratorImpl(applicationContext),
+            ReportCalculatorFactoryImpl(database, preferenceAccessor),
+            database,
+            preferenceAccessor
+        )
+
+        val chartItems = reportDetailsViewModel.items.drop(1).first()
+
         if (chartItems.isEmpty()) return Result.failure()
-        val renderClassName =
-            clazz.name.replace(".ViewModels.", ".widget.renders.").replace("ViewModel", "Render")
+        val renderClassName = "ru.alexeystarchikov.moneywallet.Reports.widget.renders.${typeName}ReportRender"
         val renderClazz: Class<*>? = try {
             Class.forName(renderClassName)
         } catch (e: ClassNotFoundException) {
