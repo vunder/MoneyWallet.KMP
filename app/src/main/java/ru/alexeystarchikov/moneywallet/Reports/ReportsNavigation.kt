@@ -118,15 +118,25 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //            }
 //        }
 
-        if (windowInfo.windowPosture.isTabletop || (windowInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED))
+        if (windowInfo.windowPosture.isTabletop || (windowInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED)) {
+            val rootEntry = remember(backStackEntry) {
+                try {
+                    navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
+                } catch (e: Throwable) {
+                    null
+                }
+            }
+            val reportsViewModel = hiltViewModel<ReportsViewModel>(rootEntry ?: backStackEntry)
+
             ReportViewTabletScreen(
+                reportsViewModel = reportsViewModel,
                 reportViewModel = reportDetailsViewModel,
                 onTransactionClick = {
                     navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
                 },
                 onGoBack = { navController.navigateUp() }
             )
-        else
+        }else {
             ReportViewPhoneScreen(
                 reportViewModel = reportDetailsViewModel,
                 onReportSettings = {
@@ -145,6 +155,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 },
                 onGoBack = { navController.navigateUp() }
             )
+        }
     }
 
     composable<ReportRoutes.ReportTransactionsScreen>(

@@ -17,12 +17,15 @@ import androidx.compose.material3.adaptive.navigation.rememberSupportingPaneScaf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.zip
+import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -31,10 +34,12 @@ import java.util.UUID
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun ReportViewTabletScreen(
+    reportsViewModel: ReportsViewModel,
     reportViewModel: ReportDetailsViewModel,
     onTransactionClick: (UUID) -> Unit,
     onGoBack: () -> Unit
 ) {
+    val newReportDialogOpened = remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -47,10 +52,37 @@ fun ReportViewTabletScreen(
                     IconButton(onClick = onGoBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
                     }
+                },
+                actions = {
+                    val configurationChangeCounter by reportViewModel.configurationChangeCounter.collectAsState()
+
+                    ReportCreationMenu(
+                        enabled = configurationChangeCounter > 0,
+                        onNewReportClick = { newReportDialogOpened.value = true },
+                        onSaveReportClick = { reportViewModel.saveCurrentConfiguration() }
+                    )
                 }
             )
         }
     ) { innerPaddings ->
+        if (newReportDialogOpened.value) {
+            val sourceTitle by reportViewModel.reportTitle.collectAsState()
+            val sourceDescription by reportViewModel.reportDescription.collectAsState()
+            val reportType by reportViewModel.reportType.collectAsState()
+
+            NewReportDialog(
+                reportType = reportType,
+                sourceName = sourceTitle,
+                sourceDescription = sourceDescription,
+                onDismissRequest = { newReportDialogOpened.value = false },
+                onConfirm = {
+                    newReportDialogOpened.value = false
+                    reportsViewModel.addCustomReport(it)
+                    reportViewModel.saveNewReport(it)
+                }
+            )
+        }
+
         val navigator = rememberSupportingPaneScaffoldNavigator()
 
         BackHandler(navigator.canNavigateBack()) {
