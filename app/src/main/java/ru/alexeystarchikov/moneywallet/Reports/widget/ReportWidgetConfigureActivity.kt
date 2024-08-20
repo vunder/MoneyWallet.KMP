@@ -97,8 +97,7 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
             reportsList
                 .map {
                     val rendererClassName =
-                        it.reportType.name.replace(".ViewModels.", ".widget.renders.")
-                            .replace("ViewModel", "Render")
+                        "ru.alexeystarchikov.moneywallet.Reports.widget.renders.${it.reportType.name}ReportRender"
                     val clazz: Class<*>? = try {
                         Class.forName(rendererClassName)
                     } catch (e: ClassNotFoundException) {
@@ -203,7 +202,7 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                     items(customReports, key = { it.presenter.configName ?: "" }) {
                         ReportsListWidgetItem(
                             name = it.presenter.name,
-                            description = it.presenter.description ?: "",
+                            description = it.presenter.description,
                             mode = viewMode,
                             selected = selectedReportItem == it,
                             onClick = {
@@ -222,7 +221,7 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                 items(standardReports, key = { it.presenter.reportType.name + it.presenter.configName }) {
                     ReportsListWidgetItem(
                         name = it.presenter.name,
-                        description = it.presenter.description ?: "",
+                        description = it.presenter.description,
                         mode = viewMode,
                         selected = selectedReportItem == it,
                         onClick = {

@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
-import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
@@ -44,7 +44,7 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 @Composable
 fun ReportsScreen(
     modifier: Modifier = Modifier,
-    reports: PersistentList<ReportPresenter>,
+    reports: ImmutableList<ReportPresenter>,
     onDeleteReport: (ReportPresenter) -> Unit,
     onSelectReport: (ReportPresenter) -> Unit
 ) {

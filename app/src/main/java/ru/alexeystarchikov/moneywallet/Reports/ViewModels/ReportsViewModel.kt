@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.Reports.ViewModels
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,7 @@ import javax.inject.Inject
 class ReportsViewModel @Inject constructor(
     private val enumerator: ReportEnumerator
 ) : ViewModel() {
-    private val _reportsFlow = MutableStateFlow(persistentListOf<ReportPresenter>())
+    private val _reportsFlow = MutableStateFlow<ImmutableList<ReportPresenter>>(persistentListOf())
     private val _reports: MutableList<ReportPresenter> = ArrayList()
     private val _customReports: MutableList<ReportPresenter> = ArrayList()
 
