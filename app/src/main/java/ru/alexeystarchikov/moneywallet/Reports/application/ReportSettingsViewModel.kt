@@ -10,6 +10,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -181,8 +182,8 @@ class ReportSettingsViewModel @Inject constructor(
     private val _configurationGetter = _configuration.filterNotNull()
         .flatMapLatest { c -> _changes.map { c } }
 
-    val dates = _configurationGetter
-        .zip(_calculator.filterNotNull().take(1)) { configuration, calculator ->
+    val dates =
+        combine(_configurationGetter, _calculator.filterNotNull()) { configuration, calculator ->
             val dates = Array(2) { Date() }
             configuration.getDateRange(dates, calculator.defaultDateRange)
             dates
@@ -195,11 +196,10 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val dateRange = _configurationGetter
-        .zip(_calculator.filterNotNull()) { configuration, calculator ->
+    val dateRange =
+        combine(_configurationGetter, _calculator.filterNotNull()) { configuration, calculator ->
             configuration.getDateRange(calculator.defaultDateRange)
-        }
-        .stateIn(viewModelScope, SharingStarted.Lazily, ReportDateRange.Months3)
+        }.stateIn(viewModelScope, SharingStarted.Lazily, ReportDateRange.Months3)
 
     fun setDateRange(range: ReportDateRange) =
         viewModelScope.launch {
