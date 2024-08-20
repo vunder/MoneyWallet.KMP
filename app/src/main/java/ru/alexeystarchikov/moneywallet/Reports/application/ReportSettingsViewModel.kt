@@ -6,11 +6,13 @@ import com.kizitonwose.calendar.core.atStartOfMonth
 import com.kizitonwose.calendar.core.yearMonth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toPersistentList
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
@@ -31,6 +33,7 @@ import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ReportSettingsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase
@@ -38,6 +41,7 @@ class ReportSettingsViewModel @Inject constructor(
     private val _type = MutableStateFlow(ReportClassType.None)
     private val _configuration = MutableStateFlow<ReportConfiguration?>(null)
     private val _calculator = MutableStateFlow<ReportCalculator?>(null)
+    private val _changes = MutableStateFlow(0)
 
     fun setConfiguration(
         type: ReportClassType,
@@ -46,96 +50,123 @@ class ReportSettingsViewModel @Inject constructor(
     ) {
         _type.update { type }
         _configuration.update { config }
+        config.addOnChangeListener {
+            // refresh
+            _changes.update { x -> x + 1 }
+        }
         _calculator.update { calculator }
     }
 
-    val settings = _type.filter { it != ReportClassType.None }.map {
-        when (it) {
-            ReportClassType.NetWorth -> listOf(
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
-                ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
-                ReportSettings.Tags
-            )
+    val settings = _type
+        .filter { it != ReportClassType.None }
+        .map {
+            when (it) {
+                ReportClassType.NetWorth -> listOf(
+                    ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+                    ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
 
-            ReportClassType.AccountBalance -> listOf(
-                ReportSettings.Dates,
-                ReportSettings.ReportFrequency,
-                ReportSettings.SeveralAccounts,
-                ReportSettings.Receivers,
-                ReportSettings.Categories,
-                ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus,
-                ReportSettings.ReportCurrency,
-                ReportSettings.Tags
-            )
+                ReportClassType.AccountBalance -> listOf(
+                    ReportSettings.Dates,
+                    ReportSettings.ReportFrequency,
+                    ReportSettings.SeveralAccounts,
+                    ReportSettings.Receivers,
+                    ReportSettings.Categories,
+                    ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
 
-            ReportClassType.ProfitAndLoss -> listOf(
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
-                ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
-                ReportSettings.Tags
-            )
+                ReportClassType.ProfitAndLoss -> listOf(
+                    ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+                    ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
 
-            ReportClassType.Projects -> listOf(
-                ReportSettings.AtLeastOneProject,
-                ReportSettings.SplitProjects,
-                ReportSettings.Dates,
-                ReportSettings.Accounts,
-                ReportSettings.Receivers,
-                ReportSettings.Categories,
-                ReportSettings.TransactionConfirmStatus,
-                ReportSettings.ReportCurrency,
-                ReportSettings.Tags
-            )
+                ReportClassType.Projects -> listOf(
+                    ReportSettings.AtLeastOneProject,
+                    ReportSettings.SplitProjects,
+                    ReportSettings.Dates,
+                    ReportSettings.Accounts,
+                    ReportSettings.Receivers,
+                    ReportSettings.Categories,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
 
-            ReportClassType.IncomeCategory -> listOf(
-                ReportSettings.IncomeCategories, ReportSettings.SplitCategories,
-                ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
-                ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
-                ReportSettings.ReportCurrency, ReportSettings.ReportFrequency, ReportSettings.Tags
-            )
+                ReportClassType.IncomeCategory -> listOf(
+                    ReportSettings.IncomeCategories,
+                    ReportSettings.SplitCategories,
+                    ReportSettings.Dates,
+                    ReportSettings.Accounts,
+                    ReportSettings.Receivers,
+                    ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency,
+                    ReportSettings.ReportFrequency,
+                    ReportSettings.Tags
+                )
 
-            ReportClassType.ExpenseCategory -> listOf(
-                ReportSettings.ExpenseCategories, ReportSettings.SplitCategories,
-                ReportSettings.Dates, ReportSettings.Accounts, ReportSettings.Receivers,
-                ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
-                ReportSettings.ReportCurrency, ReportSettings.ReportFrequency, ReportSettings.Tags
-            )
+                ReportClassType.ExpenseCategory -> listOf(
+                    ReportSettings.ExpenseCategories,
+                    ReportSettings.SplitCategories,
+                    ReportSettings.Dates,
+                    ReportSettings.Accounts,
+                    ReportSettings.Receivers,
+                    ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency,
+                    ReportSettings.ReportFrequency,
+                    ReportSettings.Tags
+                )
 
-            ReportClassType.DynamicsInCategories -> listOf(
-                ReportSettings.SeveralCategories,
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
-                ReportSettings.Receivers, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
-                ReportSettings.Tags
-            )
+                ReportClassType.DynamicsInCategories -> listOf(
+                    ReportSettings.SeveralCategories,
+                    ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+                    ReportSettings.Receivers, ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
 
-            ReportClassType.DailyExpenses -> listOf(
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
-                ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
-                ReportSettings.Tags
-            )
+                ReportClassType.DailyExpenses -> listOf(
+                    ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+                    ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
 
-            ReportClassType.Receivers -> listOf(
-                ReportSettings.AtLeastOneReceiver, ReportSettings.Dates, ReportSettings.Accounts,
-                ReportSettings.Categories, ReportSettings.Projects,
-                ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
-                ReportSettings.Tags
-            )
+                ReportClassType.Receivers -> listOf(
+                    ReportSettings.AtLeastOneReceiver,
+                    ReportSettings.Dates,
+                    ReportSettings.Accounts,
+                    ReportSettings.Categories,
+                    ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
 
-            ReportClassType.Tags -> listOf(
-                ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.AtLeastOneTag,
-                ReportSettings.Accounts, ReportSettings.Receivers, ReportSettings.Categories,
-                ReportSettings.Projects, ReportSettings.TransactionConfirmStatus,
-                ReportSettings.ReportCurrency
-            )
+                ReportClassType.Tags -> listOf(
+                    ReportSettings.Dates,
+                    ReportSettings.ReportFrequency,
+                    ReportSettings.AtLeastOneTag,
+                    ReportSettings.Accounts,
+                    ReportSettings.Receivers,
+                    ReportSettings.Categories,
+                    ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency
+                )
 
-            else -> emptyList()
+                else -> emptyList()
+            }
         }
-    }
-        .map { it.toPersistentList() }
+        .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val allAccounts = database.accountRepo.all
@@ -147,8 +178,10 @@ class ReportSettingsViewModel @Inject constructor(
     val allTags = database.tagDao.allFlow()
 
     private fun configurationSetter() = _configuration.filterNotNull().take(1)
+    private val _configurationGetter = _configuration.filterNotNull()
+        .flatMapLatest { c -> _changes.map { c } }
 
-    val dates = _configuration.filterNotNull()
+    val dates = _configurationGetter
         .zip(_calculator.filterNotNull().take(1)) { configuration, calculator ->
             val dates = Array(2) { Date() }
             configuration.getDateRange(dates, calculator.defaultDateRange)
@@ -162,7 +195,7 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val dateRange = _configuration.filterNotNull()
+    val dateRange = _configurationGetter
         .zip(_calculator.filterNotNull()) { configuration, calculator ->
             configuration.getDateRange(calculator.defaultDateRange)
         }
@@ -176,7 +209,7 @@ class ReportSettingsViewModel @Inject constructor(
                 }.collect {}
         }
 
-    val selectedAccounts = _configuration.filterNotNull().map { it.accounts }
+    val selectedAccounts = _configurationGetter.map { it.accounts }
 
     fun setAccounts(value: List<UUID>?) =
         viewModelScope.launch {
@@ -185,11 +218,11 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val categories = _configuration.filterNotNull().map { it.categories }
-    val severalCategories = _configuration.filterNotNull()
+    val categories = _configurationGetter.map { it.categories }
+    val severalCategories = _configurationGetter
         .map { it.categories }
-        .map { it ?: database.categoryDao.getTopFrequentCategories(5).map { it.id } }
-    val considerEmptyCategory = _configuration.filterNotNull().map { it.considerEmptyCategory() }
+        .map { list -> list ?: database.categoryDao.getTopFrequentCategories(5).map { it.id } }
+    val considerEmptyCategory = _configurationGetter.map { it.considerEmptyCategory() }
 
     fun setCategories(value: List<UUID>?) =
         viewModelScope.launch {
@@ -205,8 +238,8 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val projects = _configuration.filterNotNull().map { it.projects }
-    val considerEmptyProject = _configuration.filterNotNull().map { it.considerEmptyProject() }
+    val projects = _configurationGetter.map { it.projects }
+    val considerEmptyProject = _configurationGetter.map { it.considerEmptyProject() }
 
     fun setProjects(value: List<UUID>?) =
         viewModelScope.launch {
@@ -223,8 +256,8 @@ class ReportSettingsViewModel @Inject constructor(
         }
 
 
-    val receivers = _configuration.filterNotNull().map { it.receivers }
-    val considerEmptyReceiver = _configuration.filterNotNull().map { it.considerEmptyReceiver() }
+    val receivers = _configurationGetter.map { it.receivers }
+    val considerEmptyReceiver = _configurationGetter.map { it.considerEmptyReceiver() }
 
     fun setReceivers(value: List<UUID>?) =
         viewModelScope.launch {
@@ -240,7 +273,7 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val confirmationStatus = _configuration.filterNotNull().map { it.confirmation() }
+    val confirmationStatus = _configurationGetter.map { it.confirmation() }
 
     fun setConfirmationStatus(value: ConfirmStatus) =
         viewModelScope.launch {
@@ -249,7 +282,7 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val currency = _configuration.filterNotNull().map {
+    val currency = _configurationGetter.map {
         val currencyId = it.currencyId
         if (currencyId.isNotEmpty())
             database.currencyDao[currencyId]
@@ -264,10 +297,10 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val frequency = _configuration.filterNotNull()
+    val frequency = _configurationGetter
         .map { it.reportFrequency(ReportFrequency.Month) }
         .stateIn(viewModelScope, SharingStarted.Lazily, ReportFrequency.Month)
-    val customYearDate = _configuration.filterNotNull()
+    val customYearDate = _configurationGetter
         .map { it.yearStartMonth.atStartOfMonth() }
         .stateIn(viewModelScope, SharingStarted.Lazily, LocalDate.now())
 
@@ -285,7 +318,7 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val splitCategories = _configuration.filterNotNull()
+    val splitCategories = _configurationGetter
         .map { it.splitCategories() }
 
     fun setSplitCategories(value: Boolean) =
@@ -295,7 +328,7 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val includeSubcategories = _configuration.filterNotNull()
+    val includeSubcategories = _configurationGetter
         .map { it.includeSubcategories() }
 
     fun setIncludeSubcategories(value: Boolean) =
@@ -305,7 +338,7 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val splitProjects = _configuration.filterNotNull()
+    val splitProjects = _configurationGetter
         .map { it.splitCategories() }
 
     fun setSplitProjects(value: Boolean) =
@@ -315,9 +348,9 @@ class ReportSettingsViewModel @Inject constructor(
             }
         }
 
-    val tags = _configuration.filterNotNull()
+    val tags = _configurationGetter
         .map { it.tags }
-    val withoutTags = _configuration.filterNotNull()
+    val withoutTags = _configurationGetter
         .map { it.withoutTags() }
 
     fun setTags(value: List<UUID>?) =
