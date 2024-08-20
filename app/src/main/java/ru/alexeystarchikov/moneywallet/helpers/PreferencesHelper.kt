@@ -447,29 +447,29 @@ object PreferencesHelper {
                 }
                 val configName = reportPrefs.getString("ConfigName$i", "")
 
-                val oldFileName = String.format(
-                    "Report_%s_%s",
-                    className,
-                    if (configName.isNullOrBlank()) "Default" else configName
-                )
-                val newFileName = String.format(
-                    "Report_%s_%s",
-                    reportType.name,
-                    if (configName.isNullOrBlank()) "Default" else configName
-                )
-                File(prefsDir, oldFileName).renameTo(File(prefsDir, newFileName))
-
                 reportPrefs.edit {
                     putString("Type$i", reportType.name)
                     remove("Class$i")
                 }
-                context.deleteSharedPreferences(
-                    String.format(
-                        "Report_%s_%s",
-                        className,
-                        configName
-                    )
+
+                val oldFileName = String.format(
+                    "Report_%s_%s.xml",
+                    className,
+                    if (configName.isNullOrBlank()) "Default" else configName
                 )
+                val newFileName = String.format(
+                    "Report_%s_%s.xml",
+                    reportType.name,
+                    if (configName.isNullOrBlank()) "Default" else configName
+                )
+                File(prefsDir, oldFileName).renameTo(File(prefsDir, newFileName))
+//                context.deleteSharedPreferences(
+//                    String.format(
+//                        "Report_%s_%s",
+//                        className,
+//                        configName
+//                    )
+//                )
             }
         }
 
