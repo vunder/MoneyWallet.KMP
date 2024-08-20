@@ -106,6 +106,7 @@ class ReportDetailsViewModel @Inject constructor(
             )
         )
     val reportCurrency = _configuration
+        .flatMapLatest { config -> _changes.map { config } }
         .map { it.currencyId }
         .distinctUntilChanged()
         .map {
@@ -117,6 +118,7 @@ class ReportDetailsViewModel @Inject constructor(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, Currency.UNKNOWN)
     val reportFrequency = _configuration
+        .flatMapLatest { config -> _changes.map { config } }
         .map { it.reportFrequency(ReportFrequency.Month) }
         .stateIn(viewModelScope, SharingStarted.Lazily, ReportFrequency.Month)
 
