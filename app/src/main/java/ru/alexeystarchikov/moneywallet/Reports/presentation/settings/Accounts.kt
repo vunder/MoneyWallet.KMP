@@ -38,7 +38,7 @@ fun getReportAccountsSettingsValue(
                 R.string.report_settings_accounts_no_accounts
         )
     } else {
-        var value = allAccounts.filter { accounts.contains(it.id) }.take(3).joinToString(", ")
+        var value = allAccounts.filter { accounts.contains(it.id) }.map { it.name }.take(3).joinToString(", ")
         if (accounts.size > 3) {
             value += ", ..."
         }

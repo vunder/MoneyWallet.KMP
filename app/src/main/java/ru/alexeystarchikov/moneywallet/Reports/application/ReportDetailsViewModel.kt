@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
@@ -51,7 +52,7 @@ import javax.inject.Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ReportDetailsViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val configLoader: ReportConfigLoader,
     private val reportEnumerator: ReportEnumerator,
     private val reportCalculatorFactory: ReportCalculatorFactory,
@@ -87,10 +88,11 @@ class ReportDetailsViewModel @Inject constructor(
         .map { (reportType, configName) -> reportEnumerator.getTitle(reportType, configName) }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
-    //    val reportDescription = _presenter
-//        .filterNotNull()
-//        .map { reportEnumerator.getDescription(it.type, it.configName) }
-//        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
+    val reportDescription = _presenter
+        .filterNotNull()
+        .map { (reportType, configName) -> reportEnumerator.getDescription(reportType, configName) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
+
     val reportType = _reportType
     val availableViews = _presenter
         .map { (reportType, _) -> reportCalculatorFactory.getAvailableViews(reportType) }
@@ -217,4 +219,12 @@ class ReportDetailsViewModel @Inject constructor(
                 }
             }
             .cachedIn(viewModelScope)
+
+    fun saveNewReport(presenter: ReportPresenter) {
+        configLoader.save(presenter.reportType, presenter.configName, _configuration.replayCache.last())
+        savedStateHandle["reportType"] = ReportClassType.None
+        savedStateHandle["reportType"] = presenter.reportType
+        savedStateHandle["configName"] = presenter.configName
+        _changes.update { 0 }
+    }
 }

@@ -29,8 +29,8 @@ fun NewReportDialog(
     onDismissRequest: () -> Unit,
     onConfirm: (ReportPresenter) -> Unit
 ) {
-    var reportName by remember { mutableStateOf(sourceName) }
-    var reportDescription by remember { mutableStateOf(sourceDescription ?: "") }
+    var reportName by remember(sourceName) { mutableStateOf(sourceName) }
+    var reportDescription by remember(sourceDescription) { mutableStateOf(sourceDescription ?: "") }
 
     AlertDialog(
         onDismissRequest = onDismissRequest,

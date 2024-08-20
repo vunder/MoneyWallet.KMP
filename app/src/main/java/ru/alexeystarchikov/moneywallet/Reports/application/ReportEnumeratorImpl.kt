@@ -83,10 +83,10 @@ class ReportEnumeratorImpl(
                         preferences.getString("ConfigName$i", null)
                     )
                 )
-            } catch (e: ClassNotFoundException) {
+            } catch (e: Throwable) {
                 val properties = mutableMapOf(
-                    "Source" to "ReportsViewModel.ctor",
-                    "Class" to (preferences.getString("Class$i", "") ?: ""),
+                    "Source" to "Loading custom report name/description",
+                    "Type" to (preferences.getString("Tyoe$i", "") ?: ""),
                     "Name" to (preferences.getString("Name$i", null) ?: ""),
                     "Description" to (preferences.getString("Description$i", null) ?: ""),
                     "Config" to (preferences.getString("ConfigName$i", null) ?: "")
@@ -104,7 +104,7 @@ class ReportEnumeratorImpl(
         )
         val oldCount = preferences.getInt("Count", 0)
         preferences.edit()
-            .putString("Class$oldCount", presenter.reportType.name)
+            .putString("Type$oldCount", presenter.reportType.name)
             .putString("Name$oldCount", presenter.name)
             .putString("Description$oldCount", presenter.description)
             .putString("ConfigName$oldCount", presenter.configName)

@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewMode
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportRoutes
+import ru.alexeystarchikov.moneywallet.Reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
@@ -152,7 +153,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 backStackEntry
             }
         }
-        val args = backStackEntry.toRoute<ReportRoutes.ReportTransactionsScreen>()
+//        val args = backStackEntry.toRoute<ReportRoutes.ReportTransactionsScreen>()
 
         val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry)
 
@@ -265,30 +266,28 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         ) { innerPaddings ->
             if (newReportDialogOpened.value) {
-//                val rootEntry = remember(backStackEntry) {
-//                    try {
-//                        navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-//                    } catch (e: Throwable) {
-//                        null
-//                    }
-//                }
-//                val reportsViewModel = hiltViewModel<ReportsViewModel>(rootEntry ?: backStackEntry)
-//                val newViewModel = reportsViewModelFactory(
-//                    reportViewModel.reportType.toClass(),
-//                    entry
-//                )
+                val rootEntry = remember(backStackEntry) {
+                    try {
+                        navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
+                    } catch (e: Throwable) {
+                        null
+                    }
+                }
+                val reportsViewModel = hiltViewModel<ReportsViewModel>(rootEntry ?: backStackEntry)
+                val sourceTitle by reportDetailsViewModel.reportTitle.collectAsState()
+                val sourceDescription by reportDetailsViewModel.reportDescription.collectAsState()
 
-//                NewReportDialog(
-//                    reportType = reportViewModel.reportType,
-//                    sourceName = "",
-//                    sourceDescription = "",
-//                    onDismissRequest = { newReportDialogOpened = false },
-//                    onConfirm = {
-//                        newReportDialogOpened = false
-//                        reportsViewModel.addCustomReport(it)
-//                        newViewModel.saveNewReport(it)
-//                    }
-//                )
+                NewReportDialog(
+                    reportType = args.reportType,
+                    sourceName = sourceTitle,
+                    sourceDescription = sourceDescription,
+                    onDismissRequest = { newReportDialogOpened.value = false },
+                    onConfirm = {
+                        newReportDialogOpened.value = false
+                        reportsViewModel.addCustomReport(it)
+                        reportDetailsViewModel.saveNewReport(it)
+                    }
+                )
             }
 
             val vm = hiltViewModel<ReportSettingsViewModel>()
