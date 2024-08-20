@@ -303,7 +303,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     Pair(config, calculator)
                 }.zip(reportDetailsViewModel.reportType) { pair, type ->
                     vm.setConfiguration(type, pair.first, pair.second)
-                }
+                }.collect {}
             }
 
             ReportSettingsScreen(

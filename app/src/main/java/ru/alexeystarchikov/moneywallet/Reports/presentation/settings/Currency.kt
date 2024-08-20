@@ -20,13 +20,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.util.UUID
 
 @Composable
-fun getReportCurrencySettingsValue(currencyId: UUID, database: MoneyWalletDatabase): String {
-    val currency by database.currencyRepo.byId(currencyId).collectAsState(initial = Currency.UNKNOWN)
+fun getReportCurrencySettingsValue(viewModel: ReportSettingsViewModel): String {
+    val currency by viewModel.currency.collectAsState(initial = Currency.UNKNOWN)
 
     return if (currency == null || currency!!.isMain)
         stringResource(id = R.string.currency_maincurrency)

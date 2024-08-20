@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,7 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import java.text.DateFormat
@@ -41,8 +42,9 @@ import java.time.ZoneOffset
 import java.util.Date
 
 @Composable
-fun getReportDatesSettingsValue(dateRange: ReportDateRange, configuration: ReportConfiguration) =
-    when (dateRange) {
+fun getReportDatesSettingsValue(viewModel: ReportSettingsViewModel): String {
+    val dateRange by viewModel.dateRange.collectAsState()
+    return when (dateRange) {
         ReportDateRange.Months1 -> stringResource(R.string.report_settings_dates_month1)
         ReportDateRange.PrevMonth -> stringResource(R.string.report_settings_dates_prev_month)
         ReportDateRange.Months3 -> stringResource(R.string.report_settings_dates_months3)
@@ -50,16 +52,16 @@ fun getReportDatesSettingsValue(dateRange: ReportDateRange, configuration: Repor
         ReportDateRange.Year -> stringResource(R.string.report_settings_dates_year)
         ReportDateRange.AllTheTime -> stringResource(R.string.report_settings_dates_all_the_time)
         ReportDateRange.Custom -> {
-            val dates = arrayOfNulls<Date>(2)
-            configuration.getDateRange(dates, dateRange)
+            val dates by viewModel.dates.collectAsState()
             val dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT)
             String.format(
                 "%s - %s",
-                dateFormat.format(dates[0]!!),
-                dateFormat.format(dates[1]!!)
+                dateFormat.format(dates[0]),
+                dateFormat.format(dates[1])
             )
         }
     }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -157,7 +159,8 @@ fun DatesSelectDialog(
                     }
 
                     if (requestStartDate) {
-                        val dateState = rememberDatePickerState(initialSelectedDateMillis = startDateState.toDateWithoutTime().time)
+                        val dateState =
+                            rememberDatePickerState(initialSelectedDateMillis = startDateState.toDateWithoutTime().time)
                         DatePickerDialog(
                             onDismissRequest = { requestStartDate = false },
                             confirmButton = {
@@ -165,9 +168,9 @@ fun DatesSelectDialog(
                                     onClick = {
                                         requestStartDate = false
                                         startDateState = Date(dateState.selectedDateMillis ?: 0)
-                                                .toInstant()
-                                                .atZone(ZoneOffset.UTC)
-                                                .toLocalDate()
+                                            .toInstant()
+                                            .atZone(ZoneOffset.UTC)
+                                            .toLocalDate()
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {

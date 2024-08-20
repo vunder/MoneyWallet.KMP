@@ -15,6 +15,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.kizitonwose.calendar.core.atStartOfMonth
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -36,9 +38,10 @@ import java.time.YearMonth
 import java.util.Locale
 
 @Composable
-fun getReportFrequencySettingsValue(value: ReportFrequency) =
-    stringResource(
-        when (value) {
+fun getReportFrequencySettingsValue(viewModel: ReportSettingsViewModel): String {
+    val frequency by viewModel.frequency.collectAsState(initial = ReportFrequency.Month)
+    return stringResource(
+        when (frequency) {
             ReportFrequency.Day -> R.string.report_settings_report_frequency_day
             ReportFrequency.Week -> R.string.report_settings_report_frequency_week
             ReportFrequency.Month -> R.string.report_settings_report_frequency_month
@@ -46,6 +49,7 @@ fun getReportFrequencySettingsValue(value: ReportFrequency) =
             ReportFrequency.CustomYear -> R.string.report_settings_report_frequency_custom_year
         }
     )
+}
 
 @Composable
 fun ReportFrequencySelectDialog(

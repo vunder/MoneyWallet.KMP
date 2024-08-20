@@ -12,6 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,15 +21,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 
 @Composable
-fun getReportConfirmStatusSettingsValue(status: ConfirmStatus): String =
-    when (status) {
+fun getReportConfirmStatusSettingsValue(viewModel: ReportSettingsViewModel): String {
+    val status by viewModel.confirmationStatus.collectAsState(initial = ConfirmStatus.AnyTransaction)
+    return when (status) {
         ConfirmStatus.AnyTransaction -> stringResource(R.string.report_settings_transaction_confirmation_status_any_transaction)
         ConfirmStatus.ConfirmedTransactions -> stringResource(R.string.report_settings_transaction_confirmation_status_confirmed_transactions)
         ConfirmStatus.NotConfirmedTransactions -> stringResource(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions)
     }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

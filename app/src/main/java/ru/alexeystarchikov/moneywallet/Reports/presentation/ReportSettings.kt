@@ -20,8 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
@@ -59,11 +57,8 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportSp
 import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.getReportTagsSettingsValue
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateAtEndOfDay
 import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.time.ZoneId
-import java.util.Date
 
 @Composable
 fun ReportSettingsScreen(
@@ -87,60 +82,59 @@ fun ReportSettingsScreen(
     var openSplitProjectsDialog by remember { mutableStateOf(false) }
     var openTagsSelectDialog by remember { mutableStateOf(false) }
 
-//    LazyColumn(modifier = modifier) {
-//        items(items = reportSettings) { item ->
-//            ReportSettingsItem(
-//                viewModel,
-//                item,
-//                viewModel.database
-//            ) { clickedSettings ->
-//                currentSettings = clickedSettings
-//
-//                when (clickedSettings) {
-//                    ReportSettings.Dates -> openDatesDialog =
-//                        true
-//
-//                    ReportSettings.Accounts, ReportSettings.SeveralAccounts ->
-//                        openAccountsDialog = true
-//
-//                    ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories ->
-//                        openCategoriesDialog = true
-//
-//                    ReportSettings.SeveralCategories ->
-//                        openSeveralCategoriesDialog = true
-//
-//                    ReportSettings.Projects, ReportSettings.AtLeastOneProject ->
-//                        openProjectsDialog = true
-//
-//                    ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver ->
-//                        openReceiversDialog = true
-//
-//                    ReportSettings.TransactionConfirmStatus -> openConfirmStatusDialog =
-//                        true
-//
-//                    ReportSettings.ReportCurrency -> openCurrencyDialog =
-//                        true
-//
-//                    ReportSettings.ReportFrequency -> openReportFrequencyDialog =
-//                        true
-//
-//                    ReportSettings.SplitCategories -> openSplitCategoriesDialog =
-//                        true
-//
-//                    ReportSettings.IncludeSubcategories -> openIncludeSubcategoriesDialog =
-//                        true
-//
-//                    ReportSettings.SplitProjects -> openSplitProjectsDialog =
-//                        true
-//
-//                    ReportSettings.Tags, ReportSettings.AtLeastOneTag ->
-//                        openTagsSelectDialog = true
-//
-//                    else -> {}
-//                }
-//            }
-//        }
-//    }
+    LazyColumn(modifier = modifier) {
+        items(items = reportSettings) { item ->
+            ReportSettingsItem(
+                viewModel,
+                item
+            ) { clickedSettings ->
+                currentSettings = clickedSettings
+
+                when (clickedSettings) {
+                    ReportSettings.Dates -> openDatesDialog =
+                        true
+
+                    ReportSettings.Accounts, ReportSettings.SeveralAccounts ->
+                        openAccountsDialog = true
+
+                    ReportSettings.Categories, ReportSettings.IncomeCategories, ReportSettings.ExpenseCategories ->
+                        openCategoriesDialog = true
+
+                    ReportSettings.SeveralCategories ->
+                        openSeveralCategoriesDialog = true
+
+                    ReportSettings.Projects, ReportSettings.AtLeastOneProject ->
+                        openProjectsDialog = true
+
+                    ReportSettings.Receivers, ReportSettings.AtLeastOneReceiver ->
+                        openReceiversDialog = true
+
+                    ReportSettings.TransactionConfirmStatus -> openConfirmStatusDialog =
+                        true
+
+                    ReportSettings.ReportCurrency -> openCurrencyDialog =
+                        true
+
+                    ReportSettings.ReportFrequency -> openReportFrequencyDialog =
+                        true
+
+                    ReportSettings.SplitCategories -> openSplitCategoriesDialog =
+                        true
+
+                    ReportSettings.IncludeSubcategories -> openIncludeSubcategoriesDialog =
+                        true
+
+                    ReportSettings.SplitProjects -> openSplitProjectsDialog =
+                        true
+
+                    ReportSettings.Tags, ReportSettings.AtLeastOneTag ->
+                        openTagsSelectDialog = true
+
+                    else -> {}
+                }
+            }
+        }
+    }
 
     if (openDatesDialog) {
         val dates by viewModel.dates.collectAsState()
@@ -373,9 +367,8 @@ fun ReportSettingsScreen(
 
 @Composable
 fun ReportSettingsItem(
-    viewModel: CustomReportViewModel,
+    viewModel: ReportSettingsViewModel,
     settings: ReportSettings,
-    database: MoneyWalletDatabase,
     onClick: (ReportSettings) -> Unit
 ) {
     Column(
@@ -396,8 +389,6 @@ fun ReportSettingsItem(
             color = MaterialTheme.colorScheme.onSurface,
             text = getSettingsValue(
                 settings = settings,
-                configuration = viewModel.configuration,
-                database = database,
                 viewModel = viewModel
             )
         )
@@ -431,79 +422,54 @@ private fun getSettingsName(settings: ReportSettings) =
 
 @Composable
 fun getSettingsValue(
-    viewModel: CustomReportViewModel,
-    settings: ReportSettings,
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel,
+    settings: ReportSettings
 ): String {
     return when (settings) {
-        ReportSettings.Dates -> getReportDatesSettingsValue(
-            viewModel.dateRange,
-            configuration
-        )
+        ReportSettings.Dates -> getReportDatesSettingsValue(viewModel)
 
         ReportSettings.Accounts, ReportSettings.SeveralAccounts -> getReportAccountsSettingsValue(
-            settings,
-            configuration,
-            database
+            viewModel,
+            settings
         )
 
-        ReportSettings.Categories -> getReportCategoriesSettingsValue(configuration, database)
+        ReportSettings.Categories -> getReportCategoriesSettingsValue(viewModel)
 
-        ReportSettings.Projects -> getReportProjectsSettingsValue(configuration, database)
+        ReportSettings.Projects -> getReportProjectsSettingsValue(viewModel)
 
-        ReportSettings.Receivers -> getReportReceiversSettingsValue(configuration, database)
+        ReportSettings.Receivers -> getReportReceiversSettingsValue(viewModel)
 
-        ReportSettings.AtLeastOneProject -> getReportAtLeastOneProjectSettingsValue(
-            configuration,
-            database
+        ReportSettings.AtLeastOneProject -> getReportAtLeastOneProjectSettingsValue(viewModel)
+
+        ReportSettings.IncomeCategories -> getReportIncomeCategoriesSettingsValue(viewModel)
+
+        ReportSettings.ExpenseCategories -> getReportExpenseCategoriesSettingsValue(viewModel)
+
+        ReportSettings.TransactionConfirmStatus -> getReportConfirmStatusSettingsValue(viewModel)
+
+        ReportSettings.ReportCurrency -> getReportCurrencySettingsValue(viewModel)
+
+        ReportSettings.ReportFrequency -> getReportFrequencySettingsValue(viewModel)
+
+        ReportSettings.AtLeastOneReceiver -> getReportAtLeastOneReceiverSettingsValue(viewModel)
+
+        ReportSettings.SplitCategories -> getReportSplitCategoriesSettingsValue(
+            viewModel.splitCategories.collectAsState(initial = false)
         )
 
-        ReportSettings.IncomeCategories -> getReportIncomeCategoriesSettingsValue(
-            configuration,
-            database
-        )
-
-        ReportSettings.ExpenseCategories -> getReportExpenseCategoriesSettingsValue(
-            configuration,
-            database
-        )
-
-        ReportSettings.TransactionConfirmStatus -> getReportConfirmStatusSettingsValue(
-            configuration.confirmation()
-        )
-
-        ReportSettings.ReportCurrency -> getReportCurrencySettingsValue(
-            configuration.currencyId,
-            database
-        )
-
-        ReportSettings.ReportFrequency -> getReportFrequencySettingsValue(viewModel.frequency)
-
-        ReportSettings.AtLeastOneReceiver -> getReportAtLeastOneReceiverSettingsValue(
-            configuration,
-            database
-        )
-
-        ReportSettings.SplitCategories -> getReportSplitCategoriesSettingsValue(configuration.splitCategories())
-
-        ReportSettings.SeveralCategories -> getReportSeveralCategoriesSettingsValue(
-            configuration,
-            database
-        )
+        ReportSettings.SeveralCategories -> getReportSeveralCategoriesSettingsValue(viewModel)
 
         ReportSettings.IncludeSubcategories -> getReportIncludeSubcategoriesSettingsValue(
-            configuration.includeSubcategories()
+            viewModel.includeSubcategories.collectAsState(initial = false)
         )
 
-        ReportSettings.SplitProjects -> getReportSplitProjectsSettingsValue(configuration.splitProjects())
-
-        ReportSettings.Tags -> getReportTagsSettingsValue(configuration, database)
-
-        ReportSettings.AtLeastOneTag -> getReportAtLeastOneTagSettingsValue(
-            configuration,
-            database
+        ReportSettings.SplitProjects -> getReportSplitProjectsSettingsValue(
+            viewModel.splitProjects.collectAsState(initial = false)
         )
+
+        ReportSettings.Tags -> getReportTagsSettingsValue(viewModel)
+
+        ReportSettings.AtLeastOneTag -> getReportAtLeastOneTagSettingsValue(viewModel)
 
         else -> "<$settings>"
     }

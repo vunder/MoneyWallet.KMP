@@ -1,28 +1,30 @@
 package ru.alexeystarchikov.moneywallet.Reports.presentation.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import java.util.UUID
 
 @Composable
 fun getReportAccountsSettingsValue(
-    settings: ReportSettings,
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel,
+    settings: ReportSettings
 ): String {
-    var accounts = configuration.accounts
+    val selectedAccounts by viewModel.selectedAccounts.collectAsState(initial = null)
+    var accounts = selectedAccounts
+    val allAccounts by viewModel.allAccounts.collectAsState(initial = emptyList())
     if (accounts == null && settings == ReportSettings.SeveralAccounts) {
         val ids: MutableList<UUID> = ArrayList()
-        for ((id, _, _, _, _, isOpen) in database.accountDao.all()) {
-            if (!isOpen) continue
+        for (item in allAccounts) {
+            if (!item.isOpen) continue
             if (ids.size >= 3) break
-            ids.add(id)
+            ids.add(item.id)
         }
         if (ids.isNotEmpty()) {
             accounts = ids
@@ -36,9 +38,7 @@ fun getReportAccountsSettingsValue(
                 R.string.report_settings_accounts_no_accounts
         )
     } else {
-        var value =
-            accounts.map { database.accountDao[it] }.mapNotNull { it?.name }.take(3)
-                .joinToString(", ")
+        var value = allAccounts.filter { accounts.contains(it.id) }.take(3).joinToString(", ")
         if (accounts.size > 3) {
             value += ", ..."
         }

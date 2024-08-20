@@ -93,7 +93,7 @@ fun ReportsTabletNavigation(
                             .fillMaxHeight()
                             .weight(.3f)
                     ) {
-                        ReportSettingsScreen(viewModel = reportViewModel)
+//                        ReportSettingsScreen(viewModel = reportViewModel)
                     }
                 }
             } else {
@@ -105,7 +105,7 @@ fun ReportsTabletNavigation(
                             .weight(.4f)
                             .padding(bottom = 16.dp)
                     ) {
-                        ReportSettingsScreen(viewModel = reportViewModel)
+//                        ReportSettingsScreen(viewModel = reportViewModel)
                     }
 
                     HorizontalDivider()

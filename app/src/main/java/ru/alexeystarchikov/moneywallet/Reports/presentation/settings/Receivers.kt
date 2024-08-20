@@ -23,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -37,18 +38,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.util.UUID
 
 @Composable
 fun getReportReceiversSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel
 ): String {
-    val receivers = configuration.receivers
-    val includeEmpty = configuration.considerEmptyReceiver()
+    val receivers by viewModel.receivers.collectAsState(initial = null)
+    val includeEmpty by viewModel.considerEmptyReceiver.collectAsState(initial = false)
     return if (receivers == null) {
         stringResource(
             if (includeEmpty)
@@ -61,7 +60,9 @@ fun getReportReceiversSettingsValue(
         if (includeEmpty) {
             receiverNames.add(stringResource(R.string.report_settings_receivers_empty_receiver))
         }
-        receiverNames.addAll(receivers.mapNotNull { database.receiverDao[it]?.name })
+        val allReceivers by viewModel.allReceivers.collectAsState(initial = emptyList())
+        receiverNames.addAll(allReceivers.filter { receivers?.contains(it.id) == true }
+            .map { it.name })
         val idx = receiverNames.size.coerceIn(0, 3)
         var value = receiverNames.subList(0, idx).joinToString(", ")
         if (receiverNames.size > 3) {
@@ -73,17 +74,17 @@ fun getReportReceiversSettingsValue(
 
 @Composable
 fun getReportAtLeastOneReceiverSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel
 ): String {
-    val receivers = configuration.receivers
+    val receivers by viewModel.receivers.collectAsState(initial = null)
     return if (receivers == null) {
         stringResource(R.string.report_settings_receivers_all_not_empty_receiver)
     } else {
+        val allReceivers by viewModel.allReceivers.collectAsState(initial = emptyList())
         var value =
-            receivers.map { database.receiverDao[it] }.mapNotNull { it?.name }
+            allReceivers.filter { receivers?.contains(it.id) == true }.map { it.name }
                 .take(3).joinToString(", ")
-        if (receivers.size > 3) {
+        if (receivers!!.size > 3) {
             value += ", ..."
         }
         value
@@ -154,7 +155,9 @@ fun ReceiversSelectDialog(
                                     .padding(top = 8.dp)
                                     .selectable(
                                         selected = includeEmptyReceiverState,
-                                        onClick = { includeEmptyReceiverState = !includeEmptyReceiverState },
+                                        onClick = {
+                                            includeEmptyReceiverState = !includeEmptyReceiverState
+                                        },
                                         role = Role.Checkbox
                                     )
                                     .padding(vertical = 8.dp),

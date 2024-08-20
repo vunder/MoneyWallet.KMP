@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -39,17 +41,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import java.util.UUID
 
 @Composable
 fun getReportCategoriesSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel
 ): String {
-    val categories = configuration.categories
-    val includeEmpty = configuration.considerEmptyCategory()
+    val categories by viewModel.categories.collectAsState(initial = null)
+    val includeEmpty by viewModel.considerEmptyCategory.collectAsState(initial = false)
     return if (categories == null) {
         stringResource(
             if (includeEmpty)
@@ -58,11 +60,13 @@ fun getReportCategoriesSettingsValue(
                 R.string.report_settings_categories_all_not_empty_category
         )
     } else {
+        val allCategories by viewModel.allCategories.collectAsState(initial = emptyList())
         val categoryNames = ArrayList<String>()
         if (includeEmpty) {
             categoryNames.add(stringResource(R.string.report_settings_categories_empty_category))
         }
-        categoryNames.addAll(categories.mapNotNull { database.categoryDao[it]?.name })
+        categoryNames.addAll(allCategories.filter { categories?.contains(it.id) == true }
+            .map { it.name })
         val idx = categoryNames.size.coerceIn(0, 3)
         var value = categoryNames.subList(0, idx).joinToString(", ")
         if (categoryNames.size > 3) {
@@ -74,17 +78,16 @@ fun getReportCategoriesSettingsValue(
 
 @Composable
 fun getReportIncomeCategoriesSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel
 ): String {
-    val categories = configuration.categories
+    val categories by viewModel.categories.collectAsState(initial = null)
     return if (categories == null) {
         stringResource(R.string.report_settings_categories_all_income_categories)
     } else {
-        var value =
-            categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                .take(3).joinToString(", ")
-        if (categories.size > 3) {
+        val allCategories by viewModel.allCategories.collectAsState(initial = emptyList())
+        var value = allCategories.filter { categories?.contains(it.id) == true }.map { it.name }
+            .take(3).joinToString(", ")
+        if (categories!!.size > 3) {
             value += ", ..."
         }
         value
@@ -93,17 +96,16 @@ fun getReportIncomeCategoriesSettingsValue(
 
 @Composable
 fun getReportExpenseCategoriesSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel
 ): String {
-    val categories = configuration.categories
+    val categories by viewModel.categories.collectAsState(initial = null)
     return if (categories == null) {
         stringResource(R.string.report_settings_categories_all_expense_categories)
     } else {
-        var value =
-            categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                .take(3).joinToString(", ")
-        if (categories.size > 3) {
+        val allCategories by viewModel.allCategories.collectAsState(initial = emptyList())
+        var value = allCategories.filter { categories?.contains(it.id) == true }.map { it.name }
+            .take(3).joinToString(", ")
+        if (categories!!.size > 3) {
             value += ", ..."
         }
         value
@@ -112,23 +114,16 @@ fun getReportExpenseCategoriesSettingsValue(
 
 @Composable
 fun getReportSeveralCategoriesSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel
 ): String {
-    var categories = configuration.categories
-    if (categories == null) {
-        val topCategories = database.categoryDao.getTopFrequentCategories(5)
-        if (topCategories.isNotEmpty()) {
-            categories = topCategories.map { it.id }
-        }
-    }
-    return if (categories == null) {
+    val selectedCategories by viewModel.severalCategories.collectAsState(initial = emptyList())
+    val allCategories by viewModel.allCategories.collectAsState(initial = emptyList())
+    return if (selectedCategories == null) {
         "???"
     } else {
-        var value =
-            categories.map { database.categoryDao[it] }.mapNotNull { it?.name }
-                .take(3).joinToString(", ")
-        if (categories.size > 3) {
+        var value = allCategories.filter { selectedCategories.contains(it.id) }.map { it.name }
+            .take(3).joinToString(", ")
+        if (selectedCategories.size > 3) {
             value += ", ..."
         }
         value
@@ -136,12 +131,12 @@ fun getReportSeveralCategoriesSettingsValue(
 }
 
 @Composable
-fun getReportSplitCategoriesSettingsValue(value: Boolean): String =
-    stringResource(if (value) R.string.report_settings_split_categories_true else R.string.report_settings_split_categories_false)
+fun getReportSplitCategoriesSettingsValue(value: State<Boolean>): String =
+    stringResource(if (value.value) R.string.report_settings_split_categories_true else R.string.report_settings_split_categories_false)
 
 @Composable
-fun getReportIncludeSubcategoriesSettingsValue(value: Boolean): String =
-    stringResource(if (value) R.string.report_settings_include_subcategories_true else R.string.report_settings_include_subcategories_false)
+fun getReportIncludeSubcategoriesSettingsValue(value: State<Boolean>): String =
+    stringResource(if (value.value) R.string.report_settings_include_subcategories_true else R.string.report_settings_include_subcategories_false)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

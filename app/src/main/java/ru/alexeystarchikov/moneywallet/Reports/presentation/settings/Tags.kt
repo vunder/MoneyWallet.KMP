@@ -23,6 +23,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -37,29 +38,28 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.models.Tag
 import java.util.UUID
 import kotlin.math.min
 
 @Composable
 fun getReportTagsSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel
 ): String {
-    val tags = configuration.tags
+    val tags by viewModel.tags.collectAsState(initial = null)
+    val withoutTags by viewModel.withoutTags.collectAsState(initial = false)
     return if (tags == null) {
         stringResource(
-            if (configuration.withoutTags()) R.string.report_settings_tags_with_or_without else R.string.report_settings_tags_with_any_tag_only
+            if (withoutTags) R.string.report_settings_tags_with_or_without else R.string.report_settings_tags_with_any_tag_only
         )
     } else {
         val tagNames = ArrayList<String>()
-        val withoutTags = configuration.withoutTags()
         if (withoutTags) {
             tagNames.add(stringResource(R.string.report_settings_tags_without_tags_state))
         }
-        tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
+        val allTags by viewModel.allTags.collectAsState(initial = emptyList())
+        tagNames.addAll(allTags.filter { tags?.contains(it.id) == true }.map { it.name })
         val idx = tagNames.size.coerceIn(0, 3)
         var value = tagNames.subList(0, idx).joinToString(", ")
         if (tagNames.size > 3) {
@@ -71,15 +71,15 @@ fun getReportTagsSettingsValue(
 
 @Composable
 fun getReportAtLeastOneTagSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel
 ): String {
-    val tags = configuration.tags
+    val tags by viewModel.tags.collectAsState(initial = null)
     return if (tags == null) {
         stringResource(R.string.report_settings_tags_all_tags)
     } else {
         val tagNames = java.util.ArrayList<String>()
-        tagNames.addAll(tags.mapNotNull { database.tagDao[it]?.name })
+        val allTags by viewModel.allTags.collectAsState(initial = emptyList())
+        tagNames.addAll(allTags.filter { tags?.contains(it.id) == true }.map { it.name })
         val idx = min(3, tagNames.size)
         var value = tagNames.subList(0, idx).joinToString(", ")
         if (tagNames.size > 3) {

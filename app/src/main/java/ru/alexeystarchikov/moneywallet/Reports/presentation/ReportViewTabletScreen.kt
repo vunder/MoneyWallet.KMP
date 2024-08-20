@@ -75,10 +75,10 @@ fun ReportViewTabletScreen(
                     }
                 }
 
-                ReportSettingsScreen(
-                    modifier = Modifier.fillMaxSize(),
-                    viewModel = reportViewModel
-                )
+//                ReportSettingsScreen(
+//                    modifier = Modifier.fillMaxSize(),
+//                    viewModel = reportViewModel
+//                )
             }
         )
     }

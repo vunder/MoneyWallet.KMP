@@ -9,6 +9,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -34,7 +35,7 @@ import javax.inject.Inject
 class ReportSettingsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
-    private val _type = MutableStateFlow<ReportClassType>(ReportClassType.None)
+    private val _type = MutableStateFlow(ReportClassType.None)
     private val _configuration = MutableStateFlow<ReportConfiguration?>(null)
     private val _calculator = MutableStateFlow<ReportCalculator?>(null)
 
@@ -48,7 +49,7 @@ class ReportSettingsViewModel @Inject constructor(
         _calculator.update { calculator }
     }
 
-    val settings = _type.map {
+    val settings = _type.filter { it != ReportClassType.None }.map {
         when (it) {
             ReportClassType.NetWorth -> listOf(
                 ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,

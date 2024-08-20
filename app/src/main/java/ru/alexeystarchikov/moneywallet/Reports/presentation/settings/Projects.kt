@@ -25,6 +25,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -37,18 +39,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import java.util.UUID
 
 @Composable
 fun getReportProjectsSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel
 ): String {
-    val projects = configuration.projects
-    val includeEmpty = configuration.considerEmptyProject()
+    val projects by viewModel.projects.collectAsState(initial = null)
+    val includeEmpty by viewModel.considerEmptyProject.collectAsState(initial = false)
     return if (projects == null) {
         stringResource(
             if (includeEmpty)
@@ -61,7 +61,9 @@ fun getReportProjectsSettingsValue(
         if (includeEmpty) {
             projectNames.add(stringResource(R.string.report_settings_projects_empty_project))
         }
-        projectNames.addAll(projects.mapNotNull { database.projectDao[it]?.name })
+        val allProjects by viewModel.allProjects.collectAsState(initial = emptyList())
+        projectNames.addAll(allProjects.filter { projects?.contains(it.id) == true }
+            .map { it.name })
         val idx = projectNames.size.coerceIn(0, 3)
         var value = projectNames.subList(0, idx).joinToString(", ")
         if (projectNames.size > 3) {
@@ -73,17 +75,19 @@ fun getReportProjectsSettingsValue(
 
 @Composable
 fun getReportAtLeastOneProjectSettingsValue(
-    configuration: ReportConfiguration,
-    database: MoneyWalletDatabase
+    viewModel: ReportSettingsViewModel
 ): String {
-    val projects = configuration.projects
+    val projects by viewModel.projects.collectAsState(initial = null)
     return if (projects == null) {
         stringResource(R.string.report_settings_projects_all_not_empty_project)
     } else {
-        var value =
-            projects.map { database.projectDao[it] }.mapNotNull { it?.name }.take(3)
-                .joinToString(", ")
-        if (projects.size > 3) {
+        val allProjects by viewModel.allProjects.collectAsState(initial = emptyList())
+        var value = allProjects
+            .filter { projects?.contains(it.id) == true }
+            .map { it.name }
+            .take(3)
+            .joinToString(", ")
+        if (projects!!.size > 3) {
             value += ", ..."
         }
         value
@@ -91,8 +95,8 @@ fun getReportAtLeastOneProjectSettingsValue(
 }
 
 @Composable
-fun getReportSplitProjectsSettingsValue(value: Boolean): String =
-    stringResource(if (value) R.string.report_settings_split_projects_true else R.string.report_settings_split_projects_false)
+fun getReportSplitProjectsSettingsValue(value: State<Boolean>): String =
+    stringResource(if (value.value) R.string.report_settings_split_projects_true else R.string.report_settings_split_projects_false)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
