@@ -74,6 +74,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
         appPreferenceAccessorMock = mockk<ApplicationPreferenceAccessor> {
             every { lastUsedAccountId } returns emptyGuid()
+            every { lastUsedTransferAccountId } returns emptyGuid()
             every { preserveDecimals } returns true
         }
 
@@ -342,6 +343,155 @@ abstract class TransactionEditViewModelBaseUnitTest {
             _sut.amount = BigDecimal.ZERO
 
             Assertions.assertFalse(_sut.isNegative)
+        }
+    }
+
+    @Nested
+    inner class PreferredCategoryId {
+        @BeforeEach
+        fun setup() {
+            every { appPreferenceAccessorMock.lastUsedCategoryId } returns emptyGuid()
+        }
+
+        @Test
+        fun `should return current category if that was set`() {
+            val id = UUID.randomUUID()
+            _sut.categoryId = id
+
+            Assertions.assertEquals(id, _sut.preferredCategoryId)
+        }
+
+        @Test
+        fun `should return current category (null) if this is a transfer`() {
+            _sut.otherAccountId = UUID.randomUUID()
+
+            Assertions.assertNull(_sut.preferredCategoryId)
+        }
+
+        @Test
+        fun `should retrieve category from preferences if current category is null and no transfer`() {
+            _sut.categoryId = null
+            _sut.otherAccountId = null
+
+            _sut.preferredCategoryId
+
+            verify { appPreferenceAccessorMock.lastUsedCategoryId }
+        }
+
+        @Test
+        fun `should return null when last used category is empty`() {
+            every { appPreferenceAccessorMock.lastUsedCategoryId } returns emptyGuid()
+
+            _sut.categoryId = null
+            _sut.otherAccountId = null
+
+            Assertions.assertNull(_sut.preferredCategoryId)
+        }
+
+        @Test
+        fun `should return last used category`() {
+            val id = UUID.randomUUID()
+            every { appPreferenceAccessorMock.lastUsedCategoryId } returns id
+            _sut.categoryId = null
+            _sut.otherAccountId = null
+
+            Assertions.assertEquals(id, _sut.preferredCategoryId)
+        }
+    }
+
+    @Nested
+    inner class PreferredAccountId {
+        @BeforeEach
+        fun setup() {
+            every { appPreferenceAccessorMock.lastUsedTransferAccountId } returns emptyGuid()
+        }
+
+        @Test
+        fun `should return current transfer account if that was set`() {
+            val id = UUID.randomUUID()
+            _sut.otherAccountId = id
+
+            Assertions.assertEquals(id, _sut.preferredAccountId)
+        }
+
+        @Test
+        fun `should return current transfer account (null) if this is a payment to category`() {
+            _sut.categoryId = UUID.randomUUID()
+
+            Assertions.assertNull(_sut.preferredAccountId)
+        }
+
+        @Test
+        fun `should retrieve account from preferences if current account is null and no transfer`() {
+            _sut.categoryId = null
+            _sut.otherAccountId = null
+
+            _sut.preferredAccountId
+
+            verify { appPreferenceAccessorMock.lastUsedTransferAccountId }
+        }
+
+        @Test
+        fun `should return null when last used account is empty`() {
+            _sut.categoryId = null
+            _sut.otherAccountId = null
+
+            Assertions.assertNull(_sut.preferredAccountId)
+        }
+
+        @Test
+        fun `should return null if last used account is empty`() {
+            every { appPreferenceAccessorMock.lastUsedTransferAccountId } returns emptyGuid()
+
+            _sut.categoryId = null
+            _sut.otherAccountId = null
+
+            Assertions.assertNull(_sut.preferredAccountId)
+        }
+
+        @Test
+        fun `should return last used account`() {
+            val id = UUID.randomUUID()
+            every { appPreferenceAccessorMock.lastUsedTransferAccountId } returns id
+            _sut.categoryId = null
+            _sut.otherAccountId = null
+
+            Assertions.assertEquals(id, _sut.preferredAccountId)
+        }
+    }
+
+    @Nested
+    inner class PreferredProjectId {
+        @BeforeEach
+        fun setup() {
+            every { appPreferenceAccessorMock.lastUsedProjectId } returns emptyGuid()
+        }
+
+        @Test
+        fun `should return current project account if that was set`() {
+            val id = UUID.randomUUID()
+            _sut.projectId = id
+
+            Assertions.assertEquals(id, _sut.preferredProjectId)
+        }
+
+        @Test
+        fun `should retrieve project from preferences if current project is null and no transfer`() {
+            _sut.projectId = null
+
+            _sut.preferredProjectId
+
+            verify { appPreferenceAccessorMock.lastUsedProjectId }
+        }
+
+        @Test
+        fun `should return last used project`() {
+            val id = UUID.randomUUID()
+            every { appPreferenceAccessorMock.lastUsedProjectId } returns id
+            _sut.projectId = null
+            _sut.otherAccountId = null
+
+            Assertions.assertEquals(id, _sut.preferredProjectId)
         }
     }
 }

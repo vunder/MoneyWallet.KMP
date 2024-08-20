@@ -290,7 +290,7 @@ abstract class TransactionEditViewModelBase(
                 else
                     it
             }
-        } else categoryId
+        } else otherAccountId
 
     var otherAccountId: UUID?
         get() = savedStateHandle.get<UUID>("other-account")
