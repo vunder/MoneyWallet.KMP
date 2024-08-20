@@ -18,10 +18,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.zip
@@ -29,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.Reports.domain.AvailableViews
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigLoader
-import ru.alexeystarchikov.moneywallet.Reports.domain.ReportConfigPresenter
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.Reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportFrequency
@@ -50,47 +51,49 @@ import javax.inject.Inject
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ReportDetailsViewModel @Inject constructor(
-    private val savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle,
     private val configLoader: ReportConfigLoader,
     private val reportEnumerator: ReportEnumerator,
     private val reportCalculatorFactory: ReportCalculatorFactory,
     private val database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
-    private val _presenter =
-        savedStateHandle.getStateFlow<ReportConfigPresenter?>("presenter", null)
+    private val _reportType =
+        savedStateHandle.getStateFlow("reportType", ReportClassType.None)
+    private val _reportConfig =
+        savedStateHandle.getStateFlow<String?>("configName", null)
+
+    private val _presenter = _reportType.filter { it != ReportClassType.None }
+        .zip(_reportConfig.filterNotNull()) { type, config -> Pair(type, config) }
     private val _changes = MutableStateFlow(0)
     private val _progress = MutableStateFlow<Int?>(null)
     private val _selectedItem = MutableStateFlow<ChartItem?>(null)
-    private val _configuration = _presenter.filterNotNull()
-        .map {
-            val reportConfiguration = configLoader.load(it.type, it.configName)
+    private val _configuration = _presenter
+        .map { (reportType, configName) ->
+            val reportConfiguration = configLoader.load(reportType, configName)
             reportConfiguration.setOnChangeListener {
                 // refresh
                 _changes.update { x -> x + 1 }
             }
             return@map reportConfiguration
         }
-    private val _calculator = _presenter
-        .filterNotNull()
-        .zip(_configuration) { p, c -> reportCalculatorFactory.createCalculator(p.type, c) }
+        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
+    private val _calculator = _presenter.map { (reportType, _) -> reportType }
+        .zip(_configuration) { t, c -> reportCalculatorFactory.createCalculator(t, c) }
 
     val calculator = _calculator
 
     val reportTitle = _presenter
-        .filterNotNull()
-        .map { reportEnumerator.getTitle(it.type, it.configName) }
+        .map { (reportType, configName) -> reportEnumerator.getTitle(reportType, configName) }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     //    val reportDescription = _presenter
 //        .filterNotNull()
 //        .map { reportEnumerator.getDescription(it.type, it.configName) }
 //        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
-    val reportType = _presenter.filterNotNull()
-        .map { it.type }
-        .stateIn(viewModelScope, SharingStarted.Lazily, ReportClassType.None)
-    val availableViews = _presenter.filterNotNull()
-        .map { reportCalculatorFactory.getAvailableViews(it.type) }
+    val reportType = _reportType
+    val availableViews = _presenter
+        .map { (reportType, _) -> reportCalculatorFactory.getAvailableViews(reportType) }
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
@@ -135,9 +138,6 @@ class ReportDetailsViewModel @Inject constructor(
 
     val configuration = _configuration
     val configurationChangeCounter = _changes.asStateFlow()
-
-    fun setReport(type: ReportClassType, config: String?) =
-        savedStateHandle.set("presenter", ReportConfigPresenter(type, config))
 
     fun setSelected(item: ChartItem) = _selectedItem.update { item }
 

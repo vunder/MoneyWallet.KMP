@@ -86,7 +86,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     navController.navigate(
                         ReportRoutes.ReportScreen(
                             reportPresenter.reportType,
-                            reportPresenter.configName
+                            reportPresenter.configName ?: ""
                         )
                     )
                 }
@@ -102,9 +102,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     ) { backStackEntry ->
         // Selecting report from widget
         val args = backStackEntry.toRoute<ReportRoutes.ReportScreen>()
-        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(backStackEntry).apply {
-            setReport(args.reportType, args.configName)
-        }
+        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(backStackEntry)
 
 //        val windowInfo = currentWindowAdaptiveInfo()
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
@@ -156,9 +154,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         }
         val args = backStackEntry.toRoute<ReportRoutes.ReportTransactionsScreen>()
 
-        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry).apply {
-            setReport(args.reportType, args.configName)
-        }
+        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry)
 
 //        backStackEntry.PassViaState<Boolean>("changed") {
 //            if (it)
@@ -227,9 +223,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
         val args = backStackEntry.toRoute<ReportRoutes.ReportSettingsScreen>()
-        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry).apply {
-            setReport(args.reportType, args.configName)
-        }
+        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry)
 
         val newReportDialogOpened = remember { mutableStateOf(false) }
 
