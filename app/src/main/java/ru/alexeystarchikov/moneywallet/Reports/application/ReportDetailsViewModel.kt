@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.zip
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.Reports.domain.AvailableViews
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
@@ -226,5 +228,14 @@ class ReportDetailsViewModel @Inject constructor(
         savedStateHandle["reportType"] = presenter.reportType
         savedStateHandle["configName"] = presenter.configName
         _changes.update { 0 }
+    }
+
+    fun saveCurrentConfiguration() {
+        viewModelScope.launch {
+            val presenter = _presenter.first()
+            val config = _configuration.first()
+            configLoader.save(presenter.first, presenter.second, config)
+            _changes.update { 0 }
+        }
     }
 }

@@ -257,9 +257,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                         ReportCreationMenu(
                             enabled = configurationChangeCounter > 0,
                             onNewReportClick = { newReportDialogOpened.value = true },
-                            onSaveReportClick = {
-//                                reportViewModel.saveCurrentConfiguration()
-                            }
+                            onSaveReportClick = { reportDetailsViewModel.saveCurrentConfiguration() }
                         )
                     }
                 )
