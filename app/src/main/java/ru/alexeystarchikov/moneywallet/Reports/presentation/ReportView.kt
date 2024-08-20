@@ -33,20 +33,21 @@ import java.util.UUID
 fun ReportViewScreen(
     modifier: Modifier = Modifier,
     viewModel: ReportDetailsViewModel,
-    onReportTransactionsClick: (UUID) -> Unit
+    onReportTransactionsClick: (UUID) -> Unit,
+    onReportViewPresenter: (ReportViewPresenter) -> Unit = {},
 ) {
     val availableViews by viewModel.availableViews.collectAsState()
     val reportType by viewModel.reportType.collectAsState()
     var reportViewPresenter by rememberSaveable(availableViews) {
-        mutableStateOf(
-            when {
-                availableViews.lineView -> ReportViewPresenter.LineChartView
-                availableViews.barView -> ReportViewPresenter.BarChartView
-                availableViews.pieView -> ReportViewPresenter.PieChartView
-                availableViews.lineView -> ReportViewPresenter.ListItemsView
-                else -> ReportViewPresenter.LineChartView
-            }
-        )
+        val viewPresenter = when {
+            availableViews.lineView -> ReportViewPresenter.LineChartView
+            availableViews.barView -> ReportViewPresenter.BarChartView
+            availableViews.pieView -> ReportViewPresenter.PieChartView
+            availableViews.lineView -> ReportViewPresenter.ListItemsView
+            else -> ReportViewPresenter.LineChartView
+        }
+        onReportViewPresenter(viewPresenter)
+        mutableStateOf(viewPresenter)
     }
 
     Scaffold(
@@ -63,7 +64,10 @@ fun ReportViewScreen(
                         },
                         label = { Text(stringResource(id = R.string.report_view_line)) },
                         selected = reportViewPresenter == ReportViewPresenter.LineChartView,
-                        onClick = { reportViewPresenter = ReportViewPresenter.LineChartView }
+                        onClick = {
+                            reportViewPresenter = ReportViewPresenter.LineChartView
+                            onReportViewPresenter(reportViewPresenter)
+                        }
                     )
                 if (availableViews.barView)
                     NavigationBarItem(
@@ -75,7 +79,10 @@ fun ReportViewScreen(
                         },
                         label = { Text(stringResource(id = R.string.report_view_bar)) },
                         selected = reportViewPresenter == ReportViewPresenter.BarChartView,
-                        onClick = { reportViewPresenter = ReportViewPresenter.BarChartView }
+                        onClick = {
+                            reportViewPresenter = ReportViewPresenter.BarChartView
+                            onReportViewPresenter(reportViewPresenter)
+                        }
                     )
                 if (availableViews.pieView)
                     NavigationBarItem(
@@ -87,7 +94,10 @@ fun ReportViewScreen(
                         },
                         label = { Text(stringResource(id = R.string.report_view_pie)) },
                         selected = reportViewPresenter == ReportViewPresenter.PieChartView,
-                        onClick = { reportViewPresenter = ReportViewPresenter.PieChartView }
+                        onClick = {
+                            reportViewPresenter = ReportViewPresenter.PieChartView
+                            onReportViewPresenter(reportViewPresenter)
+                        }
                     )
                 if (availableViews.listView)
                     NavigationBarItem(
@@ -99,7 +109,10 @@ fun ReportViewScreen(
                         },
                         label = { Text(stringResource(id = R.string.report_view_list)) },
                         selected = reportViewPresenter == ReportViewPresenter.ListItemsView,
-                        onClick = { reportViewPresenter = ReportViewPresenter.ListItemsView }
+                        onClick = {
+                            reportViewPresenter = ReportViewPresenter.ListItemsView
+                            onReportViewPresenter(reportViewPresenter)
+                        }
                     )
             }
         }
@@ -153,6 +166,7 @@ fun ReportViewScreen(
                                 list = chartItems
                             )
                         }
+
                         ReportClassType.ProfitAndLoss -> {
                             ProfitAndLossBarChartView(
                                 modifier = viewModifier,
@@ -162,6 +176,7 @@ fun ReportViewScreen(
                                 currency = reportCurrency
                             )
                         }
+
                         else -> {
                             ReportBarChartView(
                                 modifier = viewModifier,

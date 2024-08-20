@@ -17,15 +17,22 @@ import androidx.compose.material3.adaptive.navigation.rememberSupportingPaneScaf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.CustomReportViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.paging.compose.collectAsLazyPagingItems
+import kotlinx.coroutines.flow.zip
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun ReportViewTabletScreen(
-    reportViewModel: CustomReportViewModel,
-    onReportTransactions: () -> Unit,
+    reportViewModel: ReportDetailsViewModel,
+    onTransactionClick: (UUID) -> Unit,
     onGoBack: () -> Unit
 ) {
     Scaffold(
@@ -33,19 +40,14 @@ fun ReportViewTabletScreen(
             TopAppBar(
                 colors = topAppBarColorsDefault(),
                 title = {
-                    val title = reportViewModel.reportTitle.collectAsState("")
+                    val title = reportViewModel.reportTitle.collectAsState()
                     Text(text = title.value, maxLines = 1)
                 },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
                     }
-                },
-//                actions = {
-//                    IconButton(onClick = onReportSettings) {
-//                        Icon(Icons.Default.Settings, null)
-//                    }
-//                }
+                }
             )
         }
     ) { innerPaddings ->
@@ -55,6 +57,8 @@ fun ReportViewTabletScreen(
             navigator.navigateBack()
         }
 
+        val currentView = rememberSaveable { mutableStateOf<ReportViewPresenter>(ReportViewPresenter.LineChartView) }
+
         SupportingPaneScaffold(
             modifier = Modifier
                 .fillMaxSize()
@@ -62,23 +66,38 @@ fun ReportViewTabletScreen(
             directive = navigator.scaffoldDirective,
             value = navigator.scaffoldValue,
             mainPane = {
-//                ReportViewScreen(
-//                    modifier = Modifier.fillMaxSize(),
-//                    viewModel = reportViewModel,
-//                    onReportTransactionsClick = onReportTransactions
-//                )
+                ReportViewScreen(
+                    modifier = Modifier.fillMaxSize(),
+                    viewModel = reportViewModel,
+                    onReportTransactionsClick = {},
+                    onReportViewPresenter = { currentView.value = it }
+                )
             },
             supportingPane = {
-                LaunchedEffect(Unit) {
-                    reportViewModel.configurationChangeCounter.collect {
-                        reportViewModel.refreshIfChanged()
-                    }
-                }
+                if (currentView.value == ReportViewPresenter.ListItemsView) {
+                    val transactions = reportViewModel.transactions.collectAsLazyPagingItems()
 
-//                ReportSettingsScreen(
-//                    modifier = Modifier.fillMaxSize(),
-//                    viewModel = reportViewModel
-//                )
+                    ReportTransactionsScreen(
+                        modifier = Modifier.fillMaxSize(),
+                        transactions = transactions,
+                        onClick = onTransactionClick
+                    )
+                } else {
+                    val vm = hiltViewModel<ReportSettingsViewModel>()
+
+                    LaunchedEffect(Unit) {
+                        reportViewModel.configuration.zip(reportViewModel.calculator) { config, calculator ->
+                            Pair(config, calculator)
+                        }.zip(reportViewModel.reportType) { pair, type ->
+                            vm.setConfiguration(type, pair.first, pair.second)
+                        }.collect {}
+                    }
+
+                    ReportSettingsScreen(
+                        modifier = Modifier.fillMaxSize(),
+                        viewModel = vm
+                    )
+                }
             }
         )
     }

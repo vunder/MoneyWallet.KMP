@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -36,6 +37,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.window.core.layout.WindowWidthSizeClass
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
 import ru.alexeystarchikov.moneywallet.R
@@ -49,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewPhoneScreen
+import ru.alexeystarchikov.moneywallet.Reports.presentation.ReportViewTabletScreen
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
@@ -105,7 +108,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         val args = backStackEntry.toRoute<ReportRoutes.ReportScreen>()
         val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(backStackEntry)
 
-//        val windowInfo = currentWindowAdaptiveInfo()
+        val windowInfo = currentWindowAdaptiveInfo()
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
 //            && (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED)
 //        ) {
@@ -115,32 +118,33 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //            }
 //        }
 
-//        if (windowInfo.windowPosture.isTabletop || (windowInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED ))
-//            ReportViewTabletScreen(
-//                reportViewModel = reportViewModel,
-//                defaultMode = defaultMode,
-//                onReportTransactions = { navController.navigate(Screen.ReportTransactionsScreen.route) },
-//                onGoBack = { navController.navigateUp() }
-//            )
-//        else
-        ReportViewPhoneScreen(
-            reportViewModel = reportDetailsViewModel,
-            onReportSettings = {
-                navController.navigate(
-                    ReportRoutes.ReportSettingsScreen(args.reportType, args.configName)
-                )
-            },
-            onReportTransactions = {
-                navController.navigate(
-                    ReportRoutes.ReportTransactionsScreen(
-                        args.reportType,
-                        args.configName,
-                        it.asString()
+        if (windowInfo.windowPosture.isTabletop || (windowInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED))
+            ReportViewTabletScreen(
+                reportViewModel = reportDetailsViewModel,
+                onTransactionClick = {
+                    navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+                },
+                onGoBack = { navController.navigateUp() }
+            )
+        else
+            ReportViewPhoneScreen(
+                reportViewModel = reportDetailsViewModel,
+                onReportSettings = {
+                    navController.navigate(
+                        ReportRoutes.ReportSettingsScreen(args.reportType, args.configName)
                     )
-                )
-            },
-            onGoBack = { navController.navigateUp() }
-        )
+                },
+                onReportTransactions = {
+                    navController.navigate(
+                        ReportRoutes.ReportTransactionsScreen(
+                            args.reportType,
+                            args.configName,
+                            it.asString()
+                        )
+                    )
+                },
+                onGoBack = { navController.navigateUp() }
+            )
     }
 
     composable<ReportRoutes.ReportTransactionsScreen>(
@@ -153,7 +157,6 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 backStackEntry
             }
         }
-//        val args = backStackEntry.toRoute<ReportRoutes.ReportTransactionsScreen>()
 
         val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry)
 
