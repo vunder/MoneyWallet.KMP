@@ -132,6 +132,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             navArgument("atDate") {
                 type = NavTypeLocalDate()
+                nullable = true
             }
         )
     ) { backStackEntry ->
