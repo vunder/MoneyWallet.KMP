@@ -29,10 +29,3 @@ fun ResponseBody.readString(): String {
 
     return source.buffer.clone().readString(charset)
 }
-
-fun ResponseBody.readByteArray(): ByteArray {
-    val source = this.source()
-    source.request(Long.MAX_VALUE) // Buffer the entire body.
-
-    return source.buffer.clone().readByteArray()
-}
