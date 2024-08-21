@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.calendar
 
-import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -12,7 +11,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditSc
 fun NavGraphBuilder.calendarNavigation(navController: NavController) {
     composable(route = "calendar") {
         val viewModel = hiltViewModel<CalendarViewModel>()
-        val localContent = LocalContext.current
 
         CalendarScreen(
             viewModel = viewModel,

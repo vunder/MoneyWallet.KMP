@@ -1,20 +1,19 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import android.net.Uri
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
 
 sealed class TransactionEditScreen(val route: String) {
     data object EditorScreen : TransactionEditScreen("transaction-edit") {
         val routeTemplate =
-            "$route?transaction={transactionId}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}&scheduleRegular={scheduleRegular}&editAndExecute={editAndExecute}&date={date}"
+            "$route?transaction={transactionId}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}&scheduleRegular={scheduleRegular}&editAndExecute={editAndExecute}&atDate={atDate}"
 
         fun edit(transactionId: UUID) = buildString {
             append(route)
@@ -40,10 +39,10 @@ sealed class TransactionEditScreen(val route: String) {
             append("?qr=${Uri.encode(qr)}")
         }
 
-        fun atDate(date: LocalDateTime) = buildString {
+        fun atDate(date: LocalDate) = buildString {
             append(route)
-            append("?date=")
-            append(Uri.encode(Json.encodeToString(date)))
+            append("?atDate=")
+            append(Uri.encode(date.toString()))
         }
 
         fun newSchedule() = buildString {

@@ -59,7 +59,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditVie
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeDouble
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeLocalDateTime
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeLocalDate
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
@@ -74,7 +74,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
-import java.time.LocalDateTime
+import java.time.LocalDate
 import java.util.UUID
 
 @Composable
@@ -130,9 +130,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 type = NavType.BoolType
                 defaultValue = false
             },
-            navArgument("date") {
-                type = NavTypeLocalDateTime()
-                defaultValue = LocalDateTime.now()
+            navArgument("atDate") {
+                type = NavTypeLocalDate()
             }
         )
     ) { backStackEntry ->
@@ -159,6 +158,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             transactionEditViewModel.setId(transactionId)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
+            backStackEntry.arguments?.getSerializable("atDate", LocalDate::class.java)?.let {
+                transactionEditViewModel.setDate(it)
+                transactionEditViewModel.discardChanges()
+            }
             backStackEntry.arguments?.getString("qr")?.let {
                 if (it.isNotBlank()) {
                     Log.d("", "Receipt info within TransactionNavigation $it")
