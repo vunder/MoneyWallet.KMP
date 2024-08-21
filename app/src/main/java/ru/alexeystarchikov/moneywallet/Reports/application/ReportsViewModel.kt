@@ -1,6 +1,5 @@
-package ru.alexeystarchikov.moneywallet.Reports.ViewModels
+package ru.alexeystarchikov.moneywallet.Reports.application
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -10,7 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportEnumerator
-import ru.alexeystarchikov.moneywallet.Reports.models.EmptyReportPresenter
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportPresenter
 import javax.inject.Inject
 

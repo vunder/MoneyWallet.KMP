@@ -41,7 +41,7 @@ import androidx.window.core.layout.WindowWidthSizeClass
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.ViewModels.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.Reports.application.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.Reports.domain.ReportClassType
