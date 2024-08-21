@@ -12,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatem
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -25,9 +26,9 @@ class DailyExpensesReportCalculator(
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.HalfYear
 
-    override fun calculate(progress: (Int) -> Unit): List<ChartItem> {
+    override fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
-            return emptyList()
+            return ReportCalculationResult()
 
         val currency = getCurrency()
         //Date range
@@ -134,10 +135,9 @@ class DailyExpensesReportCalculator(
         }
 
         //Calculating total value
-//        val totalValue = items.sumOf { x -> x.Value }
-//        updateTotalValueText(currency.amountToText(totalValue))
+        val totalValue = items.sumOf { x -> x.Value }
 
-        return items
+        return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
 
     override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {

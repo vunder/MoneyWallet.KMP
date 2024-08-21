@@ -12,21 +12,22 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateSta
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-class AccountBalabceReportCalculator(
+class AccountBalanceReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.Year
 
-    override fun calculate(progress: (Int) -> Unit): List<ChartItem> {
+    override fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
-            return emptyList()
+            return ReportCalculationResult()
 
         val currency = getCurrency()
         //Date range
@@ -35,7 +36,7 @@ class AccountBalabceReportCalculator(
         val accounts = configuration.accounts
             ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }
         if (accounts.isEmpty())
-            return emptyList()
+            return ReportCalculationResult()
         //Currency
         val transactionsConditions = StringBuilder()
         val splitsConditions = StringBuilder()
@@ -151,6 +152,6 @@ class AccountBalabceReportCalculator(
             items.add(chartItem)
         }
 
-        return items
+        return ReportCalculationResult(items)
     }
 }

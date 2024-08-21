@@ -29,6 +29,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.domain.AvailableViews
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
@@ -37,12 +43,6 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
-import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
-import ru.alexeystarchikov.moneywallet.helpers.isEmpty
-import ru.alexeystarchikov.moneywallet.models.Currency
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
@@ -66,6 +66,7 @@ class ReportDetailsViewModel @Inject constructor(
     private val _reportConfig =
         savedStateHandle.getStateFlow<String?>("configName", null)
 
+    private val _totalText = MutableStateFlow("")
     private val _presenter = _reportType.filter { it != ReportClassType.None }
         .zip(_reportConfig.filterNotNull()) { type, config -> Pair(type, config) }
     private val _changes = MutableStateFlow(0)
@@ -132,14 +133,16 @@ class ReportDetailsViewModel @Inject constructor(
             flow {
                 val result = CoroutineScope(Dispatchers.IO).async {
                     _progress.update { 0 }
-                    val list = it.calculate { x -> _progress.update { x } }
+                    val result = it.calculate { x -> _progress.update { x } }
                     _progress.update { null }
-                    return@async list.toPersistentList()
+                    _totalText.update { result.total }
+                    return@async result.items.toPersistentList()
                 }
                 emit(result.await())
             }
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+    val totalText = _totalText.asStateFlow()
     val progress = _progress.asStateFlow()
 
     val configuration = _configuration

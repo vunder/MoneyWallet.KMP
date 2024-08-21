@@ -24,7 +24,7 @@ class ReportCalculatorFactoryImpl(
                 preferenceAccessor
             )
 
-            ReportClassType.AccountBalance -> AccountBalabceReportCalculator(
+            ReportClassType.AccountBalance -> AccountBalanceReportCalculator(
                 configuration,
                 database,
                 preferenceAccessor

@@ -9,6 +9,6 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 interface ReportCalculator {
     val defaultDateRange: ReportDateRange
 
-    fun calculate(progress: (Int) -> Unit): List<ChartItem>
+    fun calculate(progress: (Int) -> Unit): ReportCalculationResult
     fun getChartItemTransactions(chartItem: ChartItem): Flow<PagingData<TransactionDetails>>
 }

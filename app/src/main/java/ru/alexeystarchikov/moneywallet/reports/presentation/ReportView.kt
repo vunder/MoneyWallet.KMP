@@ -185,7 +185,7 @@ fun ReportViewScreen(
                 }
 
                 if (reportViewPresenter == ReportViewPresenter.ListItemsView) {
-//                    val totalValueText by viewModel.totalValueText().collectAsState()
+                    val totalValueText by viewModel.totalText.collectAsState()
 
                     if (reportType == ReportClassType.ProfitAndLoss) {
                         ProfitAndLossTableView(
@@ -203,7 +203,7 @@ fun ReportViewScreen(
                         ReportListView(
                             modifier = viewModifier,
                             list = chartItems,
-                            totalValueText = "totalValueText",
+                            totalValueText = totalValueText,
                             onItemClick = {
                                 if (availableViews.transactionsView) {
                                     viewModel.setSelected(it)

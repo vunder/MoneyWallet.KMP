@@ -12,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatem
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.SimpleDateFormat
@@ -26,9 +27,9 @@ class DynamicsInCategoriesReportCalculator(
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.HalfYear
 
-    override fun calculate(progress: (Int) -> Unit): List<ChartItem> {
+    override fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
-            return emptyList()
+            return ReportCalculationResult()
 
         //Categories
         val categories =
@@ -36,7 +37,7 @@ class DynamicsInCategoriesReportCalculator(
                 ?: database.categoryDao.getTopFrequentCategories(5)
 
         if (categories.isEmpty())
-            return emptyList()
+            return ReportCalculationResult()
 
         val currency = getCurrency()
         //Date range
@@ -134,6 +135,6 @@ class DynamicsInCategoriesReportCalculator(
             items.add(chartItem)
         }
 
-        return items
+        return ReportCalculationResult(items)
     }
 }
