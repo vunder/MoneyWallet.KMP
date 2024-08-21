@@ -20,16 +20,15 @@ import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.YearMonth
-import java.time.ZoneId
-import java.util.Date
 import java.util.UUID
 
 @Composable
 fun CalendarScreen(
     viewModel: CalendarViewModel,
-    onAddTransaction: (Date) -> Unit,
+    onAddTransaction: (LocalDateTime) -> Unit,
     onEditTransaction: (UUID) -> Unit,
     onEditScheduledTransaction: (UUID) -> Unit,
 ) {
@@ -56,11 +55,7 @@ fun CalendarScreen(
                 if (viewModel.noAccounts()) {
                     openAlertDialogState = true
                 } else {
-                    val date = Date.from(
-                        currentDate.atTime(LocalTime.now()).atZone(ZoneId.systemDefault())
-                            .toInstant()
-                    )
-                    onAddTransaction(date)
+                    onAddTransaction(currentDate.atTime(LocalTime.now()))
                 }
             }) {
                 Icon(Icons.Filled.Add, "")

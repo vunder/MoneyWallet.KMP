@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import android.net.Uri
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -41,7 +43,7 @@ sealed class TransactionEditScreen(val route: String) {
         fun atDate(date: LocalDateTime) = buildString {
             append(route)
             append("?date=")
-            append(Uri.encode(date.toString()))
+            append(Uri.encode(Json.encodeToString(date)))
         }
 
         fun newSchedule() = buildString {

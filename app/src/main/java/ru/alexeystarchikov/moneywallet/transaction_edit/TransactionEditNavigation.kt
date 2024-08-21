@@ -74,6 +74,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
+import java.time.LocalDateTime
 import java.util.UUID
 
 @Composable
@@ -131,6 +132,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             navArgument("date") {
                 type = NavTypeLocalDateTime()
+                defaultValue = LocalDateTime.now()
             }
         )
     ) { backStackEntry ->
