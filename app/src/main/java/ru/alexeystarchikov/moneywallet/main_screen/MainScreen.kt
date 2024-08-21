@@ -310,6 +310,9 @@ fun MainScreen(
                             navController.navigate(
                                 TransactionEditScreen.EditorScreen.duplicateSchedule(it)
                             )
+                        },
+                        onScheduleHistory = {
+                            navController.navigate("schedule-history/${it.asString()}")
                         }
                     )
 
