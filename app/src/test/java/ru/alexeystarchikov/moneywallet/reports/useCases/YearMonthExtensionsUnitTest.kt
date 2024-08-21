@@ -1,7 +1,8 @@
-package ru.alexeystarchikov.moneywallet.Reports.useCases
+package ru.alexeystarchikov.moneywallet.reports.useCases
 
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
+import ru.alexeystarchikov.moneywallet.Reports.useCases.backToMonth
 import java.time.YearMonth
 
 class YearMonthExtensionsUnitTest {

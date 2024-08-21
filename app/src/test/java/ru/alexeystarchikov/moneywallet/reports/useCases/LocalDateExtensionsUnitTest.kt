@@ -1,7 +1,8 @@
-package ru.alexeystarchikov.moneywallet.Reports.useCases
+package ru.alexeystarchikov.moneywallet.reports.useCases
 
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
+import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 

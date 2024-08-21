@@ -1,9 +1,10 @@
-package ru.alexeystarchikov.moneywallet.Reports
+package ru.alexeystarchikov.moneywallet.reports
 
 import android.content.SharedPreferences
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.*
+import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 import java.text.DateFormat
 import java.util.*
@@ -84,20 +85,20 @@ class ReportConfigurationUnitTest {
         every {
             mPreferences.getString(ReportConfiguration.DateRangeEndName, any<String>())
         } returns "2018-02-16T23:59:59.999"
-        val dates = arrayOfNulls<Date>(2)
+        val dates = Array(2) { Date() }
         mConfiguration.getDateRange(dates, ReportDateRange.Months3)
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar[2017, 3] = 23
         val dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT)
         Assertions.assertEquals(
             dateFormat.format(calendar.time),
-            dateFormat.format(dates[0]!!),
+            dateFormat.format(dates[0]),
             "Start date is incorrect"
         )
         calendar[2018, 1] = 16
         Assertions.assertEquals(
             dateFormat.format(calendar.time),
-            dateFormat.format(dates[1]!!),
+            dateFormat.format(dates[1]),
             "End date is incorrect"
         )
     }

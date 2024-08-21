@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.Reports
+package ru.alexeystarchikov.moneywallet.reports
 
 import android.content.SharedPreferences
 import io.mockk.every
@@ -6,6 +6,7 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
 
 class ReportConfigurationGetDateRangeUnitTest {
