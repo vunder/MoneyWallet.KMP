@@ -6,16 +6,14 @@ import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
-import android.os.Build
-import androidx.annotation.RequiresApi
+import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
-import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
@@ -158,7 +156,7 @@ class ShortcutsProviderImpl @Inject constructor(
         shortcutManager.requestPinShortcut(info, successCallback.intentSender)
     }
 
-    fun transactionToShortcut(
+    private fun transactionToShortcut(
         context: Context,
         id: String,
         shortText: String,
@@ -166,16 +164,19 @@ class ShortcutsProviderImpl @Inject constructor(
         transaction: Transaction,
         tags: List<String?>?
     ): ShortcutInfo {
-        val intent = Intent(Intent.ACTION_VIEW)
-            .setPackage(BuildConfig.APPLICATION_ID)
-            .setClass(context, TransactionActivity::class.java)
-        ShortcutsHelper.setData(intent, transaction, tags)
-        intent.putExtra(ShortcutsHelper.ID, id)
+        val browserIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.fromShortcut(id, transaction, tags)}")
+        ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
+
+        ShortcutsHelper.setData(browserIntent, transaction, tags)
+        browserIntent.putExtra(ShortcutsHelper.ID, id)
+
         return ShortcutInfo.Builder(context, id)
             .setShortLabel(shortText)
             .setLongLabel(longText)
             .setIcon(Icon.createWithResource(context, R.drawable.ic_add_shortcut_24dp))
-            .setIntent(intent)
+            .setIntent(browserIntent)
             .build()
     }
 }

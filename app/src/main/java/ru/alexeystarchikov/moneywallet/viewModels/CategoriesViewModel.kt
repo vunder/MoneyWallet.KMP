@@ -6,7 +6,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapLatest
@@ -50,24 +49,6 @@ class CategoriesViewModel @Inject constructor(
             }.toImmutableList()
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
-
-    val categoriesTree: Flow<List<Category>>
-        get() = query.map { it.trim() }
-            .flatMapLatest { query ->
-                database.categoryDao.getStructured()
-                    .map { filterCategories(it, query) }
-            }
-            .map { list ->
-                list.map {
-                    Category(
-                        id = it.id,
-                        name = String(CharArray(5 * it.level).apply { fill(' ') }) + it.name,
-                        isIncome = it.isIncome,
-                        parentId = it.parentId,
-                        fullName = it.fullName
-                    )
-                }
-            }
 
     fun setQuery(text: String) =
         query.update { text }

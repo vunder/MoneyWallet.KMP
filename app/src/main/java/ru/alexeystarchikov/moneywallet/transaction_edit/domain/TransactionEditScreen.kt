@@ -5,13 +5,15 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
+import java.time.LocalDate
 import java.util.UUID
 
 sealed class TransactionEditScreen(val route: String) {
     data object EditorScreen : TransactionEditScreen("transaction-edit") {
         val routeTemplate =
-            "$route?transaction={transactionId}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}&scheduleRegular={scheduleRegular}&editAndExecute={editAndExecute}"
+            "$route?transaction={transaction}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}&scheduleRegular={scheduleRegular}&editAndExecute={editAndExecute}&atDate={atDate}&receiver={receiver}&category={category}&project={project}&memo={memo}&contact={contact}&amount={amount}&tags={tags}"
 
         fun edit(transactionId: UUID) = buildString {
             append(route)
@@ -35,6 +37,12 @@ sealed class TransactionEditScreen(val route: String) {
         fun scanResult(qr: String) = buildString {
             append(route)
             append("?qr=${Uri.encode(qr)}")
+        }
+
+        fun atDate(date: LocalDate) = buildString {
+            append(route)
+            append("?atDate=")
+            append(Uri.encode(date.toString()))
         }
 
         fun newSchedule() = buildString {
@@ -61,6 +69,33 @@ sealed class TransactionEditScreen(val route: String) {
             append(edit(id))
             append("&editAndExecute=true")
         }
+
+        fun fromShortcut(shortcutId: String, transaction: Transaction, tags: List<String?>?) =
+            buildString {
+                append(route)
+                append('?')
+
+                val arguments = mutableListOf<String>()
+                arguments.add("shortcutId=$shortcutId")
+                if (transaction.receiverId != null)
+                    arguments.add("receiver=${transaction.receiverId!!.asString()}")
+                if (transaction.categoryId != null)
+                    arguments.add("category=${transaction.categoryId!!.asString()}")
+                if (transaction.projectId != null)
+                    arguments.add("project=${transaction.projectId!!.asString()}")
+                if (!transaction.memo.isNullOrBlank())
+                    arguments.add("memo=${Uri.encode(transaction.memo)}")
+                val amount = "${transaction.amount.unscaledValue()}|${transaction.amount.scale()}"
+                arguments.add("amount=$amount")
+                arguments.add("account=${transaction.accountId.asString()}")
+                if (!transaction.contact.isNullOrBlank())
+                    arguments.add("contact=${Uri.encode(transaction.contact)}")
+                if (!tags.isNullOrEmpty()) {
+                    arguments.add("tags=${Uri.encode(tags.joinToString("|"))}")
+                }
+
+                append(arguments.joinToString("&"))
+            }
     }
 
     data object AccountSelectScreen : TransactionEditScreen("account-select") {

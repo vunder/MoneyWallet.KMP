@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.kizitonwose.calendar.compose.rememberCalendarState
@@ -20,16 +21,13 @@ import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.YearMonth
-import java.time.ZoneId
-import java.util.Date
 import java.util.UUID
 
 @Composable
 fun CalendarScreen(
     viewModel: CalendarViewModel,
-    onAddTransaction: (Date) -> Unit,
+    onAddTransaction: (LocalDate) -> Unit,
     onEditTransaction: (UUID) -> Unit,
     onEditScheduledTransaction: (UUID) -> Unit,
 ) {
@@ -44,7 +42,7 @@ fun CalendarScreen(
     )
 
     var openAlertDialogState by remember { mutableStateOf(false) }
-    var currentDate by remember { mutableStateOf(LocalDate.now()) }
+    var currentDate by rememberSaveable { mutableStateOf(LocalDate.now()) }
 
     if (openAlertDialogState)
         NoAccountsDialog { openAlertDialogState = false }
@@ -56,11 +54,7 @@ fun CalendarScreen(
                 if (viewModel.noAccounts()) {
                     openAlertDialogState = true
                 } else {
-                    val date = Date.from(
-                        currentDate.atTime(LocalTime.now()).atZone(ZoneId.systemDefault())
-                            .toInstant()
-                    )
-                    onAddTransaction(date)
+                    onAddTransaction(currentDate)
                 }
             }) {
                 Icon(Icons.Filled.Add, "")

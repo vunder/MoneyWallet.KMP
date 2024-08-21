@@ -2,12 +2,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import java.util.*
 
-object DateTimeHelper {
-    @JvmStatic
-    val year: Int
-        get() = Calendar.getInstance(Locale.getDefault())[Calendar.YEAR]
-}
-
 fun Calendar.resetTime(): Calendar {
     this[Calendar.AM_PM] = Calendar.AM
     this[Calendar.HOUR_OF_DAY] = this.getActualMinimum(Calendar.HOUR_OF_DAY)
