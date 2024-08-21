@@ -59,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditVie
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeDouble
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeLocalDateTime
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
@@ -127,6 +128,9 @@ fun NavGraphBuilder.transactionEditNavigation(
             navArgument("editAndExecute") {
                 type = NavType.BoolType
                 defaultValue = false
+            },
+            navArgument("date") {
+                type = NavTypeLocalDateTime()
             }
         )
     ) { backStackEntry ->
