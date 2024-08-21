@@ -1,8 +1,0 @@
-package ru.alexeystarchikov.moneywallet.Reports.models
-
-import java.math.BigDecimal
-
-interface ISecondaryValue {
-    val secondaryValue: BigDecimal
-        get() = BigDecimal.ZERO
-}

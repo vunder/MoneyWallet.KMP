@@ -1,0 +1,369 @@
+package ru.alexeystarchikov.moneywallet.reports.application
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.kizitonwose.calendar.core.atStartOfMonth
+import com.kizitonwose.calendar.core.yearMonth
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.zip
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
+import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import java.time.LocalDate
+import java.util.Date
+import java.util.UUID
+import javax.inject.Inject
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class ReportSettingsViewModel @Inject constructor(
+    private val database: MoneyWalletDatabase
+) : ViewModel() {
+    private val _type = MutableStateFlow(ReportClassType.None)
+    private val _configuration = MutableStateFlow<ReportConfiguration?>(null)
+    private val _calculator = MutableStateFlow<ReportCalculator?>(null)
+    private val _changes = MutableStateFlow(0)
+
+    fun setConfiguration(
+        type: ReportClassType,
+        config: ReportConfiguration,
+        calculator: ReportCalculator
+    ) {
+        _type.update { type }
+        _configuration.update { config }
+        config.addOnChangeListener {
+            // refresh
+            _changes.update { x -> x + 1 }
+        }
+        _calculator.update { calculator }
+    }
+
+    val settings = _type
+        .filter { it != ReportClassType.None }
+        .map {
+            when (it) {
+                ReportClassType.NetWorth -> listOf(
+                    ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+                    ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
+
+                ReportClassType.AccountBalance -> listOf(
+                    ReportSettings.Dates,
+                    ReportSettings.ReportFrequency,
+                    ReportSettings.SeveralAccounts,
+                    ReportSettings.Receivers,
+                    ReportSettings.Categories,
+                    ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
+
+                ReportClassType.ProfitAndLoss -> listOf(
+                    ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+                    ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
+
+                ReportClassType.Projects -> listOf(
+                    ReportSettings.AtLeastOneProject,
+                    ReportSettings.SplitProjects,
+                    ReportSettings.Dates,
+                    ReportSettings.Accounts,
+                    ReportSettings.Receivers,
+                    ReportSettings.Categories,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
+
+                ReportClassType.IncomeCategory -> listOf(
+                    ReportSettings.IncomeCategories,
+                    ReportSettings.SplitCategories,
+                    ReportSettings.Dates,
+                    ReportSettings.Accounts,
+                    ReportSettings.Receivers,
+                    ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency,
+                    ReportSettings.ReportFrequency,
+                    ReportSettings.Tags
+                )
+
+                ReportClassType.ExpenseCategory -> listOf(
+                    ReportSettings.ExpenseCategories,
+                    ReportSettings.SplitCategories,
+                    ReportSettings.Dates,
+                    ReportSettings.Accounts,
+                    ReportSettings.Receivers,
+                    ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency,
+                    ReportSettings.ReportFrequency,
+                    ReportSettings.Tags
+                )
+
+                ReportClassType.DynamicsInCategories -> listOf(
+                    ReportSettings.SeveralCategories,
+                    ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+                    ReportSettings.Receivers, ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
+
+                ReportClassType.DailyExpenses -> listOf(
+                    ReportSettings.Dates, ReportSettings.ReportFrequency, ReportSettings.Accounts,
+                    ReportSettings.Receivers, ReportSettings.Categories, ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus, ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
+
+                ReportClassType.Receivers -> listOf(
+                    ReportSettings.AtLeastOneReceiver,
+                    ReportSettings.Dates,
+                    ReportSettings.Accounts,
+                    ReportSettings.Categories,
+                    ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency,
+                    ReportSettings.Tags
+                )
+
+                ReportClassType.Tags -> listOf(
+                    ReportSettings.Dates,
+                    ReportSettings.ReportFrequency,
+                    ReportSettings.AtLeastOneTag,
+                    ReportSettings.Accounts,
+                    ReportSettings.Receivers,
+                    ReportSettings.Categories,
+                    ReportSettings.Projects,
+                    ReportSettings.TransactionConfirmStatus,
+                    ReportSettings.ReportCurrency
+                )
+
+                else -> emptyList()
+            }
+        }
+        .map { it.toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+
+    val allAccounts = database.accountRepo.all
+    val allCategories = database.categoryDao.getStructured()
+    val allProjects = database.projectDao.getStructured()
+    val allReceivers = database.receiverDao.all
+    val allCurrencies = database.currencyRepo.observeAll
+    val mainCurrency = database.currencyRepo.mainCurrency
+    val allTags = database.tagDao.allFlow()
+
+    private fun configurationSetter() = _configuration.filterNotNull().take(1)
+    private val _configurationGetter = _configuration.filterNotNull()
+        .flatMapLatest { c -> _changes.map { c } }
+
+    val dates =
+        combine(_configurationGetter, _calculator.filterNotNull()) { configuration, calculator ->
+            val dates = Array(2) { Date() }
+            configuration.getDateRange(dates, calculator.defaultDateRange)
+            dates
+        }.stateIn(viewModelScope, SharingStarted.Lazily, Array(2) { Date() })
+
+    fun setDates(dates: Array<Date>) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.setDates(dates)
+            }
+        }
+
+    val dateRange =
+        combine(_configurationGetter, _calculator.filterNotNull()) { configuration, calculator ->
+            configuration.getDateRange(calculator.defaultDateRange)
+        }.stateIn(viewModelScope, SharingStarted.Lazily, ReportDateRange.Months3)
+
+    fun setDateRange(range: ReportDateRange) =
+        viewModelScope.launch {
+            configurationSetter()
+                .zip(_calculator.filterNotNull().take(1)) { configuration, calculator ->
+                    configuration.setDateRange(range, calculator.defaultDateRange)
+                }.collect {}
+        }
+
+    val selectedAccounts = _configurationGetter.map { it.accounts }
+
+    fun setAccounts(value: List<UUID>?) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.accounts = value
+            }
+        }
+
+    val categories = _configurationGetter.map { it.categories }
+    val severalCategories = _configurationGetter
+        .map { it.categories }
+        .map { list -> list ?: database.categoryDao.getTopFrequentCategories(5).map { it.id } }
+    val considerEmptyCategory = _configurationGetter.map { it.considerEmptyCategory() }
+
+    fun setCategories(value: List<UUID>?) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.categories = value
+            }
+        }
+
+    fun setConsiderEmptyCategory(value: Boolean) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.setConsiderEmptyCategory(value)
+            }
+        }
+
+    val projects = _configurationGetter.map { it.projects }
+    val considerEmptyProject = _configurationGetter.map { it.considerEmptyProject() }
+
+    fun setProjects(value: List<UUID>?) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.projects = value
+            }
+        }
+
+    fun setConsiderEmptyProject(value: Boolean) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.setConsiderEmptyProject(value)
+            }
+        }
+
+
+    val receivers = _configurationGetter.map { it.receivers }
+    val considerEmptyReceiver = _configurationGetter.map { it.considerEmptyReceiver() }
+
+    fun setReceivers(value: List<UUID>?) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.receivers = value
+            }
+        }
+
+    fun setConsiderEmptyReceiver(value: Boolean) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.setConsiderEmptyReceiver(value)
+            }
+        }
+
+    val confirmationStatus = _configurationGetter.map { it.confirmation() }
+
+    fun setConfirmationStatus(value: ConfirmStatus) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.setConfirmStatus(value)
+            }
+        }
+
+    val currency = _configurationGetter.map {
+        val currencyId = it.currencyId
+        if (currencyId.isNotEmpty())
+            database.currencyDao[currencyId]
+        else
+            database.currencyDao.main()
+    }
+
+    fun setCurrencyId(value: UUID) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.currencyId = value
+            }
+        }
+
+    val frequency = _configurationGetter
+        .map { it.reportFrequency(ReportFrequency.Month) }
+        .stateIn(viewModelScope, SharingStarted.Lazily, ReportFrequency.Month)
+    val customYearDate = _configurationGetter
+        .map { it.yearStartMonth.atStartOfMonth() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, LocalDate.now())
+
+    fun setReportFrequency(value: ReportFrequency) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.setReportFrequency(value)
+            }
+        }
+
+    fun setCustomYearDate(value: LocalDate) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.yearStartMonth = value.yearMonth
+            }
+        }
+
+    val splitCategories = _configurationGetter
+        .map { it.splitCategories() }
+
+    fun setSplitCategories(value: Boolean) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.setSplitCategories(value)
+            }
+        }
+
+    val includeSubcategories = _configurationGetter
+        .map { it.includeSubcategories() }
+
+    fun setIncludeSubcategories(value: Boolean) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.setIncludeSubcategories(value)
+            }
+        }
+
+    val splitProjects = _configurationGetter
+        .map { it.splitCategories() }
+
+    fun setSplitProjects(value: Boolean) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.setSplitProjects(value)
+            }
+        }
+
+    val tags = _configurationGetter
+        .map { it.tags }
+    val withoutTags = _configurationGetter
+        .map { it.withoutTags() }
+
+    fun setTags(value: List<UUID>?) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.tags = value
+            }
+        }
+
+    fun setWithoutTags(value: Boolean) =
+        viewModelScope.launch {
+            configurationSetter().collect {
+                it.setWithoutTags(value)
+            }
+        }
+}

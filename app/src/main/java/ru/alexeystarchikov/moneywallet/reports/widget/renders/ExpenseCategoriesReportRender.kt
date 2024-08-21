@@ -1,0 +1,62 @@
+package ru.alexeystarchikov.moneywallet.reports.widget.renders
+
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import com.github.mikephil.charting.utils.ColorTemplate
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import java.math.BigDecimal
+import java.math.MathContext
+import java.util.*
+import kotlin.math.min
+
+class ExpenseCategoriesReportRender : PieChartRenderInterface {
+    override fun renderPieChart(chartItems: List<ChartItem>, canvas: Canvas) {
+        val colors = ArrayList<Int>()
+        for (c in ColorTemplate.VORDIPLOM_COLORS) colors.add(c)
+        for (c in ColorTemplate.JOYFUL_COLORS) colors.add(c)
+        for (c in ColorTemplate.COLORFUL_COLORS) colors.add(c)
+        for (c in ColorTemplate.LIBERTY_COLORS) colors.add(c)
+        for (c in ColorTemplate.PASTEL_COLORS) colors.add(c)
+        val imageWidth = canvas.width
+        val imageHeight = canvas.height
+        var sum = BigDecimal.ZERO
+        for (i in chartItems.indices) {
+            sum = sum.add(chartItems[i].Value.abs())
+        }
+        if (sum.compareTo(BigDecimal.ZERO) == 0) return
+        val fillPaint = Paint()
+        fillPaint.style = Paint.Style.FILL
+        val strokePaint = Paint()
+        strokePaint.style = Paint.Style.STROKE
+        strokePaint.strokeWidth = 1f
+        var count = 0
+        val diameter = min(imageWidth, imageHeight).toFloat()
+        val left = (imageWidth - diameter) / 2f
+        val top = (imageHeight - diameter) / 2f
+        var total = BigDecimal.ZERO
+        for (chartItem in chartItems) {
+            fillPaint.color = colors[count % colors.size]
+            fillPaint.alpha = 150
+            strokePaint.color = colors[count % colors.size]
+            var startAngle = -90 + total.divide(sum, MathContext.DECIMAL128).toFloat() * 360f
+            var angle = chartItem.Value.abs().divide(sum, MathContext.DECIMAL128).toFloat() * 360f
+            var rect = RectF(left, top, left + diameter, top + diameter)
+            canvas.drawArc(rect, startAngle, angle, true, fillPaint)
+            canvas.drawArc(rect, startAngle, angle, true, strokePaint)
+            total = total.add(chartItem.Value.abs())
+            if (++count > 5) {
+                if (count < chartItems.size) {
+                    fillPaint.color = colors[count % colors.size]
+                    strokePaint.color = colors[count % colors.size]
+                    startAngle = -90 + total.divide(sum, MathContext.DECIMAL128).toFloat() * 360f
+                    angle = sum.subtract(total).divide(sum, MathContext.DECIMAL128).toFloat() * 360f
+                    rect = RectF(left, top, left + diameter, top + diameter)
+                    canvas.drawArc(rect, startAngle, angle, true, fillPaint)
+                    canvas.drawArc(rect, startAngle, angle, true, strokePaint)
+                }
+                break
+            }
+        }
+    }
+}

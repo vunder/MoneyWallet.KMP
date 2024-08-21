@@ -31,7 +31,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -50,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.ScheduledTransactionHistoryActivity
 import java.util.Date
 import java.util.UUID
 
@@ -63,13 +61,13 @@ fun ScheduleContent(
     onEditSchedule: (UUID) -> Unit,
     onEditAndExecuteSchedule: (UUID) -> Unit,
     onDuplicateSchedule: (UUID) -> Unit,
+    onScheduleHistory: (UUID) -> Unit,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
     postponeSchedule: (UUID, Date) -> Unit,
     deleteSchedule: (UUID) -> Unit
 ) {
-    val localContext = LocalContext.current
     var noAccountsDialog by remember { mutableStateOf(false) }
     if (noAccountsDialog) {
         NoAccountsDialog { noAccountsDialog = false }
@@ -239,12 +237,7 @@ fun ScheduleContent(
                     icon = Icons.AutoMirrored.Default.List,
                     text = stringResource(id = R.string.schedule_show_history),
                     onClick = {
-                        localContext.startActivity(
-                            ScheduledTransactionHistoryActivity.newIntent(
-                                localContext,
-                                contextMenuSchedule.id
-                            )
-                        )
+                        onScheduleHistory(contextMenuSchedule.id)
                         contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
@@ -308,6 +301,7 @@ private fun PreviewScheduleContentScreen() {
             onEditSchedule = {},
             onEditAndExecuteSchedule = {},
             onDuplicateSchedule = {},
+            onScheduleHistory = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},
             skipSchedule = {},

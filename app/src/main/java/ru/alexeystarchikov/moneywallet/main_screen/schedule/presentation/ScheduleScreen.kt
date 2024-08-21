@@ -12,7 +12,8 @@ fun ScheduleScreen(
     onAddSchedule: () -> Unit,
     onEditSchedule: (UUID) -> Unit,
     onEditAndExecuteSchedule: (UUID) -> Unit,
-    onDuplicateSchedule: (UUID) -> Unit
+    onDuplicateSchedule: (UUID) -> Unit,
+    onScheduleHistory: (UUID) -> Unit
 ) {
     val schedules by viewModel.scheduleGroups.collectAsState()
 
@@ -23,6 +24,7 @@ fun ScheduleScreen(
         onEditSchedule = onEditSchedule,
         onEditAndExecuteSchedule = onEditAndExecuteSchedule,
         onDuplicateSchedule = onDuplicateSchedule,
+        onScheduleHistory = onScheduleHistory,
         needAskScheduleExecution = viewModel::needAskScheduleExecution,
         executeSchedule = viewModel::execute,
         skipSchedule = viewModel::skip,
