@@ -1,6 +1,7 @@
+Minor dark theme improvements
+Minor fixes in reports
 Fixed exception while configuring csv import
 Fixed scheduled transaction duplication
-Minor dark theme improvements
 Fixed budget removal
 Fixed issue with uploading database backup to OneDrive
 Improved app stability in some cases
