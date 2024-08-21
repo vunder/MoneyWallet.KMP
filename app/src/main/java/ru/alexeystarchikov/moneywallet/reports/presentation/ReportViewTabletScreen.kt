@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.reports.presentation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -12,7 +13,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.SupportingPaneScaffold
+import androidx.compose.material3.adaptive.layout.SupportingPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation.rememberSupportingPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,15 +23,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.zip
-import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
-import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
@@ -40,6 +42,8 @@ fun ReportViewTabletScreen(
     onGoBack: () -> Unit
 ) {
     val newReportDialogOpened = remember { mutableStateOf(false) }
+    val navigator = rememberSupportingPaneScaffoldNavigator()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -49,7 +53,12 @@ fun ReportViewTabletScreen(
                     Text(text = title.value, maxLines = 1)
                 },
                 navigationIcon = {
-                    IconButton(onClick = onGoBack) {
+                    IconButton(onClick = {
+                        if (navigator.canNavigateBack())
+                            navigator.navigateBack()
+                        else
+                            onGoBack()
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
                     }
                 },
@@ -83,13 +92,9 @@ fun ReportViewTabletScreen(
             )
         }
 
-        val navigator = rememberSupportingPaneScaffoldNavigator()
-
         BackHandler(navigator.canNavigateBack()) {
             navigator.navigateBack()
         }
-
-        val currentView = rememberSaveable { mutableStateOf<ReportViewPresenter>(ReportViewPresenter.LineChartView) }
 
         SupportingPaneScaffold(
             modifier = Modifier
@@ -98,23 +103,18 @@ fun ReportViewTabletScreen(
             directive = navigator.scaffoldDirective,
             value = navigator.scaffoldValue,
             mainPane = {
-                ReportViewScreen(
-                    modifier = Modifier.fillMaxSize(),
-                    viewModel = reportViewModel,
-                    onReportTransactionsClick = {},
-                    onReportViewPresenter = { currentView.value = it }
-                )
+                AnimatedPane(modifier = Modifier.safeContentPadding()) {
+                    ReportViewScreen(
+                        modifier = Modifier.fillMaxSize(),
+                        viewModel = reportViewModel,
+                        onReportTransactionsClick = {
+                            navigator.navigateTo(SupportingPaneScaffoldRole.Extra)
+                        }
+                    )
+                }
             },
             supportingPane = {
-                if (currentView.value == ReportViewPresenter.ListItemsView) {
-                    val transactions = reportViewModel.transactions.collectAsLazyPagingItems()
-
-                    ReportTransactionsScreen(
-                        modifier = Modifier.fillMaxSize(),
-                        transactions = transactions,
-                        onClick = onTransactionClick
-                    )
-                } else {
+                AnimatedPane(modifier = Modifier.safeContentPadding()) {
                     val vm = hiltViewModel<ReportSettingsViewModel>()
 
                     LaunchedEffect(Unit) {
@@ -128,6 +128,17 @@ fun ReportViewTabletScreen(
                     ReportSettingsScreen(
                         modifier = Modifier.fillMaxSize(),
                         viewModel = vm
+                    )
+                }
+            },
+            extraPane = {
+                AnimatedPane(modifier = Modifier.safeContentPadding()) {
+                    val transactions = reportViewModel.transactions.collectAsLazyPagingItems()
+
+                    ReportTransactionsScreen(
+                        modifier = Modifier.fillMaxSize(),
+                        transactions = transactions,
+                        onClick = onTransactionClick
                     )
                 }
             }

@@ -33,8 +33,7 @@ import java.util.UUID
 fun ReportViewScreen(
     modifier: Modifier = Modifier,
     viewModel: ReportDetailsViewModel,
-    onReportTransactionsClick: (UUID) -> Unit,
-    onReportViewPresenter: (ReportViewPresenter) -> Unit = {},
+    onReportTransactionsClick: (UUID) -> Unit
 ) {
     val availableViews by viewModel.availableViews.collectAsState()
     val reportType by viewModel.reportType.collectAsState()
@@ -46,7 +45,6 @@ fun ReportViewScreen(
             availableViews.lineView -> ReportViewPresenter.ListItemsView
             else -> ReportViewPresenter.LineChartView
         }
-        onReportViewPresenter(viewPresenter)
         mutableStateOf(viewPresenter)
     }
 
@@ -64,10 +62,7 @@ fun ReportViewScreen(
                         },
                         label = { Text(stringResource(id = R.string.report_view_line)) },
                         selected = reportViewPresenter == ReportViewPresenter.LineChartView,
-                        onClick = {
-                            reportViewPresenter = ReportViewPresenter.LineChartView
-                            onReportViewPresenter(reportViewPresenter)
-                        }
+                        onClick = { reportViewPresenter = ReportViewPresenter.LineChartView }
                     )
                 if (availableViews.barView)
                     NavigationBarItem(
@@ -79,10 +74,7 @@ fun ReportViewScreen(
                         },
                         label = { Text(stringResource(id = R.string.report_view_bar)) },
                         selected = reportViewPresenter == ReportViewPresenter.BarChartView,
-                        onClick = {
-                            reportViewPresenter = ReportViewPresenter.BarChartView
-                            onReportViewPresenter(reportViewPresenter)
-                        }
+                        onClick = { reportViewPresenter = ReportViewPresenter.BarChartView }
                     )
                 if (availableViews.pieView)
                     NavigationBarItem(
@@ -94,10 +86,7 @@ fun ReportViewScreen(
                         },
                         label = { Text(stringResource(id = R.string.report_view_pie)) },
                         selected = reportViewPresenter == ReportViewPresenter.PieChartView,
-                        onClick = {
-                            reportViewPresenter = ReportViewPresenter.PieChartView
-                            onReportViewPresenter(reportViewPresenter)
-                        }
+                        onClick = { reportViewPresenter = ReportViewPresenter.PieChartView }
                     )
                 if (availableViews.listView)
                     NavigationBarItem(
@@ -109,10 +98,7 @@ fun ReportViewScreen(
                         },
                         label = { Text(stringResource(id = R.string.report_view_list)) },
                         selected = reportViewPresenter == ReportViewPresenter.ListItemsView,
-                        onClick = {
-                            reportViewPresenter = ReportViewPresenter.ListItemsView
-                            onReportViewPresenter(reportViewPresenter)
-                        }
+                        onClick = { reportViewPresenter = ReportViewPresenter.ListItemsView }
                     )
             }
         }
