@@ -29,7 +29,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -625,15 +624,17 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             ) != PackageManager.PERMISSION_GRANTED
         ) return
 
-        val activityIntent =
-            TransactionActivity.newScheduledIntent(applicationContext, transaction.id)
+        val browserIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.editSchedule(transaction.id)}")
+        ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
         val contentIntent = PendingIntent.getActivity(
             applicationContext,
             transaction.id.hashCode(),
-            activityIntent,
+            browserIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
