@@ -16,11 +16,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.AccountSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.CategoriesSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ProjectsSelectDialog
-import ru.alexeystarchikov.moneywallet.Reports.presentation.settings.ReceiversSelectDialog
+import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.reports.presentation.settings.AccountSelectDialog
+import ru.alexeystarchikov.moneywallet.reports.presentation.settings.CategoriesSelectDialog
+import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ProjectsSelectDialog
+import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty

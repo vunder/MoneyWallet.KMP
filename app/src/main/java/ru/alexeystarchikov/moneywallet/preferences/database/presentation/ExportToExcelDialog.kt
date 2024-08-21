@@ -30,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.Reports.useCases.toDateWithoutTime
+import ru.alexeystarchikov.moneywallet.reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.CheckboxRow
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountFieldComponent

@@ -4,8 +4,7 @@ import android.content.SharedPreferences
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.*
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import java.text.DateFormat
 import java.util.*
 

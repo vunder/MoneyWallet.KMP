@@ -6,8 +6,8 @@ import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidget
-import ru.alexeystarchikov.moneywallet.Reports.widget.ReportWidgetConfigureActivity
+import ru.alexeystarchikov.moneywallet.reports.widget.ReportWidget
+import ru.alexeystarchikov.moneywallet.reports.widget.ReportWidgetConfigureActivity
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker

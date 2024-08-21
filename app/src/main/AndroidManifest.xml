@@ -72,7 +72,7 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
-        <activity android:name=".Reports.widget.ReportWidgetConfigureActivity"
+        <activity android:name=".reports.widget.ReportWidgetConfigureActivity"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
@@ -128,7 +128,7 @@
                 android:resource="@xml/accounts_list_widget_info" />
         </receiver>
         <receiver
-            android:name=".Reports.widget.ReportWidgetReceiver"
+            android:name=".reports.widget.ReportWidgetReceiver"
             android:label="@string/widget_report_label"
             android:exported="true">
             <intent-filter>

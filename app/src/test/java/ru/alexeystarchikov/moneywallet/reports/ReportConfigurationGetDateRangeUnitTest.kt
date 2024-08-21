@@ -6,8 +6,7 @@ import io.mockk.mockk
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import ru.alexeystarchikov.moneywallet.Reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.Reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 
 class ReportConfigurationGetDateRangeUnitTest {
     private lateinit var mPreferences: SharedPreferences
