@@ -6,25 +6,19 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import androidx.annotation.RequiresApi
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.TransactionActivity
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
-import java.util.*
+import java.util.UUID
 
 object ShortcutsHelper {
     const val ID = "shortcut_ID"
-    private const val SHORT_TITLE = "short_title"
-    private const val LONG_TITLE = "long_title"
     private const val HAS_INFO = "shortcut_info"
     private const val CONFIRM = "extra_confirm"
     private const val CATEGORY = "extra_category"
@@ -34,16 +28,13 @@ object ShortcutsHelper {
     private const val AMOUNT = "extra_amount"
     private const val ACCOUNT = "extra_account"
     private const val TAGS = "extra_tags"
-    private const val USE_UUID = "use_uuid"
     private const val CONTACT = "extra_contact"
 
-    @RequiresApi(api = Build.VERSION_CODES.N_MR1)
     fun removeQrCodeScanShortcut(context: Context) {
         val shortcutManager = context.getSystemService(ShortcutManager::class.java)
         shortcutManager.removeDynamicShortcuts(listOf("qrcode_scan"))
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.N_MR1)
     fun installQrCodeScanShortcut(context: Context) {
         val shortcutManager = context.getSystemService(ShortcutManager::class.java)
         if (shortcutManager.dynamicShortcuts.find { it.id == "qrcode_scan" } != null)
@@ -68,32 +59,9 @@ object ShortcutsHelper {
         shortcutManager?.addDynamicShortcuts(listOf(shortcutInfo))
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.N_MR1)
-    fun transactionToShortcut(
-        context: Context,
-        id: String,
-        shortText: String,
-        longText: String,
-        transaction: Transaction,
-        tags: List<String?>?
-    ): ShortcutInfo {
-        val intent = Intent(Intent.ACTION_VIEW)
-            .setPackage(BuildConfig.APPLICATION_ID)
-            .setClass(context, TransactionActivity::class.java)
-        setData(intent, transaction, tags)
-        intent.putExtra(ID, id)
-        return ShortcutInfo.Builder(context, id)
-            .setShortLabel(shortText)
-            .setLongLabel(longText)
-            .setIcon(Icon.createWithResource(context, R.drawable.ic_add_shortcut_24dp))
-            .setIntent(intent)
-            .build()
-    }
-
     fun setData(intent: Intent, transaction: Transaction, tags: List<String?>?) {
         intent
             .putExtra(HAS_INFO, true)
-            .putExtra(USE_UUID, true)
             .putExtra(CONFIRM, transaction.isConfirmed)
         if (transaction.categoryId != null) intent.putUUID(CATEGORY, transaction.categoryId!!)
         if (transaction.receiverId != null) intent.putUUID(RECEIVER, transaction.receiverId!!)
@@ -106,45 +74,6 @@ object ShortcutsHelper {
         if (!transaction.contact.isNullOrEmpty())
             intent.putExtra(CONTACT, transaction.contact)
     }
-
-    fun bundleToTransaction(bundle: Bundle, database: MoneyWalletDatabase): Transaction =
-        Transaction().apply {
-            val useUUID = useUUID(bundle)
-            isConfirmed = bundle.getBoolean(CONFIRM, false)
-            if (bundle.containsKey(CATEGORY)) {
-                categoryId = if (useUUID) {
-                    bundle.getUUID(CATEGORY)
-                } else {
-                    val id = bundle.getInt(CATEGORY)
-                    database.idReferenceDao.get("Category", id)
-                }
-            }
-            if (bundle.containsKey(RECEIVER)) {
-                receiverId = if (useUUID) {
-                    bundle.getUUID(RECEIVER)
-                } else {
-                    val id = bundle.getInt(RECEIVER)
-                    database.idReferenceDao.get("Receiver", id)
-                }
-            }
-            if (bundle.containsKey(PROJECT)) {
-                projectId = if (useUUID) {
-                    bundle.getUUID(PROJECT)
-                } else {
-                    val id = bundle.getInt(PROJECT)
-                    database.idReferenceDao.get("Project", id)
-                }
-            }
-            memo = bundle.getString(MEMO)
-            amount = BigDecimal.valueOf(bundle.getDouble(AMOUNT))
-            accountId = if (useUUID) {
-                bundle.getUUID(ACCOUNT)
-            } else {
-                val id = bundle.getInt(ACCOUNT)
-                database.idReferenceDao.get("Account", id) ?: emptyGuid()
-            }
-            contact = bundle.getString(CONTACT, null)
-        }
 
     fun migrateUUID(intent: Intent, database: MoneyWalletDatabase) {
         if (intent.hasExtra(ACCOUNT)) {
@@ -184,11 +113,6 @@ object ShortcutsHelper {
         }
     }
 
-    fun bundleToTags(bundle: Bundle): List<String> =
-        bundle.getStringArray(TAGS)?.toList() ?: emptyList()
-
-    private fun useUUID(bundle: Bundle): Boolean = bundle.getBoolean(USE_UUID, false)
-
     fun hasData(bundle: Bundle?): Boolean = bundle?.getBoolean(HAS_INFO, false) == true
 
     fun getId(bundle: Bundle): String = bundle.getString(ID, "")
@@ -196,14 +120,6 @@ object ShortcutsHelper {
     fun setId(bundle: Bundle, id: String) = bundle.putString(ID, id)
 
     fun setId(intent: Intent, id: String) = intent.putExtra(ID, id)
-
-    fun getShortTitle(bundle: Bundle): String = bundle.getString(SHORT_TITLE, "")
-
-    fun setShortTitle(intent: Intent, title: String) = intent.putExtra(SHORT_TITLE, title)
-
-    fun getLongTitle(bundle: Bundle): String = bundle.getString(LONG_TITLE, "")
-
-    fun setLongTitle(intent: Intent, title: String) = intent.putExtra(LONG_TITLE, title)
 
     fun getCategoryId(bundle: Bundle): UUID? =
         if (bundle.containsKey(CATEGORY)) bundle.getUUID(CATEGORY) else null

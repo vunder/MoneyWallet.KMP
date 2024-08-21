@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import android.annotation.SuppressLint
+import android.net.Uri
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,9 +58,9 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocat
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.BigDecimalNavType
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeDouble
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeLocalDate
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
@@ -130,14 +131,30 @@ fun NavGraphBuilder.transactionEditNavigation(
                 type = NavType.BoolType
                 defaultValue = false
             },
-            navArgument("atDate") {
-                type = NavTypeLocalDate()
+            navArgument("receiver") {
+                type = UUIDNavType()
+                defaultValue = null
                 nullable = true
-            }
+            },
+            navArgument("category") {
+                type = UUIDNavType()
+                defaultValue = null
+                nullable = true
+            },
+            navArgument("project") {
+                type = UUIDNavType()
+                defaultValue = null
+                nullable = true
+            },
+            navArgument("amount") {
+                type = BigDecimalNavType()
+                defaultValue = BigDecimal.ZERO
+                nullable = false
+            },
         )
     ) { backStackEntry ->
         val transactionId =
-            backStackEntry.arguments?.getString("transactionId")?.toUUID() ?: emptyGuid()
+            backStackEntry.arguments?.getString("transaction")?.toUUID() ?: emptyGuid()
         val schedule = backStackEntry.arguments?.getBoolean("schedule") ?: false
         val scheduleRegular = backStackEntry.arguments?.getBoolean("scheduleRegular") ?: false
         val editAndExecute = backStackEntry.arguments?.getBoolean("editAndExecute") ?: false
@@ -159,9 +176,44 @@ fun NavGraphBuilder.transactionEditNavigation(
             transactionEditViewModel.setId(transactionId)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
-            backStackEntry.arguments?.getSerializable("atDate", LocalDate::class.java)?.let {
-                transactionEditViewModel.setDate(it)
-                transactionEditViewModel.discardChanges()
+            if (backStackEntry.arguments?.containsKey("shortcutId") == true) {
+                (backStackEntry.arguments?.getSerializable("atDate") as? LocalDate)?.let {
+                    transactionEditViewModel.setDate(it)
+                    transactionEditViewModel.discardChanges()
+                }
+                (backStackEntry.arguments?.getSerializable("receiver") as? UUID)?.let {
+                    transactionEditViewModel.receiverId = it
+                    transactionEditViewModel.discardChanges()
+                }
+                (backStackEntry.arguments?.getSerializable("category") as? UUID)?.let {
+                    transactionEditViewModel.categoryId = it
+                    transactionEditViewModel.discardChanges()
+                }
+                (backStackEntry.arguments?.getSerializable("project") as? UUID)?.let {
+                    transactionEditViewModel.projectId = it
+                    transactionEditViewModel.discardChanges()
+                }
+                backStackEntry.arguments?.getString("memo")?.let {
+                    transactionEditViewModel.setMemo(Uri.decode(it))
+                    transactionEditViewModel.discardChanges()
+                }
+                backStackEntry.arguments?.getString("contact")?.let {
+                    transactionEditViewModel.setContact(Uri.decode(it))
+                    transactionEditViewModel.discardChanges()
+                }
+                (backStackEntry.arguments?.getSerializable("amount") as? BigDecimal)?.let {
+                    transactionEditViewModel.amount = it
+                    transactionEditViewModel.discardChanges()
+                }
+                (backStackEntry.arguments?.getSerializable("account") as? UUID)?.let {
+                    transactionEditViewModel.accountId = it
+                    transactionEditViewModel.discardChanges()
+                }
+                backStackEntry.arguments?.getString("tags")?.let {
+                    val tags = Uri.decode(it).split('|')
+                    tags.forEach { t -> transactionEditViewModel.addTag(t) }
+                    transactionEditViewModel.discardChanges()
+                }
             }
             backStackEntry.arguments?.getString("qr")?.let {
                 if (it.isNotBlank()) {
@@ -317,7 +369,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     navController.previousBackStackEntry?.savedStateHandle?.remove<Boolean>("changed")
 
                 if (force)
-                    // Force "back" to skip transaction changes back handler
+                // Force "back" to skip transaction changes back handler
                     navController.navigateUp()
                 else
                     (localContext as? ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()

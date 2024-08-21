@@ -8,13 +8,12 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.util.UUID
 
 sealed class TransactionEditScreen(val route: String) {
     data object EditorScreen : TransactionEditScreen("transaction-edit") {
         val routeTemplate =
-            "$route?transaction={transactionId}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}&scheduleRegular={scheduleRegular}&editAndExecute={editAndExecute}&atDate={atDate}"
+            "$route?transaction={transaction}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}&scheduleRegular={scheduleRegular}&editAndExecute={editAndExecute}&atDate={atDate}&receiver={receiver}&category={category}&project={project}&memo={memo}&contact={contact}&amount={amount}&tags={tags}"
 
         fun edit(transactionId: UUID) = buildString {
             append(route)
@@ -79,19 +78,20 @@ sealed class TransactionEditScreen(val route: String) {
                 val arguments = mutableListOf<String>()
                 arguments.add("shortcutId=$shortcutId")
                 if (transaction.receiverId != null)
-                    arguments.add("receiverId=${transaction.receiverId!!.asString()}")
+                    arguments.add("receiver=${transaction.receiverId!!.asString()}")
                 if (transaction.categoryId != null)
-                    arguments.add("categoryId=${transaction.categoryId!!.asString()}")
+                    arguments.add("category=${transaction.categoryId!!.asString()}")
                 if (transaction.projectId != null)
-                    arguments.add("projectId=${transaction.projectId!!.asString()}")
+                    arguments.add("project=${transaction.projectId!!.asString()}")
                 if (!transaction.memo.isNullOrBlank())
                     arguments.add("memo=${Uri.encode(transaction.memo)}")
-                arguments.add("amount=")
+                val amount = "${transaction.amount.unscaledValue()}|${transaction.amount.scale()}"
+                arguments.add("amount=$amount")
                 arguments.add("account=${transaction.accountId.asString()}")
                 if (!transaction.contact.isNullOrBlank())
                     arguments.add("contact=${Uri.encode(transaction.contact)}")
                 if (!tags.isNullOrEmpty()) {
-                    arguments.add("tags=${Uri.encode(tags.joinToString(","))}")
+                    arguments.add("tags=${Uri.encode(tags.joinToString("|"))}")
                 }
 
                 append(arguments.joinToString("&"))

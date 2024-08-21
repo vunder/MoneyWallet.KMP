@@ -169,6 +169,9 @@ class ShortcutsProviderImpl @Inject constructor(
             Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.fromShortcut(id, transaction, tags)}")
         ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
 
+        ShortcutsHelper.setData(browserIntent, transaction, tags)
+        browserIntent.putExtra(ShortcutsHelper.ID, id)
+
         return ShortcutInfo.Builder(context, id)
             .setShortLabel(shortText)
             .setLongLabel(longText)
