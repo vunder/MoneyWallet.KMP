@@ -326,7 +326,7 @@ class MainActivity : ComposableActivityBase() {
             MainNavigation(
                 navController = navController,
                 onGoBack = {
-                    if (!navController.popBackStack())
+                    if (!navController.navigateUp())
                         onBackPressedDispatcher.onBackPressed()
                 }
             )
