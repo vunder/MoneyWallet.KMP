@@ -277,19 +277,22 @@ class MainActivity : ComposableActivityBase() {
             crashReportsEventsReceiver.subscribe<CrashReportSendingNotification> {
                 snackbarHostState.showSnackbar(
                     message = this@MainActivity.getString(R.string.crash_before_sending),
-                    duration = SnackbarDuration.Short
+                    duration = SnackbarDuration.Short,
+                    withDismissAction = true
                 )
             }
             crashReportsEventsReceiver.subscribe<CrashReportSentNotification> {
                 snackbarHostState.showSnackbar(
                     message = this@MainActivity.getString(R.string.crash_sent_succeeded, it.id),
-                    duration = SnackbarDuration.Short
+                    duration = SnackbarDuration.Short,
+                    withDismissAction = true
                 )
             }
             crashReportsEventsReceiver.subscribe<CrashReportSendFailureNotification> {
                 snackbarHostState.showSnackbar(
                     message = this@MainActivity.getString(R.string.crash_sent_failed),
-                    duration = SnackbarDuration.Short
+                    duration = SnackbarDuration.Short,
+                    withDismissAction = true
                 )
             }
             onDispose {
