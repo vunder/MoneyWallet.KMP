@@ -1,9 +1,12 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import com.mimetis.dotmim.sync.UUIDSerializer
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.util.*
 
+@Serializable
 @Entity(
     tableName = "Project",
     indices = [
@@ -12,6 +15,7 @@ import java.util.*
     ]
 )
 data class Project(
+    @Serializable(with = UUIDSerializer::class)
     @PrimaryKey
     @ColumnInfo(name = "ProjectID")
     var id: UUID = emptyGuid(),
@@ -25,6 +29,7 @@ data class Project(
     @ColumnInfo(name = "Description")
     var description: String? = null,
 
+    @Serializable(with = UUIDSerializer::class)
     @ColumnInfo(name = "ParentProjectProjectID")
     var parentId: UUID? = null
 ) : SyncModel() {

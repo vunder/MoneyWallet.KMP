@@ -1,9 +1,16 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import com.mimetis.dotmim.sync.UUIDSerializer
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.*
+import java.util.UUID
 
+@Serializable
 @Entity(
     tableName = "TransactionLocation",
     indices = [
@@ -13,10 +20,12 @@ import java.util.*
 )
 @TypeConverters(LocationSourceEnumTypeConverter::class)
 data class TransactionLocation(
+    @Serializable(with = UUIDSerializer::class)
     @PrimaryKey
     @ColumnInfo(name = "TransactionLocationID")
     var id: UUID = emptyGuid(),
 
+    @Serializable(with = UUIDSerializer::class)
     @ColumnInfo(name = "ParentTransactionTransactionID")
     var transactionId: UUID = emptyGuid(),
 
@@ -37,13 +46,4 @@ data class TransactionLocation(
 
     @ColumnInfo(name = "Source", defaultValue = "0")
     var locationSource: LocationSourceEnum? = LocationSourceEnum.None
-) : SyncModel() {
-    fun assignData(source: TransactionLocation) {
-        latitude = source.latitude
-        longitude = source.longitude
-        altitude = source.altitude
-        accuracy = source.accuracy
-        altitudeAccuracy = source.altitudeAccuracy
-        locationSource = source.locationSource
-    }
-}
+) : SyncModel()

@@ -181,7 +181,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             transactionEditViewModel.setId(transactionId)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
-//            if (backStackEntry.arguments?.containsKey("shortcutId") == true) {
+            if (backStackEntry.arguments?.containsKey("shortcutId") == true) {
                 (backStackEntry.arguments?.getSerializable("atDate") as? LocalDate)?.let {
                     transactionEditViewModel.setDate(it)
                     transactionEditViewModel.discardChanges()
@@ -219,7 +219,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     tags.forEach { t -> transactionEditViewModel.addTag(t) }
                     transactionEditViewModel.discardChanges()
                 }
-//            }
+            }
             backStackEntry.arguments?.getString("qr")?.let {
                 if (it.isNotBlank()) {
                     Log.d("", "Receipt info within TransactionNavigation $it")

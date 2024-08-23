@@ -1,10 +1,14 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import com.mimetis.dotmim.sync.UUIDSerializer
+import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.BigDecimalSerializer
 import java.math.BigDecimal
 import java.util.*
 
+@Serializable
 @Entity(
     tableName = "Account",
     indices = [
@@ -14,6 +18,7 @@ import java.util.*
 )
 @TypeConverters(AccountTypeTypeConverter::class, BigDecimalTypeConverter::class)
 data class Account(
+    @Serializable(with = UUIDSerializer::class)
     @PrimaryKey
     @ColumnInfo(name = "AccountID")
     var id: UUID = emptyGuid(),
@@ -24,6 +29,7 @@ data class Account(
     @ColumnInfo(name = "Type")
     var type: AccountType = AccountType.Cash,
 
+    @Serializable(with = UUIDSerializer::class)
     @ColumnInfo(name = "CurrencyCurrencyID")
     var currencyId: UUID = emptyGuid(),
 
@@ -39,6 +45,7 @@ data class Account(
     @ColumnInfo(name = "AdditionalInfo")
     var additionalInfo: String? = null,
 
+    @Serializable(with = BigDecimalSerializer::class)
     @ColumnInfo(name = "Balance")
     var balance: BigDecimal? = null,
 
