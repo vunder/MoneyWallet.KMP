@@ -34,6 +34,7 @@ import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
+import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
@@ -43,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -357,10 +359,15 @@ open class App : Application(),
                 mSyncFlow.emit(Date().time)
                 if (it.dataTable == "Account") {
                     val account = it.model as Account
-                    val currency = mDatabase.currencyRepo.observeAll.first()
-                        .first { c -> c.id == account.currencyId }
-                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
-                    this.updateAccountWidget(account, currency)
+                    if (account.id.isEmpty() && account.currencyId.isEmpty()) {
+                        this.updateAllAccountWidgets()
+                    } else {
+                        mDatabase.currencyRepo.observeAll.first()
+                            .firstOrNull { c -> c.id == account.currencyId }?.let { currency ->
+                                currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                                updateAccountWidget(account, currency)
+                            }
+                    }
                 } else if (it.dataTable == "Transaction") {
                     TransactionsWidgetUpdateWorker.launchOnce(this)
                 }
