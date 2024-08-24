@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoService
@@ -36,13 +36,13 @@ import java.util.Calendar
 import java.util.Date
 import java.util.UUID
 
-class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest() {
+class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
     private lateinit var locationObserverMock: LocationObserver
     private lateinit var locationsFlow: MutableSharedFlow<Location>
     private lateinit var receiptInfoServiceMock: ReceiptInfoService
     private lateinit var memoProcessorMock: MemoProcessor
 
-    private val sut: TransactionEditViewModel1 get() = _sut as TransactionEditViewModel1
+    private val sut: TransactionEditViewModel get() = _sut as TransactionEditViewModel
 
     @BeforeEach
     override fun setup() {
@@ -60,7 +60,7 @@ class TransactionEditViewModel1UnitTest : TransactionEditViewModelBaseUnitTest()
 
         memoProcessorMock = mockk()
 
-        _sut = TransactionEditViewModel1(
+        _sut = TransactionEditViewModel(
             savedStateHandle,
             databaseMock,
             transactionPreferenceAccessorMock,

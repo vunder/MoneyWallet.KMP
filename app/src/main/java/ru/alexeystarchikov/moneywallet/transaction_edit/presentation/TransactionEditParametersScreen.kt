@@ -32,7 +32,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import java.time.LocalTime
 import java.time.ZoneId
 import java.util.Calendar
@@ -42,7 +42,7 @@ import java.util.Date
 @Composable
 fun TransactionEditParametersScreen(
     modifier: Modifier = Modifier,
-    viewModel: TransactionEditViewModel1,
+    viewModel: TransactionEditViewModel,
     onAmountChangeRequest: () -> Unit,
     onCategoryChangeRequest: () -> Unit,
     onReceiverChangeRequest: () -> Unit,

@@ -58,7 +58,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     contactsReader: SystemContactsProvider,
     receiptInfoServiceFactory: ReceiptInfoServiceFactory,
     memoProcessor: MemoProcessor
-) : TransactionEditViewModel1(
+) : TransactionEditViewModel(
     savedStateHandle,
     database,
     transactionPreferenceAccessor,

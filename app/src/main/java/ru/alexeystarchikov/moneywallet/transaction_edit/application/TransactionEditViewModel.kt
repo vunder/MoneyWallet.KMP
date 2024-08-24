@@ -76,7 +76,7 @@ import kotlin.math.min
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-open class TransactionEditViewModel1 @Inject constructor(
+open class TransactionEditViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     database: MoneyWalletDatabase,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
@@ -432,7 +432,7 @@ open class TransactionEditViewModel1 @Inject constructor(
             Transaction()
 
         transaction!!.apply {
-            date = this@TransactionEditViewModel1.date.value.value
+            date = this@TransactionEditViewModel.date.value.value
             receiverId = _receiverId.value
             amount = _amount.value
             accountId = _accountId.value

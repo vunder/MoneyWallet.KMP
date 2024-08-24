@@ -44,7 +44,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
@@ -53,7 +53,7 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionEditScreen(
-    viewModel: TransactionEditViewModel1,
+    viewModel: TransactionEditViewModel,
     scanViewModel: ScanQrCodeViewModel,
     onAmountChangeRequest: () -> Unit,
     onTransactionCategoryChangeRequest: () -> Unit,

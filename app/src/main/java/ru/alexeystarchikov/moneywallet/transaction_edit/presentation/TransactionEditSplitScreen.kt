@@ -11,13 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 
 @Composable
 fun TransactionEditSplitScreen(
     modifier: Modifier = Modifier,
-    viewModel: TransactionEditViewModel1,
+    viewModel: TransactionEditViewModel,
     onSplitClick: (SplitUiModel) -> Unit,
     onSplitDelete: (SplitUiModel) -> Unit,
     onSplitDuplicate: (SplitUiModel) -> Unit,

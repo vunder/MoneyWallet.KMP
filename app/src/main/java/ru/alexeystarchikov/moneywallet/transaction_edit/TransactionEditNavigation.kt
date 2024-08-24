@@ -57,7 +57,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTran
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocationViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel1
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.BigDecimalNavType
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeDouble
@@ -170,7 +170,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     scheduleRegularTransaction(transactionId)
             }
         else
-            hiltViewModel<TransactionEditViewModel1>(backStackEntry).apply {
+            hiltViewModel<TransactionEditViewModel>(backStackEntry).apply {
                 if (editAndExecute)
                     editAndExecuteSchedule(transactionId)
             }
@@ -691,7 +691,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val transactionEditViewModel = if (schedule)
             hiltViewModel<ScheduledTransactionEditViewModel>(entry)
         else
-            hiltViewModel<TransactionEditViewModel1>(entry)
+            hiltViewModel<TransactionEditViewModel>(entry)
 
         val categoryName = splitEditViewModel.categoryName.collectAsState()
         val projectName = splitEditViewModel.projectName.collectAsState()
@@ -915,7 +915,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val transactionEditViewModel = if (schedule)
             hiltViewModel<ScheduledTransactionEditViewModel>(entry)
         else
-            hiltViewModel<TransactionEditViewModel1>(entry)
+            hiltViewModel<TransactionEditViewModel>(entry)
 
         val sourceCode = viewModel.currencyCode().collectAsState()
         val destCode = viewModel.rateCode().collectAsState()
@@ -956,7 +956,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
     composable(route = TransactionEditScreen.TransactionImagesScreen.route) {
         val transactionEditViewModel =
-            hiltViewModel<TransactionEditViewModel1>(navController.previousBackStackEntry!!)
+            hiltViewModel<TransactionEditViewModel>(navController.previousBackStackEntry!!)
 
         TransactionImagesScreen(
             viewModel = transactionEditViewModel,
