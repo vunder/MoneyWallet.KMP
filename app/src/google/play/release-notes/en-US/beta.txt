@@ -4,4 +4,5 @@ Fixed exception while configuring csv import
 Fixed scheduled transaction duplication
 Fixed budget removal
 Fixed issue with uploading database backup to OneDrive
+Fixed schedule titles when item is right after daylight saving
 Improved app stability in some cases
