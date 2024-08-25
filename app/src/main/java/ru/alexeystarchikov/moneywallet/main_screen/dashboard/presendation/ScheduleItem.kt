@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -77,24 +78,24 @@ fun ScheduleItem(
     val days = remember(calendar, todayCalendar) {
         ChronoUnit.DAYS.between(todayCalendar, calendar).toInt()
     }
-    val title = when {
-        days < -2 ->
+    val title = when (item.overdueType) {
+        ScheduleOverdue.Overdue ->
             // %d days expired
             stringResource(id = R.string.notifications_schedule_reminder_days_ago, abs(days))
 
-        days == -2 ->
+        ScheduleOverdue.TheDayBeforeYesterday ->
             stringResource(id = R.string.notifications_schedule_reminder_day_before_yesterday)
 
-        days == -1 ->
+        ScheduleOverdue.Yesterday ->
             stringResource(id = R.string.notifications_schedule_reminder_yesterday)
 
-        days == 0 ->
+        ScheduleOverdue.Today ->
             stringResource(id = R.string.notifications_schedule_reminder_today)
 
-        days == 1 ->
+        ScheduleOverdue.Tomorrow ->
             stringResource(id = R.string.notifications_schedule_reminder_tomorrow)
 
-        days == 2 ->
+        ScheduleOverdue.TheDayAfterTomorrow ->
             stringResource(id = R.string.notifications_schedule_reminder_day_after_tomorrow)
 
         else ->

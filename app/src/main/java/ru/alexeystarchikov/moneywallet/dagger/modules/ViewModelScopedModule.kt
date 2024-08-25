@@ -8,9 +8,11 @@ import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
+import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.application.SystemContactsProviderImpl
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountUiModelFactoryImpl
@@ -46,4 +48,9 @@ class ViewModelScopedModule {
     @ViewModelScoped
     fun provideSystemContactsProvider(@ApplicationContext context: Context): SystemContactsProvider =
         SystemContactsProviderImpl(context)
+
+    @Provides
+    @ViewModelScoped
+    fun provideScheduleOverdueCalculator(): ScheduleOverdueCalculator =
+        ScheduleOverdueCalculatorImpl()
 }

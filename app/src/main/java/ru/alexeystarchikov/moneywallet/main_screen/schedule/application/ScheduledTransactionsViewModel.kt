@@ -21,6 +21,8 @@ import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
+import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
@@ -38,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotific
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.ZoneId
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -51,7 +54,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
-    private val memoProcessor: MemoProcessor
+    private val memoProcessor: MemoProcessor,
+    private val overdueCalculator: ScheduleOverdueCalculator
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<Int>(0)
     private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
@@ -75,16 +79,22 @@ class ScheduledTransactionsViewModel @Inject constructor(
                 null
         }
         val dayMonthProvider: ((Date) -> LocalDate) = {
-            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                time = it
-            }
-
-            LocalDate.of(
-                calendar[Calendar.YEAR],
-                calendar[Calendar.MONTH] + 1,
-                calendar[Calendar.DAY_OF_MONTH]
-            )
+            it.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
+//            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+//                time = it
+//            }
+//
+//            LocalDate.from(it)
+//
+//            LocalDate.of(
+//                calendar[Calendar.YEAR],
+//                calendar[Calendar.MONTH] + 1,
+//                calendar[Calendar.DAY_OF_MONTH]
+//            )
         }
+
+        val today = LocalDate.now()
+        val overdueProvider: ((LocalDate) -> ScheduleOverdue) = { overdueCalculator(today, it) }
 
         val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
@@ -100,6 +110,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
                 dayMonthProvider,
                 yearProvider,
                 dateProvider,
+                overdueProvider,
                 memoProcessor,
                 hasReceiver = hasReceiverField,
                 hasProject = hasProjectField,
@@ -217,7 +228,11 @@ class ScheduledTransactionsViewModel @Inject constructor(
         }
     }
 
-    fun postpone(transaction: ScheduledTransaction, otherTransaction: ScheduledTransaction?, date: Date) {
+    fun postpone(
+        transaction: ScheduledTransaction,
+        otherTransaction: ScheduledTransaction?,
+        date: Date
+    ) {
         //Postponing item
         val scheduledSplits =
             database.scheduledTransactionDao.getSplits(transaction.id)

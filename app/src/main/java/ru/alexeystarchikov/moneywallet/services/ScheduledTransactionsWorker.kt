@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
@@ -36,6 +35,10 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -65,7 +68,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
     private val notificationId = Random.nextInt()
 
     override fun canDoWork(lastWork: Work?): Boolean {
-        val hour = Calendar.getInstance(Locale.getDefault()).get(Calendar.HOUR_OF_DAY)
+        val hour = LocalDateTime.now().hour
         return hour in 8..22
     }
 
@@ -179,6 +182,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         ) // Shifting to two days ahead to get rid of time o day comparison
         val futureDate = calendar.time
 
+        val todayLocal = LocalDate.now()
+
         val schedules =
             database.scheduledTransactionDao.schedule.filter { it.nextPayDate.before(futureDate) }
         var expiredCount = 0
@@ -209,15 +214,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
             val currency =
                 database.currencyDao.getForAccount(schedule.accountId) ?: Currency.UNKNOWN
             //
-            val nextPayDateCalendar = Calendar.getInstance(Locale.getDefault()).apply {
-                time = schedule.nextPayDate
-                resetTime()
-            }
-            val todayCalendar = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
-            val days = TimeUnit.DAYS.convert(
-                nextPayDateCalendar.timeInMillis - todayCalendar.timeInMillis,
-                TimeUnit.MILLISECONDS
-            ).toInt()
+            val nextPayDate = schedule.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
+            val days = ChronoUnit.DAYS.between(todayLocal, nextPayDate).toInt()
             //
             val title = when {
                 days < -2 ->

@@ -27,7 +27,8 @@ data class ScheduleUiModel(
     val projectName: String? = null,
     val otherAccountName: String? = null,
     val otherAccountType: AccountType? = null,
-    val type: ScheduleType = ScheduleType.None
+    val type: ScheduleType = ScheduleType.None,
+    val overdueType: ScheduleOverdue = ScheduleOverdue.Today
 ) {
     companion object {
         val EMPTY = ScheduleUiModel()
@@ -38,6 +39,7 @@ data class ScheduleUiModel(
             dayMonthProvider: (Date) -> LocalDate,
             yearProvider: (LocalDate) -> Int?,
             dateProvider: (Date) -> String,
+            overdueProvider: (LocalDate) -> ScheduleOverdue,
             memoProcessor: MemoProcessor,
             hasReceiver: Boolean = true,
             hasProject: Boolean = true,
@@ -90,6 +92,7 @@ data class ScheduleUiModel(
                 otherAccountName = details.otherAccountName,
                 otherAccountType = details.otherAccountType,
                 type = details.transaction.type,
+                overdueType = overdueProvider(dayMonth)
             )
         }
 
@@ -98,6 +101,7 @@ data class ScheduleUiModel(
             dayMonthProvider: (Date) -> LocalDate,
             yearProvider: (LocalDate) -> Int?,
             dateProvider: (Date) -> String,
+            overdueProvider: (LocalDate) -> ScheduleOverdue,
             memoProcessor: MemoProcessor,
             hasReceiver: Boolean = true,
             hasProject: Boolean = true,
@@ -108,6 +112,7 @@ data class ScheduleUiModel(
             dayMonthProvider,
             yearProvider,
             dateProvider,
+            overdueProvider,
             memoProcessor,
             hasReceiver,
             hasProject,

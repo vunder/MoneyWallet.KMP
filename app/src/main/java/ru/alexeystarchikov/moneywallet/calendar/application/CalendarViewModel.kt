@@ -14,6 +14,8 @@ import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
+import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
@@ -33,7 +35,8 @@ class CalendarViewModel @Inject constructor(
     private val useCases: CalendarUseCases,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
-    private val memoProcessor: MemoProcessor
+    private val memoProcessor: MemoProcessor,
+    private val overdueCalculator: ScheduleOverdueCalculator
 ) : ViewModel() {
     private val _currentMonthFlow = MutableStateFlow(YearMonth.now())
     private val _currentDateFlow = MutableStateFlow(LocalDate.now())
@@ -80,9 +83,12 @@ class CalendarViewModel @Inject constructor(
                     database.scheduledTransactionDao
                         .getScheduleOnDate(date)
                         .map { list ->
+                            val today = LocalDate.now()
+                            val overdueProvider: ((LocalDate) -> ScheduleOverdue) = { overdueCalculator(today, it) }
+
                             list.map {
                                 it.currency.setPreserveDecimals(preserveDecimals)
-                                ScheduleUiModel.from(it, dayMonthProvider, yearProvider, dateProvider, memoProcessor)
+                                ScheduleUiModel.from(it, dayMonthProvider, yearProvider, dateProvider, overdueProvider, memoProcessor)
                             }
                         },
                     database.transactionDao
