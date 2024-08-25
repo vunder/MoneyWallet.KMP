@@ -31,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -40,12 +39,9 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.util.Calendar
+import java.time.temporal.ChronoUnit
 import java.util.Date
-import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlin.math.abs
-import kotlin.math.floor
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -56,22 +52,16 @@ fun ScheduleItem(
     onLingClick: () -> Unit
 ) {
     val calendar = remember(item.date.value) {
-        Calendar.getInstance(Locale.getDefault()).apply {
-            time = item.date.value
-            resetTime()
-        }
+        item.date.dayMonth
     }
     val highLightCalendar = remember {
-        Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+        LocalDate.now()
     }
     val highLightCalendar2 = remember(highLightCalendar) {
-        Calendar.getInstance(Locale.getDefault()).apply {
-            resetTime()
-            add(Calendar.DATE, 2)
-        }
+        LocalDate.now().plusDays(2)
     }
     val todayCalendar = remember {
-        Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+        LocalDate.now()
     }
 
     val highlightColor = remember(calendar, highLightCalendar) {
@@ -84,26 +74,8 @@ fun ScheduleItem(
         else
             Color.Transparent
     }
-//    val highlightColor = remember(calendar, highLightCalendar) {
-//        if (calendar < highLightCalendar)
-//            customColors.amountNegativeColor
-//        else if (calendar == highLightCalendar) {
-//            customColors.todayColor
-//        } else {
-//            highLightCalendar.add(Calendar.DATE, 2)
-//            if (calendar <= highLightCalendar)
-//                customColors.amountPositiveColor
-//            else
-//                Color.Transparent
-//        }
-//    }
     val days = remember(calendar, todayCalendar) {
-        floor(
-            TimeUnit.HOURS.convert(
-                calendar.timeInMillis - todayCalendar.timeInMillis + 1,
-                TimeUnit.MILLISECONDS
-            ) / 24.0
-        ).toInt()
+        ChronoUnit.DAYS.between(todayCalendar, calendar).toInt()
     }
     val title = when {
         days < -2 ->
