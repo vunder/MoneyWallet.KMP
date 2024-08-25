@@ -81,8 +81,10 @@ class TransactionsWatcherService(
         isTransfer: Boolean,
         negative: Boolean
     ) {
-        if (transaction!!.Amount!!.compareTo(BigDecimal.ZERO) == 0 ||
-            !database.accountDao.isConsidered(transaction.Account!!.id)
+        if (transaction?.Amount == null
+            || transaction.Account == null
+            || transaction.Amount!!.compareTo(BigDecimal.ZERO) == 0
+            || !database.accountDao.isConsidered(transaction.Account!!.id)
         ) {
             return
         }
