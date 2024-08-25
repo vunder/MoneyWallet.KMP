@@ -6,19 +6,19 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Drive(
     @SerialName("id")
-    var id: String,
+    var id: String = "",
 
     /**
      * The Drive Type.
      */
     @SerialName("driveType")
-    var driveType: String,
+    var driveType: String = "",
 
     /**
      * The Owner.
      */
     @SerialName("owner")
-    var owner: IdentitySet,
+    var owner: IdentitySet? = null,
 
     /**
      * The Quota.
