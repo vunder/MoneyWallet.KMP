@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import android.content.Context
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
@@ -152,17 +154,47 @@ class ReportEnumeratorImpl(
         }
     }
 
-    override fun getTitle(reportClassType: ReportClassType, configName: String?): String =
-        if (configName.isNullOrBlank() || configName == "Default") {
-            getStandardReports().first { it.reportType == reportClassType }.name
+    override fun getTitle(reportClassType: ReportClassType, configName: String?): String {
+        val reportDescriptor = if (configName.isNullOrBlank() || configName == "Default") {
+            getStandardReports().firstOrNull { it.reportType == reportClassType }
         } else {
-            getCustomReports().first { it.reportType == reportClassType && it.configName == configName }.name
+            getCustomReports().firstOrNull { it.reportType == reportClassType && it.configName == configName }
         }
 
-    override fun getDescription(reportClassType: ReportClassType, configName: String?): String =
-        if (configName.isNullOrBlank() || configName == "Default") {
-            getStandardReports().first { it.reportType == reportClassType }.description
-        } else {
-            getCustomReports().first { it.reportType == reportClassType && it.configName == configName }.description
+        return reportDescriptor?.name ?: run {
+            CrashesHelper.logError(
+                Throwable(),
+                "ReportEnumeratorImpl.getTitle",
+                mutableMapOf(
+                    "reportClassType" to reportClassType.name,
+                    "configName" to (configName ?: ""),
+                    "StandardReports" to Json.encodeToString(getStandardReports()),
+                    "CustomReports" to Json.encodeToString(getCustomReports())
+                )
+            )
+            "<not found>"
         }
+    }
+
+    override fun getDescription(reportClassType: ReportClassType, configName: String?): String {
+        val reportDescriptor = if (configName.isNullOrBlank() || configName == "Default") {
+            getStandardReports().firstOrNull { it.reportType == reportClassType }
+        } else {
+            getCustomReports().firstOrNull { it.reportType == reportClassType && it.configName == configName }
+        }
+
+        return reportDescriptor?.name ?: run {
+            CrashesHelper.logError(
+                Throwable(),
+                "ReportEnumeratorImpl.getDescription",
+                mutableMapOf(
+                    "reportClassType" to reportClassType.name,
+                    "configName" to (configName ?: ""),
+                    "StandardReports" to Json.encodeToString(getStandardReports()),
+                    "CustomReports" to Json.encodeToString(getCustomReports())
+                )
+            )
+            "<not found>"
+        }
+    }
 }
