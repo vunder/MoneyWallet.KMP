@@ -74,7 +74,7 @@ class AccountDetailsViewModel @Inject constructor(
     private val useCasesFactory: TransactionsUseCasesFactory,
     private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
-    private val _accountIdFlow = MutableStateFlow(emptyGuid())
+    private val _accountIdFlow = savedStateHandle.getStateFlow("accountId", emptyGuid())
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
     private val _interpolatedSearchPattern = _searchPattern.debounce(400).distinctUntilChanged()
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
@@ -297,10 +297,6 @@ class AccountDetailsViewModel @Inject constructor(
                 SharingStarted.Lazily,
                 applicationPrefsAccessor.transactionOperations
             )
-
-    fun setAccountId(accountId: UUID) {
-        _accountIdFlow.tryEmit(accountId)
-    }
 
     fun maskSelectedAsConfirmed() {
         useCasesFactory.getConfirmTransactionsUseCase()(selectedIds.value)

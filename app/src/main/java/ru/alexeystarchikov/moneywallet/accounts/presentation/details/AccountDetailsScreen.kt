@@ -103,9 +103,9 @@ fun AccountDetailsScreen(
     onNavigateBack: () -> Unit,
     onActionOverSelection: (ActionOverSelection) -> Unit,
     onMatchBalance: () -> Unit,
-    onProjection: () -> Unit,
+    onProjection: (UUID) -> Unit,
     onEdit: (UUID) -> Unit,
-    onDelete: (String) -> Unit
+    onDelete: (UUID, String) -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     val selectedState = remember { mutableStateListOf<UUID>() }
@@ -293,10 +293,10 @@ fun AccountDetailsScreen(
                         AccountDetailsMenu(
                             hasProjection = account.hasProjection,
                             onMatchBalance = onMatchBalance,
-                            onProjection = onProjection,
+                            onProjection = { onProjection(account.id) },
                             onEdit = { onEdit(account.id) },
                             onDetails = { accountDetails.value = account },
-                            onDelete = { onDelete(account.name) }
+                            onDelete = { onDelete(account.id, account.name) }
                         )
                     } else {
                         // When has selection

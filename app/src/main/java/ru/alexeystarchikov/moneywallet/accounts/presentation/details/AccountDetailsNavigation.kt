@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogC
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeCategoryDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeProjectDialog
@@ -67,14 +68,12 @@ fun NavGraphBuilder.accountDetailsNavigation(
 ) {
     composable(
         route = AccountDetailsScreen.Details.route + "/{accountId}",
-        deepLinks = listOf(navDeepLink { uriPattern = "mwapp://${AccountDetailsScreen.Details.route}/{accountId}" }),
-        arguments = listOf(navArgument("accountId") { type = NavType.StringType })
+        deepLinks = listOf(navDeepLink {
+            uriPattern = "mwapp://${AccountDetailsScreen.Details.route}/{accountId}"
+        }),
+        arguments = listOf(navArgument("accountId") { type = UUIDNavType() })
     ) { backStackEntry ->
-        val accountId = remember(backStackEntry) {
-            backStackEntry.arguments?.getString("accountId")?.toUUID() ?: emptyGuid()
-        }
         val viewModel = hiltViewModel<AccountDetailsViewModel>(backStackEntry)
-        viewModel.setAccountId(accountId)
         val selectedItems by viewModel.selectedIds.collectAsState()
 
         AccountDetailsScreen(
@@ -137,13 +136,11 @@ fun NavGraphBuilder.accountDetailsNavigation(
             },
             onMatchBalance = { navController.navigate(AccountDetailsScreen.MatchBalanceConfirmation.route) },
             onProjection = {
-                navController.navigate(AccountsScreen.AccountProjection.projection(accountId))
+                navController.navigate(AccountsScreen.AccountProjection.projection(it))
             },
             onEdit = { navController.navigate(AccountsScreen.AccountEdit.edit(it)) },
-            onDelete = { name ->
-                navController.navigate(
-                    AccountDetailsScreen.RemoveAccount.delete(accountId, name)
-                )
+            onDelete = { id, name ->
+                navController.navigate(AccountDetailsScreen.RemoveAccount.delete(id, name))
             }
         )
     }
