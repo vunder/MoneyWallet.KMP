@@ -324,7 +324,10 @@ class MainActivity : ComposableActivityBase() {
             LocalSubscriptionHelper provides subscriptionHelper,
             LocalSnackbarHostState provides snackbarHostState
         ) {
-            MainScreenBackHandler(preferenceAccessor)
+            val isRoot = remember { this.isTaskRoot }
+
+            if (isRoot)
+                MainScreenBackHandler(preferenceAccessor)
 
             MainNavigation(
                 navController = navController,
