@@ -179,7 +179,9 @@ class SynchronizationWorker @AssistedInject constructor(
         showSyncResults = preferenceAccessor.syncShowResults
         showWithResultsOnly = preferenceAccessor.autoSyncWifiOnly
 
-        if (ActivityCompat.checkSelfPermission(
+        val dontShowNotifications =
+            this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) || !showSyncResults
+        if (!dontShowNotifications && ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
