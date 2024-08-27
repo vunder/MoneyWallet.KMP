@@ -183,7 +183,7 @@ class ReportEnumeratorImpl(
             getCustomReports().firstOrNull { it.reportType == reportClassType && it.configName == configName }
         }
 
-        return reportDescriptor?.name ?: run {
+        return reportDescriptor?.description ?: run {
             CrashesHelper.logError(
                 Throwable(),
                 "ReportEnumeratorImpl.getDescription",
