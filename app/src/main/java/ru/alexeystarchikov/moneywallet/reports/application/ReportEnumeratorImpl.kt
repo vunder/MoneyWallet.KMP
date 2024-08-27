@@ -124,14 +124,14 @@ class ReportEnumeratorImpl(
         for (i in customReports.indices) {
             val p = customReports[i]
             preferences.edit()
-                .putString("Class$i", p.reportType.name)
+                .putString("Type$i", p.reportType.name)
                 .putString("Name$i", p.name)
                 .putString("Description$i", p.description)
                 .putString("ConfigName$i", p.configName)
                 .apply()
         }
         preferences.edit()
-            .remove("Class${customReports.size}")
+            .remove("Type${customReports.size}")
             .remove("Name${customReports.size}")
             .remove("Description${customReports.size}")
             .remove("ConfigName${customReports.size}")
