@@ -15,17 +15,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.OptionDao
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.models.Option
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.OptionDao
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Option
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
 import java.io.StringReader
 import java.math.BigDecimal
@@ -1563,57 +1562,6 @@ object PreferencesHelper {
         val entity = dao.find(name)
         if (entity != null) {
             dao.remove(entity)
-        }
-    }
-
-    fun reorderAccountList(
-        list: MutableList<Account>,
-        context: Context,
-        filterHidden: Boolean = true
-    ) {
-        if (list.isEmpty())
-            return
-        val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val orderValue = sharedPreferences.getString(ACCOUNTS_ORDER, "") ?: ""
-        if (orderValue.isNotBlank()) {
-            val itemsList = ArrayList(listOf(*orderValue.split(",".toRegex()).toTypedArray()))
-            if (itemsList.isNotEmpty()) {
-                var i = 0
-                var changed = false
-                while (i < itemsList.size) {
-                    val account = list.firstOrNull { it.id.asString() == itemsList[i] }
-                    if (account != null) {
-                        list.remove(account)
-                        list.add(i, account)
-                        ++i
-                    } else {
-                        itemsList.removeAt(i)
-                        changed = true
-                    }
-                }
-                if (changed) {
-                    sharedPreferences.edit {
-                        putString(
-                            ACCOUNTS_ORDER,
-                            itemsList.joinToString(",")
-                        )
-                    }
-                }
-            }
-        }
-        //Removing hidden accounts
-        if (filterHidden) {
-            val showClosedAccounts = sharedPreferences.getBoolean(SHOW_CLOSED_ACCOUNTS, true)
-            if (!showClosedAccounts) {
-                var i = 0
-                while (i < list.size) {
-                    if (!list[i].isOpen) {
-                        list.removeAt(i)
-                    } else {
-                        ++i
-                    }
-                }
-            }
         }
     }
 
