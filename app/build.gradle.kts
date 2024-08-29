@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.compose.compiler.gradle.ComposeFeatureFlag
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsKotlin)
@@ -16,7 +18,8 @@ plugins {
 }
 
 composeCompiler {
-    enableStrongSkippingMode.set(true)
+    featureFlags.add(ComposeFeatureFlag.StrongSkipping)
+//    enableStrongSkippingMode.set(true)
 }
 
 val taskName = gradle.startParameter.taskNames.toString()
