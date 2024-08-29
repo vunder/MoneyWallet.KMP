@@ -177,8 +177,10 @@ class TransactionsWatcherService(
         notification: TransactionNotification,
         negative: Boolean
     ) {
-        if (notification.Transaction!!.Amount!!.compareTo(BigDecimal.ZERO) == 0 ||
-            !notification.Transaction!!.Account!!.isConsiderBalance
+        if (notification.Transaction?.Amount == null
+            || notification.Transaction!!.Amount!!.compareTo(BigDecimal.ZERO) == 0
+            || notification.Transaction?.Account == null
+            || !notification.Transaction!!.Account!!.isConsiderBalance
         ) {
             return
         }

@@ -116,9 +116,15 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             arguments = listOf(navArgument("mode") { type = NavType.StringType })
         ) { backStackEntry ->
             val securityScreenEntry =
-                remember(backStackEntry) { navController.getBackStackEntry(PrefsScreen.SecurityScreen.route) }
+                remember(backStackEntry) {
+                    try {
+                        navController.getBackStackEntry(PrefsScreen.SecurityScreen.route)
+                    } catch (e: Throwable) {
+                        null
+                    }
+                }
             val securityPreferencesViewModel =
-                hiltViewModel<SecurityPreferencesViewModel>(securityScreenEntry)
+                hiltViewModel<SecurityPreferencesViewModel>(securityScreenEntry ?: backStackEntry)
 
             val mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: "")
             PreferenceScaffold(

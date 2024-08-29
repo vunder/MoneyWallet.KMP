@@ -29,7 +29,9 @@ object TransactionFactory {
             if (!numberText.isNullOrEmpty()) {
                 try {
                     number = numberText.toInt() + 1
+                    transaction.number = number.toString()
                 } catch (e: Throwable) {
+                    transaction.number = numberText
                     CrashesHelper.logError(
                         e,
                         "TransactionFactory.fromScheduledTransaction.numberText",
@@ -37,7 +39,6 @@ object TransactionFactory {
                     )
                 }
             }
-            transaction.number = number.toString()
         }
         if (!scheduledTransaction.memo.isNullOrBlank()) {
             transaction.memo = memoProcessor.processTemplates(
