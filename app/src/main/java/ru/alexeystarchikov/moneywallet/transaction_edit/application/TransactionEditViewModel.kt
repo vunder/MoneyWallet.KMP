@@ -362,12 +362,13 @@ open class TransactionEditViewModel @Inject constructor(
             val oldTransaction = database.transactionDao[id]
             if (oldTransaction!!.accountId != _accountId.value) {
                 //Changed transaction account
-                val oldAccount = database.accountDao[oldTransaction.accountId]
-                if (oldAccount!!.balance == null) {
-                    oldAccount.balance = database.accountDao.getBalance(oldAccount.id)
+                database.accountDao[oldTransaction.accountId]?.let { oldAccount ->
+                    if (oldAccount.balance == null) {
+                        oldAccount.balance = database.accountDao.getBalance(oldAccount.id)
+                    }
+                    oldAccount.balance = oldAccount.balance!!.subtract(oldTransaction.amount)
+                    database.accountDao.update(oldAccount)
                 }
-                oldAccount.balance = oldAccount.balance!!.subtract(oldTransaction.amount)
-                database.accountDao.update(oldAccount)
             } else {
                 //The same account
                 accountBalance = accountBalance.subtract(oldTransaction.amount)
