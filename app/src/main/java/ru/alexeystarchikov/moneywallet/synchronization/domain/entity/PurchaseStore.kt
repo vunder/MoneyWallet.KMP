@@ -1,19 +1,22 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import ru.alexeystarchikov.moneywallet.synchronization.data.EnumByNameSerializer
 
-class PurchaseStoreSerializer : EnumByNameSerializer<PurchaseStore>()
-
-@Serializable(with = PurchaseStoreSerializer::class)
+@Serializable
 enum class PurchaseStore {
+    @SerialName("Microsoft")
     Microsoft,
 
+    @SerialName("Google")
     Google,
 
+    @SerialName("Huawei")
     Huawei,
 
+    @SerialName("Developer")
     Developer,
 
+    @SerialName("Gift")
     Gift
 }
