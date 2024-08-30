@@ -18,5 +18,8 @@ enum class PurchaseStore {
     Developer,
 
     @SerialName("Gift")
-    Gift
+    Gift,
+
+    @SerialName("RuStore")
+    RuStore
 }
