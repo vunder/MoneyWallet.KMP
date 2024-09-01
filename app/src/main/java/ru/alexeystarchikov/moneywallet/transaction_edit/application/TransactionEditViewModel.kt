@@ -421,8 +421,8 @@ open class TransactionEditViewModel @Inject constructor(
             otherTransaction.categoryId = null
             otherTransaction.projectId = _projectId.value
             otherTransaction.isConfirmed = _confirmed.value
-            otherTransaction.memo = _memo.value.trim { it <= ' ' }.ifBlank { null }
-            otherTransaction.contact = _contact.value.ifBlank { null }
+            otherTransaction.memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
+            otherTransaction.contact = contactText.value.ifBlank { null }
             otherAccountBalance = otherAccountBalance?.add(otherTransaction.amount)
             database.accountDao.updateBalance(_otherAccountId.value!!, otherAccountBalance!!)
         }
@@ -440,9 +440,9 @@ open class TransactionEditViewModel @Inject constructor(
             categoryId = _categoryId.value
             projectId = _projectId.value
             isConfirmed = _confirmed.value
-            number = _number.value.ifBlank { null }
-            memo = _memo.value.trim { it <= ' ' }.ifBlank { null }
-            contact = _contact.value.ifBlank { null }
+            number = numberText.value.ifBlank { null }
+            memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
+            contact = contactText.value.ifBlank { null }
         }
         if (transaction.id.isNotEmpty()) {
             database.transactionDao.update(transaction)

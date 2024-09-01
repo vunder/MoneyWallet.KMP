@@ -258,9 +258,9 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         scheduledTransaction.categoryId = _categoryId.value
         scheduledTransaction.projectId = _projectId.value
         scheduledTransaction.isConfirmed = _confirmed.value
-        scheduledTransaction.number = _number.value.trim { it <= ' ' }.ifBlank { null }
-        scheduledTransaction.memo = _memo.value.trim { it <= ' ' }.ifBlank { null }
-        scheduledTransaction.contact = _contact.value.trim { it <= ' ' }.ifBlank { null }
+        scheduledTransaction.number = numberText.value.trim { it <= ' ' }.ifBlank { null }
+        scheduledTransaction.memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
+        scheduledTransaction.contact = contactText.value.trim { it <= ' ' }.ifBlank { null }
         if (_otherAccountId.value == null) {
             scheduledTransaction.otherTransactionId = null
         }
@@ -321,8 +321,8 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             otherScheduledTransaction.categoryId = null
             otherScheduledTransaction.projectId = _projectId.value
             otherScheduledTransaction.isConfirmed = _confirmed.value
-            otherScheduledTransaction.memo = _memo.value.trim { it <= ' ' }.ifBlank { null }
-            otherScheduledTransaction.contact = _contact.value.trim { it <= ' ' }.ifBlank { null }
+            otherScheduledTransaction.memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
+            otherScheduledTransaction.contact = contactText.value.trim { it <= ' ' }.ifBlank { null }
             // Saving other transaction
             if (otherScheduledTransaction.id.isNotEmpty()) {
                 database.scheduledTransactionDao.update(otherScheduledTransaction)

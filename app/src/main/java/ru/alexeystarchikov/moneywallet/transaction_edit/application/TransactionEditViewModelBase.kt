@@ -94,14 +94,14 @@ abstract class TransactionEditViewModelBase(
     protected val _receiverId = savedStateHandle.getStateFlow<UUID?>("receiver", null)
     protected val _projectId = savedStateHandle.getStateFlow<UUID?>("project", null)
     protected val _confirmed = savedStateHandle.getStateFlow("confirmed", false)
-    protected val _memo = savedStateHandle.getStateFlow("memo", "")
-    protected val _number = savedStateHandle.getStateFlow("number", "")
+    private val _memo = savedStateHandle.getStateFlow("memo", "")
+    private val _number = savedStateHandle.getStateFlow("number", "")
     private val _autoGenerateNumber = savedStateHandle.getStateFlow(
         "auto-generate-number",
         transactionPreferenceAccessor.generateTransactionNumber
     )
     private val _canReadContacts = savedStateHandle.getStateFlow("can-read-contacts", false)
-    protected val _contact = savedStateHandle.getStateFlow("contact", "")
+    private val _contact = savedStateHandle.getStateFlow("contact", "")
 
     protected val _splits = MutableStateFlow<List<SplitDataModel>>(emptyList())
     val splits = _splits
