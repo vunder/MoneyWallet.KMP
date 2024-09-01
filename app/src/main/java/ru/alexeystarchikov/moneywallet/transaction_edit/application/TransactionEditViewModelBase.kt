@@ -256,6 +256,8 @@ abstract class TransactionEditViewModelBase(
             viewModelScope.launch {
                 if (_autoGenerateNumber.first() && !editMode.first())
                     savedStateHandle["number"] = getNextNumber(value)
+                else
+                    savedStateHandle["number"] = ""
             }
             changed()
         }
