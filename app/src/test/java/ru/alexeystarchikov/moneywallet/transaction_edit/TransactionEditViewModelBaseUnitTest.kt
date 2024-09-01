@@ -7,9 +7,11 @@ import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
@@ -492,6 +494,43 @@ abstract class TransactionEditViewModelBaseUnitTest {
             _sut.otherAccountId = null
 
             Assertions.assertEquals(id, _sut.preferredProjectId)
+        }
+    }
+
+    @Nested
+    inner class AccountId {
+        @BeforeEach
+        fun setup() {
+            //
+        }
+
+        @Test
+        fun `should has number`() = runTest {
+            savedStateHandle["number"] = "abc"
+
+            val currentNumber = _sut.numberText.first()
+            Assertions.assertEquals("abc", currentNumber)
+        }
+
+        @Test
+        fun `should generate number`() = runTest {
+            savedStateHandle["auto-generate-number"] = true
+            every { transactionDaoMock.getLatestNumber(any<UUID>()) } returns "101"
+
+            _sut.accountId = UUID.randomUUID()
+
+            val currentNumber = _sut.numberText.first()
+            Assertions.assertEquals("102", currentNumber)
+        }
+
+        @Test
+        fun `should reset number when changing account`() = runTest {
+            _sut.setNumber("123")
+
+            _sut.accountId = UUID.randomUUID()
+
+            val currentNumber = _sut.numberText.first()
+            Assertions.assertEquals("", currentNumber)
         }
     }
 }
