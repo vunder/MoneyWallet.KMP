@@ -154,18 +154,24 @@ fun MapViewScreen(
         val heatMap = remember { mutableStateOf<HeatMap?>(null) }
         val markers = remember { mutableStateOf<Map<String, UUID>>(emptyMap()) }
 
-        LaunchedEffect(Unit) {
-            viewModel.location.collect {
-                Log.d("", "got location $it")
-                hMap.value?.moveCamera(
-                    CameraUpdateFactory.newLatLngZoom(
-                        LatLng(
-                            it.first,
-                            it.second
-                        ), 18f
+        val scrolledToLocation = rememberSaveable { mutableStateOf(false) }
+
+        if (!scrolledToLocation.value) {
+            LaunchedEffect(Unit) {
+                Log.d("", "LaunchedEffect to get location")
+                viewModel.location.collect {
+                    Log.d("", "got location $it")
+                    hMap.value?.moveCamera(
+                        CameraUpdateFactory.newLatLngZoom(
+                            LatLng(
+                                it.first,
+                                it.second
+                            ), 18f
+                        )
                     )
-                )
-                viewModel.gotLocation()
+                    viewModel.gotLocation()
+                    scrolledToLocation.value = true
+                }
             }
         }
 

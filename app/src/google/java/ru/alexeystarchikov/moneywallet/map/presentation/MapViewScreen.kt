@@ -171,18 +171,23 @@ fun MapViewScreen(
         }
 
         val cameraPositionState = rememberCameraPositionState()
+        val scrolledToLocation = rememberSaveable { mutableStateOf(false) }
 
-        LaunchedEffect(Unit) {
-            viewModel.location.collect {
-                Log.d("", "got location $it")
-                cameraPositionState.move(
-                    CameraUpdateFactory.newCameraPosition(
-                        CameraPosition.fromLatLngZoom(
-                            LatLng(it.first, it.second), 17f
+        if (!scrolledToLocation.value) {
+            LaunchedEffect(Unit) {
+                Log.d("", "LaunchedEffect to get location")
+                viewModel.location.collect {
+                    Log.d("", "got location $it")
+                    cameraPositionState.move(
+                        CameraUpdateFactory.newCameraPosition(
+                            CameraPosition.fromLatLngZoom(
+                                LatLng(it.first, it.second), 17f
+                            )
                         )
                     )
-                )
-                viewModel.gotLocation()
+                    viewModel.gotLocation()
+                    scrolledToLocation.value = true
+                }
             }
         }
 
@@ -233,13 +238,15 @@ fun MapViewScreen(
             } else {
                 val heatPoints = remember(points) { points.map { LatLng(it.lat, it.lon) } }
 
-                TileOverlay(
-                    tileProvider = HeatmapTileProvider.Builder()
-                        .radius(20)
-                        .maxIntensity(1.0)
-                        .data(heatPoints)
-                        .build()
-                )
+                if (heatPoints.isNotEmpty()) {
+                    TileOverlay(
+                        tileProvider = HeatmapTileProvider.Builder()
+                            .radius(20)
+                            .maxIntensity(1.0)
+                            .data(heatPoints)
+                            .build()
+                    )
+                }
             }
         }
     }
