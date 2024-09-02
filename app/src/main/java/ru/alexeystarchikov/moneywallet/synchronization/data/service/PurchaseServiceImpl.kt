@@ -3,11 +3,15 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 import android.util.Log
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Retrofit
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -92,7 +96,19 @@ class PurchaseServiceImpl : PurchaseService {
                     .removeHeader("AuthHeader")
                     .addHeader("Authorization", authHeader)
                     .build()
-                val response = chain.proceed(request)
+                val response = try {
+                    chain.proceed(request)
+                } catch (ex: Throwable) {
+                    CrashesHelper.logError(ex, "PurchaseServiceImpl.chain.process")
+                    return@addInterceptor Response.Builder()
+                        .code(200)
+                        .protocol(Protocol.HTTP_1_1)
+                        .message(ex.message ?: "")
+                        .request(request)
+                        .body(Json.encodeToString(DataResponse<LicenseStatusResponse>(false, "400", "Error while sending request: ${ex.message}", null)).toResponseBody())
+//                        .body("""{"succeed":false,"statusCode":"400","error":"Error while sending request: ${ex.message}"}""".toResponseBody())
+                        .build()
+                }
 //                val requestJson = request.readBodyString()
                 val responseJson = response.body?.readString() ?: ""
                 try {
