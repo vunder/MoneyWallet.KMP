@@ -254,7 +254,14 @@ class SynchronizationWorker @AssistedInject constructor(
         try {
             val licenseData = purchaseService.licenseStatus(authHeader)
             if (!licenseData.succeed || licenseData.data?.isValid == false) {
-                if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data!!.validity < Validity.Valid) {
+                if (licenseData.data == null) {
+                    licenseCheckErrorNotification(
+                        userId,
+                        licenseData.error ?: ""
+                    )
+                    finishWithError(wdb, work, "license", "license get error")
+                }
+                else if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data.validity < Validity.Valid) {
                     licenseErrorNotification(
                         userId,
                         licenseData.error ?: "",
@@ -1044,6 +1051,46 @@ class SynchronizationWorker @AssistedInject constructor(
                     purchasePendingIntent
                 )
             )
+            .addAction(
+                createNotificationAction(
+                    R.drawable.ic_support_black_24,
+                    R.string.prefs_sync_support_request,
+                    supportPendingIntent
+                )
+            )
+        notificationManager.notify(notificationId, builder.build())
+    }
+
+    private fun licenseCheckErrorNotification(userId: String, error: String) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationManager.cancel(notificationId)
+            return
+        }
+
+        // Create an Intent for the activity you want to start
+        val resultIntent = Intent(applicationContext, ActionReceiver::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra(ActionReceiver.SUPPORT_REQUEST_ID, "BackgroundSync")
+            putExtra("UserId", userId)
+            putExtra("Error", error)
+            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
+        }
+        // Get the PendingIntent containing the entire back stack
+        val supportPendingIntent = PendingIntent.getBroadcast(
+            applicationContext,
+            1,
+            resultIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
+            .setContentTitle(getString(R.string.notifications_sync_failed))
+            .setContentText(getString(R.string.notifications_sync_failed_license_check_error))
+            .setSubText(error)
             .addAction(
                 createNotificationAction(
                     R.drawable.ic_support_black_24,

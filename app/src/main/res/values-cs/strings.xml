@@ -996,6 +996,7 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_sync_failed_license_check">Current license is invalid</string>
     <string name="notifications_sync_failed_license_check_license_invalid">Server license is invalid</string>
     <string name="notifications_sync_failed_license_check_no_license">No license found for current user</string>
+    <string name="notifications_sync_failed_license_check_error">Error while checking license</string>
     <string name="notifications_sync_failed_api_call_error">License API call error</string>
     <string name="notifications_sync_failed_sync">Error while database synchronization</string>
     <string name="notifications_sync_failed_network_issue">Cannot connect to sync server</string>

@@ -105,7 +105,7 @@ class PurchaseServiceImpl : PurchaseService {
                         .protocol(Protocol.HTTP_1_1)
                         .message(ex.message ?: "")
                         .request(request)
-                        .body(Json.encodeToString(DataResponse<LicenseStatusResponse>(false, "400", "Error while sending request: ${ex.message}", null)).toResponseBody())
+                        .body(Json.encodeToString(DataResponse<LicenseStatusResponse>(false, "400", ex.message ?: "Error while sending request. ${ex.javaClass.name}" , null)).toResponseBody())
 //                        .body("""{"succeed":false,"statusCode":"400","error":"Error while sending request: ${ex.message}"}""".toResponseBody())
                         .build()
                 }
