@@ -7,7 +7,7 @@ import kotlin.reflect.typeOf
 
 internal class JSONSerializer<Value : Any>(private val serializer: KSerializer<Value>) : TwoWayTransform<String, Value> {
     @Suppress("EXPERIMENTAL_API_USAGE")
-    private val json = Json {}
+    private val json = Json
 
     override fun transform(value: String): Value {
         return json.decodeFromString(serializer, value)
