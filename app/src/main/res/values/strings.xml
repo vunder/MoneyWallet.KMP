@@ -199,6 +199,7 @@
     <string name="transaction_editor_images_delete_message">Delete selected %1$d image(s)</string>
     <string name="transaction_editor_reorder_fields">Reorder fields</string>
     <string name="transaction_editor_reordering_fields">Reordering fields</string>
+    <string name="transaction_editor_unknown_account">Could not save transaction with unknown account</string>
 
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Cancel</string>

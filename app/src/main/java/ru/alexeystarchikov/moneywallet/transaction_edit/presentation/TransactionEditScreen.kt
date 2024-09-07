@@ -42,6 +42,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
@@ -232,6 +233,13 @@ fun TransactionEditScreen(
                         pagerState.animateScrollToPage(2)
                     } else if (viewModel.isCurrencyTransfer) {
                         onCurrencyTransfer()
+                    } else if (viewModel.sourceAccount.first().first == Account.UNKNOWN) {
+                        snackbarHostState.currentSnackbarData?.dismiss()
+                        snackbarHostState.showSnackbar(
+                            message = localContext.getString(R.string.transaction_editor_unknown_account),
+                            duration = SnackbarDuration.Long,
+                            withDismissAction = true
+                        )
                     } else if (!saving.value) {
                         saving.value = true
                         val hadChanges = viewModel.save()

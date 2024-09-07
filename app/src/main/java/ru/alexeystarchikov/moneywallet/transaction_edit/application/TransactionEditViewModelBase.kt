@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
@@ -78,10 +79,10 @@ abstract class TransactionEditViewModelBase(
     protected val _accountFlow = _accountId
         .map { id ->
             val allAccounts = database.accountRepo.allWithBalance.first()
-            if (id.isEmpty())
-                allAccounts.firstOrNull { it.isOpen } ?: allAccounts.first()
-            else
-                allAccounts.firstOrNull { it.id == id } ?: allAccounts.first()
+            allAccounts.firstOrNull { it.id == id } ?: run {
+                changed()
+                Account.UNKNOWN
+            }
         }
         .flatMapLatest { account ->
             database.currencyRepo.byId(account.currencyId)
@@ -319,7 +320,8 @@ abstract class TransactionEditViewModelBase(
                     && _receiverId.value == null
                     && transactionPreferenceAccessor.transactionAutoFill
                     && !editMode.first()
-                    && _id.first() !is Id.ScheduledTransactionId) {
+                    && _id.first() !is Id.ScheduledTransactionId
+                ) {
                     fillReceiverData(value)
                 }
             }
@@ -336,7 +338,7 @@ abstract class TransactionEditViewModelBase(
                 if (_accountId.value != transaction.accountId) {
                     setNumber("")
                 }
-                database.accountDao.all().firstOrNull { it.id == transaction.id }?.let{
+                database.accountDao.all().firstOrNull { it.id == transaction.id }?.let {
                     this.accountId = it.id
                 }
             }

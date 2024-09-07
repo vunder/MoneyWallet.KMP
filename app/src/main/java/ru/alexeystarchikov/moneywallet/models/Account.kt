@@ -1,12 +1,16 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
 import com.mimetis.dotmim.sync.UUIDSerializer
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.BigDecimalSerializer
 import java.math.BigDecimal
-import java.util.*
+import java.util.UUID
 
 @Serializable
 @Entity(
@@ -81,5 +85,11 @@ data class Account(
         const val GRACE_PERIOD_DAY = "StatementDay"
         const val SAVING_ACCOUNT_START_DATE = "SavingStartDate"
         const val SAVING_ACCOUNT_END_DATE = "SavingEndDate"
+
+        val UNKNOWN = Account(
+            name = "<unknown account>",
+            isOpen = false,
+            balance = BigDecimal.ZERO
+        )
     }
 }

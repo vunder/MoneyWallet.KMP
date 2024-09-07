@@ -344,6 +344,7 @@
     <string name="transaction_editor_images_delete_message">Удалить %1$d выбранных изображений?</string>
     <string name="transaction_editor_reorder_fields">Изменить порядок полей</string>
     <string name="transaction_editor_reordering_fields">Изменение порядка полей</string>
+    <string name="transaction_editor_unknown_account">Невозможно сохранить платеж с неизвестным счетом</string>
 
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Отмена</string>

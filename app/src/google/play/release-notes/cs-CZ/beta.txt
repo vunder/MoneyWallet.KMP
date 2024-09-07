@@ -1,3 +1,4 @@
+Improved transaction editor when application finds transactions with incorrect data
 Floating button in budget details moved to toolbar
 Saving current state when working in mode "Transactions on map"
 Resetting transaction number when changing account
