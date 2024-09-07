@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
@@ -224,8 +225,9 @@ class LicenseServiceImpl(
             ""
         return if (string.isNotBlank())
             try {
-                json.decodeFromString(string)
-            } catch (exception: Exception) {
+                json.decodeFromString<LicenseStatusResponse?>(string)
+            } catch (exception: Throwable) {
+                CrashesHelper.logError(exception, "loadLicense.decode")
                 null
             }
         else
