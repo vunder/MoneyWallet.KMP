@@ -34,7 +34,7 @@ object ModelFactory {
             model.Receiver = db.receiverDao[transaction.receiverId!!]
         }
         model.Date = transaction.date
-        model.Account = db.accountDao[transaction.accountId]
+        model.Account = db.accountDao[transaction.accountId] ?: db.accountDao.first()
         model.Amount = transaction.amount
         if (transaction.categoryId != null) {
             model.Category = db.categoryDao[transaction.categoryId!!]
