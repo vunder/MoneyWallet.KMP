@@ -7,6 +7,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
@@ -19,11 +20,14 @@ import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
+import java.math.BigDecimal
 import java.util.UUID
 import kotlin.random.Random
 
@@ -344,6 +348,47 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
             verify(exactly = 0) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
             verify(exactly = 1) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
+        }
+    }
+
+    @Nested
+    inner class AccountIdInSchedule {
+        @Test
+        fun `sourceAccount should be UNKNOWN when setting invalid account`() = runTest {
+            sut.accountId = UUID.randomUUID()
+
+            Assertions.assertEquals(Account.UNKNOWN, _sut.sourceAccount.first().first)
+        }
+
+        @Test
+        fun `sourceAccount should be UNKNOWN when setting transaction with invalid account`() =
+            runTest {
+                coEvery { scheduledTransactionDaoMock.getItem(any<UUID>()) } returns ScheduledTransaction(accountId = UUID.randomUUID())
+
+                sut.setId(UUID.randomUUID())
+
+                Assertions.assertEquals(Account.UNKNOWN, _sut.sourceAccount.first().first)
+            }
+
+        @Test
+        fun `should mark changed when setting transaction with invalid account`() = runTest {
+            allAccountsFlow.emit(emptyList())
+            coEvery { scheduledTransactionDaoMock.getItem(any<UUID>()) } returns ScheduledTransaction(accountId = UUID.randomUUID())
+
+            sut.setId(UUID.randomUUID())
+
+            Assertions.assertTrue(_sut.hasChanges.first())
+        }
+
+        @Test
+        fun `should not mark changed when setting transaction with valid account`() = runTest {
+            val account = Account(id = UUID.randomUUID(), name = "Test account", balance = BigDecimal.ONE)
+            allAccountsFlow.emit(listOf(account))
+            coEvery { scheduledTransactionDaoMock.getItem(any<UUID>()) } returns ScheduledTransaction(accountId = account.id)
+
+            sut.setId(UUID.randomUUID())
+
+            Assertions.assertFalse(_sut.hasChanges.first())
         }
     }
 }

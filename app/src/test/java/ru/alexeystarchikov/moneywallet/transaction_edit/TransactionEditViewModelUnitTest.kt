@@ -8,6 +8,7 @@ import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions
@@ -19,9 +20,11 @@ import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
@@ -565,6 +568,47 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             verify(exactly = 3) {
                 memoProcessorMock.processTemplates("s", transaction.nextPayDate)
             }
+        }
+    }
+
+    @Nested
+    inner class AccountIdInTransaction {
+        @Test
+        fun `sourceAccount should be UNKNOWN when setting invalid account`() = runTest {
+            sut.accountId = UUID.randomUUID()
+
+            Assertions.assertEquals(Account.UNKNOWN, _sut.sourceAccount.first().first)
+        }
+
+        @Test
+        fun `sourceAccount should be UNKNOWN when setting transaction with invalid account`() =
+            runTest {
+                every { transactionDaoMock.getFlow(any<UUID>()) } returns flowOf(Transaction(accountId = UUID.randomUUID()))
+
+                sut.setId(UUID.randomUUID())
+
+                Assertions.assertEquals(Account.UNKNOWN, _sut.sourceAccount.first().first)
+            }
+
+        @Test
+        fun `should mark changed when setting transaction with invalid account`() = runTest {
+            allAccountsFlow.emit(emptyList())
+            every { transactionDaoMock.getFlow(any<UUID>()) } returns flowOf(Transaction(accountId = UUID.randomUUID()))
+
+            sut.setId(UUID.randomUUID())
+
+            Assertions.assertTrue(_sut.hasChanges.first())
+        }
+
+        @Test
+        fun `should not mark changed when setting transaction with valid account`() = runTest {
+            val account = Account(id = UUID.randomUUID(), name = "Test account", balance = BigDecimal.ONE)
+            allAccountsFlow.emit(listOf(account))
+            every { transactionDaoMock.getFlow(any<UUID>()) } returns flowOf(Transaction(accountId = account.id))
+
+            sut.setId(UUID.randomUUID())
+
+            Assertions.assertFalse(_sut.hasChanges.first())
         }
     }
 }

@@ -112,7 +112,8 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             navArgument("account") {
                 type = UUIDNavType()
-                defaultValue = emptyGuid()
+                defaultValue = null
+                nullable = true
             },
             navArgument("qr") {
                 type = NavType.StringType
@@ -208,10 +209,6 @@ fun NavGraphBuilder.transactionEditNavigation(
                 }
                 (backStackEntry.arguments?.getSerializable("amount") as? BigDecimal)?.let {
                     transactionEditViewModel.amount = it
-                    transactionEditViewModel.discardChanges()
-                }
-                (backStackEntry.arguments?.getSerializable("account") as? UUID)?.let {
-                    transactionEditViewModel.accountId = it
                     transactionEditViewModel.discardChanges()
                 }
                 backStackEntry.arguments?.getString("tags")?.let {

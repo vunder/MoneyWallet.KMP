@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -67,23 +68,35 @@ abstract class TransactionEditViewModelBase(
     private val contactsReader: SystemContactsProvider
 ) : ViewModel() {
     protected val _id = savedStateHandle.getStateFlow<Id>("id", Id.Empty)
-    private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
     protected val _duplicate = savedStateHandle.getStateFlow("duplicate", false)
+
+    val editMode = combine(_id, _duplicate) { id, duplicate ->
+        id.isNotEmpty() && id !is Id.ScheduleRegularTransaction && !duplicate
+    }
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+
+    private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
     protected val _date = savedStateHandle.getStateFlow("date", LocalDateTime.now())
     private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
     private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     protected val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
     protected val _otherAmount = savedStateHandle.getStateFlow("other-amount", BigDecimal.ZERO)
-    protected val _accountId = savedStateHandle.getStateFlow("account", emptyGuid())
+    private val _accountId = savedStateHandle.getStateFlow<UUID?>("account", null)
     private val _accountChanged = savedStateHandle.getStateFlow("account-changed", false)
-    protected val _accountFlow = _accountId
-        .map { id ->
-            val allAccounts = database.accountRepo.allWithBalance.first()
-            allAccounts.firstOrNull { it.id == id } ?: run {
+
+    private val _accountFlow = combine(
+        _accountId.filterNotNull(),
+        editMode,
+        database.accountRepo.allWithBalance
+    ) { id, editMode, allAccounts ->
+        val account = allAccounts.firstOrNull { it.id == id }
+        if (account == null) {
+            if (editMode)
                 changed()
-                Account.UNKNOWN
-            }
+            return@combine Account.UNKNOWN
         }
+        return@combine account
+    }
         .flatMapLatest { account ->
             database.currencyRepo.byId(account.currencyId)
                 .onEach { it?.setPreserveDecimals(appPreferenceAccessor.preserveDecimals) }
@@ -91,7 +104,7 @@ abstract class TransactionEditViewModelBase(
         }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
     protected val _categoryId = savedStateHandle.getStateFlow<UUID?>("category", null)
-    protected val _otherAccountId = savedStateHandle.getStateFlow<UUID?>("other-account", null)
+    private val _otherAccountId = savedStateHandle.getStateFlow<UUID?>("other-account", null)
     protected val _receiverId = savedStateHandle.getStateFlow<UUID?>("receiver", null)
     protected val _projectId = savedStateHandle.getStateFlow<UUID?>("project", null)
     protected val _confirmed = savedStateHandle.getStateFlow("confirmed", false)
@@ -113,11 +126,6 @@ abstract class TransactionEditViewModelBase(
                 .toImmutableList()
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
-
-    val editMode = combine(_id, _duplicate) { id, duplicate ->
-        id.isNotEmpty() && id !is Id.ScheduleRegularTransaction && !duplicate
-    }
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val hasChanges = _hasChanges
 
@@ -146,7 +154,7 @@ abstract class TransactionEditViewModelBase(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
     val sourceAccount = _accountFlow
-    fun getCurrencyId() = database.accountDao[_accountId.value]?.currencyId
+    fun getCurrencyId() = database.accountDao[accountId]?.currencyId
     val amountText = combine(_accountFlow, _amount) { account, amount ->
         account.second.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
@@ -443,7 +451,7 @@ abstract class TransactionEditViewModelBase(
 
     fun generateNumber() {
         viewModelScope.launch {
-            setNumber(getNextNumber(_accountId.first()))
+            setNumber(getNextNumber(accountId))
         }
     }
 

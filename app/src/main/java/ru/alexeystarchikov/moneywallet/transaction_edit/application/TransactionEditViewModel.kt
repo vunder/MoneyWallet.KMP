@@ -357,10 +357,10 @@ open class TransactionEditViewModel @Inject constructor(
     private fun saveTransaction(id: UUID): UUID {
         //updating balance
         var accountBalance = account.value.balance.value
-        var otherAccountBalance = _otherAccountId.value?.let { database.accountDao.getBalance(it) }
+        var otherAccountBalance = otherAccountId?.let { database.accountDao.getBalance(it) }
         if (editMode.value) {// && !mEditAndExecute) {
             val oldTransaction = database.transactionDao[id]
-            if (oldTransaction!!.accountId != _accountId.value) {
+            if (oldTransaction!!.accountId != accountId) {
                 //Changed transaction account
                 database.accountDao[oldTransaction.accountId]?.let { oldAccount ->
                     if (oldAccount.balance == null) {
@@ -378,7 +378,7 @@ open class TransactionEditViewModel @Inject constructor(
                 val oldOtherTransaction =
                     database.transactionDao[oldTransaction.otherTransactionId!!]
                 if (oldOtherTransaction != null) {
-                    if (oldOtherTransaction.accountId != _otherAccountId.value) {
+                    if (oldOtherTransaction.accountId != otherAccountId) {
                         database.accountDao[oldOtherTransaction.accountId]?.let {
                             it.balance = database.accountDao.getBalance(it.id)
                                 .subtract(oldOtherTransaction.amount)
@@ -388,7 +388,7 @@ open class TransactionEditViewModel @Inject constructor(
                         otherAccountBalance =
                             otherAccountBalance?.subtract(oldOtherTransaction.amount)
                     }
-                    if (_otherAccountId.value == null) {
+                    if (otherAccountId == null) {
                         //removing transaction when changing transfer to transaction
                         oldOtherTransaction.otherTransactionId =
                             null //preventing removal of initial transaction
@@ -400,9 +400,9 @@ open class TransactionEditViewModel @Inject constructor(
             }
         }
         accountBalance = accountBalance.add(amount)
-        database.accountDao.updateBalance(_accountId.value, accountBalance)
+        database.accountDao.updateBalance(accountId, accountBalance)
         var otherTransaction: Transaction? = null
-        if (_otherAccountId.value != null) {
+        if (otherAccountId != null) {
             otherTransaction =
                 if (editMode.value)
                     database.transactionDao.getOther(id) ?: Transaction()
@@ -410,7 +410,7 @@ open class TransactionEditViewModel @Inject constructor(
                     Transaction()
             otherTransaction.receiverId = _receiverId.value
             otherTransaction.date = date.value.value
-            otherTransaction.accountId = _otherAccountId.value!!
+            otherTransaction.accountId = otherAccountId!!
             if (isCurrencyTransfer) {
                 val otherAmount = (_otherAmount.value ?: amount).abs()
                     .multiply(BigDecimal.valueOf(amount.negate().signum().toLong()))
@@ -424,7 +424,7 @@ open class TransactionEditViewModel @Inject constructor(
             otherTransaction.memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
             otherTransaction.contact = contactText.value.ifBlank { null }
             otherAccountBalance = otherAccountBalance?.add(otherTransaction.amount)
-            database.accountDao.updateBalance(_otherAccountId.value!!, otherAccountBalance!!)
+            database.accountDao.updateBalance(otherAccountId!!, otherAccountBalance!!)
         }
         //Saving transaction
         val transaction = if (editMode.value)
@@ -436,7 +436,7 @@ open class TransactionEditViewModel @Inject constructor(
             date = this@TransactionEditViewModel.date.value.value
             receiverId = _receiverId.value
             amount = _amount.value
-            accountId = _accountId.value
+            accountId = this@TransactionEditViewModel.accountId
             categoryId = _categoryId.value
             projectId = _projectId.value
             isConfirmed = _confirmed.value
@@ -694,7 +694,7 @@ ${item.name}"""
     }
 
     protected fun fillFieldsFromTransaction(transaction: Transaction?, duplicate: Boolean) {
-        if (_accountId.value.isEmpty()) {
+        if (accountId.isEmpty()) {
             savedStateHandle["account"] = transaction?.accountId
                 ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
                     database.accountDao.firstOpenId()
@@ -721,7 +721,7 @@ ${item.name}"""
         savedStateHandle["number"] = if (!duplicate && transaction != null)
             transaction.number ?: ""
         else if (transactionPreferenceAccessor.generateTransactionNumber)
-            getNextNumber(_accountId.value)
+            getNextNumber(accountId)
         else
             ""
         savedStateHandle["contact"] = transaction?.contact ?: ""
@@ -770,6 +770,7 @@ ${item.name}"""
                 val transaction =
                     if (id.isNotEmpty()) database.transactionDao.getFlow(id).first() else null
 
+//                discardChanges()
                 savedStateHandle["date"] = if (!duplicate)
                     transaction?.date
                         ?.toInstant()
@@ -789,6 +790,7 @@ ${item.name}"""
                 .collect { id ->
                     val transaction = database.scheduledTransactionDao.getItem(id)!!
 
+//                    discardChanges()
                     savedStateHandle["date"] = LocalDateTime.now()
 
                     fillFieldsFromTransaction(

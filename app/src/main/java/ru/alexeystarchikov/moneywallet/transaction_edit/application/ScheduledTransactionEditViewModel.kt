@@ -253,7 +253,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
 
         scheduledTransaction.receiverId = _receiverId.value
         scheduledTransaction.date = date.value.value
-        scheduledTransaction.accountId = _accountId.value
+        scheduledTransaction.accountId = this@ScheduledTransactionEditViewModel.accountId
         scheduledTransaction.amount = amount
         scheduledTransaction.categoryId = _categoryId.value
         scheduledTransaction.projectId = _projectId.value
@@ -261,7 +261,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         scheduledTransaction.number = numberText.value.trim { it <= ' ' }.ifBlank { null }
         scheduledTransaction.memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
         scheduledTransaction.contact = contactText.value.trim { it <= ' ' }.ifBlank { null }
-        if (_otherAccountId.value == null) {
+        if (otherAccountId == null) {
             scheduledTransaction.otherTransactionId = null
         }
         if (scheduledTransaction.id.isNotEmpty()) {
@@ -291,7 +291,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         }
 
         var otherScheduledTransaction: ScheduledTransaction? = null
-        if (_otherAccountId.value != null) {
+        if (otherAccountId != null) {
             otherScheduledTransaction =
                 if (id.isNotEmpty())
                     database.scheduledTransactionDao.getOther(id) ?: ScheduledTransaction()
@@ -310,7 +310,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             // Transaction parameters for paired schedule
             otherScheduledTransaction.receiverId = _receiverId.value
             otherScheduledTransaction.date = date.value.value
-            otherScheduledTransaction.accountId = _otherAccountId.value!!
+            otherScheduledTransaction.accountId = otherAccountId!!
             if (isCurrencyTransfer) {
                 val otherAmount = (_otherAmount.value ?: amount).abs()
                     .multiply(BigDecimal.valueOf(amount.negate().signum().toLong()))
@@ -390,7 +390,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         transaction: ScheduledTransaction?,
         duplicate: Boolean
     ) {
-        if (_accountId.value.isEmpty()) {
+        if (accountId.isEmpty()) {
             savedStateHandle["account"] = transaction?.accountId
                 ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
                     database.accountDao.firstOpenId()
@@ -474,6 +474,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 else
                     LocalDateTime.now()
 
+//                discardChanges()
                 fillFieldsFromScheduledTransaction(transaction, duplicate)
                 // Schedule parameters
                 fillScheduleFields(transaction, duplicate)
@@ -488,6 +489,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
 
                     savedStateHandle["date"] = LocalDateTime.now()
 
+//                    discardChanges()
                     fillFieldsFromTransaction(transaction, true)
                     savedStateHandle["use-location"] = false
                     savedStateHandle["number"] = ""

@@ -7,9 +7,11 @@ import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -48,6 +50,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var categoryDaoMock: CategoryDao
     protected lateinit var categoryUiModelFactoryMock: CategoryUiModelFactory
     protected lateinit var accountDaoMock: AccountDao
+    protected val allAccountsFlow = MutableSharedFlow<List<Account>>(1)
     protected lateinit var tagDaoMock: TagDao
     protected lateinit var transactionDaoMock: TransactionDao
     protected lateinit var scheduledTransactionDaoMock: ScheduledTransactionDao
@@ -103,11 +106,12 @@ abstract class TransactionEditViewModelBaseUnitTest {
         tagDaoMock = mockk<TagDao> {
             every { allTagsFlow } returns flowOf(emptyList())
         }
+        runBlocking {
+            allAccountsFlow.emit(listOf(Account(balance = BigDecimal.ZERO)))
+        }
         accountDaoMock = mockk<AccountDao> {
             every { firstOpenId() } returns UUID.randomUUID()
-            every { all } returns flowOf(
-                listOf(Account(balance = BigDecimal.ZERO))
-            )
+            every { all } returns allAccountsFlow
         }
         transactionDaoMock = mockk<TransactionDao> {
             every { getFlow(any<UUID>()) } returns flowOf(null)
@@ -499,11 +503,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
     @Nested
     inner class AccountId {
-        @BeforeEach
-        fun setup() {
-            //
-        }
-
         @Test
         fun `should has number`() = runTest {
             savedStateHandle["number"] = "abc"
