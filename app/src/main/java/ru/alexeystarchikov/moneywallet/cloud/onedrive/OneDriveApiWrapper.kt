@@ -240,13 +240,12 @@ class OneDriveApiWrapper(
         val session = service.createUploadSession(
             authHeader,
             "${path.trimStart('/')}/$filename",
-            ("{\n" +
-                    "  \"item\": {\n" +
-                    "    \"@odata.type\": \"microsoft.graph.driveItemUploadableProperties\",\n" +
-                    "    \"@microsoft.graph.conflictBehavior\": \"rename\",\n" +
-                    "    \"name\": \"$filename\"\n" +
-                    "  }\n" +
-                    "}").toRequestBody("application/json".toMediaType())
+            ("""{
+  "item": {
+    "@microsoft.graph.conflictBehavior": "rename",
+    "name": "$filename"
+  }
+}""").toRequestBody("application/json".toMediaType())
         )
         return UploadUrl(session.uploadUrl)
     }
