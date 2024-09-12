@@ -753,7 +753,7 @@ internal class DatabasePopulator {
             if (id.isNotEmpty()) {
                 db.query(
                     "SELECT COUNT(*) FROM CurrencyRate ParentCurrencyCurrencyID=?",
-                    arrayOf<Any>(id)
+                    arrayOf(id.asString())
                 ).use { cursor ->
                     if (cursor.moveToNext() && cursor.getInt(0) <= 0)
                         insertCurrencyRate(db, Date(), 1.0, id)
