@@ -14,8 +14,8 @@ data class HistoryScheduledTransactionTag(
     @ColumnInfo(name = "Id")
     val id: UUID,
 
-    @ColumnInfo(name = "ParentId")
-    val parentId: UUID,
+    @ColumnInfo(name = "TransactionId")
+    val transactionId: UUID,
 
     // History would store a tag value in order to keep history independent from Tags table
     @ColumnInfo(name = "Tag")
