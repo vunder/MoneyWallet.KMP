@@ -11,7 +11,7 @@ import java.util.UUID
     tableName = "TagScheduledTransaction",
     indices = [
         Index(name = "TagScheduledTransactionTagIndex", value = ["TagId"]),
-        Index(name = "TagScheduledTransactionTransactionIndex", value = ["ParentId"])
+        Index(name = "TagScheduledTransactionTransactionIndex", value = ["TransactionId"])
     ]
 )
 data class TagScheduledTransaction(
@@ -22,8 +22,8 @@ data class TagScheduledTransaction(
     @ColumnInfo(name = "TagId")
     val tagId: UUID,
 
-    @ColumnInfo(name = "ParentId")
-    val parentId: UUID
+    @ColumnInfo(name = "TransactionId")
+    val transactionId: UUID
 ) : SyncModel() {
     @Ignore
     constructor(tagId: UUID, parentId: UUID) : this(UUID.randomUUID(), tagId, parentId)
