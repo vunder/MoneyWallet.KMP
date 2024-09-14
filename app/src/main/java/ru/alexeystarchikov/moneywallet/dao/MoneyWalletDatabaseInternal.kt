@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration19
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration2
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration20
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration21
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration22
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
@@ -54,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransactionTag
 import ru.alexeystarchikov.moneywallet.models.IdReference
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -62,6 +64,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.models.TagScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.TagTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionImage
@@ -74,7 +77,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.random.Random
 
-const val DB_VERSION = 21
+const val DB_VERSION = 22
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -95,7 +98,8 @@ val ALL_MIGRATIONS = arrayOf(
     Migration18.MIGRATION,
     Migration19.MIGRATION,
     Migration20.MIGRATION,
-    Migration21.MIGRATION
+    Migration21.MIGRATION,
+    Migration22.MIGRATION,
 )
 
 @Database(
@@ -106,7 +110,8 @@ val ALL_MIGRATIONS = arrayOf(
         HistoryScheduledTransaction::class, Option::class, Project::class, Receiver::class,
         ScheduledSplit::class, ScheduledTransaction::class, Split::class, Transaction::class,
         TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
-        TagTransaction::class, BudgetTag::class,
+        TagTransaction::class, BudgetTag::class, TagScheduledTransaction::class,
+        HistoryScheduledTransactionTag::class,
         IdReference::class
     ],
     version = DB_VERSION
