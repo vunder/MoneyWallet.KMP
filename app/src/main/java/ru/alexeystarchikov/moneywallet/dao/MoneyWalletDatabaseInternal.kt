@@ -55,7 +55,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
-import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransactionTag
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTag
 import ru.alexeystarchikov.moneywallet.models.IdReference
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -111,7 +111,7 @@ val ALL_MIGRATIONS = arrayOf(
         ScheduledSplit::class, ScheduledTransaction::class, Split::class, Transaction::class,
         TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
         TagTransaction::class, BudgetTag::class, TagScheduledTransaction::class,
-        HistoryScheduledTransactionTag::class,
+        HistoryScheduledTag::class,
         IdReference::class
     ],
     version = DB_VERSION

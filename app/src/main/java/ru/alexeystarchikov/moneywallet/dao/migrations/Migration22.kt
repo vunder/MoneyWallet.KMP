@@ -10,10 +10,10 @@ object Migration22 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(21, 22) {
         override fun doMigrate(database: SupportSQLiteDatabase) {
-//            database.execSQL("CREATE TABLE IF NOT EXISTS `TagScheduledTransaction` (`Id` TEXT NOT NULL, `TagId` TEXT NOT NULL, `TransactionId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")
-//            database.execSQL("CREATE INDEX IF NOT EXISTS `TagScheduledTransactionTagIndex` ON `TagScheduledTransaction` (TagId)")
-//            database.execSQL("CREATE INDEX IF NOT EXISTS `TagScheduledTransactionTransactionIndex` ON `TagScheduledTransaction` (TransactionId)")
-//            database.execSQL("CREATE TABLE IF NOT EXISTS `HistoryScheduledTransactionTag` (`Id` TEXT NOT NULL, `TransactionId` TEXT NOT NULL, `Tag` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")
+            database.execSQL("CREATE TABLE IF NOT EXISTS `TagScheduledTransaction` (`Id` TEXT NOT NULL, `TagId` TEXT NOT NULL, `TransactionId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")
+            database.execSQL("CREATE INDEX IF NOT EXISTS `TagScheduledTransactionTagIndex` ON `TagScheduledTransaction` (TagId)")
+            database.execSQL("CREATE INDEX IF NOT EXISTS `TagScheduledTransactionTransactionIndex` ON `TagScheduledTransaction` (TransactionId)")
+            database.execSQL("CREATE TABLE IF NOT EXISTS `HistoryScheduledTag` (`Id` TEXT NOT NULL, `TransactionId` TEXT NOT NULL, `Tag` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")
             // Triggers
             database.execSQL("DROP TRIGGER IF EXISTS `delete_scheduledtransaction`")
             database.execSQL("CREATE TRIGGER IF NOT EXISTS delete_scheduledtransaction BEFORE DELETE ON ScheduledTransaction FOR EACH ROW " +

@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 22,
-    "identityHash": "0f5b4f9d611c6145ae77922aadb5b65f",
+    "identityHash": "a2689fa70125ba47792677d0854fd1bd",
     "entities": [
       {
         "tableName": "Account",
@@ -2081,7 +2081,7 @@
         "foreignKeys": []
       },
       {
-        "tableName": "HistoryScheduledTransactionTag",
+        "tableName": "HistoryScheduledTag",
         "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` TEXT NOT NULL, `TransactionId` TEXT NOT NULL, `Tag` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))",
         "fields": [
           {
@@ -2171,7 +2171,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0f5b4f9d611c6145ae77922aadb5b65f')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a2689fa70125ba47792677d0854fd1bd')"
     ]
   }
 }

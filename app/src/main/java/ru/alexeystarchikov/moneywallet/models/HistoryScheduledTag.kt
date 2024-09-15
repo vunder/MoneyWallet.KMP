@@ -1,15 +1,13 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.math.BigDecimal
 import java.util.*
 
 @Entity(
-    tableName = "HistoryScheduledTransactionTag"
+    tableName = "HistoryScheduledTag"
 )
 @TypeConverters(BigDecimalTypeConverter::class)
-data class HistoryScheduledTransactionTag(
+data class HistoryScheduledTag(
     @PrimaryKey
     @ColumnInfo(name = "Id")
     val id: UUID,
