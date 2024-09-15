@@ -628,13 +628,6 @@ class SynchronizationWorker @AssistedInject constructor(
             val syncOptions = SyncOptions(useVerboseErrors = true)
             val agent =
                 SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
-//                    localOrchestrator.onMigrating { args -> args.cancel = true }
-                    // Creating tracking tables if necessary
-                    localOrchestrator.provision(
-                        localOrchestrator.getSchema(),
-                        EnumSet.of(SyncProvision.TrackingTable),
-                        progress = null
-                    )
                     localOrchestrator.onTableChangesApplied { args ->
                         Log.d(
                             "sync",
@@ -700,6 +693,8 @@ class SynchronizationWorker @AssistedInject constructor(
                 }
             }
 
+//                    localOrchestrator.onMigrating { args -> args.cancel = true }
+
             if (deleteMetaData) {
                 agent.localOrchestrator.deleteMetadatas(progress = progress)
                 agent.localOrchestrator.deprovision(
@@ -709,6 +704,13 @@ class SynchronizationWorker @AssistedInject constructor(
                         SyncProvision.Triggers,
                         SyncProvision.ClientScope
                     )
+                )
+            } else {
+                // Creating tracking tables if necessary
+                agent.localOrchestrator.provision(
+                    agent.localOrchestrator.getSchema(),
+                    EnumSet.of(SyncProvision.TrackingTable),
+                    progress = progress
                 )
             }
 
