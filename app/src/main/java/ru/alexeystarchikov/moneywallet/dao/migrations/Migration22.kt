@@ -8,7 +8,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 = */
 object Migration22 {
     @JvmStatic
-    val MIGRATION: AppMigrationBase = object : AppMigrationBase(19, 20) {
+    val MIGRATION: AppMigrationBase = object : AppMigrationBase(21, 22) {
         override fun doMigrate(database: SupportSQLiteDatabase) {
 //            database.execSQL("CREATE TABLE IF NOT EXISTS `TagScheduledTransaction` (`Id` TEXT NOT NULL, `TagId` TEXT NOT NULL, `TransactionId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")
 //            database.execSQL("CREATE INDEX IF NOT EXISTS `TagScheduledTransactionTagIndex` ON `TagScheduledTransaction` (TagId)")
