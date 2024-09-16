@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
+import kotlin.math.max
 
 @Composable
 fun OptionsSection(
@@ -69,7 +70,7 @@ fun OptionsSection(
             //setting text after format to EditText
             loan = TextFieldValue(
                 text = formattedString,
-                selection = TextRange(field.selection.start + (formattedString.length - field.text.length))
+                selection = TextRange(max(0, field.selection.start + (formattedString.length - field.text.length)))
             )
 
             if (formattedString.isNotEmpty())
