@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "828536232223",
-    "project_id": "money-wallet-e9b33",
-    "storage_bucket": "money-wallet-e9b33.appspot.com"
+    "project_number": "1092651199237",
+    "project_id": "money-wallet-ca9f0",
+    "storage_bucket": "money-wallet-ca9f0.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:828536232223:android:d6ba43ae92473eca93b82a",
+        "mobilesdk_app_id": "1:1092651199237:android:223ac798327e6d3ad6256c",
         "android_client_info": {
           "package_name": "ru.alexeystarchikov.moneywallet"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDgKjW9yzlDAP6Ewm7h0VoCVpyT5EztsKs"
+          "current_key": "AIzaSyA-OhMRGk8qt_mdiR07uO8ECo6wyKYEmYk"
         }
       ],
       "services": {
