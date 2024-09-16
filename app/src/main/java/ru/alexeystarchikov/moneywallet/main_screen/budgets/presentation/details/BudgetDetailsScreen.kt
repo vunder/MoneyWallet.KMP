@@ -67,11 +67,13 @@ fun BudgetDetailsScreen(
         val statistics by viewModel.statistics.collectAsState(initial = persistentListOf())
         val periodsInfo by viewModel.infoWithPeriods.collectAsState()
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
+        val canGoForward = viewModel.canGoForward.collectAsState(false)
 
         BudgetDetailsContent(
             modifier = Modifier.padding(innerPaddings),
             info = info,
             onPrevPeriod = viewModel::prevPeriod,
+            canGoForward = canGoForward,
             onNextPeriod = viewModel::nextPeriod,
             statistics = statistics,
             periodsInfo = periodsInfo,

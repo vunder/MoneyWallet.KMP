@@ -11,7 +11,6 @@ import androidx.sqlite.db.SimpleSQLiteQuery
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,9 +20,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -65,16 +62,15 @@ class BudgetDetailsViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
-    private val _notificationsFlow = MutableSharedFlow<String>()
     private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid())
     private val _dateFlow = savedStateHandle.getStateFlow("date", Date())
-    private val _triggerFlow = merge(flowOf("Budget"), _notificationsFlow)
-        .flatMapLatest { _budgetIdFlow }
+    private val _triggerFlow = _budgetIdFlow
         .filter { it.isNotEmpty() }
 
     private val _budgetFlow = _triggerFlow
         .flatMapLatest { database.budgetDao.getLive(it) }
         .filterNotNull()
+        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
     private val _mainCurrencyFlow = database.currencyRepo.mainCurrency
         .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
@@ -89,7 +85,8 @@ class BudgetDetailsViewModel @Inject constructor(
         val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database, date)
         val now = Date()
-        val budgetChanged = budget.balance?.compareTo(budgetBalance) != 0 && (now >= helper.dateStart && now <= helper.budgetDateEnd)
+        val budgetChanged =
+            budget.balance?.compareTo(budgetBalance) != 0 && (now >= helper.dateStart && now <= helper.budgetDateEnd)
         budget.balance = budgetBalance
         if (budgetChanged || (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart)) {
             budget.lastUpdate =
@@ -105,6 +102,11 @@ class BudgetDetailsViewModel @Inject constructor(
             SharingStarted.Lazily,
             BudgetInfoModel("", "", "", "", AmountSpend.Unknown, "", 0f, AmountLeft.Unknown, "")
         )
+
+    val canGoForward = combine(_budgetFlow, _dateFlow) { budget, date ->
+        val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+        return@combine helper.dateStart > date
+    }
 
     val statistics = combine(
         _budgetFlow

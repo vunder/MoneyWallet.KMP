@@ -35,6 +35,7 @@ import java.util.Locale
 fun BudgetInfo(
     info: State<BudgetInfoModel>,
     onPrevPeriod: () -> Unit,
+    canGoForward: State<Boolean>,
     onNextPeriod: () -> Unit
 ) {
     val infoValue = info.value
@@ -62,7 +63,7 @@ fun BudgetInfo(
                 style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                 textAlign = TextAlign.Center
             )
-            IconButton(onClick = onNextPeriod) {
+            IconButton(onClick = onNextPeriod, enabled = canGoForward.value) {
                 Icon(Icons.Default.ChevronRight, null)
             }
         }
@@ -127,6 +128,7 @@ private fun PreviewBudgetInfo() {
                 )
             },
             onPrevPeriod = {},
+            canGoForward = remember { mutableStateOf(false) },
             onNextPeriod = {}
         )
     }

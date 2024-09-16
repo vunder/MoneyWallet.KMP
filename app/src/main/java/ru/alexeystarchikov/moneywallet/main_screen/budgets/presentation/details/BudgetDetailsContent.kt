@@ -28,6 +28,7 @@ fun BudgetDetailsContent(
     modifier: Modifier = Modifier,
     info: State<BudgetInfoModel>,
     onPrevPeriod: () -> Unit,
+    canGoForward: State<Boolean>,
     onNextPeriod: () -> Unit,
     statistics: ImmutableList<StatisticsModel>,
     periodsInfo: Pair<AmountLeft, String>?,
@@ -43,6 +44,7 @@ fun BudgetDetailsContent(
             BudgetInfo(
                 info = info,
                 onPrevPeriod = onPrevPeriod,
+                canGoForward = canGoForward,
                 onNextPeriod = onNextPeriod
             )
         }
