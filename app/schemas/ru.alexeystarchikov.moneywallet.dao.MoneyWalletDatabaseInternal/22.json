@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 22,
-    "identityHash": "4c0d82678cb22cdd11efb6e729faab83",
+    "identityHash": "e8e24cd73c5b4f0813531da0416fd9a5",
     "entities": [
       {
         "tableName": "Account",
@@ -820,7 +820,7 @@
       },
       {
         "tableName": "HistoryScheduledTransaction",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`HistoryScheduleID` TEXT NOT NULL, `EditMode` INTEGER NOT NULL, `ProcessingDate` TEXT, `ParentScheduledTransactionID` TEXT NOT NULL, `TransactionId` TEXT, `ReceiverReceiverID` TEXT, `Date` TEXT NOT NULL, `AccountAccountID` TEXT NOT NULL, `Amount` REAL NOT NULL, `CategoryCategoryID` TEXT, `ProjectProjectID` TEXT, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionHistoryScheduleID` TEXT, `Type` INTEGER NOT NULL, `RepeatPeriod` INTEGER, `RepeatCount` INTEGER, `NextPayDate` TEXT NOT NULL, `PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL, `ExecuteAutomatically` INTEGER NOT NULL, `GenerateNumber` INTEGER NOT NULL DEFAULT 0, `UserId` TEXT, PRIMARY KEY(`HistoryScheduleID`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`HistoryScheduleID` TEXT NOT NULL, `EditMode` INTEGER NOT NULL, `ProcessingDate` TEXT, `ParentScheduledTransactionID` TEXT NOT NULL, `ExecutedTransactionId` TEXT, `ReceiverReceiverID` TEXT, `Date` TEXT NOT NULL, `AccountAccountID` TEXT NOT NULL, `Amount` REAL NOT NULL, `CategoryCategoryID` TEXT, `ProjectProjectID` TEXT, `IsConfirmed` INTEGER NOT NULL, `Number` TEXT, `Memo` TEXT, `Contact` TEXT, `OtherTransactionHistoryScheduleID` TEXT, `Type` INTEGER NOT NULL, `RepeatPeriod` INTEGER, `RepeatCount` INTEGER, `NextPayDate` TEXT NOT NULL, `PayedCount` INTEGER NOT NULL, `WorkingDaysOnly` INTEGER NOT NULL, `ExecuteAutomatically` INTEGER NOT NULL, `GenerateNumber` INTEGER NOT NULL DEFAULT 0, `UserId` TEXT, PRIMARY KEY(`HistoryScheduleID`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -847,8 +847,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "transactionId",
-            "columnName": "TransactionId",
+            "fieldPath": "executedTransactionId",
+            "columnName": "ExecutedTransactionId",
             "affinity": "TEXT",
             "notNull": false
           },
@@ -2177,7 +2177,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4c0d82678cb22cdd11efb6e729faab83')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e8e24cd73c5b4f0813531da0416fd9a5')"
     ]
   }
 }
