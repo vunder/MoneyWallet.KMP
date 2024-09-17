@@ -14,6 +14,7 @@ object Migration22 {
             database.execSQL("CREATE INDEX IF NOT EXISTS `TagScheduledTransactionTagIndex` ON `TagScheduledTransaction` (TagId)")
             database.execSQL("CREATE INDEX IF NOT EXISTS `TagScheduledTransactionTransactionIndex` ON `TagScheduledTransaction` (TransactionId)")
             database.execSQL("CREATE TABLE IF NOT EXISTS `HistoryScheduledTag` (`Id` TEXT NOT NULL, `TransactionId` TEXT NOT NULL, `Tag` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")
+            database.execSQL("ALTER TABLE `HistoryScheduledTransaction` ADD COLUMN `TransactionId` TEXT")
             // Triggers
             database.execSQL("DROP TRIGGER IF EXISTS `delete_scheduledtransaction`")
             database.execSQL("CREATE TRIGGER IF NOT EXISTS delete_scheduledtransaction BEFORE DELETE ON ScheduledTransaction FOR EACH ROW " +
