@@ -37,11 +37,12 @@ import java.util.Locale
 class YALWrapperImpl(
     scopes: Array<String>,
     private val jwtResult: Boolean = true,
-    private val appContext: Context
+    appContext: Context
 ) : AuthLayerBase("SyncYALWrapper", scopes) {
     private var jwt: String? = null
     private var userInfo: YandexUserInfo? = null
     private var oauthToken: YandexAuthToken? = null
+    private val _preferences = appContext.getSharedPreferences(getStorageName(), Context.MODE_PRIVATE)
 
     override val authHeader: String
         get() =
@@ -124,7 +125,7 @@ class YALWrapperImpl(
             return flowOf(false)
 
         updateState(AuthState.SigningOut)
-        onTokenExpired(appContext)
+        onTokenExpired()
         updateState(AuthState.SignedOut)
 //        val channel = Channel<Boolean>()
 //        msalApp?.signOut(getSignOutListener(channel))
@@ -141,9 +142,9 @@ class YALWrapperImpl(
         return null
     }
 
-    override fun onTokenExpired(context: Context) {
+    override fun onTokenExpired() {
         if (oauthToken != null)
-            context.getSharedPreferences(getStorageName(), Context.MODE_PRIVATE)
+            _preferences
                 .edit()
                 .remove(TOKEN_VALUE)
                 .remove(TOKEN_EXPIRES)
