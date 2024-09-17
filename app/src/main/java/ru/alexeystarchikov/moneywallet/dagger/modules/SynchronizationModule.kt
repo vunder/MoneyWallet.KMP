@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.dagger.modules
 
+import android.content.Context
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.ExperimentalSerializationApi
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
@@ -49,12 +51,14 @@ class SynchronizationModule {
     @Provides
     @Singleton
     @Named("YSync")
-    fun provideYALWrapper(): AuthLayerWrapper =
+    fun provideYALWrapper(@ApplicationContext context: Context): AuthLayerWrapper =
         YALWrapperImpl(
             arrayOf(
                 "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
                 "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
-            )
+            ),
+            jwtResult = true,
+            appContext = context
         )
 
     @Provides

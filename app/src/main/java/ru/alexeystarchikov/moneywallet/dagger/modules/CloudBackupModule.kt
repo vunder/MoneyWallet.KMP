@@ -36,8 +36,8 @@ class CloudBackupModule {
     @Provides
     @Singleton
     @Named("YandexDiskStorageAL")
-    fun provideYandexAuthWrapper(): AuthLayerWrapper =
-        YALWrapperImpl(emptyArray(), false)
+    fun provideYandexAuthWrapper(@ApplicationContext applicationContext: Context): AuthLayerWrapper =
+        YALWrapperImpl(emptyArray(), false, applicationContext)
 
     @Provides
     @Singleton

@@ -5,7 +5,6 @@ import android.content.Context
 import android.util.Log
 import androidx.core.content.edit
 import androidx.fragment.app.FragmentActivity
-import androidx.preference.PreferenceManager
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.yandex.authsdk.YandexAuthLoginOptions
 import com.yandex.authsdk.YandexAuthOptions
@@ -37,7 +36,8 @@ import java.util.Locale
 
 class YALWrapperImpl(
     scopes: Array<String>,
-    private val jwtResult: Boolean = true
+    private val jwtResult: Boolean = true,
+    private val appContext: Context
 ) : AuthLayerBase("SyncYALWrapper", scopes) {
     private var jwt: String? = null
     private var userInfo: YandexUserInfo? = null
@@ -104,13 +104,18 @@ class YALWrapperImpl(
             return
         }
 
-        CoroutineScope(Dispatchers.Default).launch {
-            if (doSigninInternal(context)) {
-                saveToken(context)
-                updateState(AuthState.SignedIn)
-            } else {
-                resetState()
+        val prefs = context.getSharedPreferences(getStorageName(), Context.MODE_PRIVATE)
+        if (prefs.contains(TOKEN_VALUE) && prefs.contains(TOKEN_EXPIRES)) {
+            CoroutineScope(Dispatchers.Default).launch {
+                if (doSigninInternal(context)) {
+                    saveToken(context)
+                    updateState(AuthState.SignedIn)
+                } else {
+                    resetState()
+                }
             }
+        } else {
+            updateState(AuthState.NeedToSignIn)
         }
     }
 
@@ -119,7 +124,7 @@ class YALWrapperImpl(
             return flowOf(false)
 
         updateState(AuthState.SigningOut)
-        clearToken()
+        onTokenExpired(appContext)
         updateState(AuthState.SignedOut)
 //        val channel = Channel<Boolean>()
 //        msalApp?.signOut(getSignOutListener(channel))
@@ -138,7 +143,7 @@ class YALWrapperImpl(
 
     override fun onTokenExpired(context: Context) {
         if (oauthToken != null)
-            PreferenceManager.getDefaultSharedPreferences(context)
+            context.getSharedPreferences(getStorageName(), Context.MODE_PRIVATE)
                 .edit()
                 .remove(TOKEN_VALUE)
                 .remove(TOKEN_EXPIRES)
