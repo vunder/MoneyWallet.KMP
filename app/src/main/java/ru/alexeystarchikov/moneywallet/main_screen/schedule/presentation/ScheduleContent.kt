@@ -160,7 +160,6 @@ fun ScheduleContent(
         if (contextMenuSchedule != ScheduleUiModel.EMPTY) {
             val modalBottomSheetState = rememberModalBottomSheetState()
             ModalBottomSheet(
-                modifier = Modifier.padding(innerPaddings),
                 onDismissRequest = { contextMenuSchedule = ScheduleUiModel.EMPTY },
                 sheetState = modalBottomSheetState,
                 dragHandle = { }

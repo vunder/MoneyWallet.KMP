@@ -13,14 +13,15 @@ import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
+import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SplitBottomSheet(
-    onDismiss:()->Unit,
-    onEdit:()->Unit,
-    onDelete:()->Unit,
-    onDuplicate:()->Unit
+    onDismiss: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    onDuplicate: () -> Unit
 ) {
     val modalBottomSheetState = rememberModalBottomSheetState()
     val coroutineScope = rememberCoroutineScope()
@@ -62,5 +63,7 @@ fun SplitBottomSheet(
                 }
             }
         )
+
+        BottomSheetSystemSpacer()
     }
 }
