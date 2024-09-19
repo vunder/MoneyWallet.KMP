@@ -62,7 +62,7 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
     wdb: WorkDatabase,
-    private val mwdb: MoneyWalletDatabase,
+    private val moneyWalletDatabase: MoneyWalletDatabase,
     private val dashboardStorage: DashboardTotalsStorage
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private val notificationId = Random.nextInt()
@@ -78,7 +78,7 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         //Creating notification
         createNotificationChannel()
-        val helper = mwdb.openHelper.writableDatabase
+        val helper = moneyWalletDatabase.openHelper.writableDatabase
         var hasError: Boolean
         try {
             integrityCheck(helper, wdb, work)
@@ -92,11 +92,11 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
         try {
             checkCategoriesFullName(helper)
             checkProjectsFullName(helper)
-            hasError = checkAccount(mwdb) > 0
+            hasError = checkAccount(moneyWalletDatabase) > 0
             hasError = checkSplitsSum(helper) > 0 || hasError
-            hasError = checkTransfers(mwdb) > 0 || hasError
-            hasError = checkTransactionAccount(mwdb) > 0 || hasError
-            hasError = checkScheduledTransactionAccount(mwdb) > 0 || hasError
+            hasError = checkTransfers(moneyWalletDatabase) > 0 || hasError
+            hasError = checkTransactionAccount(moneyWalletDatabase) > 0 || hasError
+            hasError = checkScheduledTransactionAccount(moneyWalletDatabase) > 0 || hasError
             checkBudgetCategoriesDuplicates(helper)
             checkIdUpperCase(helper)
             checkEmptyCurrencyRateDate(helper)
