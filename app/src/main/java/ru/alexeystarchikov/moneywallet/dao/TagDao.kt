@@ -25,6 +25,9 @@ abstract class TagDao {
     @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
     abstract fun removeTag(transactionId: UUID, tag: String)
 
+    @Query("DELETE FROM TagScheduledTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
+    abstract fun removeScheduledTag(transactionId: UUID, tag: String)
+
     @Query("DELETE FROM Tags WHERE Name=:tag")
     abstract fun removeTag(tag: String)
 
@@ -55,11 +58,26 @@ abstract class TagDao {
     @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")
     abstract fun getTags(transactionId: UUID): List<String>
 
+    @Query("SELECT Name FROM Tags INNER JOIN TagScheduledTransaction ON TagScheduledTransaction.TagId=Tags.Id AND TagScheduledTransaction.TransactionId=:transactionId")
+    abstract fun getScheduledTags(transactionId: UUID): List<String>
+
     fun addTag(transactionId: UUID, tag: String) =
         addTagInternal(UUID.randomUUID(), transactionId, tag)
 
+    fun addScheduledTag(transactionId: UUID, tag: String) =
+        addScheduledTagInternal(UUID.randomUUID(), transactionId, tag)
+
+    fun addHistoryScheduledTag(transactionId: UUID, tag: String) =
+        addHistoryScheduledTagInternal(UUID.randomUUID(), transactionId, tag)
+
     @Query("INSERT INTO TagTransaction (Id, TransactionId, TagId) VALUES(:id, :transactionId, (SELECT Id FROM Tags WHERE Name=:tag))")
     protected abstract fun addTagInternal(id: UUID, transactionId: UUID, tag: String)
+
+    @Query("INSERT INTO TagScheduledTransaction (Id, TransactionId, TagId) VALUES(:id, :transactionId, (SELECT Id FROM Tags WHERE Name=:tag))")
+    protected abstract fun addScheduledTagInternal(id: UUID, transactionId: UUID, tag: String)
+
+    @Query("INSERT INTO HistoryScheduledTag (Id, TransactionId, Tag) VALUES(:id, :transactionId, :tag)")
+    protected abstract fun addHistoryScheduledTagInternal(id: UUID, transactionId: UUID, tag: String)
 
     @Insert
     protected abstract fun addTagTransaction(tagTransaction: TagTransaction)

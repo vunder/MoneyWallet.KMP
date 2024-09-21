@@ -233,6 +233,8 @@ class BackupWorker @AssistedInject constructor(
                             continue
                         }
                     }
+                    val uploadPercentage = min((position * 100.0 / fileLength).toInt(), 100)
+                    Log.d("backup", "Upload progress $position/$fileLength, $uploadPercentage%")
                     if (uploadProgress.x.isEmpty()) {
                         position += SESSION_PART_SIZE
                     } else {
@@ -244,11 +246,12 @@ class BackupWorker @AssistedInject constructor(
                     progressNotification(position, fileLength)
                     setProgress(
                         resultDataBuilder
-                            .putInt(PROGRESS, min((position * 100.0 / fileLength).toInt(), 100))
+                            .putInt(PROGRESS, uploadPercentage)
                             .build()
                     )
                 }
             }
+            Log.d("backup", "Upload done")
             finishNotification(filename, fileLength)
             setProgress(resultDataBuilder.putInt(PROGRESS, 100).build())
             file.delete()

@@ -5,10 +5,15 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Today
@@ -44,7 +49,7 @@ import java.time.temporal.ChronoUnit
 import java.util.Date
 import kotlin.math.abs
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun ScheduleItem(
     modifier: Modifier = Modifier,
@@ -193,13 +198,33 @@ fun ScheduleItem(
                         style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                     )
                 //Memo
-                if (!item.memo.isNullOrBlank())
+                if (!item.memo.isNullOrBlank()) {
                     Text(
                         text = item.memo,
                         fontSize = 10.sp,
                         style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                         lineHeight = 12.sp
                     )
+                }
+                // Tags
+                if (item.tags.isNotEmpty()) {
+                    Spacer(Modifier.size(4.dp))
+                    FlowRow {
+                        item.tags.forEach {
+                            Text(
+                                modifier = Modifier
+                                    .padding(end = 4.dp)
+                                    .background(
+                                        MaterialTheme.colorScheme.inverseOnSurface,
+                                        RoundedCornerShape(35)
+                                    )
+                                    .padding(horizontal = 4.dp),
+                                text = it,
+                                style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
+                            )
+                        }
+                    }
+                }
             }
 
             Column(
@@ -281,7 +306,8 @@ fun PreviewScheduleItemIncome() {
                 accountName = "Bank Account",
                 receiverName = "A&B",
                 categoryName = "Salary",
-                projectName = "Work"
+                projectName = "Work",
+                tags = listOf("123", "ABc:1")
             ),
             onClick = {},
             onLingClick = {}

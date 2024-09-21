@@ -127,6 +127,11 @@ abstract class TransactionEditViewModelBase(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
+    private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
+    val tags = _tags.map { it.toImmutableList() }
+    val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
+    protected fun getTags() = savedStateHandle.get<List<String>>("tags") ?: emptyList()
+
     val hasChanges = _hasChanges
 
     val date = _date
@@ -684,6 +689,16 @@ abstract class TransactionEditViewModelBase(
      */
     var isCurrencyTransfer: Boolean = false
         protected set
+
+    fun addTag(value: String) {
+        savedStateHandle["tags"] = _tags.value + listOf(value)
+        changed()
+    }
+
+    fun removeTag(value: String) {
+        savedStateHandle["tags"] = _tags.value - setOf(value)
+        changed()
+    }
 
     init {
         viewModelScope.launch {

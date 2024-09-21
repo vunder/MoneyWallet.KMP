@@ -99,6 +99,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+        val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
         data.map {
             it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
@@ -114,7 +115,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
                 memoProcessor,
                 hasReceiver = hasReceiverField,
                 hasProject = hasProjectField,
-                hasMemo = hasMemoField
+                hasMemo = hasMemoField,
+                hasTags = hasTagsField
             )
         }
     }
@@ -191,14 +193,15 @@ class ScheduledTransactionsViewModel @Inject constructor(
     fun skip(transaction: ScheduledTransaction, otherTransaction: ScheduledTransaction?) {
         viewModelScope.launch {
             //Skipping item
-            val scheduledSplits =
-                database.scheduledTransactionDao.getSplits(transaction.id)
+            val scheduledSplits = database.scheduledTransactionDao.getSplits(transaction.id)
+            val scheduledTags = database.tagDao.getScheduledTags(transaction.id)
             transaction.skip(database, otherTransaction)
             //Updating history
             transaction.updateHistory(
                 database,
                 otherTransaction,
                 scheduledSplits,
+                scheduledTags,
                 ScheduleEditHistory.Skip,
                 increaseTime = false
             )
@@ -207,6 +210,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
                     database,
                     otherTransaction,
                     scheduledSplits,
+                    scheduledTags,
                     ScheduleEditHistory.NothingToExecute,
                     increaseTime = true
                 )
@@ -234,18 +238,15 @@ class ScheduledTransactionsViewModel @Inject constructor(
         date: Date
     ) {
         //Postponing item
-        val scheduledSplits =
-            database.scheduledTransactionDao.getSplits(transaction.id)
-        postponeScheduledTransaction(
-            transaction,
-            otherTransaction,
-            date
-        )
+        val scheduledSplits = database.scheduledTransactionDao.getSplits(transaction.id)
+        val scheduledTags = database.tagDao.getScheduledTags(transaction.id)
+        postponeScheduledTransaction(transaction, otherTransaction, date)
         //Updating history
         transaction.updateHistory(
             database,
             otherTransaction,
             scheduledSplits,
+            scheduledTags,
             ScheduleEditHistory.Postpone,
             increaseTime = false
         )
@@ -263,12 +264,14 @@ class ScheduledTransactionsViewModel @Inject constructor(
                 val otherTransaction = database.scheduledTransactionDao.getOther(id)
                 //Removing items
                 val scheduledSplits = database.scheduledTransactionDao.getSplits(id)
+                val scheduledTags = database.tagDao.getScheduledTags(transaction.id)
                 transaction.delete(database, otherTransaction)
                 //Updating history
                 transaction.updateHistory(
                     database,
                     otherTransaction,
                     scheduledSplits,
+                    scheduledTags,
                     ScheduleEditHistory.Delete,
                     increaseTime = false
                 )

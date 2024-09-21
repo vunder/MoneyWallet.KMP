@@ -31,6 +31,7 @@ fun ScheduledTransaction.execute(
     automatically: Boolean = false
 ): UUID {
     val scheduledSplits: List<ScheduledSplit> = database.scheduledTransactionDao.getSplits(this.id)
+    val scheduledTags = database.tagDao.getScheduledTags(this.id)
     val otherTransaction =
         if (this.otherTransactionId != null) database.scheduledTransactionDao[this.otherTransactionId!!] else null
     val id = doExecuteScheduledTransaction(
@@ -38,6 +39,7 @@ fun ScheduledTransaction.execute(
         memoProcessor,
         this,
         scheduledSplits,
+        scheduledTags,
         otherTransaction,
         sync
     )
@@ -46,6 +48,7 @@ fun ScheduledTransaction.execute(
         database,
         otherTransaction,
         scheduledSplits,
+        scheduledTags,
         if (automatically) ScheduleEditHistory.ExecuteAutomatically else ScheduleEditHistory.Execute,
         increaseTime = false
     )
@@ -54,6 +57,7 @@ fun ScheduledTransaction.execute(
             database,
             otherTransaction,
             scheduledSplits,
+            scheduledTags,
             if (automatically)
                 ScheduleEditHistory.NothingToExecuteAutomatically
             else
@@ -68,6 +72,7 @@ fun ScheduledTransaction.updateHistory(
     database: MoneyWalletDatabase,
     otherModel: ScheduledTransaction?,
     scheduledSplits: List<ScheduledSplit?>,
+    scheduledTags: List<String>,
     editMode: ScheduleEditHistory?,
     increaseTime: Boolean
 ) {
@@ -75,6 +80,7 @@ fun ScheduledTransaction.updateHistory(
     val historyScheduledTransaction = fromScheduledTransaction(this, editMode, increaseTime)
     if (historyScheduledTransaction != null) {
         dao.add(historyScheduledTransaction)
+        scheduledTags.forEach { tag -> database.tagDao.addHistoryScheduledTag(historyScheduledTransaction.id, tag) }
         if (otherModel != null) {
             val otherHistoryScheduledTransaction =
                 fromScheduledTransaction(otherModel, editMode, increaseTime)
@@ -84,6 +90,7 @@ fun ScheduledTransaction.updateHistory(
                 dao.add(otherHistoryScheduledTransaction)
                 historyScheduledTransaction.otherId = otherHistoryScheduledTransaction.id
                 dao.update(historyScheduledTransaction)
+                scheduledTags.forEach { tag -> database.tagDao.addHistoryScheduledTag(otherHistoryScheduledTransaction.id, tag) }
             }
         } else {
             for (scheduledSplit in scheduledSplits) {
@@ -134,6 +141,7 @@ private fun doExecuteScheduledTransaction(
     memoProcessor:MemoProcessor,
     model: ScheduledTransaction,
     scheduledSplits: List<ScheduledSplit>,
+    scheduledTags: List<String>,
     otherModel: ScheduledTransaction?,
     sync: Boolean
 ): UUID {
@@ -156,12 +164,14 @@ private fun doExecuteScheduledTransaction(
     }
     val transaction = fromScheduledTransaction(model, database, memoProcessor)
     database.transactionDao.add(transaction)
+    scheduledTags.forEach { tag -> database.tagDao.addTag(transaction.id, tag) }
     if (otherModel != null) {
         val otherTransaction = fromScheduledTransaction(otherModel, database, memoProcessor)
         otherTransaction.otherTransactionId = transaction.id
         database.transactionDao.add(otherTransaction)
         transaction.otherTransactionId = otherTransaction.id
         database.transactionDao.update(transaction)
+        scheduledTags.forEach { tag -> database.tagDao.addTag(otherTransaction.id, tag) }
     } else {
         scheduledSplits.forEach {
             val split = Split().apply {

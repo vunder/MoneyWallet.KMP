@@ -1,12 +1,18 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.Today
@@ -43,7 +49,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun ScheduledTransactionListItem(
     item: ScheduleUiModel,
@@ -173,6 +179,24 @@ fun ScheduledTransactionListItem(
                     style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
                     lineHeight = 12.sp
                 )
+            if (item.tags.isNotEmpty()) {
+                Spacer(Modifier.size(4.dp))
+                FlowRow {
+                    item.tags.forEach {
+                        Text(
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.inverseOnSurface,
+                                    RoundedCornerShape(35)
+                                )
+                                .padding(horizontal = 4.dp),
+                            text = it,
+                            style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
+                        )
+                    }
+                }
+            }
         }
 
         Column(

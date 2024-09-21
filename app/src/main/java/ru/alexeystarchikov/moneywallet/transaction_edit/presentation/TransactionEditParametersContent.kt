@@ -78,12 +78,6 @@ fun TransactionEditParametersContent(
         modifier = modifier.verticalScroll(rememberScrollState())
     ) {
         fieldsOrderState.value
-            .filter{
-                if (!isRecurring)
-                    true
-                else
-                    it != "TagsEdit"
-            }
             .forEach { field ->
             when (field) {
                 "DatePicker" -> {

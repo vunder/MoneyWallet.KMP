@@ -14,10 +14,11 @@ import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
-import java.util.Date
+import java.math.BigDecimal
 
 @Composable
 fun NothingToExecuteTemplate(item: HistoryItemModel) {
@@ -68,7 +69,7 @@ fun NothingToExecuteTemplatePreview() {
             processingDateText = "13.11.2023 11:34",
             receiverName = "Some receiver",
             accountName = "My cash",
-            amountText = "$100",
+            amount = Amount.IncomeAmount("$100", BigDecimal.ZERO),
             categoryName = "Cat1:Cat2",
             projectName = "Project1:Project2",
             memo = "Some notes for the scheduled transaction",
@@ -77,7 +78,6 @@ fun NothingToExecuteTemplatePreview() {
             type = ScheduleType.EveryDay,
             repeatPeriod = null,
             repeatCount = null,
-            nextPayDate = Date(),
             nextPayDateText = "23.11.2023",
             payedCount = 0
         )

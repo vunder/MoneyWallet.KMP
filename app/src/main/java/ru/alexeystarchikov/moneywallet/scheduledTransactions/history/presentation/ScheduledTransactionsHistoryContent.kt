@@ -25,7 +25,7 @@ fun ScheduledTransactionsHistoryContent(
                     ++index
                 val dataEditItem = if (index < data.itemCount) data[index] else null
                 dataEditItem?.let { pi ->
-                    prevItem = prevItem?.copy(amount = pi.amount, amountText = pi.amountText)
+                    prevItem = prevItem?.copy(amount = pi.amount)
                 }
             }
 

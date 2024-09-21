@@ -103,11 +103,8 @@ open class TransactionEditViewModel @Inject constructor(
     private val _locationData =
         savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
 
-    private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
     private val _images = savedStateHandle.getStateFlow("images", emptyList<TransactionImageData>())
 
-    val tags = _tags.map { it.toImmutableList() }
-    val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
     val images = _images
         .map { list -> list.filter { it !is TransactionImageData.Remove } }
         .map { it.toImmutableList() }
@@ -180,16 +177,6 @@ open class TransactionEditViewModel @Inject constructor(
 
     fun setManualLocation(latitude: Double, longitude: Double) {
         savedStateHandle["location-data"] = LocationData.ManualValue(latitude, longitude)
-        changed()
-    }
-
-    fun addTag(value: String) {
-        savedStateHandle["tags"] = _tags.value + listOf(value)
-        changed()
-    }
-
-    fun removeTag(value: String) {
-        savedStateHandle["tags"] = _tags.value - setOf(value)
         changed()
     }
 
@@ -325,10 +312,12 @@ open class TransactionEditViewModel @Inject constructor(
                             transactionId = scheduleId
                         )
                     }
+                val tags = database.tagDao.getTags(transactionId)
                 scheduledTransaction.updateHistory(
                     database,
                     otherScheduledTransaction,
                     scheduledSplits,
+                    tags,
                     ScheduleEditHistory.EditAndExecute,
                     increaseTime = false
                 )
@@ -337,6 +326,7 @@ open class TransactionEditViewModel @Inject constructor(
                         database,
                         otherScheduledTransaction,
                         scheduledSplits,
+                        tags,
                         ScheduleEditHistory.NothingToExecute,
                         increaseTime = true
                     )
@@ -475,7 +465,7 @@ open class TransactionEditViewModel @Inject constructor(
     }
 
     private fun processTransactionTags(transactionId: UUID) {
-        val tagsToSave: Set<String> = HashSet(_tags.value)
+        val tagsToSave: Set<String> = HashSet(getTags())
         val currentTags = database.tagDao.getTags(transactionId)
         //Removing tags
         for (tag in currentTags) {

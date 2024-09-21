@@ -28,7 +28,8 @@ data class ScheduleUiModel(
     val otherAccountName: String? = null,
     val otherAccountType: AccountType? = null,
     val type: ScheduleType = ScheduleType.None,
-    val overdueType: ScheduleOverdue = ScheduleOverdue.Today
+    val overdueType: ScheduleOverdue = ScheduleOverdue.Today,
+    val tags: List<String> = emptyList()
 ) {
     companion object {
         val EMPTY = ScheduleUiModel()
@@ -43,7 +44,8 @@ data class ScheduleUiModel(
             memoProcessor: MemoProcessor,
             hasReceiver: Boolean = true,
             hasProject: Boolean = true,
-            hasMemo: Boolean = true
+            hasMemo: Boolean = true,
+            hasTags: Boolean = true
         ): ScheduleUiModel {
             val amountText = details.currency.amountToText(details.transaction.amount)
 
@@ -92,7 +94,8 @@ data class ScheduleUiModel(
                 otherAccountName = details.otherAccountName,
                 otherAccountType = details.otherAccountType,
                 type = details.transaction.type,
-                overdueType = overdueProvider(dayMonth)
+                overdueType = overdueProvider(dayMonth),
+                tags = if (hasTags) details.tags.map { it.name } else emptyList()
             )
         }
 
@@ -105,7 +108,8 @@ data class ScheduleUiModel(
             memoProcessor: MemoProcessor,
             hasReceiver: Boolean = true,
             hasProject: Boolean = true,
-            hasMemo: Boolean = true
+            hasMemo: Boolean = true,
+            hasTags: Boolean = true
         ): ScheduleUiModel = from(
             details,
             1.0,
@@ -116,7 +120,8 @@ data class ScheduleUiModel(
             memoProcessor,
             hasReceiver,
             hasProject,
-            hasMemo
+            hasMemo,
+            hasTags
         )
     }
 }

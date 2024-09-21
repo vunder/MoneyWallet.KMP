@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTag
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
@@ -68,5 +69,13 @@ data class ScheduleHistoryDetails(
         parentColumn = "AccountAccountID",
         entityColumn = "AccountID"
     )
-    val otherAccount: Account?
+    val otherAccount: Account?,
+
+    @Relation(
+        entity = HistoryScheduledTag::class,
+        parentColumn = "HistoryScheduleID",
+        entityColumn = "TransactionId",
+        projection = ["Tag"]
+    )
+    val tags: List<String>
 )

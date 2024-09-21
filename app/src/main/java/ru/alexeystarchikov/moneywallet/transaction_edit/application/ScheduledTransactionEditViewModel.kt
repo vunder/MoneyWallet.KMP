@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
@@ -214,6 +215,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 database,
                 otherScheduledTransaction,
                 scheduledSplits,
+                getTags(),
                 historyEditMode,
                 increaseTime = false
             )
@@ -290,6 +292,8 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             database.scheduledTransactionDao.add(scheduledTransaction)
         }
 
+        processScheduledTransactionTags(scheduledTransaction.id)
+
         var otherScheduledTransaction: ScheduledTransaction? = null
         if (otherAccountId != null) {
             otherScheduledTransaction =
@@ -322,7 +326,8 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             otherScheduledTransaction.projectId = _projectId.value
             otherScheduledTransaction.isConfirmed = _confirmed.value
             otherScheduledTransaction.memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
-            otherScheduledTransaction.contact = contactText.value.trim { it <= ' ' }.ifBlank { null }
+            otherScheduledTransaction.contact =
+                contactText.value.trim { it <= ' ' }.ifBlank { null }
             // Saving other transaction
             if (otherScheduledTransaction.id.isNotEmpty()) {
                 database.scheduledTransactionDao.update(otherScheduledTransaction)
@@ -333,6 +338,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 scheduledTransaction.otherTransactionId = otherScheduledTransaction.id
                 database.scheduledTransactionDao.update(scheduledTransaction)
             }
+            processScheduledTransactionTags(otherScheduledTransaction.id)
         }
 
         GlobalBus.post(DataChangeNotification("ScheduledTransaction", scheduledTransaction))
@@ -345,6 +351,25 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             )
         }
         return scheduledTransaction.id
+    }
+
+    private fun processScheduledTransactionTags(transactionId: UUID) {
+        val tagsToSave: Set<String> = HashSet(getTags())
+        val currentTags = database.tagDao.getScheduledTags(transactionId)
+        //Removing tags
+        for (tag in currentTags) {
+            if (!tagsToSave.contains(tag)) {
+                database.tagDao.removeScheduledTag(transactionId, tag)
+            }
+        }
+        //Adding new tags
+        val allTags = database.tagDao.allTags
+        for (tag in tagsToSave) {
+            if (!currentTags.contains(tag)) {
+                if (!allTags.contains(tag)) database.tagDao.add(Tag(tag))
+                database.tagDao.addScheduledTag(transactionId, tag)
+            }
+        }
     }
 
     private fun saveScheduledSplits(transactionId: UUID) {
@@ -433,6 +458,8 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 savedStateHandle["project"] = null
                 savedStateHandle["category"] = null
             }
+            savedStateHandle["tags"] = database.tagDao.getScheduledTags(transaction.id)
+        } else {
             savedStateHandle["tags"] = emptyList<String>()
         }
     }

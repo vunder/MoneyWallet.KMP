@@ -31,6 +31,9 @@ data class HistoryScheduledTransaction(
     @ColumnInfo(name = "ParentScheduledTransactionID")
     var parentId: UUID = emptyGuid(),
 
+    @ColumnInfo(name = "ExecutedTransactionId")
+    val executedTransactionId: UUID? = null,
+
     @ColumnInfo(name = "ReceiverReceiverID")
     var receiverId: UUID? = null,
 
