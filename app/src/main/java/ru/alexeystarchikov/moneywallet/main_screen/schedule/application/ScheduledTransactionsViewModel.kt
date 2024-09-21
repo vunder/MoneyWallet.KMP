@@ -99,6 +99,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+        val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
         data.map {
             it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
@@ -114,7 +115,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
                 memoProcessor,
                 hasReceiver = hasReceiverField,
                 hasProject = hasProjectField,
-                hasMemo = hasMemoField
+                hasMemo = hasMemoField,
+                hasTags = hasTagsField
             )
         }
     }
