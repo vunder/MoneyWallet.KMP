@@ -7,7 +7,6 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
@@ -24,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import java.math.BigDecimal
@@ -48,6 +46,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
         every { scheduledTransactionDaoMock.getSplits(any<UUID>()) } returns emptyList()
         every { scheduledTransactionDaoMock.getSplits(any<UUID>()) } returns emptyList()
+        every { tagDaoMock.allTags } returns emptyList()
+        every { tagDaoMock.getScheduledTags(any<UUID>()) } returns emptyList()
 
         _sut = ScheduledTransactionEditViewModel(
             savedStateHandle,
