@@ -54,10 +54,11 @@ class AccountUiModelFactoryImplUnitTest {
 //            every { dbMock.currencyRateDao } returns currencyRateDaoMock
         }
 
+        val accountDetailsUseCaseMock = mockk<AccountDetailsUseCase> {
+            coEvery { this@mockk.invoke(any<Account>(), any<Currency>()) } returns emptyList()
+        }
         accountDetailsFactory = mockk<AccountDetailsUseCaseFactory> {
-            every { get(any<AccountType>()) } returns mockk<AccountDetailsUseCase> {
-                coEvery { this@mockk.invoke(any<Account>(), any<Currency>()) } returns emptyList()
-            }
+            every { get(any<AccountType>()) } returns accountDetailsUseCaseMock
         }
 
         sut = AccountUiModelFactoryImpl(

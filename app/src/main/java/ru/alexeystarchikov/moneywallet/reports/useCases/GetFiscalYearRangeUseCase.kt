@@ -13,7 +13,7 @@ import java.util.Locale
  * https://web.archive.org/web/20200430054150/https://www.cia.gov/library/publications/the-world-factbook/fields/228.html
  */
 class GetFiscalYearRangeUseCase {
-    operator fun invoke(now: YearMonth, dates: Array<Date?>, locale: Locale = Locale.getDefault()) {
+    operator fun invoke(now: YearMonth, dates: Array<Date>, locale: Locale = Locale.getDefault()) {
         val firstOfJan = YearMonth.of(now.year, 1)
         val country = locale.country.ifBlank {
             val tag = locale.toLanguageTag()

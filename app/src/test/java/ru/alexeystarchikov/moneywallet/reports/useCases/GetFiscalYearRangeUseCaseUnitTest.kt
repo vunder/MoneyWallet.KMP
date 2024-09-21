@@ -12,7 +12,7 @@ import java.util.Locale
 class GetFiscalYearRangeUseCaseUnitTest {
     private lateinit var _sut: GetFiscalYearRangeUseCase
     private lateinit var _now: YearMonth
-    private val _dates = arrayOf<Date?>(null, null)
+    private val _dates = arrayOf(Date(), Date())
     private val _formatter = SimpleDateFormat("dd.MM.yyyy HH:mm:ss.SSS")
     private val _formatter1 = SimpleDateFormat("dd.MM.yyyy")
 
