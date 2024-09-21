@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,12 +26,14 @@ import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
 import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import java.math.BigDecimal
-import java.util.Date
+import java.util.UUID
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CreateTemplate(item: HistoryItemModel) {
     ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
@@ -76,11 +84,11 @@ fun CreateTemplate(item: HistoryItemModel) {
             ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
                 val (category, receiver, project, amountLayout) = createRefs()
 
-                val categoryText = if (item.isTransfer) {
-                    if (item.amount < BigDecimal.ZERO)
-                        stringResource(id = R.string.transfer_dest, item.otherAccountName ?: "")
-                    else
+                val categoryText = if (item.amount is Amount.TransferAmount) {
+                    if (item.amount.isIncome)
                         stringResource(id = R.string.transfer_source, item.otherAccountName ?: "")
+                    else
+                        stringResource(id = R.string.transfer_dest, item.otherAccountName ?: "")
                 } else {
                     item.categoryName
                 }
@@ -135,7 +143,7 @@ fun CreateTemplate(item: HistoryItemModel) {
                     horizontalAlignment = Alignment.End
                 ) {
                     Text(
-                        text = item.amountText
+                        text = item.amount.text
                     )
                     Text(
                         text = item.accountName,
@@ -148,6 +156,24 @@ fun CreateTemplate(item: HistoryItemModel) {
                 text = item.memo ?: "",
                 fontSize = 10.sp
             )
+            if (item.tags.isNotEmpty()) {
+                Spacer(Modifier.size(4.dp))
+                FlowRow {
+                    item.tags.forEach {
+                        Text(
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.inverseOnSurface,
+                                    RoundedCornerShape(35)
+                                )
+                                .padding(horizontal = 4.dp),
+                            text = it,
+                            style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -162,7 +188,7 @@ fun CreateTemplatePreview() {
             processingDateText = "13.11.2023 11:34",
             receiverName = "Some receiver",
             accountName = "My cash",
-            amountText = "$100",
+            amount = Amount.IncomeAmount("$100", BigDecimal.ZERO),
             categoryName = "Cat1:Cat2",
             projectName = "Project1:Project2",
             memo = "Some notes for the scheduled transaction",
@@ -171,9 +197,9 @@ fun CreateTemplatePreview() {
             type = ScheduleType.EveryDay,
             repeatPeriod = null,
             repeatCount = null,
-            nextPayDate = Date(),
             nextPayDateText = "23.11.2023",
-            payedCount = 0
+            payedCount = 0,
+            tags = listOf("Goo", "Boo", UUID.randomUUID().toString())
         )
     )
 }
