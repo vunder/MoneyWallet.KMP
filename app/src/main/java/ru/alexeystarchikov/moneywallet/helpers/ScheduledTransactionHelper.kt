@@ -50,7 +50,9 @@ fun ScheduledTransaction.execute(
         scheduledSplits,
         scheduledTags,
         if (automatically) ScheduleEditHistory.ExecuteAutomatically else ScheduleEditHistory.Execute,
-        increaseTime = false
+        increaseTime = false,
+        executedId = id.first,
+        otherExecutedId = id.second
     )
     if (this.isNothingToExecute()) {
         this.updateHistory(
@@ -62,10 +64,12 @@ fun ScheduledTransaction.execute(
                 ScheduleEditHistory.NothingToExecuteAutomatically
             else
                 ScheduleEditHistory.NothingToExecute,
-            increaseTime = true
+            increaseTime = true,
+            executedId = null,
+            otherExecutedId = null
         )
     }
-    return id
+    return id.first
 }
 
 fun ScheduledTransaction.updateHistory(
@@ -74,16 +78,18 @@ fun ScheduledTransaction.updateHistory(
     scheduledSplits: List<ScheduledSplit?>,
     scheduledTags: List<String>,
     editMode: ScheduleEditHistory?,
-    increaseTime: Boolean
+    increaseTime: Boolean,
+    executedId: UUID? = null,
+    otherExecutedId: UUID? = null
 ) {
     val dao = database.historyScheduledTransactionDao
-    val historyScheduledTransaction = fromScheduledTransaction(this, editMode, increaseTime)
+    val historyScheduledTransaction = fromScheduledTransaction(this, editMode, increaseTime, executedId)
     if (historyScheduledTransaction != null) {
         dao.add(historyScheduledTransaction)
         scheduledTags.forEach { tag -> database.tagDao.addHistoryScheduledTag(historyScheduledTransaction.id, tag) }
         if (otherModel != null) {
             val otherHistoryScheduledTransaction =
-                fromScheduledTransaction(otherModel, editMode, increaseTime)
+                fromScheduledTransaction(otherModel, editMode, increaseTime, otherExecutedId)
             if (otherHistoryScheduledTransaction != null) {
                 otherHistoryScheduledTransaction.type = ScheduleType.None
                 otherHistoryScheduledTransaction.otherId = historyScheduledTransaction.id
@@ -144,7 +150,7 @@ private fun doExecuteScheduledTransaction(
     scheduledTags: List<String>,
     otherModel: ScheduledTransaction?,
     sync: Boolean
-): UUID {
+): Pair<UUID, UUID?> {
     //Adding new transaction
     val account = database.accountDao[model.accountId]
     if (account!!.balance == null) {
@@ -165,10 +171,12 @@ private fun doExecuteScheduledTransaction(
     val transaction = fromScheduledTransaction(model, database, memoProcessor)
     database.transactionDao.add(transaction)
     scheduledTags.forEach { tag -> database.tagDao.addTag(transaction.id, tag) }
+    var otherId: UUID? = null
     if (otherModel != null) {
         val otherTransaction = fromScheduledTransaction(otherModel, database, memoProcessor)
         otherTransaction.otherTransactionId = transaction.id
         database.transactionDao.add(otherTransaction)
+        otherId = otherTransaction.id
         transaction.otherTransactionId = otherTransaction.id
         database.transactionDao.update(transaction)
         scheduledTags.forEach { tag -> database.tagDao.addTag(otherTransaction.id, tag) }
@@ -192,7 +200,7 @@ private fun doExecuteScheduledTransaction(
     //Skipping schedule
     model.skip(database, otherModel)
 
-    return transaction.id
+    return Pair(transaction.id, otherId)
 }
 
 fun ScheduledTransaction.getNextPayDate(locale: Locale): Date {

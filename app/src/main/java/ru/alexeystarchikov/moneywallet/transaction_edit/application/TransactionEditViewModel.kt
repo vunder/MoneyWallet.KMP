@@ -319,7 +319,9 @@ open class TransactionEditViewModel @Inject constructor(
                     scheduledSplits,
                     tags,
                     ScheduleEditHistory.EditAndExecute,
-                    increaseTime = false
+                    increaseTime = false,
+                    executedId = transaction?.id,
+                    otherExecutedId = transaction?.otherTransactionId
                 )
                 if (scheduledTransaction.isNothingToExecute()) {
                     scheduledTransaction.updateHistory(
@@ -328,7 +330,9 @@ open class TransactionEditViewModel @Inject constructor(
                         scheduledSplits,
                         tags,
                         ScheduleEditHistory.NothingToExecute,
-                        increaseTime = true
+                        increaseTime = true,
+                        executedId = null,
+                        otherExecutedId = null
                     )
                 }
             }

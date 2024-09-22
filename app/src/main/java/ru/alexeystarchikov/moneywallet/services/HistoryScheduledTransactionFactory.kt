@@ -8,12 +8,13 @@ object HistoryScheduledTransactionFactory {
     fun fromScheduledTransaction(
         scheduledTransaction: ScheduledTransaction?,
         editMode: ScheduleEditHistory?,
-        increaseTime: Boolean
+        increaseTime: Boolean,
+        executedId: UUID?
     ): HistoryScheduledTransaction? {
         if (scheduledTransaction == null) {
             return null
         }
-        return HistoryScheduledTransaction().apply {
+        return HistoryScheduledTransaction(executedTransactionId = executedId).apply {
             this.editMode = editMode!!
             processingDate = Calendar.getInstance(Locale.getDefault())
                 .apply {
