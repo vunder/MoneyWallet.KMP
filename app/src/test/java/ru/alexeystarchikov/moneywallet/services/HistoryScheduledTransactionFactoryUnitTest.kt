@@ -1,14 +1,15 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import org.junit.jupiter.api.*
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory
 import java.math.BigDecimal
 import java.time.Instant
-import java.util.*
+import java.util.Date
+import java.util.UUID
 
 class HistoryScheduledTransactionFactoryUnitTest {
     @Test
@@ -34,7 +35,7 @@ class HistoryScheduledTransactionFactoryUnitTest {
             memo = "For something {year}"
             isConfirmed = true
         }
-        val historyScheduledTransaction = HistoryScheduledTransactionFactory.fromScheduledTransaction(scheduledTransaction, ScheduleEditHistory.Edit, false)
+        val historyScheduledTransaction = HistoryScheduledTransactionFactory.fromScheduledTransaction(scheduledTransaction, ScheduleEditHistory.Edit, false, executedId = null)
         Assertions.assertEquals(ScheduleType.EveryFirstBankingDayOfMonth, historyScheduledTransaction!!.type)
         Assertions.assertEquals(15, historyScheduledTransaction.payedCount.toLong())
         Assertions.assertEquals(true, historyScheduledTransaction.isGenerateNumber)
