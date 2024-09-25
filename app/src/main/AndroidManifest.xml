@@ -64,7 +64,6 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
-        <activity android:name=".TransactionActivity" android:exported="true" />
 
         <activity android:name=".accounts_list_widget.AccountsListConfigureActivity"
             android:exported="false">
