@@ -59,7 +59,7 @@ subprojects {
                 freeCompilerArgs.addAll(
                     listOf(
                         "-P",
-                        "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=${project.buildDir.absolutePath}/compose_compiler"
+                        "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=${project.projectDir.toPath()}/build/compose_compiler"
                     )
                 )
             }
@@ -67,7 +67,7 @@ subprojects {
                 freeCompilerArgs.addAll(
                     listOf(
                         "-P",
-                        "plugin:androidx.compose.compiler.plugins.kotlin:metricsDestination=${project.buildDir.absolutePath}/compose_compiler"
+                        "plugin:androidx.compose.compiler.plugins.kotlin:metricsDestination=${project.projectDir.toPath()}/compose_compiler"
                     )
                 )
             }
