@@ -463,7 +463,6 @@ dependencies {
     implementation(libs.kotlinx.collections.immutable)
     // FlowBus
     implementation(libs.flowbus)
-    implementation(libs.flowbus.android)
     // Compose reorder
     implementation(libs.reorderable)
 

@@ -121,7 +121,6 @@ datastore-preferences = { module = "androidx.datastore:datastore-preferences", v
 dotmimsync = { module = "com.github.vunder:dotmimsync", version.ref = "dotmimsync" }
 exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
 flowbus = { module = "com.github.Kosert.FlowBus:FlowBus", version.ref = "flow-bus" }
-flowbus-android = { module = "com.github.Kosert.FlowBus:FlowBus-android", version.ref = "flow-bus" }
 fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment-ktx" }
 google-firebase-analytics-ktx = { group = "com.google.firebase", name = "firebase-analytics-ktx" }
 google-firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
