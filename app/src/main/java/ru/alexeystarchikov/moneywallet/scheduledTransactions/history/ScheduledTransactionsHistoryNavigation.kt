@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.ScheduledTransactionsHistoryScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 
 fun NavGraphBuilder.scheduledTransactionsHistoryNavigation(navController: NavController) {
     composable(
@@ -20,6 +21,9 @@ fun NavGraphBuilder.scheduledTransactionsHistoryNavigation(navController: NavCon
 
         ScheduledTransactionsHistoryScreen(
             viewModel = viewModel,
+            onEditTransaction = {
+                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+            },
             onBack = { navController.navigateUp() }
         )
     }

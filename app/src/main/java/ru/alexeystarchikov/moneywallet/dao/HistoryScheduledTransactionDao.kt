@@ -67,4 +67,7 @@ ORDER BY ProcessingDate DESC
 
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
     abstract fun getLastHistoryBlocking(scheduledTransactionId: UUID): HistoryScheduledTransaction?
+
+    @Query("SELECT ExecutedTransactionId FROM HistoryScheduledTransaction WHERE HistoryScheduleID=:id LIMIT 1")
+    abstract fun getTransactionId(id: String): UUID?
 }

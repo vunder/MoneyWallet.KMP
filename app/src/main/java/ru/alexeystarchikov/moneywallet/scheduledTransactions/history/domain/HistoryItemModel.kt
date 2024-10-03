@@ -30,5 +30,6 @@ data class HistoryItemModel(
     val isWorkingDaysOnly: Boolean = false,
     val isExecuteAutomatically: Boolean = false,
     val isGenerateNumber: Boolean = false,
-    val tags: List<String> = emptyList()
+    val tags: List<String> = emptyList(),
+    val hasTransaction: Boolean = false
 )

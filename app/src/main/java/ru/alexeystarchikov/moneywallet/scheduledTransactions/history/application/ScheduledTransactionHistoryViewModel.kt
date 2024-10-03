@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.applicatio
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.map
@@ -10,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -28,7 +30,8 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
-    private val _scheduleIdFlow = savedStateHandle.getStateFlow("scheduleId", emptyGuid().asString())
+    private val _scheduleIdFlow =
+        savedStateHandle.getStateFlow("scheduleId", emptyGuid().asString())
 
     val uiData = _scheduleIdFlow
         .map { it.toUUID() }
@@ -52,4 +55,9 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
         }
 
     fun setId(value: UUID) = savedStateHandle.set("scheduleId", value.asString())
+
+    fun getTransactionId(id: String, action: (UUID) -> Unit) =
+        viewModelScope.launch {
+            database.historyScheduledTransactionDao.getTransactionId(id)?.let { action(it) }
+        }
 }

@@ -41,5 +41,6 @@ fun ScheduleHistoryDetails.toUiModel(
         isWorkingDaysOnly = schedule.isWorkingDaysOnly,
         isExecuteAutomatically = schedule.isExecuteAutomatically,
         isGenerateNumber = schedule.isGenerateNumber,
-        tags = this.tags
+        tags = this.tags,
+        hasTransaction = schedule.executedTransactionId != null
     )

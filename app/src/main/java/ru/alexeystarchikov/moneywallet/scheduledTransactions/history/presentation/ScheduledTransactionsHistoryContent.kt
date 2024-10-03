@@ -11,7 +11,8 @@ import java.util.UUID
 @Composable
 fun ScheduledTransactionsHistoryContent(
     modifier: Modifier,
-    data: LazyPagingItems<HistoryItemModel>
+    data: LazyPagingItems<HistoryItemModel>,
+    onEditTransactionClick: (String) -> Unit
 ) {
     LazyColumn(modifier = modifier) {
         items(
@@ -41,18 +42,21 @@ fun ScheduledTransactionsHistoryContent(
                 ScheduleEditHistory.Postpone -> PostponeTemplate(item = item)
                 ScheduleEditHistory.Execute -> ExecuteTemplate(
                     item = item,
-                    prevItem = prevItem
+                    prevItem = prevItem,
+                    viewTransactionClick = { onEditTransactionClick(item.id) }
                 )
 
                 ScheduleEditHistory.EditAndExecute -> EditAndExecuteTemplate(
                     item = item,
-                    prevItem = prevItem
+                    prevItem = prevItem,
+                    viewTransactionClick = { onEditTransactionClick(item.id) }
                 )
 
                 ScheduleEditHistory.NothingToExecute -> NothingToExecuteTemplate(item = item)
                 ScheduleEditHistory.ExecuteAutomatically -> ExecuteAutomaticallyTemplate(
                     item = item,
-                    prevItem = prevItem
+                    prevItem = prevItem,
+                    viewTransactionClick = { onEditTransactionClick(item.id) }
                 )
 
                 ScheduleEditHistory.NothingToExecuteAutomatically -> NothingToExecuteAutomaticallyTemplate(

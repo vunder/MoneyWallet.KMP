@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -25,6 +24,7 @@ import java.util.UUID
 @Composable
 fun ScheduledTransactionsHistoryScreen(
     viewModel: ScheduledTransactionHistoryViewModel,
+    onEditTransaction: (UUID) -> Unit,
     onBack: () -> Unit
 ) {
     Scaffold(
@@ -42,8 +42,14 @@ fun ScheduledTransactionsHistoryScreen(
     ) { innerPaddings ->
         val data = viewModel.uiData.collectAsLazyPagingItems()
         ScheduledTransactionsHistoryContent(
-            modifier = Modifier.fillMaxSize().padding(innerPaddings).padding(16.dp),
-            data = data
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPaddings)
+                .padding(16.dp),
+            data = data,
+            onEditTransactionClick = { historyId: String ->
+                viewModel.getTransactionId(historyId, onEditTransaction)
+            }
         )
     }
 }

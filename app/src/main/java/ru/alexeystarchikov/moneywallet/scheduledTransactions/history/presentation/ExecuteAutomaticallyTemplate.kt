@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -10,6 +11,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pageview
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +39,11 @@ import java.math.BigDecimal
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ExecuteAutomaticallyTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) {
+fun ExecuteAutomaticallyTemplate(
+    item: HistoryItemModel,
+    prevItem: HistoryItemModel?,
+    viewTransactionClick: () -> Unit
+) {
     ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
         val (node, data) = createRefs()
 
@@ -60,10 +69,21 @@ fun ExecuteAutomaticallyTemplate(item: HistoryItemModel, prevItem: HistoryItemMo
                     end.linkTo(parent.end)
                 }
         ) {
-            Text(
-                text = stringResource(id = R.string.schedule_history_edit_type_execute_automatically),
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(id = R.string.schedule_history_edit_type_execute_automatically),
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                if (item.hasTransaction) {
+                    IconButton(onClick = viewTransactionClick) {
+                        Icon(Icons.Default.Pageview, null)
+                    }
+                }
+            }
             Text(
                 text = item.processingDateText,
                 style = MaterialTheme.typography.bodyLarge
@@ -234,6 +254,52 @@ fun ExecuteAutomaticallyTemplatePreview() {
             repeatCount = null,
             nextPayDateText = "23.12.2023",
             payedCount = 0
-        )
+        ),
+        viewTransactionClick = {}
+    )
+}
+
+@Preview
+@Composable
+fun ExecuteAutomaticallyTemplateWithTransactionPreview() {
+    ExecuteAutomaticallyTemplate(
+        item = HistoryItemModel(
+            id = "",
+            editMode = ScheduleEditHistory.Create,
+            processingDateText = "13.11.2023 11:34",
+            receiverName = "Some receiver",
+            accountName = "My cash",
+            amount = Amount.IncomeAmount("$100", BigDecimal.ZERO),
+            categoryName = "Cat1:Cat2",
+            projectName = "Project1:Project2",
+            memo = "Some notes for the scheduled transaction",
+            hasSplits = false,
+            otherAccountName = null,
+            type = ScheduleType.EveryDay,
+            repeatPeriod = null,
+            repeatCount = null,
+            nextPayDateText = "23.11.2023",
+            payedCount = 0,
+            hasTransaction = true
+        ),
+        prevItem = HistoryItemModel(
+            id = "",
+            editMode = ScheduleEditHistory.Create,
+            processingDateText = "13.11.2023 11:34",
+            receiverName = "Some receiver",
+            accountName = "My cash",
+            amount = Amount.IncomeAmount("$100", BigDecimal.ZERO),
+            categoryName = "Cat1:Cat2",
+            projectName = "Project1:Project2",
+            memo = "Some notes for the scheduled transaction",
+            hasSplits = false,
+            otherAccountName = null,
+            type = ScheduleType.EveryDay,
+            repeatPeriod = null,
+            repeatCount = null,
+            nextPayDateText = "23.12.2023",
+            payedCount = 0
+        ),
+        viewTransactionClick = {}
     )
 }
