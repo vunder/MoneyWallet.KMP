@@ -351,7 +351,7 @@ abstract class TransactionEditViewModelBase(
                 if (_accountId.value != transaction.accountId) {
                     setNumber("")
                 }
-                database.accountDao.all().firstOrNull { it.id == transaction.id }?.let {
+                database.accountDao.all().firstOrNull { it.id == transaction.accountId }?.let {
                     this.accountId = it.id
                 }
             }

@@ -1,2 +1,3 @@
 Edit executed transaction from schedule history view
+Fixed account's value after selecting receiver
 Improved app stability in some cases
