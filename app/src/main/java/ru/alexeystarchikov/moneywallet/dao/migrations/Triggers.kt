@@ -15,7 +15,7 @@ object Triggers {
         db.execSQL("CREATE TRIGGER IF NOT EXISTS delete_scheduledtransaction BEFORE DELETE ON ScheduledTransaction FOR EACH ROW " +
                 "BEGIN " +
                 "  DELETE FROM ScheduledSplit WHERE ParentTransactionScheduleID=Old.ScheduleID;" +
-                "  DELETE FROM TagScheduledTransaction WHERE ParentId=Old.ScheduleID;" +
+                "  DELETE FROM TagScheduledTransaction WHERE TransactionId=Old.ScheduleID;" +
                 "END;")
         db.execSQL("CREATE TRIGGER IF NOT EXISTS delete_budget BEFORE DELETE ON Budget FOR EACH ROW " +
                 "BEGIN " +

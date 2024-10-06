@@ -5,7 +5,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 /**
  * Two new tables: TagScheduledTransaction, HistoryScheduledTransactionTag
  * to support tags in scheduled transaction
-= */
+ */
 object Migration22 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(21, 22) {
