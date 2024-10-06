@@ -583,7 +583,11 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         @Test
         fun `sourceAccount should be UNKNOWN when setting transaction with invalid account`() =
             runTest {
-                every { transactionDaoMock.getFlow(any<UUID>()) } returns flowOf(Transaction(accountId = UUID.randomUUID()))
+                every { transactionDaoMock.getFlow(any<UUID>()) } returns flowOf(
+                    Transaction(
+                        accountId = UUID.randomUUID()
+                    )
+                )
 
                 sut.setId(UUID.randomUUID())
 
@@ -602,7 +606,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `should not mark changed when setting transaction with valid account`() = runTest {
-            val account = Account(id = UUID.randomUUID(), name = "Test account", balance = BigDecimal.ONE)
+            val account =
+                Account(id = UUID.randomUUID(), name = "Test account", balance = BigDecimal.ONE)
             allAccountsFlow.emit(listOf(account))
             every { transactionDaoMock.getFlow(any<UUID>()) } returns flowOf(Transaction(accountId = account.id))
 

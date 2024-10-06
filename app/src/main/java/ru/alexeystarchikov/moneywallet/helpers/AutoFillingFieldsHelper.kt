@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import java.util.*
 
-class AutoFillingFieldsHelper {
+class AutoFillingFieldsHelper(value: String?) {
     private var allFields = false
     private var account = false
     private var amount = false
@@ -11,11 +11,6 @@ class AutoFillingFieldsHelper {
     private var contact = false
     private var memo = false
     private var splits = false
-
-    constructor()
-    constructor(value: String?) {
-        state = value ?: ""
-    }
 
     var state: String
         get() {
@@ -115,5 +110,9 @@ class AutoFillingFieldsHelper {
         private const val CONTACT_FIELD = "Constact"
         private const val MEMO_FIELD = "Memo"
         private const val SPLITS_FIELD = "Splits"
+    }
+
+    init {
+        state = value ?: ""
     }
 }

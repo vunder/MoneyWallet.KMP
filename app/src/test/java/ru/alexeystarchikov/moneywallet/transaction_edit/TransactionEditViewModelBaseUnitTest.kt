@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
+import android.database.Cursor
 import androidx.lifecycle.SavedStateHandle
 import io.mockk.every
 import io.mockk.mockk
@@ -35,8 +36,10 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModelBase
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import java.math.BigDecimal
@@ -530,6 +533,58 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
             val currentNumber = _sut.numberText.first()
             Assertions.assertEquals("", currentNumber)
+        }
+    }
+
+    @Nested
+    inner class FillReceiverData {
+        @BeforeEach
+        fun setup() {
+            every { transactionPreferenceAccessorMock.transactionAutoFill } returns true
+        }
+
+        @Test
+        fun `should not get transaction when auto-fill disabled`() {
+            every { transactionPreferenceAccessorMock.transactionAutoFill } returns false
+
+            _sut.receiverId = UUID.randomUUID()
+
+            verify(exactly = 0) { transactionDaoMock.getLatestTransactionForReceiver(any<UUID>()) }
+        }
+
+        @Test
+        fun `should set account from transaction`() {
+            val accountId = UUID.randomUUID()
+            every { transactionDaoMock.getLatestTransactionForReceiver(any<UUID>()) } returns Transaction(
+                accountId = accountId
+            )
+            every { transactionPreferenceAccessorMock.autoFillingFields } returns "Account"
+            val accounts = listOf(Account(id = accountId, balance = BigDecimal.ZERO))
+            every { accountDaoMock.all() } returns accounts
+            every { databaseMock.query(any<String>(), any<Array<Any>>()) } returns mockk<Cursor> {
+                every { moveToNext() } returns false
+            }
+
+            _sut.receiverId = UUID.randomUUID()
+
+            Assertions.assertEquals(accountId, _sut.accountId)
+        }
+
+        @Test
+        fun `should not set account from transaction when no such account`() {
+            val accountId = UUID.randomUUID()
+            every { transactionDaoMock.getLatestTransactionForReceiver(any<UUID>()) } returns Transaction(
+                accountId = accountId
+            )
+            every { transactionPreferenceAccessorMock.autoFillingFields } returns "Account"
+            every { accountDaoMock.all() } returns emptyList()
+            every { databaseMock.query(any<String>(), any<Array<Any>>()) } returns mockk<Cursor> {
+                every { moveToNext() } returns false
+            }
+
+            _sut.receiverId = UUID.randomUUID()
+
+            Assertions.assertTrue(_sut.accountId.isEmpty())
         }
     }
 }
