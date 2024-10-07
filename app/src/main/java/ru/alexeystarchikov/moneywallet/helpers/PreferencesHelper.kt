@@ -472,7 +472,19 @@ object PreferencesHelper {
             }
         }
 
-        sharedPreferences.edit { putInt(PREFS_VERSION, 19) }
+        if (version < 20) {
+            // Checking if export_date_format has wrong value
+            if (sharedPreferences.contains("export_date_format")
+                && sharedPreferences.getString("export_date_format", "")
+                    ?.startsWith("java.text.SimpleDateFormat") == true
+            ) {
+                sharedPreferences.edit {
+                    remove("export_date_format")
+                }
+            }
+        }
+
+        sharedPreferences.edit { putInt(PREFS_VERSION, 20) }
     }
 
     fun readyToRestore(context: Context) {
