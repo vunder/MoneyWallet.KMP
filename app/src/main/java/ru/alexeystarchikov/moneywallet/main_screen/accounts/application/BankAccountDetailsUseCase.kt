@@ -75,11 +75,12 @@ class BankAccountDetailsUseCase(
                 result.add("bank_account_interest" to currency.amountToText(interest))
 
             database.scheduledTransactionDao.getAccountInterestSchedule(account.id)?.let { schedule ->
-                val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                    time = schedule.date
+                if (schedule.isExecuteAutomatically) {
+                    val calendar = Calendar.getInstance(Locale.getDefault()).apply {
+                        time = schedule.date
+                    }
+                    result.add("interest_pay_day" to calendar[Calendar.DAY_OF_MONTH].toString())
                 }
-                result.add("interest_pay_day" to calendar[Calendar.DAY_OF_MONTH].toString())
-//                , calendar[Calendar.HOUR_OF_DAY], calendar[Calendar.MINUTE]
             }
         }
     }

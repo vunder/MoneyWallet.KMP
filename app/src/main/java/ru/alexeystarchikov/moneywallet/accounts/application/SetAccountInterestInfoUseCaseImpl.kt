@@ -49,6 +49,10 @@ class SetAccountInterestInfoUseCaseImpl @Inject constructor(
                 increaseTime = false
             )
             updated = true
+        } else if (day == 0) {
+            schedule.isExecuteAutomatically = false
+            database.scheduledTransactionDao.update(schedule)
+            updated = true
         } else {
             val calendar = Calendar.getInstance(Locale.getDefault()).apply {
                 time = schedule.date
