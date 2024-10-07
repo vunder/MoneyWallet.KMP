@@ -36,9 +36,14 @@ class BankAccountDetailsUseCase(
         if (abs(interestRate) > 1e-6) {
             result.add("interest_rate" to "$interestRate%")
 
+            val interestPayDay = getAccountInterestInfoUseCase(account.id).first
+
             val calendarFrom = Calendar.getInstance(Locale.getDefault()).apply {
                 resetTime()
-                this[Calendar.DATE] = 1
+                this[Calendar.DATE] = interestPayDay ?: 1
+                if (time > Date()) {
+                    add(Calendar.MONTH, -1)
+                }
             }
             val startDateString = DateTypeConverter.toString(calendarFrom.time)
 
@@ -50,10 +55,16 @@ class BankAccountDetailsUseCase(
             )
 
             val calendarTo = Calendar.getInstance(Locale.getDefault()).apply {
-                resetTime()
-                this[Calendar.DATE] = 2
+                time = calendarFrom.time
             }
-            val endDate = Date()
+            val endDate = Calendar.getInstance(Locale.getDefault()).apply {
+                time = Date()
+                resetTime()
+                this[Calendar.DATE] = (interestPayDay ?: 1) + 1
+                if (time < Date()) {
+                    add(Calendar.MONTH, 1)
+                }
+            }.time
             var interest = BigDecimal.ZERO
             val sql =
                 "SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date>=? AND Date<?"
@@ -76,8 +87,8 @@ class BankAccountDetailsUseCase(
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2))
                 result.add("bank_account_interest" to currency.amountToText(interest))
 
-            getAccountInterestInfoUseCase(account.id).first?.let {
-                result.add("interest_pay_day" to it.toString())
+            if (interestPayDay != null) {
+                result.add("interest_pay_day" to interestPayDay.toString())
             }
         }
     }
