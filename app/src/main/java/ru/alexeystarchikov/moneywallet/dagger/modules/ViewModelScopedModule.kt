@@ -7,6 +7,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
+import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.application.SystemContactsProviderImpl
@@ -27,9 +28,10 @@ class ViewModelScopedModule {
     @ViewModelScoped
     fun provideAccountDetailsUseCaseFactory(
         database: MoneyWalletDatabase,
-        timeService: TimeService
+        timeService: TimeService,
+        getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase
     ): AccountDetailsUseCaseFactory =
-        AccountDetailsUseCaseFactoryImpl(database, timeService)
+        AccountDetailsUseCaseFactoryImpl(database, timeService, getAccountInterestInfoUseCase)
 
     @Provides
     @ViewModelScoped

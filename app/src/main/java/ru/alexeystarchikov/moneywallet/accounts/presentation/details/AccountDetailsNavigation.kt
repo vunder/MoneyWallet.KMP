@@ -610,20 +610,27 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
         AlertDialog(
             properties = DialogProperties(dismissOnClickOutside = false),
-            title = { Text("Setup interest") },
+            title = { Text(stringResource(R.string.account_details_interest_setup)) },
             text = {
                 Column {
                     Text(stringResource(R.string.account_details_interest_pay_day))
                     val listState = rememberLazyListState()
                     LaunchedEffect(Unit) {
                         val scrollIndex = when {
-                            day.intValue <= 3 -> 0
-                            day.intValue in 4..27 -> day.intValue - 3
+                            day.intValue <= 2 -> 0
+                            day.intValue in 3..27 -> day.intValue - 2
                             else -> 30
                         }
                         listState.scrollToItem(scrollIndex)
                     }
                     LazyRow(state = listState) {
+                        item {
+                            InputChip(
+                                selected = day.intValue == 0,
+                                label = { Text("NONE") },
+                                onClick = { day.intValue = 0 }
+                            )
+                        }
                         items(count = 31, key = { it }) { index ->
                             InputChip(
                                 selected = day.intValue == index + 1,

@@ -13,6 +13,9 @@ class GetAccountInterestInfoUseCaseImpl(
         val schedule = database.scheduledTransactionDao.getAccountInterestSchedule(accountId)
             ?: return Triple(null, null, null)
 
+         if (!schedule.isExecuteAutomatically)
+             return Triple(null, null, null)
+
          val calendar = Calendar.getInstance(Locale.getDefault()).apply {
              time = schedule.date
          }

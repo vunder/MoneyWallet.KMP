@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import androidx.sqlite.db.SimpleSQLiteQuery
 import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -17,7 +18,8 @@ import kotlin.math.abs
 import kotlin.math.pow
 
 class BankAccountDetailsUseCase(
-    database: MoneyWalletDatabase
+    database: MoneyWalletDatabase,
+    private val getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase
 ) : DefaultAccountDetailsUseCase(database) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
@@ -74,13 +76,8 @@ class BankAccountDetailsUseCase(
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2))
                 result.add("bank_account_interest" to currency.amountToText(interest))
 
-            database.scheduledTransactionDao.getAccountInterestSchedule(account.id)?.let { schedule ->
-                if (schedule.isExecuteAutomatically) {
-                    val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                        time = schedule.date
-                    }
-                    result.add("interest_pay_day" to calendar[Calendar.DAY_OF_MONTH].toString())
-                }
+            getAccountInterestInfoUseCase(account.id).first?.let {
+                result.add("interest_pay_day" to it.toString())
             }
         }
     }

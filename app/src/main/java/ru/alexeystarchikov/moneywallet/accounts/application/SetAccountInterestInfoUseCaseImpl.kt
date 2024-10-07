@@ -20,6 +20,9 @@ class SetAccountInterestInfoUseCaseImpl @Inject constructor(
 ) : SetAccountInterestInfoUseCase {
     override fun invoke(accountId: UUID, day: Int, hour: Int, minute: Int): Boolean {
         var schedule = database.scheduledTransactionDao.getAccountInterestSchedule(accountId)
+        if (schedule == null && day == 0)
+            return false
+
         var updated = false
         if (schedule == null) {
             val calendar = Calendar.getInstance(Locale.getDefault()).apply {
