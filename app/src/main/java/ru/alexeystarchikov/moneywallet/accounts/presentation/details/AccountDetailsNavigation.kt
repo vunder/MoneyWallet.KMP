@@ -579,7 +579,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
     dialog(
         route = AccountDetailsScreen.AccountInterestSetup.routeTemplate,
         arguments = listOf(
-            navArgument("accountId") { type = UUIDNavType() },
+            navArgument("accountId") { type = NavType.StringType },
             navArgument("day") {
                 type = NavType.IntType
                 defaultValue = 0
