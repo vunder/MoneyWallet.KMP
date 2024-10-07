@@ -15,7 +15,9 @@ import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.EnumSource
+import org.junit.jupiter.params.provider.FieldSource
 import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -240,10 +242,14 @@ class AccountUiModelFactoryImplUnitTest {
         Assertions.assertFalse(result.owe!!)
     }
 
-    @Test
-    fun `should set hasInterest for BankAccount and none-zero interest`() = runTest {
+    @ParameterizedTest
+    @ValueSource(ints = [5, -10])
+    fun `should set hasInterest for BankAccount and none-zero interest`(rate: Int) = runTest {
         val result = sut.create(
-            Account(type = AccountType.BankAccount, additionalInfo = "${Account.INTEREST_RATE_INFO}=5"),
+            Account(
+                type = AccountType.BankAccount,
+                additionalInfo = "${Account.INTEREST_RATE_INFO}=$rate"
+            ),
             Currency.UNKNOWN
         )
 
@@ -263,14 +269,30 @@ class AccountUiModelFactoryImplUnitTest {
         }
 
     @ParameterizedTest
-    @EnumSource(value = AccountType::class, names = ["BankAccount"], mode = EnumSource.Mode.EXCLUDE)
-    fun `should not set hasInterest for none-BankAccount and none-zero interest`(accountType: AccountType) =
+    @FieldSource("NoneBankWithInterest")
+    fun `should not set hasInterest for none-BankAccount and none-zero interest`(
+        accountType: AccountType,
+        rate: Int
+    ) =
         runTest {
             val result = sut.create(
-                Account(type = accountType, additionalInfo = "${Account.INTEREST_RATE_INFO}=10"),
+                Account(type = accountType, additionalInfo = "${Account.INTEREST_RATE_INFO}=$rate"),
                 Currency.UNKNOWN
             )
 
             Assertions.assertFalse(result.hasInterest)
         }
+
+    companion object {
+        val NoneBankWithInterest =
+            (
+                    AccountType.entries
+                        .filter { it != AccountType.BankAccount }
+                        .map { Arguments.of(it, 10) }
+                            +
+                            AccountType.entries
+                                .filter { it != AccountType.BankAccount }
+                                .map { Arguments.of(it, -10) }
+                    )
+    }
 }

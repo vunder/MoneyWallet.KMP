@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlin.math.abs
 
 class AccountUiModelFactoryImpl(
     private val database: MoneyWalletDatabase,
@@ -22,7 +23,7 @@ class AccountUiModelFactoryImpl(
         val hasProjection = database.accountDao.hasProjection(account.id).first()
         val interestRate =
             AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
-        val hasInterest = account.type == AccountType.BankAccount && interestRate > 1e-6
+        val hasInterest = account.type == AccountType.BankAccount && abs(interestRate) > 1e-6
         val useCase = accountDetailsFactory.get(account.type)
         val details = useCase(account, currency)
         val balance = account.balance ?: BigDecimal.ZERO

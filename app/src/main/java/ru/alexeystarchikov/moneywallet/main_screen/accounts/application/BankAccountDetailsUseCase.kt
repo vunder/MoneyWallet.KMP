@@ -13,6 +13,7 @@ import java.math.BigDecimal
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.pow
 
 class BankAccountDetailsUseCase(
@@ -30,7 +31,7 @@ class BankAccountDetailsUseCase(
 
         val interestRate =
             AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
-        if (interestRate > 1e-6) {
+        if (abs(interestRate) > 1e-6) {
             result.add("interest_rate" to "$interestRate%")
 
             val calendarFrom = Calendar.getInstance(Locale.getDefault()).apply {
