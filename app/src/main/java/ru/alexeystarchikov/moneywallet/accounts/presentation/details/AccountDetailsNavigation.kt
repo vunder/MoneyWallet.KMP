@@ -149,6 +149,16 @@ fun NavGraphBuilder.accountDetailsNavigation(
             onProjection = {
                 navController.navigate(AccountsScreen.AccountProjection.projection(it))
             },
+            onSetupInterest = { account, day, hour, minute ->
+                navController.navigate(
+                    AccountDetailsScreen.AccountInterestSetup.setupFor(
+                        account,
+                        day,
+                        hour,
+                        minute
+                    )
+                )
+            },
             onEdit = { navController.navigate(AccountsScreen.AccountEdit.edit(it)) },
             onDelete = { id, name ->
                 navController.navigate(AccountDetailsScreen.RemoveAccount.delete(id, name))

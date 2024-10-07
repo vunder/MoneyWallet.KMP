@@ -56,6 +56,9 @@ abstract class ScheduledTransactionDao {
     @get:Query("SELECT * FROM ScheduledTransaction WHERE Type>0 ORDER BY NextPayDate")
     abstract val schedule: List<ScheduledTransaction>
 
+    @Query("SELECT * FROM ScheduledTransaction WHERE Type<0 AND AccountAccountID=:accountId LIMIT 1")
+    abstract fun getAccountInterestSchedule(accountId: UUID): ScheduledTransaction?
+
     @RawQuery(observedEntities = [ScheduledTransaction::class])
     abstract fun getScheduleFlow(query: SupportSQLiteQuery): Flow<List<ScheduledTransaction>>
 

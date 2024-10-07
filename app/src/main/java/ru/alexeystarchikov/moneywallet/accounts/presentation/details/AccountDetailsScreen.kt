@@ -37,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -58,7 +57,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
@@ -106,6 +104,7 @@ fun AccountDetailsScreen(
     onActionOverSelection: (ActionOverSelection) -> Unit,
     onMatchBalance: () -> Unit,
     onProjection: (UUID) -> Unit,
+    onSetupInterest: (UUID, Int?, Int?, Int?) -> Unit,
     onEdit: (UUID) -> Unit,
     onDelete: (UUID, String) -> Unit
 ) {
@@ -291,7 +290,6 @@ fun AccountDetailsScreen(
                             }
                         }
 
-                        val scope = rememberCoroutineScope()
                         // Account menu
                         AccountDetailsMenu(
                             hasProjection = account.hasProjection,
@@ -299,12 +297,8 @@ fun AccountDetailsScreen(
                             onMatchBalance = onMatchBalance,
                             onProjection = { onProjection(account.id) },
                             onSetupInterest = {
-                                scope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        "interest",
-                                        duration = SnackbarDuration.Short
-                                    )
-                                }
+                                val info = viewModel.getInterestInfo(account.id)
+                                onSetupInterest(account.id, info.first, info.second, info.third)
                             },
                             onEdit = { onEdit(account.id) },
                             onDetails = { accountDetails.value = account },

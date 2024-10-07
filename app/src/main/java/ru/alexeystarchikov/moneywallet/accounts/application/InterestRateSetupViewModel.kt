@@ -4,8 +4,9 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import java.util.UUID
+import javax.inject.Inject
 
-@HiltViewModel
+//@HiltViewModel
 class InterestRateSetupViewModel(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
