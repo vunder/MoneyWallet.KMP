@@ -30,7 +30,9 @@ class BankAccountDetailsUseCase(
 
         val interestRate =
             AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
-        if (interestRate > 0) {
+        if (interestRate > 1e-6) {
+            result.add("interest_rate" to "$interestRate%")
+
             val calendarFrom = Calendar.getInstance(Locale.getDefault()).apply {
                 resetTime()
                 this[Calendar.DATE] = 1
