@@ -20,6 +20,9 @@ class AccountUiModelFactoryImpl(
 ) : AccountUiModelFactory {
     override suspend fun create(account: Account, currency: Currency): AccountUiModel {
         val hasProjection = database.accountDao.hasProjection(account.id).first()
+        val interestRate =
+            AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
+        val hasInterest = account.type == AccountType.BankAccount && interestRate > 1e-6
         val useCase = accountDetailsFactory.get(account.type)
         val details = useCase(account, currency)
         val balance = account.balance ?: BigDecimal.ZERO
@@ -63,6 +66,7 @@ class AccountUiModelFactoryImpl(
                         null,
                     isOpen = account.isOpen,
                     hasProjection = hasProjection,
+                    hasInterest = hasInterest,
                     currencyCode = currency.isoCode,
                     details = details
                 )
@@ -90,6 +94,7 @@ class AccountUiModelFactoryImpl(
                         AccountBalance.ZERO,
                     isOpen = account.isOpen,
                     hasProjection = hasProjection,
+                    hasInterest = hasInterest,
                     currencyCode = currency.isoCode,
                     details = details
                 )
@@ -106,6 +111,7 @@ class AccountUiModelFactoryImpl(
                     ),
                     isOpen = account.isOpen,
                     hasProjection = hasProjection,
+                    hasInterest = hasInterest,
                     currencyCode = currency.isoCode,
                     details = details,
                     owe = when {
@@ -114,7 +120,6 @@ class AccountUiModelFactoryImpl(
                         balance < BigDecimal.ZERO -> false
                         else -> null
                     }
-
                 )
             }
 
@@ -129,6 +134,7 @@ class AccountUiModelFactoryImpl(
                 ),
                 isOpen = account.isOpen,
                 hasProjection = hasProjection,
+                hasInterest = hasInterest,
                 currencyCode = currency.isoCode,
                 details = details
             )

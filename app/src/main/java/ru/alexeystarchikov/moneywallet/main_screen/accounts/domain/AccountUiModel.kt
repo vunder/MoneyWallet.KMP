@@ -14,6 +14,7 @@ sealed interface AccountUiModel {
     val balance: AccountBalance
     val isOpen: Boolean
     val hasProjection: Boolean
+    val hasInterest: Boolean
     val currencyCode: String
     val details: List<Pair<String, String>>
 
@@ -25,6 +26,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val hasInterest: Boolean = false,
         override val currencyCode: String = "",
         override val details: List<Pair<String, String>> = emptyList()
     ) : AccountUiModel
@@ -36,6 +38,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val hasInterest: Boolean = false,
         override val currencyCode: String = "",
         override val details: List<Pair<String, String>> = emptyList(),
         val available: AccountBalance = AccountBalance.ZERO,
@@ -51,6 +54,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val hasInterest: Boolean = false,
         override val currencyCode: String = "",
         override val details: List<Pair<String, String>> = emptyList(),
         val available: AccountBalance = AccountBalance.ZERO
@@ -65,6 +69,7 @@ sealed interface AccountUiModel {
         override val balance: AccountBalance,
         override val isOpen: Boolean = true,
         override val hasProjection: Boolean = false,
+        override val hasInterest: Boolean = false,
         override val currencyCode: String = "",
         override val details: List<Pair<String, String>> = emptyList(),
         /**
@@ -83,6 +88,7 @@ sealed interface AccountUiModel {
         override val type: AccountType = AccountType.Cash
         override val image: ByteArray? = null
         override val balance: AccountBalance = AccountBalance.ZERO
+        override val hasInterest: Boolean = false
         override val isOpen: Boolean = true
         override val hasProjection: Boolean = false
         override val currencyCode: String = ""

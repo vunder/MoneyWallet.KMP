@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -238,4 +239,38 @@ class AccountUiModelFactoryImplUnitTest {
 
         Assertions.assertFalse(result.owe!!)
     }
+
+    @Test
+    fun `should set hasInterest for BankAccount and none-zero interest`() = runTest {
+        val result = sut.create(
+            Account(type = AccountType.BankAccount, additionalInfo = "${Account.INTEREST_RATE_INFO}=5"),
+            Currency.UNKNOWN
+        )
+
+        Assertions.assertTrue(result.hasInterest)
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = AccountType::class)
+    fun `should not set hasInterest for any account and zero interest`(accountType: AccountType) =
+        runTest {
+            val result = sut.create(
+                Account(type = accountType, additionalInfo = "${Account.INTEREST_RATE_INFO}=0"),
+                Currency.UNKNOWN
+            )
+
+            Assertions.assertFalse(result.hasInterest)
+        }
+
+    @ParameterizedTest
+    @EnumSource(value = AccountType::class, names = ["BankAccount"], mode = EnumSource.Mode.EXCLUDE)
+    fun `should not set hasInterest for none-BankAccount and none-zero interest`(accountType: AccountType) =
+        runTest {
+            val result = sut.create(
+                Account(type = accountType, additionalInfo = "${Account.INTEREST_RATE_INFO}=10"),
+                Currency.UNKNOWN
+            )
+
+            Assertions.assertFalse(result.hasInterest)
+        }
 }

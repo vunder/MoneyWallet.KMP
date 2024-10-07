@@ -610,7 +610,6 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_no_transactions">no transactions</string>
     <string name="account_details_show_details">Details</string>
     <string name="account_details_possible_interest">Possible interest</string>
-    <string name="account_details_interest_after">Interest after</string>
     <string name="account_details_statement_date">Statement date</string>
     <string name="account_details_statement_date_balance">Statement balance</string>
     <string name="account_details_days_to_payback">Days to payment</string>
@@ -619,6 +618,8 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_statement_debt">Statement debt</string>
     <string name="account_details_confirmed_balance">Confirmed balance</string>
     <string name="account_details_credit_limit">Credit limit</string>
+    <string name="account_details_interest">Interest</string>
+    <string name="account_details_interest_after">Interest after</string>
     <string name="account_details_interest_rate">Interest rate</string>
     <string name="account_details_deposit_end_date">Due date of the deposit</string>
     <string name="account_details_description">Description</string>
