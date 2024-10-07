@@ -1,3 +1,4 @@
 Edit executed transaction from schedule history view
 Fixed account's value after selecting receiver
+Fixed application crash when importing data from CSV
 Improved app stability in some cases

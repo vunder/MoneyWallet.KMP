@@ -88,11 +88,27 @@ class CsvImportViewModel @Inject constructor(
     }
 
     fun goBack() {
-        setStep(CsvImportConfigurationStep.entries[_stepFlow.value.ordinal - 1], true)
+        try {
+            setStep(CsvImportConfigurationStep.entries[_stepFlow.value.ordinal - 1], true)
+        } catch (e: Throwable) {
+            CrashesHelper.logError(e, "CSV import - goBack")
+            viewModelScope.launch {
+                _errorsFlow.emit(e.localizedMessage ?: e.message ?: e.toString())
+            }
+            goForward()
+        }
     }
 
     fun goForward() {
-        setStep(CsvImportConfigurationStep.entries[_stepFlow.value.ordinal + 1])
+        try {
+            setStep(CsvImportConfigurationStep.entries[_stepFlow.value.ordinal + 1])
+        } catch (e: Throwable) {
+            CrashesHelper.logError(e, "CSV import - goForward")
+            viewModelScope.launch {
+                _errorsFlow.emit(e.localizedMessage ?: e.message ?: e.toString())
+            }
+            goBack()
+        }
     }
 
     fun setClearDatabase(value: Boolean) {

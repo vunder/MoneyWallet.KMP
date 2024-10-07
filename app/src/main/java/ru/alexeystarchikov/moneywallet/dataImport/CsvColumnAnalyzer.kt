@@ -65,11 +65,11 @@ class CsvColumnAnalyzer {
     ): Pair<List<ImportAccountInfo>, Int> {
         val result = mutableListOf<ImportAccountInfo>()
         val accountField = fields.firstOrNull { it.field == DataField.Account }
-            ?: throw Exception("Couldn't find information for \"Account\" field")
+            ?: throw Exception("Couldn't find information for \"Account\" field. This field is required for import process")
 //        val amountField = fields.firstOrNull { it.field == DataField.Amount }
 //            ?: throw Exception("Couldn't find information for \"Amount\" field")
         val categoryField = fields.firstOrNull { it.field == DataField.Category }
-            ?: throw Exception("Couldn't find information for \"Category\" field")
+            ?: throw Exception("Couldn't find information for \"Category\" field. This field is required for import process")
 //        val dateField = fields.firstOrNull { it.field == DataField.Date }
 //            ?: throw Exception("Couldn't find information for \"Date\" field")
         val currencyField = fields.firstOrNull { it.field == DataField.Currency }
