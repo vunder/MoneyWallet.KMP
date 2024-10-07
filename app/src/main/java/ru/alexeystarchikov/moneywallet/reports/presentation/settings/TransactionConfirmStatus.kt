@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -47,7 +47,7 @@ fun ConfirmStatusSelectDialog(
             ConfirmStatus.NotConfirmedTransactions to R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions,
         )
     }
-    AlertDialog(onDismissRequest = { onSelect(null) }) {
+    BasicAlertDialog(onDismissRequest = { onSelect(null) }) {
         Card {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
