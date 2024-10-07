@@ -601,11 +601,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
         val viewModel = hiltViewModel<InterestRateSetupViewModel>(backStackEntry)
         val day = remember { mutableIntStateOf(dayValue) }
-        val hour by remember { mutableIntStateOf(hourValue) }
-        val minute by remember { mutableIntStateOf(minuteValue) }
         val timeState = rememberTimePickerState(
-            initialHour = hour,
-            initialMinute = minute
+            initialHour = hourValue,
+            initialMinute = minuteValue
         )
 
         AlertDialog(
@@ -659,7 +657,11 @@ fun NavGraphBuilder.accountDetailsNavigation(
                             timeState.minute
                         )
                         navController.popBackStack()
-                    }
+                    },
+                    enabled = day.intValue != dayValue
+                            || (day.intValue != 0
+                            && timeState.hour != hourValue
+                            && timeState.minute != minuteValue)
                 ) { Text(stringResource(id = R.string.dialog_ok)) }
             }
         )
