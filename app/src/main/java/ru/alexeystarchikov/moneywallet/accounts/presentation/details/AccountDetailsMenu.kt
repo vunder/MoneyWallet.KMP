@@ -18,8 +18,10 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
 @Composable
 fun AccountDetailsMenu(
     hasProjection: Boolean,
+    hasInterest: Boolean,
     onMatchBalance: () -> Unit,
     onProjection: () -> Unit,
+    onSetupInterest: () -> Unit,
     onEdit: () -> Unit,
     onDetails: () -> Unit,
     onDelete: () -> Unit
@@ -45,6 +47,15 @@ fun AccountDetailsMenu(
                 onClick = {
                     menuExpanded = false
                     onProjection()
+                }
+            )
+        }
+        if (hasInterest) {
+            DropdownMenuItem(
+                text = { ContextMenuText(stringResource(id = R.string.account_details_interest_setup)) },
+                onClick = {
+                    menuExpanded = false
+                    onSetupInterest()
                 }
             )
         }

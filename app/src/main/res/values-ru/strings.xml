@@ -607,7 +607,7 @@
     <string name="account_details_statement_debt">Долг по выписке</string>
     <string name="account_details_confirmed_balance">Согласованный баланс</string>
     <string name="account_details_credit_limit">Кредитный лимит</string>
-    <string name="account_details_interest">Проценты на остаток</string>
+    <string name="account_details_interest_setup">Начисление процентов</string>
     <string name="account_details_interest_after">Доход через</string>
     <string name="account_details_interest_rate">Процентная ставка</string>
     <string name="account_details_deposit_end_date">Дата завершения вклада</string>
