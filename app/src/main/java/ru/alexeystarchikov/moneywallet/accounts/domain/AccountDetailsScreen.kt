@@ -49,4 +49,18 @@ sealed class AccountDetailsScreen(val route: String) {
             append(value.scale().toString())
         }
     }
+
+    data object AccountInterestSetup : AccountDetailsScreen("account-interest-setup") {
+        val routeTemplate = "$route/{accountId}?day={day}&hour={hour}&minute={minute}"
+
+        fun setupFor(accountId: UUID, day: Int? = null, hour: Int? = null, minute: Int? = null) =
+            buildString {
+                append(route)
+                append('/')
+                append(accountId.asString())
+                if (day != null && hour != null && minute != null) {
+                    append("?day=$day&hour=$hour&minute=$minute")
+                }
+            }
+    }
 }

@@ -297,7 +297,7 @@
     <string name="EmptyText">&lt;Пусто&gt;</string>
     <string name="SplitText">&lt;Разделенный&gt;</string>
     <string name="DateText">Дата</string>
-    <string name="TimeText">Вермя</string>
+    <string name="TimeText">Время</string>
     <string name="AmountText">Сумма</string>
     <string name="CategoryText">Категория</string>
     <string name="clear_category">Очистить категорию</string>
@@ -610,6 +610,7 @@
     <string name="account_details_interest_setup">Начисление процентов</string>
     <string name="account_details_interest_after">Доход через</string>
     <string name="account_details_interest_rate">Процентная ставка</string>
+    <string name="account_details_interest_pay_day">День выплаты</string>
     <string name="account_details_deposit_end_date">Дата завершения вклада</string>
     <string name="account_details_description">Описание</string>
     <string name="account_details_exchange_rate">Курс обмена</string>

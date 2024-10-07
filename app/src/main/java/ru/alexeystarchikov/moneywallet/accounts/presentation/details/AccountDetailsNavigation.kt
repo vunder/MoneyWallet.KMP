@@ -1,18 +1,27 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.details
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -25,12 +34,14 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
+import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -553,5 +564,85 @@ fun NavGraphBuilder.accountDetailsNavigation(
                 }
             )
         }
+    }
+
+    dialog(
+        route = AccountDetailsScreen.AccountInterestSetup.routeTemplate,
+        arguments = listOf(
+            navArgument("accountId") { type = UUIDNavType() },
+            navArgument("day") {
+                type = NavType.IntType
+                defaultValue = 0
+            },
+            navArgument("hour") {
+                type = NavType.IntType
+                defaultValue = 23
+            },
+            navArgument("minute") {
+                type = NavType.IntType
+                defaultValue = 59
+            }
+        )
+    ) { backStackEntry ->
+        val accountId = backStackEntry.arguments?.getUUID("accountId") ?: emptyGuid()
+        val dayValue = backStackEntry.arguments?.getInt("day") ?: 0
+        val hourValue = backStackEntry.arguments?.getInt("hour") ?: 23
+        val minuteValue = backStackEntry.arguments?.getInt("minute") ?: 59
+
+        val viewModel = hiltViewModel<InterestRateSetupViewModel>(backStackEntry)
+        val day = remember { mutableIntStateOf(dayValue) }
+        val hour by remember { mutableIntStateOf(hourValue) }
+        val minute by remember { mutableIntStateOf(minuteValue) }
+        val timeState = rememberTimePickerState(
+            initialHour = hour,
+            initialMinute = minute
+        )
+
+        AlertDialog(
+            properties = DialogProperties(dismissOnClickOutside = false),
+            title = { Text("Setup interest") },
+            text = {
+                Column {
+                    Text(stringResource(R.string.account_details_interest_pay_day))
+                    val listState = rememberLazyListState()
+                    LaunchedEffect(Unit) {
+                        val scrollIndex = when {
+                            day.intValue <= 3 -> 0
+                            day.intValue in 4..27 -> day.intValue - 3
+                            else -> 30
+                        }
+                        listState.scrollToItem(scrollIndex)
+                    }
+                    LazyRow(state = listState) {
+                        items(count = 31, key = { it }) { index ->
+                            InputChip(
+                                selected = day.intValue == index + 1,
+                                label = { Text((index + 1).toString()) },
+                                onClick = { day.intValue = index + 1 }
+                            )
+                        }
+                    }
+                    Text(stringResource(R.string.TimeText))
+                    TimePicker(timeState)
+                }
+            },
+            onDismissRequest = { navController.navigateUp() },
+            dismissButton = {
+                TextButton(onClick = { navController.popBackStack() }) {
+                    Text(stringResource(id = R.string.dialog_cancel))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { navController.popBackStack() }) {
+                    viewModel.setupInterestRatePayments(
+                        accountId,
+                        day.intValue,
+                        timeState.hour,
+                        timeState.minute
+                    )
+                    Text(stringResource(id = R.string.dialog_ok))
+                }
+            }
+        )
     }
 }

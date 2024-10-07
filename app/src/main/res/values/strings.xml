@@ -621,6 +621,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_interest_setup">Setup interest</string>
     <string name="account_details_interest_after">Interest after</string>
     <string name="account_details_interest_rate">Interest rate</string>
+    <string name="account_details_interest_pay_day">Pay day</string>
     <string name="account_details_deposit_end_date">Due date of the deposit</string>
     <string name="account_details_description">Description</string>
     <string name="account_details_exchange_rate">Exchange rate</string>

@@ -327,7 +327,6 @@ fun MainScreen(
                         additionalActions = additionalActions,
                         onCloseMenu = { menuExpanded = false }
                     )
-
                 }
             }
         }
