@@ -643,15 +643,17 @@ fun NavGraphBuilder.accountDetailsNavigation(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { navController.popBackStack() }) {
-                    viewModel.setupInterestRatePayments(
-                        accountId,
-                        day.intValue,
-                        timeState.hour,
-                        timeState.minute
-                    )
-                    Text(stringResource(id = R.string.dialog_ok))
-                }
+                TextButton(
+                    onClick = {
+                        viewModel.setupInterestRatePayments(
+                            accountId,
+                            day.intValue,
+                            timeState.hour,
+                            timeState.minute
+                        )
+                        navController.popBackStack()
+                    }
+                ) { Text(stringResource(id = R.string.dialog_ok)) }
             }
         )
     }

@@ -8,20 +8,24 @@ import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import ru.alexeystarchikov.moneywallet.accounts.application.DateFormatUseCaseImpl
 import ru.alexeystarchikov.moneywallet.accounts.application.GetAccountInterestInfoUseCaseImpl
+import ru.alexeystarchikov.moneywallet.accounts.application.SetAccountInterestInfoUseCaseImpl
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
+import ru.alexeystarchikov.moneywallet.accounts.domain.SetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 
 @Module
 @InstallIn(ViewModelComponent::class)
 class Module {
     @Provides
-//    @ViewModelScoped
     fun provideDateFormatUseCase(@ApplicationContext context: Context): DateFormatUseCase =
         DateFormatUseCaseImpl(context)
 
     @Provides
-//    @ViewModelScoped
     fun provideGetAccountInterestInfoUseCase(database: MoneyWalletDatabase): GetAccountInterestInfoUseCase =
         GetAccountInterestInfoUseCaseImpl(database)
+
+    @Provides
+    fun provideSetAccountInterestInfoUseCase(database: MoneyWalletDatabase): SetAccountInterestInfoUseCase =
+        SetAccountInterestInfoUseCaseImpl(database)
 }
