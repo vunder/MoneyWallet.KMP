@@ -53,7 +53,7 @@ abstract class ScheduledTransactionDao {
     @Query("DELETE FROM ScheduledSplit WHERE SplitID=:scheduledSplitId")
     abstract fun removeSplit(scheduledSplitId: UUID)
 
-    @get:Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
+    @get:Query("SELECT * FROM ScheduledTransaction WHERE Type>0 ORDER BY NextPayDate")
     abstract val schedule: List<ScheduledTransaction>
 
     @RawQuery(observedEntities = [ScheduledTransaction::class])
@@ -126,7 +126,7 @@ LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
 LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
 LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
 WHERE
-    t.Type<>0
+    t.Type>0
     AND date(t.NextPayDate)=date(:date)
 ORDER BY t.NextPayDate
 """)
@@ -154,7 +154,7 @@ LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
 LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
 LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
 WHERE
-    t.Type<>0
+    t.Type>0
 ORDER BY t.NextPayDate
 """)
     abstract fun getScheduleDetails(): Flow<List<ScheduleDetails>>
