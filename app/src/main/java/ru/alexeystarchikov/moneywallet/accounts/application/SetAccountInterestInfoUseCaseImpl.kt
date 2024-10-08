@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.accounts.application
 
 import ru.alexeystarchikov.moneywallet.accounts.domain.SetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -60,11 +59,13 @@ class SetAccountInterestInfoUseCaseImpl @Inject constructor(
             val calendar = Calendar.getInstance(Locale.getDefault()).apply {
                 time = schedule.date
             }
-            if (calendar[Calendar.DAY_OF_MONTH] != day
+            if (!schedule.isExecuteAutomatically
+                || calendar[Calendar.DAY_OF_MONTH] != day
                 || calendar[Calendar.HOUR_OF_DAY] != hour
                 || calendar[Calendar.MINUTE] != minute
             ) {
                 val maxDay = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
+                calendar.time = Date()
                 calendar[Calendar.DAY_OF_MONTH] = min(day, maxDay)
                 calendar[Calendar.HOUR_OF_DAY] = hour
                 calendar[Calendar.MINUTE] = minute
@@ -72,7 +73,9 @@ class SetAccountInterestInfoUseCaseImpl @Inject constructor(
                     calendar.add(Calendar.MONTH, 1)
 
                 schedule.date = calendar.time
-                schedule.nextPayDate = schedule.getNextPayDate()
+                schedule.nextPayDate = calendar.time
+                schedule.isExecuteAutomatically = true
+                schedule.payedCount = 0
                 database.scheduledTransactionDao.update(schedule)
                 schedule.updateHistory(
                     database,
