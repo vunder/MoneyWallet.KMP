@@ -6,9 +6,11 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
+import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUseCaseImpl
 import ru.alexeystarchikov.moneywallet.accounts.application.DateFormatUseCaseImpl
 import ru.alexeystarchikov.moneywallet.accounts.application.GetAccountInterestInfoUseCaseImpl
 import ru.alexeystarchikov.moneywallet.accounts.application.SetAccountInterestInfoUseCaseImpl
+import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.SetAccountInterestInfoUseCase
@@ -28,4 +30,8 @@ class Module {
     @Provides
     fun provideSetAccountInterestInfoUseCase(database: MoneyWalletDatabase): SetAccountInterestInfoUseCase =
         SetAccountInterestInfoUseCaseImpl(database)
+
+    @Provides
+    fun provideCalculateInterestUseCase(database: MoneyWalletDatabase): CalculateInterestUseCase =
+        CalculateInterestUseCaseImpl(database)
 }
