@@ -31,7 +31,7 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
             arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))
         )
         val scheduledTransactionQuery = SimpleSQLiteQuery(
-            "SELECT * FROM `ScheduledTransaction` WHERE date(NextPayDate)>=date(?) AND date(NextPayDate)<=date(?) AND Type<>0 ORDER BY NextPayDate",
+            "SELECT * FROM `ScheduledTransaction` WHERE date(NextPayDate)>=date(?) AND date(NextPayDate)<=date(?) AND Type>0 ORDER BY NextPayDate",
             arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))
         )
 

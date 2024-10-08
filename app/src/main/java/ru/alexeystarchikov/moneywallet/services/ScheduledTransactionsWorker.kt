@@ -15,6 +15,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -23,11 +24,14 @@ import dagger.assisted.AssistedInject
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.execute
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -54,7 +58,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted workerParams: WorkerParameters,
     wdb: WorkDatabase,
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val calculateInterestUseCase: CalculateInterestUseCase,
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
 
     private val memoProcessor = MemoProcessorImpl(applicationContext)
@@ -78,6 +83,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         setProgress(resultData)
         createNotificationChannel()
         processAutoExecution(database)
+        processAccountInterestExecution(database)
         val lastRun = wdb.workDao.getLastRun(this.javaClass.name)
         val notificationShowed =
             processScheduleNotifications(database, lastRun ?: Date(Long.MIN_VALUE))
@@ -106,7 +112,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         for (scheduledTransaction in schedules) {
             if (tomorrow.before(scheduledTransaction.nextPayDate) || !scheduledTransaction.isExecuteAutomatically) continue
             val id = scheduledTransaction.execute(database, memoProcessor, automatically = true)
-            val transactionNotification = ModelFactory.toNotification(database, database.transactionDao[id])!!
+            val transactionNotification =
+                ModelFactory.toNotification(database, database.transactionDao[id])!!
             GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
             notifyAutoExecutedTransaction(id, database)
         }
@@ -116,7 +123,10 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         val transaction = database.transactionDao[id]
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
-        val activityIntent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.editSchedule(id)}"))
+        val activityIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(id)}")
+        )
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
@@ -134,6 +144,75 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
             .setContentText(
                 applicationContext.getString(
                     R.string.notifications_schedule_execution_message,
+                    currency.amountToText(transaction.amount)
+                )
+            )
+            .setContentIntent(contentIntent)
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+            NotificationManagerCompat.from(applicationContext)
+                .notify(id.hashCode(), builder.build())
+    }
+
+    private fun processAccountInterestExecution(database: MoneyWalletDatabase) {
+        val schedules = database.scheduledTransactionDao.accountInterestSchedule
+        for (scheduledTransaction in schedules) {
+            val account = database.accountDao[scheduledTransaction.accountId] ?: Account.UNKNOWN
+            val interestRate =
+                AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, .0)
+            val prevDate = Calendar.getInstance(Locale.getDefault()).apply {
+                time = scheduledTransaction.nextPayDate
+                add(Calendar.MONTH, -1)
+            }.time
+            val interest = calculateInterestUseCase(
+                scheduledTransaction.accountId,
+                interestRate,
+                prevDate,
+                scheduledTransaction.nextPayDate
+            )
+            val scheduleToExecute = scheduledTransaction.copy(
+                amount = interest,
+                memo = applicationContext.getString(
+                    R.string.notifications_schedule_interest_memo,
+                    interestRate
+                )
+            )
+            val id = scheduleToExecute.execute(database, memoProcessor, automatically = true)
+            val transactionNotification =
+                ModelFactory.toNotification(database, database.transactionDao[id])!!
+            GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
+            notifyAutoExecutedInterestTransaction(id, database)
+        }
+    }
+
+    private fun notifyAutoExecutedInterestTransaction(id: UUID, database: MoneyWalletDatabase) {
+        val transaction = database.transactionDao[id]
+        val currency =
+            database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
+        val activityIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(id)}")
+        )
+        // Using different requestCode to avoid the same intent for all notifications
+        // Other way - set different action for activityIntent
+        // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
+        val contentIntent = PendingIntent.getActivity(
+            applicationContext,
+            id.hashCode(),
+            activityIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val builder = createNotificationBuilder(CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_tile)
+            .setContentTitle(getString(R.string.notifications_schedule_interest_title))
+            .setAutoCancel(true)
+            .setContentText(
+                applicationContext.getString(
+                    R.string.notifications_schedule_interest_message,
                     currency.amountToText(transaction.amount)
                 )
             )
@@ -214,7 +293,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
             val currency =
                 database.currencyDao.getForAccount(schedule.accountId) ?: Currency.UNKNOWN
             //
-            val nextPayDate = schedule.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
+            val nextPayDate =
+                schedule.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
             val days = ChronoUnit.DAYS.between(todayLocal, nextPayDate).toInt()
             //
             val title = when {
@@ -314,17 +394,17 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
     }
 
     private fun createNotificationChannel() {
-            val name = getString(R.string.notifications_schedule_execution_channel_name)
-            val descriptionText =
-                getString(R.string.notifications_schedule_execution_channel_description)
-            val importance = NotificationManager.IMPORTANCE_DEFAULT
-            val channel = NotificationChannel(CHANNEL_ID, name, importance)
-            channel.setShowBadge(false)
-            channel.description = descriptionText
-            // Register the channel with the system
-            val notificationManager =
-                applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
+        val name = getString(R.string.notifications_schedule_execution_channel_name)
+        val descriptionText =
+            getString(R.string.notifications_schedule_execution_channel_description)
+        val importance = NotificationManager.IMPORTANCE_DEFAULT
+        val channel = NotificationChannel(CHANNEL_ID, name, importance)
+        channel.setShowBadge(false)
+        channel.description = descriptionText
+        // Register the channel with the system
+        val notificationManager =
+            applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
     }
 
     private fun isTimeForScheduledNotification(
@@ -452,19 +532,16 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
                 this[Calendar.MILLISECOND] = 0
                 this.add(Calendar.HOUR, 1)
             }
-            val scheduleRequest = PeriodicWorkRequest.Builder(
-                ScheduledTransactionsWorker::class.java,
-                1,
-                TimeUnit.HOURS
-            )
-                .setInitialDelay(dueDate.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
-                .setBackoffCriteria(
-                    BackoffPolicy.EXPONENTIAL,
-                    PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
-                    TimeUnit.MILLISECONDS
-                )
-                .addTag(JOB_TAG)
-                .build()
+            val scheduleRequest =
+                PeriodicWorkRequestBuilder<ScheduledTransactionsWorker>(1, TimeUnit.HOURS)
+                    .setInitialDelay(dueDate.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
+                    .setBackoffCriteria(
+                        BackoffPolicy.EXPONENTIAL,
+                        PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
+                        TimeUnit.MILLISECONDS
+                    )
+                    .addTag(JOB_TAG)
+                    .build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 JOB_UNIQUE_NAME,
                 policy,

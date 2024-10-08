@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -20,8 +20,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import java.util.UUID
 
 @Composable
@@ -53,7 +53,7 @@ fun CurrencySelectDialog(
     selectedCurrencyId: UUID,
     onSelect: (Currency?) -> Unit
 ) {
-    AlertDialog(onDismissRequest = { onSelect(null) }) {
+    BasicAlertDialog(onDismissRequest = { onSelect(null) }) {
         Card {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(

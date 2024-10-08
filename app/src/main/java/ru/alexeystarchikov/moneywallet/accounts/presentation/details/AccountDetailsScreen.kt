@@ -104,6 +104,7 @@ fun AccountDetailsScreen(
     onActionOverSelection: (ActionOverSelection) -> Unit,
     onMatchBalance: () -> Unit,
     onProjection: (UUID) -> Unit,
+    onSetupInterest: (UUID, Int?, Int?, Int?) -> Unit,
     onEdit: (UUID) -> Unit,
     onDelete: (UUID, String) -> Unit
 ) {
@@ -292,8 +293,13 @@ fun AccountDetailsScreen(
                         // Account menu
                         AccountDetailsMenu(
                             hasProjection = account.hasProjection,
+                            hasInterest = account.hasInterest,
                             onMatchBalance = onMatchBalance,
                             onProjection = { onProjection(account.id) },
+                            onSetupInterest = {
+                                val info = viewModel.getInterestInfo(account.id)
+                                onSetupInterest(account.id, info.first, info.second, info.third)
+                            },
                             onEdit = { onEdit(account.id) },
                             onDetails = { accountDetails.value = account },
                             onDelete = { onDelete(account.id, account.name) }

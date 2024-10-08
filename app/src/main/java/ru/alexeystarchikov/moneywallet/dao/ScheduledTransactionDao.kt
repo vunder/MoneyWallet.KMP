@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.Date
 import java.util.UUID
 
@@ -38,6 +39,10 @@ abstract class ScheduledTransactionDao {
     @Update
     abstract fun update(scheduledTransaction: ScheduledTransaction)
 
+    @TypeConverters(UUIDTypeConverter::class, DateTypeConverter::class)
+    @Query("UPDATE ScheduledTransaction SET PayedCount=:payedCount, NextPayDate=:nextPayDate WHERE ScheduleID=:id")
+    abstract fun updateSchedule(id: UUID, payedCount: Int, nextPayDate: Date)
+
     @Update
     abstract fun update(scheduledSplit: ScheduledSplit)
 
@@ -53,8 +58,14 @@ abstract class ScheduledTransactionDao {
     @Query("DELETE FROM ScheduledSplit WHERE SplitID=:scheduledSplitId")
     abstract fun removeSplit(scheduledSplitId: UUID)
 
-    @get:Query("SELECT * FROM ScheduledTransaction WHERE Type<>0 ORDER BY NextPayDate")
+    @get:Query("SELECT * FROM ScheduledTransaction WHERE Type>0 ORDER BY NextPayDate")
     abstract val schedule: List<ScheduledTransaction>
+
+    @get:Query("SELECT * FROM ScheduledTransaction WHERE Type = -1 AND date('now', '+1 day') > NextPayDate ORDER BY NextPayDate")
+    abstract val accountInterestSchedule: List<ScheduledTransaction>
+
+    @Query("SELECT * FROM ScheduledTransaction WHERE Type<0 AND AccountAccountID=:accountId LIMIT 1")
+    abstract fun getAccountInterestSchedule(accountId: UUID): ScheduledTransaction?
 
     @RawQuery(observedEntities = [ScheduledTransaction::class])
     abstract fun getScheduleFlow(query: SupportSQLiteQuery): Flow<List<ScheduledTransaction>>
@@ -99,7 +110,8 @@ LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
 LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
 LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
 WHERE
-    Account.AccountId=:accountId
+    t.Type > 0
+    AND Account.AccountId=:accountId
 ORDER BY t.NextPayDate
 """)
     abstract fun getProjectionFlow(accountId: UUID): Flow<List<ScheduleDetails>>
@@ -126,7 +138,7 @@ LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
 LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
 LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
 WHERE
-    t.Type<>0
+    t.Type > 0
     AND date(t.NextPayDate)=date(:date)
 ORDER BY t.NextPayDate
 """)
@@ -154,7 +166,7 @@ LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
 LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
 LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
 WHERE
-    t.Type<>0
+    t.Type>0
 ORDER BY t.NextPayDate
 """)
     abstract fun getScheduleDetails(): Flow<List<ScheduleDetails>>

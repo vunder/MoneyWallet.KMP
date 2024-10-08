@@ -17,11 +17,6 @@ plugins {
     alias(libs.plugins.composeInvestigator) apply false
 }
 
-composeCompiler {
-    featureFlags.add(ComposeFeatureFlag.StrongSkipping)
-//    enableStrongSkippingMode.set(true)
-}
-
 val taskName = gradle.startParameter.taskNames.toString()
 if (taskName.contains("google", true) || taskName.contains("rustore", true)) {
 //    apply<com.google.gms.googleservices.GoogleServicesPlugin>()
@@ -463,7 +458,6 @@ dependencies {
     implementation(libs.kotlinx.collections.immutable)
     // FlowBus
     implementation(libs.flowbus)
-    implementation(libs.flowbus.android)
     // Compose reorder
     implementation(libs.reorderable)
 

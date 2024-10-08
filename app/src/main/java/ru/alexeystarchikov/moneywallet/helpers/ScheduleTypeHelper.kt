@@ -25,7 +25,7 @@ fun ScheduleType.getNextPayDate(startDate: Date, lastDate: Date, payedCount: Int
         nextPayDate.time = startCalendar.time
         maxPeriodDate.time = nextPayDate.time
         maxPeriodDate.add(Calendar.DATE, 7 - nextPayDate[Calendar.DAY_OF_WEEK] + nextPayDate.firstDayOfWeek)
-    } else if (this === ScheduleType.EveryMonth) {
+    } else if (this === ScheduleType.EveryMonth || this == ScheduleType.AccountInterest) {
         startCalendar.add(Calendar.MONTH, payedCount)
         nextPayDate.time = startCalendar.time
         maxPeriodDate.time = nextPayDate.time

@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
+import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -72,7 +73,8 @@ class AccountDetailsViewModel @Inject constructor(
     private val applicationPrefsAccessor: ApplicationPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory,
     private val useCasesFactory: TransactionsUseCasesFactory,
-    private val dashboardStorage: DashboardTotalsStorage
+    private val dashboardStorage: DashboardTotalsStorage,
+    private val getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase
 ) : ViewModel() {
     private val _accountIdFlow = savedStateHandle.getStateFlow("accountId", emptyGuid())
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
@@ -388,4 +390,6 @@ class AccountDetailsViewModel @Inject constructor(
             TransactionNotificationPair(null, newTransactionNotification)
         )
     }
+
+    fun getInterestInfo(accountId: UUID) = getAccountInterestInfoUseCase(accountId)
 }

@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import org.junit.jupiter.api.*
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.EnumSource
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.text.SimpleDateFormat
 import java.util.*
@@ -305,11 +307,12 @@ class ScheduleTypeHelperUnitTest {
         Assertions.assertEquals("27.02.2018", sdf.format(date))
     }
 
-    @Test
-    fun getNextPayDate_EveryMonth() {
+    @ParameterizedTest
+    @EnumSource(value = ScheduleType::class, names = ["EveryMonth", "AccountInterest"])
+    fun getNextPayDate_EveryMonth(scheduleType: ScheduleType) {
         val calendar = Calendar.getInstance(mLocale)
         calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryMonth.getNextPayDate(
+        var date: Date = scheduleType.getNextPayDate(
             calendar.time,
             calendar.time,
             1,
@@ -319,7 +322,7 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.03.2018", sdf.format(date))
         calendar[2018, 0] = 31
-        date = ScheduleType.EveryMonth.getNextPayDate(
+        date = scheduleType.getNextPayDate(
             calendar.time,
             calendar.time,
             3,
@@ -330,11 +333,12 @@ class ScheduleTypeHelperUnitTest {
         Assertions.assertEquals("30.04.2018", sdf.format(date))
     }
 
-    @Test
-    fun getNextPayDate_EveryMonth_BusinessDays() {
+    @ParameterizedTest
+    @EnumSource(value = ScheduleType::class, names = ["EveryMonth", "AccountInterest"])
+    fun getNextPayDate_EveryMonth_BusinessDays(scheduleType: ScheduleType) {
         val calendar = Calendar.getInstance(mLocale)
         calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryMonth.getNextPayDate(
+        var date: Date = scheduleType.getNextPayDate(
             calendar.time,
             calendar.time,
             1,
@@ -344,7 +348,7 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.03.2018", sdf.format(date))
         calendar[2018, 0] = 31
-        date = ScheduleType.EveryMonth.getNextPayDate(
+        date = scheduleType.getNextPayDate(
             calendar.time,
             calendar.time,
             3,
