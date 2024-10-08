@@ -56,14 +56,17 @@ class BankAccountDetailsUseCase(
 
             val calendarTo = Calendar.getInstance(Locale.getDefault()).apply {
                 time = calendarFrom.time
+                // Adding one day to make "right border" the beginning of the next day
+                add(Calendar.DATE, 1)
             }
             val endDate = Calendar.getInstance(Locale.getDefault()).apply {
-                time = Date()
                 resetTime()
-                this[Calendar.DATE] = (interestPayDay ?: 1) + 1
+                this[Calendar.DATE] = interestPayDay ?: 1
                 if (time < Date()) {
                     add(Calendar.MONTH, 1)
                 }
+                // Adding 2 days to match condition for the last day (should be the beginning of the next day)
+                add(Calendar.DATE, 2)
             }.time
             var interest = BigDecimal.ZERO
             val sql =
