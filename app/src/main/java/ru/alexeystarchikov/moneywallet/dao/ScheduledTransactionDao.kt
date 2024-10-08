@@ -61,6 +61,9 @@ abstract class ScheduledTransactionDao {
     @get:Query("SELECT * FROM ScheduledTransaction WHERE Type>0 ORDER BY NextPayDate")
     abstract val schedule: List<ScheduledTransaction>
 
+    @get:Query("SELECT * FROM ScheduledTransaction WHERE Type = -1 AND date('now', '+1 day') > NextPayDate ORDER BY NextPayDate")
+    abstract val accountInterestSchedule: List<ScheduledTransaction>
+
     @Query("SELECT * FROM ScheduledTransaction WHERE Type<0 AND AccountAccountID=:accountId LIMIT 1")
     abstract fun getAccountInterestSchedule(accountId: UUID): ScheduledTransaction?
 

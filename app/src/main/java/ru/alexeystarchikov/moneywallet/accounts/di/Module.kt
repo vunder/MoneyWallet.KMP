@@ -6,6 +6,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
 import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUseCaseImpl
 import ru.alexeystarchikov.moneywallet.accounts.application.DateFormatUseCaseImpl
 import ru.alexeystarchikov.moneywallet.accounts.application.GetAccountInterestInfoUseCaseImpl
@@ -30,7 +31,11 @@ class Module {
     @Provides
     fun provideSetAccountInterestInfoUseCase(database: MoneyWalletDatabase): SetAccountInterestInfoUseCase =
         SetAccountInterestInfoUseCaseImpl(database)
+}
 
+@Module
+@InstallIn(SingletonComponent::class)
+class SingletonModule {
     @Provides
     fun provideCalculateInterestUseCase(database: MoneyWalletDatabase): CalculateInterestUseCase =
         CalculateInterestUseCaseImpl(database)
