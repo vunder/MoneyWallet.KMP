@@ -83,10 +83,16 @@ fun ScheduledTransaction.updateHistory(
     otherExecutedId: UUID? = null
 ) {
     val dao = database.historyScheduledTransactionDao
-    val historyScheduledTransaction = fromScheduledTransaction(this, editMode, increaseTime, executedId)
+    val historyScheduledTransaction =
+        fromScheduledTransaction(this, editMode, increaseTime, executedId)
     if (historyScheduledTransaction != null) {
         dao.add(historyScheduledTransaction)
-        scheduledTags.forEach { tag -> database.tagDao.addHistoryScheduledTag(historyScheduledTransaction.id, tag) }
+        scheduledTags.forEach { tag ->
+            database.tagDao.addHistoryScheduledTag(
+                historyScheduledTransaction.id,
+                tag
+            )
+        }
         if (otherModel != null) {
             val otherHistoryScheduledTransaction =
                 fromScheduledTransaction(otherModel, editMode, increaseTime, otherExecutedId)
@@ -96,7 +102,12 @@ fun ScheduledTransaction.updateHistory(
                 dao.add(otherHistoryScheduledTransaction)
                 historyScheduledTransaction.otherId = otherHistoryScheduledTransaction.id
                 dao.update(historyScheduledTransaction)
-                scheduledTags.forEach { tag -> database.tagDao.addHistoryScheduledTag(otherHistoryScheduledTransaction.id, tag) }
+                scheduledTags.forEach { tag ->
+                    database.tagDao.addHistoryScheduledTag(
+                        otherHistoryScheduledTransaction.id,
+                        tag
+                    )
+                }
             }
         } else {
             for (scheduledSplit in scheduledSplits) {
@@ -125,10 +136,10 @@ fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: Schedul
         } else {
             this.getNextPayDate()
         }
-        database.scheduledTransactionDao.update(this)
+        database.scheduledTransactionDao.updateSchedule(this.id, payedCount, nextPayDate)
         if (otherModel != null) {
             otherModel.nextPayDate = this.nextPayDate
-            database.scheduledTransactionDao.update(otherModel)
+            database.scheduledTransactionDao.updateSchedule(otherModel.id, otherModel.payedCount, otherModel.nextPayDate)
         }
     }
 }
@@ -144,7 +155,7 @@ fun ScheduledTransaction.delete(database: MoneyWalletDatabase, otherModel: Sched
 
 private fun doExecuteScheduledTransaction(
     database: MoneyWalletDatabase,
-    memoProcessor:MemoProcessor,
+    memoProcessor: MemoProcessor,
     model: ScheduledTransaction,
     scheduledSplits: List<ScheduledSplit>,
     scheduledTags: List<String>,

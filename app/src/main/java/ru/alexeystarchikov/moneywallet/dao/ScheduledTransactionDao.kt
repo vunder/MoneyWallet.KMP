@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.Date
 import java.util.UUID
 
@@ -37,6 +38,10 @@ abstract class ScheduledTransactionDao {
 
     @Update
     abstract fun update(scheduledTransaction: ScheduledTransaction)
+
+    @TypeConverters(UUIDTypeConverter::class, DateTypeConverter::class)
+    @Query("UPDATE ScheduledTransaction SET PayedCount=:payedCount, NextPayDate=:nextPayDate WHERE ScheduleID=:id")
+    abstract fun updateSchedule(id: UUID, payedCount: Int, nextPayDate: Date)
 
     @Update
     abstract fun update(scheduledSplit: ScheduledSplit)
