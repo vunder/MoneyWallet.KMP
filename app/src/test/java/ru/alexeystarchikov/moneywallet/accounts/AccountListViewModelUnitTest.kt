@@ -8,7 +8,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
@@ -18,7 +17,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.Rule
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -45,9 +43,9 @@ class AccountListViewModelUnitTest {
     private lateinit var preferenceAccessor: ApplicationPreferenceAccessor
     private lateinit var dashboardStorage: DashboardTotalsStorage
     private lateinit var accountUiModelFactory: AccountUiModelFactory
-    private val _showAccountGroupsFlow = MutableStateFlow(false)
-    private val _showClosedAccountsFlow = MutableStateFlow(true)
-    private val _all = MutableSharedFlow<List<Account>>(replay = 2)
+    private lateinit var _showAccountGroupsFlow: MutableStateFlow<Boolean>
+    private lateinit var _showClosedAccountsFlow: MutableStateFlow<Boolean>
+    private lateinit var _all: MutableSharedFlow<List<Account>>
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
@@ -57,6 +55,10 @@ class AccountListViewModelUnitTest {
     @BeforeEach
     fun setup() {
         Dispatchers.setMain(testDispatcher)
+
+        _showAccountGroupsFlow = MutableStateFlow(false)
+        _showClosedAccountsFlow = MutableStateFlow(true)
+        _all = MutableSharedFlow(replay = 1)
 
         accountDaoMock = mockk<AccountDao> {
             every { all } returns _all
@@ -107,9 +109,8 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
-    @Disabled
     fun accountsFetch_shouldReturnAllAccounts_byDefault() = runTest {
-        _all.emit(emptyList())
+        _showClosedAccountsFlow.update { true }
         _all.emit(
             listOf(
                 Account(name = "a1", balance = BigDecimal(1), isOpen = true),
@@ -117,9 +118,8 @@ class AccountListViewModelUnitTest {
                 Account(name = "a3", balance = BigDecimal(3), isOpen = true)
             )
         )
-        _all.emit(emptyList())
 
-        val accounts = sut.accounts.drop(1).first()
+        val accounts = sut.accounts.first()
 
         Assertions.assertEquals(
             3,
@@ -129,7 +129,6 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
-    @Disabled
     fun accountsFetch_shouldReturnAllAccounts_whenShowClosed() = runTest {
         _showClosedAccountsFlow.update { true }
         _all.emit(
@@ -139,9 +138,8 @@ class AccountListViewModelUnitTest {
                 Account(name = "a3", balance = BigDecimal(3), isOpen = true)
             )
         )
-        _showClosedAccountsFlow.update { true }
 
-        val accounts = sut.accounts.drop(1).first()
+        val accounts = sut.accounts.first()
 
         Assertions.assertEquals(
             3,
@@ -151,7 +149,6 @@ class AccountListViewModelUnitTest {
     }
 
     @Test
-    @Disabled
     fun accountsFetch_shouldReturnOnlyOpenAccounts_whenNotShowClosed() = runTest {
         _showClosedAccountsFlow.update { false }
         _all.emit(
@@ -163,7 +160,7 @@ class AccountListViewModelUnitTest {
         )
         _showClosedAccountsFlow.update { false }
 
-        val accounts = sut.accounts.drop(1).first()
+        val accounts = sut.accounts.first()
 
         Assertions.assertEquals(
             2,
