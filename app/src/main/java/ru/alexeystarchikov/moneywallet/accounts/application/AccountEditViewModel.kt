@@ -46,6 +46,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.math.abs
 
 @OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -131,6 +132,18 @@ class AccountEditViewModel @Inject constructor(
     fun save(context: Context): Account {
         val accountId = _accountIdFlow.value
         val accountModel = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
+        if (accountId.isNotEmpty()) {
+            val oldRate = AccountHelper.getValue(accountModel?.additionalInfo, Account.INTEREST_RATE_INFO, .0)
+            val newRate = AccountHelper.getValue(_additionalInfo.value, Account.INTEREST_RATE_INFO, .0)
+            if (abs(oldRate - newRate) > 1e-6 && abs(newRate) < 1e-6) {
+                database.scheduledTransactionDao.getAccountInterestSchedule(accountId)?.let {
+                    if (it.isExecuteAutomatically) {
+                        it.isExecuteAutomatically = false
+                        database.scheduledTransactionDao.update(it)
+                    }
+                }
+            }
+        }
         accountModel!!.name = name
         accountModel.type = type.value
         accountModel.isOpen = isOpen
