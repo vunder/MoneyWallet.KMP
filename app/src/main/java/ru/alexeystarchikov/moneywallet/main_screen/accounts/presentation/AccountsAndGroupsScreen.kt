@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
@@ -35,7 +36,7 @@ fun AccountsAndGroupsScreen(
     onAccountProjection: (UUID) -> Unit,
     onAccountGroupEdit: (UUID) -> Unit
 ) {
-    val accounts by viewModel.accounts.collectAsState()
+    val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
     var reorder by remember { mutableStateOf(false) }
     val viewAccounts by viewModel.showAccounts.collectAsState()
 

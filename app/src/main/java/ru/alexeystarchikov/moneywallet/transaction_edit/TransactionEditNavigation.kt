@@ -387,7 +387,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         })
     ) { backStackEntry ->
         val accountListViewModel = hiltViewModel<AccountListViewModel>(backStackEntry)
-        val accounts by accountListViewModel.accounts.collectAsState()
+        val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
         val selectedId = backStackEntry.arguments?.getString("account")?.toUUID()
 
         AccountSelectDialogContent(
@@ -418,7 +418,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val accountListViewModel = hiltViewModel<AccountListViewModel>(backStackEntry)
         val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
         val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
-        val accounts by accountListViewModel.accounts.collectAsState()
+        val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
         val selectedCategoryId = backStackEntry.arguments?.getString("category")?.toUUID()
         val selectedAccountId = backStackEntry.arguments?.getString("account")?.toUUID()
 

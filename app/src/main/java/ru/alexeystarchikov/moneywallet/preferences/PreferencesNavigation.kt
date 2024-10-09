@@ -348,7 +348,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID()
 
             val accountListViewModel = hiltViewModel<AccountListViewModel>()
-            val accounts by accountListViewModel.accounts.collectAsState()
+            val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
             val shortcutEditViewModel: ShortcutEditViewModel =
                 hiltViewModel(navController.previousBackStackEntry!!)
             AccountSelectDialogContent(

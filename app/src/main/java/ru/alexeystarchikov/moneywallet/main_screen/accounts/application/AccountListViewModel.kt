@@ -5,12 +5,12 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -67,7 +67,7 @@ class AccountListViewModel @Inject constructor(
             }
             .toImmutableList()
     }
-        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
 
     val showClosedAccounts = preferenceAccessor.showClosedAccountsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.showClosedAccounts)
