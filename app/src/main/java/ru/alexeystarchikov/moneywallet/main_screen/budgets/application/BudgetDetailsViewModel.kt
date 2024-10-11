@@ -384,7 +384,7 @@ class BudgetDetailsViewModel @Inject constructor(
                 )
             val period = when (budget.type) {
                 BudgetType.Weekly -> {
-                    val sdf: DateFormat = SimpleDateFormat("dd MMMM", Locale.getDefault())
+                    val sdf: DateFormat = SimpleDateFormat(preferenceAccessor.dateFormat, Locale.getDefault())
                     String.format(
                         "%s - %s",
                         sdf.format(helper.dateStart),
