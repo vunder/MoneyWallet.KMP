@@ -73,7 +73,7 @@ class CurrencyTransferViewModel @Inject constructor(
     ) {
         _sourceAmountFlow.update { sourceAmount }
         mSourceAmount = sourceAmount
-        val sourceCurrency = database.currencyDao.getForAccount(sourceAccountId)!!
+        val sourceCurrency = database.currencyDao.getForAccount(sourceAccountId) ?: return
         mDestCurrency = database.currencyDao.getForAccount(destAccountId)
         _sourceCurrencyIdFlow.update { sourceCurrency.id }
         _destCurrencyIdFlow.update { mDestCurrency!!.id }
