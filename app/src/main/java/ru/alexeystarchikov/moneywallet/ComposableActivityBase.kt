@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.view.MenuItem
 import androidx.activity.compose.setContent
@@ -26,10 +27,12 @@ abstract class ComposableActivityBase : FragmentActivity() {
             }
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { view, insets ->
-            val bottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            view.updatePadding(bottom = bottom)
-            insets
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { view, insets ->
+                val bottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+                view.updatePadding(bottom = bottom)
+                insets
+            }
         }
     }
 
