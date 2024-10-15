@@ -627,7 +627,7 @@ class SynchronizationWorker @AssistedInject constructor(
             val clientProvider = SqliteSyncProvider(helper)
             val syncOptions = SyncOptions(useVerboseErrors = true)
             val agent =
-                SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup, scopeName = "3.10").apply {
+                SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
                     localOrchestrator.onTableChangesApplied { args ->
                         Log.d(
                             "sync",
