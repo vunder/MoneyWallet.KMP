@@ -75,6 +75,7 @@ fun ExecuteTemplate(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
+                    modifier = Modifier.weight(1f),
                     text = stringResource(id = R.string.schedule_history_edit_type_execute),
                     style = MaterialTheme.typography.headlineMedium
                 )

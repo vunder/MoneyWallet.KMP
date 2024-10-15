@@ -75,6 +75,7 @@ fun EditAndExecuteTemplate(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
+                    modifier = Modifier.weight(1f),
                     text = stringResource(id = R.string.schedule_history_edit_type_edit_and_execute),
                     style = MaterialTheme.typography.headlineMedium
                 )
@@ -256,7 +257,7 @@ fun EditAndExecuteTemplatePreview() {
     )
 }
 
-@Preview
+@Preview(widthDp = 200)
 @Composable
 fun EditAndExecuteTemplateWithTransactionPreview() {
     EditAndExecuteTemplate(
