@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
 import android.util.Log
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MainNavigation(
     navController: NavHostController,
@@ -56,7 +60,7 @@ fun MainNavigation(
     NavHost(
         navController = navController,
         startDestination = "main",
-        modifier =  Modifier.safeDrawingPadding()
+        modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
     ) {
         composable(
             route = "main",

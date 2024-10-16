@@ -129,10 +129,12 @@ fun AppTheme(
     if (!view.isInEditMode) {
         SideEffect {
             (context as? FragmentActivity)?.window?.let { window ->
-                window.statusBarColor = colors.primary.toArgb()
-                WindowCompat
-                    .getInsetsController(window, view)
-                    .isAppearanceLightStatusBars = useDarkTheme
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                    window.statusBarColor = colors.primary.toArgb()
+                    WindowCompat
+                        .getInsetsController(window, view)
+                        .isAppearanceLightStatusBars = useDarkTheme
+                }
             }
         }
     }
