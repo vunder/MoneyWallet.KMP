@@ -114,18 +114,8 @@ fun getReportExpenseCategoriesSettingsValue(
 fun getReportSeveralCategoriesSettingsValue(
     viewModel: ReportSettingsViewModel
 ): String {
-    val selectedCategories by viewModel.severalCategories.collectAsState(initial = emptyList())
-    val allCategories by viewModel.allCategories.collectAsState(initial = emptyList())
-    return if (selectedCategories == null) {
-        "???"
-    } else {
-        var value = allCategories.filter { selectedCategories.contains(it.id) }.map { it.name }
-            .take(3).joinToString(", ")
-        if (selectedCategories.size > 3) {
-            value += ", ..."
-        }
-        value
-    }
+    val result by viewModel.severalCategoriesText.collectAsState(initial = "")
+    return result
 }
 
 @Composable
