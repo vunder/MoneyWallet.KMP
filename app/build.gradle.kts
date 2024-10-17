@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.daggerHilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.compose.compiler)
+    id("androidx.navigation.safeargs")
 
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.googlePublish)
