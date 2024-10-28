@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -18,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 
 @Composable
-fun MainScreenBackHandler(preferenceAccessor: PreferenceAccessor) {
+fun mainScreenBackHandler(preferenceAccessor: PreferenceAccessor): (() -> Unit) {
     val exitConfirmation by preferenceAccessor.exitConfirmationFlow.collectAsState(initial = preferenceAccessor.exitConfirmation)
 
     var enabled by remember { mutableStateOf(exitConfirmation) }
@@ -26,17 +27,25 @@ fun MainScreenBackHandler(preferenceAccessor: PreferenceAccessor) {
     val snackbarHostState = LocalSnackbarHostState.current
     val coroutineScope = rememberCoroutineScope()
     val localContext = LocalContext.current
+    var job: Job? = null
+    val returnCallback: () -> Unit = {
+        job?.cancel()
+        job = null
+        enabled = true
+        snackbarHostState.currentSnackbarData?.dismiss()
+    }
 
     BackHandler {
         if (!enabled) {
             (localContext as? Activity)?.finish()
         } else {
             enabled = false
-            coroutineScope.launch {
+            job = coroutineScope.launch {
                 delay(3000)
                 enabled = true
             }
             coroutineScope.launch {
+                job = null
                 snackbarHostState.currentSnackbarData?.dismiss()
                 snackbarHostState.showSnackbar(
                     localContext.getString(R.string.prefs_confirmations_app_exit_toast),
@@ -45,4 +54,6 @@ fun MainScreenBackHandler(preferenceAccessor: PreferenceAccessor) {
             }
         }
     }
+
+    return returnCallback
 }

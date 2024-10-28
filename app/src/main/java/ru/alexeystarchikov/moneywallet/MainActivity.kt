@@ -47,7 +47,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
-import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
+import ru.alexeystarchikov.moneywallet.main_screen.presentation.mainScreenBackHandler
 import ru.alexeystarchikov.moneywallet.presentation.SendingCrashReportsDialog
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
@@ -258,10 +258,12 @@ class MainActivity : ComposableActivityBase() {
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
         val showCrashReportsDialog = remember { mutableStateOf(false) }
+        var cancelExitConfirmationHandler: (() -> Unit)? = null
 
         LaunchedEffect(Unit) {
             lifecycleScope.launch {
                 navController.currentBackStackEntryFlow.collect {
+                    cancelExitConfirmationHandler?.invoke()
                     Log.d("", "main-navigation=${it.destination.route}")
                 }
             }
@@ -327,14 +329,16 @@ class MainActivity : ComposableActivityBase() {
             val isRoot = remember { this.isTaskRoot }
 
             if (isRoot)
-                MainScreenBackHandler(preferenceAccessor)
+                cancelExitConfirmationHandler = mainScreenBackHandler(preferenceAccessor)
 
             MainNavigation(
                 navController = navController,
+                usePinProtection = preferenceAccessor.passwordProtection,
                 onGoBack = {
                     if (!navController.navigateUp())
                         onBackPressedDispatcher.onBackPressed()
-                }
+                },
+                tabChangeCallBack = { cancelExitConfirmationHandler?.invoke() }
             )
         }
     }

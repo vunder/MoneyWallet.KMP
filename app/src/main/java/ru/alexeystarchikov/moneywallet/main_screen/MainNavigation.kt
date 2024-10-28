@@ -55,7 +55,8 @@ import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 @Composable
 fun MainNavigation(
     navController: NavHostController,
-    onGoBack: () -> Unit
+    onGoBack: () -> Unit,
+    tabChangeCallBack: () -> Unit
 ) {
     NavHost(
         navController = navController,
@@ -118,7 +119,8 @@ fun MainNavigation(
                 budgetsViewModel = budgetsVM,
                 accountListViewModel = accountsVM,
                 accountGroupsViewModel = accountGroupsVM,
-                activeTab = initialTab
+                activeTab = initialTab,
+                tabChangeCallBack = tabChangeCallBack
             )
         }
 
