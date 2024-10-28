@@ -71,6 +71,18 @@ fun MainNavigation(
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
 ) {
+    if (usePinProtection) {
+        val pinAskViewModel = hiltViewModel<PinAskViewModel>()
+        OnLifecycleEvent { _, e ->
+            if (e == Lifecycle.Event.ON_RESUME
+                && pinAskViewModel.lockInBackground()
+                && navController.currentDestination?.route != "enter-pin"
+            ) {
+                navController.navigate("auth-graph")
+            }
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = if (usePinProtection) "auth-graph" else "main-graph",
@@ -85,15 +97,6 @@ fun MainNavigation(
             ) {
                 val viewModel = hiltViewModel<PinAskViewModel>()
                 val useBiometrics = viewModel.useBiometrics.collectAsState()
-
-                OnLifecycleEvent { _, e ->
-                    if (e == Lifecycle.Event.ON_RESUME
-                        && viewModel.lockInBackground()
-                        && navController.currentDestination?.route != "enter-pin"
-                    ) {
-                        navController.navigate("auth-graph")
-                    }
-                }
 
                 val activity = LocalContext.current as? Activity
                 BackHandler {
@@ -110,6 +113,7 @@ fun MainNavigation(
                         mode = PinEnterMode.Ask,
                         isCorrect = viewModel::isCorrectPin,
                         onEnter = {
+                            navController.previousBackStackEntry
                             navController.navigate("main-graph") {
                                 popUpTo("auth-graph") {
                                     inclusive = true
