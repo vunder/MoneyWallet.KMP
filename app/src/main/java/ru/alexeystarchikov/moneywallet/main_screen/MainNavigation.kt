@@ -113,11 +113,14 @@ fun MainNavigation(
                         mode = PinEnterMode.Ask,
                         isCorrect = viewModel::isCorrectPin,
                         onEnter = {
-                            navController.previousBackStackEntry
-                            navController.navigate("main-graph") {
-                                popUpTo("auth-graph") {
-                                    inclusive = true
+                            if (navController.previousBackStackEntry == null) {
+                                navController.navigate("main-graph") {
+                                    popUpTo("auth-graph") {
+                                        inclusive = true
+                                    }
                                 }
+                            } else {
+                                navController.popBackStack()
                             }
                         },
                         useBiometrics = useBiometrics.value
