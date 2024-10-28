@@ -7,7 +7,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
-import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.preference.PreferenceManager
 import androidx.work.Configuration
@@ -24,7 +23,6 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -37,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidge
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dialogs.PINDialogFragment
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
@@ -175,42 +172,7 @@ open class App : Application(),
         var runReviewCheck = false
         if (activitiesRunning == 0) {
             // app went from background
-            if (preferenceAccessor.passwordProtection) {
-                val pin = preferenceAccessor.passwordPin
-                if (pin.isBlank()) {
-                    preferenceAccessor.passwordProtection = false
-                    runReviewCheck = true
-                } else if (activity is FragmentActivity) {
-                    val fragmentManager = activity.supportFragmentManager
-                    val fragments = fragmentManager.fragments
-                    val appPreferences = getSharedPreferences("APP_OBJECT_PREFS", MODE_PRIVATE)
-                    val prevOrientation =
-                        appPreferences.getInt("ORIENTATION", resources.configuration.orientation)
-                    var hasPinDialog = false
-                    for (fragment in fragments) {
-                        hasPinDialog = hasPinDialog || fragment is PINDialogFragment
-                    }
-                    val orientationChanged = resources.configuration.orientation != prevOrientation
-                    appPreferences.edit().putInt("ORIENTATION", resources.configuration.orientation)
-                        .apply()
-                    if (hasPinDialog || preferenceAccessor.lockInBackground || activity.hashCode() == createdActivityHash
-                        && !orientationChanged
-                    ) {
-                        CoroutineScope(Dispatchers.Main).launch {
-                            PINDialogFragment.askPin(
-                                pin,
-                                false,
-                                preferenceAccessor.useBiometric,
-                                fragmentManager
-                            )
-                                .filter { it }
-                                .collect { createRateAppReminder() }
-                        }
-                    }
-                }
-            } else {
-                runReviewCheck = true
-            }
+            runReviewCheck = true
         }
         if (mTransactionsWatcherService == null) {
             mTransactionsWatcherService =
