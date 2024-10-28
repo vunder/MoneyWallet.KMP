@@ -4,7 +4,7 @@ import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,13 +16,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 
 @Composable
-fun mainScreenBackHandler(preferenceAccessor: PreferenceAccessor): (() -> Unit) {
-    val exitConfirmation by preferenceAccessor.exitConfirmationFlow.collectAsState(initial = preferenceAccessor.exitConfirmation)
-
-    var enabled by remember { mutableStateOf(exitConfirmation) }
+fun mainScreenBackHandler(exitConfirmation: State<Boolean>): (() -> Unit) {
+    var enabled by remember { mutableStateOf(exitConfirmation.value) }
 
     val snackbarHostState = LocalSnackbarHostState.current
     val coroutineScope = rememberCoroutineScope()

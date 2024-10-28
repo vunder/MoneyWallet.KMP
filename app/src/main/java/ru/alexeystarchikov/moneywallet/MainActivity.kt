@@ -16,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -31,7 +32,9 @@ import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -86,6 +89,12 @@ class MainActivity : ComposableActivityBase() {
 
     @Inject
     lateinit var preferenceAccessor: PreferenceAccessor
+
+    @Inject
+    lateinit var databasePreferenceAccessor: DatabasePreferenceAccessor
+
+    @Inject
+    lateinit var securityPreferenceAccessor: SecurityPreferenceAccessor
 
     @Inject
     lateinit var dashboardStorage: DashboardTotalsStorage
@@ -214,7 +223,7 @@ class MainActivity : ComposableActivityBase() {
         )
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
 
-        if (preferenceAccessor.autoRunDatabaseCheck)
+        if (databasePreferenceAccessor.autoRunDatabaseCheck)
             DatabaseMaintenanceWorker.runPeriodically(this)
         ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)
@@ -328,12 +337,14 @@ class MainActivity : ComposableActivityBase() {
         ) {
             val isRoot = remember { this.isTaskRoot }
 
-            if (isRoot)
-                cancelExitConfirmationHandler = mainScreenBackHandler(preferenceAccessor)
+            if (isRoot) {
+                val state = preferenceAccessor.exitConfirmationFlow.collectAsState(initial = preferenceAccessor.exitConfirmation)
+                cancelExitConfirmationHandler = mainScreenBackHandler(state)
+            }
 
             MainNavigation(
                 navController = navController,
-                usePinProtection = preferenceAccessor.passwordProtection,
+                usePinProtection = securityPreferenceAccessor.passwordProtection,
                 onGoBack = {
                     if (!navController.navigateUp())
                         onBackPressedDispatcher.onBackPressed()

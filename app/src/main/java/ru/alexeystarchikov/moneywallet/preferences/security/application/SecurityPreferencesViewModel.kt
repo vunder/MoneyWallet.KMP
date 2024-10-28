@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import javax.inject.Inject
 
 @HiltViewModel
 class SecurityPreferencesViewModel @Inject constructor(
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: SecurityPreferenceAccessor
 ) : ViewModel() {
     val passwordProtection
         get() = preferenceAccessor.passwordProtectionFlow
