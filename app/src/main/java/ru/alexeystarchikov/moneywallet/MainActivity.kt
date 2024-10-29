@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
@@ -113,6 +114,9 @@ class MainActivity : ComposableActivityBase() {
 
     @Inject
     lateinit var appRate: AppRate
+
+    @Inject
+    lateinit var screenLogger: ScreenLogger
 
     private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
 
@@ -272,8 +276,12 @@ class MainActivity : ComposableActivityBase() {
         LaunchedEffect(Unit) {
             lifecycleScope.launch {
                 navController.currentBackStackEntryFlow.collect {
+                    navController.previousBackStackEntry?.let { prev ->
+                        screenLogger.pageEnd(prev.destination.route ?: "")
+                    }
                     cancelExitConfirmationHandler?.invoke()
                     Log.d("", "main-navigation=${it.destination.route}")
+                    screenLogger.pageStart(it.destination.route ?: "", it.destination.route ?: "")
                 }
             }
         }

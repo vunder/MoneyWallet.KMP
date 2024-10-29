@@ -160,7 +160,6 @@ fun MainNavigation(
                         val entryName = it.destination.route ?: it.id
                         mainViewModel.traceScreen(entryName)
 
-                        Log.d("main-navigation", "currentBackStackEntryFlow=$it")
                         if (it.destination.route == "main") {
                             Log.d("main-navigation", "subscribe")
                             e.subscribe<ReceiptInfo.Success> { r ->
