@@ -182,12 +182,14 @@ fun PinEnterScreen(
                 modifier = modifier,
                 mode = PinInputMode.Enter,
                 onPinInput = {
-                    if (isCorrect(it))
+                    if (isCorrect(it)) {
                         onEnter(it)
-                    else
+                    } else {
+                        snackbarHostState.currentSnackbarData?.dismiss()
                         coroutineScope.launch {
                             snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
                         }
+                    }
                 },
                 showBiometricButton = biometricsAccessible,
                 onBiometricClick = {

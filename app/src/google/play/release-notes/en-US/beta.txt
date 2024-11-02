@@ -1,6 +1,1 @@
-Added ability to setup automatic recurring interest rate transactions
-Edit executed transaction from schedule history view
-Fixed account's value after selecting receiver
-Fixed application crash when importing data from CSV
-Fixed toolbar colors on Android 15
 Improved app stability in some cases

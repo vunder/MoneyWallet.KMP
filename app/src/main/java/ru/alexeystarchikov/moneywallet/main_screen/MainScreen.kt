@@ -72,9 +72,13 @@ fun MainScreen(
     budgetsViewModel: BudgetsViewModel,
     accountListViewModel: AccountListViewModel,
     accountGroupsViewModel: AccountGroupListViewModel,
-    activeTab: String
+    activeTab: String,
+    tabChangeCallBack: () -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { 4 })
+    LaunchedEffect(pagerState.currentPage) {
+        tabChangeCallBack()
+    }
     LaunchedEffect(activeTab) {
         if (activeTab == "schedule")
             pagerState.scrollToPage(2)

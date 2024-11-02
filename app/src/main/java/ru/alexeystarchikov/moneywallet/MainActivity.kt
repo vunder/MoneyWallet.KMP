@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.material3.SnackbarDuration
@@ -16,22 +17,27 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.util.Consumer
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -58,6 +64,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReport
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Named
@@ -88,6 +95,12 @@ class MainActivity : ComposableActivityBase() {
     lateinit var preferenceAccessor: PreferenceAccessor
 
     @Inject
+    lateinit var databasePreferenceAccessor: DatabasePreferenceAccessor
+
+    @Inject
+    lateinit var securityPreferenceAccessor: SecurityPreferenceAccessor
+
+    @Inject
     lateinit var dashboardStorage: DashboardTotalsStorage
 
     @Inject
@@ -105,6 +118,9 @@ class MainActivity : ComposableActivityBase() {
     @Inject
     lateinit var appRate: AppRate
 
+    @Inject
+    lateinit var screenLogger: ScreenLogger
+
     private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
 
     private lateinit var billingHelper: BillingHelper
@@ -112,6 +128,9 @@ class MainActivity : ComposableActivityBase() {
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val crashReportsEventsReceiver = EventsReceiver()
+    private val exitConfirmationCancellationFlow = MutableStateFlow(0)
+
+    private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
 
     @Deprecated("")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -214,7 +233,7 @@ class MainActivity : ComposableActivityBase() {
         )
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
 
-        if (preferenceAccessor.autoRunDatabaseCheck)
+        if (databasePreferenceAccessor.autoRunDatabaseCheck)
             DatabaseMaintenanceWorker.runPeriodically(this)
         ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)
@@ -262,7 +281,12 @@ class MainActivity : ComposableActivityBase() {
         LaunchedEffect(Unit) {
             lifecycleScope.launch {
                 navController.currentBackStackEntryFlow.collect {
+                    navController.previousBackStackEntry?.let { prev ->
+                        screenLogger.pageEnd(prev.destination.route ?: "")
+                    }
+                    cancelExitConfirmation()
                     Log.d("", "main-navigation=${it.destination.route}")
+                    screenLogger.pageStart(it.destination.route ?: "", it.destination.route ?: "")
                 }
             }
         }
@@ -300,15 +324,15 @@ class MainActivity : ComposableActivityBase() {
             }
         }
 
-        DisposableEffect(Unit) {
-            val listener = Consumer<Intent> {
-                navController.handleDeepLink(it)
-            }
-            addOnNewIntentListener(listener)
-            onDispose {
-                removeOnNewIntentListener(listener)
-            }
-        }
+//        DisposableEffect(Unit) {
+//            val listener = Consumer<Intent> {
+//                navController.handleDeepLink(it)
+//            }
+//            addOnNewIntentListener(listener)
+//            onDispose {
+//                removeOnNewIntentListener(listener)
+//            }
+//        }
 
         val showAppRateDialog = remember { mutableStateOf(false) }
         AppRateDialogWrapper(showAppRateDialog)
@@ -325,17 +349,29 @@ class MainActivity : ComposableActivityBase() {
             LocalSnackbarHostState provides snackbarHostState
         ) {
             val isRoot = remember { this.isTaskRoot }
+            Log.d("", "isRoot=$isRoot dataString=${intent.dataString}")
 
-            if (isRoot)
-                MainScreenBackHandler(preferenceAccessor)
+            if (isRoot) {
+                val state =
+                    preferenceAccessor.exitConfirmationFlow.collectAsState(initial = preferenceAccessor.exitConfirmation)
+                MainScreenBackHandler(state, exitConfirmationCancellationFlow)
+            }
 
-            MainNavigation(
-                navController = navController,
-                onGoBack = {
-                    if (!navController.navigateUp())
-                        onBackPressedDispatcher.onBackPressed()
-                }
-            )
+            if (isRoot || !intent.dataString.isNullOrBlank()) {
+                MainNavigation(
+                    navController = navController,
+                    usePinProtection = securityPreferenceAccessor.passwordProtection
+                            && (isRoot || securityPreferenceAccessor.lockInBackground),
+                    onGoBack = {
+                        if (!navController.navigateUp())
+                            onBackPressedDispatcher.onBackPressed()
+                    },
+                    tabChangeCallBack = ::cancelExitConfirmation
+                )
+            } else if (intent.dataString.isNullOrBlank()) {
+                // Going "back" when opening from the main icon and the app is already in the background
+                LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher?.onBackPressed()
+            }
         }
     }
 

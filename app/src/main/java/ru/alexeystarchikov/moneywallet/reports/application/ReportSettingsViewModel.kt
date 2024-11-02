@@ -223,6 +223,17 @@ class ReportSettingsViewModel @Inject constructor(
         .map { it.categories }
         .map { list -> list ?: database.categoryDao.getTopFrequentCategories(5).map { it.id } }
     val considerEmptyCategory = _configurationGetter.map { it.considerEmptyCategory() }
+    val severalCategoriesText = combine(allCategories, severalCategories) { all, selected ->
+        var value = all
+            .filter { selected.contains(it.id) }
+            .map { it.name }
+            .take(3)
+            .joinToString(", ")
+        if (selected.size > 3) {
+            value += ", ..."
+        }
+        value
+    }
 
     fun setCategories(value: List<UUID>?) =
         viewModelScope.launch {
