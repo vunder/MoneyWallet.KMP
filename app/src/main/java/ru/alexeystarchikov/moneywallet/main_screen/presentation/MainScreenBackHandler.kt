@@ -4,6 +4,7 @@ import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,23 +14,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 
 @Composable
-fun mainScreenBackHandler(exitConfirmation: State<Boolean>): (() -> Unit) {
+fun MainScreenBackHandler(exitConfirmation: State<Boolean>, stateReset: Flow<Int>) {
     var enabled by remember { mutableStateOf(exitConfirmation.value) }
 
     val snackbarHostState = LocalSnackbarHostState.current
     val coroutineScope = rememberCoroutineScope()
     val localContext = LocalContext.current
     var job: Job? = null
-    val returnCallback: () -> Unit = {
-        job?.cancel()
-        job = null
-        enabled = true
-        snackbarHostState.currentSnackbarData?.dismiss()
+
+    LaunchedEffect(Unit) {
+        stateReset.filter { it > 0 }.collect {
+            job?.cancel()
+            job = null
+            enabled = true
+            snackbarHostState.currentSnackbarData?.dismiss()
+        }
     }
 
     BackHandler {
@@ -51,6 +57,4 @@ fun mainScreenBackHandler(exitConfirmation: State<Boolean>): (() -> Unit) {
             }
         }
     }
-
-    return returnCallback
 }

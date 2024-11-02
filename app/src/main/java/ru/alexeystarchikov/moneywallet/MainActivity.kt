@@ -21,11 +21,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.util.Consumer
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
@@ -51,7 +52,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
-import ru.alexeystarchikov.moneywallet.main_screen.presentation.mainScreenBackHandler
+import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
 import ru.alexeystarchikov.moneywallet.presentation.SendingCrashReportsDialog
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
@@ -125,6 +126,9 @@ class MainActivity : ComposableActivityBase() {
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val crashReportsEventsReceiver = EventsReceiver()
+    private val exitConfirmationCancellationFlow = MutableStateFlow(0)
+
+    private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
 
     @Deprecated("")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -271,7 +275,6 @@ class MainActivity : ComposableActivityBase() {
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
         val showCrashReportsDialog = remember { mutableStateOf(false) }
-        var cancelExitConfirmationHandler: (() -> Unit)? = null
 
         LaunchedEffect(Unit) {
             lifecycleScope.launch {
@@ -279,7 +282,7 @@ class MainActivity : ComposableActivityBase() {
                     navController.previousBackStackEntry?.let { prev ->
                         screenLogger.pageEnd(prev.destination.route ?: "")
                     }
-                    cancelExitConfirmationHandler?.invoke()
+                    cancelExitConfirmation()
                     Log.d("", "main-navigation=${it.destination.route}")
                     screenLogger.pageStart(it.destination.route ?: "", it.destination.route ?: "")
                 }
@@ -319,15 +322,15 @@ class MainActivity : ComposableActivityBase() {
             }
         }
 
-        DisposableEffect(Unit) {
-            val listener = Consumer<Intent> {
-                navController.handleDeepLink(it)
-            }
-            addOnNewIntentListener(listener)
-            onDispose {
-                removeOnNewIntentListener(listener)
-            }
-        }
+//        DisposableEffect(Unit) {
+//            val listener = Consumer<Intent> {
+//                navController.handleDeepLink(it)
+//            }
+//            addOnNewIntentListener(listener)
+//            onDispose {
+//                removeOnNewIntentListener(listener)
+//            }
+//        }
 
         val showAppRateDialog = remember { mutableStateOf(false) }
         AppRateDialogWrapper(showAppRateDialog)
@@ -344,10 +347,11 @@ class MainActivity : ComposableActivityBase() {
             LocalSnackbarHostState provides snackbarHostState
         ) {
             val isRoot = remember { this.isTaskRoot }
+            Log.d("", "isRoot=$isRoot dataString=${intent.dataString}")
 
             if (isRoot) {
                 val state = preferenceAccessor.exitConfirmationFlow.collectAsState(initial = preferenceAccessor.exitConfirmation)
-                cancelExitConfirmationHandler = mainScreenBackHandler(state)
+                MainScreenBackHandler(state, exitConfirmationCancellationFlow)
             }
 
             MainNavigation(
@@ -357,7 +361,7 @@ class MainActivity : ComposableActivityBase() {
                     if (!navController.navigateUp())
                         onBackPressedDispatcher.onBackPressed()
                 },
-                tabChangeCallBack = { cancelExitConfirmationHandler?.invoke() }
+                tabChangeCallBack = ::cancelExitConfirmation
             )
         }
     }
