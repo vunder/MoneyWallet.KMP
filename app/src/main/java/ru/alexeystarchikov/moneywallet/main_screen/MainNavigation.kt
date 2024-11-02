@@ -71,15 +71,13 @@ fun MainNavigation(
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
 ) {
-    if (usePinProtection) {
-        val pinAskViewModel = hiltViewModel<PinAskViewModel>()
-        OnLifecycleEvent { _, e ->
-            if (e == Lifecycle.Event.ON_RESUME
-                && pinAskViewModel.lockInBackground()
-                && navController.currentDestination?.route != "enter-pin"
-            ) {
-                navController.navigate("auth-graph")
-            }
+    val pinAskViewModel = hiltViewModel<PinAskViewModel>()
+    OnLifecycleEvent { _, e ->
+        if (e == Lifecycle.Event.ON_RESUME
+            && pinAskViewModel.lockInBackground()
+            && navController.currentDestination?.route != "enter-pin"
+        ) {
+            navController.navigate("auth-graph")
         }
     }
 
