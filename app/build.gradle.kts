@@ -317,6 +317,7 @@ dependencies {
     implementation(libs.jetbrains.serialization.core)
     implementation(libs.jetbrains.serialization.json)
     implementation(libs.jetbrains.serialization.core.jvm)
+    implementation(libs.kotlinx.datetime)
 
     //AndroidX
     implementation(libs.core.ktx)

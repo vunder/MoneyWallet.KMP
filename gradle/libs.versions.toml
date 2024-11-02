@@ -82,6 +82,7 @@ yandex-authsdk = "3.1.2"
 material3-adaptive-navigation-suite-android = "1.3.1"
 adaptiveNavigationSuite = "1.3.1"
 material3-adaptive = "1.0.0"
+kotlinx-datetime = "0.6.1"
 
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist-permissions" }
@@ -195,10 +196,11 @@ yandex-authsdk = { module = "com.yandex.android:authsdk", version.ref = "yandex-
 androidx-material3-adaptive-navigation-suite-android = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite-android", version.ref = "material3-adaptive-navigation-suite-android" }
 androidx-compose-material3-adaptive-navigation = { module = "androidx.compose.material3.adaptive:adaptive-navigation", version.ref = "material3-adaptive" }
 androidx-compose-material3-adaptive-navigation-suite = { module = "androidx.compose.material3:material3-adaptive-navigation-suite", version.ref = "adaptiveNavigationSuite" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
-composeInvestigator = { id = "land.sungbin.composeinvestigator", version.ref = "compose-investigator"}
+composeInvestigator = { id = "land.sungbin.composeinvestigator", version.ref = "compose-investigator" }
 daggerHilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 googlePublish = { id = "com.github.triplet.play", version.ref = "google-publish" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }
