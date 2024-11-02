@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.material3.SnackbarDuration
@@ -63,6 +64,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReport
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Named
@@ -350,19 +352,26 @@ class MainActivity : ComposableActivityBase() {
             Log.d("", "isRoot=$isRoot dataString=${intent.dataString}")
 
             if (isRoot) {
-                val state = preferenceAccessor.exitConfirmationFlow.collectAsState(initial = preferenceAccessor.exitConfirmation)
+                val state =
+                    preferenceAccessor.exitConfirmationFlow.collectAsState(initial = preferenceAccessor.exitConfirmation)
                 MainScreenBackHandler(state, exitConfirmationCancellationFlow)
             }
 
-            MainNavigation(
-                navController = navController,
-                usePinProtection = securityPreferenceAccessor.passwordProtection,
-                onGoBack = {
-                    if (!navController.navigateUp())
-                        onBackPressedDispatcher.onBackPressed()
-                },
-                tabChangeCallBack = ::cancelExitConfirmation
-            )
+            if (isRoot || !intent.dataString.isNullOrBlank()) {
+                MainNavigation(
+                    navController = navController,
+                    usePinProtection = securityPreferenceAccessor.passwordProtection
+                            && (isRoot || securityPreferenceAccessor.lockInBackground),
+                    onGoBack = {
+                        if (!navController.navigateUp())
+                            onBackPressedDispatcher.onBackPressed()
+                    },
+                    tabChangeCallBack = ::cancelExitConfirmation
+                )
+            } else if (intent.dataString.isNullOrBlank()) {
+                // Going "back" when opening from the main icon and the app is already in the background
+                LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher?.onBackPressed()
+            }
         }
     }
 
