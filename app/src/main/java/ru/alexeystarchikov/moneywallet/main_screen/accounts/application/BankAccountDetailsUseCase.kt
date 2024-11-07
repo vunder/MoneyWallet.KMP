@@ -1,16 +1,18 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
-import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.pow
 
@@ -35,19 +37,20 @@ class BankAccountDetailsUseCase(
             result.add("interest_rate" to "$interestRate%")
 
             val interestPayDay = getAccountInterestInfoUseCase(account.id).first
-            val startDate = Calendar.getInstance(Locale.getDefault()).apply {
-                resetTime()
-                this[Calendar.DATE] = interestPayDay ?: 1
-                if (time > Date()) {
-                    add(Calendar.MONTH, -1)
-                }
-            }.time
-            val endDate = Calendar.getInstance(Locale.getDefault()).apply {
-                time = startDate
-                add(Calendar.MONTH, 1)
-            }.time
+            val startDate = currentLocalDateTime().date.let {
+                val ld = LocalDate(it.year, it.month, interestPayDay ?: 1)
+                if (ld > it)
+                    ld.minus(1, DateTimeUnit.MONTH)
+                ld
+            }
+            val endDate = startDate.plus(1, DateTimeUnit.MONTH)
 
-            val interest = calculateInterestUseCase(account.id, interestRate, startDate, endDate)
+            val interest = calculateInterestUseCase(
+                account.id,
+                interestRate,
+                startDate.atTime(0, 0),
+                endDate.atTime(0, 0)
+            )
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2))
                 result.add("bank_account_interest" to currency.amountToText(interest))
 

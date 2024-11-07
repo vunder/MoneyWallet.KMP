@@ -26,6 +26,13 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.format
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
@@ -33,8 +40,10 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
@@ -45,12 +54,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.math.MathContext
-import java.text.DateFormat
 import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.YearMonth
-import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -63,7 +67,8 @@ class BudgetDetailsViewModel @Inject constructor(
     private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid())
-    private val _dateFlow = savedStateHandle.getStateFlow("date", Date())
+    private val _dateFlow = savedStateHandle.getStateFlow("date", currentLocalDateTime().toString())
+        .map { LocalDateTime.parse(it) }
     private val _triggerFlow = _budgetIdFlow
         .filter { it.isNotEmpty() }
 
@@ -84,13 +89,12 @@ class BudgetDetailsViewModel @Inject constructor(
     ) { budget, date, mainCurrency ->
         val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database, date)
-        val now = Date()
+        val now = currentLocalDateTime()
         val budgetChanged =
             budget.balance?.compareTo(budgetBalance) != 0 && (now >= helper.dateStart && now <= helper.budgetDateEnd)
         budget.balance = budgetBalance
         if (budgetChanged || (budget.lastUpdate != null && budget.lastUpdate!! < helper.dateStart)) {
-            budget.lastUpdate =
-                Calendar.getInstance(Locale.getDefault()).time
+            budget.lastUpdate = now
             database.budgetDao.update(budget)
             return@combine null
         }
@@ -128,7 +132,8 @@ class BudgetDetailsViewModel @Inject constructor(
     val infoWithPeriods = _infoWithPeriodsFlow.asStateFlow()
 
     val transactions = combine(_budgetFlow, _dateFlow) { budget, date ->
-        val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
+        val budgetTypeHelper =
+            BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         database.transactionDao.getTransactionsDetails(
             SimpleSQLiteQuery(
                 getBudgetTransactionsQuery(budget.id),
@@ -150,34 +155,22 @@ class BudgetDetailsViewModel @Inject constructor(
             )
             Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
                 .map { pagingData ->
-                    val dateFormat = SimpleDateFormat(
-                        preferenceAccessor.dateFormat,
-                        Locale.getDefault()
-                    )
-                    val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-                    val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-                    val timeProvider: ((Date) -> String) =
+                    val dateFormat =
+                        LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
+                    val timeFormat =
+                        LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
+                    val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+                    val timeProvider: ((LocalDateTime) -> String) =
                         if (preferenceAccessor.showTime) { date ->
                             timeFormat.format(date)
                         } else { _ -> "" }
-                    val currentYear = YearMonth.now().year
-                    val yearProvider: ((LocalDate) -> Int?) = {
+                    val currentYear = currentLocalDateTime().year
+                    val yearProvider: ((LocalDateTime) -> Int?) = {
                         val yearValue = it.year
                         if (yearValue != currentYear)
                             yearValue
                         else
                             null
-                    }
-                    val dayMonthProvider: ((Date) -> LocalDate) = {
-                        val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                            time = it
-                        }
-
-                        LocalDate.of(
-                            calendar[Calendar.YEAR],
-                            calendar[Calendar.MONTH] + 1,
-                            calendar[Calendar.DAY_OF_MONTH]
-                        )
                     }
                     val preserveDecimals = preferenceAccessor.preserveDecimals
                     val fields = preferenceAccessor.transactionTemplateFields
@@ -190,7 +183,6 @@ class BudgetDetailsViewModel @Inject constructor(
                         it.currency.setPreserveDecimals(preserveDecimals)
                         TransactionUiModel.DataUiModel.from(
                             it,
-                            dayMonthProvider,
                             yearProvider,
                             dateProvider,
                             timeProvider,
@@ -203,9 +195,9 @@ class BudgetDetailsViewModel @Inject constructor(
                         .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
                             if (preferenceAccessor.groupTransactions
                                 && after != null
-                                && before?.date?.dayMonth != after.date.dayMonth
+                                && before?.date?.value?.date != after.date.value.date
                             )
-                                TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
+                                TransactionUiModel.SeparatorUiModel(after.date.value.date.toString())
                             else
                                 null
                         }
@@ -363,43 +355,40 @@ class BudgetDetailsViewModel @Inject constructor(
     private fun getStatistics(
         budget: Budget,
         currency: Currency,
-        date: Date
+        date: LocalDateTime
     ): List<StatisticsModel> {
         val periods: MutableList<StatisticsModel> = ArrayList()
-        val calendar = Calendar.getInstance(Locale.getDefault()).apply { time = date }
+        var calendar = date.date
         var totalAmount = BigDecimal.ZERO
         var totalDiff = BigDecimal.ZERO
         for (i in 0..2) {
-            when (budget.type) {
-                BudgetType.Weekly -> calendar.add(Calendar.DATE, -7)
-                BudgetType.Monthly -> calendar.add(Calendar.MONTH, -1)
-                BudgetType.Yearly -> calendar.add(Calendar.YEAR, -1)
+            calendar = when (budget.type) {
+                BudgetType.Weekly -> calendar.minus(7, DateTimeUnit.DAY)
+                BudgetType.Monthly -> calendar.minus(1, DateTimeUnit.MONTH)
+                BudgetType.Yearly -> calendar.minus(1, DateTimeUnit.YEAR)
             }
             val helper =
                 BudgetTypeHelper(
                     budget.type,
                     budget.startDate,
                     budget.endDate,
-                    calendar.time
+                    calendar.atTime(0, 0)
                 )
             val period = when (budget.type) {
                 BudgetType.Weekly -> {
-                    val sdf: DateFormat = SimpleDateFormat(preferenceAccessor.dateFormat, Locale.getDefault())
+                    val dateFormat =
+                        LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
                     String.format(
                         "%s - %s",
-                        sdf.format(helper.dateStart),
-                        sdf.format(helper.budgetDateEnd)
+                        helper.dateStart.format(dateFormat),
+                        helper.budgetDateEnd.format(dateFormat)
                     )
                 }
 
-                BudgetType.Monthly -> SimpleDateFormat("LLLL yyyy", Locale.getDefault()).format(
-                    helper.dateStart
-                )
+                BudgetType.Monthly -> SimpleDateFormat("LLLL", Locale.getDefault())
+                    .format(helper.dateStart.toDate())
 
-                BudgetType.Yearly -> SimpleDateFormat(
-                    "yyyy",
-                    Locale.getDefault()
-                ).format(helper.dateStart)
+                BudgetType.Yearly -> helper.dateStart.year.toString()
             }
             val amount = BudgetBalanceHelper.getBudgetBalance(
                 budget.id,
@@ -470,7 +459,7 @@ class BudgetDetailsViewModel @Inject constructor(
         return periods
     }
 
-    private fun Budget.toBudgetInfo(currency: Currency, date: Date): BudgetInfoModel {
+    private fun Budget.toBudgetInfo(currency: Currency, date: LocalDateTime): BudgetInfoModel {
         val amount = limit.subtract(balance)
         val spendStatus: AmountSpend
         val leftStatus: AmountLeft
@@ -509,26 +498,25 @@ class BudgetDetailsViewModel @Inject constructor(
         )
     }
 
-    private fun getBudgetPeriodTitle(budget: Budget, date: Date): Pair<String, String?> {
+    private fun getBudgetPeriodTitle(budget: Budget, date: LocalDateTime): Pair<String, String?> {
         val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         if (budget.type === BudgetType.Weekly) {
             val sdf = SimpleDateFormat("EEEE", Locale.getDefault())
-            return sdf.format(budgetTypeHelper.dateStart) to sdf.format(budgetTypeHelper.budgetDateEnd)
+            return sdf.format(budgetTypeHelper.dateStart.toDate()) to sdf.format(budgetTypeHelper.budgetDateEnd.toDate())
         } else if (budget.type === BudgetType.Monthly) {
             return if (budget.startDate == null && budget.endDate == null) {
-                val sdf = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
-                sdf.format(budgetTypeHelper.dateStart) to null
+                SimpleDateFormat("LLLL yyyy", Locale.getDefault())
+                    .format(budgetTypeHelper.dateStart.toDate()) to null
             } else {
-                val sdf = SimpleDateFormat("dd MMMM", Locale.getDefault())
-                sdf.format(budgetTypeHelper.dateStart) to sdf.format(budgetTypeHelper.budgetDateEnd)
+                val formatter = SimpleDateFormat("dd LLLL", Locale.getDefault())
+                formatter.format(budgetTypeHelper.dateStart.toDate()) to formatter.format(budgetTypeHelper.budgetDateEnd.toDate())
             }
         } else if (budget.type === BudgetType.Yearly) {
             return if (budget.startDate == null && budget.endDate == null) {
-                val sdf = SimpleDateFormat("yyyy", Locale.getDefault())
-                sdf.format(budgetTypeHelper.dateStart) to null
+                budgetTypeHelper.dateStart.year.toString() to null
             } else {
-                val sdf = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
-                sdf.format(budgetTypeHelper.dateStart) to sdf.format(budgetTypeHelper.budgetDateEnd)
+                val fmt = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
+                fmt.format(budgetTypeHelper.dateStart.toDate()) to fmt.format(budgetTypeHelper.budgetDateEnd.toDate())
             }
         } else
             return "UNKNOWN" to null
@@ -539,15 +527,12 @@ class BudgetDetailsViewModel @Inject constructor(
             val budget = _budgetFlow.first()
             val date = _dateFlow.first()
 
-            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                time = date
-                when (budget.type) {
-                    BudgetType.Weekly -> add(Calendar.DATE, -7)
-                    BudgetType.Monthly -> add(Calendar.MONTH, -1)
-                    BudgetType.Yearly -> add(Calendar.YEAR, -1)
-                }
+            val calendar = when (budget.type) {
+                BudgetType.Weekly -> date.date.minus(7, DateTimeUnit.DAY)
+                BudgetType.Monthly -> date.date.minus(1, DateTimeUnit.MONTH)
+                BudgetType.Yearly -> date.date.minus(1, DateTimeUnit.YEAR)
             }
-            savedStateHandle["date"] = calendar.time
+            savedStateHandle["date"] = calendar.atTime(date.time).toString()
         }
     }
 
@@ -556,15 +541,12 @@ class BudgetDetailsViewModel @Inject constructor(
             val budget = _budgetFlow.first()
             val date = _dateFlow.first()
 
-            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                time = date
-                when (budget.type) {
-                    BudgetType.Weekly -> add(Calendar.DATE, 7)
-                    BudgetType.Monthly -> add(Calendar.MONTH, 1)
-                    BudgetType.Yearly -> add(Calendar.YEAR, 1)
-                }
+            val calendar = when (budget.type) {
+                BudgetType.Weekly -> date.date.plus(7, DateTimeUnit.DAY)
+                BudgetType.Monthly -> date.date.plus(1, DateTimeUnit.MONTH)
+                BudgetType.Yearly -> date.date.plus(1, DateTimeUnit.YEAR)
             }
-            savedStateHandle["date"] = calendar.time
+            savedStateHandle["date"] = calendar.atTime(date.time).toString()
         }
     }
 }

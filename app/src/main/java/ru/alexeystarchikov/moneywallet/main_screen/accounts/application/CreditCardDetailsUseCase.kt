@@ -2,14 +2,20 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import android.text.format.DateUtils
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.math.BigDecimal
-import java.text.DateFormat
-import java.util.Calendar
 
 class CreditCardDetailsUseCase(
     database: MoneyWalletDatabase,
@@ -40,36 +46,37 @@ class CreditCardDetailsUseCase(
             result.add("grace_period" to gracePeriod.toString())
 
             // Statement date
-            val calendar = timeService.getCurrent()
+            var calendar = timeService.getLocalDate()
             // If current day is before statement - going month back
-            if (calendar[Calendar.DAY_OF_MONTH] < gracePeriodDay)
-                calendar.add(Calendar.MONTH, -1)
-            calendar[Calendar.DAY_OF_MONTH] = gracePeriodDay
-            val statementDate = calendar.time
+            if (calendar.dayOfMonth < gracePeriodDay)
+                calendar = calendar.minus(1, DateTimeUnit.MONTH)
+            calendar = LocalDate(calendar.year, calendar.month, gracePeriodDay)
+            val statementDate = calendar
             result.add(
-                "statement_date" to
-                        DateFormat.getDateInstance(DateFormat.SHORT).format(statementDate)
+                "statement_date" to statementDate.toString()
             )
-            val statementBalance =
-                database.accountDao.getBalanceBeforeDate(account.id, statementDate).first()
+            val statementBalance = database.accountDao
+                .getBalanceBeforeDate(account.id, statementDate.atTime(0, 0))
+                .first()
             // If statement balance is negative - there is credit debt
             if (statementBalance < BigDecimal.ZERO) {
                 result.add("statement_date_balance" to currency.amountToText(statementBalance))
                 // Grace period expiration date
-                when (gracePeriod) {
-                    30 -> calendar.add(Calendar.MONTH, 1)
-                    60 -> calendar.add(Calendar.MONTH, 2)
-                    90 -> calendar.add(Calendar.MONTH, 3)
-                    120 -> calendar.add(Calendar.MONTH, 4)
-                    else -> calendar.add(Calendar.DATE, gracePeriod)
+                calendar = when (gracePeriod) {
+                    30 -> calendar.plus(1, DateTimeUnit.MONTH)
+                    60 -> calendar.plus(2, DateTimeUnit.MONTH)
+                    90 -> calendar.plus(3, DateTimeUnit.MONTH)
+                    120 -> calendar.plus(4, DateTimeUnit.MONTH)
+                    else -> calendar.plus(gracePeriod, DateTimeUnit.DAY)
                 }
-                val graceExpirationDate = calendar.time
+                val graceExpirationDate = calendar
 
-                val daysDifference =
-                    (graceExpirationDate.time - timeService.getCurrent().timeInMillis) / 1000.0 / 60.0 / 60.0 / 24.0
+                val daysDifference = timeService.getLocalDate().daysUntil(graceExpirationDate)
                 result.add(
                     "days_to_payback" to (DateUtils.getRelativeTimeSpanString(
-                        graceExpirationDate.time,
+                        graceExpirationDate.atTime(0, 0)
+                            .toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
                         timeService.getCurrent().timeInMillis,
                         if (daysDifference > 7) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
                         DateUtils.FORMAT_ABBREV_ALL
@@ -77,14 +84,13 @@ class CreditCardDetailsUseCase(
                 )
 
                 result.add(
-                    "grace_period_expiration_date" to
-                            DateFormat.getDateInstance(DateFormat.SHORT).format(graceExpirationDate)
+                    "grace_period_expiration_date" to graceExpirationDate.toString()
                 )
 
                 val incomeAfterStatement = database.accountDao.getIncomesBetween(
                     account.id,
-                    statementDate,
-                    timeService.getCurrent().time
+                    statementDate.atTime(0, 0),
+                    timeService.getLocalDateTime()
                 )
                 val debt = statementBalance + incomeAfterStatement
                 result.add("statement_debt" to currency.amountToText(debt))

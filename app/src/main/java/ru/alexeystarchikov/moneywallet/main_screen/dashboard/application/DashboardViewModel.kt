@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -140,18 +143,18 @@ class DashboardViewModel @Inject constructor(
 
     private suspend fun updateValues(forceUpdate: Boolean) {
         dashboardStorage.update { accessor ->
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.timeInMillis = accessor.lastUpdateDate
+            val calendar = Instant.fromEpochMilliseconds(accessor.lastUpdateDate)
+                .toLocalDateTime(TimeZone.currentSystemDefault())
             val reviewHelper = DashboardHelper(appPreferenceAccessor.yearlyDashboardValuesMonth)
             if (forceUpdate
-                || calendar.time.before(reviewHelper.dayStart)
-                || calendar.time.after(reviewHelper.dayEnd)
-                || calendar.time.before(reviewHelper.weekStart)
-                || calendar.time.after(reviewHelper.weekEnd)
-                || calendar.time.before(reviewHelper.monthStart)
-                || calendar.time.after(reviewHelper.monthEnd)
-                || calendar.time.before(reviewHelper.yearStart)
-                || calendar.time.after(reviewHelper.yearEnd)
+                || calendar < reviewHelper.dayStart!!
+                || calendar > reviewHelper.dayEnd!!
+                || calendar < reviewHelper.weekStart!!
+                || calendar > reviewHelper.weekEnd!!
+                || calendar < reviewHelper.monthStart!!
+                || calendar > reviewHelper.monthEnd!!
+                || calendar < reviewHelper.yearStart!!
+                || calendar > reviewHelper.yearEnd!!
             ) {
                 val incomesQuery = StringBuilder()
                     .append("SELECT total(\"Transaction\".Amount * (")
@@ -162,8 +165,8 @@ class DashboardViewModel @Inject constructor(
                     .append(SQLQueryHelper.currencyRateStatement)
                     .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount < 0)")
                 if (forceUpdate
-                    || calendar.time.before(reviewHelper.dayStart)
-                    || calendar.time.after(reviewHelper.dayEnd)
+                    || calendar < reviewHelper.dayStart!!
+                    || calendar > reviewHelper.dayEnd!!
                 ) {
                     database.query(
                         incomesQuery.toString(),
@@ -191,8 +194,8 @@ class DashboardViewModel @Inject constructor(
                     }
                 }
                 if (forceUpdate
-                    || calendar.time.before(reviewHelper.weekStart)
-                    || calendar.time.after(reviewHelper.weekEnd)
+                    || calendar < reviewHelper.weekStart!!
+                    || calendar > reviewHelper.weekEnd!!
                 ) {
                     database.query(
                         incomesQuery.toString(),
@@ -220,8 +223,8 @@ class DashboardViewModel @Inject constructor(
                     }
                 }
                 if (forceUpdate
-                    || calendar.time.before(reviewHelper.monthStart)
-                    || calendar.time.after(reviewHelper.monthEnd)
+                    || calendar < reviewHelper.monthStart!!
+                    || calendar > reviewHelper.monthEnd!!
                 ) {
                     database.query(
                         incomesQuery.toString(),
@@ -249,8 +252,8 @@ class DashboardViewModel @Inject constructor(
                     }
                 }
                 if (forceUpdate
-                    || calendar.time.before(reviewHelper.yearStart)
-                    || calendar.time.after(reviewHelper.yearEnd)
+                    || calendar < reviewHelper.yearStart!!
+                    || calendar > reviewHelper.yearEnd!!
                 ) {
                     database.query(
                         incomesQuery.toString(),
