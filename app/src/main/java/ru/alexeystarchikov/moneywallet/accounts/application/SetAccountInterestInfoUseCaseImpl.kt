@@ -1,15 +1,17 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.SetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.min
@@ -24,19 +26,15 @@ class SetAccountInterestInfoUseCaseImpl @Inject constructor(
 
         var updated = false
         if (schedule == null) {
-            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                resetTime()
-                val maxDay = getActualMaximum(Calendar.DAY_OF_MONTH)
-                this[Calendar.DAY_OF_MONTH] = min(day, maxDay)
-                this[Calendar.HOUR_OF_DAY] = hour
-                this[Calendar.MINUTE] = minute
-                if (this.time < Date())
-                    add(Calendar.MONTH, 1)
-            }
+            val now = currentLocalDateTime()
+            val maxDay = now.daysInMonth()
+            var calendar = LocalDateTime(now.year, now.month, min(day, maxDay), hour, minute)
+            if (calendar < now)
+                calendar = calendar.date.plus(1, DateTimeUnit.MONTH).atTime(calendar.time)
             schedule = ScheduledTransaction(
                 accountId = accountId,
-                date = calendar.time,
-                nextPayDate = calendar.time,
+                date = calendar,
+                nextPayDate = calendar,
                 type = ScheduleType.AccountInterest,
                 isExecuteAutomatically = true
             )
@@ -56,24 +54,20 @@ class SetAccountInterestInfoUseCaseImpl @Inject constructor(
             database.scheduledTransactionDao.update(schedule)
             updated = true
         } else {
-            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                time = schedule.date
-            }
+            var calendar = schedule.date
             if (!schedule.isExecuteAutomatically
-                || calendar[Calendar.DAY_OF_MONTH] != day
-                || calendar[Calendar.HOUR_OF_DAY] != hour
-                || calendar[Calendar.MINUTE] != minute
+                || calendar.dayOfMonth != day
+                || calendar.hour != hour
+                || calendar.minute != minute
             ) {
-                val maxDay = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                calendar.time = Date()
-                calendar[Calendar.DAY_OF_MONTH] = min(day, maxDay)
-                calendar[Calendar.HOUR_OF_DAY] = hour
-                calendar[Calendar.MINUTE] = minute
-                if (calendar.time < Date())
-                    calendar.add(Calendar.MONTH, 1)
+                val maxDay = calendar.daysInMonth()
+                calendar =
+                    LocalDateTime(calendar.year, calendar.month, min(day, maxDay), hour, minute)
+                if (calendar < currentLocalDateTime())
+                    calendar = calendar.date.plus(1, DateTimeUnit.MONTH).atTime(calendar.time)
 
-                schedule.date = calendar.time
-                schedule.nextPayDate = calendar.time
+                schedule.date = calendar
+                schedule.nextPayDate = calendar
                 schedule.isExecuteAutomatically = true
                 schedule.payedCount = 0
                 database.scheduledTransactionDao.update(schedule)

@@ -29,6 +29,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format
+import kotlinx.datetime.format.byUnicodePattern
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
@@ -38,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -55,12 +59,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
-import java.text.SimpleDateFormat
-import java.time.LocalDate
 import java.time.YearMonth
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
@@ -134,37 +133,21 @@ class AccountDetailsViewModel @Inject constructor(
             ).flow.map { x -> x to (it.second.isEmpty() && it.third.isNone) }
         }
         .map { (pagingData, hasNoFilter) ->
-            val dateFormat = SimpleDateFormat(
-                transactionPrefsAccessor.dateFormat,
-                Locale.getDefault()
-            )
-            val timeFormat = SimpleDateFormat(
-                transactionPrefsAccessor.timeFormat,
-                Locale.getDefault()
-            )
-            val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-            val timeProvider: ((Date) -> String) =
-                if (transactionPrefsAccessor.showTime) { date ->
-                    timeFormat.format(date)
-                } else { _ -> "" }
+            val dateFormat = LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+            val timeFormat = LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
+            val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+            val timeProvider: ((LocalDateTime) -> String) =
+                if (transactionPrefsAccessor.showTime)
+                    { date -> date.format(timeFormat) }
+                else
+                    { _ -> "" }
             val currentYear = YearMonth.now().year
-            val yearProvider: ((LocalDate) -> Int?) = {
+            val yearProvider: ((LocalDateTime) -> Int?) = {
                 val yearValue = it.year
                 if (yearValue != currentYear)
                     yearValue
                 else
                     null
-            }
-            val dayMonthProvider: ((Date) -> LocalDate) = {
-                val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                    time = it
-                }
-
-                LocalDate.of(
-                    calendar[Calendar.YEAR],
-                    calendar[Calendar.MONTH] + 1,
-                    calendar[Calendar.DAY_OF_MONTH]
-                )
             }
 
             val fields = transactionPrefsAccessor.transactionTemplateFields
@@ -180,7 +163,6 @@ class AccountDetailsViewModel @Inject constructor(
                 pagingData.map {
                     val model = AccountTransactionUiModel.DataUiModel.from(
                         it,
-                        dayMonthProvider,
                         yearProvider,
                         dateProvider,
                         timeProvider,
@@ -197,8 +179,8 @@ class AccountDetailsViewModel @Inject constructor(
                     model
                 }
                     .insertSeparators { before: AccountTransactionUiModel.DataUiModel?, after: AccountTransactionUiModel.DataUiModel? ->
-                        if (after != null && before?.date?.dayMonth != after.date.dayMonth)
-                            AccountTransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
+                        if (after != null && before?.date?.value?.date != after.date.value.date)
+                            AccountTransactionUiModel.SeparatorUiModel(after.date.value.date.toString())
                         else
                             null
                     }
@@ -206,7 +188,6 @@ class AccountDetailsViewModel @Inject constructor(
                 pagingData.map {
                     val model = AccountTransactionUiModel.DataUiModel.from(
                         it,
-                        dayMonthProvider,
                         yearProvider,
                         dateProvider,
                         timeProvider,
@@ -377,7 +358,7 @@ class AccountDetailsViewModel @Inject constructor(
         transaction.amount = value
         transaction.accountId = account.id
         transaction.isConfirmed = true
-        transaction.date = Calendar.getInstance(Locale.getDefault()).time
+        transaction.date = currentLocalDateTime()
         transaction.memo = memo
         database.transactionDao.add(transaction)
         GlobalBus.post(

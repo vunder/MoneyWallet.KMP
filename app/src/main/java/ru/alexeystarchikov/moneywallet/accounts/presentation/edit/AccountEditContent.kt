@@ -51,18 +51,20 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResourceNullable
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.util.Date
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -211,13 +213,17 @@ fun AccountEditContent(
         )
         if (!isNew) {
             AccountOpenComponent(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
                 value = isOpen,
                 onValueChange = onOpenChange
             )
         }
         AccountConsiderComponent(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
             value = consider,
             onValueChange = onConsiderChange
         )
@@ -345,7 +351,11 @@ fun AccountEditContent(
 
             if (requestStartDate) {
                 val dateState =
-                    rememberDatePickerState(initialSelectedDateMillis = startDate.date.toDateWithoutTime().time)
+                    rememberDatePickerState(
+                        initialSelectedDateMillis = startDate.date.toInstant(
+                            TimeZone.currentSystemDefault()
+                        ).toEpochMilliseconds()
+                    )
                 DatePickerDialog(
                     onDismissRequest = { requestStartDate = false },
                     confirmButton = {
@@ -353,10 +363,9 @@ fun AccountEditContent(
                             onClick = {
                                 requestStartDate = false
                                 onStartDateChange(
-                                    Date(dateState.selectedDateMillis ?: 0)
-                                        .toInstant()
-                                        .atZone(ZoneOffset.UTC)
-                                        .toLocalDate()
+                                    Instant.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
+                                        .toLocalDateTime(TimeZone.currentSystemDefault())
+                                        .date
                                 )
                             },
                             enabled = dateState.selectedDateMillis != null
@@ -375,7 +384,11 @@ fun AccountEditContent(
             }
             if (requestEndDate) {
                 val dateState =
-                    rememberDatePickerState(initialSelectedDateMillis = endDate.date.toDateWithoutTime().time)
+                    rememberDatePickerState(
+                        initialSelectedDateMillis = endDate.date.toInstant(
+                            TimeZone.currentSystemDefault()
+                        ).toEpochMilliseconds()
+                    )
                 DatePickerDialog(
                     onDismissRequest = { requestEndDate = false },
                     confirmButton = {
@@ -383,10 +396,9 @@ fun AccountEditContent(
                             onClick = {
                                 requestEndDate = false
                                 onEndDateChange(
-                                    Date(dateState.selectedDateMillis ?: 0)
-                                        .toInstant()
-                                        .atZone(ZoneOffset.UTC)
-                                        .toLocalDate()
+                                    Instant.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
+                                        .toLocalDateTime(TimeZone.currentSystemDefault())
+                                        .date
                                 )
                             },
                             enabled = dateState.selectedDateMillis != null
@@ -512,9 +524,9 @@ private fun PreviewAccountEditContent() {
             overdraft = "",
             onOverdraftClick = {},
 
-            startDate = FormattedDate(LocalDate.now(), ""),
+            startDate = FormattedDate(currentLocalDateTime(), ""),
             onStartDateChange = {},
-            endDate = FormattedDate(LocalDate.now(), ""),
+            endDate = FormattedDate(currentLocalDateTime(), ""),
             onEndDateChange = {},
 
             description = "",

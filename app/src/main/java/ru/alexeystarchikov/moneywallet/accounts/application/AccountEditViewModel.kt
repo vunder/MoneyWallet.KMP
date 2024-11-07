@@ -21,6 +21,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
@@ -29,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -40,9 +44,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.ZoneId
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -238,25 +239,25 @@ class AccountEditViewModel @Inject constructor(
     // Deposit
     val startDate = _additionalInfo
         .map {
-            val date = getAdditionalValue(it, Account.SAVING_ACCOUNT_START_DATE, Date())
+            val date = getAdditionalValue(it, Account.SAVING_ACCOUNT_START_DATE, currentLocalDateTime())
             dateFormatUseCase(date)
         }
-        .stateIn(viewModelScope, SharingStarted.Lazily, FormattedDate(LocalDate.now(), ""))
+        .stateIn(viewModelScope, SharingStarted.Lazily, FormattedDate(currentLocalDateTime(), ""))
 
     fun setStartDate(value: LocalDate) {
-        val date = Date.from(value.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+        val date = value.atStartOfDayIn(TimeZone.currentSystemDefault())
         setAdditionalValue(Account.SAVING_ACCOUNT_START_DATE, date)
     }
 
     val endDate = _additionalInfo
         .map {
-            val date = getAdditionalValue(it, Account.SAVING_ACCOUNT_END_DATE, Date())
+            val date = getAdditionalValue(it, Account.SAVING_ACCOUNT_END_DATE, currentLocalDateTime())
             dateFormatUseCase(date)
         }
-        .stateIn(viewModelScope, SharingStarted.Lazily, FormattedDate(LocalDate.now(), ""))
+        .stateIn(viewModelScope, SharingStarted.Lazily, FormattedDate(currentLocalDateTime(), ""))
 
     fun setEndDate(value: LocalDate) {
-        val date = Date.from(value.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant())
+        val date = value.atStartOfDayIn(TimeZone.currentSystemDefault())
         setAdditionalValue(Account.SAVING_ACCOUNT_END_DATE, date)
     }
 
