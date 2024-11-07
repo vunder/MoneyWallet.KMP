@@ -24,19 +24,21 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
@@ -59,7 +61,7 @@ class CurrencyListViewModel @Inject constructor(
         currencies
             .map { c ->
                 val r = allRates.filter { it.parentCurrencyId == c.id }
-                    .maxByOrNull { it.date ?: Date() }
+                    .maxByOrNull { it.date ?: currentLocalDateTime() }
 
                 val format = "%.${max(c.digits, 1) * 2}f"
                 val rateText = r?.rate?.let {
@@ -71,7 +73,7 @@ class CurrencyListViewModel @Inject constructor(
                 } ?: "-"
 
                 val dateText = r?.date?.let {
-                    SimpleDateFormat.getDateInstance().format(it)
+                    SimpleDateFormat.getDateInstance().format(it.toDate())
                 } ?: "-"
 
                 CurrencyModel(
@@ -120,15 +122,15 @@ class CurrencyListViewModel @Inject constructor(
                     if (rateInfo == null || rateInfo.code.isBlank()) {
                         _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
                     } else {
-                        val currentCalendar = Calendar.getInstance(Locale.getDefault())
-                            .apply { timeInMillis = rateInfo.updateTime }
+                        val currentCalendar = Instant.fromEpochMilliseconds(rateInfo.updateTime)
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
 
                         val lastUpdateDate =
                             latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
 
-                        if (lastUpdateDate != null && lastUpdateDate < currentCalendar.time) {
+                        if (lastUpdateDate != null && lastUpdateDate < currentCalendar) {
                             val rate = CurrencyRate(
-                                date = currentCalendar.time,
+                                date = currentCalendar,
                                 rate = rateInfo.rate,
                                 parentCurrencyId = currency.id
                             )
@@ -152,7 +154,7 @@ class CurrencyListViewModel @Inject constructor(
                 //New rate for old currency
                 val currencyRate = database.currencyRateDao.getRateForCurrency(currency.id)
                 var rate = CurrencyRate(
-                    Calendar.getInstance(Locale.getDefault()).time,
+                    currentLocalDateTime(),
                     1.0 / currencyRate,
                     mainCurrency
                 )
@@ -161,7 +163,7 @@ class CurrencyListViewModel @Inject constructor(
                 //Adding new rates for all other currencies
                 for (c in allCurrencies) {
                     rate = CurrencyRate(
-                        Calendar.getInstance(Locale.getDefault()).time,
+                        currentLocalDateTime(),
                         database.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
                         c
                     )
@@ -170,7 +172,7 @@ class CurrencyListViewModel @Inject constructor(
                 }
                 //New rate for new main currency
                 rate = CurrencyRate(
-                    Calendar.getInstance(Locale.getDefault()).time,
+                    currentLocalDateTime(),
                     1.0,
                     currency
                 )
@@ -228,12 +230,12 @@ class CurrencyListViewModel @Inject constructor(
                     list.firstOrNull { it.isoCode == rateInfo.code }?.let { currency ->
                         val lastUpdateDate =
                             latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
-                        if (lastUpdateDate != null && lastUpdateDate < Date()) {
+                        if (lastUpdateDate != null && lastUpdateDate < currentLocalDateTime()) {
                             ++updated
-                            val calendar = Calendar.getInstance(Locale.getDefault())
-                                .apply { timeInMillis = rateInfo.updateTime }
+                            val calendar = Instant.fromEpochMilliseconds(rateInfo.updateTime)
+                                .toLocalDateTime(TimeZone.currentSystemDefault())
                             val rate = CurrencyRate(
-                                calendar.time,
+                                calendar,
                                 rateInfo.rate,
                                 currency
                             )

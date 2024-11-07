@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -27,8 +28,6 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
-import java.util.Calendar
-import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
@@ -163,7 +162,7 @@ class CurrencyViewModel @Inject constructor(
             database.currencyDao.add(currency)
             database.currencyRateDao.add(
                 CurrencyRate(
-                    Calendar.getInstance(Locale.getDefault()).time,
+                    currentLocalDateTime(),
                     _rateFlow.value,
                     currency
                 )
@@ -172,7 +171,7 @@ class CurrencyViewModel @Inject constructor(
             if (_rateChanged) {
                 database.currencyRateDao.add(
                     CurrencyRate(
-                        Calendar.getInstance(Locale.getDefault()).time,
+                        currentLocalDateTime(),
                         _rateFlow.value,
                         currency
                     )
