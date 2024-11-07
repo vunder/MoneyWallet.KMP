@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
-import java.util.*
+import java.util.UUID
 
 @Entity(
     tableName = "Transaction",
@@ -26,7 +32,7 @@ data class Transaction(
     var receiverId: UUID? = null,
 
     @ColumnInfo(name = "Date")
-    var date: Date = Calendar.getInstance(Locale.getDefault()).time,
+    var date: LocalDateTime = currentLocalDateTime(),
 
     @ColumnInfo(name = "AccountAccountID")
     var accountId: UUID = emptyGuid(),
