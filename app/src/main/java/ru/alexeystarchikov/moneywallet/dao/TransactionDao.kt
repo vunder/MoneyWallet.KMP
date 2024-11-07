@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -29,7 +30,6 @@ import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.ParseException
-import java.time.format.DateTimeParseException
 import java.util.Locale
 import java.util.UUID
 
@@ -190,8 +190,8 @@ abstract class TransactionDao {
             val dateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
             var date: LocalDateTime? = null
             try {
-                date = LocalDateTime.parse(filterValue)
-            } catch (ignored: Throwable) {
+                date = dateFormat.parse(filterValue)?.toLocalDateTime()
+            } catch (ignored: ParseException) {
             }
             var amount: BigDecimal? = null
             try {
@@ -437,8 +437,8 @@ abstract class TransactionDao {
             val dateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
             var date: LocalDateTime? = null
             try {
-                date = LocalDateTime.parse(filterValue)
-            } catch (ignored: Throwable) {
+                date = dateFormat.parse(filterValue)?.toLocalDateTime()
+            } catch (ignored: ParseException) {
             }
             var amount: BigDecimal? = null
             try {

@@ -28,9 +28,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
-import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toDate
@@ -93,7 +91,7 @@ fun SynchronizationLogContent(
 @Composable
 private fun LogItem(
     data: Work,
-    dateFormatProvider: (kotlinx.datetime.LocalDateTime) -> String,
+    dateFormatProvider: (java.util.Date) -> String,
     onClick: (UUID) -> Unit
 ) {
     Row(
@@ -103,7 +101,7 @@ private fun LogItem(
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = dateFormatProvider(data.startDate))
+            Text(text = dateFormatProvider(data.startDate.toDate()))
             if (data.finishDate != null) {
                 val duration = getVConfDuration(
                     data.startDate.toDate().time,

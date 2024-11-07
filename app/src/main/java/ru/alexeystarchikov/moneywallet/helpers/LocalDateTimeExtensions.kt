@@ -43,3 +43,6 @@ fun LocalDate.backToMonth(month: Int): LocalDate =
 
 fun LocalDateTime.toDate(): java.util.Date = java.util.Date(this.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds())
 fun LocalDate.toDate() = this.atTime(0,0).toDate()
+
+fun java.util.Date.toLocalDateTime() = kotlinx.datetime.Instant.fromEpochMilliseconds(this.time)
+    .toLocalDateTime(TimeZone.currentSystemDefault())

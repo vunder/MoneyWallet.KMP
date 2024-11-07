@@ -5,8 +5,7 @@ import android.text.format.DateFormat
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
-import java.time.ZoneId
-import java.util.Date
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 
 class DateFormatUseCaseImpl(
     context: Context
@@ -14,6 +13,6 @@ class DateFormatUseCaseImpl(
     private val _dateFormat = DateFormat.getDateFormat(context)
 
     override fun invoke(date: LocalDateTime): FormattedDate {
-        return FormattedDate(date = date, text = _dateFormat.format(date))
+        return FormattedDate(date = date, text = _dateFormat.format(date.toDate()))
     }
 }
