@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.domain
 
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
-import java.util.Date
 
 data class SyncStatus(
-    val startTime: Date,
+    val startTime: LocalDateTime,
     val status: Status,
     val totalChanges: Int,
     val summary: String

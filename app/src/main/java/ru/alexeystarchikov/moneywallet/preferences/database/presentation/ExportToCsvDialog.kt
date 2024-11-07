@@ -29,13 +29,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.reports.useCases.toDateWithoutTime
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.CheckboxRow
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountFieldComponent
-import java.time.ZoneOffset
-import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -152,17 +154,23 @@ fun ExportToCsvDialog(
                         )
                     }
                     if (requestStartDate) {
-                        val dateState = rememberDatePickerState(initialSelectedDateMillis = viewModel.startDate.toDateWithoutTime().time)
+                        val dateState = rememberDatePickerState(
+                            initialSelectedDateMillis =
+                            viewModel.startDate.atTime(0, 0)
+                                .toInstant(TimeZone.currentSystemDefault())
+                                .toEpochMilliseconds()
+                        )
                         DatePickerDialog(
                             onDismissRequest = { requestStartDate = false },
                             confirmButton = {
                                 TextButton(
                                     onClick = {
                                         requestStartDate = false
-                                        viewModel.startDate = Date(dateState.selectedDateMillis ?: 0)
-                                            .toInstant()
-                                            .atZone(ZoneOffset.UTC)
-                                            .toLocalDate()
+                                        viewModel.startDate = Instant.fromEpochMilliseconds(
+                                            dateState.selectedDateMillis ?: 0
+                                        )
+                                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                                            .date
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {
@@ -179,18 +187,21 @@ fun ExportToCsvDialog(
                         }
                     }
                     if (requestEndDate) {
-                        val dateState =
-                            rememberDatePickerState(initialSelectedDateMillis = viewModel.endDate.toDateWithoutTime().time)
+                        val dateState = rememberDatePickerState(
+                            initialSelectedDateMillis =
+                            viewModel.endDate.atTime(0, 0)
+                                .toInstant(TimeZone.currentSystemDefault())
+                                .toEpochMilliseconds()
+                        )
                         DatePickerDialog(
                             onDismissRequest = { requestEndDate = false },
                             confirmButton = {
                                 TextButton(
                                     onClick = {
                                         requestEndDate = false
-                                        viewModel.endDate = Date(dateState.selectedDateMillis ?: 0)
-                                            .toInstant()
-                                            .atZone(ZoneOffset.UTC)
-                                            .toLocalDate()
+                                        viewModel.endDate = Instant.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
+                                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                                            .date
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {

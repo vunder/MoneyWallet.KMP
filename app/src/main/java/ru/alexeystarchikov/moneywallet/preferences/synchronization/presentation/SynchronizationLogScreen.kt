@@ -28,7 +28,12 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -36,9 +41,6 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.S
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.text.DateFormat
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.Date
 import java.util.UUID
 import kotlin.math.abs
 
@@ -89,7 +91,11 @@ fun SynchronizationLogContent(
 }
 
 @Composable
-private fun LogItem(data: Work, dateFormatProvider: (Date) -> String, onClick: (UUID) -> Unit) {
+private fun LogItem(
+    data: Work,
+    dateFormatProvider: (kotlinx.datetime.LocalDateTime) -> String,
+    onClick: (UUID) -> Unit
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -99,7 +105,10 @@ private fun LogItem(data: Work, dateFormatProvider: (Date) -> String, onClick: (
         Column(modifier = Modifier.weight(1f)) {
             Text(text = dateFormatProvider(data.startDate))
             if (data.finishDate != null) {
-                val duration = getVConfDuration(data.startDate.time, data.finishDate!!.time)
+                val duration = getVConfDuration(
+                    data.startDate.toDate().time,
+                    data.finishDate!!.toDate().time
+                )
                 Text(text = duration)
             }
             Text(text = data.type.name)
@@ -129,16 +138,18 @@ private fun LogItem(data: Work, dateFormatProvider: (Date) -> String, onClick: (
 private fun PreviewSynchronizationLogContent() {
     AppTheme {
         SynchronizationLogContent(
-            logItems = flowOf(PagingData.from(
-                listOf(
-                    Work(UUID.randomUUID(), type = LaunchType.Periodical),
-                    Work(UUID.randomUUID(), type = LaunchType.Manual),
-                    Work(UUID.randomUUID(), type = LaunchType.Auto),
-                    Work(UUID.randomUUID(), status = Status.Failure),
-                    Work(UUID.randomUUID(), status = Status.Success)
+            logItems = flowOf(
+                PagingData.from(
+                    listOf(
+                        Work(UUID.randomUUID(), type = LaunchType.Periodical),
+                        Work(UUID.randomUUID(), type = LaunchType.Manual),
+                        Work(UUID.randomUUID(), type = LaunchType.Auto),
+                        Work(UUID.randomUUID(), status = Status.Failure),
+                        Work(UUID.randomUUID(), status = Status.Success)
+                    )
                 )
-            )).collectAsLazyPagingItems()
-        ){}
+            ).collectAsLazyPagingItems()
+        ) {}
     }
 }
 
@@ -148,13 +159,10 @@ private fun PreviewLogItem() {
     AppTheme {
         LogItem(
             data = Work(
-                startDate = Date.from(
-                    LocalDateTime.now().minusSeconds(17).atZone(ZoneId.systemDefault())
-                        .toInstant()
-                ),
-                finishDate = Date.from(
-                    LocalDateTime.now().atZone(ZoneId.systemDefault()).toInstant()
-                ),
+                startDate = currentLocalDateTime().let {
+                    it.date.atTime(it.hour, it.minute - 17)
+                },
+                finishDate = currentLocalDateTime(),
                 type = LaunchType.Manual,
                 status = Status.Unknown
             ),
