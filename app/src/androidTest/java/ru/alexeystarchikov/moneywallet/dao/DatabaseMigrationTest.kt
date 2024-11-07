@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
-import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.jupiter.api.*
 import org.junit.jupiter.params.ParameterizedTest
@@ -10,6 +9,7 @@ import org.junit.jupiter.params.provider.MethodSource
 import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.io.FileOutputStream
@@ -20,8 +20,7 @@ import java.util.stream.Stream
 class DatabaseMigrationTest {
     private val helper: MigrationTestHelper = MigrationTestHelper(
         InstrumentationRegistry.getInstrumentation(),
-        MoneyWalletDatabaseInternal::class.java.canonicalName,
-        FrameworkSQLiteOpenHelperFactory()
+        MoneyWalletDatabaseInternal::class.java
     )
 
     @AfterEach
@@ -402,12 +401,12 @@ class DatabaseMigrationTest {
                     1,
                     1,
                     666,
-                    DateTypeConverter.toString(Date()),
+                    DateTypeConverter.toString(currentLocalDateTime()),
                     1,
                     1000.0,
                     1,
                     1,
-                    DateTypeConverter.toString(Date()),
+                    DateTypeConverter.toString(currentLocalDateTime()),
                     1,
                     false,
                     false,
@@ -420,12 +419,12 @@ class DatabaseMigrationTest {
                     2,
                     1,
                     666,
-                    DateTypeConverter.toString(Date()),
+                    DateTypeConverter.toString(currentLocalDateTime()),
                     1,
                     1000.0,
                     1,
                     1,
-                    DateTypeConverter.toString(Date()),
+                    DateTypeConverter.toString(currentLocalDateTime()),
                     1,
                     false,
                     false,
@@ -438,12 +437,12 @@ class DatabaseMigrationTest {
                     3,
                     1,
                     667,
-                    DateTypeConverter.toString(Date()),
+                    DateTypeConverter.toString(currentLocalDateTime()),
                     1,
                     1000.0,
                     1,
                     1,
-                    DateTypeConverter.toString(Date()),
+                    DateTypeConverter.toString(currentLocalDateTime()),
                     1,
                     false,
                     false,
