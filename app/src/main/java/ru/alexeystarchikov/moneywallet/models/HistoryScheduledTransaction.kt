@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
-import java.util.*
+import java.util.UUID
 
 @Entity(
     tableName = "HistoryScheduledTransaction",
@@ -26,7 +32,7 @@ data class HistoryScheduledTransaction(
     var editMode: ScheduleEditHistory = ScheduleEditHistory.Create,
 
     @ColumnInfo(name = "ProcessingDate")
-    var processingDate: Date? = null,
+    var processingDate: LocalDateTime? = null,
 
     @ColumnInfo(name = "ParentScheduledTransactionID")
     var parentId: UUID = emptyGuid(),
@@ -38,7 +44,7 @@ data class HistoryScheduledTransaction(
     var receiverId: UUID? = null,
 
     @ColumnInfo(name = "Date")
-    var date: Date = Date(),
+    var date: LocalDateTime = currentLocalDateTime(),
 
     @ColumnInfo(name = "AccountAccountID")
     var accountId: UUID = emptyGuid(),
@@ -77,7 +83,7 @@ data class HistoryScheduledTransaction(
     var repeatCount: Int? = null,
 
     @ColumnInfo(name = "NextPayDate")
-    var nextPayDate: Date = Date(),
+    var nextPayDate: LocalDateTime = currentLocalDateTime(),
 
     @ColumnInfo(name = "PayedCount")
     var payedCount: Int = 0,
