@@ -2,9 +2,8 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 
 import android.database.sqlite.SQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import java.util.*
-import kotlin.collections.ArrayList
 
 fun SupportSQLiteDatabase.updateDb(major: Int, minor: Int, android: Int) {
     var hasVersion: Boolean
@@ -13,13 +12,12 @@ fun SupportSQLiteDatabase.updateDb(major: Int, minor: Int, android: Int) {
             hasVersion = cursor.moveToNext()
         }
     if (!hasVersion)
-        this.execSQL(
-            "INSERT INTO Version (Date, VersionMajor, VersionMinor, AndroidVersion) VALUES('${
-                DateTypeConverter.toString(
-                    Calendar.getInstance(Locale.getDefault()).time
-                )
-            }', ${major}, ${minor}, ${android})"
-        )
+        this.execSQL("""
+            INSERT INTO Version
+                (Date, VersionMajor, VersionMinor, AndroidVersion)
+            VALUES
+                ('${DateTypeConverter.toString(currentLocalDateTime())}', ${major}, ${minor}, ${android})
+        """)
     else
         this.execSQL("UPDATE Version SET AndroidVersion=${android} WHERE VersionMajor=${major} AND VersionMinor=${minor} AND AndroidVersion!=${android}")
 }
