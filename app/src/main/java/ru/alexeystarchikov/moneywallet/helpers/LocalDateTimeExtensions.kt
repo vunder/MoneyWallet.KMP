@@ -1,0 +1,45 @@
+package ru.alexeystarchikov.moneywallet.helpers
+
+import kotlinx.datetime.Clock
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.until
+
+fun currentLocalDateTime(): LocalDateTime =
+    Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+
+fun LocalDateTime.daysInMonth(): Int {
+    val start = LocalDate(year, month, 1)
+    val end = start.plus(1, DateTimeUnit.MONTH)
+    LocalTime
+    return start.until(end, DateTimeUnit.DAY)
+}
+
+fun LocalDate.daysInMonth(): Int {
+    val start = LocalDate(year, month, 1)
+    val end = start.plus(1, DateTimeUnit.MONTH)
+    return start.until(end, DateTimeUnit.DAY)
+}
+
+fun java.time.YearMonth.toLocalDate() = LocalDate(year, month, 1)
+
+fun LocalDate.atEndOfDay() = atTime(23, 59, 59, 999_999_999)
+
+fun LocalDate.backToMonth(month: Int): LocalDate =
+    if (monthNumber == month)
+        this
+    else if (monthNumber > month)
+        LocalDate(year, month, dayOfMonth)
+    else
+        LocalDate(year, month, dayOfMonth).minus(1, DateTimeUnit.YEAR)
+
+fun LocalDateTime.toDate(): java.util.Date = java.util.Date(this.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds())
+fun LocalDate.toDate() = this.atTime(0,0).toDate()
