@@ -16,7 +16,7 @@ class TransactionUnitTest {
             amount = BigDecimal.valueOf(33.21)
         }
         val other = Transaction().apply {
-            date.time = one.date.time
+            date = one.date
             id = UUID.fromString(id1.toString())
             categoryId = UUID.fromString(id2.toString())
             amount = BigDecimal.valueOf(33.21)

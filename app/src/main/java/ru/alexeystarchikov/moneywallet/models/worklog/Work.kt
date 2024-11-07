@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.models.worklog
 
 import androidx.room.*
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
@@ -22,19 +24,19 @@ import java.util.*
 data class Work(
     @PrimaryKey
     @ColumnInfo(name = "Id")
-    var id: UUID = emptyGuid(),
+    val id: UUID = emptyGuid(),
 
     @ColumnInfo(name = "Name")
-    var name: String? = null,
+    val name: String? = null,
 
     @ColumnInfo(name = "StartDate")
-    var startDate: Date = Calendar.getInstance(Locale.getDefault()).time,
+    val startDate: LocalDateTime = currentLocalDateTime(),
 
     @ColumnInfo(name = "FinishDate")
-    var finishDate: Date? = null,
+    var finishDate: LocalDateTime? = null,
 
     @ColumnInfo(name = "LaunchType")
-    var type: LaunchType = LaunchType.Unknown,
+    val type: LaunchType = LaunchType.Unknown,
 
     @ColumnInfo(name = "Status")
     var status: Status = Status.Unknown

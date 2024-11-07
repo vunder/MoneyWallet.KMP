@@ -1,25 +1,39 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
+import kotlinx.datetime.Clock
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.format.char
+import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import java.text.SimpleDateFormat
-import java.util.*
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import java.util.Locale
 
 object DateTypeConverter {
-    private val df = TL()
-
-    private class TL : ThreadLocal<SimpleDateFormat>() {
-        override fun initialValue(): SimpleDateFormat {
-            return SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+    // yyyy-MM-dd HH:mm:ss
+    private val FMT by lazy {
+        LocalDateTime.Format {
+            year()
+            char('-')
+            monthNumber()
+            char('-')
+            dayOfMonth()
+            char(' ')
+            hour()
+            char(':')
+            minute()
+            char(':')
+            second()
         }
     }
 
     @JvmStatic
     @TypeConverter
-    fun toDate(value: String?): Date {
-        val sdf = df.get()!!
+    fun toDate(value: String?): LocalDateTime {
         return try {
-            if (value.isNullOrBlank()) Date() else sdf.parse(value)//.replace("T", ""))
+            if (value.isNullOrBlank()) currentLocalDateTime() else LocalDateTime.parse(value, FMT)//.replace("T", ""))
         } catch (e: Throwable) {
             val hexValue = (value ?: "")
                 .toByteArray()
@@ -32,23 +46,21 @@ object DateTypeConverter {
                 }
                 .uppercase(Locale.getDefault())
             val properties = mutableMapOf<String, String>(
-                    "Source" to "DateTypeConverter.toDate",
-                    "value" to (value ?: ""),
-                    "value.length" to "${value?.length}",
-                    "value(hex)" to hexValue,
-                    "simpleDate.toLocalizedPattern" to sdf.toLocalizedPattern(),
-                    "simpleDate.toPattern" to sdf.toPattern(),
-                    "Locale" to Locale.getDefault().toString(),
-                    "displayName" to Locale.getDefault().displayName
+                "Source" to "DateTypeConverter.toDate",
+                "value" to (value ?: ""),
+                "value.length" to "${value?.length}",
+                "value(hex)" to hexValue,
+                "Locale" to Locale.getDefault().toString(),
+                "displayName" to Locale.getDefault().displayName
             )
             CrashesHelper.logError(e, properties)
-            Date()
+            currentLocalDateTime()
         }
     }
 
     @JvmStatic
     @TypeConverter
-    fun toString(value: Date?): String {
-        return if (value == null) "" else df.get()!!.format(value)
+    fun toString(value: LocalDateTime?): String {
+        return value?.format(FMT) ?: ""
     }
 }

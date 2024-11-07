@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.*
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
 import java.util.*
@@ -34,7 +35,7 @@ data class Budget(
     var balance: BigDecimal? = null,
 
     @ColumnInfo(name = "BalanceLastUpdate")
-    var lastUpdate: Date? = null,
+    var lastUpdate: LocalDateTime? = null,
 
     @ColumnInfo(name = "StartDate")
     var startDate: Int? = null,
