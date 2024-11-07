@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import java.util.*
 
 interface TimeService {
@@ -8,9 +10,6 @@ interface TimeService {
      */
     fun getCurrent(): Calendar
 
-    /**
-     * Reset time value to 00:00
-     * Date remain the same
-     */
-    fun resetTime(calendar: Calendar)
+    fun getLocalDateTime(): LocalDateTime
+    fun getLocalDate(): LocalDate
 }
