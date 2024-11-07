@@ -2,72 +2,72 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "c84bcf82dd6634eaa85a275104e4b3aa",
+    "identityHash": "4860bf3653526771fbcbe90676d1c051",
     "entities": [
       {
         "tableName": "VersionChange",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Language` TEXT, `VersionMajor` INTEGER NOT NULL, `VersionMinor` INTEGER NOT NULL, `VersionBuild` INTEGER NOT NULL, `VersionRelease` INTEGER NOT NULL, `Date` TEXT, `ChangeType` INTEGER, `Text` TEXT)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`Id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Language` TEXT NOT NULL, `VersionMajor` INTEGER NOT NULL, `VersionMinor` INTEGER NOT NULL, `VersionBuild` INTEGER NOT NULL, `VersionRelease` INTEGER NOT NULL, `Date` TEXT NOT NULL, `ChangeType` INTEGER NOT NULL, `Text` TEXT NOT NULL)",
         "fields": [
           {
-            "fieldPath": "mId",
+            "fieldPath": "id",
             "columnName": "Id",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "mLanguage",
+            "fieldPath": "language",
             "columnName": "Language",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
-            "fieldPath": "mVersionMajor",
+            "fieldPath": "versionMajor",
             "columnName": "VersionMajor",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "mVersionMinor",
+            "fieldPath": "versionMinor",
             "columnName": "VersionMinor",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "mVersionBuild",
+            "fieldPath": "versionBuild",
             "columnName": "VersionBuild",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "mVersionRelease",
+            "fieldPath": "versionRelease",
             "columnName": "VersionRelease",
             "affinity": "INTEGER",
             "notNull": true
           },
           {
-            "fieldPath": "mDate",
+            "fieldPath": "date",
             "columnName": "Date",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           },
           {
-            "fieldPath": "mVersionChangeType",
+            "fieldPath": "versionChangeType",
             "columnName": "ChangeType",
             "affinity": "INTEGER",
-            "notNull": false
+            "notNull": true
           },
           {
-            "fieldPath": "mText",
+            "fieldPath": "text",
             "columnName": "Text",
             "affinity": "TEXT",
-            "notNull": false
+            "notNull": true
           }
         ],
         "primaryKey": {
+          "autoGenerate": true,
           "columnNames": [
             "Id"
-          ],
-          "autoGenerate": true
+          ]
         },
         "indices": [],
         "foreignKeys": []
@@ -76,7 +76,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c84bcf82dd6634eaa85a275104e4b3aa')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4860bf3653526771fbcbe90676d1c051')"
     ]
   }
 }
