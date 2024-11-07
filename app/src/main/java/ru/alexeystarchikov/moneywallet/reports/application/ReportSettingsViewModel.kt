@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.kizitonwose.calendar.core.atStartOfMonth
-import com.kizitonwose.calendar.core.yearMonth
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -20,6 +18,11 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
@@ -27,10 +30,6 @@ import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import java.time.LocalDate
-import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
@@ -184,12 +183,12 @@ class ReportSettingsViewModel @Inject constructor(
 
     val dates =
         combine(_configurationGetter, _calculator.filterNotNull()) { configuration, calculator ->
-            val dates = Array(2) { Date() }
+            val dates = Array(2) { currentLocalDateTime() }
             configuration.getDateRange(dates, calculator.defaultDateRange)
             dates
-        }.stateIn(viewModelScope, SharingStarted.Lazily, Array(2) { Date() })
+        }.stateIn(viewModelScope, SharingStarted.Lazily, Array(2) { currentLocalDateTime() })
 
-    fun setDates(dates: Array<Date>) =
+    fun setDates(dates: Array<LocalDateTime>) =
         viewModelScope.launch {
             configurationSetter().collect {
                 it.setDates(dates)
@@ -312,8 +311,8 @@ class ReportSettingsViewModel @Inject constructor(
         .map { it.reportFrequency(ReportFrequency.Month) }
         .stateIn(viewModelScope, SharingStarted.Lazily, ReportFrequency.Month)
     val customYearDate = _configurationGetter
-        .map { it.yearStartMonth.atStartOfMonth() }
-        .stateIn(viewModelScope, SharingStarted.Lazily, LocalDate.now())
+        .map { it.yearStartMonth }
+        .stateIn(viewModelScope, SharingStarted.Lazily, currentLocalDateTime().date)
 
     fun setReportFrequency(value: ReportFrequency) =
         viewModelScope.launch {
@@ -325,7 +324,7 @@ class ReportSettingsViewModel @Inject constructor(
     fun setCustomYearDate(value: LocalDate) =
         viewModelScope.launch {
             configurationSetter().collect {
-                it.yearStartMonth = value.yearMonth
+                it.yearStartMonth = value
             }
         }
 

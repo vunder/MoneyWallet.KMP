@@ -1,22 +1,26 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
-import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.toJavaLocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.SimpleDateFormat
-import java.util.Calendar
+import java.time.ZoneId
 import java.util.Locale
 import java.util.UUID
 
@@ -90,19 +94,21 @@ class DynamicsInCategoriesReportCalculator(
                         id.asString()
                     )
                 }"
-            val totalDate = dates[1].time.toFloat() - dates[0].time
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.time = dates[0]
+            val totalDate = dates[0].date.daysUntil(dates[1].date).toFloat()
+            var calendar = dates[0]
             val chartItem = DynamicsInCategoryChartItem()
             chartItem.Id = id
             chartItem.Title = name
             var itemStartDate = dates[0]
             while (itemStartDate < dates[1]) {
-                increaseDate(calendar, frequency)
-                val itemEndDate = calendar.time
+                calendar = increaseDate(calendar.date, frequency).atTime(0, 0)
+                val itemEndDate = calendar
                 var sum = database.query(
                     transactionsQuery,
-                    arrayOf(DateTypeConverter.toString(itemStartDate), DateTypeConverter.toString(itemEndDate))
+                    arrayOf(
+                        DateTypeConverter.toString(itemStartDate),
+                        DateTypeConverter.toString(itemEndDate)
+                    )
                 )
                     .use { cursor ->
                         if (cursor.moveToNext())
@@ -112,7 +118,10 @@ class DynamicsInCategoriesReportCalculator(
                     }
                 sum += database.query(
                     splitsQuery,
-                    arrayOf(DateTypeConverter.toString(itemStartDate), DateTypeConverter.toString(itemEndDate))
+                    arrayOf(
+                        DateTypeConverter.toString(itemStartDate),
+                        DateTypeConverter.toString(itemEndDate)
+                    )
                 )
                     .use { cursor ->
                         if (cursor.moveToNext())
@@ -124,13 +133,13 @@ class DynamicsInCategoriesReportCalculator(
                 item.Id = UUID.randomUUID()
                 item.Date = itemStartDate
                 item.Value = sum
-                item.Title = sdf.format(itemStartDate)
+                item.Title = sdf.format(itemStartDate.toDate())
                 item.ValueText = currency.amountToText(sum)
                 chartItem.months.add(item)
                 itemStartDate = itemEndDate
-                val dateProgress = 1 - (dates[1].time - itemEndDate.time) / totalDate
+                val dateProgress = 1 - itemEndDate.date.daysUntil(dates[1].date) / totalDate
                 val categoryProgress = i.toFloat() / categories.size
-                progress((100 * (categoryProgress + dateProgress / categories.size)).toInt())
+                progress((100 * (categoryProgress + dateProgress) / 2).toInt())
             }
             items.add(chartItem)
         }

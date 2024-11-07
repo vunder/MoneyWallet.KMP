@@ -1,9 +1,12 @@
 package ru.alexeystarchikov.moneywallet.reports.useCases
 
 import android.util.Log
-import com.kizitonwose.calendar.core.atStartOfMonth
-import java.time.YearMonth
-import java.util.Date
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.helpers.backToMonth
 import java.util.Locale
 
 /**
@@ -13,8 +16,12 @@ import java.util.Locale
  * https://web.archive.org/web/20200430054150/https://www.cia.gov/library/publications/the-world-factbook/fields/228.html
  */
 class GetFiscalYearRangeUseCase {
-    operator fun invoke(now: YearMonth, dates: Array<Date>, locale: Locale = Locale.getDefault()) {
-        val firstOfJan = YearMonth.of(now.year, 1)
+    operator fun invoke(
+        now: LocalDate,
+        dates: Array<LocalDateTime>,
+        locale: Locale = Locale.getDefault()
+    ) {
+        val firstOfJan = LocalDate(now.year, 1, 1)
         val country = locale.country.ifBlank {
             val tag = locale.toLanguageTag()
             if (tag.contains('-'))
@@ -51,9 +58,9 @@ class GetFiscalYearRangeUseCase {
 
             "ET", "Ethiopia" -> {
                 // 8 July
-                val s = now.backToMonth(7).atDay(8)
-                dates[0] = s.toDateWithoutTime()
-                dates[1] = s.plusYears(1).toDateWithoutTime()
+                val s = now.backToMonth(7).let { LocalDate(it.year, it.month, 8) }
+                dates[0] = s.atTime(0, 0)
+                dates[1] = s.plus(1, DateTimeUnit.YEAR).atTime(0, 0)
                 return
             }
 
@@ -71,9 +78,9 @@ class GetFiscalYearRangeUseCase {
             "ID", "Indonesia" -> firstOfJan
             "IQ", "Iran" -> {
                 // 21 March
-                val s = now.backToMonth(3).atDay(21)
-                dates[0] = s.toDateWithoutTime()
-                dates[1] = s.plusYears(1).toDateWithoutTime()
+                val s = now.backToMonth(3).let { LocalDate(it.year, it.month, 21) }
+                dates[0] = s.atTime(0, 0)
+                dates[1] = s.plus(1, DateTimeUnit.YEAR).atTime(0, 0)
                 return
             }
 
@@ -91,9 +98,9 @@ class GetFiscalYearRangeUseCase {
             "MD", "Moldova" -> firstOfJan
             "NP", "Nepal" -> {
                 // 16 July
-                val s = now.backToMonth(7).atDay(16)
-                dates[0] = s.toDateWithoutTime()
-                dates[1] = s.plusYears(1).toDateWithoutTime()
+                val s = now.backToMonth(7).let { LocalDate(it.year, it.month, 16) }
+                dates[0] = s.atTime(0, 0)
+                dates[1] = s.plus(1, DateTimeUnit.YEAR).atTime(0, 0)
                 return
             }
 
@@ -145,9 +152,9 @@ class GetFiscalYearRangeUseCase {
             }
         }
 
-        val endMonth = startMonth.plusYears(1)
+        val endMonth = startMonth.plus(1, DateTimeUnit.YEAR)
 
-        dates[0] = startMonth.atStartOfMonth().toDateWithoutTime()
-        dates[1] = endMonth.atStartOfMonth().toDateWithoutTime()
+        dates[0] = LocalDateTime(startMonth.year, startMonth.monthNumber, 1, 0, 0)
+        dates[1] = LocalDateTime(endMonth.year, endMonth.monthNumber, 1, 0, 0)
     }
 }

@@ -13,6 +13,8 @@ import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.LargeValueFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
@@ -68,7 +70,12 @@ fun AccountBalanceLineChartView(
                     val accountChartItem = list[i] as AccountChartItem
                     if (accountChartItem.data.isEmpty()) continue
                     val accountEntries = accountChartItem.data.map {
-                        Entry(it.Date.time.toFloat(), it.Value.toFloat())
+                        Entry(
+                            it.Date.toInstant(TimeZone.currentSystemDefault())
+                                .toEpochMilliseconds()
+                                .toFloat(),
+                            it.Value.toFloat()
+                        )
                     }
                     val accountDataSet = LineDataSet(accountEntries, accountChartItem.Title)
                     accountDataSet.color = colors[i % colors.size]

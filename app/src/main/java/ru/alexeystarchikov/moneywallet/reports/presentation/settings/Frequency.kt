@@ -26,15 +26,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.kizitonwose.calendar.core.atStartOfMonth
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toJavaLocalDateTime
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.toDate
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import ru.alexeystarchikov.moneywallet.reports.useCases.toDateWithoutTime
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.YearMonth
+import java.time.ZoneId
+import java.util.Date
 import java.util.Locale
 
 @Composable
@@ -129,7 +133,6 @@ fun ReportFrequencySelectDialog(
     )
 }
 
-@OptIn(ExperimentalStdlibApi::class)
 @Composable
 private fun MonthSelector(
     date: LocalDate,
@@ -149,7 +152,7 @@ private fun MonthSelector(
                 style = MaterialTheme.typography.labelMedium
             )
             Text(
-                text = formatter.format(date.toDateWithoutTime()),
+                text = formatter.format(date.toDate()),
                 style = MaterialTheme.typography.bodyLarge
             )
         }
@@ -159,22 +162,19 @@ private fun MonthSelector(
                 expanded = yearMonthSelectorExpanded,
                 onDismissRequest = { yearMonthSelectorExpanded = false }
             ) {
-                java.time.Month.entries.forEach {
+                kotlinx.datetime.Month.entries.forEach {
                     DropdownMenuItem(
                         text = {
                             Text(
                                 formatter.format(
-                                    date
-                                        .withMonth(it.value)
-                                        .toDateWithoutTime()
+                                    LocalDateTime(currentLocalDateTime().date.year, it, 1, 0, 0)
+                                        .toDate()
                                 )
                             )
                         },
                         onClick = {
                             onDateChange(
-                                YearMonth.now()
-                                    .withMonth(it.value)
-                                    .atStartOfMonth()
+                                LocalDate(currentLocalDateTime().date.year, it, 1)
                             )
                             yearMonthSelectorExpanded = false
                         }
@@ -191,7 +191,7 @@ fun PreviewReportFrequencySelectDialog() {
     AppTheme {
         ReportFrequencySelectDialog(
             selectedItem = ReportFrequency.CustomYear,
-            LocalDate.now(),
+            currentLocalDateTime().date,
             onConfirm = { _, _ -> },
             onDismiss = {}
         )

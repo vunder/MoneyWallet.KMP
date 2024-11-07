@@ -1,21 +1,23 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.sqlite.db.SupportSQLiteQuery
-import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
-import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
 
@@ -63,9 +65,7 @@ class DailyExpensesReportCalculator(
         val splitsCountQuery =
             "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val items = ArrayList<ChartItem>()
-        val total = dates[1].time - dates[0].time.toDouble()
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = dates[0]
+        val total = dates[0].date.daysUntil(dates[1].date).toDouble()
         val sdf = when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat(
                 "d MMMM",
@@ -77,12 +77,14 @@ class DailyExpensesReportCalculator(
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
         while (dates[0] < dates[1]) {
-            increaseDate(calendar, frequency)
-            val date = calendar.time
+            val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
             //Transactions
             var sum = database.query(
                 transactionsQuery,
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))
+                arrayOf(
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(calendar)
+                )
             ).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
@@ -91,14 +93,20 @@ class DailyExpensesReportCalculator(
             }
             val transactionsCount = database.query(
                 transactionsCountQuery,
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))
+                arrayOf(
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(calendar)
+                )
             ).use { cursor ->
                 if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
             //Splits
             sum += database.query(
                 splitsQuery,
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))
+                arrayOf(
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(calendar)
+                )
             ).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
@@ -107,7 +115,10 @@ class DailyExpensesReportCalculator(
             }
             val splitsCount = database.query(
                 splitsCountQuery,
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))
+                arrayOf(
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(calendar)
+                )
             ).use { cursor ->
                 if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
@@ -116,7 +127,7 @@ class DailyExpensesReportCalculator(
                 val item = ChartItem(Id = UUID.randomUUID())
                 item.Date = dates[0]
                 item.Value = sum.abs()
-                item.Title = sdf.format(item.Date)
+                item.Title = sdf.format(item.Date.toDate())
                 item.ValueText = currency.amountToText(item.Value)
                 item.count = transactionsCount + splitsCount
                 items.add(item)
@@ -129,9 +140,9 @@ class DailyExpensesReportCalculator(
                 }
             }
             if (total > 0) {
-                progress(100 - ((dates[1].time - date.time) / total * 100).toInt())
+                progress(100 - (calendar.date.daysUntil(dates[1].date) / total * 100).toInt())
             }
-            dates[0] = date
+            dates[0] = calendar
         }
 
         //Calculating total value
@@ -161,16 +172,14 @@ class DailyExpensesReportCalculator(
             "SELECT `Transaction`.TransactionID FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val splitsQuery =
             "SELECT `Transaction`.TransactionID FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = chartItem.Date
-        increaseDate(calendar, frequency)
+        val calendar = increaseDate(chartItem.Date.date, frequency)
         return database.transactionDao.createTransactionsDetailsQuery(
             "$transactionsQuery UNION $splitsQuery",
             listOf(
                 DateTypeConverter.toString(chartItem.Date),
-                DateTypeConverter.toString(calendar.time),
+                DateTypeConverter.toString(calendar.atTime(0, 0)),
                 DateTypeConverter.toString(chartItem.Date),
-                DateTypeConverter.toString(calendar.time)
+                DateTypeConverter.toString(calendar.atTime(0, 0))
             )
         )
     }

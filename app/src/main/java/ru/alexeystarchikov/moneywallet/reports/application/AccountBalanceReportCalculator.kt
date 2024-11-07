@@ -1,21 +1,23 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
-import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
-import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Locale
 
 class AccountBalanceReportCalculator(
@@ -92,19 +94,16 @@ class AccountBalanceReportCalculator(
                         BigDecimal.ZERO
                 })
             }
-            val total = dates[1].time - dates[0].time.toDouble()
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.time = dates[0]
+            val total = dates[0].date.daysUntil(dates[1].date).toDouble()
             while (dates[0] < dates[1]) {
-                increaseDate(calendar, frequency)
-                val date = calendar.time
+                val calendar = increaseDate(dates[0].date, frequency).atTime(0,0)
                 //Transactions
                 sum = sum.add(database.query(
                     "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) $transactionsConditions",
                     arrayOf(
                         accountId.asString(),
                         DateTypeConverter.toString(dates[0]),
-                        DateTypeConverter.toString(date)
+                        DateTypeConverter.toString(calendar)
                     )
                 ).use { cursor ->
                     if (cursor.moveToNext())
@@ -119,7 +118,7 @@ class AccountBalanceReportCalculator(
                         arrayOf(
                             accountId.asString(),
                             DateTypeConverter.toString(dates[0]),
-                            DateTypeConverter.toString(date)
+                            DateTypeConverter.toString(calendar)
                         )
                     ).use { cursor ->
                         if (cursor.moveToNext())
@@ -134,7 +133,7 @@ class AccountBalanceReportCalculator(
                     val item = ChartItem()
                     item.Date = dates[0]
                     item.Value = sum
-                    item.Title = sdf.format(item.Date)
+                    item.Title = sdf.format(item.Date.toDate())
                     item.ValueText = currency.amountToText(item.Value)
                     chartItem.data.add(item)
                     val index = chartItem.data.size - 3
@@ -146,8 +145,8 @@ class AccountBalanceReportCalculator(
                         chartItem.data.removeAt(index + 1)
                     }
                 }
-                progress(100 - ((dates[1].time - date.time) / total / accounts.size * 100).toInt())
-                dates[0] = date
+                progress(100 - (calendar.date.daysUntil(dates[1].date) / total / accounts.size * 100).toInt())
+                dates[0] = calendar
             }
             items.add(chartItem)
         }

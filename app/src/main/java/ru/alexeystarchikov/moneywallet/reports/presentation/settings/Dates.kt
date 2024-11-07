@@ -32,14 +32,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
-import ru.alexeystarchikov.moneywallet.reports.useCases.toDateWithoutTime
 import java.text.DateFormat
-import java.time.LocalDate
-import java.time.ZoneOffset
-import java.util.Date
 
 @Composable
 fun getReportDatesSettingsValue(viewModel: ReportSettingsViewModel): String {
@@ -160,17 +162,23 @@ fun DatesSelectDialog(
 
                     if (requestStartDate) {
                         val dateState =
-                            rememberDatePickerState(initialSelectedDateMillis = startDateState.toDateWithoutTime().time)
+                            rememberDatePickerState(
+                                initialSelectedDateMillis = startDateState
+                                    .atTime(0, 0)
+                                    .toInstant(TimeZone.currentSystemDefault())
+                                    .toEpochMilliseconds()
+                            )
                         DatePickerDialog(
                             onDismissRequest = { requestStartDate = false },
                             confirmButton = {
                                 TextButton(
                                     onClick = {
                                         requestStartDate = false
-                                        startDateState = Date(dateState.selectedDateMillis ?: 0)
-                                            .toInstant()
-                                            .atZone(ZoneOffset.UTC)
-                                            .toLocalDate()
+                                        startDateState = Instant.fromEpochMilliseconds(
+                                            dateState.selectedDateMillis ?: 0
+                                        )
+                                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                                            .date
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {
@@ -188,17 +196,23 @@ fun DatesSelectDialog(
                     }
                     if (requestEndDate) {
                         val dateState =
-                            rememberDatePickerState(initialSelectedDateMillis = endDateState.toDateWithoutTime().time)
+                            rememberDatePickerState(
+                                initialSelectedDateMillis = endDateState
+                                    .atTime(0, 0)
+                                    .toInstant(TimeZone.currentSystemDefault())
+                                    .toEpochMilliseconds()
+                            )
                         DatePickerDialog(
                             onDismissRequest = { requestEndDate = false },
                             confirmButton = {
                                 TextButton(
                                     onClick = {
                                         requestEndDate = false
-                                        endDateState = Date(dateState.selectedDateMillis ?: 0)
-                                            .toInstant()
-                                            .atZone(ZoneOffset.UTC)
-                                            .toLocalDate()
+                                        endDateState = Instant.fromEpochMilliseconds(
+                                            dateState.selectedDateMillis ?: 0
+                                        )
+                                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                                            .date
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {

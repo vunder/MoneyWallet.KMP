@@ -1,20 +1,22 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
-import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Locale
 import java.util.UUID
 
@@ -76,9 +78,7 @@ class NetWorthReportCalculator(
             })
         }
         val items = ArrayList<ChartItem>()
-        val total = dates[1].time - dates[0].time.toDouble()
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.time = dates[0]
+        val total = dates[0].date.daysUntil(dates[1].date).toFloat()
         val sdf = when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat(
                 "d MMMM",
@@ -90,12 +90,14 @@ class NetWorthReportCalculator(
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
         while (dates[0] < dates[1]) {
-            increaseDate(calendar, frequency)
-            val date = calendar.time
+            val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
             //Transactions
             sum = sum.add(database.query(
                 "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $transactionsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))
+                arrayOf(
+                    DateTypeConverter.toString(dates[0]),
+                    DateTypeConverter.toString(calendar)
+                )
             ).use { cursor ->
                 if (cursor.moveToNext())
                     BigDecimal.valueOf(cursor.getDouble(0))
@@ -106,7 +108,10 @@ class NetWorthReportCalculator(
             if (hasCategories || hasProjects) {
                 sum += database.query(
                     "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $splitsConditions",
-                    arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(date))
+                    arrayOf(
+                        DateTypeConverter.toString(dates[0]),
+                        DateTypeConverter.toString(calendar)
+                    )
                 ).use { cursor ->
                     if (cursor.moveToNext())
                         BigDecimal.valueOf(cursor.getDouble(0))
@@ -120,7 +125,7 @@ class NetWorthReportCalculator(
                     Id = UUID.randomUUID(),
                     Date = dates[0],
                     Value = sum,
-                    Title = sdf.format(dates[0]),
+                    Title = sdf.format(dates[0].toDate()),
                     ValueText = currency.amountToText(sum),
                 )
                 items.add(item)
@@ -132,8 +137,8 @@ class NetWorthReportCalculator(
                     items.removeAt(index)
                 }
             }
-            progress(100 - ((dates[1].time - date.time) / total * 100).toInt())
-            dates[0] = date
+            progress(100 - (calendar.date.daysUntil(dates[1].date) / total * 100).toInt())
+            dates[0] = calendar
         }
         return ReportCalculationResult(items)
     }
