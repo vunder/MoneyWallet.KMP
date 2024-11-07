@@ -4,36 +4,36 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
-import java.util.*
+import kotlinx.datetime.LocalDateTime
 
 @Entity(tableName = "VersionChange")
 @TypeConverters(DateTypeConverter::class, VersionChangeTypeEnumTypeConverter::class)
 data class VersionChange(
-        @PrimaryKey(autoGenerate = true)
-        @ColumnInfo(name = "Id")
-        var id: Int = 0,
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "Id")
+    val id: Int,
 
-        @ColumnInfo(name = "Language")
-        var language: String? = null,
+    @ColumnInfo(name = "Language")
+    val language: String,
 
-        @ColumnInfo(name = "VersionMajor")
-        var versionMajor: Int = 0,
+    @ColumnInfo(name = "VersionMajor")
+    val versionMajor: Int,
 
-        @ColumnInfo(name = "VersionMinor")
-        var versionMinor: Int = 0,
+    @ColumnInfo(name = "VersionMinor")
+    val versionMinor: Int,
 
-        @ColumnInfo(name = "VersionBuild")
-        var versionBuild: Int = 0,
+    @ColumnInfo(name = "VersionBuild")
+    val versionBuild: Int,
 
-        @ColumnInfo(name = "VersionRelease")
-        var versionRelease: Int = 0,
+    @ColumnInfo(name = "VersionRelease")
+    val versionRelease: Int,
 
-        @ColumnInfo(name = "Date")
-        var date: Date? = null,
+    @ColumnInfo(name = "Date")
+    val date: LocalDateTime,
 
-        @ColumnInfo(name = "ChangeType")
-        var versionChangeType: VersionChangeTypeEnum? = null,
+    @ColumnInfo(name = "ChangeType")
+    val versionChangeType: VersionChangeTypeEnum,
 
-        @ColumnInfo(name = "Text")
-        var text: String? = null
+    @ColumnInfo(name = "Text")
+    val text: String
 )
