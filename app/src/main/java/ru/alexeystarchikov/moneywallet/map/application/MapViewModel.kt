@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -34,8 +36,6 @@ import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
-import java.text.SimpleDateFormat
-import java.util.Locale
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -51,7 +51,7 @@ class MapViewModel @Inject constructor(
         savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _requireLocation = savedStateHandle.getStateFlow("require-location", true)
-    private val _formatter = SimpleDateFormat(preferenceAccessor.dateFormat, Locale.getDefault())
+    private val _dateFormat = LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
 
     val location = _locationData
         .mapNotNull { it as? LocationData.Value }
@@ -118,7 +118,7 @@ class MapViewModel @Inject constructor(
             transactions.map {
                 TransactionInfo(
                     it.transaction.id,
-                    _formatter.format(it.transaction.date),
+                    _dateFormat.format(it.transaction.date),
                     (accountCurrencyMap[it.transaction.accountId] ?: Currency.UNKNOWN).amountToText(
                         it.transaction.amount
                     ),
