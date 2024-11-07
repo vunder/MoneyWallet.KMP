@@ -10,6 +10,7 @@ import androidx.work.Data
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -82,7 +83,7 @@ abstract class BasicCoroutineWorker(
             cancelWork(wdb, work)
         else {
             work.apply {
-                finishDate = Calendar.getInstance(Locale.getDefault()).time
+                finishDate = currentLocalDateTime()
                 status = Status.Failure
             }
             wdb.workDao.update(work)
@@ -120,7 +121,7 @@ abstract class BasicCoroutineWorker(
         explanation: String
     ) {
         work.apply {
-            finishDate = Calendar.getInstance(Locale.getDefault()).time
+            finishDate = currentLocalDateTime()
             status = Status.Failure
         }
         wdb.workDao.update(work)
@@ -141,7 +142,7 @@ abstract class BasicCoroutineWorker(
         explanation: String
     ) {
         work.apply {
-            finishDate = Calendar.getInstance(Locale.getDefault()).time
+            finishDate = currentLocalDateTime()
             status = Status.Success
         }
         wdb.workDao.update(work)
@@ -158,7 +159,7 @@ abstract class BasicCoroutineWorker(
     protected open fun onException(e: Throwable) {}
 
     override suspend fun doWork(): Result {
-        val startDate = Calendar.getInstance(Locale.getDefault()).time
+        val startDate = currentLocalDateTime()
 
         val lastWork = wdb.workDao.lastTaskWorkSingle(this.javaClass.name)
 
@@ -200,7 +201,7 @@ abstract class BasicCoroutineWorker(
             if (e !is CancellationException)
                 CrashesHelper.logError(e, "BackgroundWorker")
             work.apply {
-                finishDate = Calendar.getInstance(Locale.getDefault()).time
+                finishDate = currentLocalDateTime()
                 status = Status.Failure
             }
             wdb.workDao.update(work)
