@@ -10,6 +10,7 @@ import androidx.room.TypeConverters
 import androidx.room.Update
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
@@ -41,7 +42,7 @@ abstract class ScheduledTransactionDao {
 
     @TypeConverters(UUIDTypeConverter::class, DateTypeConverter::class)
     @Query("UPDATE ScheduledTransaction SET PayedCount=:payedCount, NextPayDate=:nextPayDate WHERE ScheduleID=:id")
-    abstract fun updateSchedule(id: UUID, payedCount: Int, nextPayDate: Date)
+    abstract fun updateSchedule(id: UUID, payedCount: Int, nextPayDate: LocalDateTime)
 
     @Update
     abstract fun update(scheduledSplit: ScheduledSplit)
@@ -142,7 +143,7 @@ WHERE
     AND date(t.NextPayDate)=date(:date)
 ORDER BY t.NextPayDate
 """)
-    abstract fun getScheduleOnDate(date: Date): Flow<List<ScheduleDetails>>
+    abstract fun getScheduleOnDate(date: LocalDateTime): Flow<List<ScheduleDetails>>
 
     @Transaction
     @TypeConverters(DateTypeConverter::class)

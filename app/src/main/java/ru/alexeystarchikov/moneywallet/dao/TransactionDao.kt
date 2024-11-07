@@ -11,6 +11,7 @@ import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionWithLocation
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
@@ -28,7 +29,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.ParseException
-import java.util.Date
+import java.time.format.DateTimeParseException
 import java.util.Locale
 import java.util.UUID
 
@@ -187,10 +188,10 @@ abstract class TransactionDao {
             queryBuilder.append(" LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID")
             queryBuilder.append(" LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID")
             val dateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
-            var date: Date? = null
+            var date: LocalDateTime? = null
             try {
-                date = dateFormat.parse(filterValue)
-            } catch (ignored: ParseException) {
+                date = LocalDateTime.parse(filterValue)
+            } catch (ignored: Throwable) {
             }
             var amount: BigDecimal? = null
             try {
@@ -394,8 +395,8 @@ abstract class TransactionDao {
             if (conditionsBuilder.isNotEmpty()) conditionsBuilder.append(" AND ")
             conditionsBuilder.append("((date(`Transaction`.Date)>=date(?)) AND (date(`Transaction`.Date)<date(?)))")
             val reviewHelper = DashboardHelper(startMonth)
-            val dateStart: Date
-            val dateEnd: Date
+            val dateStart: LocalDateTime
+            val dateEnd: LocalDateTime
             when {
                 reviewType.isDay -> {
                     dateStart = reviewHelper.dayStart!!
@@ -434,10 +435,10 @@ abstract class TransactionDao {
             queryBuilder.append(" LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID")
             queryBuilder.append(" LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID")
             val dateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
-            var date: Date? = null
+            var date: LocalDateTime? = null
             try {
-                date = dateFormat.parse(filterValue)
-            } catch (ignored: ParseException) {
+                date = LocalDateTime.parse(filterValue)
+            } catch (ignored: Throwable) {
             }
             var amount: BigDecimal? = null
             try {
@@ -491,11 +492,11 @@ abstract class TransactionDao {
 
     @TypeConverters(DateTypeConverter::class)
     @Query("SELECT min(Date) FROM `Transaction` LIMIT 1")
-    abstract fun minDate(): Date?
+    abstract fun minDate(): LocalDateTime?
 
     @TypeConverters(DateTypeConverter::class)
     @Query("SELECT max(Date) FROM `Transaction` LIMIT 1")
-    abstract fun maxDate(): Date?
+    abstract fun maxDate(): LocalDateTime?
 
     @RawQuery(observedEntities = [Transaction::class])
     abstract fun getTransactionsFlow(query: SupportSQLiteQuery): Flow<List<Transaction>>
@@ -523,7 +524,7 @@ abstract class TransactionDao {
     @RawQuery(observedEntities = [TransactionWithLocation::class])
     abstract fun getList(query: SupportSQLiteQuery): Flow<List<TransactionWithLocation>>
 
-    fun getTransactionsDetails(date: Date): Flow<List<TransactionDetails>> {
+    fun getTransactionsDetails(date: LocalDateTime): Flow<List<TransactionDetails>> {
         return getTransactionsDetailsList(
             createTransactionsDetailsQuery("SELECT TransactionID FROM `Transaction` t WHERE date(t.Date)=date(?)", listOf(DateTypeConverter.toString(date)))
         )

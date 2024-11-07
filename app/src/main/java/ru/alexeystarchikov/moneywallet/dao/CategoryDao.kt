@@ -4,7 +4,11 @@ import androidx.room.*
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.util.*
@@ -98,9 +102,10 @@ abstract class CategoryDao {
                 ") " +
                 "INNER JOIN Category ON Category.CategoryID=category " +
                 "LIMIT " + topLimit
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.add(Calendar.DATE, -90)
-        return query(SimpleSQLiteQuery(query, arrayOf<Any>(DateTypeConverter.toString(calendar.time), DateTypeConverter.toString(calendar.time))))
+        val calendar = currentLocalDateTime().let {
+            it.date.minus(90, DateTimeUnit.DAY).atTime(it.time)
+        }
+        return query(SimpleSQLiteQuery(query, arrayOf<Any>(DateTypeConverter.toString(calendar), DateTypeConverter.toString(calendar))))
     }
 
     val topFrequentCategories: List<Category>

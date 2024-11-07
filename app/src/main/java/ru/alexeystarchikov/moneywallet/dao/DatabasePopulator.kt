@@ -2,13 +2,20 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.*
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
-import java.util.*
+import java.util.Locale
+import java.util.UUID
 
 internal class DatabasePopulator {
     fun populate(context: Context, db: SupportSQLiteDatabase) {
@@ -40,7 +47,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 1.17, c1)
                     insertCurrencyRate(db, date, 1.298, c2)
@@ -66,7 +73,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 79.33, c1)
                     insertCurrencyRate(db, date, 92.8, c2)
@@ -79,7 +86,7 @@ internal class DatabasePopulator {
                     val c1 =
                         insertCurrency(db, "US Dollar", "$", "USD", prefix = true, main = false)
                     val c2 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 0.7702, c1)
                     insertCurrencyRate(db, date, 0.901, c2)
@@ -105,7 +112,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 29.13, c1)
                     insertCurrencyRate(db, date, 34.07, c2)
@@ -140,7 +147,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 0.03304, c1)
                     insertCurrencyRate(db, date, 2.622, c2)
@@ -176,7 +183,7 @@ internal class DatabasePopulator {
                         main = false
                     )
                     val c4 = insertCurrency(db, "Euro", "€", "EUR", prefix = true, main = false)
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 1.033, c1)
                     insertCurrencyRate(db, date, 81.92, c2)
@@ -212,7 +219,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 130.4, c1)
                     insertCurrencyRate(db, date, 10350.0, c2)
@@ -240,7 +247,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 5.771, c1)
                     insertCurrencyRate(db, date, 6.751, c2)
@@ -267,7 +274,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 16.26, c1)
                     insertCurrencyRate(db, date, 19.02, c2)
@@ -294,7 +301,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 4.369, c1)
                     insertCurrencyRate(db, date, 5.111, c2)
@@ -321,7 +328,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 17.1, c1)
                     insertCurrencyRate(db, date, 20.0, c2)
@@ -348,7 +355,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 1.672, c1)
                     insertCurrencyRate(db, date, 1.956, c2)
@@ -375,7 +382,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 1.332, c1)
                     insertCurrencyRate(db, date, 1.558, c2)
@@ -395,7 +402,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 31.19, c1)
                     insertCurrencyRate(db, date, 36.48, c2)
@@ -416,7 +423,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 3.956, c1)
                     insertCurrencyRate(db, date, 4.628, c2)
@@ -437,7 +444,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 78.65, c1)
                     insertCurrencyRate(db, date, 92.0, c2)
@@ -458,7 +465,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 23.3, c1)
                     insertCurrencyRate(db, date, 27.25, c2)
@@ -479,7 +486,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 8.367, c1)
                     insertCurrencyRate(db, date, 9.787, c2)
@@ -514,7 +521,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 5.507, c1)
                     insertCurrencyRate(db, date, 436.9, c2)
@@ -534,7 +541,7 @@ internal class DatabasePopulator {
                         prefix = true,
                         main = false
                     )
-                    val date = GregorianCalendar(2020, Calendar.OCTOBER, 30).time
+                    val date = LocalDateTime(2020, 10, 30, 0, 0)
                     insertCurrencyRate(db, date, 1.0, mainId)
                     insertCurrencyRate(db, date, 0.8548, c1)
                     insertCurrencyRate(db, date, 1.11, c2)
@@ -726,7 +733,7 @@ internal class DatabasePopulator {
 
     private fun insertCurrencyRate(
         db: SupportSQLiteDatabase,
-        date: Date,
+        date: LocalDateTime,
         rate: Double,
         currencyId: UUID
     ) {
@@ -756,7 +763,7 @@ internal class DatabasePopulator {
                     arrayOf(id.asString())
                 ).use { cursor ->
                     if (cursor.moveToNext() && cursor.getInt(0) <= 0)
-                        insertCurrencyRate(db, Date(), 1.0, id)
+                        insertCurrencyRate(db, currentLocalDateTime(), 1.0, id)
                 }
             }
         }

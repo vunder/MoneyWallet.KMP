@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
@@ -16,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.math.BigDecimal
-import java.util.Date
 import java.util.UUID
 
 @Dao
@@ -88,11 +88,11 @@ abstract class AccountDao {
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND date(`Transaction`.Date) < date(:date)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
-    abstract fun getBalanceBeforeDate(accountId: UUID, date: Date): Flow<BigDecimal>
+    abstract fun getBalanceBeforeDate(accountId: UUID, date: LocalDateTime): Flow<BigDecimal>
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND Amount > 0 AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
-    abstract fun getIncomesBetween(accountId: UUID, startDate: Date, endDate: Date): BigDecimal
+    abstract fun getIncomesBetween(accountId: UUID, startDate: LocalDateTime, endDate: LocalDateTime): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     @TypeConverters(BigDecimalTypeConverter::class)
