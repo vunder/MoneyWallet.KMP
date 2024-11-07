@@ -1,9 +1,9 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Immutable
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
-import java.time.LocalDate
-import java.util.Date
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 
 @Immutable
 @Serializable
@@ -13,9 +13,6 @@ data class TransactionDate(
      * If null - current year
      */
     val year: Int?,
-
-    @Serializable(with = LocalDateSerializer::class)
-    val dayMonth: LocalDate,
 
     /**
      * Pre-formatted date
@@ -27,10 +24,9 @@ data class TransactionDate(
      */
     val timeText: String,
 
-    @Serializable(with = DateSerializer::class)
-    val value: Date
+    val value: LocalDateTime
 ) {
     companion object {
-        val Unknown = TransactionDate(null, LocalDate.now(), "", "", Date())
+        val Unknown = TransactionDate(null, "", "", currentLocalDateTime())
     }
 }
