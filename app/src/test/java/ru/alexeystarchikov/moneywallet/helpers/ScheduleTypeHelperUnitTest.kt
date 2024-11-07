@@ -1,29 +1,36 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import org.junit.jupiter.api.*
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.char
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Locale
 
 class ScheduleTypeHelperUnitTest {
     private lateinit var mLocale: Locale
-    private lateinit var sdf: SimpleDateFormat
+    private val sdf = LocalDateTime.Format {
+        dayOfMonth()
+        char('.')
+        monthNumber()
+        char('.')
+        year()
+    }
 
     @BeforeEach
     fun setup() {
         mLocale = Locale("ru", "ru")
-        sdf = SimpleDateFormat("dd.MM.yyyy")
     }
 
     @Test
     fun getNextPayDate_EveryDay() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2017, 11] = 2
-        var date: Date = ScheduleType.EveryDay.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2017, 12, 2, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryDay.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             false,
@@ -31,18 +38,19 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("02.12.2017", sdf.format(date))
         date = ScheduleType.EveryDay.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
             mLocale
         )
         Assertions.assertEquals("03.12.2017", sdf.format(date))
-        calendar[2017, 11] = 31
+
+        calendar = LocalDateTime(2017, 12, 31, 0, 0)
         date = ScheduleType.EveryDay.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
@@ -53,11 +61,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryDay_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2017, 11] = 2
-        var date: Date = ScheduleType.EveryDay.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2017, 12, 2, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryDay.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             true,
@@ -65,18 +72,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("04.12.2017", sdf.format(date))
         date = ScheduleType.EveryDay.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
             mLocale
         )
         Assertions.assertEquals("04.12.2017", sdf.format(date))
-        calendar[2017, 11] = 31
+        calendar = LocalDateTime(2017, 12, 31, 0, 0)
         date = ScheduleType.EveryDay.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
@@ -87,11 +94,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryNDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2017, 11] = 2
-        var date: Date = ScheduleType.EveryNDays.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2017, 12, 2, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryNDays.getNextPayDate(
+            calendar,
+            calendar,
             0,
             3,
             false,
@@ -99,18 +105,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("02.12.2017", sdf.format(date))
         date = ScheduleType.EveryNDays.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             3,
             false,
             mLocale
         )
         Assertions.assertEquals("05.12.2017", sdf.format(date))
-        calendar[2017, 11] = 29
+        calendar = LocalDateTime(2017, 12, 29, 0, 0)
         date = ScheduleType.EveryNDays.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             13,
             false,
@@ -121,11 +127,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryNDays_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2017, 11] = 2
-        var date: Date = ScheduleType.EveryNDays.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2017, 12, 2, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryNDays.getNextPayDate(
+            calendar,
+            calendar,
             0,
             3,
             true,
@@ -133,18 +138,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("04.12.2017", sdf.format(date))
         date = ScheduleType.EveryNDays.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             3,
             true,
             mLocale
         )
         Assertions.assertEquals("05.12.2017", sdf.format(date))
-        calendar[2017, 11] = 29
+        calendar = LocalDateTime(2017, 12, 29, 0, 0)
         date = ScheduleType.EveryNDays.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             13,
             true,
@@ -155,11 +160,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryWeek() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2017, 11] = 2
-        var date: Date = ScheduleType.EveryWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2017, 12, 2, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryWeek.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             false,
@@ -167,8 +171,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("02.12.2017", sdf.format(date))
         date = ScheduleType.EveryWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
@@ -176,18 +180,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("09.12.2017", sdf.format(date))
         date = ScheduleType.EveryWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             2,
             null,
             false,
             mLocale
         )
         Assertions.assertEquals("16.12.2017", sdf.format(date))
-        calendar[2017, 11] = 31
+        calendar = LocalDateTime(2017, 12, 31, 0, 0)
         date = ScheduleType.EveryWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
@@ -198,11 +202,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryWeek_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2017, 11] = 2
-        var date: Date = ScheduleType.EveryWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2017, 12, 2, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryWeek.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             true,
@@ -210,8 +213,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("04.12.2017", sdf.format(date))
         date = ScheduleType.EveryWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
@@ -219,18 +222,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("11.12.2017", sdf.format(date))
         date = ScheduleType.EveryWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             2,
             null,
             true,
             mLocale
         )
         Assertions.assertEquals("18.12.2017", sdf.format(date))
-        calendar[2017, 11] = 31
+        calendar = LocalDateTime(2017, 12, 31, 0, 0)
         date = ScheduleType.EveryWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
@@ -241,11 +244,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryNWeeks() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryNWeeks.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryNWeeks.getNextPayDate(
+            calendar,
+            calendar,
             0,
             3,
             false,
@@ -253,18 +255,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryNWeeks.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             3,
             false,
             mLocale
         )
         Assertions.assertEquals("22.02.2018", sdf.format(date))
-        calendar[2018, 1] = 13
+        calendar = LocalDateTime(2018, 2, 13, 0, 0)
         date = ScheduleType.EveryNWeeks.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             2,
             false,
@@ -275,11 +277,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryNWeeks_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryNWeeks.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryNWeeks.getNextPayDate(
+            calendar,
+            calendar,
             0,
             3,
             true,
@@ -287,18 +288,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryNWeeks.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             3,
             true,
             mLocale
         )
         Assertions.assertEquals("22.02.2018", sdf.format(date))
-        calendar[2018, 1] = 13
+        calendar = LocalDateTime(2018, 2, 13, 0, 0)
         date = ScheduleType.EveryNWeeks.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             2,
             true,
@@ -310,21 +311,20 @@ class ScheduleTypeHelperUnitTest {
     @ParameterizedTest
     @EnumSource(value = ScheduleType::class, names = ["EveryMonth", "AccountInterest"])
     fun getNextPayDate_EveryMonth(scheduleType: ScheduleType) {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = scheduleType.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = scheduleType.getNextPayDate(
+            calendar,
+            calendar,
             1,
             null,
             false,
             mLocale
         )
         Assertions.assertEquals("01.03.2018", sdf.format(date))
-        calendar[2018, 0] = 31
+        calendar = LocalDateTime(2018, 1, 31, 0, 0)
         date = scheduleType.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             3,
             null,
             false,
@@ -336,21 +336,20 @@ class ScheduleTypeHelperUnitTest {
     @ParameterizedTest
     @EnumSource(value = ScheduleType::class, names = ["EveryMonth", "AccountInterest"])
     fun getNextPayDate_EveryMonth_BusinessDays(scheduleType: ScheduleType) {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = scheduleType.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = scheduleType.getNextPayDate(
+            calendar,
+            calendar,
             1,
             null,
             true,
             mLocale
         )
         Assertions.assertEquals("01.03.2018", sdf.format(date))
-        calendar[2018, 0] = 31
+        calendar = LocalDateTime(2018, 1, 31, 0, 0)
         date = scheduleType.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             3,
             null,
             true,
@@ -361,11 +360,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryNMonths() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryNMonths.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryNMonths.getNextPayDate(
+            calendar,
+            calendar,
             0,
             3,
             false,
@@ -373,18 +371,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryNMonths.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             3,
             false,
             mLocale
         )
         Assertions.assertEquals("01.05.2018", sdf.format(date))
-        calendar[2018, 0] = 31
+        calendar = LocalDateTime(2018, 1, 31, 0, 0)
         date = ScheduleType.EveryNMonths.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             3,
             false,
@@ -395,11 +393,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryNMonths_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryNMonths.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryNMonths.getNextPayDate(
+            calendar,
+            calendar,
             0,
             3,
             true,
@@ -407,18 +404,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryNMonths.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             3,
             true,
             mLocale
         )
         Assertions.assertEquals("01.05.2018", sdf.format(date))
-        calendar[2018, 0] = 31
+        calendar = LocalDateTime(2018, 1, 31, 0, 0)
         date = ScheduleType.EveryNMonths.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             3,
             true,
@@ -429,11 +426,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_LastDayOfEveryMonth() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.LastDayOfEveryMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.LastDayOfEveryMonth.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             false,
@@ -441,8 +437,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("28.02.2018", sdf.format(date))
         date = ScheduleType.LastDayOfEveryMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
@@ -453,11 +449,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_LastDayOfEveryMonth_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.LastDayOfEveryMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.LastDayOfEveryMonth.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             true,
@@ -465,8 +460,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("28.02.2018", sdf.format(date))
         date = ScheduleType.LastDayOfEveryMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
@@ -477,11 +472,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryYear() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryYear.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryYear.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             false,
@@ -489,8 +483,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryYear.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             2,
             null,
             false,
@@ -501,11 +495,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryYear_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryYear.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryYear.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             true,
@@ -513,8 +506,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryYear.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             2,
             null,
             true,
@@ -525,11 +518,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryDaysOfWeek() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryDaysOfWeek.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             false,
@@ -537,8 +529,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
@@ -548,8 +540,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Sat, Sun
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             65,
             false,
@@ -559,8 +551,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Tue, Wed
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             12,
             false,
@@ -568,8 +560,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("06.02.2018", sdf.format(date))
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             12,
             false,
@@ -580,11 +572,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryDaysOfWeek_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.EveryDaysOfWeek.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             true,
@@ -592,8 +583,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
@@ -603,8 +594,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Sat, Sun
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             65,
             true,
@@ -614,8 +605,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Tue, Wed
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             12,
             true,
@@ -623,8 +614,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("06.02.2018", sdf.format(date))
         date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             12,
             true,
@@ -635,11 +626,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date: LocalDateTime = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             false,
@@ -647,18 +637,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
             mLocale
         )
         Assertions.assertEquals("01.03.2018", sdf.format(date))
-        calendar[2018, 1] = 28
+        calendar = LocalDateTime(2018, 2, 28, 0, 0)
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
@@ -669,11 +659,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             true,
@@ -681,18 +670,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
             mLocale
         )
         Assertions.assertEquals("01.03.2018", sdf.format(date))
-        calendar[2018, 1] = 28
+        calendar = LocalDateTime(2018, 2, 28, 0, 0)
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
@@ -703,13 +692,12 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_FirstWeek() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             1,
             6,
             false,
@@ -719,8 +707,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Sun
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             0,
             false,
@@ -728,8 +716,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("04.02.2018", sdf.format(date))
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             0,
             false,
@@ -740,13 +728,12 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_FirstWeek_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             1,
             6,
             true,
@@ -756,8 +743,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Sun
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             0,
             true,
@@ -765,8 +752,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("05.02.2018", sdf.format(date))
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             0,
             true,
@@ -777,13 +764,12 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_SecondWeek() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             1,
             (6 + (1 shl 8)),
             false,
@@ -793,8 +779,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Thu
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             (4 + (1 shl 8)),
             false,
@@ -802,8 +788,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("08.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             (4 + (1 shl 8)),
             false,
@@ -814,13 +800,12 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_SecondWeek_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             1,
             (6 + (1 shl 8)),
             true,
@@ -830,8 +815,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Thu
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             (4 + (1 shl 8)),
             true,
@@ -839,8 +824,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("08.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             (4 + (1 shl 8)),
             true,
@@ -851,13 +836,12 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_ThirdWeek() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             1,
             (6 + (2 shl 8)),
             false,
@@ -867,8 +851,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Thu
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             (4 + (2 shl 8)),
             false,
@@ -876,8 +860,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("15.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             (4 + (2 shl 8)),
             false,
@@ -888,13 +872,12 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_ThirdWeek_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             1,
             (6 + (2 shl 8)),
             true,
@@ -904,8 +887,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Thu
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             (4 + (2 shl 8)),
             true,
@@ -913,8 +896,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("15.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             (4 + (2 shl 8)),
             true,
@@ -925,13 +908,12 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_FourthWeek() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             1,
             (6 + (3 shl 8)),
             false,
@@ -941,8 +923,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Thu
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             (4 + (3 shl 8)),
             false,
@@ -950,8 +932,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("22.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             (4 + (3 shl 8)),
             false,
@@ -962,13 +944,12 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_FourthWeek_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             1,
             (6 + (3 shl 8)),
             true,
@@ -978,8 +959,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Thu
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             (4 + (3 shl 8)),
             true,
@@ -987,8 +968,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("22.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             (4 + (3 shl 8)),
             true,
@@ -999,13 +980,12 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_LastWeek() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             1,
             (6 + (4 shl 8)),
             false,
@@ -1015,8 +995,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Thu
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             (4 + (4 shl 8)),
             false,
@@ -1024,8 +1004,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("22.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             (4 + (4 shl 8)),
             false,
@@ -1035,8 +1015,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Tue
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             (2 + (4 shl 8)),
             false,
@@ -1044,8 +1024,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("27.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             (2 + (4 shl 8)),
             false,
@@ -1056,13 +1036,12 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EverySomeDayOfWeekOfMonth_LastWeek_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
+        val calendar = LocalDateTime(2018, 2, 1, 0, 0)
 
         //Sat
-        var date: Date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             1,
             (6 + (4 shl 8)),
             true,
@@ -1072,8 +1051,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Thu
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             (4 + (4 shl 8)),
             true,
@@ -1081,8 +1060,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("22.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             (4 + (4 shl 8)),
             true,
@@ -1092,8 +1071,8 @@ class ScheduleTypeHelperUnitTest {
 
         //Tue
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             0,
             (2 + (4 shl 8)),
             true,
@@ -1101,8 +1080,8 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("27.02.2018", sdf.format(date), "not payed")
         date = ScheduleType.EverySomeDayOfWeekOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             (2 + (4 shl 8)),
             true,
@@ -1113,11 +1092,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryFirstBankingDayOfMonth() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryFirstBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date = ScheduleType.EveryFirstBankingDayOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             false,
@@ -1125,18 +1103,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryFirstBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
             mLocale
         )
         Assertions.assertEquals("01.03.2018", sdf.format(date))
-        calendar[2018, 2] = 2
+        calendar = LocalDateTime(2018, 3, 2, 0, 0)
         date = ScheduleType.EveryFirstBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
@@ -1147,11 +1125,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryFirstBankingDayOfMonth_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryFirstBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date = ScheduleType.EveryFirstBankingDayOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             true,
@@ -1159,18 +1136,18 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("01.02.2018", sdf.format(date))
         date = ScheduleType.EveryFirstBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
             mLocale
         )
         Assertions.assertEquals("01.03.2018", sdf.format(date))
-        calendar[2018, 2] = 2
+        calendar = LocalDateTime(2018, 3, 2, 0, 0)
         date = ScheduleType.EveryFirstBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
@@ -1181,11 +1158,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryLastBankingDayOfMonth() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             false,
@@ -1193,28 +1169,28 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("28.02.2018", sdf.format(date))
         date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
             mLocale
         )
         Assertions.assertEquals("30.03.2018", sdf.format(date))
-        calendar[2018, 2] = 2
+        calendar = LocalDateTime(2018, 3, 2, 0, 0)
         date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
             mLocale
         )
         Assertions.assertEquals("30.04.2018", sdf.format(date))
-        calendar[2018, 4] = 2
+        calendar = LocalDateTime(2018, 5, 2, 0, 0)
         date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             false,
@@ -1225,11 +1201,10 @@ class ScheduleTypeHelperUnitTest {
 
     @Test
     fun getNextPayDate_EveryLastBankingDayOfMonth_BusinessDays() {
-        val calendar = Calendar.getInstance(mLocale)
-        calendar[2018, 1] = 1
-        var date: Date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+        var calendar = LocalDateTime(2018, 2, 1, 0, 0)
+        var date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
+            calendar,
+            calendar,
             0,
             null,
             true,
@@ -1237,28 +1212,28 @@ class ScheduleTypeHelperUnitTest {
         )
         Assertions.assertEquals("28.02.2018", sdf.format(date))
         date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
             mLocale
         )
         Assertions.assertEquals("30.03.2018", sdf.format(date))
-        calendar[2018, 2] = 2
+        calendar = LocalDateTime(2018, 3, 2, 0, 0)
         date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,
             mLocale
         )
         Assertions.assertEquals("30.04.2018", sdf.format(date))
-        calendar[2018, 4] = 2
+        calendar = LocalDateTime(2018, 5, 2, 0, 0)
         date = ScheduleType.EveryLastBankingDayOfMonth.getNextPayDate(
-            calendar.time,
-            calendar.time,
+            calendar,
+            calendar,
             1,
             null,
             true,

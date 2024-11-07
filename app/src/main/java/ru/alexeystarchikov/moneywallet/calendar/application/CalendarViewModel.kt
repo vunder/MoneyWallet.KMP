@@ -9,6 +9,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.format
+import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
@@ -20,13 +25,7 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
-import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneId
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -38,8 +37,8 @@ class CalendarViewModel @Inject constructor(
     private val memoProcessor: MemoProcessor,
     private val overdueCalculator: ScheduleOverdueCalculator
 ) : ViewModel() {
-    private val _currentMonthFlow = MutableStateFlow(YearMonth.now())
-    private val _currentDateFlow = MutableStateFlow(LocalDate.now())
+    private val _currentMonthFlow = MutableStateFlow(currentLocalDateTime().date)
+    private val _currentDateFlow = MutableStateFlow(currentLocalDateTime().date)
 
     val infos
         get() = _currentMonthFlow
@@ -48,54 +47,49 @@ class CalendarViewModel @Inject constructor(
     val listOfTransactionsCollections
         get() = _currentDateFlow
             .flatMapLatest { day ->
-                val date = Date.from(
-                    day.atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
-                )
-                val dateFormat = SimpleDateFormat(
-                    preferenceAccessor.dateFormat,
-                    Locale.getDefault()
-                )
-                val timeFormat = SimpleDateFormat(
-                    preferenceAccessor.timeFormat,
-                    Locale.getDefault()
-                )
-                val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-                val timeProvider: ((Date) -> String) =
-                    if (preferenceAccessor.showTime) { d -> timeFormat.format(d) } else { _ -> "" }
-                val currentYear = YearMonth.now().year
-                val yearProvider: ((LocalDate) -> Int?) = {
+                val dateFormat =
+                    LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
+                val timeFormat = LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
+                val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+                val timeProvider: ((LocalDateTime) -> String) =
+                    if (preferenceAccessor.showTime) { d ->
+                        timeFormat.format(d)
+                    } else { _ -> "" }
+                val currentYear = currentLocalDateTime().year
+                val yearProvider: ((LocalDateTime) -> Int?) = {
                     val yearValue = it.year
                     if (yearValue != currentYear)
                         yearValue
                     else
                         null
                 }
-                val dayMonthProvider: ((Date) -> LocalDate) = {
-                    val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                        time = it
-                    }
-
-                    LocalDate.of(calendar[Calendar.YEAR], calendar[Calendar.MONTH] + 1, calendar[Calendar.DAY_OF_MONTH])
-                }
                 val preserveDecimals = preferenceAccessor.preserveDecimals
 
                 combine(
                     database.scheduledTransactionDao
-                        .getScheduleOnDate(date)
+                        .getScheduleOnDate(day.atTime(0, 0))
                         .map { list ->
-                            val today = LocalDate.now()
-                            val overdueProvider: ((LocalDate) -> ScheduleOverdue) = { overdueCalculator(today, it) }
+                            val today = currentLocalDateTime().date
+                            val overdueProvider: ((LocalDate) -> ScheduleOverdue) =
+                                { overdueCalculator(today, it) }
 
                             list.map {
                                 it.currency.setPreserveDecimals(preserveDecimals)
-                                ScheduleUiModel.from(it, dayMonthProvider, yearProvider, dateProvider, overdueProvider, memoProcessor)
+                                ScheduleUiModel.from(
+                                    it,
+                                    yearProvider,
+                                    dateProvider,
+                                    overdueProvider,
+                                    memoProcessor
+                                )
                             }
                         },
                     database.transactionDao
-                        .getTransactionsDetails(date)
+                        .getTransactionsDetails(day.atTime(0, 0))
                         .map { list ->
                             val fields = preferenceAccessor.transactionTemplateFields
-                            val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+                            val hasReceiverField =
+                                fields.contains(TransactionTemplateFields.Receiver)
                             val hasProjectField = fields.contains(TransactionTemplateFields.Project)
                             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
                             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
@@ -104,7 +98,6 @@ class CalendarViewModel @Inject constructor(
                                 it.currency.setPreserveDecimals(preserveDecimals)
                                 TransactionUiModel.DataUiModel.from(
                                     it,
-                                    dayMonthProvider,
                                     yearProvider,
                                     dateProvider,
                                     timeProvider,

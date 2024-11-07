@@ -2,13 +2,12 @@ package ru.alexeystarchikov.moneywallet.services
 
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import java.math.BigDecimal
-import java.time.Instant
-import java.util.Date
 import java.util.UUID
 
 class HistoryScheduledTransactionFactoryUnitTest {
@@ -16,7 +15,7 @@ class HistoryScheduledTransactionFactoryUnitTest {
     fun fromScheduledTransaction() {
         val aid = UUID.randomUUID()
         val pid = UUID.randomUUID()
-        val date = Date.from(Instant.now())
+        val date = currentLocalDateTime()
 
         val scheduledTransaction = ScheduledTransaction().apply {
             type = ScheduleType.EveryFirstBankingDayOfMonth

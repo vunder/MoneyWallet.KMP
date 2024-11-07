@@ -2,24 +2,39 @@ package ru.alexeystarchikov.moneywallet.services
 
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.char
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduledTransaction
 import java.math.BigDecimal
-import java.util.Calendar
-import java.util.Date
 import java.util.UUID
 
 class TransactionFactoryUnitTest {
     private lateinit var memoProcessor: MemoProcessor
+    private val sdf = LocalDateTime.Format {
+        dayOfMonth()
+        char('/')
+        monthNumber()
+        char('/')
+        year()
+        char(' ')
+        hour()
+        char(':')
+        minute()
+        char(':')
+        second()
+    }
+
 
     @BeforeEach
     fun setup() {
         memoProcessor = mockk<MemoProcessor> {
-            every { processTemplates(any<String>(), any<Date>()) } answers { firstArg() }
+            every { processTemplates(any<String>(), any<LocalDateTime>()) } answers { firstArg() }
         }
     }
 
@@ -48,7 +63,7 @@ class TransactionFactoryUnitTest {
         Assertions.assertNull(projectId)
         Assertions.assertNull(projectId)
         Assertions.assertEquals("some notes", memo)
-        Assertions.assertEquals(Calendar.getInstance().time.toString(), date.toString())
+        Assertions.assertEquals(sdf.format(currentLocalDateTime()), sdf.format(date))
         Assertions.assertEquals("John Smith", contact)
     }
 }

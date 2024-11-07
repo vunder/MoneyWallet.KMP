@@ -3,24 +3,21 @@ package ru.alexeystarchikov.moneywallet.data
 import android.content.Context
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.datetime.LocalDateTime
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.R
-import java.util.Calendar
-import java.util.Date
 
 class MemoProcessorImplUnitTest {
-    lateinit var mMockContext: Context
-    private lateinit var mDate: Date
+    private lateinit var mMockContext: Context
+    private lateinit var mDate: LocalDateTime
     private lateinit var sut: MemoProcessorImpl
 
     @BeforeEach
     fun setup() {
         mMockContext = mockk<Context>(relaxed = true)
-        val mCalendar = Calendar.getInstance()
-        mCalendar[2017, 9, 13, 20, 39] = 17
-        mDate = mCalendar.time
+        mDate = LocalDateTime(2017, 9, 13, 20, 19, 17)
         sut = MemoProcessorImpl(mMockContext)
     }
 

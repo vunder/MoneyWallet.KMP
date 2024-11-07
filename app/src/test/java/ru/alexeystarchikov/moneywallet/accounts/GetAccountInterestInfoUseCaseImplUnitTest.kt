@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.datetime.LocalDateTime
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -11,8 +12,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import java.util.Calendar
-import java.util.Locale
 import java.util.UUID
 
 class GetAccountInterestInfoUseCaseImplUnitTest {
@@ -65,7 +64,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
     @Test
     fun `should return date items`() {
         every { scheduleMock.getAccountInterestSchedule(any<UUID>()) } returns ScheduledTransaction(
-            date = Calendar.getInstance(Locale.getDefault()).apply { set(2024, 1, 17, 9, 24) }.time,
+            date = LocalDateTime(2024, 1, 17, 9, 24),
             isExecuteAutomatically = true
         )
 

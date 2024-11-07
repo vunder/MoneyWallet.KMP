@@ -1,26 +1,34 @@
 package ru.alexeystarchikov.moneywallet.reports.useCases
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.char
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import java.text.SimpleDateFormat
-import java.time.YearMonth
-import java.util.Date
 import java.util.Locale
 
 class GetFiscalYearRangeUseCaseUnitTest {
     private lateinit var _sut: GetFiscalYearRangeUseCase
-    private lateinit var _now: YearMonth
-    private val _dates = arrayOf(Date(), Date())
+    private lateinit var _now: LocalDate
+    private val _dates = arrayOf(currentLocalDateTime(), currentLocalDateTime())
     private val _formatter = SimpleDateFormat("dd.MM.yyyy HH:mm:ss.SSS")
-    private val _formatter1 = SimpleDateFormat("dd.MM.yyyy")
+    private val _formatter1 = LocalDateTime.Format {
+        dayOfMonth()
+        char('.')
+        monthNumber()
+        char('.')
+        year()
+    }
 
     @BeforeEach
     fun setUp() {
         _sut = GetFiscalYearRangeUseCase()
         // October 2023
-        _now = YearMonth.of(2023, 10)
+        _now = LocalDate(2023, 11, 1)
     }
 
     @ParameterizedTest

@@ -1,9 +1,8 @@
 package ru.alexeystarchikov.moneywallet.calendar
 
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.LocalDate
 
 sealed class CalendarEvent {
     data class SelectDay(val value: LocalDate) : CalendarEvent()
-    data class MonthScroll(val value: YearMonth) : CalendarEvent()
+    data class MonthScroll(val value: LocalDate) : CalendarEvent()
 }

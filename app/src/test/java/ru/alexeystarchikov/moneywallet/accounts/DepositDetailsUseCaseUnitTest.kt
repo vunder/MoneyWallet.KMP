@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.DepositDetailsUseCase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -50,6 +51,8 @@ class DepositDetailsUseCaseUnitTest {
         coEvery { dbMock.accountDao } returns daoMock
 
         timeServiceMock = mockk<TimeService>()
+        every { timeServiceMock.getLocalDateTime() } returns currentLocalDateTime()
+        every { timeServiceMock.getLocalDate() } returns currentLocalDateTime().date
         every { timeServiceMock.getCurrent() } returns Calendar.getInstance()
 
         sut = DepositDetailsUseCase(
