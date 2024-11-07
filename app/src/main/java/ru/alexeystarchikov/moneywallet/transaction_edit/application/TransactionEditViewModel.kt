@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
@@ -68,8 +69,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import java.math.BigDecimal
-import java.time.LocalDateTime
-import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.min
@@ -614,10 +613,7 @@ open class TransactionEditViewModel @Inject constructor(
             // Transaction
             val sign = if (receipt.type == 1) -1 else 1
             val amount = BigDecimal.valueOf(receipt.amount * sign)
-            savedStateHandle["date"] = receipt.date
-                .toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDateTime()
+            savedStateHandle["date"] = receipt.date.toString()
             savedStateHandle["amount"] = amount
             // Splits
             scanSplits(receipt)
@@ -765,14 +761,12 @@ ${item.name}"""
                     if (id.isNotEmpty()) database.transactionDao.getFlow(id).first() else null
 
 //                discardChanges()
-                savedStateHandle["date"] = if (!duplicate)
-                    transaction?.date
-                        ?.toInstant()
-                        ?.atZone(ZoneId.systemDefault())
-                        ?.toLocalDateTime()
-                        ?: LocalDateTime.now()
-                else
-                    LocalDateTime.now()
+                savedStateHandle["date"]=(
+                    if (!duplicate)
+                        transaction?.date ?: currentLocalDateTime()
+                    else
+                        currentLocalDateTime()
+                ).toString()
 
                 fillFieldsFromTransaction(transaction, duplicate)
             }
@@ -785,7 +779,7 @@ ${item.name}"""
                     val transaction = database.scheduledTransactionDao.getItem(id)!!
 
 //                    discardChanges()
-                    savedStateHandle["date"] = LocalDateTime.now()
+                    savedStateHandle["date"]=currentLocalDateTime().toString()
 
                     fillFieldsFromTransaction(
                         Transaction(
