@@ -21,6 +21,13 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toJavaLocalTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
@@ -29,8 +36,8 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.execute
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
@@ -39,12 +46,7 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ExecutionException
@@ -72,8 +74,10 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
 
     private val notificationId = Random.nextInt()
 
+    private val minDateTime = LocalDateTime(1900, 1, 1, 0, 0)
+
     override fun canDoWork(lastWork: Work?): Boolean {
-        val hour = LocalDateTime.now().hour
+        val hour = currentLocalDateTime().hour
         return hour in 8..22
     }
 
@@ -86,7 +90,10 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         processAccountInterestExecution(database)
         val lastRun = wdb.workDao.getLastRun(this.javaClass.name)
         val notificationShowed =
-            processScheduleNotifications(database, lastRun ?: Date(Long.MIN_VALUE))
+            processScheduleNotifications(
+                database,
+                lastRun ?: minDateTime
+            )
         if (notificationShowed)
             wdb.worklogDao.add(
                 Worklog(
@@ -101,16 +108,15 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
     }
 
     private fun processAutoExecution(database: MoneyWalletDatabase) {
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.resetTime()
-        calendar.add(
-            Calendar.DATE,
-            1
-        ) // Shifting to one day ahead to get rid of time o day comparison
-        val tomorrow = calendar.time
+        // Shifting to one day ahead to get rid of time o day comparison
+        val tomorrow = currentLocalDateTime().date
+            .plus(1, DateTimeUnit.DAY)
+            .atTime(0, 0)
         val schedules = database.scheduledTransactionDao.schedule
         for (scheduledTransaction in schedules) {
-            if (tomorrow.before(scheduledTransaction.nextPayDate) || !scheduledTransaction.isExecuteAutomatically) continue
+            if (scheduledTransaction.nextPayDate > tomorrow || !scheduledTransaction.isExecuteAutomatically)
+                continue
+
             val id = scheduledTransaction.execute(database, memoProcessor, automatically = true)
             val transactionNotification =
                 ModelFactory.toNotification(database, database.transactionDao[id])!!
@@ -163,10 +169,11 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
             val account = database.accountDao[scheduledTransaction.accountId] ?: Account.UNKNOWN
             val interestRate =
                 AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, .0)
-            val prevDate = Calendar.getInstance(Locale.getDefault()).apply {
-                time = scheduledTransaction.nextPayDate
-                add(Calendar.MONTH, -1)
-            }.time
+            val prevDate = scheduledTransaction.nextPayDate.let {
+                it.date
+                    .minus(1, DateTimeUnit.MONTH)
+                    .atTime(it.time)
+            }
             val interest = calculateInterestUseCase(
                 scheduledTransaction.accountId,
                 interestRate,
@@ -180,7 +187,12 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
                     interestRate
                 )
             )
-            val id = scheduleToExecute.execute(database, memoProcessor, automatically = true)
+            val id = scheduleToExecute.execute(
+                database,
+                memoProcessor,
+                automatically = true,
+                mutator = { it.date = scheduleToExecute.nextPayDate }
+            )
             val transactionNotification =
                 ModelFactory.toNotification(database, database.transactionDao[id])!!
             GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
@@ -231,7 +243,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
      */
     private fun processScheduleNotifications(
         database: MoneyWalletDatabase,
-        lastRun: Date
+        lastRun: LocalDateTime
     ): Boolean {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
@@ -240,31 +252,23 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         )
             return false
 
-        val calendar = Calendar.getInstance(Locale.getDefault())
         // Do not process when time is not good
-        if (!isTimeForScheduledNotification(1, 0, 0, calendar.time, lastRun))
+        if (!isTimeForScheduledNotification(1, 0, 0, currentLocalDateTime(), lastRun))
             return false
 
-        val now = calendar.time
-        calendar.resetTime()
-        val today = calendar.time
+        val now = currentLocalDateTime()
+        val today = now.date.atTime(0, 0)
 
-        calendar.add(
-            Calendar.DATE,
-            1
-        ) // Shifting to one day ahead to get rid of time o day comparison
-        val tomorrow = calendar.time
+        // Shifting to one day ahead to get rid of time o day comparison
+        val tomorrow = now.date.plus(1, DateTimeUnit.DAY).atTime(0, 0)
 
-        calendar.add(
-            Calendar.DATE,
-            2
-        ) // Shifting to two days ahead to get rid of time o day comparison
-        val futureDate = calendar.time
+        // Shifting to two days ahead to get rid of time o day comparison
+        val futureDate = tomorrow.date.plus(2, DateTimeUnit.DAY).atTime(0, 0)
 
-        val todayLocal = LocalDate.now()
+        val todayLocal = currentLocalDateTime().date
 
         val schedules =
-            database.scheduledTransactionDao.schedule.filter { it.nextPayDate.before(futureDate) }
+            database.scheduledTransactionDao.schedule.filter { it.nextPayDate < futureDate }
         var expiredCount = 0
         var executeCount = 0
         var todayCount = 0
@@ -272,8 +276,8 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         val titles = mutableListOf<String>()
         for (schedule in schedules) {
             val state = when {
-                schedule.nextPayDate.after(tomorrow) -> State.Execute
-                schedule.nextPayDate.after(today) -> State.Today
+                schedule.nextPayDate > tomorrow -> State.Execute
+                schedule.nextPayDate > today -> State.Today
                 else -> State.Expired
             }
 
@@ -293,9 +297,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
             val currency =
                 database.currencyDao.getForAccount(schedule.accountId) ?: Currency.UNKNOWN
             //
-            val nextPayDate =
-                schedule.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-            val days = ChronoUnit.DAYS.between(todayLocal, nextPayDate).toInt()
+            val days = todayLocal.daysUntil(schedule.nextPayDate.date)
             //
             val title = when {
                 days < -2 ->
@@ -411,16 +413,16 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         expired: Int,
         execute: Int,
         today: Int,
-        currentDateTime: Date,
-        lastRunDateTime: Date
+        currentDateTime: LocalDateTime,
+        lastRunDateTime: LocalDateTime
     ): Boolean {
-        val currentHour = Calendar.getInstance(Locale.getDefault()).apply { time = currentDateTime }
-            .get(Calendar.HOUR_OF_DAY)
+        val currentHour = currentDateTime.hour
         if (expired + execute + today < 0 || currentHour < 8 || currentHour > 21)
             return false
 
-        if (lastRunDateTime.time != Long.Companion.MIN_VALUE
-            && (currentDateTime.time - lastRunDateTime.time) < 1000 * 60 * 60
+        if (lastRunDateTime != minDateTime
+            && lastRunDateTime.time.toJavaLocalTime()
+                .plusHours(1) > currentDateTime.time.toJavaLocalTime()
             && isTheBestForScheduledNotification(expired, execute, today, lastRunDateTime)
         ) {
             //Last time there was notification
@@ -428,10 +430,11 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         } else if (isTheBestForScheduledNotification(expired, execute, today, currentDateTime)) {
             //Now fits is half-hour around necessary hour values
             return true
-        } else if (lastRunDateTime.time != Long.Companion.MIN_VALUE
+        } else if (lastRunDateTime != minDateTime
             && isNecessaryForScheduledNotification(expired, execute, today, currentDateTime)
             && isNecessaryForScheduledNotification(expired, execute, today, lastRunDateTime)
-            && (currentDateTime.time - lastRunDateTime.time) < 1000 * 60 * 60
+            && lastRunDateTime.time.toJavaLocalTime()
+                .plusHours(1) > currentDateTime.time.toJavaLocalTime()
         ) //No execution last time, no execution right now, but both times are around necessary hour value
         {
             return true
@@ -443,10 +446,9 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         expired: Int,
         execute: Int,
         today: Int,
-        date: Date
+        date: LocalDateTime
     ): Boolean {
-        val calendar = Calendar.getInstance(Locale.getDefault()).apply { time = date }
-        val hours = calendar.get(Calendar.HOUR_OF_DAY) + calendar.get(Calendar.MINUTE) / 60.0
+        val hours = date.hour + date.minute / 60.0
         val limit = 0.5 //30 minutes interval
 
         return when {
@@ -474,14 +476,13 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         expired: Int,
         execute: Int,
         today: Int,
-        date: Date
+        date: LocalDateTime
     ): Boolean {
-        val calendar = Calendar.getInstance(Locale.getDefault()).apply { time = date }
         // Getting hours rounding by 30 minutes
         //   18:30 -> 19:00
         //   19:29 -> 19:00
         val hours =
-            (calendar.get(Calendar.HOUR_OF_DAY) + calendar.get(Calendar.MINUTE) / 60.0).roundToInt()
+            (date.hour + date.minute / 60.0).roundToInt()
 
         return when {
             expired > 0 ->

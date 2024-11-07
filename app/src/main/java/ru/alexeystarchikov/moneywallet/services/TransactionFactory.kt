@@ -3,10 +3,9 @@ package ru.alexeystarchikov.moneywallet.services
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import java.util.Calendar
-import java.util.Locale
 
 object TransactionFactory {
     @JvmStatic
@@ -17,7 +16,7 @@ object TransactionFactory {
     ): Transaction {
         val transaction = Transaction()
         transaction.receiverId = scheduledTransaction.receiverId
-        transaction.date = Calendar.getInstance(Locale.getDefault()).time
+        transaction.date = currentLocalDateTime()
         transaction.accountId = scheduledTransaction.accountId
         transaction.amount = scheduledTransaction.amount
         transaction.categoryId = scheduledTransaction.categoryId

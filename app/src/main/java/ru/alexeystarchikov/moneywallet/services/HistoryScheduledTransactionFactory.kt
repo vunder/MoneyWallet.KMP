@@ -1,7 +1,14 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import ru.alexeystarchikov.moneywallet.models.*
-import java.util.*
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.atTime
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import java.util.UUID
 
 object HistoryScheduledTransactionFactory {
     @JvmStatic
@@ -16,11 +23,12 @@ object HistoryScheduledTransactionFactory {
         }
         return HistoryScheduledTransaction(executedTransactionId = executedId).apply {
             this.editMode = editMode!!
-            processingDate = Calendar.getInstance(Locale.getDefault())
-                .apply {
-                    if (increaseTime)
-                        add(Calendar.MILLISECOND, 1)
-                }.time
+            processingDate = currentLocalDateTime().let {
+                if (increaseTime)
+                    it.date.atTime(LocalTime.fromMillisecondOfDay(it.time.toMillisecondOfDay() + 1))
+                else
+                    it
+            }
             parentId = scheduledTransaction.id
             receiverId = scheduledTransaction.receiverId
             date = scheduledTransaction.date

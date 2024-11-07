@@ -54,6 +54,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.datetime.daysUntil
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
@@ -72,6 +73,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
@@ -89,7 +91,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncServic
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.util.Date
 import java.util.EnumSet
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -145,12 +146,12 @@ class SynchronizationWorker @AssistedInject constructor(
 
         if (lastWork != null) {
             val period = preferenceAccessor.autoSyncPeriod.value
-            val milliSecondsPeriod = 2.0.pow(period) * 60 * 60 * 1000
+            val daysPeriod = 2.0.pow(period) / 24
 
             // Do process if difference between last run and current time is less than 75% of sync period
             if (lastWork.status == Status.Success
                 && lastWork.finishDate != null
-                && (Date().time - lastWork.finishDate!!.time) < milliSecondsPeriod * 0.75
+                && lastWork.finishDate!!.date.daysUntil(currentLocalDateTime().date) < daysPeriod * 0.75
             ) {
                 Log.d("sync", "Can not run periodic sync, sync period was not reached")
                 return false

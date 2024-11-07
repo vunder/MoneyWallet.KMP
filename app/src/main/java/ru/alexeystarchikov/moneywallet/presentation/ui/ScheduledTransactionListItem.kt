@@ -33,20 +33,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -59,7 +60,7 @@ fun ScheduledTransactionListItem(
 ) {
     val calendar = remember(item.date.value) {
         Calendar.getInstance(Locale.getDefault()).apply {
-            time = item.date.value
+            timeInMillis = item.date.value.toDate().time
             resetTime()
         }
     }
@@ -262,15 +263,11 @@ fun PreviewScheduledIncome() {
             memo = "Weekly check",
             date = TransactionDate(
                 year = null,
-                dayMonth = LocalDate.now().plusDays(1),
                 dateText = "20.11",
                 timeText = "",
-                value = Date.from(
-                    LocalDateTime.now()
-                        .plusDays(1)
-                        .atZone(ZoneId.systemDefault())
-                        .toInstant()
-                )
+                value = currentLocalDateTime().let {
+                    it.date.plus(1, DateTimeUnit.DAY).atTime(it.time)
+                }
             ),
             accountName = "Bank Account",
             receiverName = "A&B",
@@ -291,10 +288,9 @@ fun PreviewScheduledExpense() {
             memo = "Some new clothes",
             date = TransactionDate(
                 year = null,
-                dayMonth = LocalDate.now(),
                 dateText = "20.11",
                 timeText = "",
-                value = Date()
+                value = currentLocalDateTime()
             ),
             accountName = "Test account",
             receiverName = "C&A",
@@ -314,15 +310,11 @@ fun PreviewScheduledTransfer() {
             memo = "Money flow",
             date = TransactionDate(
                 year = 2025,
-                dayMonth = LocalDate.now().plusDays(1),
                 dateText = "20.11",
                 timeText = "",
-                value = Date.from(
-                    LocalDateTime.now()
-                        .plusDays(1)
-                        .atZone(ZoneId.systemDefault())
-                        .toInstant()
-                )
+                value = currentLocalDateTime().let{
+                    it.date.plus(1, DateTimeUnit.DAY).atTime(it.time)
+                }
             ),
             accountName = "Test account",
             projectName = "Wife",
