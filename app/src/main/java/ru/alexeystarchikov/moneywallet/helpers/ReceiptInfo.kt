@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
-import java.util.*
+import kotlinx.datetime.LocalDateTime
 
 sealed class ReceiptInfo(
     val qr: String = "",
@@ -9,7 +9,7 @@ sealed class ReceiptInfo(
     var fd: String = "",
     var fpd: String = "",
     var type: Int = 0,
-    var date: Date = Date(),
+    var date: LocalDateTime = currentLocalDateTime(),
     var amount: Double = 0.0
 ) {
     class Success(
@@ -18,7 +18,7 @@ sealed class ReceiptInfo(
         fd: String = "",
         fpd: String = "",
         type: Int = 0,
-        date: Date = Date(),
+        date: LocalDateTime = currentLocalDateTime(),
         amount: Double = 0.0
     ) : ReceiptInfo(qr, fn, fd, fpd, type, date, amount)
 

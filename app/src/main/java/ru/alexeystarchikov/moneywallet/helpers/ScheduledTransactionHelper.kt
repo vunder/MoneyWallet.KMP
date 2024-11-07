@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import kotlinx.datetime.LocalDateTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -8,12 +9,12 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Split
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledSplit
 import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
@@ -28,7 +29,8 @@ fun ScheduledTransaction.execute(
     database: MoneyWalletDatabase,
     memoProcessor: MemoProcessor,
     sync: Boolean = false,
-    automatically: Boolean = false
+    automatically: Boolean = false,
+    mutator: (Transaction) -> Unit = {}
 ): UUID {
     val scheduledSplits: List<ScheduledSplit> = database.scheduledTransactionDao.getSplits(this.id)
     val scheduledTags = database.tagDao.getScheduledTags(this.id)
@@ -41,7 +43,8 @@ fun ScheduledTransaction.execute(
         scheduledSplits,
         scheduledTags,
         otherTransaction,
-        sync
+        sync,
+        mutator
     )
     //Updating history
     this.updateHistory(
@@ -139,7 +142,11 @@ fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: Schedul
         database.scheduledTransactionDao.updateSchedule(this.id, payedCount, nextPayDate)
         if (otherModel != null) {
             otherModel.nextPayDate = this.nextPayDate
-            database.scheduledTransactionDao.updateSchedule(otherModel.id, otherModel.payedCount, otherModel.nextPayDate)
+            database.scheduledTransactionDao.updateSchedule(
+                otherModel.id,
+                otherModel.payedCount,
+                otherModel.nextPayDate
+            )
         }
     }
 }
@@ -160,7 +167,8 @@ private fun doExecuteScheduledTransaction(
     scheduledSplits: List<ScheduledSplit>,
     scheduledTags: List<String>,
     otherModel: ScheduledTransaction?,
-    sync: Boolean
+    sync: Boolean,
+    mutator: (Transaction) -> Unit = {}
 ): Pair<UUID, UUID?> {
     //Adding new transaction
     val account = database.accountDao[model.accountId]
@@ -180,6 +188,7 @@ private fun doExecuteScheduledTransaction(
         database.accountDao.update(otherAccount)
     }
     val transaction = fromScheduledTransaction(model, database, memoProcessor)
+    mutator(transaction)
     database.transactionDao.add(transaction)
     scheduledTags.forEach { tag -> database.tagDao.addTag(transaction.id, tag) }
     var otherId: UUID? = null
@@ -214,7 +223,7 @@ private fun doExecuteScheduledTransaction(
     return Pair(transaction.id, otherId)
 }
 
-fun ScheduledTransaction.getNextPayDate(locale: Locale): Date {
+fun ScheduledTransaction.getNextPayDate(locale: Locale): LocalDateTime {
     return this.type.getNextPayDate(
         this.date,
         this.nextPayDate,
@@ -225,11 +234,14 @@ fun ScheduledTransaction.getNextPayDate(locale: Locale): Date {
     )
 }
 
-fun ScheduledTransaction.getNextPayDate(): Date {
+fun ScheduledTransaction.getNextPayDate(): LocalDateTime {
     return this.getNextPayDate(Locale.getDefault())
 }
 
-fun ScheduledTransaction.getNextPayDate(lastPayedDate: Date, locale: Locale): Date {
+fun ScheduledTransaction.getNextPayDate(
+    lastPayedDate: LocalDateTime,
+    locale: Locale
+): LocalDateTime {
     return this.type.getNextPayDate(
         this.date,
         lastPayedDate,
@@ -240,7 +252,7 @@ fun ScheduledTransaction.getNextPayDate(lastPayedDate: Date, locale: Locale): Da
     )
 }
 
-fun ScheduledTransaction.getNextPayDate(lastPayedDate: Date): Date {
+fun ScheduledTransaction.getNextPayDate(lastPayedDate: LocalDateTime): LocalDateTime {
     return this.getNextPayDate(lastPayedDate, Locale.getDefault())
 }
 

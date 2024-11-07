@@ -1777,7 +1777,7 @@ object PreferencesHelper {
                 ReportConfiguration.YearStartMonthName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
                         "&lt;int&gt;" +
-                        cfg.yearStartMonth.monthValue +
+                        cfg.yearStartMonth.monthNumber +
                         "&lt;/int&gt;",
                 "System.Int32"
             )
