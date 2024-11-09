@@ -1,0 +1,54 @@
+package ru.alexeystarchikov.moneywallet.accounts
+
+import androidx.sqlite.db.SimpleSQLiteQuery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.datetime.LocalDateTime
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUseCaseImpl
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import java.math.BigDecimal
+import java.util.UUID
+
+class CalculateInterestUseCaseImplUnitTest {
+    private lateinit var transactionsDaoMock: TransactionDao
+    private lateinit var sut: CalculateInterestUseCaseImpl
+
+    @BeforeEach
+    fun setup() {
+        transactionsDaoMock = mockk<TransactionDao>
+        {
+            every { sumTransactions(any<SimpleSQLiteQuery>()) } returns BigDecimal.ZERO
+        }
+        val dbMock = mockk<MoneyWalletDatabaseInternal>
+        {
+            every { transactionDao } returns transactionsDaoMock
+        }
+
+        sut = CalculateInterestUseCaseImpl(MoneyWalletDatabase(dbMock))
+    }
+
+    @Test
+    fun should_calculate() {
+        val x = 10.0 / 365 // 100% annual rate, 10 days
+        every { transactionsDaoMock.sumTransactions(any<SimpleSQLiteQuery>()) } returnsMany listOf(
+            BigDecimal.TEN,
+            BigDecimal.ZERO
+        )
+
+        val result = sut.invoke(
+            UUID.randomUUID(),
+            100.0,
+            LocalDateTime(2024, 1, 1, 0, 0),
+            LocalDateTime(2024, 1, 11, 0, 0)
+        )
+
+        coVerify(exactly = 1 + 10) { transactionsDaoMock.sumTransactions(any<SimpleSQLiteQuery>()) }
+        Assertions.assertEquals(x * 10, result.toDouble(), 1e-6)
+    }
+}
