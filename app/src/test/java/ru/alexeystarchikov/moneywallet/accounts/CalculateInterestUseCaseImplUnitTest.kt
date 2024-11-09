@@ -51,4 +51,28 @@ class CalculateInterestUseCaseImplUnitTest {
         coVerify(exactly = 1 + 10) { transactionsDaoMock.sumTransactions(any<SimpleSQLiteQuery>()) }
         Assertions.assertEquals(x * 10, result.toDouble(), 1e-6)
     }
+
+    @Test
+    fun should_calculate_with_additional_incomes() {
+        val x = 1.0 / 365 // 100% annual rate, 1 day
+        every { transactionsDaoMock.sumTransactions(any<SimpleSQLiteQuery>()) } returnsMany listOf(
+            BigDecimal.TEN, // balance
+            BigDecimal.ZERO, // 1 day
+            BigDecimal.ONE, // 2 day
+            BigDecimal.TEN // 3 day
+        )
+
+        val result = sut.invoke(
+            UUID.randomUUID(),
+            100.0,
+            LocalDateTime(2024, 1, 1, 0, 0),
+            LocalDateTime(2024, 1, 4, 0, 0)
+        )
+
+        val expected =
+            x * (10 + 0) + // 1 day
+            x * (10 + 1) + // 2 day
+            x * (10 + 10) // 3 day
+        Assertions.assertEquals(expected, result.toDouble(), 1e-6)
+    }
 }
