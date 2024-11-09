@@ -8,7 +8,6 @@ import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.util.UUID
@@ -22,8 +21,7 @@ class CalculateInterestUseCaseImpl(
         fromDate: LocalDateTime,
         toDate: LocalDateTime
     ): BigDecimal {
-        val calendarFrom = currentLocalDateTime().date
-        val startDateString = DateTypeConverter.toString(calendarFrom.atTime(0, 0, 0))
+        val startDateString = DateTypeConverter.toString(fromDate)
 
         val startBalance = database.transactionDao.sumTransactions(
             SimpleSQLiteQuery(
@@ -32,7 +30,7 @@ class CalculateInterestUseCaseImpl(
             )
         )
 
-        var calendarTo = calendarFrom.plus(1, DateTimeUnit.DAY)
+        var calendarTo = fromDate.date.plus(1, DateTimeUnit.DAY)
         val endDate = toDate.date.plus(1, DateTimeUnit.DAY)
 
         var interest = BigDecimal.ZERO
