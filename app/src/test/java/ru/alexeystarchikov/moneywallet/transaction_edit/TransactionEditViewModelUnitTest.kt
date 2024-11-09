@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDateTime
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
@@ -34,9 +35,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
-import java.time.ZoneId
-import java.util.Calendar
-import java.util.Date
 import java.util.UUID
 
 class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
@@ -359,11 +357,11 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         fun `handleReceiptInfo should set date and amount`() = runTest {
             every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns false
 
-            val date = Calendar.getInstance().apply { set(2024, 1, 4, 17, 44) }.time
+            val date = LocalDateTime(2024, 1, 4, 17, 44)
             sut.handleReceiptInfo(ReceiptInfo.Success(date = date, amount = 75.3))
 
             Assertions.assertEquals(
-                date.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime(),
+                date.toString(),
                 savedStateHandle["date"]
             )
             Assertions.assertEquals(BigDecimal.valueOf(75.3), savedStateHandle["amount"])
@@ -497,7 +495,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             every {
                 memoProcessorMock.processTemplates(
                     any<String>(),
-                    any<Date>()
+                    any<LocalDateTime>()
                 )
             } answers { firstArg() }
             every { scheduledTransactionDaoMock.getSplits(any<UUID>()) } returns emptyList()
@@ -539,7 +537,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         fun `should process memo with nextPayDate`() {
             val id = UUID.randomUUID()
             val transaction = ScheduledTransaction(
-                nextPayDate = Calendar.getInstance().apply { set(2024, 5, 2, 15, 45, 12) }.time,
+                nextPayDate = LocalDateTime(2024, 5, 2, 15, 45, 12),
                 memo = "foo"
             )
             coEvery { scheduledTransactionDaoMock.getItem(id) } returns transaction
@@ -553,7 +551,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         fun `should process splits memo with nextPayDate`() {
             val id = UUID.randomUUID()
             val transaction = ScheduledTransaction(
-                nextPayDate = Calendar.getInstance().apply { set(2024, 5, 2, 15, 45, 12) }.time,
+                nextPayDate = LocalDateTime(2024, 5, 2, 15, 45, 12),
                 memo = "foo"
             )
             coEvery { scheduledTransactionDaoMock.getItem(id) } returns transaction

@@ -1,8 +1,14 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.*
+import java.util.UUID
 
 @Entity(
     tableName = "CurrencyRate",
@@ -21,7 +27,7 @@ data class CurrencyRate(
     var parentCurrencyId: UUID? = null,
 
     @ColumnInfo(name = "Date")
-    var date: Date? = Date(),
+    var date: LocalDateTime? = currentLocalDateTime(),
 
     @ColumnInfo(name = "Rate")
     var rate: Double? = null
@@ -34,7 +40,7 @@ data class CurrencyRate(
         this.rate = rate
     }
 
-    constructor(date: Date?, rate: Double?, currency: Currency?) : this(currency) {
+    constructor(date: LocalDateTime?, rate: Double?, currency: Currency?) : this(currency) {
         this.date = date
         this.rate = rate
     }

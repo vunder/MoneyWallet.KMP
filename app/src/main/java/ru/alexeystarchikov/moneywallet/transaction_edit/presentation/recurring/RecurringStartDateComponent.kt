@@ -13,9 +13,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.time.LocalDate
-import java.util.Date
 
 @Composable
 fun RecurringStartDateComponent(
@@ -42,10 +41,9 @@ private fun PreviewRecurringStartDateComponent() {
             mutableStateOf(
                 TransactionDate(
                     null,
-                    LocalDate.now(),
                     "24.06.2024",
                     "",
-                    Date()
+                    currentLocalDateTime()
                 )
             )
         })

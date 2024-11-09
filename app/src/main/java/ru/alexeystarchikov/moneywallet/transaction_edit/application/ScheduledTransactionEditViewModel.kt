@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
@@ -21,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
@@ -40,9 +42,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServic
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import java.math.BigDecimal
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.util.Date
 import java.util.UUID
 import javax.inject.Inject
 
@@ -227,14 +226,15 @@ class ScheduledTransactionEditViewModel @Inject constructor(
     }
 
     private fun updateNextPayDate() {
-        val dt = Date.from(_date.value.atZone(ZoneId.systemDefault()).toInstant())
-        savedStateHandle["schedule-next-pay-date"] = _scheduleType.value.getNextPayDate(
-            dt,
-            dt,
-            _payedCount.value,
-            _repeatPeriod.value,
-            _businessDaysOnly.value
-        )
+        val dt = LocalDateTime.parse(_date.value)
+        savedStateHandle["schedule-next-pay-date"] =
+            _scheduleType.value.getNextPayDate(
+                dt,
+                dt,
+                _payedCount.value,
+                _repeatPeriod.value,
+                _businessDaysOnly.value
+            ).toString()
     }
 
     private fun saveScheduledTransaction(id: UUID): UUID {
@@ -247,7 +247,9 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         scheduledTransaction.repeatPeriod = _repeatPeriod.value
         scheduledTransaction.repeatCount = _repeatCount.value
         scheduledTransaction.nextPayDate =
-            savedStateHandle.get<Date>("schedule-next-pay-date") ?: date.value.value
+            savedStateHandle.get<String>("schedule-next-pay-date")?.let {
+                LocalDateTime.parse(it)
+            } ?: date.value.value
         scheduledTransaction.payedCount = _payedCount.value
         scheduledTransaction.isBusinessDaysOnly = _businessDaysOnly.value
         scheduledTransaction.isExecuteAutomatically = _executeAutomatically.value
@@ -475,8 +477,12 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         savedStateHandle["schedule-execute-automatically"] =
             transaction?.isExecuteAutomatically ?: false
         savedStateHandle["schedule-generate-number"] = transaction?.isGenerateNumber ?: false
-        savedStateHandle["schedule-next-pay-date"] =
-            if (!duplicate) (transaction?.nextPayDate ?: Date()) else Date()
+        savedStateHandle["schedule-next-pay-date"] = (
+                if (!duplicate)
+                    (transaction?.nextPayDate ?: currentLocalDateTime())
+                else
+                    currentLocalDateTime()
+                ).toString()
     }
 
     init {
@@ -492,14 +498,10 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 else
                     null
 
-                savedStateHandle["date"] = if (!duplicate)
-                    transaction?.date
-                        ?.toInstant()
-                        ?.atZone(ZoneId.systemDefault())
-                        ?.toLocalDateTime()
-                        ?: LocalDateTime.now()
+                savedStateHandle["date"] = (if (!duplicate)
+                    transaction?.date ?: currentLocalDateTime()
                 else
-                    LocalDateTime.now()
+                    currentLocalDateTime()).toString()
 
 //                discardChanges()
                 fillFieldsFromScheduledTransaction(transaction, duplicate)
@@ -514,7 +516,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
                 .collect { id ->
                     val transaction = database.transactionDao.getFlow(id).first()
 
-                    savedStateHandle["date"] = LocalDateTime.now()
+                    savedStateHandle["date"] = currentLocalDateTime().toString()
 
 //                    discardChanges()
                     fillFieldsFromTransaction(transaction, true)
@@ -528,19 +530,19 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 _scheduleType,
-                _date,
+                _date.map { LocalDateTime.parse(it) },
                 _payedCount,
                 _repeatPeriod,
                 _businessDaysOnly
             ) { type, date, count, period, businessDays ->
-                val dt = Date.from(date.atZone(ZoneId.systemDefault()).toInstant())
-                savedStateHandle["schedule-next-pay-date"] = type.getNextPayDate(
-                    dt,
-                    dt,
-                    count,
-                    period,
-                    businessDays
-                )
+                savedStateHandle["schedule-next-pay-date"] =
+                    type.getNextPayDate(
+                        date,
+                        date,
+                        count,
+                        period,
+                        businessDays
+                    ).toString()
             }.collect {}
         }
 

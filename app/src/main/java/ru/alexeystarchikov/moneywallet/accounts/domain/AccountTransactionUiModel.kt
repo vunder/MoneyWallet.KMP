@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
 import androidx.compose.runtime.Immutable
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
@@ -8,8 +9,6 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.math.BigDecimal
-import java.time.LocalDate
-import java.util.Date
 import java.util.UUID
 
 @Immutable
@@ -42,10 +41,9 @@ sealed interface AccountTransactionUiModel {
         companion object {
             fun from(
                 details: TransactionDetails,
-                dayMonthProvider: (Date) -> LocalDate,
-                yearProvider: (LocalDate) -> Int?,
-                dateProvider: (Date) -> String,
-                timeProvider: (Date) -> String,
+                yearProvider: (LocalDateTime) -> Int?,
+                dateProvider: (LocalDateTime) -> String,
+                timeProvider: (LocalDateTime) -> String,
                 balance: AccountBalance?,
                 hasReceiver: Boolean = true,
                 hasProject: Boolean = true,
@@ -54,12 +52,10 @@ sealed interface AccountTransactionUiModel {
             ): DataUiModel {
                 val amountText = details.currency.amountToText(details.transaction.amount)
 
-                val dayMonth = dayMonthProvider(details.transaction.date)
                 return DataUiModel(
                     id = details.transaction.id,
                     date = TransactionDate(
-                        year = yearProvider(dayMonth),
-                        dayMonth = dayMonth,
+                        year = yearProvider(details.transaction.date),
                         dateText = dateProvider(details.transaction.date),
                         timeText = timeProvider(details.transaction.date),
                         value = details.transaction.date

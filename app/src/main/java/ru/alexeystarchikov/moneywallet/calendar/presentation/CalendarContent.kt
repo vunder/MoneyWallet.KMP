@@ -14,14 +14,15 @@ import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.core.DayPosition
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toKotlinLocalDate
+import ru.alexeystarchikov.moneywallet.helpers.toLocalDate
 
 @Composable
 fun CalendarContent(
     calendarState: CalendarState,
-    infos: State<Map<LocalDate, ImmutableList<Int>>>,
-    onMonthChange:(YearMonth)->Unit,
+    infos: State<Map<java.time.LocalDate, ImmutableList<Int>>>,
+    onMonthChange: (LocalDate) -> Unit,
     onSelectedDateChange: (LocalDate) -> Unit
 ) {
     LaunchedEffect(calendarState.firstVisibleMonth.yearMonth) {
@@ -29,10 +30,10 @@ fun CalendarContent(
             "calendar",
             "LaunchedEffect - calendarState.firstVisibleMonth.yearMonth (${calendarState.firstVisibleMonth.yearMonth})"
         )
-        onMonthChange(calendarState.firstVisibleMonth.yearMonth)
+        onMonthChange(calendarState.firstVisibleMonth.yearMonth.toLocalDate())
     }
 
-    val today = remember { LocalDate.now() }
+    val today = remember { java.time.LocalDate.now() }
     var selectedDate by remember { mutableStateOf(today) }
 
     val textColorActive = MaterialTheme.colorScheme.onSurface
@@ -56,7 +57,7 @@ fun CalendarContent(
             ) { clickedDay ->
                 if (selectedDate != clickedDay.date) {
                     selectedDate = clickedDay.date
-                    onSelectedDateChange(clickedDay.date)
+                    onSelectedDateChange(clickedDay.date.toKotlinLocalDate())
                 }
             }
         }

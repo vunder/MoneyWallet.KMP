@@ -12,16 +12,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.kizitonwose.calendar.compose.rememberCalendarState
+import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
-import java.time.LocalDate
-import java.time.YearMonth
 import java.util.UUID
 
 @Composable
@@ -31,8 +32,8 @@ fun CalendarScreen(
     onEditTransaction: (UUID) -> Unit,
     onEditScheduledTransaction: (UUID) -> Unit,
 ) {
-    val currentMonth = remember { YearMonth.now() }
-    val startMonth = remember { YearMonth.of(2000, 1) } // Adjust as needed
+    val currentMonth = remember { java.time.YearMonth.now() }
+    val startMonth = remember { java.time.YearMonth.of(2000, 1) } // Adjust as needed
     val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
 
     val calendarState = rememberCalendarState(
@@ -42,7 +43,12 @@ fun CalendarScreen(
     )
 
     var openAlertDialogState by remember { mutableStateOf(false) }
-    var currentDate by rememberSaveable { mutableStateOf(LocalDate.now()) }
+    var currentDate by rememberSaveable(
+        stateSaver = Saver(
+            save = { it.toString() },
+            restore = { LocalDate.parse(it) }
+        )
+    ) { mutableStateOf(currentLocalDateTime().date) }
 
     if (openAlertDialogState)
         NoAccountsDialog { openAlertDialogState = false }

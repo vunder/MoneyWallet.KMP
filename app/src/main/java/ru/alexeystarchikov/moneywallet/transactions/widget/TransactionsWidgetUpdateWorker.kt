@@ -14,6 +14,9 @@ import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format
+import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -21,12 +24,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.YearMonth
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import java.util.UUID
 
 @HiltWorker
@@ -47,37 +45,20 @@ class TransactionsWidgetUpdateWorker @AssistedInject constructor(
             )
         ).first()
 
-        val dateFormat = SimpleDateFormat(
-            transactionPrefsAccessor.dateFormat,
-            Locale.getDefault()
-        )
-        val timeFormat = SimpleDateFormat(
-            transactionPrefsAccessor.timeFormat,
-            Locale.getDefault()
-        )
-        val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-        val timeProvider: ((Date) -> String) =
+        val dateFormat = LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+        val timeFormat = LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
+        val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+        val timeProvider: ((LocalDateTime) -> String) =
             if (transactionPrefsAccessor.showTime) { date ->
                 timeFormat.format(date)
             } else { _ -> "" }
-        val currentYear = YearMonth.now().year
-        val yearProvider: ((LocalDate) -> Int?) = {
+        val currentYear = currentLocalDateTime().year
+        val yearProvider: ((LocalDateTime) -> Int?) = {
             val yearValue = it.year
             if (yearValue != currentYear)
                 yearValue
             else
                 null
-        }
-        val dayMonthProvider: ((Date) -> LocalDate) = {
-            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                time = it
-            }
-
-            LocalDate.of(
-                calendar[Calendar.YEAR],
-                calendar[Calendar.MONTH] + 1,
-                calendar[Calendar.DAY_OF_MONTH]
-            )
         }
 
         val fields = transactionPrefsAccessor.transactionTemplateFields
@@ -91,7 +72,6 @@ class TransactionsWidgetUpdateWorker @AssistedInject constructor(
             it.currency.setPreserveDecimals(preserveDecimals)
             TransactionUiModel.DataUiModel.from(
                 it,
-                dayMonthProvider,
                 yearProvider,
                 dateProvider,
                 timeProvider,

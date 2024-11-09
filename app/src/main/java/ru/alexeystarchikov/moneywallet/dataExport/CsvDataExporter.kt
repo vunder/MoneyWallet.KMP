@@ -3,10 +3,12 @@ package ru.alexeystarchikov.moneywallet.dataExport
 import androidx.core.database.getStringOrNull
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import kotlinx.coroutines.Job
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.*
 import java.io.OutputStream
 import java.text.DecimalFormat
@@ -27,8 +29,8 @@ class CsvDataExporter(
     private val receiverNames: MutableMap<UUID, String?> = HashMap()
 
     override fun exportAllAccounts(
-        startDate: Date,
-        endDate: Date,
+        startDate: LocalDateTime,
+        endDate: LocalDateTime,
         outputStream: OutputStream,
         job: Job
     ) {
@@ -44,8 +46,8 @@ class CsvDataExporter(
     }
 
     override fun exportSingleAccount(
-        startDate: Date,
-        endDate: Date,
+        startDate: LocalDateTime,
+        endDate: LocalDateTime,
         accountId: UUID,
         outputStream: OutputStream,
         job: Job
@@ -118,7 +120,7 @@ class CsvDataExporter(
                                     DateTypeConverter.toDate(
                                         cursor.getString(cursor.getColumnIndexOrThrow("Date"))
                                     )
-                                row[field.toString()] = sdf.format(date)
+                                row[field.toString()] = sdf.format(date.toDate())
                             }
 
                             ExportField.Number -> row[field.toString()] =

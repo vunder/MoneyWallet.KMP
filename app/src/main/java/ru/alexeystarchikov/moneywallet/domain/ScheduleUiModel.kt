@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Immutable
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.math.BigDecimal
-import java.time.LocalDate
-import java.util.Date
 import java.util.UUID
 
 @Immutable
@@ -37,9 +37,8 @@ data class ScheduleUiModel(
         fun from(
             details: ScheduleDetails,
             currencyMultiplier: Double,
-            dayMonthProvider: (Date) -> LocalDate,
-            yearProvider: (LocalDate) -> Int?,
-            dateProvider: (Date) -> String,
+            yearProvider: (LocalDateTime) -> Int?,
+            dateProvider: (LocalDateTime) -> String,
             overdueProvider: (LocalDate) -> ScheduleOverdue,
             memoProcessor: MemoProcessor,
             hasReceiver: Boolean = true,
@@ -49,12 +48,10 @@ data class ScheduleUiModel(
         ): ScheduleUiModel {
             val amountText = details.currency.amountToText(details.transaction.amount)
 
-            val dayMonth = dayMonthProvider(details.transaction.nextPayDate)
             return ScheduleUiModel(
                 id = details.transaction.id,
                 date = TransactionDate(
-                    year = yearProvider(dayMonth),
-                    dayMonth = dayMonth,
+                    year = yearProvider(details.transaction.nextPayDate),
                     dateText = dateProvider(details.transaction.nextPayDate),
                     timeText = "",
                     value = details.transaction.nextPayDate
@@ -94,16 +91,15 @@ data class ScheduleUiModel(
                 otherAccountName = details.otherAccountName,
                 otherAccountType = details.otherAccountType,
                 type = details.transaction.type,
-                overdueType = overdueProvider(dayMonth),
+                overdueType = overdueProvider(details.transaction.nextPayDate.date),
                 tags = if (hasTags) details.tags.map { it.name } else emptyList()
             )
         }
 
         fun from(
             details: ScheduleDetails,
-            dayMonthProvider: (Date) -> LocalDate,
-            yearProvider: (LocalDate) -> Int?,
-            dateProvider: (Date) -> String,
+            yearProvider: (LocalDateTime) -> Int?,
+            dateProvider: (LocalDateTime) -> String,
             overdueProvider: (LocalDate) -> ScheduleOverdue,
             memoProcessor: MemoProcessor,
             hasReceiver: Boolean = true,
@@ -113,7 +109,6 @@ data class ScheduleUiModel(
         ): ScheduleUiModel = from(
             details,
             1.0,
-            dayMonthProvider,
             yearProvider,
             dateProvider,
             overdueProvider,

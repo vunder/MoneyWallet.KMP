@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.work.WorkInfo
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
@@ -83,7 +84,7 @@ fun SyncStatusComponent(
         val summary = buildString(500) {
             appendLine(
                 DateUtils.getRelativeTimeSpanString(
-                    lastStatus!!.startTime.time,
+                    lastStatus!!.startTime.toDate().time,
                     Calendar.getInstance(Locale.getDefault()).time.time,
                     DateUtils.MINUTE_IN_MILLIS,
                     DateUtils.FORMAT_ABBREV_ALL

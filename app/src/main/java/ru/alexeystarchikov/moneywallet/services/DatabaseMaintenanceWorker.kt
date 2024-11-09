@@ -27,6 +27,10 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -34,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
@@ -402,20 +407,22 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
             }
         values.forEach {
             // Getting latest currency rate
-            val cal = Calendar.getInstance(Locale.getDefault())
-            cal.add(Calendar.DATE, -1)
+            var cal = currentLocalDateTime().apply {
+                date.minus(1, DateTimeUnit.DAY).atTime(time)
+            }
             database.query(
                 "SELECT Date FROM CurrencyRate WHERE ParentCurrencyCurrencyID=? AND Date!='0001-01-01 00:00:00' ORDER BY Date DESC LIMIT 1",
                 arrayOf(it.second.asString())
             ).use { cursor ->
                 if (cursor.moveToNext()) {
-                    cal.time = DateTypeConverter.toDate(cursor.getString(0))
+                    cal = DateTypeConverter.toDate(cursor.getString(0))
                 }
             }
-            cal.add(Calendar.SECOND, 1)
+            // add second
+            cal = cal.date.atTime(LocalTime.fromMillisecondOfDay(cal.time.toMillisecondOfDay() + 1000))
             database.execSQL(
                 "UPDATE CurrencyRate SET Date=? WHERE RateID=?",
-                arrayOf(DateTypeConverter.toString(cal.time), it.first.asString())
+                arrayOf(DateTypeConverter.toString(cal), it.first.asString())
             )
         }
     }

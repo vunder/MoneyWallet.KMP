@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.BusinessDaysOnlyComponent
@@ -29,8 +30,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.R
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.RecurringStartDateComponent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.RecurringTypeSelector
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.WeekOfMonthComponent
-import java.time.LocalDate
-import java.util.Date
 
 @Composable
 fun TransactionEditRecurringContent(
@@ -191,10 +190,9 @@ private fun PreviewTransactionEditRecurringContent() {
                 mutableStateOf(
                     TransactionDate(
                         null,
-                        LocalDate.now(),
                         "24.06.2024",
                         "",
-                        Date()
+                        currentLocalDateTime()
                     )
                 )
             },

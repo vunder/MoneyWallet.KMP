@@ -15,6 +15,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.toLocalDateTime
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
@@ -26,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.delete
 import ru.alexeystarchikov.moneywallet.helpers.execute
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
@@ -37,14 +45,8 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
-import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneId
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import java.util.UUID
 import javax.inject.Inject
 
@@ -65,35 +67,19 @@ class ScheduledTransactionsViewModel @Inject constructor(
         database.currencyRateDao.latestRates().map { it.associateBy { i -> i.parentCurrencyId } },
         transactionPrefsAccessor.transactionTemplateFieldsFlow
     ) { data, rates, fields ->
-        val dateFormat = SimpleDateFormat(
-            transactionPrefsAccessor.dateFormat,
-            Locale.getDefault()
-        )
-        val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-        val currentYear = YearMonth.now().year
-        val yearProvider: ((LocalDate) -> Int?) = {
+        val dateFormat =
+            LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+        val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+        val currentYear = currentLocalDateTime().year
+        val yearProvider: ((LocalDateTime) -> Int?) = {
             val yearValue = it.year
             if (yearValue != currentYear)
                 yearValue
             else
                 null
         }
-        val dayMonthProvider: ((Date) -> LocalDate) = {
-            it.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-//            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-//                time = it
-//            }
-//
-//            LocalDate.from(it)
-//
-//            LocalDate.of(
-//                calendar[Calendar.YEAR],
-//                calendar[Calendar.MONTH] + 1,
-//                calendar[Calendar.DAY_OF_MONTH]
-//            )
-        }
 
-        val today = LocalDate.now()
+        val today = currentLocalDateTime().date
         val overdueProvider: ((LocalDate) -> ScheduleOverdue) = { overdueCalculator(today, it) }
 
         val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
@@ -108,7 +94,6 @@ class ScheduledTransactionsViewModel @Inject constructor(
             ScheduleUiModel.from(
                 it,
                 currencyMultiplier = rate,
-                dayMonthProvider,
                 yearProvider,
                 dateProvider,
                 overdueProvider,
@@ -128,7 +113,8 @@ class ScheduledTransactionsViewModel @Inject constructor(
         mainCurrency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.resetTime()
-        val now = calendar.time
+        val now = Instant.fromEpochMilliseconds(calendar.timeInMillis)
+            .toLocalDateTime(TimeZone.currentSystemDefault())
         val dayOfWeek = calendar[Calendar.DAY_OF_WEEK]
         val firstDayOfWeek = calendar.getActualMinimum(Calendar.DAY_OF_WEEK)
         var shift = 7 + (firstDayOfWeek - dayOfWeek)
@@ -137,21 +123,23 @@ class ScheduledTransactionsViewModel @Inject constructor(
             shift -= 7
         }
         calendar.add(Calendar.DATE, shift)
-        val week = calendar.time
+        val week = Instant.fromEpochMilliseconds(calendar.timeInMillis)
+            .toLocalDateTime(TimeZone.currentSystemDefault())
         calendar.add(Calendar.DATE, -shift)
         calendar.add(Calendar.MONTH, 1)
-        val monthCalendar = Calendar.getInstance(TimeZone.getTimeZone("UTC"))
+        val monthCalendar = Calendar.getInstance(java.util.TimeZone.getDefault())
         calendar.resetTime()
         monthCalendar[Calendar.YEAR] = calendar[Calendar.YEAR]
         monthCalendar[Calendar.MONTH] = calendar[Calendar.MONTH]
         monthCalendar[Calendar.DAY_OF_MONTH] = 1
-        val month = monthCalendar.time
+        val month = Instant.fromEpochMilliseconds(monthCalendar.timeInMillis)
+            .toLocalDateTime(TimeZone.currentSystemDefault())
 
         scheduledTransactions
             .groupBy {
-                if (it.date.value.before(now)) 1
-                else if (it.date.value.before(week)) 2
-                else if (it.date.value.before(month)) 3
+                if (it.date.value < now) 1
+                else if (it.date.value < week) 2
+                else if (it.date.value < month) 3
                 else 4
             }
             .map {
@@ -224,7 +212,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         }
     }
 
-    fun postpone(id: UUID, date: Date) {
+    fun postpone(id: UUID, date: LocalDateTime) {
         database.runInTransaction {
             database.scheduledTransactionDao[id]?.let {
                 postpone(it, database.scheduledTransactionDao.getOther(id), date)
@@ -235,7 +223,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
     fun postpone(
         transaction: ScheduledTransaction,
         otherTransaction: ScheduledTransaction?,
-        date: Date
+        date: LocalDateTime
     ) {
         //Postponing item
         val scheduledSplits = database.scheduledTransactionDao.getSplits(transaction.id)
@@ -288,7 +276,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
     private fun postponeScheduledTransaction(
         model: ScheduledTransaction,
         otherModel: ScheduledTransaction?,
-        nextPayDate: Date
+        nextPayDate: LocalDateTime
     ) {
         val dao = database.scheduledTransactionDao
         model.nextPayDate = nextPayDate

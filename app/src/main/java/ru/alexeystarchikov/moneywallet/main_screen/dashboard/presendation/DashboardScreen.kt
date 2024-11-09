@@ -7,14 +7,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import kotlinx.collections.immutable.toImmutableList
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import java.math.BigDecimal
-import java.util.Calendar
-import java.util.Locale
 import java.util.UUID
 
 @Composable
@@ -37,11 +38,11 @@ fun DashboardScreen(
     }
     val schedules by scheduleViewModel.schedules.collectAsState()
     val filteredSchedules = remember(schedules) {
-        val calendar =
-            Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
-        calendar.add(Calendar.DATE, 3)
+        val calendar = currentLocalDateTime().date
+            .plus(3, DateTimeUnit.DAY)
+            .atTime(0, 0)
         schedules
-            .filter { it.date.value < calendar.time }
+            .filter { it.date.value < calendar }
             .toImmutableList()
     }
     val dashboardValues = dashboardViewModel.totalValues.collectAsState()

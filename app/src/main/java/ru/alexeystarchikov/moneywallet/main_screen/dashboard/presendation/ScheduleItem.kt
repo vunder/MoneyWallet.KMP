@@ -32,21 +32,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.temporal.ChronoUnit
-import java.util.Date
 import kotlin.math.abs
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -58,16 +58,16 @@ fun ScheduleItem(
     onLingClick: () -> Unit
 ) {
     val calendar = remember(item.date.value) {
-        item.date.dayMonth
+        item.date.value.date
     }
     val highLightCalendar = remember {
-        LocalDate.now()
+        currentLocalDateTime().date
     }
     val highLightCalendar2 = remember(highLightCalendar) {
-        LocalDate.now().plusDays(2)
+        currentLocalDateTime().date.plus(2, DateTimeUnit.DAY)
     }
     val todayCalendar = remember {
-        LocalDate.now()
+        currentLocalDateTime().date
     }
 
     val highlightColor = remember(calendar, highLightCalendar) {
@@ -81,7 +81,7 @@ fun ScheduleItem(
             Color.Transparent
     }
     val days = remember(calendar, todayCalendar) {
-        ChronoUnit.DAYS.between(todayCalendar, calendar).toInt()
+        calendar.daysUntil(todayCalendar)
     }
     val title = when (item.overdueType) {
         ScheduleOverdue.Overdue ->
@@ -293,15 +293,11 @@ fun PreviewScheduleItemIncome() {
                 memo = "Weekly check",
                 date = TransactionDate(
                     year = null,
-                    dayMonth = LocalDate.now().plusDays(1),
                     dateText = "20.11",
                     timeText = "",
-                    value = Date.from(
-                        LocalDateTime.now()
-                            .plusDays(1)
-                            .atZone(ZoneId.systemDefault())
-                            .toInstant()
-                    )
+                    value = currentLocalDateTime().let {
+                        it.date.plus(1, DateTimeUnit.DAY).atTime(it.time)
+                    }
                 ),
                 accountName = "Bank Account",
                 receiverName = "A&B",
@@ -326,10 +322,9 @@ fun PreviewScheduleItemExpense() {
                 memo = "Some new clothes",
                 date = TransactionDate(
                     year = null,
-                    dayMonth = LocalDate.now(),
                     dateText = "20.11",
                     timeText = "",
-                    value = Date()
+                    value = currentLocalDateTime()
                 ),
                 accountName = "Test account",
                 receiverName = "C&A",
@@ -353,15 +348,11 @@ fun PreviewScheduleItemTransfer() {
                 memo = "Money flow",
                 date = TransactionDate(
                     year = null,
-                    dayMonth = LocalDate.now().plusDays(1),
                     dateText = "20.11",
                     timeText = "",
-                    value = Date.from(
-                        LocalDateTime.now()
-                            .plusDays(1)
-                            .atZone(ZoneId.systemDefault())
-                            .toInstant()
-                    )
+                    value = currentLocalDateTime().let {
+                        it.date.plus(1, DateTimeUnit.DAY).atTime(it.time)
+                    }
                 ),
                 accountName = "Test account",
                 projectName = "Wife",

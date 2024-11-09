@@ -12,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Budget
@@ -24,9 +25,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 class TransactionsWatcherService(
     private val database: MoneyWalletDatabase,
@@ -109,8 +107,8 @@ class TransactionsWatcherService(
             val reviewHelper = DashboardHelper(preferenceAccessor.yearlyDashboardValuesMonth)
             if (!isTransfer) {
                 //Day
-                if (transaction.Date!!.after(reviewHelper.dayStart)
-                    && transaction.Date!!.before(reviewHelper.dayEnd)
+                if (transaction.Date!! > reviewHelper.dayStart!!
+                    && transaction.Date!! < reviewHelper.dayEnd!!
                 ) {
                     if (positiveAmount) {
                         accessor.updateDailyIncome {
@@ -123,8 +121,8 @@ class TransactionsWatcherService(
                     }
                 }
                 //Week
-                if (transaction.Date!!.after(reviewHelper.weekStart)
-                    && transaction.Date!!.before(reviewHelper.weekEnd)
+                if (transaction.Date!! > reviewHelper.weekStart!!
+                    && transaction.Date!! < reviewHelper.weekEnd!!
                 ) {
                     if (positiveAmount) {
                         accessor.updateWeeklyIncome {
@@ -137,9 +135,8 @@ class TransactionsWatcherService(
                     }
                 }
                 //Month
-                if (transaction.Date!!.after(reviewHelper.monthStart) && transaction.Date!!.before(
-                        reviewHelper.monthEnd
-                    )
+                if (transaction.Date!! > reviewHelper.monthStart!!
+                    && transaction.Date!! < reviewHelper.monthEnd!!
                 ) {
                     if (positiveAmount) {
                         accessor.updateMonthlyIncome {
@@ -152,8 +149,8 @@ class TransactionsWatcherService(
                     }
                 }
                 //Year
-                if (transaction.Date!!.after(reviewHelper.yearStart)
-                    && transaction.Date!!.before(reviewHelper.yearEnd)
+                if (transaction.Date!! > reviewHelper.yearStart!!
+                    && transaction.Date!! < reviewHelper.yearEnd!!
                 ) {
                     if (positiveAmount) {
                         accessor.updateYearlyIncome {
@@ -245,8 +242,8 @@ class TransactionsWatcherService(
         }
         var balance = budget.balance
         val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
-        if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart > budget.lastUpdate || budgetTypeHelper.dateEnd <= budget.lastUpdate) {
-            balance = BudgetBalanceHelper.getBudgetBalance(budget, database, Date())
+        if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart > budget.lastUpdate!! || budgetTypeHelper.dateEnd <= budget.lastUpdate!!) {
+            balance = BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
         }
         val currency = database.currencyDao[transaction.Account!!.currencyId]!!
         var rate = BigDecimal.ONE
@@ -279,7 +276,7 @@ class TransactionsWatcherService(
         }
         if (budget.balance == null || budget.balance!!.compareTo(balance) != 0) {
             budget.balance = balance
-            budget.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
+            budget.lastUpdate = currentLocalDateTime()
             database.budgetDao.update(budget)
         }
     }

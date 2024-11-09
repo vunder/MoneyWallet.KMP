@@ -11,6 +11,8 @@ import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.LargeValueFormatter
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.views.CurrencyValueFormatter
@@ -56,7 +58,7 @@ fun ReportLineChartView(
         update = { lineChart ->
             lineChart.clear()
             if (list.isNotEmpty()) {
-                val entries = list.map { Entry(it.Date.time.toFloat(), it.Value.toFloat()) }
+                val entries = list.map { Entry(it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds().toFloat(), it.Value.toFloat()) }
                 val lineDataSet = LineDataSet(entries, title)
                 lineDataSet.color = Color.rgb(107, 212, 224)
                 val lineData = LineData(lineDataSet)

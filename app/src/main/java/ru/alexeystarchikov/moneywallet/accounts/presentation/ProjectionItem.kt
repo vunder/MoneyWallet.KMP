@@ -27,11 +27,10 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
-import java.time.LocalDate
-import java.util.Date
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -248,10 +247,9 @@ private fun PreviewProjectionItem() {
                 memo = "Some new clothes",
                 date = TransactionDate(
                     year = 2022,
-                    dayMonth = LocalDate.now(),
                     dateText = "15.10",
                     timeText = "15:23",
-                    value = Date()
+                    value = currentLocalDateTime()
                 ),
                 hasLocation = true,
                 hasImages = true,

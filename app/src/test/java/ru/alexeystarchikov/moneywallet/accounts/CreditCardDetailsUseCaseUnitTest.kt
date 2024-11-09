@@ -10,9 +10,11 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.junit.jupiter.api.BeforeEach
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import org.junit.Rule
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -24,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Calendar
-import java.util.Date
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -87,14 +88,16 @@ class CreditCardDetailsUseCaseUnitTest {
             set(2022, 10, 15)
         }
         every { timeServiceMock.getCurrent() } returns calendar
+        every { timeServiceMock.getLocalDate() } returns LocalDate(2022, 11, 15)
+        every { timeServiceMock.getLocalDateTime() } returns LocalDateTime(2022, 11, 15, 0, 0)
         every {
             daoMock.getBalanceBeforeDate(
                 any<UUID>(),
-                any<Date>()
+                any<LocalDateTime>()
             )
         } returns flowOf(BigDecimal.valueOf(-10_000))
         every {
-            daoMock.getIncomesBetween(any<UUID>(), any<Date>(), any<Date>())
+            daoMock.getIncomesBetween(any<UUID>(), any<LocalDateTime>(), any<LocalDateTime>())
         } returns BigDecimal.valueOf(+5_700)
         account.additionalInfo = Account.GRACE_PERIOD + "=30&" + Account.GRACE_PERIOD_DAY + "=3"
 

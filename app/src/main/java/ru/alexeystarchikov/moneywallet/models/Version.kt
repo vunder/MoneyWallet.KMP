@@ -4,24 +4,24 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
-import java.util.*
+import kotlinx.datetime.LocalDateTime
 
 @Entity(tableName = "Version")
 @TypeConverters(DateTypeConverter::class)
 data class Version(
-        @PrimaryKey(autoGenerate = true)
-        @ColumnInfo(name = "VersionID")
-        var id: Int = 0,
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = "VersionID")
+    val id: Int = 0,
 
-        @ColumnInfo(name = "Date")
-        var date: Date,
+    @ColumnInfo(name = "Date")
+    val date: LocalDateTime,
 
-        @ColumnInfo(name = "VersionMajor")
-        var versionMajor: Int = 0,
+    @ColumnInfo(name = "VersionMajor")
+    val versionMajor: Int = 0,
 
-        @ColumnInfo(name = "VersionMinor")
-        var versionMinor: Int = 0,
+    @ColumnInfo(name = "VersionMinor")
+    val versionMinor: Int = 0,
 
-        @ColumnInfo(name = "AndroidVersion")
-        var androidVersion: Int = 0
+    @ColumnInfo(name = "AndroidVersion")
+    val androidVersion: Int = 0
 )

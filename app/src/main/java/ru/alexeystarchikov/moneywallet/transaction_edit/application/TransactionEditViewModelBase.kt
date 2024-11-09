@@ -19,6 +19,11 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toJavaLocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -30,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
@@ -48,13 +54,8 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.isNotEmpty
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.util.Date
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -76,7 +77,7 @@ abstract class TransactionEditViewModelBase(
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
-    protected val _date = savedStateHandle.getStateFlow("date", LocalDateTime.now())
+    protected val _date = savedStateHandle.getStateFlow("date", currentLocalDateTime().toString())
     private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
     private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     protected val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
@@ -134,14 +135,14 @@ abstract class TransactionEditViewModelBase(
 
     val hasChanges = _hasChanges
 
-    val date = _date
+    val date = _date.map { LocalDateTime.parse(it) }
         .map {
+            val d = it.toJavaLocalDateTime()
             TransactionDate(
                 year = null,
-                dayMonth = it.toLocalDate(),
-                dateText = _dateFormat.format(it),
-                timeText = _timeFormat.format(it),
-                value = Date.from(it.atZone(ZoneId.systemDefault()).toInstant())
+                dateText = _dateFormat.format(d),
+                timeText = _timeFormat.format(d),
+                value = it
             )
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, TransactionDate.Unknown)
@@ -229,14 +230,12 @@ abstract class TransactionEditViewModelBase(
     fun discardChanges() = savedStateHandle.set("changed", false)
 
     fun setDate(value: LocalDate) {
-        savedStateHandle["date"] = value.atTime(_date.value.toLocalTime())
+        savedStateHandle["date"] = value.atTime(LocalDateTime.parse(_date.value).time).toString()
         changed()
     }
 
     fun setTime(value: LocalTime) {
-        val date = _date.value
-        savedStateHandle["date"] =
-            date.toLocalDate().atTime(value.withSecond(date.second).withNano(date.nano))
+        savedStateHandle["date"] = LocalDateTime.parse(_date.value).date.atTime(value).toString()
         changed()
     }
 

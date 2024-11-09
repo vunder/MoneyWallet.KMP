@@ -51,7 +51,7 @@ class ShortcutsProviderImpl @Inject constructor(
                     )
                 }
         } else {
-            TODO("VERSION.SDK_INT < N_MR1")
+            emptyList()
         }
 
     override fun getById(id: String): ShortcutsInfo? =

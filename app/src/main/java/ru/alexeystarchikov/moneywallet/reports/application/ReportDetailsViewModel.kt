@@ -29,10 +29,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format
+import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.domain.AvailableViews
@@ -43,12 +47,6 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.YearMonth
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -158,37 +156,20 @@ class ReportDetailsViewModel @Inject constructor(
             .flatMapLatest { list ->
                 flow {
                     val result = CoroutineScope(Dispatchers.IO).async {
-                        val dateFormat = SimpleDateFormat(
-                            preferenceAccessor.dateFormat,
-                            Locale.getDefault()
-                        )
-                        val timeFormat = SimpleDateFormat(
-                            preferenceAccessor.timeFormat,
-                            Locale.getDefault()
-                        )
-                        val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-                        val timeProvider: ((Date) -> String) =
+                        val dateFormat = LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
+                        val timeFormat = LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
+                        val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+                        val timeProvider: ((LocalDateTime) -> String) =
                             if (preferenceAccessor.showTime) { date ->
                                 timeFormat.format(date)
                             } else { _ -> "" }
-                        val currentYear = YearMonth.now().year
-                        val yearProvider: ((LocalDate) -> Int?) = {
+                        val currentYear = currentLocalDateTime().year
+                        val yearProvider: ((LocalDateTime) -> Int?) = {
                             val yearValue = it.year
                             if (yearValue != currentYear)
                                 yearValue
                             else
                                 null
-                        }
-                        val dayMonthProvider: ((Date) -> LocalDate) = {
-                            val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                                time = it
-                            }
-
-                            LocalDate.of(
-                                calendar[Calendar.YEAR],
-                                calendar[Calendar.MONTH] + 1,
-                                calendar[Calendar.DAY_OF_MONTH]
-                            )
                         }
 
                         val fields = preferenceAccessor.transactionTemplateFields
@@ -200,7 +181,6 @@ class ReportDetailsViewModel @Inject constructor(
                         list.map {
                             TransactionUiModel.DataUiModel.from(
                                 it,
-                                dayMonthProvider,
                                 yearProvider,
                                 dateProvider,
                                 timeProvider,
@@ -213,9 +193,9 @@ class ReportDetailsViewModel @Inject constructor(
                             .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
                                 if (preferenceAccessor.groupTransactions
                                     && after != null
-                                    && before?.date?.dayMonth != after.date.dayMonth
+                                    && before?.date?.value?.dayOfMonth != after.date.value.dayOfMonth
                                 )
-                                    TransactionUiModel.SeparatorUiModel(after.date.dayMonth.toString())
+                                    TransactionUiModel.SeparatorUiModel(after.date.value.dayOfMonth.toString())
                                 else
                                     null
                             }

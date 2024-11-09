@@ -6,23 +6,22 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.toJavaLocalDate
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.ZoneId
-import java.util.Date
 
 class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
-    operator fun invoke(month: YearMonth): Flow<Map<LocalDate, ImmutableList<Int>>> {
-        val startDate = Date.from(
-            month.atDay(1).minusDays(6).atStartOfDay().atZone(ZoneId.systemDefault()).toInstant()
-        )
-        val endDate = Date.from(
-            month.atDay(month.lengthOfMonth()).plusDays(6).atStartOfDay()
-                .atZone(ZoneId.systemDefault()).toInstant()
-        )
+    operator fun invoke(month: LocalDate): Flow<Map<java.time.LocalDate, ImmutableList<Int>>> {
+        val startDate = LocalDate(month.year, month.month, 1).minus(6, DateTimeUnit.DAY)
+            .atTime(0,0)
+        val endDate = LocalDate(month.year, month.month, month.daysInMonth())
+            .atTime(0,0)
         Log.d("Calendar", "startDate=$startDate")
         Log.d("Calendar", "endDate=$endDate")
 
@@ -39,16 +38,9 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
             database.transactionDao.getTransactionsFlow(transactionQuery),
             database.scheduledTransactionDao.getScheduleFlow(scheduledTransactionQuery)
         ) { transactions, schedules ->
-            val info = mutableMapOf<LocalDate, ImmutableList<Int>>()
-            val sg = schedules.groupBy {
-                it.nextPayDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
-                    .atStartOfDay()
-                    .toLocalDate()
-            }
-            val tg = transactions.groupBy {
-                it.date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().atStartOfDay()
-                    .toLocalDate()
-            }
+            val info = mutableMapOf<java.time.LocalDate, ImmutableList<Int>>()
+            val sg = schedules.groupBy { it.nextPayDate.date.toJavaLocalDate() }
+            val tg = transactions.groupBy { it.date.date.toJavaLocalDate() }
             (sg.keys + tg.keys).forEach {
                 val sl = sg[it]?.map { x -> x.date to 0 } ?: emptyList()
                 val tl = tg[it]?.map { x ->

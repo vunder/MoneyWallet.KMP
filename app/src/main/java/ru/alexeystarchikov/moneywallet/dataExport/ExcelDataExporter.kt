@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dataExport
 import androidx.collection.mutableObjectListOf
 import androidx.core.database.getStringOrNull
 import kotlinx.coroutines.Job
+import kotlinx.datetime.LocalDateTime
 import org.apache.poi.hssf.usermodel.HSSFWorkbook
 import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.ss.usermodel.Sheet
@@ -11,9 +12,9 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.io.OutputStream
-import java.util.Date
 import java.util.UUID
 
 class ExcelDataExporter(
@@ -26,8 +27,8 @@ class ExcelDataExporter(
     private val receiverNames: MutableMap<UUID, String> = HashMap()
 
     override fun exportAllAccounts(
-        startDate: Date,
-        endDate: Date,
+        startDate: LocalDateTime,
+        endDate: LocalDateTime,
         outputStream: OutputStream,
         job: Job
     ) {
@@ -83,8 +84,8 @@ class ExcelDataExporter(
     }
 
     override fun exportSingleAccount(
-        startDate: Date,
-        endDate: Date,
+        startDate: LocalDateTime,
+        endDate: LocalDateTime,
         accountId: UUID,
         outputStream: OutputStream,
         job: Job
@@ -162,9 +163,9 @@ class ExcelDataExporter(
 
                         ExportField.Date -> {
                             // Putting date/time without formatting
-                            val date =
-                                DateTypeConverter.toDate(cursor.getString(cursor.getColumnIndex("Date")))
-                            cell.setCellValue(date)
+                            val date = DateTypeConverter.toDate(cursor.getString(cursor.getColumnIndex("Date")))
+                            val javaDate = date.toDate()
+                            cell.setCellValue(javaDate)
                             cell.cellStyle = dateCellStyle
                         }
 

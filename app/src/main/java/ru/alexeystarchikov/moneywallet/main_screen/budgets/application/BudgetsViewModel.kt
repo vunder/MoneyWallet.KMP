@@ -10,13 +10,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.datetime.atTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
@@ -24,8 +26,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.math.BigDecimal
 import java.math.MathContext
 import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -39,7 +39,7 @@ class BudgetsViewModel @Inject constructor(
         database.budgetRepo.all,
         database.currencyRepo.mainCurrency
     ) { budgets, currency ->
-        val today = Calendar.getInstance(Locale.getDefault()).apply { resetTime() }.time
+        val today = currentLocalDateTime().date.atTime(0, 0)
         budgets.map { budget ->
             val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
             // Updating if
@@ -68,7 +68,7 @@ class BudgetsViewModel @Inject constructor(
                 }
             }
             val text =
-                "${dateFormat.format(helper.dateStart)} - ${dateFormat.format(helper.budgetDateEnd)}"
+                "${dateFormat.format(helper.dateStart.toDate())} - ${dateFormat.format(helper.budgetDateEnd.toDate())}"
             val progress =
                 if (budget.balance != null && budget.limit.compareTo(BigDecimal.ZERO) != 0) {
                     budget.balance!!
@@ -132,11 +132,10 @@ class BudgetsViewModel @Inject constructor(
 
     private fun updateBalance(budget: Budget): Boolean {
         val balance =
-            BudgetBalanceHelper.getBudgetBalance(budget, database, Date())
+            BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
         if (balance != budget.balance) {
             budget.balance = balance
-            budget.lastUpdate =
-                Calendar.getInstance(Locale.getDefault()).time
+            budget.lastUpdate = currentLocalDateTime()
             database.budgetDao.update(budget)
             return true
         }

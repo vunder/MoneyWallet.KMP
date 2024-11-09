@@ -3,14 +3,25 @@ package ru.alexeystarchikov.moneywallet.reports
 import android.content.SharedPreferences
 import io.mockk.every
 import io.mockk.mockk
-import org.junit.jupiter.api.*
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.char
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.Assumptions
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
-import java.text.DateFormat
-import java.util.*
 
 class ReportConfigurationUnitTest {
     private lateinit var mPreferences: SharedPreferences
     private lateinit var mConfiguration: ReportConfiguration
+    private val sdf = LocalDateTime.Format {
+        dayOfMonth()
+        char('/')
+        monthNumber()
+        char('/')
+        year()
+    }
 
     @BeforeEach
     fun setup() {
@@ -84,19 +95,18 @@ class ReportConfigurationUnitTest {
         every {
             mPreferences.getString(ReportConfiguration.DateRangeEndName, any<String>())
         } returns "2018-02-16T23:59:59.999"
-        val dates = Array(2) { Date() }
+        val dates = Array(2) { currentLocalDateTime() }
         mConfiguration.getDateRange(dates, ReportDateRange.Months3)
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar[2017, 3] = 23
-        val dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT)
+        var calendar = LocalDateTime(2017, 4, 23, 0, 0)
+        val dateFormat = LocalDateTime.Formats.ISO
         Assertions.assertEquals(
-            dateFormat.format(calendar.time),
+            dateFormat.format(calendar),
             dateFormat.format(dates[0]),
             "Start date is incorrect"
         )
-        calendar[2018, 1] = 16
+        calendar = LocalDateTime(2018, 2, 16, 23, 59, 59, 999_000_000)
         Assertions.assertEquals(
-            dateFormat.format(calendar.time),
+            dateFormat.format(calendar),
             dateFormat.format(dates[1]),
             "End date is incorrect"
         )

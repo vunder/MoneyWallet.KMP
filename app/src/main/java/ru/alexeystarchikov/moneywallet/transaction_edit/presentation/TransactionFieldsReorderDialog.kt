@@ -39,6 +39,7 @@ import org.burnoutcrew.reorderable.rememberReorderableLazyListState
 import org.burnoutcrew.reorderable.reorderable
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
@@ -50,7 +51,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ReceiverComponent
 import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.UseLocationComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.time.LocalDate
 import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -139,10 +139,9 @@ private fun ItemContent(modifier: Modifier = Modifier, item: String) {
                 mutableStateOf(
                     TransactionDate(
                         null,
-                        LocalDate.now(),
                         dateText = DateFormat.getDateFormat(localContext).format(Date()),
                         timeText = DateFormat.getTimeFormat(localContext).format(Date()),
-                        Date()
+                        currentLocalDateTime()
                     )
                 )
             }

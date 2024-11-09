@@ -19,6 +19,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.format
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
@@ -29,17 +36,15 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.text.SimpleDateFormat
-import java.time.LocalDate
 import java.time.YearMonth
-import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -65,11 +70,10 @@ class AccountProjectionViewModel @Inject constructor(
             .distinctUntilChanged()
     ) { schedules, months ->
 
-        val maxDate = Calendar.getInstance(Locale.getDefault()).apply {
-            resetTime()
-            set(Calendar.DATE, 1)
-            add(Calendar.MONTH, months)
-        }.time
+        val today = currentLocalDateTime().date
+        val maxDate =
+            kotlinx.datetime.LocalDate(today.year, today.month, 1).plus(1, DateTimeUnit.MONTH)
+                .atTime(0, 0, 0)
         val list = mutableListOf<ScheduleDetails>()
         for (schedule in schedules) {
             val item = schedule.copy(transaction = schedule.transaction.copy())
@@ -102,7 +106,7 @@ class AccountProjectionViewModel @Inject constructor(
 
     private val _accountBalance = _accountIdFlow.flatMapLatest {
         database.accountDao.getBalanceBeforeDate(
-            it, Calendar.getInstance(Locale.getDefault()).apply { resetTime() }.time
+            it, currentLocalDateTime().date.atTime(0, 0, 0)
         )
     }
 
@@ -128,42 +132,24 @@ class AccountProjectionViewModel @Inject constructor(
                 )
             }
             val groups = data.groupBy {
-                Calendar.getInstance().apply {
-                    time = it.date
-                    resetTime()
-                    set(Calendar.DATE, 1)
-                }.time
+                it.date.date.minus(it.date.date.dayOfMonth - 1, DateTimeUnit.DAY)
             }
             var balance = accountBalance
 
-            val dateFormat = SimpleDateFormat(
-                transactionPreferenceAccessor.dateFormat,
-                Locale.getDefault()
-            )
-            val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
-            val dateProvider: ((Date) -> String) = { dateFormat.format(it) }
-            val timeProvider: ((Date) -> String) =
+            val dateFormat = LocalDateTime.Format { byUnicodePattern(transactionPreferenceAccessor.dateFormat) }
+            val timeFormat = LocalDateTime.Format { byUnicodePattern(transactionPreferenceAccessor.timeFormat) }
+            val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+            val timeProvider: ((LocalDateTime) -> String) =
                 if (transactionPreferenceAccessor.showTime) { date ->
                     timeFormat.format(date)
                 } else { _ -> "" }
             val currentYear = YearMonth.now().year
-            val yearProvider: ((LocalDate) -> Int?) = {
+            val yearProvider: ((LocalDateTime) -> Int?) = {
                 val yearValue = it.year
                 if (yearValue != currentYear)
                     yearValue
                 else
                     null
-            }
-            val dayMonthProvider: ((Date) -> LocalDate) = {
-                val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-                    time = it
-                }
-
-                LocalDate.of(
-                    calendar[Calendar.YEAR],
-                    calendar[Calendar.MONTH] + 1,
-                    calendar[Calendar.DAY_OF_MONTH]
-                )
             }
             val dateFormatter = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
             val fields = transactionPreferenceAccessor.transactionTemplateFields
@@ -177,17 +163,15 @@ class AccountProjectionViewModel @Inject constructor(
                 balance += amount
 
                 ProjectionModel.ProjectionHeader(
-                    dateFormatter.format(it.key),
+                    dateFormatter.format(it.key.toDate()),
                     currency.amountToText(amount),
                     currency.amountToText(balance)
                 ) to it.value
                     .map { item ->
-                        val dayMonth = dayMonthProvider(item.date)
                         TransactionUiModel.DataUiModel(
                             id = UUID.randomUUID(),
                             date = TransactionDate(
-                                year = yearProvider(dayMonth),
-                                dayMonth = dayMonth,
+                                year = yearProvider(item.date),
                                 dateText = dateProvider(item.date),
                                 timeText = timeProvider(item.date),
                                 value = item.date

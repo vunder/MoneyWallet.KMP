@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.domain
 
-import java.util.Date
+import kotlinx.datetime.LocalDateTime
 
 interface MemoProcessor {
-    fun processTemplates(input: String?, date: Date): String?
+    fun processTemplates(input: String?, date: LocalDateTime): String?
 }

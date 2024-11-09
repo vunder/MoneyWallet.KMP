@@ -22,6 +22,7 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Budget
@@ -35,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import java.math.BigDecimal
 import java.text.DateFormatSymbols
 import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -398,8 +398,8 @@ class BudgetEditViewModel @Inject constructor(
         processTags(budget.id)
 
         if (needsUpdate) {
-            budget.balance = BudgetBalanceHelper.getBudgetBalance(budget, database, Date())
-            budget.lastUpdate = Calendar.getInstance(Locale.getDefault()).time
+            budget.balance = BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
+            budget.lastUpdate = currentLocalDateTime()
             database.budgetDao.update(budget)
         }
         GlobalBus.post(DataChangeNotification("Budget", budget))

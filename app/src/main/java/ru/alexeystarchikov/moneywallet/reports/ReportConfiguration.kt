@@ -3,14 +3,17 @@ package ru.alexeystarchikov.moneywallet.reports
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import androidx.core.content.edit
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import ru.alexeystarchikov.moneywallet.reports.useCases.backToMonth
-import ru.alexeystarchikov.moneywallet.helpers.*
 import java.text.ParseException
 import java.text.SimpleDateFormat
-import java.time.YearMonth
+import java.time.format.DateTimeParseException
 import java.util.*
 
 class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferenceChangeListener {
@@ -83,7 +86,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         return getDateRange(defaultRange) == ReportDateRange.AllTheTime
     }
 
-    fun getDateRange(dates: Array<Date>, defaultRange: ReportDateRange) {
+    fun getDateRange(dates: Array<LocalDateTime>, defaultRange: ReportDateRange) {
         val range = getDateRange(defaultRange)
         if (range == ReportDateRange.Custom
             && preferences.contains(DateRangeStartName)
@@ -92,7 +95,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
             try {
                 dates[0] = parseDate(preferences.getString(DateRangeStartName, ""))
                 dates[1] = parseDate(preferences.getString(DateRangeEndName, ""))
-            } catch (e: ParseException) {
+            } catch (e: java.time.format.DateTimeParseException) {
                 val properties = mutableMapOf(
                     "Source" to "ReportConfiguration.getDateRange_Custom",
                     "defaultRange" to defaultRange.toString(),
@@ -110,14 +113,18 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     private val fullPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS"
 
     @Throws(ParseException::class)
-    private fun parseDate(dateValue: String?): Date {
+    private fun parseDate(dateValue: String?): LocalDateTime {
         if (dateValue.isNullOrBlank()) {
-            return Calendar.getInstance(Locale.getDefault()).time
+            return currentLocalDateTime()
         }
         val shortPattern = "yyyy-MM-dd'T'HH:mm:ss"
         return if (dateValue.length + 2 == shortPattern.length) {
-            SimpleDateFormat(shortPattern, Locale.getDefault()).parse(dateValue)!!
-        } else SimpleDateFormat(fullPattern, Locale.getDefault()).parse(dateValue)!!
+            Instant.fromEpochMilliseconds(
+                SimpleDateFormat(shortPattern, Locale.getDefault()).parse(dateValue)!!.time
+            ).toLocalDateTime(TimeZone.currentSystemDefault())
+        } else Instant.fromEpochMilliseconds(
+            SimpleDateFormat(fullPattern, Locale.getDefault()).parse(dateValue)!!.time
+        ).toLocalDateTime(TimeZone.currentSystemDefault())
     }
 
     fun setDateRange(value: ReportDateRange, defaultValue: ReportDateRange) {
@@ -133,7 +140,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         editor.apply()
     }
 
-    fun setDates(value: Array<Date>) {
+    fun setDates(value: Array<LocalDateTime>) {
         if (value.size == 2) {
             preferences.edit()
                 .putString(
@@ -276,10 +283,10 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     }
 
     var yearStartMonth
-        get() = YearMonth.now().backToMonth(preferences.getInt(YearStartMonthName, 1))
+        get() = currentLocalDateTime().date.backToMonth(preferences.getInt(YearStartMonthName, 1))
         set(value) {
             preferences.edit {
-                putInt(YearStartMonthName, value.monthValue)
+                putInt(YearStartMonthName, value.monthNumber)
             }
         }
 

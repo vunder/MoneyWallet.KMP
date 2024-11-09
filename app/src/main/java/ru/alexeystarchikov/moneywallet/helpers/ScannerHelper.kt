@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.R
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Locale
 import java.util.StringTokenizer
 
@@ -13,7 +15,7 @@ fun String.parseReceipt(): ReceiptInfo {
 
     val tokens = StringTokenizer(this, "&")
     val result =
-        ReceiptInfo.Success(qr = this, date = Calendar.getInstance(Locale.getDefault()).time)
+        ReceiptInfo.Success(qr = this, date = currentLocalDateTime())
     val locale = Locale.getDefault()
     while (tokens.hasMoreTokens()) {
         val tokenPairs = StringTokenizer(tokens.nextToken(), "=")
@@ -34,7 +36,8 @@ fun String.parseReceipt(): ReceiptInfo {
                     val pattern = "yyyyMMdd'T'HHmm"
                     SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))
                         ?.let {
-                            result.date = it
+                            result.date = Instant.fromEpochMilliseconds(it.time)
+                                .toLocalDateTime(TimeZone.currentSystemDefault())
                         } ?: run {
                         return ReceiptInfo.Error(R.string.qrcode_error_no_date, this)
                     }

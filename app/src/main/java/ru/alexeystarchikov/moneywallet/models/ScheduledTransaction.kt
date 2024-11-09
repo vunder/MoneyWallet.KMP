@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
-import java.util.*
+import java.util.UUID
 
 @Entity(
     tableName = "ScheduledTransaction",
@@ -33,7 +39,7 @@ data class ScheduledTransaction(
     var receiverId: UUID? = null,
 
     @ColumnInfo(name = "Date")
-    var date: Date = Calendar.getInstance(Locale.getDefault()).time,
+    var date: LocalDateTime = currentLocalDateTime(),
 
     @ColumnInfo(name = "AccountAccountID")
     var accountId: UUID = emptyGuid(),
@@ -72,7 +78,7 @@ data class ScheduledTransaction(
     var repeatCount: Int? = null,
 
     @ColumnInfo(name = "NextPayDate")
-    var nextPayDate: Date = date,
+    var nextPayDate: LocalDateTime = date,
 
     @ColumnInfo(name = "PayedCount")
     var payedCount: Int = 0,

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleExecutionDialog
@@ -49,7 +50,6 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.Date
 import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -65,7 +65,7 @@ fun ScheduleContent(
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (UUID) -> Unit,
     skipSchedule: (UUID) -> Unit,
-    postponeSchedule: (UUID, Date) -> Unit,
+    postponeSchedule: (UUID, LocalDateTime) -> Unit,
     deleteSchedule: (UUID) -> Unit
 ) {
     var noAccountsDialog by remember { mutableStateOf(false) }
@@ -106,7 +106,7 @@ fun ScheduleContent(
             date = schedulePostponeConfirmation.date.value,
             onDismiss = { schedulePostponeConfirmation = ScheduleUiModel.EMPTY },
             onConfirm = {
-                if (it.before(schedulePostponeConfirmation.date.value)) {
+                if (it < schedulePostponeConfirmation.date.value) {
                     schedulePostponeError = true
                 } else {
                     postponeSchedule(schedulePostponeConfirmation.id, it)

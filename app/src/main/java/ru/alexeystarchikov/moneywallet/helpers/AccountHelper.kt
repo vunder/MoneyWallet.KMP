@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
 import java.util.*
@@ -31,7 +32,7 @@ object AccountHelper {
                 valueToken as T
             }
 
-            is Date? -> {
+            is LocalDateTime? -> {
                 val stringText = valueToken.toString().replace("%20", " ").replace("%3A", ":")
                 DateTypeConverter.toDate(stringText) as T
             }
@@ -86,7 +87,7 @@ object AccountHelper {
     private fun <T> getStringValue(value: T?): String =
         when (value) {
             is BigDecimal -> value.toDouble().toString()
-            is Date -> DateTypeConverter.toString(value)
+            is LocalDateTime -> DateTypeConverter.toString(value)
             is String -> value
             else -> value.toString()
         }

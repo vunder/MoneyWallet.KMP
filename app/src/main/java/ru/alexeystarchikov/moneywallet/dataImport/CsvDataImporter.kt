@@ -2,7 +2,12 @@ package ru.alexeystarchikov.moneywallet.dataImport
 
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.Job
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -13,9 +18,7 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import java.io.InputStream
 import java.math.BigDecimal
-import java.text.ParseException
 import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
@@ -39,7 +42,7 @@ class CsvDataImporter {
             if (account.startBalance > BigDecimal.ZERO) {
                 database.transactionDao.add(
                     Transaction(
-                        date = Date(),
+                        date = currentLocalDateTime(),
                         accountId = account.existingAccount.id,
                         isConfirmed = true,
                         memo = "Initial balance"
@@ -317,13 +320,12 @@ class CsvDataImporter {
         return receiver.id
     }
 
-    private fun resolveDate(value: String?): Date? {
+    private fun resolveDate(value: String?): LocalDateTime? {
         if (value.isNullOrBlank())
             return null
-
         return try {
-            SimpleDateFormat.getDateTimeInstance().parse(value)
-        } catch (ex: ParseException) {
+            LocalDateTime.parse(value)
+        } catch (ex: IllegalArgumentException) {
             try {
                 if (!::dateFormat.isInitialized) {
                     dateFormat = if (value.split(' ').firstOrNull()?.length == 8)
@@ -331,8 +333,9 @@ class CsvDataImporter {
                     else
                         defFormatterLongYear
                 }
-                dateFormat.parse(value)
-            } catch (ex: ParseException) {
+                val parsedDate = dateFormat.parse(value)
+                Instant.fromEpochMilliseconds(parsedDate.time).toLocalDateTime(TimeZone.currentSystemDefault())
+            } catch (ex: IllegalArgumentException) {
                 null
             }
         }

@@ -28,15 +28,16 @@ import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
-import java.time.LocalTime
-import java.time.ZoneId
-import java.util.Calendar
-import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
@@ -117,16 +118,16 @@ fun TransactionEditParametersScreen(
 
     var requestDate by remember { mutableStateOf(false) }
     if (requestDate) {
-        val dateState = rememberDatePickerState(initialSelectedDateMillis = date.value.value.time)
+        val dateState = rememberDatePickerState(initialSelectedDateMillis = date.value.value.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds())
         DatePickerDialog(
             onDismissRequest = { requestDate = false },
             confirmButton = {
                 TextButton(
                     onClick = {
                         requestDate = false
-                        viewModel.setDate(
-                            Date(dateState.selectedDateMillis ?: 0).toInstant()
-                                .atZone(ZoneId.systemDefault()).toLocalDate()
+                        viewModel.setDate(Instant.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .date
                         )
                     },
                     enabled = dateState.selectedDateMillis != null
@@ -146,10 +147,10 @@ fun TransactionEditParametersScreen(
 
     var requestTime by remember { mutableStateOf(false) }
     if (requestTime) {
-        val calendar = Calendar.getInstance().apply { time = date.value.value }
+        val calendar = date.value.value
         val timeState = rememberTimePickerState(
-            initialHour = calendar[Calendar.HOUR_OF_DAY],
-            initialMinute = calendar[Calendar.MINUTE],
+            initialHour = calendar.hour,
+            initialMinute = calendar.minute,
         )
         AlertDialog(
 //            title = {},
@@ -159,7 +160,7 @@ fun TransactionEditParametersScreen(
                 TextButton(
                     onClick = {
                         requestTime = false
-                        viewModel.setTime(LocalTime.of(timeState.hour, timeState.minute))
+                        viewModel.setTime(LocalTime(timeState.hour, timeState.minute))
                     }
                 ) {
                     Text(stringResource(id = R.string.dialog_ok))

@@ -1,10 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
 import kotlinx.coroutines.Job
+import kotlinx.datetime.LocalDateTime
 import java.io.OutputStream
-import java.util.*
+import java.util.UUID
 
 interface DataExporter {
-    fun exportAllAccounts(startDate: Date, endDate: Date, outputStream: OutputStream, job: Job)
-    fun exportSingleAccount(startDate: Date, endDate: Date, accountId: UUID, outputStream: OutputStream, job: Job)
+    fun exportAllAccounts(startDate: LocalDateTime, endDate: LocalDateTime, outputStream: OutputStream, job: Job)
+    fun exportSingleAccount(startDate: LocalDateTime, endDate: LocalDateTime, accountId: UUID, outputStream: OutputStream, job: Job)
 }

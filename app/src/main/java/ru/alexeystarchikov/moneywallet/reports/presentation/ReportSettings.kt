@@ -19,7 +19,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
@@ -55,10 +58,6 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportSe
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportSplitCategoriesSettingsValue
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportSplitProjectsSettingsValue
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportTagsSettingsValue
-import ru.alexeystarchikov.moneywallet.reports.useCases.toDateAtEndOfDay
-import ru.alexeystarchikov.moneywallet.reports.useCases.toDateWithoutTime
-import ru.alexeystarchikov.moneywallet.models.Currency
-import java.time.ZoneId
 
 @Composable
 fun ReportSettingsScreen(
@@ -141,8 +140,8 @@ fun ReportSettingsScreen(
         val dateRange by viewModel.dateRange.collectAsState()
         DatesSelectDialog(
             dateRange = dateRange,
-            startDate = dates[0].toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
-            endDate = dates[1].toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
+            startDate = dates[0].date,
+            endDate = dates[1].date,
             onDismiss = { openDatesDialog = false },
             onConfirm = { (range, startDate, endDate) ->
                 openDatesDialog = false
@@ -150,8 +149,8 @@ fun ReportSettingsScreen(
                 if (range == ReportDateRange.Custom) {
                     viewModel.setDates(
                         arrayOf(
-                            startDate.toDateWithoutTime(),
-                            endDate.toDateAtEndOfDay()
+                            startDate.atTime(0,0),
+                            endDate.atEndOfDay()
                         )
                     )
                 }

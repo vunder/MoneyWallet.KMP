@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
-import java.util.Date
+import kotlinx.datetime.LocalDateTime
 
 interface DateFormatUseCase {
-    operator fun invoke(date: Date): FormattedDate
+    operator fun invoke(date: LocalDateTime): FormattedDate
 }

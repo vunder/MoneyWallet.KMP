@@ -40,21 +40,28 @@ import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.DayPosition
 import com.kizitonwose.calendar.core.daysOfWeek
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.time.DayOfWeek
-import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun SchedulePostponeDialog(date: Date, onDismiss: () -> Unit, onConfirm: (Date) -> Unit) {
+fun SchedulePostponeDialog(
+    date: LocalDateTime,
+    onDismiss: () -> Unit,
+    onConfirm: (LocalDateTime) -> Unit
+) {
     var option by remember { mutableIntStateOf(0) }
     val sourceDate = remember { date }
-    var calendarDate by remember { mutableStateOf(LocalDate.now()) }
+    var calendarDate by remember { mutableStateOf(java.time.LocalDate.now()) }
 
     AlertDialog(
         properties = DialogProperties(dismissOnClickOutside = false),
@@ -161,18 +168,13 @@ fun SchedulePostponeDialog(date: Date, onDismiss: () -> Unit, onConfirm: (Date) 
         },
         confirmButton = {
             TextButton(onClick = {
-                val calendar = Calendar.getInstance(Locale.getDefault()).apply { time = sourceDate }
-                when (option) {
-                    0 -> calendar.add(Calendar.DATE, 1)
-                    1 -> calendar.add(Calendar.DATE, 3)
-                    2 -> calendar.add(Calendar.DATE, 7)
-                    else -> {
-                        calendar[Calendar.YEAR] = calendarDate.year
-                        calendar[Calendar.MONTH] = calendarDate.monthValue - 1
-                        calendar[Calendar.DATE] = calendarDate.dayOfMonth
-                    }
+                val calendar = when (option) {
+                    0 -> sourceDate.date.plus(1, DateTimeUnit.DAY)
+                    1 -> sourceDate.date.plus(3, DateTimeUnit.DAY)
+                    2 -> sourceDate.date.plus(7, DateTimeUnit.DAY)
+                    else -> sourceDate.date.minus(1, DateTimeUnit.MONTH)
                 }
-                onConfirm(calendar.time)
+                onConfirm(calendar.atTime(sourceDate.time))
             }) {
                 Text(stringResource(id = R.string.dialog_ok))
             }
@@ -223,7 +225,7 @@ fun Day(day: CalendarDay, isSelected: Boolean, onClick: () -> Unit) {
 private fun PreviewSchedulePostponeDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         SchedulePostponeDialog(
-            date = Date(),
+            date = currentLocalDateTime(),
             onDismiss = {},
             onConfirm = {}
         )

@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
@@ -114,7 +115,7 @@ class DatabasePreferencesViewModel @Inject constructor(
     val lastFinishedWorkFlow = workDb.workDao.lastTaskWork(BackupWorker::class.java.name)
         .map { lastFinishedWork ->
             lastFinishedWork?.let {
-                SimpleDateFormat.getDateTimeInstance().format(it.startDate)
+                SimpleDateFormat.getDateTimeInstance().format(it.startDate.toDate())
             }
         }
 

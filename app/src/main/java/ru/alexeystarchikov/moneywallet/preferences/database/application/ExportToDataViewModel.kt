@@ -24,8 +24,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.reports.useCases.toDateAtEndOfDay
-import ru.alexeystarchikov.moneywallet.reports.useCases.toDateWithoutTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
@@ -34,6 +34,8 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapHelper
+import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -42,8 +44,6 @@ import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.ZoneId
 import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
@@ -100,19 +100,17 @@ class ExportToDataViewModel @Inject constructor(
 
     var startDate: LocalDate by savedStateHandle.saveable {
         val initial = if (database.transactionDao.noTransactions())
-            LocalDate.now()
+            currentLocalDateTime().date
         else
-            database.transactionDao.minDate()?.toInstant()?.atZone(ZoneId.systemDefault())
-                ?.toLocalDate() ?: LocalDate.now()
+            database.transactionDao.minDate()?.date ?: currentLocalDateTime().date
         mutableStateOf(initial)
     }
 
     var endDate: LocalDate by savedStateHandle.saveable {
         val initial = if (database.transactionDao.noTransactions())
-            LocalDate.now()
+            currentLocalDateTime().date
         else
-            database.transactionDao.maxDate()?.toInstant()?.atZone(ZoneId.systemDefault())
-                ?.toLocalDate() ?: LocalDate.now()
+            database.transactionDao.maxDate()?.date ?: currentLocalDateTime().date
         mutableStateOf(initial)
     }
 
@@ -216,15 +214,15 @@ class ExportToDataViewModel @Inject constructor(
                 FileOutputStream(File(exportFolder, filename)).use { outputStream ->
                     if (allAccounts)
                         exporter.exportAllAccounts(
-                            startDate.toDateWithoutTime(),
-                            endDate.toDateAtEndOfDay(),
+                            startDate.atTime(0, 0),
+                            endDate.atEndOfDay(),
                             outputStream,
                             job
                         )
                     else
                         exporter.exportSingleAccount(
-                            startDate.toDateWithoutTime(),
-                            endDate.toDateAtEndOfDay(),
+                            startDate.atTime(0, 0),
+                            endDate.atEndOfDay(),
                             account.id,
                             outputStream,
                             job
@@ -322,15 +320,15 @@ class ExportToDataViewModel @Inject constructor(
                 FileOutputStream(File(exportFolder, filename)).use { outputStream ->
                     if (allAccounts)
                         exporter.exportAllAccounts(
-                            startDate.toDateWithoutTime(),
-                            endDate.toDateAtEndOfDay(),
+                            startDate.atTime(0, 0),
+                            endDate.atEndOfDay(),
                             outputStream,
                             job
                         )
                     else
                         exporter.exportSingleAccount(
-                            startDate.toDateWithoutTime(),
-                            endDate.toDateAtEndOfDay(),
+                            startDate.atTime(0, 0),
+                            endDate.atEndOfDay(),
                             account.id,
                             outputStream,
                             job
