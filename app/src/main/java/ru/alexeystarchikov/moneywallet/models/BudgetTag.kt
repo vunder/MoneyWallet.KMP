@@ -3,18 +3,18 @@ package ru.alexeystarchikov.moneywallet.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.UUID
 
 @Entity(tableName = "BudgetTag")
 data class BudgetTag(
     @PrimaryKey
     @ColumnInfo(name = "Id")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "ParentBudgetId")
-    var budgetId: UUID,// = 0,
+    var budgetId: Uuid,// = 0,
 
     @ColumnInfo(name = "TagId")
-    var tagId: UUID// = 0
+    var tagId: Uuid// = 0
 ) : SyncModel()

@@ -262,15 +262,15 @@ class TransactionsWatcherService(
                 )
         } else {
             for (split in transaction.Splits!!) {
-                if (split.Category == null || !categories.contains(split.Category!!)) {
+                if (split.category == null || !categories.contains(split.category!!)) {
                     continue
                 }
-                if (projects.isNotEmpty() && !projects.contains(split.Project)) {
+                if (projects.isNotEmpty() && !projects.contains(split.project)) {
                     continue
                 }
                 balance =
-                    if (negative) balance!!.subtract(split.Amount!!.multiply(rate)) else balance!!.add(
-                        split.Amount!!.multiply(rate)
+                    if (negative) balance!!.subtract(split.amount!!.multiply(rate)) else balance!!.add(
+                        split.amount!!.multiply(rate)
                     )
             }
         }

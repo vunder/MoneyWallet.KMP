@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.models.Tag
-import java.util.UUID
 
 @ExperimentalCoroutinesApi
 class TagEditViewModelUnitTest {
@@ -91,7 +91,7 @@ class TagEditViewModelUnitTest {
 
     @Test
     fun shouldNotBeAbleToSaveWhenTagExists() {
-        val id = UUID.randomUUID()
+        val id = Uuid.randomUUID()
         every { tagDaoMock[id] } returns Tag(id, "Foo")
         every { tagDaoMock.hasTag("Boo") } returns true
 
@@ -102,7 +102,7 @@ class TagEditViewModelUnitTest {
 
     @Test
     fun shouldBeAbleToSaveWhenTagNotExists() {
-        val id = UUID.randomUUID()
+        val id = Uuid.randomUUID()
         every { tagDaoMock[id] } returns Tag(id, "Foo")
         every { tagDaoMock.hasTag("Boo") } returns false
 

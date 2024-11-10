@@ -8,12 +8,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
-import java.util.UUID
 
 @Composable
 fun BudgetsList(
@@ -48,7 +48,7 @@ fun PreviewBudgetList() {
             modifier = Modifier,
             budgets = (1..5).map {
                 BudgetUiModel(
-                    id = UUID.randomUUID(),
+                    id = Uuid.randomUUID(),
                     period = "november 2023",
                     name = "Fun",
                     percent = 0.48f,

@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
@@ -24,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
-import java.util.UUID
 
 @Composable
 fun AccountFieldComponent(
@@ -73,7 +73,7 @@ private fun PreviewAccountSelectComponent() {
     AppTheme {
         AccountFieldComponent(
             selectedAccount = AccountUiModel.GenericAccountUiModel(
-                id = UUID.randomUUID(),
+                id = Uuid.randomUUID(),
                 name = "My account",
                 type = AccountType.Cash,
                 balance = AccountBalance(BigDecimal(103.2), "$103.2")

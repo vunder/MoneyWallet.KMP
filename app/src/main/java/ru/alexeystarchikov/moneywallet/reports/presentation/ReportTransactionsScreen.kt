@@ -8,16 +8,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
-import java.util.UUID
 
 @Composable
 fun ReportTransactionsScreen(
     modifier: Modifier = Modifier,
     transactions: LazyPagingItems<TransactionUiModel>,
-    onClick: (UUID) -> Unit
+    onClick: (Uuid) -> Unit
 ) {
     LazyColumn(modifier = modifier.padding(horizontal = 8.dp)) {
         items(

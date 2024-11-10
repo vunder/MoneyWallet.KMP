@@ -5,10 +5,10 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.UUID
 
 @Entity(
     tableName = "CurrencyRate",
@@ -21,10 +21,10 @@ import java.util.UUID
 data class CurrencyRate(
     @PrimaryKey
     @ColumnInfo(name = "RateID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "ParentCurrencyCurrencyID")
-    var parentCurrencyId: UUID? = null,
+    var parentCurrencyId: Uuid? = null,
 
     @ColumnInfo(name = "Date")
     var date: LocalDateTime? = currentLocalDateTime(),

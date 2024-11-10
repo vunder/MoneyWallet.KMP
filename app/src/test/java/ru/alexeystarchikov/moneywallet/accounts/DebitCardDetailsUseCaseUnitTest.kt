@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.benasher44.uuid.Uuid
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -23,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.DebitCar
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DebitCardDetailsUseCaseUnitTest {
@@ -43,7 +43,7 @@ class DebitCardDetailsUseCaseUnitTest {
         Dispatchers.setMain(testDispatcher)
 
         daoMock = mockk<AccountDao>()
-        every { daoMock.getConfirmedBalance(any<UUID>()) } returns flowOf(BigDecimal.ZERO)
+        every { daoMock.getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal.ZERO)
 
         val dbMock = mockk<MoneyWalletDatabaseInternal>()
         coEvery { dbMock.accountDao } returns daoMock
@@ -53,7 +53,7 @@ class DebitCardDetailsUseCaseUnitTest {
 
     @Test
     fun should_add_confirmed_balance() = runTest {
-        every { daoMock.getConfirmedBalance(any<UUID>()) } returns flowOf(BigDecimal(17))
+        every { daoMock.getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal(17))
 
         val result = sut(account, currency)
 

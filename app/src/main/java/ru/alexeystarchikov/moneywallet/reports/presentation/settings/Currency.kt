@@ -19,10 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
-import java.util.UUID
 
 @Composable
 fun getReportCurrencySettingsValue(viewModel: ReportSettingsViewModel): String {
@@ -50,7 +50,7 @@ fun getReportCurrencySettingsValue(viewModel: ReportSettingsViewModel): String {
 @Composable
 fun CurrencySelectDialog(
     currencies: List<Currency>,
-    selectedCurrencyId: UUID,
+    selectedCurrencyId: Uuid,
     onSelect: (Currency?) -> Unit
 ) {
     BasicAlertDialog(onDismissRequest = { onSelect(null) }) {

@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.preferences.domain
 
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
-import java.util.UUID
 
 sealed class PrefsScreen(val route: String) {
     data object Root : PrefsScreen("prefs-root")
@@ -36,25 +36,25 @@ sealed class PrefsScreen(val route: String) {
     }
 
     data object CategorySelectScreen : PrefsScreen("prefs-shortcut-edit-category") {
-        fun selected(id: UUID) = buildString {
+        fun selected(id: Uuid) = buildString {
             append(route)
             append("?categoryId=${id.asString()}")
         }
     }
     data object ReceiverSelectScreen : PrefsScreen("prefs-shortcut-edit-receiver") {
-        fun selected(id: UUID) = buildString {
+        fun selected(id: Uuid) = buildString {
             append(route)
             append("?receiverId=${id.asString()}")
         }
     }
     data object AccountSelectScreen : PrefsScreen("prefs-shortcut-edit-account") {
-        fun selected(id: UUID) = buildString {
+        fun selected(id: Uuid) = buildString {
             append(route)
             append("?accountId=${id.asString()}")
         }
     }
     data object ProjectSelectScreen : PrefsScreen("prefs-shortcut-edit-project") {
-        fun selected(id: UUID) = buildString {
+        fun selected(id: Uuid) = buildString {
             append(route)
             append("?projectId=${id.asString()}")
         }

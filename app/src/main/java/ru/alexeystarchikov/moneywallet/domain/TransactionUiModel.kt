@@ -1,14 +1,14 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Immutable
-import com.mimetis.dotmim.sync.UUIDSerializer
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.math.BigDecimal
-import java.util.UUID
 
 @Immutable
 sealed interface TransactionUiModel {
@@ -18,8 +18,8 @@ sealed interface TransactionUiModel {
     @Immutable
     @Serializable
     data class DataUiModel(
-        @Serializable(with = UUIDSerializer::class)
-        val id: UUID = emptyGuid(),
+        @Serializable(with = UuidSerializer::class)
+        val id: Uuid = emptyGuid(),
         val date: TransactionDate = TransactionDate.Unknown,
         val amount: Amount = Amount.Unknown,
         val isConfirmed: Boolean = false,

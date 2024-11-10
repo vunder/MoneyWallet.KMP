@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
@@ -42,7 +43,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServic
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import java.math.BigDecimal
-import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -80,11 +80,11 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         savedStateHandle.getStateFlow("schedule-execute-automatically", false)
     private val _generateNumber = savedStateHandle.getStateFlow("schedule-generate-number", false)
 
-    override fun setId(value: UUID) {
+    override fun setId(value: Uuid) {
         savedStateHandle["id"] = Id.ScheduledTransactionId(value)
     }
 
-    fun scheduleRegularTransaction(value: UUID) {
+    fun scheduleRegularTransaction(value: Uuid) {
         savedStateHandle["id"] = Id.ScheduleRegularTransaction(value)
     }
 
@@ -237,7 +237,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
             ).toString()
     }
 
-    private fun saveScheduledTransaction(id: UUID): UUID {
+    private fun saveScheduledTransaction(id: Uuid): Uuid {
         val scheduledTransaction = if (id.isNotEmpty())
             database.scheduledTransactionDao[id] ?: return id
         else
@@ -355,7 +355,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         return scheduledTransaction.id
     }
 
-    private fun processScheduledTransactionTags(transactionId: UUID) {
+    private fun processScheduledTransactionTags(transactionId: Uuid) {
         val tagsToSave: Set<String> = HashSet(getTags())
         val currentTags = database.tagDao.getScheduledTags(transactionId)
         //Removing tags
@@ -374,7 +374,7 @@ class ScheduledTransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun saveScheduledSplits(transactionId: UUID) {
+    private fun saveScheduledSplits(transactionId: Uuid) {
         val dao = database.scheduledTransactionDao
         for (split in _splits.value) {
             val entity = when (split.state) {

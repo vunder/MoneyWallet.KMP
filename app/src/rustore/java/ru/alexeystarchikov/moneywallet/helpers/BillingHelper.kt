@@ -3,19 +3,17 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.app.Activity
 import android.content.Intent
 import android.view.View
+import com.benasher44.uuid.Uuid
 import com.google.android.material.snackbar.Snackbar
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
 import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
 import ru.rustore.sdk.billingclient.model.purchase.Purchase
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
-import ru.rustore.sdk.billingclient.utils.pub.checkPurchasesAvailability
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
-import ru.rustore.sdk.core.feature.model.FeatureAvailabilityResult
-import java.util.UUID
 
 class BillingHelper(
     private val activity: Activity
@@ -113,7 +111,7 @@ class BillingHelper(
     private fun launchRuStoreBilling() =
         _client?.purchases?.purchaseProduct(
             productId = PreferencesHelper.PRO_VERSION,
-            orderId = UUID.randomUUID().toString(),
+            orderId = Uuid.randomUUID().toString(),
             quantity = 1,
             developerPayload = "{anyAppInnerId: '123'}"
         )

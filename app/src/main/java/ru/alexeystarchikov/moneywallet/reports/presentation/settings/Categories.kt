@@ -39,10 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
-import java.util.UUID
 
 @Composable
 fun getReportCategoriesSettingsValue(
@@ -254,11 +254,11 @@ fun IncludeSubcategoriesSelectDialog(
 fun CategoriesSelectDialog(
     title: String,
     categories: List<CategoryWithLevel>,
-    selected: List<UUID>?,
+    selected: List<Uuid>?,
     canHasEmptyCategory: Boolean,
     includeEmptyCategory: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (Pair<List<UUID>?, Boolean>) -> Unit
+    onConfirm: (Pair<List<Uuid>?, Boolean>) -> Unit
 ) {
     val selectedItems = remember(categories, selected) {
         mutableStateListOf(*(selected ?: categories.map { it.id }).toTypedArray())
@@ -409,8 +409,8 @@ fun CategoriesSelectDialog(
 
 private fun getChildrenIds(
     items: List<CategoryWithLevel>,
-    parentId: UUID
-): List<UUID> {
+    parentId: Uuid
+): List<Uuid> {
     val queue = mutableObjectListOf(parentId)
     val result = mutableListOf(parentId)
     while (queue.isNotEmpty()) {

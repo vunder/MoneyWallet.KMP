@@ -1,10 +1,14 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
-import com.mimetis.dotmim.sync.UUIDSerializer
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Ignore
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.benasher44.uuid.Uuid
 import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.*
 
 @Serializable
 @Entity(
@@ -14,10 +18,10 @@ import java.util.*
     ]
 )
 data class Receiver(
-    @Serializable(with = UUIDSerializer::class)
+    @Serializable(with = UuidSerializer::class)
     @PrimaryKey
     @ColumnInfo(name = "ReceiverID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String = "",

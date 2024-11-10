@@ -7,10 +7,11 @@ import android.os.Build
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
-import java.util.*
+import java.util.Date
 
 object PreferenceMigration9 {
     fun migrate(database: MoneyWalletDatabase, preferences: SharedPreferences, context: Context) {
@@ -274,7 +275,7 @@ object PreferenceMigration9 {
         Log.d("PreferenceMigration9", "mapId $option in ${Date().time - time}ms")
     }
 
-    private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
+    private fun setUUID(preferences: SharedPreferences, option: String, uuid: Uuid?) {
         if (uuid == null || uuid.isEmpty())
             preferences.edit().remove(option).apply()
         else

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -46,7 +47,6 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.text.SimpleDateFormat
 import java.time.YearMonth
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -169,7 +169,7 @@ class AccountProjectionViewModel @Inject constructor(
                 ) to it.value
                     .map { item ->
                         TransactionUiModel.DataUiModel(
-                            id = UUID.randomUUID(),
+                            id = Uuid.randomUUID(),
                             date = TransactionDate(
                                 year = yearProvider(item.date),
                                 dateText = dateProvider(item.date),
@@ -199,7 +199,7 @@ class AccountProjectionViewModel @Inject constructor(
         }
             .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    fun setAccountId(value: UUID) = _accountIdFlow.update { value }
+    fun setAccountId(value: Uuid) = _accountIdFlow.update { value }
 
     fun setFactor(value: Float) = _monthsCountFlow.update {
         val length = value.toInt()

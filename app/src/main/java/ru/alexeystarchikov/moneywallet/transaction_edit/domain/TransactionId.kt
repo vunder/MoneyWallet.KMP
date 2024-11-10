@@ -1,25 +1,25 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import android.os.Parcelable
+import com.benasher44.uuid.Uuid
 import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import java.util.UUID
 
 sealed interface Id: Parcelable {
     @Parcelize
     data object Empty : Id
 
     @Parcelize
-    data class TransactionId(val value: UUID) : Id
+    data class TransactionId(val value: Uuid) : Id
 
     @Parcelize
-    data class ScheduledTransactionId(val value: UUID) : Id
+    data class ScheduledTransactionId(val value: Uuid) : Id
 
     @Parcelize
-    data class ScheduleRegularTransaction(val value: UUID) : Id
+    data class ScheduleRegularTransaction(val value: Uuid) : Id
 
     @Parcelize
-    data class EditAndExecuteScheduleId(val value: UUID) : Id
+    data class EditAndExecuteScheduleId(val value: Uuid) : Id
 }
 
 fun Id.isNotEmpty() =

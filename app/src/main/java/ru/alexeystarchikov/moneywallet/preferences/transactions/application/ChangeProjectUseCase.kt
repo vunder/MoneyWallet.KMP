@@ -1,17 +1,17 @@
 package ru.alexeystarchikov.moneywallet.preferences.transactions.application
 
+import com.benasher44.uuid.Uuid
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import java.util.UUID
 
 class ChangeProjectUseCase(
     private val database: MoneyWalletDatabase
 ) {
-    operator fun invoke(projectId: UUID?, transactionIds: List<UUID>) {
+    operator fun invoke(projectId: Uuid?, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
             database.transactionDao[transactionId]?.let { transaction ->
                 changeProjectTransaction(transaction, projectId)
@@ -24,7 +24,7 @@ class ChangeProjectUseCase(
         }
     }
 
-    private fun changeProjectTransaction(transaction: Transaction, projectId: UUID?) {
+    private fun changeProjectTransaction(transaction: Transaction, projectId: Uuid?) {
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
         val dao = database.transactionDao
         if (dao.hasSplits(transaction.id)) {

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.benasher44.uuid.Uuid
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -30,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountUiModelFactoryImplUnitTest {
@@ -48,7 +48,7 @@ class AccountUiModelFactoryImplUnitTest {
         Dispatchers.setMain(testDispatcher)
 
         accountDao = mockk<AccountDao> {
-            every { hasProjection(any<UUID>()) } returns flowOf(false)
+            every { hasProjection(any<Uuid>()) } returns flowOf(false)
         }
 
         val dbMock = mockk<MoneyWalletDatabaseInternal> {

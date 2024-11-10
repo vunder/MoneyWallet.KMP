@@ -34,6 +34,7 @@ import androidx.glance.layout.size
 import androidx.glance.layout.wrapContentWidth
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.benasher44.uuid.Uuid
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
@@ -47,7 +48,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import java.util.UUID
 
 
 class AccountWidget : GlanceAppWidget() {
@@ -285,7 +285,7 @@ class AccountWidget : GlanceAppWidget() {
     }
 
     @Composable
-    private fun AddTransactionImage(accountId: UUID, size: Int) {
+    private fun AddTransactionImage(accountId: Uuid, size: Int) {
         Image(
             modifier = GlanceModifier
                 .size(size.dp)

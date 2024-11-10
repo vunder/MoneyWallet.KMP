@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import android.location.Location
+import com.benasher44.uuid.Uuid
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -35,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
-import java.util.UUID
 
 class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
     private lateinit var locationObserverMock: LocationObserver
@@ -90,7 +90,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         @Test
         fun `canChangeUseLocation should be false when editing transaction and cannot track location data`() =
             runTest {
-                sut.setId(UUID.randomUUID())
+                sut.setId(Uuid.randomUUID())
                 sut.setCanTrackLocation(false)
 
                 val value = sut.canChangeUseLocation.first()
@@ -101,7 +101,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         @Test
         fun `canChangeUseLocation should be false when duplicating transaction and cannot track location data`() =
             runTest {
-                sut.setId(UUID.randomUUID())
+                sut.setId(Uuid.randomUUID())
                 savedStateHandle["duplicate"] = true
                 sut.setCanTrackLocation(false)
 
@@ -113,7 +113,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         @Test
         fun `canChangeUseLocation should be false when editing transaction and able to track location data`() =
             runTest {
-                sut.setId(UUID.randomUUID())
+                sut.setId(Uuid.randomUUID())
                 sut.setCanTrackLocation(true)
 
                 val value = sut.canChangeUseLocation.first()
@@ -134,7 +134,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         @Test
         fun `canChangeUseLocation should be true when duplicating transaction and able to track location data`() =
             runTest {
-                sut.setId(UUID.randomUUID())
+                sut.setId(Uuid.randomUUID())
                 savedStateHandle["duplicate"] = true
                 sut.setCanTrackLocation(true)
 
@@ -197,7 +197,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         inner class DuplicationTransaction {
             @BeforeEach
             fun setup() {
-                sut.setId(UUID.randomUUID())
+                sut.setId(Uuid.randomUUID())
                 savedStateHandle["duplicate"] = true
             }
 
@@ -251,7 +251,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         inner class CanChangeLocationForEditingUnitTest {
             @BeforeEach
             fun setup() {
-                sut.setId(UUID.randomUUID())
+                sut.setId(Uuid.randomUUID())
             }
 
             @Test
@@ -498,8 +498,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
                     any<LocalDateTime>()
                 )
             } answers { firstArg() }
-            every { scheduledTransactionDaoMock.getSplits(any<UUID>()) } returns emptyList()
-            every { currencyDaoMock.getForAccount(any<UUID>()) } returns Currency.UNKNOWN
+            every { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
+            every { currencyDaoMock.getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
             every {
                 splitDataModelFactoryMock.from(
                     any<ScheduledSplit>(),
@@ -509,16 +509,16 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             } answers {
                 SplitDataModel(
                     thirdArg(),
-                    SplitUiModel(id = UUID.randomUUID(), amount = Amount.Unknown)
+                    SplitUiModel(id = Uuid.randomUUID(), amount = Amount.Unknown)
                 )
             }
         }
 
         @Test
         fun `should set transfer account and amount from the other transaction`() {
-            val id = UUID.randomUUID()
-            val otherId = UUID.randomUUID()
-            val otherAccountId = UUID.randomUUID()
+            val id = Uuid.randomUUID()
+            val otherId = Uuid.randomUUID()
+            val otherAccountId = Uuid.randomUUID()
             coEvery { scheduledTransactionDaoMock.getItem(id) } returns ScheduledTransaction(
                 otherTransactionId = otherId
             )
@@ -535,7 +535,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `should process memo with nextPayDate`() {
-            val id = UUID.randomUUID()
+            val id = Uuid.randomUUID()
             val transaction = ScheduledTransaction(
                 nextPayDate = LocalDateTime(2024, 5, 2, 15, 45, 12),
                 memo = "foo"
@@ -549,7 +549,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `should process splits memo with nextPayDate`() {
-            val id = UUID.randomUUID()
+            val id = Uuid.randomUUID()
             val transaction = ScheduledTransaction(
                 nextPayDate = LocalDateTime(2024, 5, 2, 15, 45, 12),
                 memo = "foo"
@@ -573,7 +573,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     inner class AccountIdInTransaction {
         @Test
         fun `sourceAccount should be UNKNOWN when setting invalid account`() = runTest {
-            sut.accountId = UUID.randomUUID()
+            sut.accountId = Uuid.randomUUID()
 
             Assertions.assertEquals(Account.UNKNOWN, _sut.sourceAccount.first().first)
         }
@@ -581,13 +581,13 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         @Test
         fun `sourceAccount should be UNKNOWN when setting transaction with invalid account`() =
             runTest {
-                every { transactionDaoMock.getFlow(any<UUID>()) } returns flowOf(
+                every { transactionDaoMock.getFlow(any<Uuid>()) } returns flowOf(
                     Transaction(
-                        accountId = UUID.randomUUID()
+                        accountId = Uuid.randomUUID()
                     )
                 )
 
-                sut.setId(UUID.randomUUID())
+                sut.setId(Uuid.randomUUID())
 
                 Assertions.assertEquals(Account.UNKNOWN, _sut.sourceAccount.first().first)
             }
@@ -595,9 +595,9 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         @Test
         fun `should mark changed when setting transaction with invalid account`() = runTest {
             allAccountsFlow.emit(emptyList())
-            every { transactionDaoMock.getFlow(any<UUID>()) } returns flowOf(Transaction(accountId = UUID.randomUUID()))
+            every { transactionDaoMock.getFlow(any<Uuid>()) } returns flowOf(Transaction(accountId = Uuid.randomUUID()))
 
-            sut.setId(UUID.randomUUID())
+            sut.setId(Uuid.randomUUID())
 
             Assertions.assertTrue(_sut.hasChanges.first())
         }
@@ -605,11 +605,11 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         @Test
         fun `should not mark changed when setting transaction with valid account`() = runTest {
             val account =
-                Account(id = UUID.randomUUID(), name = "Test account", balance = BigDecimal.ONE)
+                Account(id = Uuid.randomUUID(), name = "Test account", balance = BigDecimal.ONE)
             allAccountsFlow.emit(listOf(account))
-            every { transactionDaoMock.getFlow(any<UUID>()) } returns flowOf(Transaction(accountId = account.id))
+            every { transactionDaoMock.getFlow(any<Uuid>()) } returns flowOf(Transaction(accountId = account.id))
 
-            sut.setId(UUID.randomUUID())
+            sut.setId(Uuid.randomUUID())
 
             Assertions.assertFalse(_sut.hasChanges.first())
         }

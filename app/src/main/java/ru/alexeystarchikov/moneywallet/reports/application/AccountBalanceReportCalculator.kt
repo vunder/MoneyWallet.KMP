@@ -130,10 +130,8 @@ class AccountBalanceReportCalculator(
                 // Creating chart item
                 // Do not adding zero values, except chart already have some data
                 if (sum.compareTo(BigDecimal.ZERO) != 0 || chartItem.data.isNotEmpty()) {
-                    val item = ChartItem()
-                    item.Date = dates[0]
+                    val item = ChartItem(Title = sdf.format(dates[0].toDate()), Date = dates[0])
                     item.Value = sum
-                    item.Title = sdf.format(item.Date.toDate())
                     item.ValueText = currency.amountToText(item.Value)
                     chartItem.data.add(item)
                     val index = chartItem.data.size - 3

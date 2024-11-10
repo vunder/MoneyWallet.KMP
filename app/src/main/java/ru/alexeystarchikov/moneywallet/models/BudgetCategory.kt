@@ -1,8 +1,11 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.*
 
 @Entity(
     tableName = "BudgetCategory",
@@ -15,11 +18,11 @@ import java.util.*
 data class BudgetCategory(
     @PrimaryKey
     @ColumnInfo(name = "BudgetCategoryID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "ParentBudgetBudgetID")
-    var budgetId: UUID,// = 0,
+    var budgetId: Uuid,// = 0,
 
     @ColumnInfo(name = "CategoryCategoryID")
-    var categoryId: UUID// = 0
+    var categoryId: Uuid// = 0
 ) : SyncModel()

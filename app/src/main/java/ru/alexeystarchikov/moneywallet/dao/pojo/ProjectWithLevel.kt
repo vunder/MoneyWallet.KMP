@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
 import androidx.room.ColumnInfo
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.SyncModel
-import java.util.UUID
 
 data class ProjectWithLevel(
     @ColumnInfo(name = "ProjectID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String = "",
@@ -19,7 +19,7 @@ data class ProjectWithLevel(
     var description: String? = null,
 
     @ColumnInfo(name = "ParentProjectProjectID")
-    var parentId: UUID? = null,
+    var parentId: Uuid? = null,
 
     @ColumnInfo(name = "Level")
     var level: Int = -1

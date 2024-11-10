@@ -4,10 +4,10 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.mimetis.dotmim.sync.UUIDSerializer
+import com.benasher44.uuid.Uuid
 import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.*
 
 @Serializable
 @Entity(
@@ -21,14 +21,14 @@ import java.util.*
     ]
 )
 data class TransactionImage(
-    @Serializable(with = UUIDSerializer::class)
+    @Serializable(with = UuidSerializer::class)
     @PrimaryKey
     @ColumnInfo(name = "TransactionImageID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
-    @Serializable(with = UUIDSerializer::class)
+    @Serializable(with = UuidSerializer::class)
     @ColumnInfo(name = "ParentTransactionTransactionID")
-    var transactionId: UUID = emptyGuid(),
+    var transactionId: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Image")
     var image: ByteArray? = null,

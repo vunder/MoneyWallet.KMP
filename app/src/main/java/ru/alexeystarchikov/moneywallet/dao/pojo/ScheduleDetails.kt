@@ -5,14 +5,13 @@ import androidx.room.Embedded
 import androidx.room.Junction
 import androidx.room.Relation
 import androidx.room.TypeConverters
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTag
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.TagScheduledTransaction
-import java.util.UUID
 
 @TypeConverters(AccountTypeTypeConverter::class)
 data class ScheduleDetails(
@@ -44,7 +43,7 @@ data class ScheduleDetails(
     val otherAccountType: AccountType = AccountType.Cash,
 
     @ColumnInfo(name = "AccountCurrencyID")
-    val currencyID: UUID,
+    val currencyID: Uuid,
 
     @Relation(
         parentColumn = "AccountCurrencyID",

@@ -4,9 +4,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
-import java.util.*
 
 @Entity(
     tableName = "Worklog",
@@ -19,10 +19,10 @@ import java.util.*
 data class Worklog(
     @PrimaryKey
     @ColumnInfo(name = "Id")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "parentId")
-    var parentId: UUID = emptyGuid(),
+    var parentId: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String? = null,

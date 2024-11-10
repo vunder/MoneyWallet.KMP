@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import org.junit.jupiter.api.*
-import java.util.*
+import com.benasher44.uuid.Uuid
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
 
 class ProjectUnitTest {
     @Test
@@ -13,9 +15,9 @@ class ProjectUnitTest {
     @Test
     fun equals_false() {
         val project1 = Project()
-        project1.id = UUID.randomUUID()
+        project1.id = Uuid.randomUUID()
         val project2 = Project()
-        project2.id = UUID.randomUUID()
+        project2.id = Uuid.randomUUID()
         Assertions.assertFalse(project1 == project2)
         Assertions.assertFalse(project2 == project1)
     }
@@ -23,19 +25,18 @@ class ProjectUnitTest {
     @Test
     fun equals_true() {
         val project1 = Project()
-        val id = UUID.randomUUID()
-        project1.id = UUID.fromString(id.toString())
+        val id = Uuid.randomUUID()
+        project1.id = Uuid.fromString(id.toString())
         val project2 = Project()
-        project2.id = UUID.fromString(id.toString())
+        project2.id = Uuid.fromString(id.toString())
         Assertions.assertTrue(project1 == project2)
         Assertions.assertTrue(project2 == project1)
     }
 
     @Test
     fun equals_with_self_true() {
-        val project = Project()
-        project.id = UUID.randomUUID()
-        Assertions.assertTrue(project == project)
+        val project = Project(Uuid.randomUUID())
+        Assertions.assertEquals(project, project)
     }
 
     private var mProjects: MutableList<Project?> = ArrayList()
@@ -45,13 +46,13 @@ class ProjectUnitTest {
     fun setup() {
         mProjects.clear()
         var project = Project("Project 1", null)
-        project.id = UUID.randomUUID()
+        project.id = Uuid.randomUUID()
         mProjects.add(project)
         project = Project("Project 2", null)
-        project.id = UUID.randomUUID()
+        project.id = Uuid.randomUUID()
         mProjects.add(project)
         project = Project("Project 3", mProjects[0])
-        project.id = UUID.randomUUID()
+        project.id = Uuid.randomUUID()
         mProjects.add(project)
         mProjectsWithNull.clear()
         mProjectsWithNull.add(null)
@@ -71,7 +72,7 @@ class ProjectUnitTest {
     @Test
     fun list_contains_true() {
         val project = Project()
-        project.id = UUID.fromString(mProjects[1]!!.id.toString())
+        project.id = Uuid.fromString(mProjects[1]!!.id.toString())
         Assertions.assertTrue(mProjects.contains(project))
     }
 
@@ -83,7 +84,7 @@ class ProjectUnitTest {
     @Test
     fun list_with_null_contains_true() {
         val project = Project()
-        project.id = UUID.fromString(mProjects[0]!!.id.toString())
+        project.id = Uuid.fromString(mProjects[0]!!.id.toString())
         Assertions.assertTrue(mProjectsWithNull.contains(project))
     }
 

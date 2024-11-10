@@ -5,11 +5,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.models.Account
-import java.util.UUID
 
 @Composable
 fun getReportAccountsSettingsValue(
@@ -20,7 +20,7 @@ fun getReportAccountsSettingsValue(
     var accounts = selectedAccounts
     val allAccounts by viewModel.allAccounts.collectAsState(initial = emptyList())
     if (accounts == null && settings == ReportSettings.SeveralAccounts) {
-        val ids: MutableList<UUID> = ArrayList()
+        val ids: MutableList<Uuid> = ArrayList()
         for (item in allAccounts) {
             if (!item.isOpen) continue
             if (ids.size >= 3) break
@@ -49,10 +49,10 @@ fun getReportAccountsSettingsValue(
 @Composable
 fun AccountSelectDialog(
     allAccounts: List<Account>,
-    selectedIds: List<UUID>?,
+    selectedIds: List<Uuid>?,
     currentSettings: ReportSettings,
     onDismiss: () -> Unit,
-    onConfirm: (List<UUID>?) -> Unit
+    onConfirm: (List<Uuid>?) -> Unit
 ) {
     val ids = remember(allAccounts, selectedIds, currentSettings) {
         when {

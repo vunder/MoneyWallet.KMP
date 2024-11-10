@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -19,7 +20,6 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.UUID
 
 class DailyExpensesReportCalculator(
     configuration: ReportConfiguration,
@@ -124,10 +124,8 @@ class DailyExpensesReportCalculator(
             }
             //Creating chart item
             if ((transactionsCount + splitsCount) > 0) {
-                val item = ChartItem(Id = UUID.randomUUID())
-                item.Date = dates[0]
+                val item = ChartItem(Id = Uuid.randomUUID(), Title = sdf.format(dates[0].toDate()), Date = dates[0])
                 item.Value = sum.abs()
-                item.Title = sdf.format(item.Date.toDate())
                 item.ValueText = currency.amountToText(item.Value)
                 item.count = transactionsCount + splitsCount
                 items.add(item)

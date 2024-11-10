@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 
+import com.benasher44.uuid.Uuid
 import kotlinx.serialization.Serializable
-import com.mimetis.dotmim.sync.UUIDSerializer
-import java.util.*
+import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 
 @Serializable
 class GooglePurchaseResponse(
-    @Serializable(with = UUIDSerializer::class)
-    val id: UUID,
+    @Serializable(with = UuidSerializer::class)
+    val id: Uuid,
     val userId: String,
     val store: PurchaseStore
 )

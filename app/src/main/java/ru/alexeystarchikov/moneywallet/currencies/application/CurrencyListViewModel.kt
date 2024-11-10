@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -39,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.text.SimpleDateFormat
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 
@@ -100,7 +100,7 @@ class CurrencyListViewModel @Inject constructor(
     val mainCurrency
         get() = database.currencyRepo.mainCurrency
 
-    fun getAccountsWithCurrency(currencyId: UUID) =
+    fun getAccountsWithCurrency(currencyId: Uuid) =
         database.accountDao.getAccountsWithCurrency(currencyId).map { it.name }
 
     fun refreshCurrencyRate(currency: CurrencyModel) {
@@ -144,7 +144,7 @@ class CurrencyListViewModel @Inject constructor(
         }
     }
 
-    fun setAsPrimary(currencyId: UUID) {
+    fun setAsPrimary(currencyId: Uuid) {
         viewModelScope.launch {
             val currency = database.currencyDao[currencyId]!!
             val allCurrencies = database.currencyDao.observeAll().first()
@@ -188,7 +188,7 @@ class CurrencyListViewModel @Inject constructor(
         }
     }
 
-    fun deleteCurrency(currencyId: UUID) {
+    fun deleteCurrency(currencyId: Uuid) {
         val currency = database.currencyDao[currencyId]!!
         database.currencyRateDao.removeRates(currency.id)
         database.currencyDao.remove(currency)
@@ -245,9 +245,5 @@ class CurrencyListViewModel @Inject constructor(
                     }
                 }
         }
-    }
-
-    fun resetDashboard() = viewModelScope.launch {
-        dashboardStorage.reset()
     }
 }

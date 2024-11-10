@@ -37,10 +37,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import java.util.UUID
 
 @Composable
 fun getReportReceiversSettingsValue(
@@ -96,11 +96,11 @@ fun getReportAtLeastOneReceiverSettingsValue(
 fun ReceiversSelectDialog(
     title: String,
     receivers: List<Receiver>,
-    selected: List<UUID>?,
+    selected: List<Uuid>?,
     canHasEmptyReceiver: Boolean,
     includeEmptyReceiver: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (Pair<List<UUID>?, Boolean>) -> Unit
+    onConfirm: (Pair<List<Uuid>?, Boolean>) -> Unit
 ) {
     val selectedItems =
         remember(receivers, selected) {

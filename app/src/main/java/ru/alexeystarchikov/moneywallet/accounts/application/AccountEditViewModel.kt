@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -45,7 +46,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.abs
 
@@ -70,7 +70,7 @@ class AccountEditViewModel @Inject constructor(
         .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
     private val _additionalInfo = savedStateHandle.getStateFlow<String?>("additional_info", null)
 
-    fun setId(value: UUID) = _accountIdFlow.update { value }
+    fun setId(value: Uuid) = _accountIdFlow.update { value }
 
     val isNewAccount = _accountIdFlow.map { it.isEmpty() }
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
@@ -105,7 +105,7 @@ class AccountEditViewModel @Inject constructor(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            CurrencyUiModel(UUID.randomUUID(), "", "", "", 2)
+            CurrencyUiModel(Uuid.randomUUID(), "", "", "", 2)
         )
 
     fun setCurrency(value: CurrencyUiModel) {

@@ -8,22 +8,22 @@ import androidx.room.RawQuery
 import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
-import java.util.UUID
 
 @Dao
 abstract class HistoryScheduledTransactionDao {
     fun add(transaction: HistoryScheduledTransaction) {
-        transaction.id = UUID.randomUUID()
+        transaction.id = Uuid.randomUUID()
         addTransaction(transaction)
     }
 
     fun add(split: HistoryScheduledSplit) {
-        split.id = UUID.randomUUID()
+        split.id = Uuid.randomUUID()
         addSplit(split)
     }
 
@@ -37,9 +37,9 @@ abstract class HistoryScheduledTransactionDao {
     abstract fun update(transaction: HistoryScheduledTransaction)
 
     @Query("SELECT EXISTS(SELECT HistoryScheduleID FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId)")
-    abstract fun hasHistory(scheduledTransactionId: UUID): Boolean
+    abstract fun hasHistory(scheduledTransactionId: Uuid): Boolean
 
-    fun getHistory(scheduledTransactionId: UUID): DataSource.Factory<Int, ScheduleHistoryDetails> {
+    fun getHistory(scheduledTransactionId: Uuid): DataSource.Factory<Int, ScheduleHistoryDetails> {
         val sql = """
 SELECT
     hst.*,
@@ -63,11 +63,11 @@ ORDER BY ProcessingDate DESC
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
-    abstract fun getLastHistory(scheduledTransactionId: UUID): Flow<HistoryScheduledTransaction?>
+    abstract fun getLastHistory(scheduledTransactionId: Uuid): Flow<HistoryScheduledTransaction?>
 
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
-    abstract fun getLastHistoryBlocking(scheduledTransactionId: UUID): HistoryScheduledTransaction?
+    abstract fun getLastHistoryBlocking(scheduledTransactionId: Uuid): HistoryScheduledTransaction?
 
     @Query("SELECT ExecutedTransactionId FROM HistoryScheduledTransaction WHERE HistoryScheduleID=:id LIMIT 1")
-    abstract fun getTransactionId(id: String): UUID?
+    abstract fun getTransactionId(id: String): Uuid?
 }

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -18,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.UUID
 
 class NetWorthReportCalculator(
     configuration: ReportConfiguration,
@@ -122,7 +122,7 @@ class NetWorthReportCalculator(
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 val item = ChartItem(
-                    Id = UUID.randomUUID(),
+                    Id = Uuid.randomUUID(),
                     Date = dates[0],
                     Value = sum,
                     Title = sdf.format(dates[0].toDate()),

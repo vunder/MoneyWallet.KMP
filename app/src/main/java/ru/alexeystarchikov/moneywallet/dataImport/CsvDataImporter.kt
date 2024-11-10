@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
+import com.benasher44.uuid.Uuid
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.Job
 import kotlinx.datetime.Instant
@@ -20,7 +21,6 @@ import java.io.InputStream
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.UUID
 
 class CsvDataImporter {
     private val defFormatterLongYear = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
@@ -308,7 +308,7 @@ class CsvDataImporter {
     }
      */
 
-    private fun resolveReceiver(name: String?, database: MoneyWalletDatabase): UUID? {
+    private fun resolveReceiver(name: String?, database: MoneyWalletDatabase): Uuid? {
         if (name.isNullOrBlank())
             return null
 
@@ -341,7 +341,7 @@ class CsvDataImporter {
         }
     }
 
-    private fun resolveAccount(name: String?, database: MoneyWalletDatabase): UUID? =
+    private fun resolveAccount(name: String?, database: MoneyWalletDatabase): Uuid? =
         database.accountDao.find(name)?.id
 
     private fun resolveAmount(value: String?): BigDecimal {
@@ -354,12 +354,12 @@ class CsvDataImporter {
         name: String?,
         amount: BigDecimal,
         database: MoneyWalletDatabase
-    ): UUID? {
+    ): Uuid? {
         if (name.isNullOrBlank())
             return null
 
         val parts = name.split(":").filter { it.isNotBlank() }.toTypedArray()
-        var parentId: UUID? = null
+        var parentId: Uuid? = null
         var category: Category?
         for (i in parts.indices) {
             category =
@@ -380,7 +380,7 @@ class CsvDataImporter {
 //        return database.categoryDao.findFullname(name)?.id
     }
 
-    private fun resolveProject(name: String?, database: MoneyWalletDatabase): UUID? {
+    private fun resolveProject(name: String?, database: MoneyWalletDatabase): Uuid? {
         if (name.isNullOrBlank())
             return null
 

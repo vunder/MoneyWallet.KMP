@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
@@ -16,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.Dashboa
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import java.math.BigDecimal
-import java.util.UUID
 
 @Composable
 fun DashboardScreen(
@@ -25,9 +25,9 @@ fun DashboardScreen(
     budgetsViewModel: BudgetsViewModel,
     onDashboardTransactions: (ReviewType) -> Unit,
     onAddTransaction: () -> Unit,
-    onScheduleClick: (UUID) -> Unit,
-    onEditAndExecuteSchedule: (UUID) -> Unit,
-    onBudgetClick: (UUID) -> Unit
+    onScheduleClick: (Uuid) -> Unit,
+    onEditAndExecuteSchedule: (Uuid) -> Unit,
+    onBudgetClick: (Uuid) -> Unit
 ) {
     val budgets by budgetsViewModel.budgets.collectAsState()
     val filteredBudgets = remember(budgets) {

@@ -2,10 +2,10 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -20,10 +20,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
-import java.util.UUID
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AccountGroupListViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
@@ -62,7 +60,7 @@ class AccountGroupListViewModel @Inject constructor(
     }
     .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    fun deleteGroup(id: UUID) = viewModelScope.launch {
+    fun deleteGroup(id: Uuid) = viewModelScope.launch {
         database.accountDao.getGroup(id).first()?.let { group ->
             database.accountDao.remove(group)
             GlobalBus.post(DataChangeNotification("AccountsGroup", group))

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
 import android.util.Log
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -10,7 +11,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.util.UUID
 
 class CurrencyRepository(private val mDao: CurrencyDao) {
 //    fun addCurrency(currency: Currency) =
@@ -22,7 +22,7 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
     fun remove(currency: Currency) =
         mDao.remove(currency)
 
-//    fun removeRates(currencyId: UUID) =
+//    fun removeRates(currencyId: Uuid) =
 //        mDao.removeRates(currencyId)
 
     val observeAll by lazy {
@@ -33,16 +33,16 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
             .onEach { Log.d("dao", "CurrencyRepository.observeAll after sharing") }
     }
 
-    fun get(id: UUID): Currency? =
+    fun get(id: Uuid): Currency? =
         mDao[id]
 
-    fun byId(id: UUID): Flow<Currency?> =
+    fun byId(id: Uuid): Flow<Currency?> =
         mDao.byId(id)
 
-    fun getForAccount(accountId: UUID): Currency? =
+    fun getForAccount(accountId: Uuid): Currency? =
         mDao.getForAccount(accountId)
 
-    fun getForAccountFlow(accountId: UUID): Flow<Currency> =
+    fun getForAccountFlow(accountId: Uuid): Flow<Currency> =
         mDao.getForAccountFlow(accountId)
 
     fun hasItems(): Boolean =
@@ -54,7 +54,7 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
     }
 
-//    fun getRates(currencyId: UUID): List<CurrencyRate> =
+//    fun getRates(currencyId: Uuid): List<CurrencyRate> =
 //        mDao.getRates(currencyId)
 
     fun find(pattern: String): Currency? =

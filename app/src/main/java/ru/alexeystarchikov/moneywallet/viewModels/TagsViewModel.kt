@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableMap
@@ -17,7 +18,6 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -53,7 +53,7 @@ class TagsViewModel @Inject constructor(
         GlobalBus.post(DataChangeNotification("Tag", tag))
     }
 
-    fun update(id: UUID, name: String) {
+    fun update(id: Uuid, name: String) {
         val tag = Tag(id, name)
         database.tagDao.update(tag)
         GlobalBus.post(DataChangeNotification("Tag", tag))

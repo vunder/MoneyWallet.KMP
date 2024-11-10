@@ -9,6 +9,7 @@ import android.util.Log
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.benasher44.uuid.Uuid
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +30,6 @@ import java.io.File
 import java.io.StringReader
 import java.math.BigDecimal
 import java.util.Locale
-import java.util.UUID
 import javax.xml.parsers.DocumentBuilderFactory
 
 object PreferencesHelper {
@@ -954,7 +954,7 @@ object PreferencesHelper {
                             while (k < nodeList.length) {
                                 val content = nodeList.item(k).textContent
                                 try {
-                                    UUID.fromString(content)
+                                    Uuid.fromString(content)
                                     set.add(content)
                                 } catch (ignored: IllegalArgumentException) {
                                 }
@@ -1126,7 +1126,7 @@ object PreferencesHelper {
         return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
     }
 
-    private fun setUUID(preferences: SharedPreferences, option: String, uuid: UUID?) {
+    private fun setUUID(preferences: SharedPreferences, option: String, uuid: Uuid?) {
         preferences.edit {
             if (uuid == null || uuid.isEmpty())
                 remove(option)
@@ -1948,7 +1948,7 @@ object PreferencesHelper {
     private fun tagValue(tagName: String, value: String): String =
         "<$tagName>$value</$tagName>"
 
-    private fun uuidList(values: List<UUID>?): String =
+    private fun uuidList(values: List<Uuid>?): String =
         StringBuilder().apply {
             appendLine("&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;")
             appendLine("&lt;ArrayOfGuid xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"&gt;")

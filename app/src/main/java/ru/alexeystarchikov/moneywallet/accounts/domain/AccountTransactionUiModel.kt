@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
 import androidx.compose.runtime.Immutable
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -9,7 +10,6 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.math.BigDecimal
-import java.util.UUID
 
 @Immutable
 sealed interface AccountTransactionUiModel {
@@ -18,7 +18,7 @@ sealed interface AccountTransactionUiModel {
 
     @Immutable
     data class DataUiModel(
-        val id: UUID = emptyGuid(),
+        val id: Uuid = emptyGuid(),
         val date: TransactionDate = TransactionDate.Unknown,
         val amount: Amount = Amount.Unknown,
         val isConfirmed: Boolean = false,

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
@@ -15,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import java.math.BigDecimal
 import java.util.Arrays
-import java.util.UUID
 
 class ProjectsReportCalculator(
     configuration: ReportConfiguration,
@@ -114,8 +114,7 @@ class ProjectsReportCalculator(
                 if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
 
-            val item = ProjectChartItem(project.id)
-            item.Title = project.name
+            val item = ProjectChartItem(id = project.id, name = project.name)
             item.Value = sum
             item.count = tCount + sCount
             items.add(item)
@@ -146,7 +145,7 @@ class ProjectsReportCalculator(
                 ++i
             }
         }
-        val rootIds = HashSet<UUID>()
+        val rootIds = HashSet<Uuid>()
         for (project in projects) {
             var isChild = false
             for (item in projects) {
@@ -192,7 +191,7 @@ class ProjectsReportCalculator(
         val projects = if (configuration.splitProjects()) {
             listOf(chartItem.Id)
         } else {
-            val ids = ArrayList<UUID>()
+            val ids = ArrayList<Uuid>()
             fillProjects(chartItem.Id, ids)
             ids
         }
@@ -291,7 +290,7 @@ class ProjectsReportCalculator(
         }
     }
 
-    private fun fillProjects(parentId: UUID, ids: MutableList<UUID>) {
+    private fun fillProjects(parentId: Uuid, ids: MutableList<Uuid>) {
         ids.add(parentId)
         val projects = database.projectDao.getSubProjects(parentId)
         for ((id) in projects) {

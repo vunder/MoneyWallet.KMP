@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
@@ -12,14 +13,13 @@ import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.min
 
 class SetAccountInterestInfoUseCaseImpl @Inject constructor(
     private val database: MoneyWalletDatabase
 ) : SetAccountInterestInfoUseCase {
-    override fun invoke(accountId: UUID, day: Int, hour: Int, minute: Int): Boolean {
+    override fun invoke(accountId: Uuid, day: Int, hour: Int, minute: Int): Boolean {
         var schedule = database.scheduledTransactionDao.getAccountInterestSchedule(accountId)
         if (schedule == null && day == 0)
             return false

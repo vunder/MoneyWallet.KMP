@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
@@ -26,15 +27,14 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BottomSheet(
     budget: BudgetUiModel,
     onDismiss: () -> Unit,
-    onEdit: (UUID) -> Unit,
-    onDelete: (UUID, String) -> Unit
+    onEdit: (Uuid) -> Unit,
+    onDelete: (Uuid, String) -> Unit
 ) {
     val modalBottomSheetState = rememberModalBottomSheetState()
 
@@ -89,7 +89,7 @@ private fun PreviewBottomSheets() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BottomSheet(
             budget = BudgetUiModel(
-                id = UUID.randomUUID(),
+                id = Uuid.randomUUID(),
                 period = "Period",
                 name = "name",
                 percent = .17f,

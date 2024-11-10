@@ -20,18 +20,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
-import java.util.UUID
 
 @Composable
 fun TransactionsListContent(
     transactions: LazyPagingItems<TransactionUiModel>,
-    selectedItems: SnapshotStateList<UUID>,
-    onItemClick: (UUID) -> Unit,
-    onItemLongClick: (UUID) -> Unit,
+    selectedItems: SnapshotStateList<Uuid>,
+    onItemClick: (Uuid) -> Unit,
+    onItemLongClick: (Uuid) -> Unit,
     modifier: Modifier,
     listState: LazyListState
 ) {

@@ -5,12 +5,12 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
-import com.mimetis.dotmim.sync.UUIDSerializer
+import com.benasher44.uuid.Uuid
 import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.BigDecimalSerializer
 import java.math.BigDecimal
-import java.util.UUID
 
 @Serializable
 @Entity(
@@ -22,10 +22,10 @@ import java.util.UUID
 )
 @TypeConverters(AccountTypeTypeConverter::class, BigDecimalTypeConverter::class)
 data class Account(
-    @Serializable(with = UUIDSerializer::class)
+    @Serializable(with = UuidSerializer::class)
     @PrimaryKey
     @ColumnInfo(name = "AccountID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String = "",
@@ -33,9 +33,9 @@ data class Account(
     @ColumnInfo(name = "Type")
     var type: AccountType = AccountType.Cash,
 
-    @Serializable(with = UUIDSerializer::class)
+    @Serializable(with = UuidSerializer::class)
     @ColumnInfo(name = "CurrencyCurrencyID")
-    var currencyId: UUID = emptyGuid(),
+    var currencyId: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Description")
     var description: String? = null,

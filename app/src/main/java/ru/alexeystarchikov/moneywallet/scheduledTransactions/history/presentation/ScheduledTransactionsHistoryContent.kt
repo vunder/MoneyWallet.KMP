@@ -4,9 +4,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.paging.compose.LazyPagingItems
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
-import java.util.UUID
 
 @Composable
 fun ScheduledTransactionsHistoryContent(
@@ -17,7 +17,7 @@ fun ScheduledTransactionsHistoryContent(
     LazyColumn(modifier = modifier) {
         items(
             count = data.itemCount,
-            key = { data[it]?.id ?: UUID.randomUUID() }) {
+            key = { data[it]?.id ?: Uuid.randomUUID() }) {
             val item = data[it]!!
             var prevItem = if (it < (data.itemCount - 1)) data[it + 1] else null
             if (prevItem != null && item.editMode.requireHistory()) {

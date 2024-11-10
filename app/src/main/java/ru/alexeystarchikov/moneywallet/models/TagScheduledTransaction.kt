@@ -5,7 +5,7 @@ import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import java.util.UUID
+import com.benasher44.uuid.Uuid
 
 @Entity(
     tableName = "TagScheduledTransaction",
@@ -17,14 +17,14 @@ import java.util.UUID
 data class TagScheduledTransaction(
     @PrimaryKey
     @ColumnInfo(name = "Id")
-    val id: UUID,
+    val id: Uuid,
 
     @ColumnInfo(name = "TagId")
-    val tagId: UUID,
+    val tagId: Uuid,
 
     @ColumnInfo(name = "TransactionId")
-    val transactionId: UUID
+    val transactionId: Uuid
 ) : SyncModel() {
     @Ignore
-    constructor(tagId: UUID, parentId: UUID) : this(UUID.randomUUID(), tagId, parentId)
+    constructor(tagId: Uuid, parentId: Uuid) : this(Uuid.randomUUID(), tagId, parentId)
 }

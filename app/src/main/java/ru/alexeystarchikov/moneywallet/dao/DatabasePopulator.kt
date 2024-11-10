@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -15,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.Locale
-import java.util.UUID
 
 internal class DatabasePopulator {
     fun populate(context: Context, db: SupportSQLiteDatabase) {
@@ -24,7 +24,7 @@ internal class DatabasePopulator {
         populateAccounts(context, db)
     }
 
-    private fun newUUID() = UUIDTypeConverter.fromUUID(UUID.randomUUID())
+    private fun newUUID() = UUIDTypeConverter.fromUUID(Uuid.randomUUID())
 
     private fun populateCurrencies(db: SupportSQLiteDatabase) {
         val noCurrency = db.query("SELECT COUNT(*) FROM Currency").use { cursor ->
@@ -684,8 +684,8 @@ internal class DatabasePopulator {
         }
     }
 
-    private fun insertCategory(db: SupportSQLiteDatabase, name: String, income: Boolean): UUID {
-        val id = UUID.randomUUID()
+    private fun insertCategory(db: SupportSQLiteDatabase, name: String, income: Boolean): Uuid {
+        val id = Uuid.randomUUID()
         db.execSQL(
             "INSERT INTO Category (CategoryID, Name, FullName, IsIncome) VALUES (?,?,?,?)",
             arrayOf(id.asString(), name, name, income)
@@ -698,7 +698,7 @@ internal class DatabasePopulator {
         name: String,
         parentFullName: String,
         income: Boolean,
-        parentId: UUID
+        parentId: Uuid
     ) {
         db.execSQL(
             "INSERT INTO Category (CategoryID, Name, FullName, IsIncome, ParentCategoryCategoryID) VALUES (?,?,?,?,?)",
@@ -719,7 +719,7 @@ internal class DatabasePopulator {
         isoCode: String,
         prefix: Boolean,
         main: Boolean
-    ): UUID {
+    ): Uuid {
         db.execSQL(
             "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain) VALUES (?,?,?,?,?,?,?)",
             arrayOf(newUUID(), name, isoCode, suffix, prefix, 2, main)
@@ -735,7 +735,7 @@ internal class DatabasePopulator {
         db: SupportSQLiteDatabase,
         date: LocalDateTime,
         rate: Double,
-        currencyId: UUID
+        currencyId: Uuid
     ) {
         db.execSQL(
             "INSERT INTO CurrencyRate (RateID, ParentCurrencyCurrencyID, Date, Rate) VALUES (?,?,?,?)",
@@ -748,7 +748,7 @@ internal class DatabasePopulator {
         )
     }
 
-    private fun getMainCurrency(db: SupportSQLiteDatabase): UUID {
+    private fun getMainCurrency(db: SupportSQLiteDatabase): Uuid {
         var id = emptyGuid()
         db.query("SELECT CurrencyID FROM Currency WHERE IsMain=1").use { cursor ->
             if (cursor.moveToNext())
@@ -774,7 +774,7 @@ internal class DatabasePopulator {
         db: SupportSQLiteDatabase,
         name: String,
         type: AccountType,
-        currencyId: UUID
+        currencyId: Uuid
     ) {
         db.execSQL(
             "INSERT INTO Account (AccountID, Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID) VALUES (?,?,?,1,1,?)",

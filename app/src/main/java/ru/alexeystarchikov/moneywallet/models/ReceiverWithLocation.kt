@@ -3,14 +3,14 @@ package ru.alexeystarchikov.moneywallet.models
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.*
 
 @Entity
 data class ReceiverWithLocation(
     @PrimaryKey
     @ColumnInfo(name = "ReceiverID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     var name: String? = null,

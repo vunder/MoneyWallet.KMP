@@ -37,10 +37,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.models.Tag
-import java.util.UUID
 import kotlin.math.min
 
 @Composable
@@ -93,11 +93,11 @@ fun getReportAtLeastOneTagSettingsValue(
 @Composable
 fun TagsSelectionDialog(
     allItems: List<Tag>,
-    selected: List<UUID>?,
+    selected: List<Uuid>?,
     hasNoTagsOption: Boolean,
     allowNullTags: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (Pair<List<UUID>?, Boolean>) -> Unit
+    onConfirm: (Pair<List<Uuid>?, Boolean>) -> Unit
 ) {
     val selectedItems =
         remember(allItems, selected) {

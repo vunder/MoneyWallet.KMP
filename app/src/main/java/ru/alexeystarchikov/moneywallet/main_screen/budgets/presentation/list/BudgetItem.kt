@@ -15,10 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
-import java.util.UUID
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -81,7 +81,7 @@ fun PreviewBudgetItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetItem(
             budget = BudgetUiModel(
-                id = UUID.randomUUID(),
+                id = Uuid.randomUUID(),
                 period = "november 2023",
                 name = "Fun",
                 percent = 0.48f,
@@ -103,7 +103,7 @@ fun PreviewBudgetItemReorder() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetItem(
             budget = BudgetUiModel(
-                id = UUID.randomUUID(),
+                id = Uuid.randomUUID(),
                 period = "november 2023",
                 name = "Fun",
                 percent = 0.48f,

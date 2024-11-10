@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -8,7 +9,6 @@ import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import java.util.UUID
 
 object HistoryScheduledTransactionFactory {
     @JvmStatic
@@ -16,7 +16,7 @@ object HistoryScheduledTransactionFactory {
         scheduledTransaction: ScheduledTransaction?,
         editMode: ScheduleEditHistory?,
         increaseTime: Boolean,
-        executedId: UUID?
+        executedId: Uuid?
     ): HistoryScheduledTransaction? {
         if (scheduledTransaction == null) {
             return null

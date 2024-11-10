@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,7 +31,6 @@ import java.math.MathContext
 import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.abs
 
@@ -67,8 +67,8 @@ class CurrencyTransferViewModel @Inject constructor(
 
     fun init(
         sourceAmount: BigDecimal,
-        sourceAccountId: UUID,
-        destAccountId: UUID,
+        sourceAccountId: Uuid,
+        destAccountId: Uuid,
         destAmount: BigDecimal?
     ) {
         _sourceAmountFlow.update { sourceAmount }

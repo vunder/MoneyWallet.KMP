@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
@@ -14,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFac
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
-import java.util.UUID
 
 class SplitDataModelFactoryImpl(
     private val database: MoneyWalletDatabase,
@@ -53,7 +53,7 @@ class SplitDataModelFactoryImpl(
     }
 
     private fun create(
-        id: UUID,
+        id: Uuid,
         category: Category?,
         project: Project?,
         amount: BigDecimal,

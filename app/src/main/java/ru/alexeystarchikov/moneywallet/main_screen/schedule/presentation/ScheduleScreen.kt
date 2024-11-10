@@ -3,17 +3,17 @@ package ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
-import java.util.UUID
 
 @Composable
 fun ScheduleScreen(
     viewModel: ScheduledTransactionsViewModel,
     onAddSchedule: () -> Unit,
-    onEditSchedule: (UUID) -> Unit,
-    onEditAndExecuteSchedule: (UUID) -> Unit,
-    onDuplicateSchedule: (UUID) -> Unit,
-    onScheduleHistory: (UUID) -> Unit
+    onEditSchedule: (Uuid) -> Unit,
+    onEditAndExecuteSchedule: (Uuid) -> Unit,
+    onDuplicateSchedule: (Uuid) -> Unit,
+    onScheduleHistory: (Uuid) -> Unit
 ) {
     val schedules by viewModel.scheduleGroups.collectAsState()
 

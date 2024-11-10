@@ -27,6 +27,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import com.benasher44.uuid.Uuid
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
@@ -51,7 +52,6 @@ import ru.alexeystarchikov.moneywallet.map.domain.MapMarker
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import java.util.UUID
 
 @OptIn(
     ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class,
@@ -61,7 +61,7 @@ import java.util.UUID
 fun MapViewScreen(
     modifier: Modifier = Modifier,
     viewModel: MapViewModel,
-    onMarkerClick: (UUID) -> Unit,
+    onMarkerClick: (Uuid) -> Unit,
     onGoBack: () -> Unit
 ) {
     Scaffold(

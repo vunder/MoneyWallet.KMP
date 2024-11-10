@@ -5,11 +5,11 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
-import java.util.UUID
 
 @Entity(
     tableName = "ScheduledTransaction",
@@ -33,25 +33,25 @@ import java.util.UUID
 data class ScheduledTransaction(
     @PrimaryKey
     @ColumnInfo(name = "ScheduleID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "ReceiverReceiverID")
-    var receiverId: UUID? = null,
+    var receiverId: Uuid? = null,
 
     @ColumnInfo(name = "Date")
     var date: LocalDateTime = currentLocalDateTime(),
 
     @ColumnInfo(name = "AccountAccountID")
-    var accountId: UUID = emptyGuid(),
+    var accountId: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Amount")
     var amount: BigDecimal = BigDecimal.ZERO,
 
     @ColumnInfo(name = "CategoryCategoryID")
-    var categoryId: UUID? = null,
+    var categoryId: Uuid? = null,
 
     @ColumnInfo(name = "ProjectProjectID")
-    var projectId: UUID? = null,
+    var projectId: Uuid? = null,
 
     @ColumnInfo(name = "IsConfirmed")
     var isConfirmed: Boolean = false,
@@ -66,7 +66,7 @@ data class ScheduledTransaction(
     var contact: String? = null,
 
     @ColumnInfo(name = "OtherTransactionScheduleID")
-    var otherTransactionId: UUID? = null,
+    var otherTransactionId: Uuid? = null,
 
     @ColumnInfo(name = "Type")
     var type: ScheduleType = ScheduleType.None,

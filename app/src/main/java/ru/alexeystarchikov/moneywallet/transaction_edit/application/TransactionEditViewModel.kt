@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.core.database.getStringOrNull
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -69,7 +70,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import java.math.BigDecimal
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.min
 
@@ -109,11 +109,11 @@ open class TransactionEditViewModel @Inject constructor(
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
-    override fun setId(value: UUID) {
+    override fun setId(value: Uuid) {
         savedStateHandle["id"] = Id.TransactionId(value)
     }
 
-    fun editAndExecuteSchedule(id: UUID) {
+    fun editAndExecuteSchedule(id: Uuid) {
         savedStateHandle["id"] = Id.EditAndExecuteScheduleId(id)
     }
 
@@ -179,7 +179,7 @@ open class TransactionEditViewModel @Inject constructor(
         changed()
     }
 
-    override fun readTransactionData(id: UUID) {
+    override fun readTransactionData(id: Uuid) {
         super.readTransactionData(id)
 
         //Images
@@ -216,7 +216,7 @@ open class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun saveImages(transactionId: UUID) {
+    private fun saveImages(transactionId: Uuid) {
         _images.value.forEach { image ->
             when (image) {
                 is TransactionImageData.Add -> database.transactionDao.add(
@@ -347,7 +347,7 @@ open class TransactionEditViewModel @Inject constructor(
         return save()
     }
 
-    private fun saveTransaction(id: UUID): UUID {
+    private fun saveTransaction(id: Uuid): Uuid {
         //updating balance
         var accountBalance = account.value.balance.value
         var otherAccountBalance = otherAccountId?.let { database.accountDao.getBalance(it) }
@@ -467,7 +467,7 @@ open class TransactionEditViewModel @Inject constructor(
         return transaction.id
     }
 
-    private fun processTransactionTags(transactionId: UUID) {
+    private fun processTransactionTags(transactionId: Uuid) {
         val tagsToSave: Set<String> = HashSet(getTags())
         val currentTags = database.tagDao.getTags(transactionId)
         //Removing tags
@@ -486,7 +486,7 @@ open class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun saveSplits(transactionId: UUID) {
+    private fun saveSplits(transactionId: Uuid) {
         val dao = database.transactionDao
         for (split in _splits.value) {
             val entity = when (split.state) {
@@ -525,7 +525,7 @@ open class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun saveLocation(transactionId: UUID) {
+    private fun saveLocation(transactionId: Uuid) {
         val oldLocation = database.transactionDao.getLocation(transactionId)
             ?: TransactionLocation(transactionId = transactionId)
         when (val locationData = _locationData.value) {
@@ -560,7 +560,7 @@ open class TransactionEditViewModel @Inject constructor(
         }
     }
 
-    private fun readImages(transactionId: UUID): List<TransactionImageData> {
+    private fun readImages(transactionId: Uuid): List<TransactionImageData> {
         val images = ArrayList<TransactionImageData>()
         val cursor = database.query(
             "SELECT TransactionImageID, length(Image), Note FROM TransactionImage WHERE ParentTransactionTransactionID=?",
@@ -578,7 +578,7 @@ open class TransactionEditViewModel @Inject constructor(
         return images
     }
 
-    private fun readImage(imageId: UUID, size: Int): ByteArray {
+    private fun readImage(imageId: Uuid, size: Int): ByteArray {
         //Reading with 1Mb buffer
         val image = ByteArray(size)
         var start = 0
@@ -667,7 +667,7 @@ open class TransactionEditViewModel @Inject constructor(
         clearSplits()
         for (item in receiptResult.data.items) {
             editSplit(
-                splitId = UUID.randomUUID(),
+                splitId = Uuid.randomUUID(),
                 categoryId = null,
                 projectId = null,
                 amount = BigDecimal(item.sum),

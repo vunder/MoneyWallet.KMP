@@ -4,23 +4,23 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.database.Cursor
 import android.os.BaseBundle
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
-import java.util.*
 
-fun UUID.isEmpty(): Boolean = this == emptyGuid()
+fun Uuid.isEmpty(): Boolean = this == emptyGuid()
 
-fun UUID.isNotEmpty(): Boolean = this != emptyGuid()
+fun Uuid.isNotEmpty(): Boolean = this != emptyGuid()
 
-inline fun UUID.ifEmpty(defaultValue: () -> UUID) =
+inline fun Uuid.ifEmpty(defaultValue: () -> Uuid) =
     if (isEmpty()) defaultValue() else this
 
-fun UUID.asString() = UUIDTypeConverter.fromUUID(this)!!
+fun Uuid.asString() = UUIDTypeConverter.fromUUID(this)!!
 
 fun String.toUUID() = UUIDTypeConverter.toUUID(this)!!
 
-fun emptyGuid(): UUID = UUID.fromString("00000000-0000-0000-0000-000000000000")
+fun emptyGuid(): Uuid = Uuid.fromString("00000000-0000-0000-0000-000000000000")
 
-fun Cursor.getUUID(columnIndex: Int): UUID? {
+fun Cursor.getUUID(columnIndex: Int): Uuid? {
     if (this.isNull(columnIndex))
         return null
 
@@ -31,7 +31,7 @@ fun Cursor.getUUID(columnIndex: Int): UUID? {
         UUIDTypeConverter.toUUID(value)
 }
 
-fun BaseBundle.getUUID(key: String): UUID {
+fun BaseBundle.getUUID(key: String): Uuid {
     val value = this.getString(key)
     return if (value.isNullOrBlank())
         emptyGuid()
@@ -39,20 +39,20 @@ fun BaseBundle.getUUID(key: String): UUID {
         UUIDTypeConverter.toUUID(value)!!
 }
 
-fun BaseBundle.putUUID(key: String, value: UUID) {
+fun BaseBundle.putUUID(key: String, value: Uuid) {
     if (!value.isEmpty())
         this.putString(key, UUIDTypeConverter.fromUUID(value))
 }
 
-fun Intent.putUUID(key: String, value: UUID): Intent {
+fun Intent.putUUID(key: String, value: Uuid): Intent {
     this.putExtra(key, UUIDTypeConverter.fromUUID(value))
     return this
 }
 
-fun SharedPreferences.Editor.putUUID(key: String, value: UUID): SharedPreferences.Editor =
+fun SharedPreferences.Editor.putUUID(key: String, value: Uuid): SharedPreferences.Editor =
     this.putString(key, UUIDTypeConverter.fromUUID(value))
 
-fun SharedPreferences.getUUID(key: String): UUID {
+fun SharedPreferences.getUUID(key: String): Uuid {
     val value = this.getString(key, "")
     if (value.isNullOrBlank())
         return emptyGuid()

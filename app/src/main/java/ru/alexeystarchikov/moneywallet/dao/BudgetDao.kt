@@ -1,45 +1,58 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
-import ru.alexeystarchikov.moneywallet.models.*
-import java.util.*
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.BudgetAccount
+import ru.alexeystarchikov.moneywallet.models.BudgetCategory
+import ru.alexeystarchikov.moneywallet.models.BudgetProject
+import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
+import ru.alexeystarchikov.moneywallet.models.BudgetTag
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
 
 @Dao
 abstract class BudgetDao {
     fun add(budget: Budget) {
-        budget.id = UUID.randomUUID()
+        budget.id = Uuid.randomUUID()
         addBudget(budget)
     }
 
     fun add(budgetCategory: BudgetCategory) {
-        budgetCategory.id = UUID.randomUUID()
+        budgetCategory.id = Uuid.randomUUID()
         addBudgetCategory(budgetCategory)
     }
 
     fun add(budgetAccount: BudgetAccount) {
-        budgetAccount.id = UUID.randomUUID()
+        budgetAccount.id = Uuid.randomUUID()
         addBudgetAccount(budgetAccount)
     }
 
     fun add(budgetProject: BudgetProject) {
-        budgetProject.id = UUID.randomUUID()
+        budgetProject.id = Uuid.randomUUID()
         addBudgetProject(budgetProject)
     }
 
     fun add(budgetReceiver: BudgetReceiver) {
-        budgetReceiver.id = UUID.randomUUID()
+        budgetReceiver.id = Uuid.randomUUID()
         addBudgetReceiver(budgetReceiver)
     }
 
-    fun addTag(budgetId: UUID, tag: String) =
-        addTagInternal(UUID.randomUUID(), budgetId, tag)
+    fun addTag(budgetId: Uuid, tag: String) =
+        addTagInternal(Uuid.randomUUID(), budgetId, tag)
 
     @Query("DELETE FROM BudgetTag WHERE ParentBudgetId=:budgetId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
-    abstract fun removeTag(budgetId: UUID, tag: String)
+    abstract fun removeTag(budgetId: Uuid, tag: String)
 
     @Query("INSERT INTO BudgetTag (Id, ParentBudgetId, TagId) VALUES(:id, :budgetId, (SELECT Id FROM Tags WHERE Name=:tag))")
-    protected abstract fun addTagInternal(id: UUID, budgetId: UUID, tag: String)
+    protected abstract fun addTagInternal(id: Uuid, budgetId: Uuid, tag: String)
 
     @Insert
     protected abstract fun addBudget(budget: Budget)
@@ -66,10 +79,10 @@ abstract class BudgetDao {
     abstract fun remove(budget: Budget)
 
     @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
-    abstract operator fun get(budgetId: UUID): Budget?
+    abstract operator fun get(budgetId: Uuid): Budget?
 
     @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
-    abstract fun getLive(budgetId: UUID): Flow<Budget?>
+    abstract fun getLive(budgetId: Uuid): Flow<Budget?>
 
     @get:Query("SELECT * FROM Budget")
     abstract val all: List<Budget>
@@ -78,41 +91,41 @@ abstract class BudgetDao {
     abstract val allObservable: Flow<List<Budget>>
 
     @Query("SELECT Category.* FROM BudgetCategory INNER JOIN Category ON Category.CategoryID=BudgetCategory.CategoryCategoryID WHERE BudgetCategory.ParentBudgetBudgetID=:budgetId")
-    abstract fun getCategories(budgetId: UUID): List<Category>
+    abstract fun getCategories(budgetId: Uuid): List<Category>
 
     @Query("SELECT Project.* FROM BudgetProject INNER JOIN Project ON Project.ProjectID=BudgetProject.ProjectProjectID WHERE BudgetProject.ParentBudgetBudgetID=:budgetId")
-    abstract fun getProjects(budgetId: UUID): List<Project?>
+    abstract fun getProjects(budgetId: Uuid): List<Project?>
 
     @Query("SELECT COUNT(*)>0 FROM BudgetProject WHERE BudgetProject.ParentBudgetBudgetID=:budgetId AND BudgetProject.ProjectProjectID IS NULL")
-    abstract fun hasNullProject(budgetId: UUID): Boolean
+    abstract fun hasNullProject(budgetId: Uuid): Boolean
 
     @Query("SELECT Account.* FROM BudgetAccount INNER JOIN Account ON Account.AccountID=BudgetAccount.AccountAccountID WHERE BudgetAccount.ParentBudgetBudgetID=:budgetId")
-    abstract fun getAccounts(budgetId: UUID): List<Account>
+    abstract fun getAccounts(budgetId: Uuid): List<Account>
 
     @Query("SELECT Receiver.* FROM BudgetReceiver INNER JOIN Receiver ON Receiver.ReceiverID=BudgetReceiver.ReceiverReceiverID WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId")
-    abstract fun getReceivers(budgetId: UUID): List<Receiver?>
+    abstract fun getReceivers(budgetId: Uuid): List<Receiver?>
 
     @Query("SELECT COUNT(*)>0 FROM BudgetReceiver WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId AND BudgetReceiver.ReceiverReceiverID IS NULL")
-    abstract fun hasNullReceiver(budgetId: UUID): Boolean
+    abstract fun hasNullReceiver(budgetId: Uuid): Boolean
 
     @Query("SELECT Tags.Name FROM BudgetTag INNER JOIN Tags ON Tags.Id=BudgetTag.TagId WHERE BudgetTag.ParentBudgetId=:budgetId")
-    abstract fun getTags(budgetId: UUID): List<String>
+    abstract fun getTags(budgetId: Uuid): List<String>
 
     @Query("DELETE FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId AND CategoryCategoryID=:categoryId")
-    abstract fun removeCategory(budgetId: UUID, categoryId: UUID)
+    abstract fun removeCategory(budgetId: Uuid, categoryId: Uuid)
 
     @Query("DELETE FROM BudgetAccount WHERE ParentBudgetBudgetID=:budgetId AND AccountAccountID=:accountId")
-    abstract fun removeAccount(budgetId: UUID, accountId: UUID)
+    abstract fun removeAccount(budgetId: Uuid, accountId: Uuid)
 
     @Query("DELETE FROM BudgetProject WHERE ParentBudgetBudgetID=:budgetId AND ProjectProjectID=:projectId")
-    abstract fun removeProject(budgetId: UUID, projectId: UUID?)
+    abstract fun removeProject(budgetId: Uuid, projectId: Uuid?)
 
     @Query("DELETE FROM BudgetProject WHERE ParentBudgetBudgetID=:budgetId AND ProjectProjectID IS NULL")
-    abstract fun removeEmptyProject(budgetId: UUID)
+    abstract fun removeEmptyProject(budgetId: Uuid)
 
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID=:receiverId")
-    abstract fun removeReceiver(budgetId: UUID, receiverId: UUID?)
+    abstract fun removeReceiver(budgetId: Uuid, receiverId: Uuid?)
 
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID IS NULL")
-    abstract fun removeEmptyReceiver(budgetId: UUID)
+    abstract fun removeEmptyReceiver(budgetId: Uuid)
 }

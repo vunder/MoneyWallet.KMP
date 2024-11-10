@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.models.worklog
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
-import java.util.*
 
 @Entity(
     tableName = "Work",
@@ -24,7 +27,7 @@ import java.util.*
 data class Work(
     @PrimaryKey
     @ColumnInfo(name = "Id")
-    val id: UUID = emptyGuid(),
+    val id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Name")
     val name: String? = null,

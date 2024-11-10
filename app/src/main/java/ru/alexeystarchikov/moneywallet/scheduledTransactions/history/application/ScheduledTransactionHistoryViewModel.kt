@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.map
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filter
@@ -20,7 +21,6 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils.toUiModel
 import java.text.DateFormat
-import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -54,9 +54,9 @@ class ScheduledTransactionHistoryViewModel @Inject constructor(
             it.map { x -> x.toUiModel(dateFormatter, dateTimeFormatter, memoProcessor) }
         }
 
-    fun setId(value: UUID) = savedStateHandle.set("scheduleId", value.asString())
+    fun setId(value: Uuid) = savedStateHandle.set("scheduleId", value.asString())
 
-    fun getTransactionId(id: String, action: (UUID) -> Unit) =
+    fun getTransactionId(id: String, action: (Uuid) -> Unit) =
         viewModelScope.launch {
             database.historyScheduledTransactionDao.getTransactionId(id)?.let { action(it) }
         }

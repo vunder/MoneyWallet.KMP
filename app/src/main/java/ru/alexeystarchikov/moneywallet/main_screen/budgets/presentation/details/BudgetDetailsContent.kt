@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -21,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoMode
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
-import java.util.UUID
 
 @Composable
 fun BudgetDetailsContent(
@@ -33,7 +33,7 @@ fun BudgetDetailsContent(
     statistics: ImmutableList<StatisticsModel>,
     periodsInfo: Pair<AmountLeft, String>?,
     transactions: LazyPagingItems<TransactionUiModel>,
-    onTransactionClick: (UUID) -> Unit
+    onTransactionClick: (Uuid) -> Unit
 ) {
     LazyColumn(
         modifier = modifier

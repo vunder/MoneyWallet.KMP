@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import androidx.lifecycle.SavedStateHandle
+import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import java.math.BigDecimal
-import java.util.UUID
 
 @ExperimentalCoroutinesApi
 class AmountViewModelUnitTest {
@@ -41,7 +41,7 @@ class AmountViewModelUnitTest {
         currency = Currency(digits = 2)
 
         daoMock = mockk<CurrencyDao> {
-            every { get(any<UUID>()) } returns currency
+            every { get(any<Uuid>()) } returns currency
         }
 
         val dbMock = mockk<MoneyWalletDatabaseInternal> {
@@ -49,7 +49,7 @@ class AmountViewModelUnitTest {
         }
 
         viewModel = AmountViewModel(MoneyWalletDatabase(dbMock), SavedStateHandle())
-        viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.ZERO, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
     }
 
     @Test
@@ -187,7 +187,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun plus_operation() = runTest {
-        viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.ZERO, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.inputNumber("1")
         viewModel.inputNumber("0")
         viewModel.inputNumber("1")
@@ -203,7 +203,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun plus_minus_operations() = runTest {
-        viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.ZERO, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.inputNumber("1")
         viewModel.plus()
         viewModel.inputNumber("2")
@@ -223,7 +223,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun inputingNegative() = runTest {
-        viewModel.setup(BigDecimal.TEN, UUID.randomUUID(), true, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.TEN, Uuid.randomUUID(), true, NegativeSignUsage.DontCare)
         viewModel.inputNumber("3")
         viewModel.multiply()
         viewModel.inputNumber("2")
@@ -234,7 +234,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun startsFromTen() = runTest {
-        viewModel.setup(BigDecimal.TEN, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.TEN, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.minus()
         viewModel.inputNumber("3")
         viewModel.multiply()
@@ -246,7 +246,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun changingSign() = runTest {
-        viewModel.setup(BigDecimal.TEN, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.TEN, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.plus()
         viewModel.inputNumber("1")
         viewModel.inputNumber("0")
@@ -258,7 +258,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun deviceByZeroInEquals() = runTest {
-        viewModel.setup(BigDecimal.TEN, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.TEN, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.divide()
         viewModel.inputNumber("0")
         viewModel.equals()
@@ -267,7 +267,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun clearOperation() = runTest {
-        viewModel.setup(BigDecimal.TEN, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.TEN, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.plus()
         viewModel.inputNumber("1")
         viewModel.inputNumber("0")
@@ -299,7 +299,7 @@ class AmountViewModelUnitTest {
     fun backAfterSetup() = runTest {
         viewModel.setup(
             BigDecimal.valueOf(144.55),
-            UUID.randomUUID(),
+            Uuid.randomUUID(),
             false,
             NegativeSignUsage.DontCare
         )
@@ -432,7 +432,7 @@ class AmountViewModelUnitTest {
     @Test
     fun shouldRoundAfterDevice() = runTest {
         currency.digits = 1
-        viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.ZERO, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.inputNumber("8")
         viewModel.separator()
         viewModel.inputNumber("5")
@@ -444,7 +444,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldCalculateAfterMultipleOnPoint() = runTest {
-        viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.ZERO, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.inputNumber("1")
         viewModel.inputNumber("0")
         viewModel.multiply()
@@ -456,7 +456,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldGetFloatAfterSeparator() = runTest {
-        viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.ZERO, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.separator()
         viewModel.inputNumber("1")
         viewModel.inputNumber("7")
@@ -465,7 +465,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldReplaceOperation() = runTest {
-        viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.ZERO, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.inputNumber("1")
         viewModel.inputNumber("7")
         viewModel.minus()
@@ -481,7 +481,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldPassDivisionByZeroWithoutInputingNumber() = runTest {
-        viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.ZERO, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.multiply()
         viewModel.divide()
         viewModel.equals()
@@ -489,7 +489,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldPassDivisionByZero() = runTest {
-        viewModel.setup(BigDecimal.ZERO, UUID.randomUUID(), false, NegativeSignUsage.DontCare)
+        viewModel.setup(BigDecimal.ZERO, Uuid.randomUUID(), false, NegativeSignUsage.DontCare)
         viewModel.inputNumber("0")
         viewModel.separator()
         viewModel.inputNumber("0")

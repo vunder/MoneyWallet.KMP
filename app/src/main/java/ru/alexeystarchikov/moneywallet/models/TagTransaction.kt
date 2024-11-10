@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Ignore
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.*
 
 @Entity(
     tableName = "TagTransaction",
@@ -15,14 +19,14 @@ import java.util.*
 data class TagTransaction(
     @PrimaryKey
     @ColumnInfo(name = "Id")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "TagId")
-    var tagId: UUID,// = 0,
+    var tagId: Uuid,// = 0,
 
     @ColumnInfo(name = "TransactionId")
-    var transactionId: UUID// = 0
+    var transactionId: Uuid// = 0
 ) : SyncModel() {
     @Ignore
-    constructor(tagId: UUID, transactionId: UUID) : this(emptyGuid(), tagId, transactionId)
+    constructor(tagId: Uuid, transactionId: Uuid) : this(emptyGuid(), tagId, transactionId)
 }

@@ -24,10 +24,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.UUID
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -104,7 +104,7 @@ private fun PreviewCurrencyListItemWithLongName() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencyListItem(
             item = CurrencyModel(
-                id = UUID.randomUUID(),
+                id = Uuid.randomUUID(),
                 name = "Sss qqqq wwww eeee rreer ttt 1122334523",
                 isoCode = "USD",
                 suffix = "$",
@@ -123,7 +123,7 @@ private fun PreviewCurrencyListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencyListItem(
             item = CurrencyModel(
-                id = UUID.randomUUID(),
+                id = Uuid.randomUUID(),
                 name = "US Dollar",
                 isoCode = "USD",
                 suffix = "$",
@@ -142,7 +142,7 @@ private fun PreviewCurrencyListItemMain() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencyListItem(
             item = CurrencyModel(
-                id = UUID.randomUUID(),
+                id = Uuid.randomUUID(),
                 name = "Sss qqqq wwww eeee rrr ttt1122334523",
                 isoCode = "USD",
                 suffix = "$",

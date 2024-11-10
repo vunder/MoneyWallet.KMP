@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
-import java.util.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import com.benasher44.uuid.Uuid
 
 @Entity(
     tableName = "HistoryScheduledTag"
@@ -10,10 +13,10 @@ import java.util.*
 data class HistoryScheduledTag(
     @PrimaryKey
     @ColumnInfo(name = "Id")
-    val id: UUID,
+    val id: Uuid,
 
     @ColumnInfo(name = "TransactionId")
-    val transactionId: UUID,
+    val transactionId: Uuid,
 
     // History would store a tag value in order to keep history independent from Tags table
     @ColumnInfo(name = "Tag")

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -16,12 +17,11 @@ import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduled
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.util.Locale
-import java.util.UUID
 
 fun ScheduledTransaction.execute(
     database: MoneyWalletDatabase,
     memoProcessor: MemoProcessor
-): UUID {
+): Uuid {
     return this.execute(database, memoProcessor, false)
 }
 
@@ -31,7 +31,7 @@ fun ScheduledTransaction.execute(
     sync: Boolean = false,
     automatically: Boolean = false,
     mutator: (Transaction) -> Unit = {}
-): UUID {
+): Uuid {
     val scheduledSplits: List<ScheduledSplit> = database.scheduledTransactionDao.getSplits(this.id)
     val scheduledTags = database.tagDao.getScheduledTags(this.id)
     val otherTransaction =
@@ -82,8 +82,8 @@ fun ScheduledTransaction.updateHistory(
     scheduledTags: List<String>,
     editMode: ScheduleEditHistory?,
     increaseTime: Boolean,
-    executedId: UUID? = null,
-    otherExecutedId: UUID? = null
+    executedId: Uuid? = null,
+    otherExecutedId: Uuid? = null
 ) {
     val dao = database.historyScheduledTransactionDao
     val historyScheduledTransaction =
@@ -169,7 +169,7 @@ private fun doExecuteScheduledTransaction(
     otherModel: ScheduledTransaction?,
     sync: Boolean,
     mutator: (Transaction) -> Unit = {}
-): Pair<UUID, UUID?> {
+): Pair<Uuid, Uuid?> {
     //Adding new transaction
     val account = database.accountDao[model.accountId]
     if (account!!.balance == null) {
@@ -191,7 +191,7 @@ private fun doExecuteScheduledTransaction(
     mutator(transaction)
     database.transactionDao.add(transaction)
     scheduledTags.forEach { tag -> database.tagDao.addTag(transaction.id, tag) }
-    var otherId: UUID? = null
+    var otherId: Uuid? = null
     if (otherModel != null) {
         val otherTransaction = fromScheduledTransaction(otherModel, database, memoProcessor)
         otherTransaction.otherTransactionId = transaction.id

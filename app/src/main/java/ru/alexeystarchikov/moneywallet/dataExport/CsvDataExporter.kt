@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
 import androidx.core.database.getStringOrNull
+import com.benasher44.uuid.Uuid
 import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import kotlinx.coroutines.Job
 import kotlinx.datetime.LocalDateTime
@@ -23,10 +24,10 @@ class CsvDataExporter(
     private val groupSeparator: String,
     private val database: MoneyWalletDatabase
 ) : DataExporter {
-    private val accountNames: MutableMap<UUID, String?> = HashMap()
-    private val categoryNames: MutableMap<UUID, String?> = HashMap()
-    private val projectNames: MutableMap<UUID, String?> = HashMap()
-    private val receiverNames: MutableMap<UUID, String?> = HashMap()
+    private val accountNames: MutableMap<Uuid, String?> = HashMap()
+    private val categoryNames: MutableMap<Uuid, String?> = HashMap()
+    private val projectNames: MutableMap<Uuid, String?> = HashMap()
+    private val receiverNames: MutableMap<Uuid, String?> = HashMap()
 
     override fun exportAllAccounts(
         startDate: LocalDateTime,
@@ -48,7 +49,7 @@ class CsvDataExporter(
     override fun exportSingleAccount(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
-        accountId: UUID,
+        accountId: Uuid,
         outputStream: OutputStream,
         job: Job
     ) {
@@ -247,7 +248,7 @@ class CsvDataExporter(
         }
     }
 
-    private fun resolveAccount(accountId: UUID?): String? {
+    private fun resolveAccount(accountId: Uuid?): String? {
         if (accountId == null) return ""
         if (!accountNames.containsKey(accountId)) {
             val account: Account? = database.accountDao[accountId]
@@ -257,7 +258,7 @@ class CsvDataExporter(
         return accountNames[accountId]
     }
 
-    private fun resolveProject(projectId: UUID?): String? {
+    private fun resolveProject(projectId: Uuid?): String? {
         if (projectId == null) return ""
         if (!projectNames.containsKey(projectId)) {
             val project: Project? = database.projectDao[projectId]
@@ -267,7 +268,7 @@ class CsvDataExporter(
         return projectNames[projectId]
     }
 
-    private fun resolveCategory(categoryId: UUID?, otherTransactionId: UUID?): String? {
+    private fun resolveCategory(categoryId: Uuid?, otherTransactionId: Uuid?): String? {
         if (categoryId == null && otherTransactionId == null) return ""
         return if (categoryId != null) {
             if (!categoryNames.containsKey(categoryId)) {
@@ -286,7 +287,7 @@ class CsvDataExporter(
         }
     }
 
-    private fun resolveReceiver(receiverId: UUID?): String? {
+    private fun resolveReceiver(receiverId: Uuid?): String? {
         if (receiverId == null) return ""
         if (!receiverNames.containsKey(receiverId)) {
             val receiver: Receiver? = database.receiverDao[receiverId]

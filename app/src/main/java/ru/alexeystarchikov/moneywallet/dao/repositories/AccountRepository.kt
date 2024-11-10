@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
 import android.util.Log
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -9,7 +10,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.models.Account
-import java.util.UUID
 
 class AccountRepository(private val dao: AccountDao) {
     val all by lazy {
@@ -64,7 +64,7 @@ class AccountRepository(private val dao: AccountDao) {
         }
     }
 
-    fun getWithBalance(id: UUID): Account? {
+    fun getWithBalance(id: Uuid): Account? {
         val account = dao[id] ?: return null
         if (account.balance == null) {
             val balance = dao.getBalance(account.id)

@@ -1,7 +1,8 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
-import java.util.UUID
+import com.benasher44.uuid.Uuid
+
 
 interface SetAccountInterestInfoUseCase {
-    operator fun invoke(accountId: UUID, day: Int, hour: Int, minute: Int): Boolean
+    operator fun invoke(accountId: Uuid, day: Int, hour: Int, minute: Int): Boolean
 }

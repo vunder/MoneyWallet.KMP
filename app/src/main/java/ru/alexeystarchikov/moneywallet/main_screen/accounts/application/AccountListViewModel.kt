@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
@@ -76,7 +76,7 @@ class AccountListViewModel @Inject constructor(
         .map { !it }
         .stateIn(viewModelScope, SharingStarted.Lazily, !preferenceAccessor.showAccountGroups)
 
-    fun setAccountId(value: UUID) {
+    fun setAccountId(value: Uuid) {
         preferenceAccessor.lastUsedAccountId = value
     }
 
@@ -84,7 +84,7 @@ class AccountListViewModel @Inject constructor(
         preferenceAccessor.showAccountGroups = value
     }
 
-    fun setAccountsOrder(value: List<UUID>) {
+    fun setAccountsOrder(value: List<Uuid>) {
         preferenceAccessor.accountsOrder = value
     }
 
@@ -92,7 +92,7 @@ class AccountListViewModel @Inject constructor(
         preferenceAccessor.showClosedAccounts = value
     }
 
-    fun deleteAccount(accountId: UUID, context: Context) =
+    fun deleteAccount(accountId: Uuid, context: Context) =
         viewModelScope.launch {
             database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
                 val otherAccounts = database.accountDao.getRelatedAccounts(accountId)

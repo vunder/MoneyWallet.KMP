@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.benasher44.uuid.Uuid
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -26,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Calendar
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CreditCardDetailsUseCaseUnitTest {
@@ -47,8 +47,8 @@ class CreditCardDetailsUseCaseUnitTest {
         Dispatchers.setMain(testDispatcher)
 
         daoMock = mockk<AccountDao>()
-        coEvery { daoMock.getConfirmedBalance(any<UUID>()) } returns flowOf(BigDecimal.ZERO)
-        coEvery { daoMock.getBalance(any<UUID>()) } returns BigDecimal.ZERO
+        coEvery { daoMock.getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal.ZERO)
+        coEvery { daoMock.getBalance(any<Uuid>()) } returns BigDecimal.ZERO
 
         val dbMock = mockk<MoneyWalletDatabaseInternal>()
         coEvery { dbMock.accountDao } returns daoMock
@@ -92,12 +92,12 @@ class CreditCardDetailsUseCaseUnitTest {
         every { timeServiceMock.getLocalDateTime() } returns LocalDateTime(2022, 11, 15, 0, 0)
         every {
             daoMock.getBalanceBeforeDate(
-                any<UUID>(),
+                any<Uuid>(),
                 any<LocalDateTime>()
             )
         } returns flowOf(BigDecimal.valueOf(-10_000))
         every {
-            daoMock.getIncomesBetween(any<UUID>(), any<LocalDateTime>(), any<LocalDateTime>())
+            daoMock.getIncomesBetween(any<Uuid>(), any<LocalDateTime>(), any<LocalDateTime>())
         } returns BigDecimal.valueOf(+5_700)
         account.additionalInfo = Account.GRACE_PERIOD + "=30&" + Account.GRACE_PERIOD_DAY + "=3"
 

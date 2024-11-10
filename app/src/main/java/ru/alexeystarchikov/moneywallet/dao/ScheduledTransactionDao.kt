@@ -9,6 +9,7 @@ import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Update
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
@@ -16,18 +17,16 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
-import java.util.Date
-import java.util.UUID
 
 @Dao
 abstract class ScheduledTransactionDao {
     fun add(scheduledTransaction: ScheduledTransaction) {
-        scheduledTransaction.id = UUID.randomUUID()
+        scheduledTransaction.id = Uuid.randomUUID()
         addTransaction(scheduledTransaction)
     }
 
     fun add(scheduledSplit: ScheduledSplit) {
-        scheduledSplit.id = UUID.randomUUID()
+        scheduledSplit.id = Uuid.randomUUID()
         addSplit(scheduledSplit)
     }
 
@@ -42,7 +41,7 @@ abstract class ScheduledTransactionDao {
 
     @TypeConverters(UUIDTypeConverter::class, DateTypeConverter::class)
     @Query("UPDATE ScheduledTransaction SET PayedCount=:payedCount, NextPayDate=:nextPayDate WHERE ScheduleID=:id")
-    abstract fun updateSchedule(id: UUID, payedCount: Int, nextPayDate: LocalDateTime)
+    abstract fun updateSchedule(id: Uuid, payedCount: Int, nextPayDate: LocalDateTime)
 
     @Update
     abstract fun update(scheduledSplit: ScheduledSplit)
@@ -51,13 +50,10 @@ abstract class ScheduledTransactionDao {
     abstract fun remove(scheduledTransaction: ScheduledTransaction)
 
     @Query("DELETE FROM ScheduledSplit WHERE ParentTransactionScheduleID=:scheduledTransactionId")
-    abstract fun removeSplits(scheduledTransactionId: UUID)
+    abstract fun removeSplits(scheduledTransactionId: Uuid)
 
     @Delete
     abstract fun remove(scheduledSplit: ScheduledSplit)
-
-    @Query("DELETE FROM ScheduledSplit WHERE SplitID=:scheduledSplitId")
-    abstract fun removeSplit(scheduledSplitId: UUID)
 
     @get:Query("SELECT * FROM ScheduledTransaction WHERE Type>0 ORDER BY NextPayDate")
     abstract val schedule: List<ScheduledTransaction>
@@ -66,28 +62,28 @@ abstract class ScheduledTransactionDao {
     abstract val accountInterestSchedule: List<ScheduledTransaction>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE Type<0 AND AccountAccountID=:accountId LIMIT 1")
-    abstract fun getAccountInterestSchedule(accountId: UUID): ScheduledTransaction?
+    abstract fun getAccountInterestSchedule(accountId: Uuid): ScheduledTransaction?
 
     @RawQuery(observedEntities = [ScheduledTransaction::class])
     abstract fun getScheduleFlow(query: SupportSQLiteQuery): Flow<List<ScheduledTransaction>>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
-    abstract operator fun get(id: UUID): ScheduledTransaction?
+    abstract operator fun get(id: Uuid): ScheduledTransaction?
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
-    abstract suspend fun getItem(id: UUID): ScheduledTransaction?
+    abstract suspend fun getItem(id: Uuid): ScheduledTransaction?
 
     @Query("SELECT * FROM ScheduledTransaction WHERE OtherTransactionScheduleID=:id LIMIT 1")
-    abstract fun getOther(id: UUID): ScheduledTransaction?
+    abstract fun getOther(id: Uuid): ScheduledTransaction?
 
     @Query("SELECT EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId)")
-    abstract fun hasSplits(transactionId: UUID): Boolean
+    abstract fun hasSplits(transactionId: Uuid): Boolean
 
     @Query("SELECT * FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId")
-    abstract fun getSplits(transactionId: UUID): List<ScheduledSplit>
+    abstract fun getSplits(transactionId: Uuid): List<ScheduledSplit>
 
     @Query("SELECT * FROM ScheduledSplit WHERE SplitID=:splitId")
-    abstract fun getSplit(splitId: UUID): ScheduledSplit?
+    abstract fun getSplit(splitId: Uuid): ScheduledSplit?
 
     @Transaction
     @TypeConverters(DateTypeConverter::class)
@@ -115,7 +111,7 @@ WHERE
     AND Account.AccountId=:accountId
 ORDER BY t.NextPayDate
 """)
-    abstract fun getProjectionFlow(accountId: UUID): Flow<List<ScheduleDetails>>
+    abstract fun getProjectionFlow(accountId: Uuid): Flow<List<ScheduleDetails>>
 
     @Transaction
     @TypeConverters(DateTypeConverter::class)

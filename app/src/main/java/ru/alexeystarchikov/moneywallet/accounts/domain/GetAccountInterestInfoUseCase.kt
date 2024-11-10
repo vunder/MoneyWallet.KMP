@@ -1,7 +1,8 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
-import java.util.UUID
+import com.benasher44.uuid.Uuid
+
 
 interface GetAccountInterestInfoUseCase {
-    operator fun invoke(accountId: UUID): Triple<Int?, Int?, Int?>
+    operator fun invoke(accountId: Uuid): Triple<Int?, Int?, Int?>
 }

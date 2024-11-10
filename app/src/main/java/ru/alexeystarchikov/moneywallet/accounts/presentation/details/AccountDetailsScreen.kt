@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
@@ -69,7 +70,6 @@ import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedMoreMenu
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedToolbarIcons
-import java.util.UUID
 
 @Composable
 fun ListBackHandler(
@@ -98,18 +98,18 @@ fun ListBackHandler(
 fun AccountDetailsScreen(
     modifier: Modifier = Modifier,
     viewModel: AccountDetailsViewModel,
-    onAddTransaction: (UUID) -> Unit,
-    onEditTransaction: (UUID) -> Unit,
+    onAddTransaction: (Uuid) -> Unit,
+    onEditTransaction: (Uuid) -> Unit,
     onNavigateBack: () -> Unit,
     onActionOverSelection: (ActionOverSelection) -> Unit,
     onMatchBalance: () -> Unit,
-    onProjection: (UUID) -> Unit,
-    onSetupInterest: (UUID, Int?, Int?, Int?) -> Unit,
-    onEdit: (UUID) -> Unit,
-    onDelete: (UUID, String) -> Unit
+    onProjection: (Uuid) -> Unit,
+    onSetupInterest: (Uuid, Int?, Int?, Int?) -> Unit,
+    onEdit: (Uuid) -> Unit,
+    onDelete: (Uuid, String) -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
-    val selectedState = remember { mutableStateListOf<UUID>() }
+    val selectedState = remember { mutableStateListOf<Uuid>() }
     val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
     var searchMode by remember { mutableStateOf(viewModel.hasSearchText) }
     val searchFocusRequester = remember { FocusRequester() }

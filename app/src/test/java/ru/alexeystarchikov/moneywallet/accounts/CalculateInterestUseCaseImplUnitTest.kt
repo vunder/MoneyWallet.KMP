@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.sqlite.db.SimpleSQLiteQuery
+import com.benasher44.uuid.Uuid
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
@@ -13,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import java.math.BigDecimal
-import java.util.UUID
 
 class CalculateInterestUseCaseImplUnitTest {
     private lateinit var transactionsDaoMock: TransactionDao
@@ -42,7 +42,7 @@ class CalculateInterestUseCaseImplUnitTest {
         )
 
         val result = sut.invoke(
-            UUID.randomUUID(),
+            Uuid.randomUUID(),
             100.0,
             LocalDateTime(2024, 1, 1, 0, 0),
             LocalDateTime(2024, 1, 11, 0, 0)
@@ -63,7 +63,7 @@ class CalculateInterestUseCaseImplUnitTest {
         )
 
         val result = sut.invoke(
-            UUID.randomUUID(),
+            Uuid.randomUUID(),
             100.0,
             LocalDateTime(2024, 1, 1, 0, 0),
             LocalDateTime(2024, 1, 4, 0, 0)

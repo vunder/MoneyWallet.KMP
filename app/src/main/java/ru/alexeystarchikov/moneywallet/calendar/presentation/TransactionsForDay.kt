@@ -8,16 +8,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
-import java.util.UUID
 
 @Composable
 fun TransactionsForDay(
     collection: State<TransactionsCollection>,
-    onEditTransaction: (UUID) -> Unit,
-    onEditScheduledTransaction: (UUID) -> Unit
+    onEditTransaction: (Uuid) -> Unit,
+    onEditScheduledTransaction: (Uuid) -> Unit
 ) {
     val collectionValue = collection.value
     val scheduledTransactions = collectionValue.scheduleItems

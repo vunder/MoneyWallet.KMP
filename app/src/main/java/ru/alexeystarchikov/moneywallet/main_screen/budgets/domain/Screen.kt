@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import java.util.UUID
 
 sealed class Screen(val route: String) {
     data object BudgetsList : Screen("budgets-list")
     data object BudgetDetails : Screen("budget-details") {
-        fun details(budgetId: UUID) = buildString {
+        fun details(budgetId: Uuid) = buildString {
             append(route)
             append('/')
             append(budgetId.asString())
@@ -14,7 +14,7 @@ sealed class Screen(val route: String) {
     }
 
     data object BudgetEdit : Screen("budget-edit") {
-        fun edit(budgetId: UUID) = buildString {
+        fun edit(budgetId: Uuid) = buildString {
             append(route)
             append("?budgetId=")
             append(budgetId.asString())
@@ -29,7 +29,7 @@ sealed class Screen(val route: String) {
     data object BudgetEditReceivers : Screen("budget-edit-receivers")
 
     data object BudgetDelete : Screen("budget-delete") {
-        fun delete(budgetId: UUID, budgetName: String) = buildString {
+        fun delete(budgetId: Uuid, budgetName: String) = buildString {
             append(route)
             append('/')
             append(budgetId.asString())

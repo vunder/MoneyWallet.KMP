@@ -26,6 +26,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
@@ -76,7 +77,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
-import java.util.UUID
 
 @Composable
 private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit) {
@@ -187,15 +187,15 @@ fun NavGraphBuilder.transactionEditNavigation(
                     transactionEditViewModel.setDate(it)
                     transactionEditViewModel.discardChanges()
                 }
-                (backStackEntry.arguments?.getSerializable("receiver") as? UUID)?.let {
+                (backStackEntry.arguments?.getSerializable("receiver") as? Uuid)?.let {
                     transactionEditViewModel.receiverId = it
                     transactionEditViewModel.discardChanges()
                 }
-                (backStackEntry.arguments?.getSerializable("category") as? UUID)?.let {
+                (backStackEntry.arguments?.getSerializable("category") as? Uuid)?.let {
                     transactionEditViewModel.categoryId = it
                     transactionEditViewModel.discardChanges()
                 }
-                (backStackEntry.arguments?.getSerializable("project") as? UUID)?.let {
+                (backStackEntry.arguments?.getSerializable("project") as? Uuid)?.let {
                     transactionEditViewModel.projectId = it
                     transactionEditViewModel.discardChanges()
                 }
@@ -229,13 +229,13 @@ fun NavGraphBuilder.transactionEditNavigation(
         }
 
         backStackEntry.PassViaState<BigDecimal>("amount") { transactionEditViewModel.amount = it }
-        backStackEntry.PassViaState<UUID>("account") { transactionEditViewModel.accountId = it }
-        backStackEntry.PassViaState<UUID>("category") { transactionEditViewModel.categoryId = it }
-        backStackEntry.PassViaState<UUID>("other-account") {
+        backStackEntry.PassViaState<Uuid>("account") { transactionEditViewModel.accountId = it }
+        backStackEntry.PassViaState<Uuid>("category") { transactionEditViewModel.categoryId = it }
+        backStackEntry.PassViaState<Uuid>("other-account") {
             transactionEditViewModel.otherAccountId = it
         }
-        backStackEntry.PassViaState<UUID>("project") { transactionEditViewModel.projectId = it }
-        backStackEntry.PassViaState<UUID>("receiver") { transactionEditViewModel.receiverId = it }
+        backStackEntry.PassViaState<Uuid>("project") { transactionEditViewModel.projectId = it }
+        backStackEntry.PassViaState<Uuid>("receiver") { transactionEditViewModel.receiverId = it }
         backStackEntry.PassViaState<DoubleArray>("location") {
             transactionEditViewModel.setManualLocation(
                 it[0],
@@ -656,7 +656,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         dialogProperties = DialogProperties(dismissOnClickOutside = false)
     ) { backStackEntry ->
         val edit = backStackEntry.arguments?.getBoolean("edit") ?: false
-        val splitId = backStackEntry.arguments?.getString("split")?.toUUID() ?: UUID.randomUUID()
+        val splitId = backStackEntry.arguments?.getString("split")?.toUUID() ?: Uuid.randomUUID()
         val categoryId = backStackEntry.arguments?.getString("category")?.toUUID()
         val projectId = backStackEntry.arguments?.getString("project")?.toUUID()
         val currencyId = backStackEntry.arguments?.getString("currency")?.toUUID()

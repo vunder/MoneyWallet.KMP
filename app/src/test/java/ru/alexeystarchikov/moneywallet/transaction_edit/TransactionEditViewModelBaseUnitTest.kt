@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import android.database.Cursor
 import androidx.lifecycle.SavedStateHandle
+import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -43,7 +44,6 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModelBase
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import java.math.BigDecimal
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 abstract class TransactionEditViewModelBaseUnitTest {
@@ -91,14 +91,14 @@ abstract class TransactionEditViewModelBaseUnitTest {
                 val category = firstArg<Category>()
                 if (category.isIncome)
                     CategoryUiModel.IncomeCategoryUiModel(
-                        UUID.randomUUID(),
+                        Uuid.randomUUID(),
                         "inc",
                         secondArg() ?: "inc",
                         "inc::full"
                     )
                 else
                     CategoryUiModel.ExpenseCategoryUiModel(
-                        UUID.randomUUID(),
+                        Uuid.randomUUID(),
                         "exp",
                         secondArg() ?: "exp",
                         "exp::full"
@@ -113,20 +113,20 @@ abstract class TransactionEditViewModelBaseUnitTest {
             allAccountsFlow.emit(listOf(Account(balance = BigDecimal.ZERO)))
         }
         accountDaoMock = mockk<AccountDao> {
-            every { firstOpenId() } returns UUID.randomUUID()
+            every { firstOpenId() } returns Uuid.randomUUID()
             every { all } returns allAccountsFlow
         }
         transactionDaoMock = mockk<TransactionDao> {
-            every { getFlow(any<UUID>()) } returns flowOf(null)
+            every { getFlow(any<Uuid>()) } returns flowOf(null)
         }
         scheduledTransactionDaoMock = mockk<ScheduledTransactionDao>()
         historyScheduledTransactionDaoMock = mockk<HistoryScheduledTransactionDao>()
         currencyDaoMock = mockk<CurrencyDao> {
-            every { getForAccount(any<UUID>()) } returns null
-            every { byId(any<UUID>()) } returns flowOf(null)
+            every { getForAccount(any<Uuid>()) } returns null
+            every { byId(any<Uuid>()) } returns flowOf(null)
         }
         categoryDaoMock = mockk<CategoryDao> {
-            every { get(any<UUID>()) } returns null
+            every { get(any<Uuid>()) } returns null
         }
 
         val dbMock = mockk<MoneyWalletDatabaseInternal> {
@@ -150,7 +150,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     inner class ExpenseCategoryAmount {
         @BeforeEach
         fun setup() {
-            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = false)
+            every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = false)
             savedStateHandle["amount"] = BigDecimal.ONE
         }
 
@@ -158,7 +158,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         fun `should change amount sign to negative when category is expense`() {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
 
-            _sut.categoryId = UUID.randomUUID()
+            _sut.categoryId = Uuid.randomUUID()
 
             Assertions.assertEquals(BigDecimal.ONE.negate(), _sut.amount)
         }
@@ -167,7 +167,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         fun `should not change amount sign to negative when category is expense but not auto-correction`() {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
 
-            _sut.categoryId = UUID.randomUUID()
+            _sut.categoryId = Uuid.randomUUID()
 
             Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
         }
@@ -184,7 +184,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         fun `should not change amount sign to negative when category is null`() {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
 
-            _sut.categoryId = UUID.randomUUID()
+            _sut.categoryId = Uuid.randomUUID()
 
             Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
         }
@@ -193,7 +193,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         fun `should not change amount sign to negative when category is null but not auto-correction`() {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
 
-            _sut.categoryId = UUID.randomUUID()
+            _sut.categoryId = Uuid.randomUUID()
 
             Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
         }
@@ -207,7 +207,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
             savedStateHandle["amount"] = BigDecimal(value)
 
-            _sut.otherAccountId = UUID.randomUUID()
+            _sut.otherAccountId = Uuid.randomUUID()
 
             Assertions.assertEquals(BigDecimal(value), _sut.amount)
             verify(exactly = 0) { transactionPreferenceAccessorMock.autoCorrectAmount }
@@ -218,7 +218,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     inner class IncomeCategoryAmount {
         @BeforeEach
         fun setup() {
-            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = true)
+            every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = true)
             savedStateHandle["amount"] = BigDecimal.TEN.negate()
 
             CoroutineScope(testDispatcher).launch {
@@ -230,7 +230,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         fun `should change amount sign to negative when category is income`() {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
 
-            _sut.categoryId = UUID.randomUUID()
+            _sut.categoryId = Uuid.randomUUID()
 
             Assertions.assertEquals(BigDecimal.TEN, _sut.amount)
         }
@@ -239,7 +239,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         fun `should not change amount sign to negative when category is income but not auto-correction`() {
             every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
 
-            _sut.categoryId = UUID.randomUUID()
+            _sut.categoryId = Uuid.randomUUID()
 
             Assertions.assertEquals(BigDecimal.TEN.negate(), _sut.amount)
         }
@@ -251,7 +251,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         fun `should set other-amount to transaction amount when changing category to transfer`() {
             val value = BigDecimal(45.76)
             _sut.amount = value
-            _sut.otherAccountId = UUID.randomUUID()
+            _sut.otherAccountId = Uuid.randomUUID()
 
             Assertions.assertEquals(
                 value,
@@ -263,8 +263,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
         @Test
         fun `should set other-amount to zero when setting category`() {
             _sut.amount = BigDecimal(564.77)
-            _sut.otherAccountId = UUID.randomUUID()
-            _sut.categoryId = UUID.randomUUID()
+            _sut.otherAccountId = Uuid.randomUUID()
+            _sut.categoryId = Uuid.randomUUID()
 
             Assertions.assertEquals(
                 BigDecimal.ZERO,
@@ -294,8 +294,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be true for negative amount and income category`() {
-            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = true)
-            _sut.categoryId = UUID.randomUUID()
+            every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = true)
+            _sut.categoryId = Uuid.randomUUID()
             _sut.amount = BigDecimal(-3.2)
 
             Assertions.assertTrue(_sut.isNegative)
@@ -303,8 +303,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be true for negative amount and expense category`() {
-            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = false)
-            _sut.categoryId = UUID.randomUUID()
+            every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = false)
+            _sut.categoryId = Uuid.randomUUID()
             _sut.amount = BigDecimal(-3.2)
 
             Assertions.assertTrue(_sut.isNegative)
@@ -320,8 +320,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be false for positive amount and income category`() {
-            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = true)
-            _sut.categoryId = UUID.randomUUID()
+            every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = true)
+            _sut.categoryId = Uuid.randomUUID()
             _sut.amount = BigDecimal(10.2)
 
             Assertions.assertFalse(_sut.isNegative)
@@ -329,8 +329,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be false for positive amount and expense category`() {
-            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = false)
-            _sut.categoryId = UUID.randomUUID()
+            every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = false)
+            _sut.categoryId = Uuid.randomUUID()
             _sut.amount = BigDecimal(10.2)
 
             Assertions.assertFalse(_sut.isNegative)
@@ -338,8 +338,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be true for zero amount and expense category`() {
-            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = false)
-            _sut.categoryId = UUID.randomUUID()
+            every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = false)
+            _sut.categoryId = Uuid.randomUUID()
             _sut.amount = BigDecimal.ZERO
 
             Assertions.assertTrue(_sut.isNegative)
@@ -347,8 +347,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should be false for zero amount and income category`() {
-            every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = true)
-            _sut.categoryId = UUID.randomUUID()
+            every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = true)
+            _sut.categoryId = Uuid.randomUUID()
             _sut.amount = BigDecimal.ZERO
 
             Assertions.assertFalse(_sut.isNegative)
@@ -364,7 +364,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should return current category if that was set`() {
-            val id = UUID.randomUUID()
+            val id = Uuid.randomUUID()
             _sut.categoryId = id
 
             Assertions.assertEquals(id, _sut.preferredCategoryId)
@@ -372,7 +372,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should return current category (null) if this is a transfer`() {
-            _sut.otherAccountId = UUID.randomUUID()
+            _sut.otherAccountId = Uuid.randomUUID()
 
             Assertions.assertNull(_sut.preferredCategoryId)
         }
@@ -399,7 +399,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should return last used category`() {
-            val id = UUID.randomUUID()
+            val id = Uuid.randomUUID()
             every { appPreferenceAccessorMock.lastUsedCategoryId } returns id
             _sut.categoryId = null
             _sut.otherAccountId = null
@@ -417,7 +417,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should return current transfer account if that was set`() {
-            val id = UUID.randomUUID()
+            val id = Uuid.randomUUID()
             _sut.otherAccountId = id
 
             Assertions.assertEquals(id, _sut.preferredAccountId)
@@ -425,7 +425,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should return current transfer account (null) if this is a payment to category`() {
-            _sut.categoryId = UUID.randomUUID()
+            _sut.categoryId = Uuid.randomUUID()
 
             Assertions.assertNull(_sut.preferredAccountId)
         }
@@ -460,7 +460,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should return last used account`() {
-            val id = UUID.randomUUID()
+            val id = Uuid.randomUUID()
             every { appPreferenceAccessorMock.lastUsedTransferAccountId } returns id
             _sut.categoryId = null
             _sut.otherAccountId = null
@@ -478,7 +478,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should return current project account if that was set`() {
-            val id = UUID.randomUUID()
+            val id = Uuid.randomUUID()
             _sut.projectId = id
 
             Assertions.assertEquals(id, _sut.preferredProjectId)
@@ -495,7 +495,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         @Test
         fun `should return last used project`() {
-            val id = UUID.randomUUID()
+            val id = Uuid.randomUUID()
             every { appPreferenceAccessorMock.lastUsedProjectId } returns id
             _sut.projectId = null
             _sut.otherAccountId = null
@@ -517,9 +517,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
         @Test
         fun `should generate number`() = runTest {
             savedStateHandle["auto-generate-number"] = true
-            every { transactionDaoMock.getLatestNumber(any<UUID>()) } returns "101"
+            every { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "101"
 
-            _sut.accountId = UUID.randomUUID()
+            _sut.accountId = Uuid.randomUUID()
 
             val currentNumber = _sut.numberText.first()
             Assertions.assertEquals("102", currentNumber)
@@ -529,7 +529,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         fun `should reset number when changing account`() = runTest {
             _sut.setNumber("123")
 
-            _sut.accountId = UUID.randomUUID()
+            _sut.accountId = Uuid.randomUUID()
 
             val currentNumber = _sut.numberText.first()
             Assertions.assertEquals("", currentNumber)
@@ -547,15 +547,15 @@ abstract class TransactionEditViewModelBaseUnitTest {
         fun `should not get transaction when auto-fill disabled`() {
             every { transactionPreferenceAccessorMock.transactionAutoFill } returns false
 
-            _sut.receiverId = UUID.randomUUID()
+            _sut.receiverId = Uuid.randomUUID()
 
-            verify(exactly = 0) { transactionDaoMock.getLatestTransactionForReceiver(any<UUID>()) }
+            verify(exactly = 0) { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) }
         }
 
         @Test
         fun `should set account from transaction`() {
-            val accountId = UUID.randomUUID()
-            every { transactionDaoMock.getLatestTransactionForReceiver(any<UUID>()) } returns Transaction(
+            val accountId = Uuid.randomUUID()
+            every { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) } returns Transaction(
                 accountId = accountId
             )
             every { transactionPreferenceAccessorMock.autoFillingFields } returns "Account"
@@ -565,15 +565,15 @@ abstract class TransactionEditViewModelBaseUnitTest {
                 every { moveToNext() } returns false
             }
 
-            _sut.receiverId = UUID.randomUUID()
+            _sut.receiverId = Uuid.randomUUID()
 
             Assertions.assertEquals(accountId, _sut.accountId)
         }
 
         @Test
         fun `should not set account from transaction when no such account`() {
-            val accountId = UUID.randomUUID()
-            every { transactionDaoMock.getLatestTransactionForReceiver(any<UUID>()) } returns Transaction(
+            val accountId = Uuid.randomUUID()
+            every { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) } returns Transaction(
                 accountId = accountId
             )
             every { transactionPreferenceAccessorMock.autoFillingFields } returns "Account"
@@ -582,7 +582,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
                 every { moveToNext() } returns false
             }
 
-            _sut.receiverId = UUID.randomUUID()
+            _sut.receiverId = Uuid.randomUUID()
 
             Assertions.assertTrue(_sut.accountId.isEmpty())
         }

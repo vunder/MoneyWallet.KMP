@@ -1,9 +1,13 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
-import java.util.*
 
 @Entity(
     tableName = "ScheduledSplit",
@@ -18,20 +22,20 @@ import java.util.*
 data class ScheduledSplit(
     @PrimaryKey
     @ColumnInfo(name = "SplitID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Amount")
     var amount: BigDecimal = BigDecimal.ZERO,
 
     @ColumnInfo(name = "ProjectProjectID")
-    var projectId: UUID? = null,
+    var projectId: Uuid? = null,
 
     @ColumnInfo(name = "CategoryCategoryID")
-    var categoryId: UUID? = null,
+    var categoryId: Uuid? = null,
 
     @ColumnInfo(name = "Memo")
     var memo: String? = null,
 
     @ColumnInfo(name = "ParentTransactionScheduleID")
-    var transactionId: UUID = emptyGuid()
+    var transactionId: Uuid = emptyGuid()
 ) : SyncModel()

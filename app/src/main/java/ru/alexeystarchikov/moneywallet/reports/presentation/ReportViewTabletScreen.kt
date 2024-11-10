@@ -26,19 +26,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.zip
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun ReportViewTabletScreen(
     reportsViewModel: ReportsViewModel,
     reportViewModel: ReportDetailsViewModel,
-    onTransactionClick: (UUID) -> Unit,
+    onTransactionClick: (Uuid) -> Unit,
     onGoBack: () -> Unit
 ) {
     val newReportDialogOpened = remember { mutableStateOf(false) }

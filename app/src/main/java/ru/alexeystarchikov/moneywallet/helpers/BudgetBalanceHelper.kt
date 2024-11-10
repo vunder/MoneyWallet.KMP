@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -8,7 +9,6 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.math.BigDecimal
-import java.util.*
 
 object BudgetBalanceHelper {
     fun getBudgetBalance(budget: Budget, db: MoneyWalletDatabase, date: LocalDateTime): BigDecimal {
@@ -16,7 +16,7 @@ object BudgetBalanceHelper {
         return getBudgetBalance(budget.id, db, helper.dateStart, helper.dateEnd)
     }
 
-    fun getBudgetBalance(budgetId: UUID, db: MoneyWalletDatabase, startDate: LocalDateTime?, endDate: LocalDateTime?): BigDecimal {
+    fun getBudgetBalance(budgetId: Uuid, db: MoneyWalletDatabase, startDate: LocalDateTime?, endDate: LocalDateTime?): BigDecimal {
         val budgetAccounts = db.budgetDao.getAccounts(budgetId)
         val budgetCategories = db.budgetDao.getCategories(budgetId)
         val budgetProjects: List<Project?> = db.budgetDao.getProjects(budgetId)

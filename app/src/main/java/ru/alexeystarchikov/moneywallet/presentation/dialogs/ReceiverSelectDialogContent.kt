@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -42,13 +43,12 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.UUID
 
 @Composable
 fun ReceiverSelectDialogContent(
     closestReceivers: ImmutableList<ReceiverUiModel> = persistentListOf(),
     receivers: ImmutableList<ReceiverUiModel>,
-    scrollToItem: UUID? = null,
+    scrollToItem: Uuid? = null,
     onQueryChange: (String) -> Unit,
     onSelected: (ReceiverUiModel) -> Unit,
     isSearchActive: Boolean = false,
@@ -193,9 +193,9 @@ private fun PreviewSelectReceiverDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReceiverSelectDialogContent(
             receivers = listOf(
-                ReceiverUiModel.SimpleReceiverUiModel(UUID.randomUUID(), "Name 1"),
-                ReceiverUiModel.SimpleReceiverUiModel(UUID.randomUUID(), "Name 2"),
-                ReceiverUiModel.SimpleReceiverUiModel(UUID.randomUUID(), "Name 3")
+                ReceiverUiModel.SimpleReceiverUiModel(Uuid.randomUUID(), "Name 1"),
+                ReceiverUiModel.SimpleReceiverUiModel(Uuid.randomUUID(), "Name 2"),
+                ReceiverUiModel.SimpleReceiverUiModel(Uuid.randomUUID(), "Name 3")
             ).toImmutableList(),
             onQueryChange = {},
             onSelected = {}
@@ -209,7 +209,7 @@ private fun PreviewReceiverListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReceiverListItem(
             item = ReceiverUiModel.SimpleReceiverUiModel(
-                UUID.randomUUID(),
+                Uuid.randomUUID(),
                 "Some receiver"
             ),
             onClick = {}
@@ -223,7 +223,7 @@ private fun PreviewDistancedReceiverListItemKilometers() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DistancedReceiverListItem(
             item = ReceiverUiModel.KmDistancedReceiverUiModel(
-                UUID.randomUUID(),
+                Uuid.randomUUID(),
                 "Some receiver",
                 1.753
             ),
@@ -238,7 +238,7 @@ private fun PreviewDistancedReceiverListItemMeters() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DistancedReceiverListItem(
             item = ReceiverUiModel.MDistancedReceiverUiModel(
-                UUID.randomUUID(),
+                Uuid.randomUUID(),
                 "Some receiver",
                 14
             ),

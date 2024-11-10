@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -17,17 +18,14 @@ import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
 import ru.rustore.sdk.billingclient.model.purchase.Purchase
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
-import ru.rustore.sdk.billingclient.utils.pub.checkPurchasesAvailability
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
-import ru.rustore.sdk.core.feature.model.FeatureAvailabilityResult
 import java.io.Closeable
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import java.util.UUID
 
 class SubscriptionHelper(
     private val purchaseService: PurchaseService,
@@ -162,7 +160,7 @@ class SubscriptionHelper(
     private fun launchRuStoreBilling(activity: Activity, onResult: (String) -> Unit) {
         _client?.purchases?.purchaseProduct(
             productId = SyncInfo.SUBSCRIPTION_ID,
-            orderId = UUID.randomUUID().toString(),
+            orderId = Uuid.randomUUID().toString(),
             quantity = 1,
             developerPayload = "{anyAppInnerId: '123', foo: '1'}"
         )

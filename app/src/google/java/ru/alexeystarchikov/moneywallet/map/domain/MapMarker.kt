@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.map.domain
 
+import com.benasher44.uuid.Uuid
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.clustering.ClusterItem
-import java.util.UUID
 
 data class MapMarker(
-    val id: UUID,
+    val id: Uuid,
     val titleText: String,
     val location: LatLng,
 ) : ClusterItem {

@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,7 +38,6 @@ import java.math.BigDecimal
 import java.text.DateFormatSymbols
 import java.util.Calendar
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
@@ -84,7 +84,7 @@ class BudgetEditViewModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     // Categories
-    val categoriesText = savedStateHandle.getStateFlow<List<UUID>>("categories", emptyList())
+    val categoriesText = savedStateHandle.getStateFlow<List<Uuid>>("categories", emptyList())
         .map { it.toSet() }
         .flatMapLatest {
             database.categoryRepo.all.map { list -> list.filter { i -> it.contains(i.id) } }
@@ -92,11 +92,11 @@ class BudgetEditViewModel @Inject constructor(
         .map { list -> list.map { it.fullName }.joinToString(", ") }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
     val sourceCategories = database.categoryDao.getStructured().map { it.toImmutableList() }
-    fun getSelectedCategories() = savedStateHandle.get<List<UUID>>("categories") ?: emptyList()
-    fun setSelectedCategories(value: List<UUID>) =
+    fun getSelectedCategories() = savedStateHandle.get<List<Uuid>>("categories") ?: emptyList()
+    fun setSelectedCategories(value: List<Uuid>) =
         savedStateHandle.set("categories", value)
 
-    fun isCategoriesEmpty() = savedStateHandle.get<List<UUID>>("categories")?.isEmpty() != false
+    fun isCategoriesEmpty() = savedStateHandle.get<List<Uuid>>("categories")?.isEmpty() != false
 
     // Date range
     val dateStart = savedStateHandle.getStateFlow("date-start", 1)
@@ -152,7 +152,7 @@ class BudgetEditViewModel @Inject constructor(
     // Projects
     val projectsText = combine(
         savedStateHandle.getStateFlow("null_project", true),
-        savedStateHandle.getStateFlow<List<UUID>?>("projects", null)
+        savedStateHandle.getStateFlow<List<Uuid>?>("projects", null)
     ) { nullProject, projects ->
         if (nullProject && projects == null)
             emptyList()
@@ -171,22 +171,22 @@ class BudgetEditViewModel @Inject constructor(
 
     val sourceProjects = database.projectDao.getStructured().map { it.toImmutableList() }
     fun getNullProject() = savedStateHandle.get<Boolean>("null_project") ?: true
-    fun getSelectedProjects(): List<UUID> {
-        val list = savedStateHandle.get<List<UUID>?>("projects")
+    fun getSelectedProjects(): List<Uuid> {
+        val list = savedStateHandle.get<List<Uuid>?>("projects")
         return list ?: database.projectDao.all().map { it.id }
     }
 
-    fun setSelectedProjects(canHasNull: Boolean, list: List<UUID>?) {
+    fun setSelectedProjects(canHasNull: Boolean, list: List<Uuid>?) {
         savedStateHandle["null_project"] = canHasNull
         if (canHasNull && list == null) {
-            savedStateHandle.remove<List<UUID>?>("projects")
+            savedStateHandle.remove<List<Uuid>?>("projects")
         } else {
             savedStateHandle["projects"] = list
         }
     }
 
     // Accounts
-    val accountsText = savedStateHandle.getStateFlow<List<UUID>>("accounts", emptyList())
+    val accountsText = savedStateHandle.getStateFlow<List<Uuid>>("accounts", emptyList())
         .map { it.toSet() }
         .flatMapLatest {
             database.accountRepo.all.map { list -> list.filter { i -> it.contains(i.id) } }
@@ -195,12 +195,12 @@ class BudgetEditViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val sourceAccounts = database.accountRepo.all.map { it.toImmutableList() }
-    fun getSelectedAccounts(): List<UUID> {
-        val list = savedStateHandle.get<List<UUID>>("accounts") ?: emptyList()
+    fun getSelectedAccounts(): List<Uuid> {
+        val list = savedStateHandle.get<List<Uuid>>("accounts") ?: emptyList()
         return list.ifEmpty { database.accountDao.all().map { it.id } }
     }
 
-    fun setSelectedAccounts(value: List<UUID>) {
+    fun setSelectedAccounts(value: List<Uuid>) {
         savedStateHandle["accounts"] =
             if (database.accountDao.all().size == value.size)
                 emptyList()
@@ -211,7 +211,7 @@ class BudgetEditViewModel @Inject constructor(
     // Receivers
     val receiversText = combine(
         savedStateHandle.getStateFlow("null_receiver", true),
-        savedStateHandle.getStateFlow<List<UUID>?>("receivers", null)
+        savedStateHandle.getStateFlow<List<Uuid>?>("receivers", null)
     ) { nullReceiver, receivers ->
         if (nullReceiver && receivers == null)
             emptyList()
@@ -230,15 +230,15 @@ class BudgetEditViewModel @Inject constructor(
 
     val sourceReceivers = database.receiverDao.all.map { it.toImmutableList() }
     fun getNullReceiver() = savedStateHandle.get<Boolean>("null_receiver") ?: true
-    fun getSelectedReceivers(): List<UUID> {
-        val list = savedStateHandle.get<List<UUID>>("receivers") ?: emptyList()
+    fun getSelectedReceivers(): List<Uuid> {
+        val list = savedStateHandle.get<List<Uuid>>("receivers") ?: emptyList()
         return list.ifEmpty { database.receiverDao.all().map { it.id } }
     }
 
-    fun setSelectedReceivers(canHasNull: Boolean, list: List<UUID>?) {
+    fun setSelectedReceivers(canHasNull: Boolean, list: List<Uuid>?) {
         savedStateHandle["null_receiver"] = canHasNull
         if (canHasNull && list == null) {
-            savedStateHandle.remove<List<UUID>?>("receivers")
+            savedStateHandle.remove<List<Uuid>?>("receivers")
         } else {
             savedStateHandle["receivers"] = list
         }
@@ -276,11 +276,11 @@ class BudgetEditViewModel @Inject constructor(
                     BudgetCategory(categoryId = category, budgetId = budget.id)
                 database.budgetDao.add(budgetCategory)
             }
-            for (account in savedStateHandle.get<List<UUID>>("accounts") ?: emptyList()) {
+            for (account in savedStateHandle.get<List<Uuid>>("accounts") ?: emptyList()) {
                 val budgetAccount = BudgetAccount(accountId = account, budgetId = budget.id)
                 database.budgetDao.add(budgetAccount)
             }
-            for (project in savedStateHandle.get<List<UUID>?>("projects") ?: emptyList()) {
+            for (project in savedStateHandle.get<List<Uuid>?>("projects") ?: emptyList()) {
                 val budgetProject = BudgetProject()
                 budgetProject.budgetId = budget.id
                 budgetProject.projectId = project
@@ -289,7 +289,7 @@ class BudgetEditViewModel @Inject constructor(
             if (this.getNullProject()) {
                 database.budgetDao.add(BudgetProject(budgetId = budget.id, projectId = null))
             }
-            for (receiver in savedStateHandle.get<List<UUID>?>("projects") ?: emptyList()) {
+            for (receiver in savedStateHandle.get<List<Uuid>?>("projects") ?: emptyList()) {
                 val budgetReceiver = BudgetReceiver()
                 budgetReceiver.budgetId = budget.id
                 budgetReceiver.receiverId = receiver
@@ -405,7 +405,7 @@ class BudgetEditViewModel @Inject constructor(
         GlobalBus.post(DataChangeNotification("Budget", budget))
     }
 
-    private fun processTags(budgetId: UUID) {
+    private fun processTags(budgetId: Uuid) {
         val tagsToSave: Set<String> = HashSet(_tags.value)
         val currentTags = database.budgetDao.getTags(budgetId)
         //Removing tags

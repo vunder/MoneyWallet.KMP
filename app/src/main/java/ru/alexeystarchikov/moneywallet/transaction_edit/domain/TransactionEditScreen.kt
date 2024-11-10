@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import android.net.Uri
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -8,27 +9,26 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
-import java.util.UUID
 
 sealed class TransactionEditScreen(val route: String) {
     data object EditorScreen : TransactionEditScreen("transaction-edit") {
         val routeTemplate =
             "$route?transaction={transaction}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}&scheduleRegular={scheduleRegular}&editAndExecute={editAndExecute}&atDate={atDate}&receiver={receiver}&category={category}&project={project}&memo={memo}&contact={contact}&amount={amount}&tags={tags}&shortcutId={shortcutId}"
 
-        fun edit(transactionId: UUID) = buildString {
+        fun edit(transactionId: Uuid) = buildString {
             append(route)
             append("?transaction=")
             append(transactionId.asString())
         }
 
-        fun duplicate(transactionId: UUID) = buildString {
+        fun duplicate(transactionId: Uuid) = buildString {
             append(route)
             append("?transaction=")
             append(transactionId.asString())
             append("&duplicate=true")
         }
 
-        fun toAccount(accountId: UUID) = buildString {
+        fun toAccount(accountId: Uuid) = buildString {
             append(route)
             append("?account=")
             append(accountId.asString())
@@ -50,22 +50,22 @@ sealed class TransactionEditScreen(val route: String) {
             append("?schedule=true")
         }
 
-        fun editSchedule(id: UUID) = buildString {
+        fun editSchedule(id: Uuid) = buildString {
             append(edit(id))
             append("&schedule=true")
         }
 
-        fun duplicateSchedule(id: UUID) = buildString {
+        fun duplicateSchedule(id: Uuid) = buildString {
             append(duplicate(id))
             append("&schedule=true")
         }
 
-        fun scheduleRegular(id: UUID) = buildString {
+        fun scheduleRegular(id: Uuid) = buildString {
             append(editSchedule(id))
             append("&scheduleRegular=true")
         }
 
-        fun editAndExecuteSchedule(id: UUID) = buildString {
+        fun editAndExecuteSchedule(id: Uuid) = buildString {
             append(edit(id))
             append("&editAndExecute=true")
         }
@@ -101,7 +101,7 @@ sealed class TransactionEditScreen(val route: String) {
     data object AccountSelectScreen : TransactionEditScreen("account-select") {
         val routeTemplate = "$route/{account}"
 
-        fun select(id: UUID) = buildString {
+        fun select(id: Uuid) = buildString {
             append(route)
             append('/')
             append(id.asString())
@@ -112,7 +112,7 @@ sealed class TransactionEditScreen(val route: String) {
         TransactionEditScreen("category-select-transaction") {
         val routeTemplate = "$route?category={category}&account={account}"
 
-        fun select(categoryId: UUID?, accountId: UUID?) = buildString {
+        fun select(categoryId: Uuid?, accountId: Uuid?) = buildString {
             append(route)
             if (categoryId != null) {
                 append("?category=")
@@ -126,7 +126,7 @@ sealed class TransactionEditScreen(val route: String) {
 
     data object AddCategoryScreen : TransactionEditScreen("add-category")
     data object CategorySplitSelectScreen : TransactionEditScreen("category-select-split") {
-        fun route(id: UUID?) = buildString {
+        fun route(id: Uuid?) = buildString {
             append(route)
             if (id != null && id.isNotEmpty()) {
                 append("?category=")
@@ -138,7 +138,7 @@ sealed class TransactionEditScreen(val route: String) {
     data object ProjectSelectScreen : TransactionEditScreen("project-select") {
         val routeTemplate = "$route?project={project}"
 
-        fun select(id: UUID?) = buildString {
+        fun select(id: Uuid?) = buildString {
             append(route)
             if (id != null) {
                 append("?project=")
@@ -148,7 +148,7 @@ sealed class TransactionEditScreen(val route: String) {
     }
 
     data object ProjectSplitSelectScreen : TransactionEditScreen("project-select-split") {
-        fun route(id: UUID?) = buildString {
+        fun route(id: Uuid?) = buildString {
             append(route)
             if (id != null && id.isEmpty()) {
                 append("?project=")
@@ -161,7 +161,7 @@ sealed class TransactionEditScreen(val route: String) {
     data object ReceiverSelectScreen : TransactionEditScreen("receiver-select") {
         val routeTemplate = "$route/{useLocation}?receiver={receiver}"
 
-        fun select(useLocation: Boolean, id: UUID?) = buildString {
+        fun select(useLocation: Boolean, id: Uuid?) = buildString {
             append(route)
             append("/$useLocation")
             if (id != null) {
@@ -175,7 +175,7 @@ sealed class TransactionEditScreen(val route: String) {
     data object AmountScreen : TransactionEditScreen("transaction-amount") {
         val routeTemplate = "$route/{amount}/{currencyId}/{isNegative}"
 
-        fun edit(amount: BigDecimal, currencyId: UUID, isNegative: Boolean) = buildString {
+        fun edit(amount: BigDecimal, currencyId: Uuid, isNegative: Boolean) = buildString {
             append(route)
             append('/')
             append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
@@ -189,7 +189,7 @@ sealed class TransactionEditScreen(val route: String) {
     data object AmountSplitScreen : TransactionEditScreen("split-amount") {
         val routeTemplate = "$route/{amount}/{currencyId}/{isNegative}"
 
-        fun edit(amount: BigDecimal, currencyId: UUID, isNegative: Boolean) = buildString {
+        fun edit(amount: BigDecimal, currencyId: Uuid, isNegative: Boolean) = buildString {
             append(route)
             append('/')
             append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
@@ -201,7 +201,7 @@ sealed class TransactionEditScreen(val route: String) {
     }
 
     data object SplitEditScreen : TransactionEditScreen("split-edit") {
-        fun new(currencyId: UUID?, amount: BigDecimal? = null) = buildString {
+        fun new(currencyId: Uuid?, amount: BigDecimal? = null) = buildString {
             append(route)
             if (currencyId != null) {
                 append("?cur=")
@@ -217,7 +217,7 @@ sealed class TransactionEditScreen(val route: String) {
             }
         }
 
-        fun edit(split: SplitUiModel, currencyId: UUID?) = buildString {
+        fun edit(split: SplitUiModel, currencyId: Uuid?) = buildString {
             append(route)
             append("?e=true")
             append("&sid=")
@@ -225,13 +225,13 @@ sealed class TransactionEditScreen(val route: String) {
             appendParams(split, currencyId)
         }
 
-        fun duplicate(split: SplitUiModel, currencyId: UUID?) = buildString {
+        fun duplicate(split: SplitUiModel, currencyId: Uuid?) = buildString {
             append(route)
             append("?e=false")
             appendParams(split, currencyId)
         }
 
-        private fun StringBuilder.appendParams(split: SplitUiModel, currencyId: UUID?) {
+        private fun StringBuilder.appendParams(split: SplitUiModel, currencyId: Uuid?) {
             if (split.category !is CategoryUiModel.Empty) {
                 append("&cid=")
                 append(split.category.id.asString())
@@ -255,9 +255,9 @@ sealed class TransactionEditScreen(val route: String) {
 
     data object CurrencyTransfer : TransactionEditScreen("currency-transfer") {
         fun transfer(
-            sourceAccountId: UUID,
+            sourceAccountId: Uuid,
             amount: BigDecimal,
-            destAccountId: UUID,
+            destAccountId: Uuid,
             result: BigDecimal? = null
         ) = buildString {
             append(route)

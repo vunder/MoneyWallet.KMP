@@ -1,5 +1,3 @@
-import org.jetbrains.kotlin.compose.compiler.gradle.ComposeFeatureFlag
-
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.jetbrainsKotlin)
@@ -400,6 +398,9 @@ dependencies {
     implementation(libs.lifecycle.runtime.compose)
     // Tracing
 //    debugImplementation("androidx.compose.runtime:runtime-tracing:1.0.0-alpha04")
+
+    //KMP
+    implementation(libs.kotlinx.uuid)
 
     //Glance
     implementation(libs.androidx.glance.appwidget)
