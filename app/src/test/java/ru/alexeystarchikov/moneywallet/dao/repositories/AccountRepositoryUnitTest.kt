@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -21,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import java.math.BigDecimal
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountRepositoryUnitTest {
@@ -46,7 +46,7 @@ class AccountRepositoryUnitTest {
 
     @Test
     fun allWithCurrencyAndBalance_shouldUpdateBalance() = runTest {
-        every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(2)
+        every { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal(2)
         every { accountDaoMock.all } returns flowOf(
             listOf(
                 Account(name = "b1", balance = null),
@@ -58,7 +58,7 @@ class AccountRepositoryUnitTest {
         sut.allWithBalance.firstOrNull()
 
         verify(exactly = 1) {
-            accountDaoMock.getBalance(any<UUID>())
+            accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
     }
@@ -79,7 +79,7 @@ class AccountRepositoryUnitTest {
         Assertions.assertEquals(BigDecimal(9), accounts[1].balance)
 
         verify(exactly = 0) {
-            accountDaoMock.getBalance(any<UUID>())
+            accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
     }
@@ -99,12 +99,12 @@ class AccountRepositoryUnitTest {
             ),
             emptyList()
         )
-        every { accountDaoMock.getBalance(any<UUID>()) } returns BigDecimal(1)
+        every { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal(1)
 
         sut.groupsWithDetails.first()
 
         verify(exactly = 1) {
-            accountDaoMock.getBalance(any<UUID>())
+            accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
     }
@@ -139,7 +139,7 @@ class AccountRepositoryUnitTest {
             "Second account has wrong balance"
         )
         verify(exactly = 0) {
-            accountDaoMock.getBalance(any<UUID>())
+            accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
     }

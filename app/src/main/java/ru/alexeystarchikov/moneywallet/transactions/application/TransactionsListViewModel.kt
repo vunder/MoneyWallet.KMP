@@ -9,6 +9,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -40,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.preferences.transactions.domain.TransactionsUseCasesFactory
-import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -205,7 +205,7 @@ class TransactionsListViewModel @Inject constructor(
         .map { it.map { i -> i.toUUID() } }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    fun triggerSelected(id: UUID) {
+    fun triggerSelected(id: Uuid) {
         savedStateHandle.get<List<String>>("selected_ids")?.let { list ->
             val set = list.toMutableSet()
             val key = id.asString()
@@ -237,12 +237,12 @@ class TransactionsListViewModel @Inject constructor(
         clearSelectedIds()
     }
 
-    fun changeReceiverForSelected(receiverId: UUID) {
+    fun changeReceiverForSelected(receiverId: Uuid) {
         useCasesFactory.getChangeReceiverUseCase()(receiverId, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun changeCategoryForSelected(categoryId: UUID) {
+    fun changeCategoryForSelected(categoryId: Uuid) {
         useCasesFactory.getChangeCategoryUseCase()(categoryId, selectedIds.value)
         clearSelectedIds()
     }
@@ -252,7 +252,7 @@ class TransactionsListViewModel @Inject constructor(
         clearSelectedIds()
     }
 
-    fun changeProjectForSelected(projectId: UUID) {
+    fun changeProjectForSelected(projectId: Uuid) {
         useCasesFactory.getChangeProjectUseCase()(projectId, selectedIds.value)
         clearSelectedIds()
     }

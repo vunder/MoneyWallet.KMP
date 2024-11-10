@@ -11,6 +11,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.benasher44.uuid.Uuid
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
@@ -25,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import java.util.UUID
 
 @HiltWorker
 class TransactionsWidgetUpdateWorker @AssistedInject constructor(
@@ -110,7 +110,7 @@ class TransactionsWidgetUpdateWorker @AssistedInject constructor(
                 .build()
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
-                    JOB_UNIQUE_NAME + UUID.randomUUID().toString(),
+                    JOB_UNIQUE_NAME + Uuid.randomUUID().toString(),
                     ExistingWorkPolicy.APPEND_OR_REPLACE,
                     request
                 )

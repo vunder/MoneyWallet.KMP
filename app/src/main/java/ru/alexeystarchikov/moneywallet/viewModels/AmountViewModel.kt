@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,7 +17,6 @@ import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
 import java.math.RoundingMode
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -48,7 +48,7 @@ class AmountViewModel @Inject constructor(
 
     fun setup(
         amount: BigDecimal,
-        currencyId: UUID,
+        currencyId: Uuid,
         isNegative: Boolean,
         signUsage: NegativeSignUsage
     ) {

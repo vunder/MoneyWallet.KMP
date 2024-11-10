@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import java.math.BigDecimal
-import java.util.UUID
 
 sealed class AccountDetailsScreen(val route: String) {
     data object Details : AccountDetailsScreen("account-details") {
-        fun details(accountId: UUID) = buildString {
+        fun details(accountId: Uuid) = buildString {
             append(route)
             append('/')
             append(accountId.asString())
@@ -26,7 +26,7 @@ sealed class AccountDetailsScreen(val route: String) {
     data object ChangeTags : AccountDetailsScreen("account-details-change-tags")
     data object RemoveLocationData : AccountDetailsScreen("account-details-remove-location-data")
     data object RemoveAccount : AccountDetailsScreen("account-details-remove-account") {
-        fun delete(accountId: UUID, name: String) = buildString {
+        fun delete(accountId: Uuid, name: String) = buildString {
             append(route)
             append("/")
             append(accountId.asString())
@@ -53,7 +53,7 @@ sealed class AccountDetailsScreen(val route: String) {
     data object AccountInterestSetup : AccountDetailsScreen("account-interest-setup") {
         val routeTemplate = "$route/{accountId}?day={day}&hour={hour}&minute={minute}"
 
-        fun setupFor(accountId: UUID, day: Int? = null, hour: Int? = null, minute: Int? = null) =
+        fun setupFor(accountId: Uuid, day: Int? = null, hour: Int? = null, minute: Int? = null) =
             buildString {
                 append(route)
                 append('/')

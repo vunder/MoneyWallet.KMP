@@ -4,6 +4,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
@@ -28,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.util.Calendar
 import java.util.Locale
-import java.util.UUID
 
 abstract class ReportCalculatorBase(
     protected val configuration: ReportConfiguration,
@@ -179,7 +179,7 @@ abstract class ReportCalculatorBase(
 
     private fun applyListCondition(
         query: StringBuilder,
-        ids: List<UUID>?,
+        ids: List<Uuid>?,
         includeEmpty: Boolean,
         field: String
     ): Boolean {

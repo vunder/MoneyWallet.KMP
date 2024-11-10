@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -27,7 +28,6 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -119,14 +119,14 @@ class BudgetsViewModel @Inject constructor(
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    fun delete(budgetId: UUID) {
+    fun delete(budgetId: Uuid) {
         database.budgetDao[budgetId]?.let { budget ->
             database.budgetDao.remove(budget)
             GlobalBus.post(DataChangeNotification("Budget", budget))
         }
     }
 
-    fun applyOrder(order: List<UUID>) {
+    fun applyOrder(order: List<Uuid>) {
         preferenceAccessor.budgetsOrder = order
     }
 

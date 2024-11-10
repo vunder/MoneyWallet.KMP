@@ -1,19 +1,24 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
-import java.util.*
 import kotlin.math.cos
 import kotlin.math.pow
 
 @Dao
 abstract class ReceiverDao {
     fun add(receiver: Receiver) {
-        receiver.id = UUID.randomUUID()
+        receiver.id = Uuid.randomUUID()
         addReceiver(receiver)
     }
 
@@ -27,10 +32,7 @@ abstract class ReceiverDao {
     abstract fun delete(receiver: Receiver)
 
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
-    abstract operator fun get(id: UUID?): Receiver?
-
-    @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
-    abstract fun getFlow(id: UUID?): Flow<Receiver?>
+    abstract operator fun get(id: Uuid?): Receiver?
 
     @Query("SELECT EXISTS(SELECT ReceiverID FROM Receiver)")
     abstract fun hasItems(): Flow<Boolean>

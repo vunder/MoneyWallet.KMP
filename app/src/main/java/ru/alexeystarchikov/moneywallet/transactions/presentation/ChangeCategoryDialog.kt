@@ -8,7 +8,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.UUID
 
 @Composable
 fun ChangeCategoryDialog(

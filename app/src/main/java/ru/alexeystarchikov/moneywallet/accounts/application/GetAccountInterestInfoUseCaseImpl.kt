@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import java.util.UUID
 
 class GetAccountInterestInfoUseCaseImpl(
     private val database: MoneyWalletDatabase
 ) : GetAccountInterestInfoUseCase {
-     override operator fun invoke(accountId: UUID): Triple<Int?, Int?, Int?> {
+     override operator fun invoke(accountId: Uuid): Triple<Int?, Int?, Int?> {
         val schedule = database.scheduledTransactionDao.getAccountInterestSchedule(accountId)
             ?: return Triple(null, null, null)
 

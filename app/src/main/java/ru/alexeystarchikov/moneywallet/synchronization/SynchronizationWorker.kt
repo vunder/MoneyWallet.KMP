@@ -24,6 +24,7 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.benasher44.uuid.Uuid
 import com.mimetis.dotmim.sync.Progress
 import com.mimetis.dotmim.sync.SyncAgent
 import com.mimetis.dotmim.sync.SyncOptions
@@ -92,7 +93,6 @@ import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.EnumSet
-import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Named
 import kotlin.math.pow
@@ -324,7 +324,7 @@ class SynchronizationWorker @AssistedInject constructor(
             val syncSetup = helper.fillSyncSetup(SyncSetup())
 
             updateNotification(R.string.notifications_sync_getting_user_data)
-            var scopeId: UUID? = null
+            var scopeId: Uuid? = null
             var deleteMetaData = false
             try {
                 val hasScopeTable =
@@ -343,7 +343,7 @@ class SynchronizationWorker @AssistedInject constructor(
                         )
                             .use { cursor ->
                                 if (cursor.moveToNext())
-                                    UUID.fromString(cursor.getString(0))
+                                    Uuid.fromString(cursor.getString(0))
                                 else
                                     null
                             }
@@ -722,7 +722,7 @@ class SynchronizationWorker @AssistedInject constructor(
                 if (scope.isNewScope && !clearCurrentData) {
                     wdb.worklogDao.add(
                         Worklog(
-                            id = UUID.randomUUID(),
+                            id = Uuid.randomUUID(),
                             parentId = work.id,
                             name = "initial_sync_result",
                             value = Json.encodeToString(s1)

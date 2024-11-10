@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Immutable
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
@@ -8,11 +9,10 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.math.BigDecimal
-import java.util.UUID
 
 @Immutable
 data class ScheduleUiModel(
-    val id: UUID = emptyGuid(),
+    val id: Uuid = emptyGuid(),
     val date: TransactionDate = TransactionDate.Unknown,
     val amount: Amount = Amount.Unknown,
     val isConfirmed: Boolean = false,

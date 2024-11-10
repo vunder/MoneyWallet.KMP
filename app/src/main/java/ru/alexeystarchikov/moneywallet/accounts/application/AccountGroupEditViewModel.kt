@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -33,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class, SavedStateHandleSaveableApi::class)
@@ -45,7 +45,7 @@ class AccountGroupEditViewModel @Inject constructor(
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _idFlow = MutableStateFlow(emptyGuid())
-    private val _accounts = savedStateHandle.getStateFlow<List<UUID>>("accounts", emptyList())
+    private val _accounts = savedStateHandle.getStateFlow<List<Uuid>>("accounts", emptyList())
     private val _currencies = database.currencyRepo.observeAll.map { list ->
         val preserve = preferenceAccessor.preserveDecimals
         list
@@ -90,7 +90,7 @@ class AccountGroupEditViewModel @Inject constructor(
 
     var changed by savedStateHandle.saveable { mutableStateOf(false) }
 
-    fun setGroupId(id: UUID) {
+    fun setGroupId(id: Uuid) {
         _idFlow.update { id }
         changed = false
     }
@@ -100,7 +100,7 @@ class AccountGroupEditViewModel @Inject constructor(
         changed = true
     }
 
-    fun addAccount(accountId: UUID) {
+    fun addAccount(accountId: Uuid) {
         savedStateHandle["accounts"] = _accounts.value + listOf(accountId)
         changed = true
     }
@@ -108,12 +108,12 @@ class AccountGroupEditViewModel @Inject constructor(
     /**
      * @return Previous "has changes" value in order to perform correct "undo" operation
      */
-    fun deleteAccount(accountId: UUID) {
+    fun deleteAccount(accountId: Uuid) {
         savedStateHandle["accounts"] = _accounts.value.filter { it != accountId }
         changed = true
     }
 
-    fun applyOrder(value: List<UUID>) {
+    fun applyOrder(value: List<Uuid>) {
         savedStateHandle["accounts"] = value
         changed = true
     }

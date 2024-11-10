@@ -1,17 +1,17 @@
 package ru.alexeystarchikov.moneywallet.preferences.transactions.application
 
+import com.benasher44.uuid.Uuid
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import java.util.UUID
 
 class ChangeCategoryUseCase(
     private val database: MoneyWalletDatabase
 ) {
-    operator fun invoke(categoryId: UUID, transactionIds: List<UUID>) {
+    operator fun invoke(categoryId: Uuid, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
             database.transactionDao[transactionId]?.let { transaction ->
                 changeCategoryTransaction(transaction, categoryId)
@@ -24,7 +24,7 @@ class ChangeCategoryUseCase(
         }
     }
 
-    private fun changeCategoryTransaction(transaction: Transaction, categoryId: UUID) {
+    private fun changeCategoryTransaction(transaction: Transaction, categoryId: Uuid) {
         if (transaction.otherTransactionId == null) {
             val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
             if (database.transactionDao.hasSplits(transaction.id)) {

@@ -83,6 +83,7 @@ material3-adaptive-navigation-suite-android = "1.3.1"
 adaptiveNavigationSuite = "1.3.1"
 material3-adaptive = "1.0.0"
 kotlinx-datetime = "0.6.1"
+benasher44-uuid = "0.8.4"
 
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist-permissions" }
@@ -197,6 +198,7 @@ androidx-material3-adaptive-navigation-suite-android = { group = "androidx.compo
 androidx-compose-material3-adaptive-navigation = { module = "androidx.compose.material3.adaptive:adaptive-navigation", version.ref = "material3-adaptive" }
 androidx-compose-material3-adaptive-navigation-suite = { module = "androidx.compose.material3:material3-adaptive-navigation-suite", version.ref = "adaptiveNavigationSuite" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+kotlinx-uuid = { module = "com.benasher44:uuid", version.ref = "benasher44-uuid" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

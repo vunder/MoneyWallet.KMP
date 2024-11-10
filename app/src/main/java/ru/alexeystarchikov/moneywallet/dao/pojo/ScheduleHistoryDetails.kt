@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dao.pojo
 import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Relation
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -11,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTag
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import java.util.UUID
 
 data class ScheduleHistoryDetails(
     @Embedded
@@ -42,7 +42,7 @@ data class ScheduleHistoryDetails(
     val project: Project?,
 
     @ColumnInfo(name = "AccountCurrencyID")
-    val currencyId: UUID,
+    val currencyId: Uuid,
 
     @Relation(
         parentColumn = "AccountCurrencyID",

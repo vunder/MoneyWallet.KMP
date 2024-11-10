@@ -4,8 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.*
 
 @Entity(
     tableName = "AccountGroupPair",
@@ -18,18 +18,18 @@ import java.util.*
 data class AccountGroupPair(
     @PrimaryKey
     @ColumnInfo(name = "AccountGroupPairID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "ParentGroupAccountsGroupID")
-    var accountGroupId: UUID,// = 0,
+    var accountGroupId: Uuid,// = 0,
 
     @ColumnInfo(name = "AccountAccountID")
-    var accountId: UUID,// = 0
+    var accountId: Uuid,// = 0
 
     @ColumnInfo(name = "Order", defaultValue = "0")
     var order: Int = 0
 ) : SyncModel() {
-    constructor(groupId: UUID, accountId: UUID, order: Int) : this(
+    constructor(groupId: Uuid, accountId: Uuid, order: Int) : this(
         accountGroupId = groupId,
         accountId = accountId,
         order = order

@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
+import com.benasher44.uuid.Uuid
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -80,7 +81,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -269,7 +269,7 @@ fun TransactionImagesScreen(
         ) {
             items(
                 items = images,
-                key = { if (it.id.isNotEmpty()) it.id else UUID.randomUUID() }
+                key = { if (it.id.isNotEmpty()) it.id else Uuid.randomUUID() }
             ) { image ->
                 ImageItem(
                     image,

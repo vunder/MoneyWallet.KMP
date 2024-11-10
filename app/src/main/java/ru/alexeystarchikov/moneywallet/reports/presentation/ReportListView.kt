@@ -18,14 +18,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
-import java.util.UUID
 
 @Composable
 fun ReportListView(
@@ -166,9 +166,11 @@ fun PreviewChartItemRowTwoValues() {
     AppTheme {
         Surface {
             ChartItemRow(
-                item = ProjectChartItem(UUID.randomUUID()).apply {
-                    Title = "Some title"
-                    Value = BigDecimal.valueOf(12335.22)
+                item = ProjectChartItem(
+                    Uuid.randomUUID(),
+                    "Some title",
+                    BigDecimal.valueOf(12335.22)
+                ).apply {
                     valueWithChildren = BigDecimal.valueOf(564.12)
                 },
                 onClick = {}

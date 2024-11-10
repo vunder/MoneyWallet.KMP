@@ -1,11 +1,15 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
+import kotlinx.datetime.LocalDateTime
 import java.math.BigDecimal
-import java.util.*
 
-class ProfitAndLossChartItem : ChartItem(Id = UUID.randomUUID()) {
-    var profit: BigDecimal = BigDecimal.ZERO
-    var profitText: String = ""
-    var loss: BigDecimal = BigDecimal.ZERO
-    var lossText: String = ""
-}
+class ProfitAndLossChartItem(
+    title: String,
+    date: LocalDateTime,
+    value: BigDecimal,
+    valueText: String,
+    val profit: BigDecimal,
+    val profitText: String,
+    val loss: BigDecimal,
+    val lossText: String
+) : ChartItem(Title = title, Date = date, Value = value, ValueText = valueText)

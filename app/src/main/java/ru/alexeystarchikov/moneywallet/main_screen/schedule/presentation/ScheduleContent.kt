@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDateTime
@@ -50,7 +51,6 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -58,15 +58,15 @@ fun ScheduleContent(
     schedules: ImmutableList<ScheduleGroup>,
     hasNoAccounts: () -> Boolean,
     onAddSchedule: () -> Unit,
-    onEditSchedule: (UUID) -> Unit,
-    onEditAndExecuteSchedule: (UUID) -> Unit,
-    onDuplicateSchedule: (UUID) -> Unit,
-    onScheduleHistory: (UUID) -> Unit,
+    onEditSchedule: (Uuid) -> Unit,
+    onEditAndExecuteSchedule: (Uuid) -> Unit,
+    onDuplicateSchedule: (Uuid) -> Unit,
+    onScheduleHistory: (Uuid) -> Unit,
     needAskScheduleExecution: () -> Boolean,
-    executeSchedule: (UUID) -> Unit,
-    skipSchedule: (UUID) -> Unit,
-    postponeSchedule: (UUID, LocalDateTime) -> Unit,
-    deleteSchedule: (UUID) -> Unit
+    executeSchedule: (Uuid) -> Unit,
+    skipSchedule: (Uuid) -> Unit,
+    postponeSchedule: (Uuid, LocalDateTime) -> Unit,
+    deleteSchedule: (Uuid) -> Unit
 ) {
     var noAccountsDialog by remember { mutableStateOf(false) }
     if (noAccountsDialog) {

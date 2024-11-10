@@ -1,15 +1,19 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.models.Project
-import java.util.*
 
 @Dao
 abstract class ProjectDao {
     fun add(project: Project) {
-        project.id = UUID.randomUUID()
+        project.id = Uuid.randomUUID()
         addProject(project)
     }
 
@@ -23,16 +27,13 @@ abstract class ProjectDao {
     abstract fun delete(project: Project)
 
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
-    abstract operator fun get(id: UUID?): Project?
+    abstract operator fun get(id: Uuid?): Project?
 
     @get:Query("SELECT * FROM Project ORDER BY FullName")
     abstract val all: Flow<List<Project>>
 
     @Query("SELECT EXISTS(SELECT ProjectID FROM Project)")
     abstract fun hasItems(): Boolean
-
-    @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :query || '%' ORDER BY FullName")
-    abstract fun getAll(query: String): Flow<List<Project>>
 
     @Query("SELECT * FROM Project ORDER BY FullName")
     abstract fun all(): List<Project>
@@ -59,17 +60,17 @@ abstract class ProjectDao {
     abstract fun findExact(name: String): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE '%' || :name || '%'")
-    abstract fun find(name: String, parentId: UUID): Project?
+    abstract fun find(name: String, parentId: Uuid): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE :name")
-    abstract fun findExact(name: String, parentId: UUID): Project?
+    abstract fun findExact(name: String, parentId: Uuid): Project?
 
     @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :fullname || '%'")
     abstract fun findFullname(fullname: String): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:projectId ORDER BY Name")
-    abstract fun getSubProjects(projectId: UUID): List<Project>
+    abstract fun getSubProjects(projectId: Uuid): List<Project>
 
     @Query("WITH RECURSIVE project_levels(n, Level) AS (SELECT ProjectID, 0 AS Level FROM Project WHERE ParentProjectProjectID IS NULL UNION ALL SELECT ProjectID, project_levels.Level+1 FROM Project JOIN project_levels ON Project.ParentProjectProjectID=project_levels.n) select Level from project_levels where project_levels.n=:projectId")
-    abstract fun getLevel(projectId: UUID): Int
+    abstract fun getLevel(projectId: Uuid): Int
 }

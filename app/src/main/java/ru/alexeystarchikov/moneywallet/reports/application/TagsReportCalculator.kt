@@ -52,11 +52,7 @@ class TagsReportCalculator(
         for (i in tags.indices) {
             val tag = tags[i]
             //Transactions
-            val item = ChartItem(
-                Id = tag.id,
-                Title = tag.name
-            )
-            item.Value = database.query(
+            val value = database.query(
                 transactionsQuery,
                 arrayOf(
                     tag.id.asString(),
@@ -70,7 +66,12 @@ class TagsReportCalculator(
                 }
                 sum
             }
-            item.ValueText = currency.amountToText(item.Value)
+            val item = ChartItem(
+                Id = tag.id,
+                Title = tag.name,
+                Value = value,
+                ValueText = currency.amountToText(value)
+            )
             item.count = database.query(
                 transactionsCountQuery,
                 arrayOf(

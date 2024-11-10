@@ -24,16 +24,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
-import java.util.UUID
 
 @Composable
 fun ReportViewScreen(
     modifier: Modifier = Modifier,
     viewModel: ReportDetailsViewModel,
-    onReportTransactionsClick: (UUID) -> Unit
+    onReportTransactionsClick: (Uuid) -> Unit
 ) {
     val availableViews by viewModel.availableViews.collectAsState()
     val reportType by viewModel.reportType.collectAsState()

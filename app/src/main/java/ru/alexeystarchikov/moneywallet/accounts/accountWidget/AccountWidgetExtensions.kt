@@ -10,6 +10,7 @@ import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
+import com.benasher44.uuid.Uuid
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -23,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.Date
-import java.util.UUID
 
 suspend fun Context.updateAllAccountWidgets() {
     val manager = GlanceAppWidgetManager(this)
@@ -37,7 +37,7 @@ suspend fun Context.updateAllAccountWidgets() {
     AccountWidget().updateAll(this)
 }
 
-suspend fun Context.updateAccountWidgets(accounts: List<Account>, currencies: Map<UUID, Currency>) {
+suspend fun Context.updateAccountWidgets(accounts: List<Account>, currencies: Map<Uuid, Currency>) {
     Log.d("account widget", "updateAll")
     val manager = GlanceAppWidgetManager(this)
     val widget = AccountWidget()

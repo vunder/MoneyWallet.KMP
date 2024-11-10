@@ -14,23 +14,22 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.PersistentList
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
-import java.util.UUID
 
 @Composable
 fun CurrenciesListContent(
     modifier: Modifier = Modifier,
     currencies: State<ImmutableList<CurrencyModel>>,
-    getUsage: (UUID) -> List<String>,
-    onCurrencyEdit: (UUID) -> Unit,
+    getUsage: (Uuid) -> List<String>,
+    onCurrencyEdit: (Uuid) -> Unit,
     onRefreshCurrencyRate: (CurrencyModel) -> Unit,
-    onSetAsPrimary: (UUID) -> Unit,
-    onDeleteCurrency: (UUID) -> Unit
+    onSetAsPrimary: (Uuid) -> Unit,
+    onDeleteCurrency: (Uuid) -> Unit
 ) {
     var bottomSheetCurrency by remember { mutableStateOf<CurrencyModel?>(null) }
 

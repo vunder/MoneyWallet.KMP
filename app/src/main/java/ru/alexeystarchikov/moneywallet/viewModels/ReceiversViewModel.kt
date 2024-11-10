@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -21,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -99,9 +99,9 @@ class ReceiversViewModel @Inject constructor(
         return receiver
     }
 
-    fun getReceiver(id: UUID) = database.receiverDao[id]
+    fun getReceiver(id: Uuid) = database.receiverDao[id]
 
-    fun update(id: UUID, name: String, description: String) {
+    fun update(id: Uuid, name: String, description: String) {
         val receiver = Receiver(
             id = id,
             name = name,

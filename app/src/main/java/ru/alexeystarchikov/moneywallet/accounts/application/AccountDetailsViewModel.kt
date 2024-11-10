@@ -9,6 +9,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -60,7 +61,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
 import java.time.YearMonth
-import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
@@ -256,7 +256,7 @@ class AccountDetailsViewModel @Inject constructor(
         .map { it.map { i -> i.toUUID() } }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
-    fun triggerSelected(id: UUID) {
+    fun triggerSelected(id: Uuid) {
         savedStateHandle.get<List<String>>("selected_ids")?.let { list ->
             val set = list.toMutableSet()
             val key = id.asString()
@@ -297,12 +297,12 @@ class AccountDetailsViewModel @Inject constructor(
         clearSelectedIds()
     }
 
-    fun changeReceiverForSelected(receiverId: UUID) {
+    fun changeReceiverForSelected(receiverId: Uuid) {
         useCasesFactory.getChangeReceiverUseCase()(receiverId, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun changeCategoryForSelected(categoryId: UUID) {
+    fun changeCategoryForSelected(categoryId: Uuid) {
         useCasesFactory.getChangeCategoryUseCase()(categoryId, selectedIds.value)
         clearSelectedIds()
     }
@@ -312,7 +312,7 @@ class AccountDetailsViewModel @Inject constructor(
         clearSelectedIds()
     }
 
-    fun changeProjectForSelected(projectId: UUID) {
+    fun changeProjectForSelected(projectId: Uuid) {
         useCasesFactory.getChangeProjectUseCase()(projectId, selectedIds.value)
         clearSelectedIds()
     }
@@ -334,7 +334,7 @@ class AccountDetailsViewModel @Inject constructor(
             _forceTransactionsUpdate.update { it + 1 }
     }
 
-    fun deleteAccount(accountId: UUID, context: Context) =
+    fun deleteAccount(accountId: Uuid, context: Context) =
         viewModelScope.launch {
             database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
                 val otherAccounts = database.accountDao.getRelatedAccounts(accountId)
@@ -372,5 +372,5 @@ class AccountDetailsViewModel @Inject constructor(
         )
     }
 
-    fun getInterestInfo(accountId: UUID) = getAccountInterestInfoUseCase(accountId)
+    fun getInterestInfo(accountId: Uuid) = getAccountInterestInfoUseCase(accountId)
 }

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -16,11 +17,9 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -85,7 +84,7 @@ class ProjectsViewModel @Inject constructor(
         }
     }
 
-    fun setLastUsedProjectId(value: UUID) {
+    fun setLastUsedProjectId(value: Uuid) {
         preferenceAccessor.lastUsedProjectId = value
     }
 

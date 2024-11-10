@@ -1,7 +1,11 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.*
-import java.util.*
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import com.benasher44.uuid.Uuid
 
 @Entity(
     tableName = "IdReference",
@@ -22,5 +26,5 @@ data class IdReference(
     var id: Int,
 
     @ColumnInfo(name = "SyncId")
-    var syncId: UUID
+    var syncId: Uuid
 )

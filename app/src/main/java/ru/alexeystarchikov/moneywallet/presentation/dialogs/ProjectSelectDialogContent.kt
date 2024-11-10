@@ -33,17 +33,17 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.UUID
 
 @Composable
 fun ProjectSelectDialogContent(
     projects: ImmutableList<Project>,
-    scrollToItem: UUID? = null,
+    scrollToItem: Uuid? = null,
     onQueryChange: (String) -> Unit,
     onSelected: (Project) -> Unit,
     isSearchActive: Boolean = false,
@@ -141,9 +141,9 @@ private fun PreviewSelectProjectDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ProjectSelectDialogContent(
             projects = listOf(
-                Project(UUID.randomUUID(), "Name 1"),
-                Project(UUID.randomUUID(), "Name 2"),
-                Project(UUID.randomUUID(), "Name 3")
+                Project(Uuid.randomUUID(), "Name 1"),
+                Project(Uuid.randomUUID(), "Name 2"),
+                Project(Uuid.randomUUID(), "Name 3")
             ).toImmutableList(),
             onQueryChange = {},
             onSelected = {}

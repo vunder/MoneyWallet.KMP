@@ -61,16 +61,13 @@ object ModelFactory {
     }
 
     private fun toNotificationModel(split: Split, db: MoneyWalletDatabase): SplitNotificationModel {
-        val model = SplitNotificationModel()
-        model.Id = split.id
-        model.Amount = split.amount
-        if (split.categoryId != null) {
-            model.Category = db.categoryDao[split.categoryId!!]
-        }
-        if (split.projectId != null) {
-            model.Project = db.projectDao[split.projectId!!]
-        }
-        model.Memo = split.memo
+        val model = SplitNotificationModel(
+            id = split.id,
+            amount = split.amount,
+            category = if (split.categoryId != null) db.categoryDao[split.categoryId!!] else null,
+            project = if (split.projectId != null) db.projectDao[split.projectId!!] else null,
+            memo = split.memo
+        )
         return model
     }
 }

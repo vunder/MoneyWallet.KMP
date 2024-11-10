@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.DefaultA
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultAccountDetailsUseCaseUnitTest {
@@ -30,9 +30,9 @@ class DefaultAccountDetailsUseCaseUnitTest {
     private lateinit var sut: DefaultAccountDetailsUseCase
     private val account = Account(balance = BigDecimal.ZERO)
     private val currency =
-        Currency(id = UUID.randomUUID(), suffix = "!", isPrefix = true, isMain = false).apply { setPreserveDecimals(false) }
+        Currency(id = Uuid.randomUUID(), suffix = "!", isPrefix = true, isMain = false).apply { setPreserveDecimals(false) }
     private val mainCurrency =
-        Currency(id = UUID.randomUUID(), suffix = "X", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
+        Currency(id = Uuid.randomUUID(), suffix = "X", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
@@ -46,7 +46,7 @@ class DefaultAccountDetailsUseCaseUnitTest {
         currencyDaoMock = mockk<CurrencyDao>()
         every { currencyDaoMock.observeAll() } returns flowOf(listOf(mainCurrency, currency))
         currencyRateDaoMock = mockk<CurrencyRateDao>()
-        every { currencyRateDaoMock.getRateForCurrency(any<UUID>()) } returns 1.0
+        every { currencyRateDaoMock.getRateForCurrency(any<Uuid>()) } returns 1.0
 
         val dbMock = mockk<MoneyWalletDatabaseInternal>()
         every { dbMock.currencyDao } returns currencyDaoMock
@@ -87,7 +87,7 @@ class DefaultAccountDetailsUseCaseUnitTest {
     fun mapAdditionalDetails_shouldCalculateExchangeRateBalance_whenAccountCurrencyIsNotMain() =
         runTest {
             account.balance = BigDecimal(500)
-            every { currencyRateDaoMock.getRateForCurrency(any<UUID>()) } returns 1.5
+            every { currencyRateDaoMock.getRateForCurrency(any<Uuid>()) } returns 1.5
 
             val details = sut(account, currency)
 

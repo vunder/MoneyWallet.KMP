@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -19,7 +20,6 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -70,7 +70,7 @@ class CategoriesViewModel @Inject constructor(
         GlobalBus.post(DataChangeNotification("Category", category))
     }
 
-    fun getCategory(id: UUID) = database.categoryDao[id]
+    fun getCategory(id: Uuid) = database.categoryDao[id]
 
     fun update(category: Category) {
         database.runInTransaction {
@@ -83,7 +83,7 @@ class CategoriesViewModel @Inject constructor(
         }
     }
 
-    fun delete(id: UUID) {
+    fun delete(id: Uuid) {
         database.runInTransaction {
             val dbCategory = database.categoryDao[id] ?: return@runInTransaction
             val parent = if (dbCategory.parentId != null)

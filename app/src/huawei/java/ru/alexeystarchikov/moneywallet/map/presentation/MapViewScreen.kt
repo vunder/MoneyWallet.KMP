@@ -29,6 +29,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
+import com.benasher44.uuid.Uuid
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
@@ -49,14 +50,13 @@ import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 fun MapViewScreen(
     modifier: Modifier = Modifier,
     viewModel: MapViewModel,
-    onMarkerClick: (UUID) -> Unit,
+    onMarkerClick: (Uuid) -> Unit,
     onGoBack: () -> Unit
 ) {
     Scaffold(
@@ -152,7 +152,7 @@ fun MapViewScreen(
 
         val hMap = remember { mutableStateOf<HuaweiMap?>(null) }
         val heatMap = remember { mutableStateOf<HeatMap?>(null) }
-        val markers = remember { mutableStateOf<Map<String, UUID>>(emptyMap()) }
+        val markers = remember { mutableStateOf<Map<String, Uuid>>(emptyMap()) }
 
         val scrolledToLocation = rememberSaveable { mutableStateOf(false) }
 

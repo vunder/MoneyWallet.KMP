@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -21,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.Locale
-import java.util.UUID
 
 class ApplicationPreferenceAccessorImpl(
     context: Context,
@@ -144,7 +144,7 @@ class ApplicationPreferenceAccessorImpl(
         }
     }
 
-    override var lastUsedCategoryId: UUID
+    override var lastUsedCategoryId: Uuid
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_CATEGORY_ID)
         set(value) {
             _preferences.edit {
@@ -155,7 +155,7 @@ class ApplicationPreferenceAccessorImpl(
     override fun resetLastUsedCategory() =
         _preferences.edit { remove(PreferencesHelper.LAST_USED_CATEGORY_ID) }
 
-    override var lastUsedTransferAccountId: UUID
+    override var lastUsedTransferAccountId: Uuid
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID)
         set(value) {
             _preferences.edit {
@@ -166,7 +166,7 @@ class ApplicationPreferenceAccessorImpl(
     override fun resetLastUsedTransferAccount() =
         _preferences.edit { remove(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID) }
 
-    override var lastUsedAccountId: UUID
+    override var lastUsedAccountId: Uuid
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
         set(value) {
             _preferences.edit {
@@ -177,11 +177,11 @@ class ApplicationPreferenceAccessorImpl(
     override fun resetLastUsedAccount() =
         _preferences.edit { remove(PreferencesHelper.LAST_USED_ACCOUNT_ID) }
 
-    override var lastUsedProjectId: UUID
+    override var lastUsedProjectId: Uuid
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_PROJECT_ID)
         set(value) = _preferences.edit { putUUID(PreferencesHelper.LAST_USED_PROJECT_ID, value) }
 
-    override var accountsOrder: List<UUID>
+    override var accountsOrder: List<Uuid>
         get() {
             val valueString = _preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "") ?: ""
             return valueString
@@ -199,10 +199,10 @@ class ApplicationPreferenceAccessorImpl(
                     remove(PreferencesHelper.ACCOUNTS_ORDER)
             }
         }
-    override val accountsOrderFlow: Flow<List<UUID>>
+    override val accountsOrderFlow: Flow<List<Uuid>>
         get() = _accountsOrderFlow.map { accountsOrder }
 
-    override var budgetsOrder: List<UUID>
+    override var budgetsOrder: List<Uuid>
         get() {
             val valueString = _preferences.getString(PreferencesHelper.BUDGETS_ORDER, "") ?: ""
             return valueString
@@ -220,7 +220,7 @@ class ApplicationPreferenceAccessorImpl(
                     remove(PreferencesHelper.BUDGETS_ORDER)
             }
         }
-    override val budgetsOrderFlow: Flow<List<UUID>>
+    override val budgetsOrderFlow: Flow<List<Uuid>>
         get() = _budgetsOrderFlow.map { budgetsOrder }
 
     override var showClosedAccounts: Boolean

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import androidx.lifecycle.SavedStateHandle
+import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -18,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import java.math.BigDecimal
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SplitEditViewModelUnitTest {
@@ -36,7 +36,7 @@ class SplitEditViewModelUnitTest {
         savedStateHandle = SavedStateHandle()
 
         categoryDaoMock = mockk<CategoryDao> {
-            every { get(any<UUID>()) } returns null
+            every { get(any<Uuid>()) } returns null
         }
         val dbMock = mockk<MoneyWalletDatabaseInternal> {
             every { categoryDao } returns categoryDaoMock
@@ -81,10 +81,10 @@ class SplitEditViewModelUnitTest {
     @ValueSource(doubles = [10.0, -10.0])
     fun `checkAmount should change amount to negative when autoCorrect is true and category expense`(value: Double) {
         every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
-        every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = false)
+        every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = false)
 
         savedStateHandle["a"] = BigDecimal(value)
-        savedStateHandle["cid"] = UUID.randomUUID()
+        savedStateHandle["cid"] = Uuid.randomUUID()
 
         sut.checkAmount()
 
@@ -95,10 +95,10 @@ class SplitEditViewModelUnitTest {
     @ValueSource(doubles = [10.0, -10.0])
     fun `checkAmount should change amount to positive when autoCorrect is true and category income`(value: Double) {
         every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
-        every { categoryDaoMock[any<UUID>()] } returns Category(isIncome = true)
+        every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = true)
 
         savedStateHandle["a"] = BigDecimal(value)
-        savedStateHandle["cid"] = UUID.randomUUID()
+        savedStateHandle["cid"] = Uuid.randomUUID()
 
         sut.checkAmount()
 

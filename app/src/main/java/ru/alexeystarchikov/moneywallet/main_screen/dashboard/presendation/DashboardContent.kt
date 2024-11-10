@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDateTime
@@ -50,7 +51,6 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,12 +62,12 @@ fun DashboardContent(
     onDashboardTransactions: (ReviewType) -> Unit,
     onAddTransaction: () -> Unit,
     needAskScheduleExecution: () -> Boolean,
-    executeSchedule: (UUID) -> Unit,
-    editAndExecuteSchedule: (UUID) -> Unit,
-    skipSchedule: (UUID) -> Unit,
-    postponeSchedule: (UUID, LocalDateTime) -> Unit,
-    onScheduleClick: (UUID) -> Unit,
-    onBudgetClick: (UUID) -> Unit
+    executeSchedule: (Uuid) -> Unit,
+    editAndExecuteSchedule: (Uuid) -> Unit,
+    skipSchedule: (Uuid) -> Unit,
+    postponeSchedule: (Uuid, LocalDateTime) -> Unit,
+    onScheduleClick: (Uuid) -> Unit,
+    onBudgetClick: (Uuid) -> Unit
 ) {
     var noAccountsDialog by remember { mutableStateOf(false) }
     if (noAccountsDialog) {
@@ -282,19 +282,19 @@ private fun PreviewDashboardScreen() {
         DashboardContent(
             valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
             schedules = persistentListOf(
-                ScheduleUiModel(id = UUID.randomUUID()),
-                ScheduleUiModel(id = UUID.randomUUID()),
-                ScheduleUiModel(id = UUID.randomUUID())
+                ScheduleUiModel(id = Uuid.randomUUID()),
+                ScheduleUiModel(id = Uuid.randomUUID()),
+                ScheduleUiModel(id = Uuid.randomUUID())
             ),
             budgets = persistentListOf(
                 BudgetUiModel.Empty.copy(
-                    id = UUID.randomUUID(),
+                    id = Uuid.randomUUID(),
                     name = "Launch",
                     percent = .7f,
                     balanceText = "$-142.55"
                 ),
                 BudgetUiModel.Empty.copy(
-                    id = UUID.randomUUID(),
+                    id = Uuid.randomUUID(),
                     name = "Fun",
                     percent = .12f,
                     balanceText = "$-10.55"

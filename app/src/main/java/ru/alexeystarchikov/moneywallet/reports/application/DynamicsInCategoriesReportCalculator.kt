@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.toJavaLocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -20,9 +19,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.SimpleDateFormat
-import java.time.ZoneId
 import java.util.Locale
-import java.util.UUID
 
 class DynamicsInCategoriesReportCalculator(
     configuration: ReportConfiguration,
@@ -96,9 +93,7 @@ class DynamicsInCategoriesReportCalculator(
                 }"
             val totalDate = dates[0].date.daysUntil(dates[1].date).toFloat()
             var calendar = dates[0]
-            val chartItem = DynamicsInCategoryChartItem()
-            chartItem.Id = id
-            chartItem.Title = name
+            val chartItem = DynamicsInCategoryChartItem(id = id, title = name)
             var itemStartDate = dates[0]
             while (itemStartDate < dates[1]) {
                 calendar = increaseDate(calendar.date, frequency).atTime(0, 0)
@@ -129,12 +124,12 @@ class DynamicsInCategoriesReportCalculator(
                         else
                             BigDecimal.ZERO
                     }
-                val item = ChartItem()
-                item.Id = UUID.randomUUID()
-                item.Date = itemStartDate
-                item.Value = sum
-                item.Title = sdf.format(itemStartDate.toDate())
-                item.ValueText = currency.amountToText(sum)
+                val item = ChartItem(
+                    Title = sdf.format(itemStartDate.toDate()),
+                    Date = itemStartDate,
+                    Value = sum,
+                    ValueText = currency.amountToText(sum)
+                )
                 chartItem.months.add(item)
                 itemStartDate = itemEndDate
                 val dateProgress = 1 - itemEndDate.date.daysUntil(dates[1].date) / totalDate

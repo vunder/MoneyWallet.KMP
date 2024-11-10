@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import com.benasher44.uuid.Uuid
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -8,13 +9,12 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import java.math.BigDecimal
-import java.util.UUID
 
 class HistoryScheduledTransactionFactoryUnitTest {
     @Test
     fun fromScheduledTransaction() {
-        val aid = UUID.randomUUID()
-        val pid = UUID.randomUUID()
+        val aid = Uuid.randomUUID()
+        val pid = Uuid.randomUUID()
         val date = currentLocalDateTime()
 
         val scheduledTransaction = ScheduledTransaction().apply {
@@ -54,13 +54,13 @@ class HistoryScheduledTransactionFactoryUnitTest {
 
     @Test
     fun fromScheduledSplit() {
-        val cid = UUID.randomUUID()
-        val pid = UUID.randomUUID()
+        val cid = Uuid.randomUUID()
+        val pid = Uuid.randomUUID()
 
         val scheduledSplit = ScheduledSplit().apply {
             amount = BigDecimal.valueOf(654.233)
-            categoryId = UUID.fromString(cid.toString())
-            projectId = UUID.fromString(pid.toString())
+            categoryId = Uuid.fromString(cid.toString())
+            projectId = Uuid.fromString(pid.toString())
             memo = "rrree"
         }
         val (_, _, categoryId, projectId, amount, memo) = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit)

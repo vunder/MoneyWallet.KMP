@@ -1,8 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
@@ -11,12 +17,11 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import java.util.*
 
 @Dao
 abstract class CategoryDao {
     fun add(category: Category) {
-        category.id = UUID.randomUUID()
+        category.id = Uuid.randomUUID()
         addCategory(category)
     }
 
@@ -63,10 +68,10 @@ abstract class CategoryDao {
     abstract fun hasItems(): Boolean
 
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
-    abstract operator fun get(id: UUID?): Category?
+    abstract operator fun get(id: Uuid?): Category?
 
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
-    abstract fun getFlow(id: UUID?): Flow<Category?>
+    abstract fun getFlow(id: Uuid?): Flow<Category?>
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String): Category?
@@ -75,16 +80,16 @@ abstract class CategoryDao {
     abstract fun findExact(name: String): Category?
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE '%' || :name || '%' LIMIT 1")
-    abstract fun find(name: String, parentId: UUID): Category?
+    abstract fun find(name: String, parentId: Uuid): Category?
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE :name LIMIT 1")
-    abstract fun findExact(name: String, parentId: UUID): Category?
+    abstract fun findExact(name: String, parentId: Uuid): Category?
 
     @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :fullname || '%'")
     abstract fun findFullname(fullname: String): Category?
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:categoryId ORDER BY Name")
-    abstract fun getSubcategories(categoryId: UUID): List<Category>
+    abstract fun getSubcategories(categoryId: Uuid): List<Category>
 
     @RawQuery(observedEntities = [Category::class])
     abstract fun query(query: SupportSQLiteQuery): List<Category>
@@ -112,5 +117,5 @@ abstract class CategoryDao {
         get() = getTopFrequentCategories(5)
 
     @Query("WITH RECURSIVE category_levels(n, Level) AS (SELECT CategoryID, 0 AS Level FROM Category WHERE ParentCategoryCategoryID IS NULL UNION ALL SELECT CategoryID, category_levels.Level+1 FROM Category JOIN category_levels ON Category.ParentCategoryCategoryID=category_levels.n) select Level from category_levels where category_levels.n=:categoryId")
-    abstract fun getLevel(categoryId: UUID): Int
+    abstract fun getLevel(categoryId: Uuid): Int
 }

@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.models.Option
-import java.util.*
 
 @Dao
 abstract class OptionDao {
@@ -10,7 +14,7 @@ abstract class OptionDao {
     abstract val all: List<Option>
 
     fun add(option: Option) {
-        option.id = UUID.randomUUID()
+        option.id = Uuid.randomUUID()
         addOption(option)
     }
 

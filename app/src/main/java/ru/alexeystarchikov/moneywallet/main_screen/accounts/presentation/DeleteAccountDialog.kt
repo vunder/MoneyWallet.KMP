@@ -10,15 +10,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.UUID
 
 @Composable
 fun DeleteAccountDialog(
-    item: State<Pair<UUID, String>?>,
+    item: State<Pair<Uuid, String>?>,
     onDismiss: () -> Unit,
-    onConfirm: (UUID) -> Unit
+    onConfirm: (Uuid) -> Unit
 ) {
     val itemValue = item.value ?: return
 
@@ -44,7 +44,7 @@ fun DeleteAccountDialog(
 private fun PreviewDeleteAccountDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DeleteAccountDialog(
-            item = remember { mutableStateOf(UUID.randomUUID() to "Some account") },
+            item = remember { mutableStateOf(Uuid.randomUUID() to "Some account") },
             onDismiss = {},
             onConfirm = {}
         )

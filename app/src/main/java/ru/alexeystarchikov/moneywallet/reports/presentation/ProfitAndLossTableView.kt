@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -28,10 +27,11 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import java.math.BigDecimal
 import kotlin.math.max
 
@@ -153,7 +153,7 @@ private fun ReportTable(
 }
 
 @Composable
-private fun RowScope.HeaderCell(
+private fun HeaderCell(
     width: Float,
     header: String,
     onWidthMeasure: (Float) -> Unit
@@ -176,7 +176,7 @@ private fun RowScope.HeaderCell(
 }
 
 @Composable
-private fun RowScope.DataCell(
+private fun DataCell(
     width: Float,
     text: String,
     onWidthMeasure: (Float) -> Unit
@@ -205,51 +205,56 @@ fun PreviewReportTable() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReportTable(
             chartItems = persistentListOf(
-                ProfitAndLossChartItem().apply {
-                    Title = "dec 22"
-                    profit = BigDecimal(1150911.31)
-                    loss = BigDecimal(-1143253.85)
-                    Value = BigDecimal(71657.46)
-                    profitText = currency.amountToText(profit)
-                    lossText = currency.amountToText(loss)
-                    ValueText = currency.amountToText(Value)
-                },
-                ProfitAndLossChartItem().apply {
-                    Title = "2"
-                    profit = BigDecimal(164876.35)
-                    loss = BigDecimal(-100861.42)
-                    Value = BigDecimal(64014.93)
-                    profitText = currency.amountToText(profit)
-                    lossText = currency.amountToText(loss)
-                    ValueText = currency.amountToText(Value)
-                },
-                ProfitAndLossChartItem().apply {
-                    Title = "aug 23"
-                    profit = BigDecimal(187708.06)
-                    loss = BigDecimal(-432513.02)
-                    Value = BigDecimal(-244804.96)
-                    profitText = currency.amountToText(profit)
-                    lossText = currency.amountToText(loss)
-                    ValueText = currency.amountToText(Value)
-                },
-                ProfitAndLossChartItem().apply {
-                    Title = "jul 23"
-                    profit = BigDecimal(305728.2)
-                    loss = BigDecimal(-130579.73)
-                    Value = BigDecimal(175148.47)
-                    profitText = currency.amountToText(profit)
-                    lossText = currency.amountToText(loss)
-                    ValueText = currency.amountToText(Value)
-                },
-                ProfitAndLossChartItem().apply {
-                    Title = "4"
-                    profit = BigDecimal(1142212851646.52)
-                    loss = BigDecimal(-2970488.54)
-                    Value = BigDecimal(2808842.02)
-                    profitText = currency.amountToText(profit)
-                    lossText = currency.amountToText(loss)
-                    ValueText = currency.amountToText(Value)
-                }
+                ProfitAndLossChartItem(
+                    title = "dec 22",
+                    date = currentLocalDateTime(),
+                    profit = BigDecimal.ZERO,
+                    loss = BigDecimal.ZERO,
+                    value = BigDecimal.ZERO,
+                    profitText = currency.amountToText(BigDecimal(1150911.31)),
+                    lossText = currency.amountToText(BigDecimal(-1143253.85)),
+                    valueText = currency.amountToText(BigDecimal(71657.46)),
+                ),
+                ProfitAndLossChartItem(
+                    title = "2",
+                    date = currentLocalDateTime(),
+                    profit = BigDecimal.ZERO,
+                    loss = BigDecimal.ZERO,
+                    value = BigDecimal.ZERO,
+                    profitText = currency.amountToText(BigDecimal(164876.35)),
+                    lossText = currency.amountToText(BigDecimal(-100861.42)),
+                    valueText = currency.amountToText(BigDecimal(64014.93))
+                ),
+                ProfitAndLossChartItem(
+                    "aug 23",
+                    date = currentLocalDateTime(),
+                    profit = BigDecimal.ZERO,
+                    loss = BigDecimal.ZERO,
+                    value = BigDecimal.ZERO,
+                    profitText = currency.amountToText(BigDecimal(187708.06)),
+                    lossText = currency.amountToText(BigDecimal(-432513.02)),
+                    valueText = currency.amountToText(BigDecimal(-244804.96))
+                ),
+                ProfitAndLossChartItem(
+                    "jul 23",
+                    date = currentLocalDateTime(),
+                    profit = BigDecimal.ZERO,
+                    loss = BigDecimal.ZERO,
+                    value = BigDecimal.ZERO,
+                    profitText = currency.amountToText(BigDecimal(305728.2)),
+                    lossText = currency.amountToText(BigDecimal(-130579.73)),
+                    valueText = currency.amountToText(BigDecimal(175148.47))
+                ),
+                ProfitAndLossChartItem(
+                    "4",
+                    date = currentLocalDateTime(),
+                    profit = BigDecimal.ZERO,
+                    loss = BigDecimal.ZERO,
+                    value = BigDecimal.ZERO,
+                    profitText = currency.amountToText(BigDecimal(1142212851646.52)),
+                    lossText = currency.amountToText(BigDecimal(-2970488.54)),
+                    valueText = currency.amountToText(BigDecimal(2808842.02)),
+                )
             ),
             decimalFormatter = { currency.amountToText(it) },
             onItemClick = {},

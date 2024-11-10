@@ -26,6 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.atTime
@@ -39,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.S
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.text.DateFormat
-import java.util.UUID
 import kotlin.math.abs
 
 @Composable
@@ -67,7 +67,7 @@ fun SynchronizationLogScreen(modifier: Modifier = Modifier) {
 fun SynchronizationLogContent(
     modifier: Modifier = Modifier,
     logItems: LazyPagingItems<Work>,
-    onItemClick: (UUID) -> Unit
+    onItemClick: (Uuid) -> Unit
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize()
@@ -75,7 +75,7 @@ fun SynchronizationLogContent(
         val format = DateFormat.getDateTimeInstance()
         items(
             count = logItems.itemCount,
-            key = { logItems[it]?.id ?: UUID.randomUUID() }
+            key = { logItems[it]?.id ?: Uuid.randomUUID() }
         ) { index ->
             logItems[index]?.let { logItem ->
                 LogItem(
@@ -92,7 +92,7 @@ fun SynchronizationLogContent(
 private fun LogItem(
     data: Work,
     dateFormatProvider: (java.util.Date) -> String,
-    onClick: (UUID) -> Unit
+    onClick: (Uuid) -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -139,11 +139,11 @@ private fun PreviewSynchronizationLogContent() {
             logItems = flowOf(
                 PagingData.from(
                     listOf(
-                        Work(UUID.randomUUID(), type = LaunchType.Periodical),
-                        Work(UUID.randomUUID(), type = LaunchType.Manual),
-                        Work(UUID.randomUUID(), type = LaunchType.Auto),
-                        Work(UUID.randomUUID(), status = Status.Failure),
-                        Work(UUID.randomUUID(), status = Status.Success)
+                        Work(Uuid.randomUUID(), type = LaunchType.Periodical),
+                        Work(Uuid.randomUUID(), type = LaunchType.Manual),
+                        Work(Uuid.randomUUID(), type = LaunchType.Auto),
+                        Work(Uuid.randomUUID(), status = Status.Failure),
+                        Work(Uuid.randomUUID(), status = Status.Success)
                     )
                 )
             ).collectAsLazyPagingItems()

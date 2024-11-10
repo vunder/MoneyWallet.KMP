@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.FlowPreview
@@ -42,13 +43,12 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.UUID
 
 @OptIn(FlowPreview::class, ExperimentalFoundationApi::class)
 @Composable
 fun AccountGroupsContentScreen(
     groups: ImmutableList<AccountGroupUiModel>,
-    onEditClick: (UUID) -> Unit,
+    onEditClick: (Uuid) -> Unit,
     onDeleteClick: (AccountGroupUiModel) -> Unit,
     onAccountClick: (AccountUiModel) -> Unit,
     onAccountLongClick: (AccountUiModel) -> Unit

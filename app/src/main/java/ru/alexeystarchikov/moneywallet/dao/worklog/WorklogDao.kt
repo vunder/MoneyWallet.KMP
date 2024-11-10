@@ -1,9 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dao.worklog
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
-import java.util.*
 
 @Dao
 interface WorklogDao {
@@ -20,8 +24,8 @@ interface WorklogDao {
     val all: Flow<List<Worklog>>
 
     @Query("SELECT * FROM Worklog WHERE parentId=:parent")
-    fun get(parent: UUID): Flow<List<Worklog>>
+    fun get(parent: Uuid): Flow<List<Worklog>>
 
     @Query("DELETE FROM Worklog WHERE parentId=:parent")
-    fun removeChildren(parent: UUID)
+    fun removeChildren(parent: Uuid)
 }

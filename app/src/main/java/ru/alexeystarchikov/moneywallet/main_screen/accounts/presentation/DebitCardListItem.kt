@@ -17,13 +17,13 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
-import java.util.UUID
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -104,7 +104,7 @@ private fun PreviewDebitCardListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DebitCardListItem(
             item = AccountUiModel.DebitCardAccountUiModel(
-                id = UUID.randomUUID(),
+                id = Uuid.randomUUID(),
                 name = "Some account",
                 balance = AccountBalance(BigDecimal.ONE, "$5"),
                 available = AccountBalance(BigDecimal.TEN, "$500")
@@ -121,7 +121,7 @@ private fun PreviewClosedDebitCardListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DebitCardListItem(
             item = AccountUiModel.DebitCardAccountUiModel(
-                id = UUID.randomUUID(),
+                id = Uuid.randomUUID(),
                 name = "Some account",
                 balance = AccountBalance.ZERO,
                 isOpen = false

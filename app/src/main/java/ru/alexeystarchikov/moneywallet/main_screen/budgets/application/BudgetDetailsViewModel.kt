@@ -8,6 +8,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.insertSeparators
 import androidx.paging.map
 import androidx.sqlite.db.SimpleSQLiteQuery
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -56,7 +57,6 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -204,7 +204,7 @@ class BudgetDetailsViewModel @Inject constructor(
                 }
         }
 
-    private fun getBudgetTransactionsQuery(budgetId: UUID): String {
+    private fun getBudgetTransactionsQuery(budgetId: Uuid): String {
         val builder = StringBuilder()
         var categoryIds = ""
         for (category in database.budgetDao.getCategories(budgetId)) {

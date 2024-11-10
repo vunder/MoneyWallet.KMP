@@ -7,6 +7,7 @@ import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Bundle
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
@@ -15,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
-import java.util.UUID
 
 object ShortcutsHelper {
     const val ID = "shortcut_ID"
@@ -121,16 +121,16 @@ object ShortcutsHelper {
 
     fun setId(intent: Intent, id: String) = intent.putExtra(ID, id)
 
-    fun getCategoryId(bundle: Bundle): UUID? =
+    fun getCategoryId(bundle: Bundle): Uuid? =
         if (bundle.containsKey(CATEGORY)) bundle.getUUID(CATEGORY) else null
 
-    fun getReceiverId(bundle: Bundle): UUID? =
+    fun getReceiverId(bundle: Bundle): Uuid? =
         if (bundle.containsKey(RECEIVER)) bundle.getUUID(RECEIVER) else null
 
-    fun getProjectId(bundle: Bundle): UUID? =
+    fun getProjectId(bundle: Bundle): Uuid? =
         if (bundle.containsKey(PROJECT)) bundle.getUUID(PROJECT) else null
 
-    fun getAccountId(bundle: Bundle): UUID = bundle.getUUID(ACCOUNT)
+    fun getAccountId(bundle: Bundle): Uuid = bundle.getUUID(ACCOUNT)
 
     fun getConfirmed(bundle: Bundle): Boolean = bundle.getBoolean(CONFIRM, false)
 

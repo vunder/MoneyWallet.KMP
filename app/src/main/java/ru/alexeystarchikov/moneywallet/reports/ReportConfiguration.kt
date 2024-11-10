@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.reports
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import androidx.core.content.edit
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -13,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.text.ParseException
 import java.text.SimpleDateFormat
-import java.time.format.DateTimeParseException
 import java.util.*
 
 class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferenceChangeListener {
@@ -155,7 +155,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         }
     }
 
-    var currencyId: UUID
+    var currencyId: Uuid
         get() = try {
             preferences.getUUID(CurrencyIdName)
         } catch (exception: Exception) {
@@ -172,7 +172,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
             preferences.edit().putUUID(CurrencyIdName, value).apply()
         }
 
-    private fun getList(name: String): List<UUID>? {
+    private fun getList(name: String): List<Uuid>? {
         if (preferences.contains(name)) {
             val value = preferences.getString(name, "")
             if (value.isNullOrBlank()) {
@@ -191,7 +191,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         return null
     }
 
-    private fun setList(name: String, value: List<UUID>?) {
+    private fun setList(name: String, value: List<Uuid>?) {
         if (value == null) {
             preferences.edit().remove(name).apply()
         } else {
@@ -199,13 +199,13 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         }
     }
 
-    var accounts: List<UUID>?
+    var accounts: List<Uuid>?
         get() = getList(AccountsName)
         set(value) {
             setList(AccountsName, value)
         }
 
-    var receivers: List<UUID>?
+    var receivers: List<Uuid>?
         get() = getList(ReceiversName)
         set(value) {
             setList(ReceiversName, value)
@@ -219,7 +219,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         preferences.edit().putBoolean(IncludeEmptyReceiverName, value).apply()
     }
 
-    var categories: List<UUID>?
+    var categories: List<Uuid>?
         get() = getList(CategoriesName)
         set(value) {
             setList(CategoriesName, value)
@@ -233,13 +233,13 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         preferences.edit().putBoolean(IncludeEmptyCategoryName, value).apply()
     }
 
-    var projects: List<UUID>?
+    var projects: List<Uuid>?
         get() = getList(ProjectsName)
         set(value) {
             setList(ProjectsName, value)
         }
 
-    var tags: List<UUID>?
+    var tags: List<Uuid>?
         get() = getList(TagsName)
         set(value) {
             setList(TagsName, value)
@@ -294,7 +294,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         preferences.edit().putInt(ReportFrequencyName, reportFrequency.ordinal).apply()
     }
 
-    var accountId: UUID
+    var accountId: Uuid
         get() = preferences.getUUID(AccountIdName)
         set(value) {
             preferences.edit().putUUID(AccountIdName, value).apply()

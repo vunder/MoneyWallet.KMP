@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
+import com.benasher44.uuid.Uuid
 import java.math.BigDecimal
-import java.util.*
 
-class CategoryChartItem(id: UUID) : ChartItem(id), ISecondaryValue {
+class CategoryChartItem(id: Uuid, title: String, value: BigDecimal) :
+    ChartItem(Id = id, Title = title, Value = value), ISecondaryValue {
     override val secondaryValue: BigDecimal
         get() = valueWithChildren
     override val secondaryValueText: String

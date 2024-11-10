@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.sqlite.db.SimpleSQLiteQuery
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
@@ -10,13 +11,12 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
-import java.util.UUID
 
 class CalculateInterestUseCaseImpl(
     private val database: MoneyWalletDatabase
 ) : CalculateInterestUseCase {
     override fun invoke(
-        accountId: UUID,
+        accountId: Uuid,
         rate: Double,
         fromDate: LocalDateTime,
         toDate: LocalDateTime

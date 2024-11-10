@@ -19,6 +19,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.benasher44.uuid.Uuid
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.datetime.DateTimeUnit
@@ -48,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import java.util.Calendar
 import java.util.Locale
-import java.util.UUID
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
@@ -97,7 +97,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         if (notificationShowed)
             wdb.worklogDao.add(
                 Worklog(
-                    id = UUID.randomUUID(),
+                    id = Uuid.randomUUID(),
                     parentId = work.id,
                     name = "notifiedLast",
                     value = lastRun.toString()
@@ -125,7 +125,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         }
     }
 
-    private fun notifyAutoExecutedTransaction(id: UUID, database: MoneyWalletDatabase) {
+    private fun notifyAutoExecutedTransaction(id: Uuid, database: MoneyWalletDatabase) {
         val transaction = database.transactionDao[id]
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
@@ -200,7 +200,7 @@ class ScheduledTransactionsWorker @AssistedInject constructor(
         }
     }
 
-    private fun notifyAutoExecutedInterestTransaction(id: UUID, database: MoneyWalletDatabase) {
+    private fun notifyAutoExecutedInterestTransaction(id: Uuid, database: MoneyWalletDatabase) {
         val transaction = database.transactionDao[id]
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN

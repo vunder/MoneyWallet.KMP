@@ -5,10 +5,10 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
-import com.mimetis.dotmim.sync.UUIDSerializer
+import com.benasher44.uuid.Uuid
 import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.util.UUID
 
 @Serializable
 @Entity(
@@ -20,14 +20,14 @@ import java.util.UUID
 )
 @TypeConverters(LocationSourceEnumTypeConverter::class)
 data class TransactionLocation(
-    @Serializable(with = UUIDSerializer::class)
+    @Serializable(with = UuidSerializer::class)
     @PrimaryKey
     @ColumnInfo(name = "TransactionLocationID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
-    @Serializable(with = UUIDSerializer::class)
+    @Serializable(with = UuidSerializer::class)
     @ColumnInfo(name = "ParentTransactionTransactionID")
-    var transactionId: UUID = emptyGuid(),
+    var transactionId: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Latitude")
     var latitude: Double = 0.0,

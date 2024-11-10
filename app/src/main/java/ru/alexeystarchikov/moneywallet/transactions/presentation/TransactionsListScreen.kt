@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
@@ -55,7 +56,6 @@ import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
-import java.util.UUID
 
 @Composable
 fun ListBackHandler(
@@ -83,13 +83,13 @@ fun ListBackHandler(
 @Composable
 fun TransactionsListScreen(
     viewModel: TransactionsListViewModel,
-    onTransactionEdit: (UUID) -> Unit,
+    onTransactionEdit: (Uuid) -> Unit,
     onNavigateBack: () -> Unit,
     onActionOverSelection: (ActionOverSelection) -> Unit,
     onAddTransaction: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
-    val selectedState = remember { mutableStateListOf<UUID>() }
+    val selectedState = remember { mutableStateListOf<Uuid>() }
     val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
     var searchMode by remember { mutableStateOf(viewModel.hasSearchText) }
     val searchFocusRequester = remember { FocusRequester() }

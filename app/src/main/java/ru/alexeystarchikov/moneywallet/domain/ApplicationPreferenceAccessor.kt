@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.domain
 
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Theme
-import java.util.UUID
 
 interface ApplicationPreferenceAccessor {
     val isRussian: Boolean
@@ -23,17 +23,17 @@ interface ApplicationPreferenceAccessor {
     val transactionOperationsFlow: Flow<TransactionOperations>
 
     // Runtime
-    var lastUsedCategoryId: UUID
+    var lastUsedCategoryId: Uuid
     fun resetLastUsedCategory()
-    var lastUsedTransferAccountId: UUID
+    var lastUsedTransferAccountId: Uuid
     fun resetLastUsedTransferAccount()
-    var lastUsedAccountId: UUID
+    var lastUsedAccountId: Uuid
     fun resetLastUsedAccount()
-    var lastUsedProjectId: UUID
-    var accountsOrder: List<UUID>
-    val accountsOrderFlow: Flow<List<UUID>>
-    var budgetsOrder: List<UUID>
-    val budgetsOrderFlow: Flow<List<UUID>>
+    var lastUsedProjectId: Uuid
+    var accountsOrder: List<Uuid>
+    val accountsOrderFlow: Flow<List<Uuid>>
+    var budgetsOrder: List<Uuid>
+    val budgetsOrderFlow: Flow<List<Uuid>>
     var showClosedAccounts: Boolean
     val showClosedAccountsFlow: Flow<Boolean>
     var showAccountGroups: Boolean

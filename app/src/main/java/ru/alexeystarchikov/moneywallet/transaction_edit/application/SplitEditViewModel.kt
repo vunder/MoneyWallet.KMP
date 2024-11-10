@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -13,7 +14,6 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import java.math.BigDecimal
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -22,13 +22,13 @@ class SplitEditViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
 ) : ViewModel() {
-    private val _cid = savedStateHandle.getStateFlow<UUID?>("cid", null)
-    private val _pid = savedStateHandle.getStateFlow<UUID?>("pid", null)
-    private val _curId = savedStateHandle.getStateFlow<UUID?>("curId", null)
+    private val _cid = savedStateHandle.getStateFlow<Uuid?>("cid", null)
+    private val _pid = savedStateHandle.getStateFlow<Uuid?>("pid", null)
+    private val _curId = savedStateHandle.getStateFlow<Uuid?>("curId", null)
     private val _amount = savedStateHandle.getStateFlow("a", BigDecimal.ZERO)
     private val _memo = savedStateHandle.getStateFlow("m", "")
 
-    fun setCategoryId(value: UUID?, isIncome: Boolean? = null) {
+    fun setCategoryId(value: Uuid?, isIncome: Boolean? = null) {
         savedStateHandle["cid"] = value
         if (transactionPreferenceAccessor.autoCorrectAmount) {
             if (isIncome == true) {
@@ -39,8 +39,8 @@ class SplitEditViewModel @Inject constructor(
         }
     }
 
-    fun setProjectId(value: UUID?) = savedStateHandle.set("pid", value)
-    fun setCurrencyId(value: UUID?) =
+    fun setProjectId(value: Uuid?) = savedStateHandle.set("pid", value)
+    fun setCurrencyId(value: Uuid?) =
         savedStateHandle.set("curId", value ?: database.currencyDao.main()?.id)
 
     fun setAmount(value: BigDecimal) = savedStateHandle.set("a", value)

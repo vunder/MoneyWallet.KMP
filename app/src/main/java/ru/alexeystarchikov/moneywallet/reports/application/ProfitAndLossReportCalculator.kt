@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.reports.application
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.toJavaLocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -20,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
-import java.time.ZoneId
 import java.util.Locale
 
 class ProfitAndLossReportCalculator(
@@ -134,15 +132,17 @@ class ProfitAndLossReportCalculator(
             }
             //Diff
             if ((pCount + lCount) > 0) {
-                val item = ProfitAndLossChartItem()
-                item.Date = dates[0]
-                item.Title = sdf.format(item.Date.toDate())
-                item.profit = psum
-                item.profitText = currency.amountToText(psum)
-                item.loss = lsum
-                item.lossText = currency.amountToText(lsum)
-                item.Value = psum.add(lsum)
-                item.ValueText = currency.amountToText(item.Value)
+                val totalSum = psum.add(lsum)
+                val item = ProfitAndLossChartItem(
+                    title = sdf.format(dates[0].toDate()),
+                    date = dates[0],
+                    value = totalSum,
+                    valueText = currency.amountToText(totalSum),
+                    profit = psum,
+                    profitText = currency.amountToText(psum),
+                    loss = lsum,
+                    lossText = currency.amountToText(lsum),
+                )
                 items.add(item)
             }
             progress(100 - (calendar.date.daysUntil(dates[1].date) / total * 100).toInt())

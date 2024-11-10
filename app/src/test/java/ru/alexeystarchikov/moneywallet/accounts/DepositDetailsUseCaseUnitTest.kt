@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import com.benasher44.uuid.Uuid
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -24,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Calendar
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DepositDetailsUseCaseUnitTest {
@@ -45,7 +45,7 @@ class DepositDetailsUseCaseUnitTest {
         Dispatchers.setMain(testDispatcher)
 
         daoMock = mockk<AccountDao>()
-        coEvery { daoMock.getBalance(any<UUID>()) } returns BigDecimal.ZERO
+        coEvery { daoMock.getBalance(any<Uuid>()) } returns BigDecimal.ZERO
 
         val dbMock = mockk<MoneyWalletDatabaseInternal>()
         coEvery { dbMock.accountDao } returns daoMock
@@ -70,7 +70,7 @@ class DepositDetailsUseCaseUnitTest {
         account.additionalInfo =
             "${Account.INTEREST_RATE_INFO}=10&${Account.SAVING_ACCOUNT_START_DATE}=2022-11-01 00:00:00&${Account.SAVING_ACCOUNT_END_DATE}=2022-11-30 00:00:00"
         account.balance = BigDecimal.valueOf(5000)
-//        Mockito.`when`(daoMock.getBalance(any(UUID::class.java)))
+//        Mockito.`when`(daoMock.getBalance(any(Uuid::class.java)))
 //            .thenReturn(account.balance)
 
         val details = sut(account, currency)

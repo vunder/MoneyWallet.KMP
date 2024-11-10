@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.sqlite.db.SupportSQLiteQuery
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.CategoryChartItem
@@ -15,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import java.math.BigDecimal
 import java.util.Arrays
-import java.util.UUID
 
 abstract class CategoriesReportCalculatorBase(
     configuration: ReportConfiguration,
@@ -123,9 +123,10 @@ abstract class CategoriesReportCalculatorBase(
                     if (cursor.moveToNext()) cursor.getInt(0) else 0
                 }
 
-            val item = CategoryChartItem(category.id).apply {
-                Title = category.name
-                Value = transactionsSum + splitsSum
+            val item = CategoryChartItem(
+                id = category.id, title = category.name,
+                value = transactionsSum + splitsSum
+            ).apply {
                 count = transactionsCount + splitsCount
             }
             items.add(item)
@@ -156,7 +157,7 @@ abstract class CategoriesReportCalculatorBase(
                 ++i
             }
         }
-        val rootIds = HashSet<UUID>()
+        val rootIds = HashSet<Uuid>()
         for (category in categories) {
             var isChild = false
             for (item in categories) {
@@ -202,7 +203,7 @@ abstract class CategoriesReportCalculatorBase(
         val categories = if (configuration.splitCategories()) {
             listOf(chartItem.Id)
         } else {
-            val ids = ArrayList<UUID>()
+            val ids = ArrayList<Uuid>()
             fillCategories(chartItem.Id, ids)
             ids
         }
@@ -301,7 +302,7 @@ abstract class CategoriesReportCalculatorBase(
         }
     }
 
-    private fun fillCategories(parentId: UUID, ids: MutableList<UUID>) {
+    private fun fillCategories(parentId: Uuid, ids: MutableList<Uuid>) {
         ids.add(parentId)
         val categories = database.categoryDao.getSubcategories(parentId)
         val acceptable = configuration.categories

@@ -11,6 +11,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.benasher44.uuid.Uuid
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
@@ -22,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import java.util.UUID
 
 @HiltWorker
 class AccountsListUpdateWorker @AssistedInject constructor(
@@ -84,7 +84,7 @@ class AccountsListUpdateWorker @AssistedInject constructor(
                 .build()
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
-                    JOB_UNIQUE_NAME + UUID.randomUUID().toString(),
+                    JOB_UNIQUE_NAME + Uuid.randomUUID().toString(),
                     ExistingWorkPolicy.APPEND_OR_REPLACE,
                     request
                 )

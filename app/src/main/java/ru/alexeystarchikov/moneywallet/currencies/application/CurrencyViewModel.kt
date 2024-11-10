@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -28,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.pow
@@ -40,7 +40,7 @@ class CurrencyViewModel @Inject constructor(
     private val database: MoneyWalletDatabase,
     private val currencyInfoRepository: CurrencyInfoRepository
 ) : ViewModel() {
-    private var _currencyId: UUID = emptyGuid()
+    private var _currencyId: Uuid = emptyGuid()
     val isNew get() = _currencyId.isEmpty()
     private val _currencyNameFlow = MutableStateFlow("")
     val currencyName = _currencyNameFlow.asStateFlow()
@@ -128,7 +128,7 @@ class CurrencyViewModel @Inject constructor(
         }
     }
 
-    fun setCurrencyId(value: UUID) {
+    fun setCurrencyId(value: Uuid) {
         _currencyId = value
         val currency = if (_currencyId.isNotEmpty()) database.currencyDao[_currencyId]
             ?: Currency() else Currency()

@@ -1,17 +1,17 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 
 import androidx.compose.runtime.Immutable
+import com.benasher44.uuid.Uuid
 import com.mimetis.dotmim.sync.DateSerializer
-import com.mimetis.dotmim.sync.UUIDSerializer
 import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import java.util.Date
-import java.util.UUID
 
 @Serializable
 @Immutable
 class LicenseStatusResponse(
-        @Serializable(with = UUIDSerializer::class)
-        val id: UUID,
+        @Serializable(with = UuidSerializer::class)
+        val id: Uuid,
         val userId: String,
         @Serializable(with = DateSerializer::class)
         val expiresOn: Date,

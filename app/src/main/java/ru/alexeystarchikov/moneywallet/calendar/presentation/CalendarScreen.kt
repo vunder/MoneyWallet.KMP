@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.benasher44.uuid.Uuid
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
@@ -23,14 +24,13 @@ import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
-import java.util.UUID
 
 @Composable
 fun CalendarScreen(
     viewModel: CalendarViewModel,
     onAddTransaction: (LocalDate) -> Unit,
-    onEditTransaction: (UUID) -> Unit,
-    onEditScheduledTransaction: (UUID) -> Unit,
+    onEditTransaction: (Uuid) -> Unit,
+    onEditScheduledTransaction: (Uuid) -> Unit,
 ) {
     val currentMonth = remember { java.time.YearMonth.now() }
     val startMonth = remember { java.time.YearMonth.of(2000, 1) } // Adjust as needed

@@ -2,12 +2,10 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -16,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import java.util.*
 import javax.inject.Inject
 
 @HiltViewModel
@@ -30,7 +27,7 @@ class TagEditViewModel @Inject internal constructor(
     val tagData = _tagFlow.asStateFlow()
     val canSave = _canSaveFlow.asStateFlow()
 
-    fun edit(id: UUID? = null) {
+    fun edit(id: Uuid? = null) {
         id?.let {
             tag = database.tagDao[id] ?: Tag()
         } ?: run {

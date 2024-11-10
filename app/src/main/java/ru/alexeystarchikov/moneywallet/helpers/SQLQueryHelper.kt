@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import java.util.*
+import com.benasher44.uuid.Uuid
+import java.util.TimeZone
 
 object SQLQueryHelper {
     @JvmStatic
@@ -18,7 +19,7 @@ object SQLQueryHelper {
     fun getCurrencyRateStatementForCurrency(
             currencyId: String = "?"): String {
         return try {
-            UUID.fromString(currencyId)
+            Uuid.fromString(currencyId)
             getCurrencyRateStatementForCurrencyInternal("'$currencyId'", "'now'", "Rate")
         } catch (ex: Exception) {
             getCurrencyRateStatementForCurrencyInternal(currencyId, "'now'", "Rate")

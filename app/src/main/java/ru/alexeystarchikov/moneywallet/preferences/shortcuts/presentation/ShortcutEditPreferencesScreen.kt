@@ -21,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.benasher44.uuid.Uuid
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
@@ -33,17 +34,16 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogCo
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
-import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 fun ShortcutEditPreferencesScreen(
     modifier: Modifier = Modifier,
     viewModel: ShortcutEditViewModel,
-    onCategoryChangeRequest: (UUID?) -> Unit,
-    onReceiverChangeRequest: (UUID?) -> Unit,
-    onAccountSelectRequest: (UUID?) -> Unit,
-    onProjectSelectRequest: (UUID?) -> Unit,
+    onCategoryChangeRequest: (Uuid?) -> Unit,
+    onReceiverChangeRequest: (Uuid?) -> Unit,
+    onAccountSelectRequest: (Uuid?) -> Unit,
+    onProjectSelectRequest: (Uuid?) -> Unit,
     onGoBack: () -> Unit
 ) {
     val shortText = remember { mutableStateOf(viewModel.shortText) }

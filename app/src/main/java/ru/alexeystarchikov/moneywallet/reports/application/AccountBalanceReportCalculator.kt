@@ -96,7 +96,7 @@ class AccountBalanceReportCalculator(
             }
             val total = dates[0].date.daysUntil(dates[1].date).toDouble()
             while (dates[0] < dates[1]) {
-                val calendar = increaseDate(dates[0].date, frequency).atTime(0,0)
+                val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
                 //Transactions
                 sum = sum.add(database.query(
                     "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) $transactionsConditions",
@@ -130,11 +130,12 @@ class AccountBalanceReportCalculator(
                 // Creating chart item
                 // Do not adding zero values, except chart already have some data
                 if (sum.compareTo(BigDecimal.ZERO) != 0 || chartItem.data.isNotEmpty()) {
-                    val item = ChartItem()
-                    item.Date = dates[0]
-                    item.Value = sum
-                    item.Title = sdf.format(item.Date.toDate())
-                    item.ValueText = currency.amountToText(item.Value)
+                    val item = ChartItem(
+                        Title = sdf.format(dates[0].toDate()),
+                        Date = dates[0],
+                        Value = sum,
+                        ValueText = currency.amountToText(sum)
+                    )
                     chartItem.data.add(item)
                     val index = chartItem.data.size - 3
                     if (index > 0 && chartItem.data[index].Value.compareTo(chartItem.data[index + 1].Value) == 0 && chartItem.data[index + 1].Value.compareTo(

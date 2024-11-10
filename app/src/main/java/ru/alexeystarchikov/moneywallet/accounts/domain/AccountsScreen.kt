@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import java.util.UUID
 
 sealed class AccountsScreen(val route: String) {
     data object AccountEdit : AccountsScreen("account-edit") {
-        fun edit(accountId: UUID) = buildString {
+        fun edit(accountId: Uuid) = buildString {
             append(route)
             append('/')
             append(accountId.asString())
@@ -13,7 +13,7 @@ sealed class AccountsScreen(val route: String) {
     }
 
     data object AccountGroupEdit : AccountsScreen("account-group-edit") {
-        fun edit(accountGroupId: UUID) = buildString {
+        fun edit(accountGroupId: Uuid) = buildString {
             append(route)
             append('/')
             append(accountGroupId.asString())
@@ -21,7 +21,7 @@ sealed class AccountsScreen(val route: String) {
     }
 
     data object AccountProjection : AccountsScreen("account-projection") {
-        fun projection(accountId: UUID) = buildString {
+        fun projection(accountId: Uuid) = buildString {
             append(route)
             append('/')
             append(accountId.asString())

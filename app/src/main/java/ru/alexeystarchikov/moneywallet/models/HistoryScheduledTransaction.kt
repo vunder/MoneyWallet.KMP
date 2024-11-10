@@ -5,11 +5,11 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
-import java.util.UUID
 
 @Entity(
     tableName = "HistoryScheduledTransaction",
@@ -26,7 +26,7 @@ import java.util.UUID
 data class HistoryScheduledTransaction(
     @PrimaryKey
     @ColumnInfo(name = "HistoryScheduleID")
-    var id: UUID = emptyGuid(),
+    var id: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "EditMode")
     var editMode: ScheduleEditHistory = ScheduleEditHistory.Create,
@@ -35,28 +35,28 @@ data class HistoryScheduledTransaction(
     var processingDate: LocalDateTime? = null,
 
     @ColumnInfo(name = "ParentScheduledTransactionID")
-    var parentId: UUID = emptyGuid(),
+    var parentId: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "ExecutedTransactionId")
-    val executedTransactionId: UUID? = null,
+    val executedTransactionId: Uuid? = null,
 
     @ColumnInfo(name = "ReceiverReceiverID")
-    var receiverId: UUID? = null,
+    var receiverId: Uuid? = null,
 
     @ColumnInfo(name = "Date")
     var date: LocalDateTime = currentLocalDateTime(),
 
     @ColumnInfo(name = "AccountAccountID")
-    var accountId: UUID = emptyGuid(),
+    var accountId: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Amount")
     var amount: BigDecimal = BigDecimal.ZERO,
 
     @ColumnInfo(name = "CategoryCategoryID")
-    var categoryId: UUID? = null,
+    var categoryId: Uuid? = null,
 
     @ColumnInfo(name = "ProjectProjectID")
-    var projectId: UUID? = null,
+    var projectId: Uuid? = null,
 
     @ColumnInfo(name = "IsConfirmed")
     var isConfirmed: Boolean = false,
@@ -71,7 +71,7 @@ data class HistoryScheduledTransaction(
     var contact: String? = null,
 
     @ColumnInfo(name = "OtherTransactionHistoryScheduleID")
-    var otherId: UUID? = null,
+    var otherId: Uuid? = null,
 
     @ColumnInfo(name = "Type")
     var type: ScheduleType = ScheduleType.None,

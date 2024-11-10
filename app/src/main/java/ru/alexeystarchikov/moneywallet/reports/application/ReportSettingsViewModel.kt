@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -30,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
-import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -210,7 +210,7 @@ class ReportSettingsViewModel @Inject constructor(
 
     val selectedAccounts = _configurationGetter.map { it.accounts }
 
-    fun setAccounts(value: List<UUID>?) =
+    fun setAccounts(value: List<Uuid>?) =
         viewModelScope.launch {
             configurationSetter().collect {
                 it.accounts = value
@@ -234,7 +234,7 @@ class ReportSettingsViewModel @Inject constructor(
         value
     }
 
-    fun setCategories(value: List<UUID>?) =
+    fun setCategories(value: List<Uuid>?) =
         viewModelScope.launch {
             configurationSetter().collect {
                 it.categories = value
@@ -251,7 +251,7 @@ class ReportSettingsViewModel @Inject constructor(
     val projects = _configurationGetter.map { it.projects }
     val considerEmptyProject = _configurationGetter.map { it.considerEmptyProject() }
 
-    fun setProjects(value: List<UUID>?) =
+    fun setProjects(value: List<Uuid>?) =
         viewModelScope.launch {
             configurationSetter().collect {
                 it.projects = value
@@ -269,7 +269,7 @@ class ReportSettingsViewModel @Inject constructor(
     val receivers = _configurationGetter.map { it.receivers }
     val considerEmptyReceiver = _configurationGetter.map { it.considerEmptyReceiver() }
 
-    fun setReceivers(value: List<UUID>?) =
+    fun setReceivers(value: List<Uuid>?) =
         viewModelScope.launch {
             configurationSetter().collect {
                 it.receivers = value
@@ -300,7 +300,7 @@ class ReportSettingsViewModel @Inject constructor(
             database.currencyDao.main()
     }
 
-    fun setCurrencyId(value: UUID) =
+    fun setCurrencyId(value: Uuid) =
         viewModelScope.launch {
             configurationSetter().collect {
                 it.currencyId = value
@@ -363,7 +363,7 @@ class ReportSettingsViewModel @Inject constructor(
     val withoutTags = _configurationGetter
         .map { it.withoutTags() }
 
-    fun setTags(value: List<UUID>?) =
+    fun setTags(value: List<Uuid>?) =
         viewModelScope.launch {
             configurationSetter().collect {
                 it.tags = value

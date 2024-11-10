@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.domain
 
 import androidx.compose.runtime.Immutable
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
-import java.util.UUID
 
 @Immutable
 data class AccountGroupUiModel(
-    val id: UUID,
+    val id: Uuid,
     val name: String,
     val balance: AccountBalance,
     val accounts: ImmutableList<AccountUiModel>

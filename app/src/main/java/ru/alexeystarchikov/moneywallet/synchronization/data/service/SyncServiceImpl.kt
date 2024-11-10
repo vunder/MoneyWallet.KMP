@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
+import com.benasher44.uuid.Uuid
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
@@ -9,12 +10,10 @@ import retrofit2.Retrofit
 import retrofit2.http.Body
 import retrofit2.http.Header
 import retrofit2.http.POST
-import com.mimetis.dotmim.sync.web.client.*
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataRequest
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
-import java.util.*
 import java.util.concurrent.TimeUnit
 
 class SyncServiceImpl : SyncService {
@@ -40,7 +39,7 @@ class SyncServiceImpl : SyncService {
 
     private var service: SyncServiceInternal
 
-    override suspend fun getUserData(authHeader: String, scopeId: UUID?): UserDataInformation =
+    override suspend fun getUserData(authHeader: String, scopeId: Uuid?): UserDataInformation =
         service.getUserData(authHeader, UserDataRequest(scopeId))
 
     init {

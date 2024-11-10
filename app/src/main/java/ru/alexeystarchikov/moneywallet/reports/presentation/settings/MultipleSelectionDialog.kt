@@ -32,16 +32,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
-import java.util.UUID
 
 @Composable
 fun MultipleSelectionDialog(
     title: String,
-    allItems: List<Pair<UUID, String>>,
-    selectedIds: List<UUID>,
+    allItems: List<Pair<Uuid, String>>,
+    selectedIds: List<Uuid>,
     onDismiss: () -> Unit,
-    onConfirm: (List<UUID>?) -> Unit
+    onConfirm: (List<Uuid>?) -> Unit
 ) {
     val selectedItems = remember(selectedIds) { mutableStateListOf(*selectedIds.toTypedArray()) }
 

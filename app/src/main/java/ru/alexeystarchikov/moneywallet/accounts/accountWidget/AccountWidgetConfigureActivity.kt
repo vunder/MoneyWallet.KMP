@@ -42,6 +42,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -55,7 +56,6 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.math.BigDecimal
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
@@ -120,7 +120,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                 .map { it to sourceCurrencies[it.currencyId]!! }
         }
 
-        val checkedState = remember { mutableStateOf<UUID?>(null) }
+        val checkedState = remember { mutableStateOf<Uuid?>(null) }
         val coroutineScope = rememberCoroutineScope()
         Scaffold(
             topBar = {
@@ -182,7 +182,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     private fun AccountItem(
         account: Account,
         currency: Currency,
-        checkedState: MutableState<UUID?>
+        checkedState: MutableState<Uuid?>
     ) {
         Row(
             modifier = Modifier

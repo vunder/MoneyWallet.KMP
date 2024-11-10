@@ -1,14 +1,18 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.*
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.Query
+import androidx.room.Update
+import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
-import java.util.*
 
 @Dao
 abstract class CurrencyRateDao {
     fun add(rate: CurrencyRate) {
-        rate.id = UUID.randomUUID()
+        rate.id = Uuid.randomUUID()
         addRate(rate)
     }
 
@@ -19,7 +23,7 @@ abstract class CurrencyRateDao {
     abstract fun remove(rate: CurrencyRate)
 
     @Query("DELETE FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
-    abstract fun removeRates(currencyId: UUID)
+    abstract fun removeRates(currencyId: Uuid)
 
     @Update
     abstract fun update(rate: CurrencyRate)
@@ -28,7 +32,7 @@ abstract class CurrencyRateDao {
     abstract fun all(): Flow<List<CurrencyRate>>
 
     @Query("SELECT Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
-    abstract fun getRateForCurrency(currencyId: UUID): Double
+    abstract fun getRateForCurrency(currencyId: Uuid): Double
 
     // Under Android 11 (SDK 30) sort is processing with error: DESC is not really working and results are vice versa:
     // with DESC sort we're getting the oldest rates
@@ -36,5 +40,5 @@ abstract class CurrencyRateDao {
     abstract fun latestRates(): Flow<List<CurrencyRate>>
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
-    abstract operator fun get(currencyId: UUID): CurrencyRate?
+    abstract operator fun get(currencyId: Uuid): CurrencyRate?
 }

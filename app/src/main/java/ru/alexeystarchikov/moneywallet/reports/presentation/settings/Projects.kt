@@ -38,10 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
-import java.util.UUID
 
 @Composable
 fun getReportProjectsSettingsValue(
@@ -164,11 +164,11 @@ fun SplitProjectsSelectDialog(
 fun ProjectsSelectDialog(
     title: String,
     projects: List<ProjectWithLevel>,
-    selected: List<UUID>?,
+    selected: List<Uuid>?,
     canHasEmptyProject: Boolean,
     includeEmptyProject: Boolean,
     onDismiss: () -> Unit,
-    onConfirm: (Pair<List<UUID>?, Boolean>) -> Unit
+    onConfirm: (Pair<List<Uuid>?, Boolean>) -> Unit
 ) {
     val selectedItems = remember(projects, selected) {
         mutableStateListOf(*(selected ?: projects.map { it.id }).toTypedArray())
@@ -316,8 +316,8 @@ fun ProjectsSelectDialog(
 
 private fun getChildrenIds(
     items: List<ProjectWithLevel>,
-    parentId: UUID
-): List<UUID> {
+    parentId: Uuid
+): List<Uuid> {
     val queue = mutableObjectListOf(parentId)
     val result = mutableListOf(parentId)
     while (queue.isNotEmpty()) {

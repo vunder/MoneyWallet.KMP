@@ -23,6 +23,7 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.benasher44.uuid.Uuid
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
@@ -56,7 +57,6 @@ import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import java.util.UUID
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
@@ -152,7 +152,7 @@ class DatabaseMaintenanceWorker @AssistedInject constructor(
         if (checkResult.lowercase() != "ok") {
             wdb.worklogDao.add(
                 Worklog(
-                    id = UUID.randomUUID(),
+                    id = Uuid.randomUUID(),
                     parentId = work.id,
                     name = "db-maintenance.integrity.check-result",
                     value = checkResult
@@ -396,7 +396,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
     }
 
     private fun checkEmptyCurrencyRateDate(database: SupportSQLiteDatabase) {
-        val values = ArrayList<Pair<UUID, UUID>>()
+        val values = ArrayList<Pair<Uuid, Uuid>>()
         database.query("SELECT RateID, ParentCurrencyCurrencyID FROM CurrencyRate WHERE Date='0001-01-01 00:00:00'")
             .use { cursor ->
                 while (cursor.moveToNext()) {
@@ -488,7 +488,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         return idsToRemove.size
     }
 
-    private fun notifyWrongAccountWithoutCurrency(id: UUID, name: String) {
+    private fun notifyWrongAccountWithoutCurrency(id: Uuid, name: String) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS

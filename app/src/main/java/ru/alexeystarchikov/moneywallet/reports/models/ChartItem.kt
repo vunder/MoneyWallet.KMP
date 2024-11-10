@@ -1,16 +1,15 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
 import androidx.compose.runtime.Stable
+import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
-import java.util.UUID
 
 @Stable
 open class ChartItem(
-    var Id: UUID = emptyGuid(),
-    var Date: LocalDateTime = currentLocalDateTime(),
+    val Id: Uuid = Uuid.randomUUID(),
+    val Date: LocalDateTime = currentLocalDateTime(),
     var Title: String = "",
     var Value: BigDecimal = BigDecimal.ZERO,
     var ValueText: String = "",

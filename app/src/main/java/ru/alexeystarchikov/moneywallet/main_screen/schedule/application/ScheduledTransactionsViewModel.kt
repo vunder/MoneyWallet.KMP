@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.schedule.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -47,7 +48,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.util.Calendar
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -160,7 +160,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
 
     fun needAskScheduleExecution() = preferenceAccessor.scheduledTransactionExecution
 
-    fun execute(transactionId: UUID) {
+    fun execute(transactionId: Uuid) {
         viewModelScope.launch {
             database.scheduledTransactionDao[transactionId]?.execute(
                 database,
@@ -170,7 +170,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         }
     }
 
-    fun skip(scheduleId: UUID) {
+    fun skip(scheduleId: Uuid) {
         database.runInTransaction {
             database.scheduledTransactionDao[scheduleId]?.let {
                 skip(it, database.scheduledTransactionDao.getOther(scheduleId))
@@ -212,7 +212,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         }
     }
 
-    fun postpone(id: UUID, date: LocalDateTime) {
+    fun postpone(id: Uuid, date: LocalDateTime) {
         database.runInTransaction {
             database.scheduledTransactionDao[id]?.let {
                 postpone(it, database.scheduledTransactionDao.getOther(id), date)
@@ -246,7 +246,7 @@ class ScheduledTransactionsViewModel @Inject constructor(
         )
     }
 
-    fun delete(id: UUID) {
+    fun delete(id: Uuid) {
         viewModelScope.launch {
             database.scheduledTransactionDao.getItem(id)?.let { transaction ->
                 val otherTransaction = database.scheduledTransactionDao.getOther(id)

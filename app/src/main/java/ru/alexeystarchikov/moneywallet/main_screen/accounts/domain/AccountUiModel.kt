@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.domain
 
 import androidx.compose.runtime.Immutable
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
-import java.util.UUID
 
 @Immutable
 sealed interface AccountUiModel {
-    val id: UUID
+    val id: Uuid
     val name: String
     val type: AccountType
     val image: ByteArray?
@@ -19,7 +19,7 @@ sealed interface AccountUiModel {
     val details: List<Pair<String, String>>
 
     class GenericAccountUiModel(
-        override val id: UUID,
+        override val id: Uuid,
         override val name: String,
         override val type: AccountType,
         override val image: ByteArray? = null,
@@ -32,7 +32,7 @@ sealed interface AccountUiModel {
     ) : AccountUiModel
 
     class CreditCardAccountUiModel(
-        override val id: UUID,
+        override val id: Uuid,
         override val name: String,
         override val image: ByteArray? = null,
         override val balance: AccountBalance,
@@ -48,7 +48,7 @@ sealed interface AccountUiModel {
     }
 
     class DebitCardAccountUiModel(
-        override val id: UUID,
+        override val id: Uuid,
         override val name: String,
         override val image: ByteArray? = null,
         override val balance: AccountBalance,
@@ -63,7 +63,7 @@ sealed interface AccountUiModel {
     }
 
     class LoanAccountUiModel(
-        override val id: UUID,
+        override val id: Uuid,
         override val name: String,
         override val image: ByteArray? = null,
         override val balance: AccountBalance,
@@ -83,7 +83,7 @@ sealed interface AccountUiModel {
     }
 
     data object EMPTY : AccountUiModel {
-        override val id: UUID = emptyGuid()
+        override val id: Uuid = emptyGuid()
         override val name: String = ""
         override val type: AccountType = AccountType.Cash
         override val image: ByteArray? = null

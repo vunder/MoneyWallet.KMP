@@ -10,6 +10,7 @@ import android.util.Log
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.preference.PreferenceManager
 import androidx.work.Configuration
+import com.benasher44.uuid.Uuid
 import com.google.android.material.color.DynamicColors
 import com.microsoft.appcenter.AppCenter
 import com.microsoft.appcenter.analytics.Analytics
@@ -59,7 +60,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseSer
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 import java.lang.ref.WeakReference
 import java.util.Date
-import java.util.UUID
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
@@ -74,7 +74,7 @@ open class App : Application(),
     private var activitiesRunning = 0
     private val mSyncFlow = MutableSharedFlow<Long>()
     private val transactionChangeFlow = MutableSharedFlow<Long>()
-    private val changedAccounts = mutableSetOf<UUID>()
+    private val changedAccounts = mutableSetOf<Uuid>()
     private var job4Sync: Job? = null
     private var job4Changes: Job? = null
     private val mEventsReceiver = EventsReceiver()

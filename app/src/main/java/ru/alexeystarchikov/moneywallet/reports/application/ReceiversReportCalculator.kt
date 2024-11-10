@@ -49,10 +49,7 @@ class ReceiversReportCalculator(
         val items = ArrayList<ChartItem>()
         for (i in receivers.indices) {
             val receiver = receivers[i]
-            val item = ChartItem()
-            item.Id = receiver.id
-            item.Title = receiver.name
-            item.Value = database.query(
+            val value = database.query(
                 transactionsQuery,
                 arrayOf(
                     receiver.id.asString(),
@@ -66,7 +63,12 @@ class ReceiversReportCalculator(
                 }
                 sum
             }
-            item.ValueText = currency.amountToText(item.Value)
+            val item = ChartItem(
+                Id = receiver.id,
+                Title = receiver.name,
+                Value = value,
+                ValueText = currency.amountToText(value)
+            )
             item.count = database.query(
                 transactionsCountQuery,
                 arrayOf(

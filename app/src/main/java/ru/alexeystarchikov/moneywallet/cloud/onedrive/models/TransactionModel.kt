@@ -1,11 +1,9 @@
 package ru.alexeystarchikov.moneywallet.cloud.onedrive.models
 
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.models.*
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
-import ru.alexeystarchikov.moneywallet.models.*
-import java.math.BigDecimal
 import java.util.*
 
 data class TransactionModel(
@@ -76,78 +74,6 @@ data class TransactionModel(
                 model.Tags = ArrayList(transactionNotification.Tags!!)
             }
             return model
-        }
-
-        fun toTransaction(model: TransactionModel, db: MoneyWalletDatabase): Transaction? {
-            val (id) = db.accountDao.find(model.Account) ?: return null
-            val transaction = Transaction()
-            transaction.accountId = id
-            transaction.date = DateTypeConverter.toDate(model.Date)
-            if (!model.Receiver.isNullOrBlank()) {
-                var receiver = db.receiverDao.findExact(model.Receiver)
-                if (receiver == null) {
-                    receiver = Receiver()
-                    receiver.name = model.Receiver!!
-                    db.receiverDao.add(receiver)
-                }
-                transaction.receiverId = receiver.id
-            }
-            transaction.amount = BigDecimal.valueOf(model.Amount!!.toDouble())
-            if (!model.Category.isNullOrBlank()) {
-                val parts = model.Category!!.split(":").toTypedArray()
-                var parentId: UUID? = null
-                var category: Category?
-                for (i in parts.indices) {
-                    category = if (parentId != null) db.categoryDao.findExact(parts[i], parentId) else db.categoryDao.findExact(parts[i])
-                    if (category == null) {
-                        category = Category(parts[i], transaction.amount > BigDecimal.ZERO)
-                        category.parentId = parentId
-                        category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                        db.categoryDao.add(category)
-                    }
-                    parentId = category.id
-                }
-                transaction.categoryId = parentId
-            }
-            if (!model.Project.isNullOrBlank()) {
-                val parts = model.Project!!.split(":").toTypedArray()
-                var project = db.projectDao.findFullname(model.Project!!)
-                var parentId = project?.id
-                if (project == null) {
-                    if (parts.size == 1) {
-                        project = Project(parts[0])
-                        db.projectDao.add(project)
-                        parentId = project.id
-                    } else {
-                        for (i in parts.indices) {
-                            project = if (parentId != null) db.projectDao.findExact(parts[i], parentId) else db.projectDao.findExact(parts[i])
-                            if (project == null) {
-                                project = Project(parts[i], null)
-                                project.parentId = parentId
-                                project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                                db.projectDao.add(project)
-                            }
-                            parentId = project.id
-                        }
-                    }
-                }
-                transaction.projectId = parentId
-            }
-            if (!model.Memo.isNullOrBlank()) {
-                transaction.memo = model.Memo
-            }
-            if (!model.Number.isNullOrBlank()) {
-                transaction.number = model.Number
-            }
-            transaction.isConfirmed = model.IsConfirmed
-            if (!model.Contact.isNullOrBlank()) {
-                transaction.contact = model.Contact
-            }
-            if (model.Splits != null && model.Splits!!.size > 0) {
-                transaction.categoryId = null
-                transaction.projectId = null
-            }
-            return transaction
         }
     }
 }

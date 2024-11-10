@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
 import androidx.lifecycle.ViewModel
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.FlowPreview
@@ -18,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(FlowPreview::class)
@@ -81,14 +81,14 @@ class CategorySelectViewModel @Inject constructor(
 
     fun setFilter(value: String) = _filterFlow.update { value }
 
-    fun setLastUsedCategoryId(value: UUID) {
+    fun setLastUsedCategoryId(value: Uuid) {
         preferenceAccessor.resetLastUsedTransferAccount()
         preferenceAccessor.lastUsedCategoryId = value
     }
 
     val lastUsedCategoryId get() = preferenceAccessor.lastUsedCategoryId
 
-    fun setLastUsedTransferAccountId(value: UUID) {
+    fun setLastUsedTransferAccountId(value: Uuid) {
         preferenceAccessor.resetLastUsedCategory()
         preferenceAccessor.lastUsedTransferAccountId = value
     }

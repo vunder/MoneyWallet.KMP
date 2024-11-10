@@ -19,18 +19,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.benasher44.uuid.Uuid
 import org.burnoutcrew.reorderable.ReorderableItem
 import org.burnoutcrew.reorderable.detectReorder
 import org.burnoutcrew.reorderable.rememberReorderableLazyListState
 import org.burnoutcrew.reorderable.reorderable
 import ru.alexeystarchikov.moneywallet.R
-import java.util.UUID
 
 @Composable
 fun ReorderItemsDialog(
-    items: List<Pair<UUID, String>>,
+    items: List<Pair<Uuid, String>>,
     onDismiss: () -> Unit,
-    onConfirm: (List<UUID>) -> Unit
+    onConfirm: (List<Uuid>) -> Unit
 ) {
     val list = remember { mutableStateListOf(*items.toTypedArray()) }
     AlertDialog(

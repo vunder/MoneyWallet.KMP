@@ -2,9 +2,9 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 
 import android.util.Log
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import java.util.UUID
 
 /**
  * Removing from schedule history items "NothingToExecute" that are the first in the history
@@ -25,14 +25,14 @@ object Migration18 {
              WHERE (SELECT EditMode FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=foo.id ORDER BY ProcessingDate)>6
              """
             // Getting scheduled transactions
-            val ids = ArrayList<UUID>()
+            val ids = ArrayList<Uuid>()
             database.query(sql).use { cursor ->
                 while (cursor.moveToNext())
                     cursor.getUUID(0)?.let { ids.add(it) }
             }
             Log.d("", "ids=${ids.size}: ${ids.joinToString(", ") { it.asString() }}")
 
-            val items2Remove = ArrayList<UUID>(ids.size)
+            val items2Remove = ArrayList<Uuid>(ids.size)
             ids.forEach { id ->
                 database.query(
                     "SELECT HistoryScheduleID, EditMode FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=? ORDER BY ProcessingDate",

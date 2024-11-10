@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts_list_widget.application
 
 import androidx.lifecycle.ViewModel
+import com.benasher44.uuid.Uuid
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -10,7 +11,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -19,7 +19,7 @@ class AccountsListWidgetViewModel @Inject constructor(
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
-    private val _selectedItems = MutableStateFlow<List<UUID>>(emptyList())
+    private val _selectedItems = MutableStateFlow<List<Uuid>>(emptyList())
 
     val accounts = combine(
         database.accountRepo.allWithBalance.map { it.toMutableList() },
@@ -47,5 +47,5 @@ class AccountsListWidgetViewModel @Inject constructor(
             .map { accountUiModelFactory.create(it, currencies[it.currencyId] ?: Currency.UNKNOWN) }
     }
 
-    fun setSelectedItems(value: List<UUID>) = _selectedItems.update { value }
+    fun setSelectedItems(value: List<Uuid>) = _selectedItems.update { value }
 }

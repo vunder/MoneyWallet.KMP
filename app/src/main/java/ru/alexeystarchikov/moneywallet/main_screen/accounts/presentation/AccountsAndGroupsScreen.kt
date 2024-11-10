@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -23,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupU
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
-import java.util.UUID
 
 @Composable
 fun AccountsAndGroupsScreen(
@@ -31,10 +31,10 @@ fun AccountsAndGroupsScreen(
     groupsViewModel: AccountGroupListViewModel,
     additionalActions: SnapshotStateMap<Int, @Composable (ColumnScope.() -> Unit)>,
     onCloseMenu: () -> Unit,
-    onAccountClick: (UUID) -> Unit,
-    onAccountEdit: (UUID) -> Unit,
-    onAccountProjection: (UUID) -> Unit,
-    onAccountGroupEdit: (UUID) -> Unit
+    onAccountClick: (Uuid) -> Unit,
+    onAccountEdit: (Uuid) -> Unit,
+    onAccountProjection: (Uuid) -> Unit,
+    onAccountGroupEdit: (Uuid) -> Unit
 ) {
     val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
     var reorder by remember { mutableStateOf(false) }
@@ -80,7 +80,7 @@ fun AccountsAndGroupsScreen(
     }
 
     val selectedAccount = remember { mutableStateOf<AccountUiModel?>(null) }
-    val account2Delete = remember { mutableStateOf<Pair<UUID, String>?>(null) }
+    val account2Delete = remember { mutableStateOf<Pair<Uuid, String>?>(null) }
     val accountDetails = remember { mutableStateOf<AccountUiModel?>(null) }
     AccountMenuBottomSheet(
         item = selectedAccount,
