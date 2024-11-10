@@ -108,6 +108,10 @@ open class App : Application(),
     override fun onCreate() {
         super.onCreate()
 
+//        startKoin {
+////            modules(appModules)
+//        }
+
         DynamicColors.applyToActivitiesIfAvailable(this)
 
         // AppCenter
