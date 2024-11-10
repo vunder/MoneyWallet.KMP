@@ -30,6 +30,9 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import org.koin.android.ext.koin.androidContext
+import org.koin.android.ext.koin.androidLogger
+import org.koin.core.context.startKoin
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
@@ -108,9 +111,13 @@ open class App : Application(),
     override fun onCreate() {
         super.onCreate()
 
-//        startKoin {
-////            modules(appModules)
-//        }
+        startKoin {
+            // Log Koin into Android logger
+            androidLogger()
+            // Reference Android context
+            androidContext(this@App)
+//            modules(appModules)
+        }
 
         DynamicColors.applyToActivitiesIfAvailable(this)
 
