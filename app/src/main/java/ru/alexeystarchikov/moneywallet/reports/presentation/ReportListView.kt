@@ -166,8 +166,11 @@ fun PreviewChartItemRowTwoValues() {
     AppTheme {
         Surface {
             ChartItemRow(
-                item = ProjectChartItem(Uuid.randomUUID(), "Some title").apply {
-                    Value = BigDecimal.valueOf(12335.22)
+                item = ProjectChartItem(
+                    Uuid.randomUUID(),
+                    "Some title",
+                    BigDecimal.valueOf(12335.22)
+                ).apply {
                     valueWithChildren = BigDecimal.valueOf(564.12)
                 },
                 onClick = {}

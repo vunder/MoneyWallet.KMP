@@ -114,8 +114,7 @@ class ProjectsReportCalculator(
                 if (cursor.moveToNext()) cursor.getInt(0) else 0
             }
 
-            val item = ProjectChartItem(id = project.id, name = project.name)
-            item.Value = sum
+            val item = ProjectChartItem(id = project.id, name = project.name, value = sum)
             item.count = tCount + sCount
             items.add(item)
             progress((i.toDouble() / projects.size * 100).toInt())

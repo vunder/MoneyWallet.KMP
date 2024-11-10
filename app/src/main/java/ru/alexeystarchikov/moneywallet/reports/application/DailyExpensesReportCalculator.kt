@@ -124,9 +124,13 @@ class DailyExpensesReportCalculator(
             }
             //Creating chart item
             if ((transactionsCount + splitsCount) > 0) {
-                val item = ChartItem(Id = Uuid.randomUUID(), Title = sdf.format(dates[0].toDate()), Date = dates[0])
-                item.Value = sum.abs()
-                item.ValueText = currency.amountToText(item.Value)
+                val item = ChartItem(
+                    Id = Uuid.randomUUID(),
+                    Title = sdf.format(dates[0].toDate()),
+                    Date = dates[0],
+                    Value = sum.abs(),
+                    ValueText = currency.amountToText(sum.abs())
+                )
                 item.count = transactionsCount + splitsCount
                 items.add(item)
                 val index = items.size - 3

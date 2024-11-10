@@ -123,8 +123,10 @@ abstract class CategoriesReportCalculatorBase(
                     if (cursor.moveToNext()) cursor.getInt(0) else 0
                 }
 
-            val item = CategoryChartItem(id = category.id, title = category.name).apply {
-                Value = transactionsSum + splitsSum
+            val item = CategoryChartItem(
+                id = category.id, title = category.name,
+                value = transactionsSum + splitsSum
+            ).apply {
                 count = transactionsCount + splitsCount
             }
             items.add(item)
