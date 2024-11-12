@@ -31,10 +31,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -52,7 +52,7 @@ import java.io.FileInputStream
 
 @Composable
 fun DatabaseSavedBackupsPreferencesContent() {
-    val viewModel: DatabasePreferencesViewModel = hiltViewModel()
+    val viewModel: DatabasePreferencesViewModel = koinViewModel()
     val localContext = LocalContext.current
     LaunchedEffect(true) {
         viewModel.refreshSavedBackups(localContext)

@@ -18,7 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -40,7 +40,7 @@ fun DatabaseRestorePreferencesContent() {
         icon = { Icon(Icons.Default.CloudDownload, null) }
     ) {
         val localContext = LocalContext.current
-        val viewModel: DatabasePreferencesViewModel = hiltViewModel()
+        val viewModel: DatabasePreferencesViewModel = koinViewModel()
         var emptyFileError by remember { mutableStateOf(false) }
         var restoreError by remember { mutableStateOf(false) }
 

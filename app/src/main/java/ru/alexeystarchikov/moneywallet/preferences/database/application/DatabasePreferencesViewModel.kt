@@ -8,7 +8,6 @@ import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.sqlite.db.SupportSQLiteDatabase
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineScope
@@ -51,15 +50,13 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.File
 import java.text.SimpleDateFormat
-import javax.inject.Inject
 import javax.inject.Named
 
 enum class DaysEnum(val days: Int) {
     `1day`(1), `3days`(3), `7days`(7)
 }
 
-@HiltViewModel
-class DatabasePreferencesViewModel @Inject constructor(
+class DatabasePreferencesViewModel(
     private val preferenceAccessor: PreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     @Named("GenericCloudStorageAuthenticator") private val authenticator: AuthLayerWrapper,

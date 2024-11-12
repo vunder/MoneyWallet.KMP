@@ -42,12 +42,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -72,7 +72,7 @@ import java.util.Locale
 @Composable
 fun DatabaseBackupPreferencesContent() {
     val localContext = LocalContext.current
-    val viewModel = hiltViewModel<DatabasePreferencesViewModel>()
+    val viewModel = koinViewModel<DatabasePreferencesViewModel>()
     val autoBackup = viewModel.autoBackup.collectAsState()
     val autoBackupPeriod = viewModel.autoBackupPeriod.collectAsState()
 
