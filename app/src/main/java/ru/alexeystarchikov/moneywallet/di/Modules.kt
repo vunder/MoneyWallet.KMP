@@ -61,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.Dashboa
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
+import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
@@ -180,4 +181,5 @@ val viewModelsModule = module {
     viewModelOf(::ProjectsViewModel)
     viewModelOf(::TagsViewModel)
     viewModelOf(::PinAskViewModel)
+    viewModelOf(::MapViewModel)
 }
