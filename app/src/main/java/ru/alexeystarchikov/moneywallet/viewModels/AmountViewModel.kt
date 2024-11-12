@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
@@ -17,10 +16,8 @@ import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
 import java.math.RoundingMode
-import javax.inject.Inject
 
-@HiltViewModel
-class AmountViewModel @Inject constructor(
+class AmountViewModel(
     private val database: MoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {

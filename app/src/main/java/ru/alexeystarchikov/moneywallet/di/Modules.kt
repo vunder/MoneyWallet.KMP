@@ -9,6 +9,9 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.AppStoreCheck
 import ru.alexeystarchikov.moneywallet.StoreCheck
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
@@ -74,6 +77,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
+import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
@@ -182,4 +186,8 @@ val viewModelsModule = module {
     viewModelOf(::TagsViewModel)
     viewModelOf(::PinAskViewModel)
     viewModelOf(::MapViewModel)
+    viewModelOf(::AccountEditViewModel)
+    viewModelOf(::AmountViewModel)
+    viewModelOf(::AccountGroupEditViewModel)
+    viewModelOf(::AccountProjectionViewModel)
 }

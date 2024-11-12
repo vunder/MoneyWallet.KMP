@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,12 +45,10 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
 import java.util.Locale
-import javax.inject.Inject
 import kotlin.math.abs
 
 @OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class AccountEditViewModel @Inject constructor(
+class AccountEditViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
@@ -134,8 +131,10 @@ class AccountEditViewModel @Inject constructor(
         val accountId = _accountIdFlow.value
         val accountModel = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
         if (accountId.isNotEmpty()) {
-            val oldRate = AccountHelper.getValue(accountModel?.additionalInfo, Account.INTEREST_RATE_INFO, .0)
-            val newRate = AccountHelper.getValue(_additionalInfo.value, Account.INTEREST_RATE_INFO, .0)
+            val oldRate =
+                AccountHelper.getValue(accountModel?.additionalInfo, Account.INTEREST_RATE_INFO, .0)
+            val newRate =
+                AccountHelper.getValue(_additionalInfo.value, Account.INTEREST_RATE_INFO, .0)
             if (abs(oldRate - newRate) > 1e-6 && abs(newRate) < 1e-6) {
                 database.scheduledTransactionDao.getAccountInterestSchedule(accountId)?.let {
                     if (it.isExecuteAutomatically) {
@@ -239,7 +238,8 @@ class AccountEditViewModel @Inject constructor(
     // Deposit
     val startDate = _additionalInfo
         .map {
-            val date = getAdditionalValue(it, Account.SAVING_ACCOUNT_START_DATE, currentLocalDateTime())
+            val date =
+                getAdditionalValue(it, Account.SAVING_ACCOUNT_START_DATE, currentLocalDateTime())
             dateFormatUseCase(date)
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, FormattedDate(currentLocalDateTime(), ""))
@@ -251,7 +251,8 @@ class AccountEditViewModel @Inject constructor(
 
     val endDate = _additionalInfo
         .map {
-            val date = getAdditionalValue(it, Account.SAVING_ACCOUNT_END_DATE, currentLocalDateTime())
+            val date =
+                getAdditionalValue(it, Account.SAVING_ACCOUNT_END_DATE, currentLocalDateTime())
             dateFormatUseCase(date)
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, FormattedDate(currentLocalDateTime(), ""))
