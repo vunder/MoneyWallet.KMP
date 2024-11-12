@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.di
 import kotlinx.serialization.ExperimentalSerializationApi
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -18,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImp
 import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.application.ScreenLoggerImpl
@@ -47,12 +49,17 @@ import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
@@ -157,4 +164,10 @@ val viewModelScopedModule = module {
 
 val viewModelsModule = module {
     viewModel { MainViewModel(get(), get(named("GenericSync")), get(), get()) }
+    viewModelOf(::ScanQrCodeViewModel)
+    viewModelOf(::DashboardViewModel)
+    viewModelOf(::ScheduledTransactionsViewModel)
+    viewModelOf(::BudgetsViewModel)
+    viewModelOf(::AccountListViewModel)
+    viewModelOf(::AccountGroupListViewModel)
 }

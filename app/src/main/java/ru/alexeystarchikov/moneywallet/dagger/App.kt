@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
+import ru.alexeystarchikov.moneywallet.accounts.di.accountsModule
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.calendarModule
@@ -56,9 +57,14 @@ import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.di.shortcutsPreferencesModule
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.di.syncDiModule
+import ru.alexeystarchikov.moneywallet.preferences.transactions.di.transactionsModule
+import ru.alexeystarchikov.moneywallet.reports.di.reportsModule
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportProcessingRequest
 import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendFailureNotification
@@ -69,6 +75,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotific
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.transaction_edit.di.transactionEditModule
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 import java.lang.ref.WeakReference
 import java.util.Date
@@ -140,7 +147,14 @@ open class App : Application(),
                 databaseModule,
                 cloudBackupModule,
                 calendarModule,
-                viewModelScopedModule
+                viewModelScopedModule,
+                accountsModule,
+                appRateModule,
+                shortcutsPreferencesModule,
+                syncDiModule,
+                transactionsModule,
+                reportsModule,
+                transactionEditModule
             )
         }
 
