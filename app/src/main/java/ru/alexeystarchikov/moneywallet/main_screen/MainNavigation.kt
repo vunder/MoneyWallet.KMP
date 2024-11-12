@@ -141,12 +141,14 @@ fun MainNavigation(
             ) { backStackEntry ->
                 val mainViewModel =
                     koinViewModel<MainViewModel>(viewModelStoreOwner = backStackEntry)
-                val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(backStackEntry)
-                val dashboardVM = hiltViewModel<DashboardViewModel>()
-                val scheduleVM = hiltViewModel<ScheduledTransactionsViewModel>()
-                val budgetsVM = hiltViewModel<BudgetsViewModel>(backStackEntry)
-                val accountsVM = hiltViewModel<AccountListViewModel>()
-                val accountGroupsVM = hiltViewModel<AccountGroupListViewModel>()
+                val scanViewModel =
+                    koinViewModel<ScanQrCodeViewModel>(viewModelStoreOwner = backStackEntry)
+                val dashboardVM = koinViewModel<DashboardViewModel>()
+                val scheduleVM = koinViewModel<ScheduledTransactionsViewModel>()
+                val budgetsVM =
+                    koinViewModel<BudgetsViewModel>(viewModelStoreOwner = backStackEntry)
+                val accountsVM = koinViewModel<AccountListViewModel>()
+                val accountGroupsVM = koinViewModel<AccountGroupListViewModel>()
                 val initialTab = if (!backStackEntry.savedStateHandle.contains(("foo"))) {
                     backStackEntry.savedStateHandle["foo"] = true
                     backStackEntry.arguments?.getString("tab") ?: ""
