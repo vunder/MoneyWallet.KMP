@@ -1,0 +1,160 @@
+package ru.alexeystarchikov.moneywallet.di
+
+import kotlinx.serialization.ExperimentalSerializationApi
+import org.koin.core.module.dsl.singleOf
+import org.koin.core.module.dsl.viewModel
+import org.koin.core.qualifier.named
+import org.koin.dsl.bind
+import org.koin.dsl.module
+import ru.alexeystarchikov.moneywallet.AppStoreCheck
+import ru.alexeystarchikov.moneywallet.StoreCheck
+import ru.alexeystarchikov.moneywallet.application.AppTracer
+import ru.alexeystarchikov.moneywallet.application.AppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
+import ru.alexeystarchikov.moneywallet.application.AppTracerImpl
+import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
+import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfiguratorImpl
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
+import ru.alexeystarchikov.moneywallet.application.ScreenLogger
+import ru.alexeystarchikov.moneywallet.application.ScreenLoggerImpl
+import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.SystemContactsProviderImpl
+import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
+import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
+import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
+import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
+import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
+import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
+import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
+import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
+import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountUiModelFactoryImpl
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.services.TimeService
+import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.PurchaseServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.YALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
+
+val internalInfrastructureModule = module {
+    single<AuthLayerWrapper>(named("OneDrive")) {
+        MSALWrapperImpl("OneDriveMSALWrapper", arrayOf("files.readwrite"))
+    }
+    singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
+    singleOf(::StoreCheck).bind<AppStoreCheck>()
+    singleOf(::TimeServiceImpl).bind<TimeService>()
+    singleOf(::ScreenLoggerImpl).bind<ScreenLogger>()
+    singleOf(::PreferenceAccessorImpl).bind<PreferenceAccessor>()
+    singleOf(::ApplicationPreferenceAccessorImpl).bind<ApplicationPreferenceAccessor>()
+    singleOf(::TransactionPreferenceAccessorImpl).bind<TransactionPreferenceAccessor>()
+    singleOf(::SecurityPreferenceAccessorImpl).bind<SecurityPreferenceAccessor>()
+    singleOf(::AppTracerImpl).bind<AppTracer>()
+    singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
+    singleOf(::PlatformAppTracerConfiguratorImpl).bind<PlatformAppTracerConfigurator>()
+    singleOf(::DashboardTotalsStorageImpl).bind<DashboardTotalsStorage>()
+}
+
+val mobileServicesModule = module {
+    single { LocationObserverImpl(get(), true) }.bind<LocationObserver>()
+    singleOf(::ApplicationUpdateChecker).bind<AppUpdateCheck>()
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+val synchronizationModule = module {
+    singleOf(::PurchaseServiceImpl).bind<PurchaseService>()
+    single<LicenseService>(named("GenericSync")) {
+        LicenseServiceImpl(get(named("GenericSync")), get(), get())
+    }
+    singleOf(::SyncServiceImpl).bind<SyncService>()
+    single<AuthLayerWrapper>(named("GenericSync")) {
+        GenericALWrapperImpl(
+            get(),
+            MSALWrapperImpl(
+                "SyncMSALWrapper",
+                arrayOf(
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
+                )
+            ),
+            YALWrapperImpl(
+                arrayOf(
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
+                ),
+                jwtResult = true,
+                appContext = get()
+            )
+        )
+    }
+}
+
+val transactionProcessingModule = module {
+    singleOf(::MemoProcessorImpl).bind<MemoProcessor>()
+}
+
+val databaseModule = module {
+    single {
+        MoneyWalletDatabase.createInstance(get())
+    }.bind<MoneyWalletDatabase>()
+    single {
+        WorkDatabase.createInstance(get())
+    }.bind<WorkDatabase>()
+}
+
+val cloudBackupModule = module {
+    single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
+        GenericCloudStorageALWrapperImpl(
+            get(),
+            MSALWrapperImpl("OneDriveStorageALWrapper", arrayOf("files.readwrite")),
+            YALWrapperImpl(emptyArray(), false, get())
+        )
+    }
+    singleOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()
+    singleOf(::DatabasePreferenceAccessorImpl).bind<DatabasePreferenceAccessor>()
+}
+
+val calendarModule = module {
+    singleOf(::CalendarUseCases).bind<CalendarUseCases>()
+}
+
+val viewModelScopedModule = module {
+    singleOf(::AccountDetailsUseCaseFactoryImpl).bind<AccountDetailsUseCaseFactory>()
+    singleOf(::AccountUiModelFactoryImpl).bind<AccountUiModelFactory>()
+    singleOf(::CategoryUiModelFactoryImpl).bind<CategoryUiModelFactory>()
+    singleOf(::SystemContactsProviderImpl).bind<SystemContactsProvider>()
+    singleOf(::ScheduleOverdueCalculatorImpl).bind<ScheduleOverdueCalculator>()
+}
+
+val viewModelsModule = module {
+    viewModel { MainViewModel(get(), get(named("GenericSync")), get(), get()) }
+}

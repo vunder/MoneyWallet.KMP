@@ -39,6 +39,15 @@ import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidge
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.di.calendarModule
+import ru.alexeystarchikov.moneywallet.di.cloudBackupModule
+import ru.alexeystarchikov.moneywallet.di.databaseModule
+import ru.alexeystarchikov.moneywallet.di.internalInfrastructureModule
+import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
+import ru.alexeystarchikov.moneywallet.di.synchronizationModule
+import ru.alexeystarchikov.moneywallet.di.transactionProcessingModule
+import ru.alexeystarchikov.moneywallet.di.viewModelScopedModule
+import ru.alexeystarchikov.moneywallet.di.viewModelsModule
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
@@ -108,6 +117,11 @@ open class App : Application(),
             .setWorkerFactory(workerFactory)
             .build()
 
+//    override fun onKoinStartup(): KoinAppDeclaration = {
+//        androidContext(this@App)
+//        modules(sharedModule, platformModule)
+//    }
+
     override fun onCreate() {
         super.onCreate()
 
@@ -116,7 +130,18 @@ open class App : Application(),
             androidLogger()
             // Reference Android context
             androidContext(this@App)
-//            modules(appModules)
+
+            modules(
+                viewModelsModule,
+                internalInfrastructureModule,
+                mobileServicesModule,
+                synchronizationModule,
+                transactionProcessingModule,
+                databaseModule,
+                cloudBackupModule,
+                calendarModule,
+                viewModelScopedModule
+            )
         }
 
         DynamicColors.applyToActivitiesIfAvailable(this)
