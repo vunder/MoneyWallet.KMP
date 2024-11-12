@@ -31,6 +31,7 @@ import androidx.navigation.navDeepLink
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
@@ -138,7 +139,8 @@ fun MainNavigation(
                     defaultValue = ""
                 })
             ) { backStackEntry ->
-                val mainViewModel = hiltViewModel<MainViewModel>(backStackEntry)
+                val mainViewModel =
+                    koinViewModel<MainViewModel>(viewModelStoreOwner = backStackEntry)
                 val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(backStackEntry)
                 val dashboardVM = hiltViewModel<DashboardViewModel>()
                 val scheduleVM = hiltViewModel<ScheduledTransactionsViewModel>()
@@ -197,7 +199,7 @@ fun MainNavigation(
             composable(route = "about") { backStackEntry ->
                 val billingHelper = LocalBillingHelper.current
                 val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
-                val mainViewModel = hiltViewModel<MainViewModel>(rootEntry)
+                val mainViewModel = koinViewModel<MainViewModel>(viewModelStoreOwner = rootEntry)
                 val proVersionStatus by mainViewModel.proVersionStatus.collectAsState()
 
                 AppAboutContent(

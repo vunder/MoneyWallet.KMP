@@ -46,6 +46,7 @@ import com.benasher44.uuid.Uuid
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import org.koin.compose.KoinContext
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -86,7 +87,9 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
         }
 
         setContent {
-            Content()
+            KoinContext {
+                Content()
+            }
         }
     }
 

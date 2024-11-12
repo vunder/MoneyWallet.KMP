@@ -11,6 +11,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentActivity
 import dagger.hilt.android.AndroidEntryPoint
+import org.koin.compose.KoinContext
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -23,7 +24,9 @@ abstract class ComposableActivityBase : FragmentActivity() {
 
         setContent {
             AppTheme {
-                ScreenContent()
+                KoinContext {
+                    ScreenContent()
+                }
             }
         }
 
