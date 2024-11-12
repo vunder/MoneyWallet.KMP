@@ -5,16 +5,13 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import com.benasher44.uuid.Uuid
 import com.mimetis.dotmim.sync.SyncResult
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import javax.inject.Inject
 
-@HiltViewModel
-class SynchronizationLogViewModel @Inject constructor(
+class SynchronizationLogViewModel(
     private val database: WorkDatabase
 ) : ViewModel() {
     val log
