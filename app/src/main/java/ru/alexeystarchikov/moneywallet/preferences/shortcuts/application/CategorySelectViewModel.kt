@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
 import androidx.lifecycle.ViewModel
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,11 +18,9 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import javax.inject.Inject
 
 @OptIn(FlowPreview::class)
-@HiltViewModel
-class CategorySelectViewModel @Inject constructor(
+class CategorySelectViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,

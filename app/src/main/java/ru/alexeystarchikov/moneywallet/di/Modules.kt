@@ -9,9 +9,11 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.AppStoreCheck
 import ru.alexeystarchikov.moneywallet.StoreCheck
+import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
+import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
@@ -67,6 +69,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.Schedule
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
@@ -193,6 +196,9 @@ val viewModelsModule = module {
     viewModelOf(::AmountViewModel)
     viewModelOf(::AccountGroupEditViewModel)
     viewModelOf(::AccountProjectionViewModel)
+    viewModelOf(::AccountDetailsViewModel)
+    viewModelOf(::CategorySelectViewModel)
+    viewModelOf(::InterestRateSetupViewModel)
     viewModel {
         DatabasePreferencesViewModel(
             get(),
