@@ -55,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountU
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.application.PinAskViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
@@ -72,6 +73,10 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
+import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
+import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
 val internalInfrastructureModule = module {
     single<AuthLayerWrapper>(named("OneDrive")) {
@@ -170,4 +175,9 @@ val viewModelsModule = module {
     viewModelOf(::BudgetsViewModel)
     viewModelOf(::AccountListViewModel)
     viewModelOf(::AccountGroupListViewModel)
+    viewModelOf(::ReceiversViewModel)
+    viewModelOf(::CategoriesViewModel)
+    viewModelOf(::ProjectsViewModel)
+    viewModelOf(::TagsViewModel)
+    viewModelOf(::PinAskViewModel)
 }

@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withCreated
@@ -72,7 +71,7 @@ fun MainNavigation(
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
 ) {
-    val pinAskViewModel = hiltViewModel<PinAskViewModel>()
+    val pinAskViewModel = koinViewModel<PinAskViewModel>()
     OnLifecycleEvent { _, e ->
         if (e == Lifecycle.Event.ON_RESUME
             && pinAskViewModel.lockInBackground()
@@ -94,7 +93,7 @@ fun MainNavigation(
             composable(
                 route = "enter-pin"
             ) {
-                val viewModel = hiltViewModel<PinAskViewModel>()
+                val viewModel = koinViewModel<PinAskViewModel>()
                 val useBiometrics = viewModel.useBiometrics.collectAsState()
 
                 val activity = LocalContext.current as? Activity
@@ -220,10 +219,10 @@ fun MainNavigation(
             preferencesNavigation(navController)
 
             composable(route = "catalogs") {
-                val receiversViewModel = hiltViewModel<ReceiversViewModel>()
-                val categoriesViewModel = hiltViewModel<CategoriesViewModel>()
-                val projectsViewModel = hiltViewModel<ProjectsViewModel>()
-                val tagsViewModel = hiltViewModel<TagsViewModel>()
+                val receiversViewModel = koinViewModel<ReceiversViewModel>()
+                val categoriesViewModel = koinViewModel<CategoriesViewModel>()
+                val projectsViewModel = koinViewModel<ProjectsViewModel>()
+                val tagsViewModel = koinViewModel<TagsViewModel>()
 
                 CatalogsScreen(
                     receiversViewModel,
