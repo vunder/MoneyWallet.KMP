@@ -358,11 +358,11 @@ dependencies {
     testImplementation(libs.hilt.android.testing)
     kspAndroidTest(libs.hilt.compiler)
 
-    // Koin
+    // Koin (IoC)
     implementation(project.dependencies.platform(libs.koin.bom))
     implementation(libs.koin.core)
     implementation(libs.koin.android)
-//    implementation(libs.koin.navigation)
+    implementation(libs.koin.navigation)
 //    implementation(libs.koin.workmanager)
 //    implementation(libs.koin.startup)
     implementation(libs.koin.compose)
