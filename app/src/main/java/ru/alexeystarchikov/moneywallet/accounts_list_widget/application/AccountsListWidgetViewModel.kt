@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.accounts_list_widget.application
 
 import androidx.lifecycle.ViewModel
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -11,10 +10,8 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
-import javax.inject.Inject
 
-@HiltViewModel
-class AccountsListWidgetViewModel @Inject constructor(
+class AccountsListWidgetViewModel(
     database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory

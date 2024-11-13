@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
+import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
@@ -210,38 +211,33 @@ val viewModelsModule = module {
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)
     viewModelOf(::ScheduledTransactionHistoryViewModel)
-    viewModelOf(::AccountListViewModel)
-    viewModelOf(::AccountGroupListViewModel)
     viewModelOf(::ReceiversViewModel)
     viewModelOf(::CategoriesViewModel)
     viewModelOf(::ProjectsViewModel)
     viewModelOf(::TagsViewModel)
     viewModelOf(::PinAskViewModel)
     viewModelOf(::MapViewModel)
-    viewModelOf(::AccountEditViewModel)
     viewModelOf(::AmountViewModel)
     viewModelOf(::AccountGroupEditViewModel)
+    // Accounts
+    viewModelOf(::AccountListViewModel)
+    viewModelOf(::AccountGroupListViewModel)
+    viewModelOf(::AccountsListWidgetViewModel)
     viewModelOf(::AccountProjectionViewModel)
     viewModelOf(::AccountDetailsViewModel)
     viewModelOf(::CategorySelectViewModel)
+    viewModelOf(::AccountEditViewModel)
     viewModelOf(::InterestRateSetupViewModel)
-    viewModel {
-        DatabasePreferencesViewModel(
-            get(),
-            get(),
-            get(named("GenericCloudStorageAuthenticator")),
-            get(),
-            get(),
-            get()
-        )
-    }
+
     viewModelOf(::CalendarViewModel)
+
     viewModelOf(::CurrencyListViewModel)
     viewModelOf(::CurrencyViewModel)
     // Transaction edit
     viewModelOf(::TransactionEditViewModel)
     viewModelOf(::SplitEditViewModel)
     viewModelOf(::ScheduledTransactionEditViewModel)
+
     viewModelOf(::CurrencyTransferViewModel)
     viewModelOf(::CurrentLocationViewModel)
     // Preferences
@@ -267,6 +263,17 @@ val viewModelsModule = module {
     viewModelOf(::ConfirmationsPreferencesViewModel)
     viewModelOf(::AnalyticsPreferencesViewModel)
     viewModelOf(::TransactionsPreferencesViewModel)
+    viewModel {
+        DatabasePreferencesViewModel(
+            get(),
+            get(),
+            get(named("GenericCloudStorageAuthenticator")),
+            get(),
+            get(),
+            get()
+        )
+    }
+
     viewModelOf(::LoanCalculatorViewModel)
     // Reports
     viewModelOf(::ReportsViewModel)

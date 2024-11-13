@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,11 +30,9 @@ import java.math.MathContext
 import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.util.Locale
-import javax.inject.Inject
 import kotlin.math.abs
 
-@HiltViewModel
-class CurrencyTransferViewModel @Inject constructor(
+class CurrencyTransferViewModel(
     private val database: MoneyWalletDatabase,
     private val currencyInfoRepository: CurrencyInfoRepository
 ) : ViewModel() {
@@ -99,7 +96,10 @@ class CurrencyTransferViewModel @Inject constructor(
                 Locale.getDefault(),
                 "%." + mDestCurrency!!.digits * 2 + "f",
                 mExchangeRate!!.toFloat()
-            ).trimEnd('0', (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator)
+            ).trimEnd(
+                '0',
+                (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator
+            )
         }
         var destinationAmount = destAmount
         if (destinationAmount == null) {
@@ -183,7 +183,10 @@ class CurrencyTransferViewModel @Inject constructor(
                         Locale.getDefault(),
                         "%." + mDestCurrency!!.digits * 2 + "f",
                         mExchangeRate!!.toFloat()
-                    ).trimEnd('0', (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator)
+                    ).trimEnd(
+                        '0',
+                        (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator
+                    )
                 }
             }
             var destAmount =
@@ -236,7 +239,10 @@ class CurrencyTransferViewModel @Inject constructor(
                     Locale.getDefault(),
                     "%." + mDestCurrency!!.digits * 2 + "f",
                     mExchangeRate!!.toFloat()
-                ).trimEnd('0', (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator)
+                ).trimEnd(
+                    '0',
+                    (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator
+                )
             }
         }
     }
