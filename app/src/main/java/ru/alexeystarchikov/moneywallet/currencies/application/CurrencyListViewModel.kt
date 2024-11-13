@@ -5,7 +5,6 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
@@ -40,12 +39,10 @@ import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.text.SimpleDateFormat
-import javax.inject.Inject
 import kotlin.math.max
 
 @Stable
-@HiltViewModel
-class CurrencyListViewModel @Inject constructor(
+class CurrencyListViewModel(
     private val database: MoneyWalletDatabase,
     private val currencyInfoRepository: CurrencyInfoRepository,
     private val dashboardStorage: DashboardTotalsStorage

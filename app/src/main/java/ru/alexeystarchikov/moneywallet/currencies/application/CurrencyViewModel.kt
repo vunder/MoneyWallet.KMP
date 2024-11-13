@@ -5,7 +5,6 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,14 +28,12 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
-import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
 @Stable
-@HiltViewModel
-class CurrencyViewModel @Inject constructor(
+class CurrencyViewModel(
     private val database: MoneyWalletDatabase,
     private val currencyInfoRepository: CurrencyInfoRepository
 ) : ViewModel() {

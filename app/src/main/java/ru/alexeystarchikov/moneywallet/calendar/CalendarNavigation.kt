@@ -1,16 +1,16 @@
 package ru.alexeystarchikov.moneywallet.calendar
 
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.presentation.CalendarScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 
 fun NavGraphBuilder.calendarNavigation(navController: NavController) {
     composable(route = "calendar") {
-        val viewModel = hiltViewModel<CalendarViewModel>()
+        val viewModel = koinViewModel<CalendarViewModel>()
 
         CalendarScreen(
             viewModel = viewModel,
