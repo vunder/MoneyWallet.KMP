@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.csv_import.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,11 +29,9 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.math.BigDecimal
-import javax.inject.Inject
 import kotlin.time.measureTime
 
-@HiltViewModel
-class CsvImportViewModel @Inject constructor(
+class CsvImportViewModel(
     private val mDatabase: MoneyWalletDatabase
 ) : ViewModel() {
     override fun onCleared() {

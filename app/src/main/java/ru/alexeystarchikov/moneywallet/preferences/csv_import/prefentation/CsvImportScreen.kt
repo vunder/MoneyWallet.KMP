@@ -12,8 +12,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
@@ -25,7 +25,7 @@ fun CsvImportScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit
 ) {
-    val viewModel = hiltViewModel<CsvImportViewModel>()
+    val viewModel = koinViewModel<CsvImportViewModel>()
 
     val hasPrev by viewModel.hasPrev.collectAsState()
     val canPrev by viewModel.canDoPrev.collectAsState()

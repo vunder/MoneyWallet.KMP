@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,10 +19,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
-import javax.inject.Inject
 
-@HiltViewModel
-class AccountGroupListViewModel @Inject constructor(
+class AccountGroupListViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory

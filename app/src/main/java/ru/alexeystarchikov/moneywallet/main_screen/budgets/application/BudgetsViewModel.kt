@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,10 +27,8 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.text.SimpleDateFormat
 import java.util.Locale
-import javax.inject.Inject
 
-@HiltViewModel
-class BudgetsViewModel @Inject constructor(
+class BudgetsViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {

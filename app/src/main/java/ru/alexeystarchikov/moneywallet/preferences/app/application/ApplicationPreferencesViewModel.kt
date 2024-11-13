@@ -2,16 +2,13 @@ package ru.alexeystarchikov.moneywallet.preferences.app.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.models.Theme
-import javax.inject.Inject
 
-@HiltViewModel
-class ApplicationPreferencesViewModel @Inject constructor(
+class ApplicationPreferencesViewModel(
     private val preferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
     val theme = preferenceAccessor.themeFlow

@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.schedule.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,11 +47,9 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import java.util.Calendar
 import java.util.Locale
-import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class ScheduledTransactionsViewModel @Inject constructor(
+class ScheduledTransactionsViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,

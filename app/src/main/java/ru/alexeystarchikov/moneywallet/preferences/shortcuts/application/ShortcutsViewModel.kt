@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
 import androidx.lifecycle.ViewModel
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -14,10 +13,8 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import java.math.BigDecimal
-import javax.inject.Inject
 
-@HiltViewModel
-class ShortcutsViewModel @Inject constructor(
+class ShortcutsViewModel(
     private val provider: ShortcutsProvider,
     private val database: MoneyWalletDatabase,
 ) : ViewModel() {

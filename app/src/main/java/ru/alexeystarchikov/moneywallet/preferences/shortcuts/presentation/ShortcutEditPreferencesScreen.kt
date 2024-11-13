@@ -20,13 +20,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.benasher44.uuid.Uuid
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
 import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
@@ -83,7 +83,7 @@ fun ShortcutEditPreferencesScreen(
         }) { padding ->
         var amountDialog by remember { mutableStateOf(false) }
         if (amountDialog) {
-            val amountViewModel = hiltViewModel<AmountViewModel>()
+            val amountViewModel = koinViewModel<AmountViewModel>()
             amountViewModel.setup(
                 viewModel.amount,
                 account?.first?.currencyId ?: emptyGuid(),

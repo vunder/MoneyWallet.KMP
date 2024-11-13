@@ -70,10 +70,21 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.Dashboa
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
+import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.app.application.ApplicationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.confirmations.application.ConfirmationsPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
+import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
@@ -123,7 +134,7 @@ val mobileServicesModule = module {
 @OptIn(ExperimentalSerializationApi::class)
 val synchronizationModule = module {
     singleOf(::PurchaseServiceImpl).bind<PurchaseService>()
-    single<LicenseService>(named("GenericSync")) {
+    single<LicenseService> {
         LicenseServiceImpl(get(named("GenericSync")), get(), get())
     }
     singleOf(::SyncServiceImpl).bind<SyncService>()
@@ -191,6 +202,7 @@ val viewModelsModule = module {
     viewModelOf(::ScanQrCodeViewModel)
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)
+    viewModelOf(::ScheduledTransactionHistoryViewModel)
     viewModelOf(::BudgetsViewModel)
     viewModelOf(::AccountListViewModel)
     viewModelOf(::AccountGroupListViewModel)
@@ -217,14 +229,36 @@ val viewModelsModule = module {
             get()
         )
     }
-    viewModelOf(::ExportToDataViewModel)
-    viewModelOf(::SynchronizationLogViewModel)
     viewModelOf(::CalendarViewModel)
     viewModelOf(::CurrencyListViewModel)
     viewModelOf(::CurrencyViewModel)
+    // Transaction edit
     viewModelOf(::TransactionEditViewModel)
     viewModelOf(::SplitEditViewModel)
     viewModelOf(::ScheduledTransactionEditViewModel)
     viewModelOf(::CurrencyTransferViewModel)
     viewModelOf(::CurrentLocationViewModel)
+    // Preferences
+    viewModelOf(::PreferencesViewModel)
+    viewModel {
+        SynchronizationPreferencesViewModel(
+            get(),
+            get(),
+            get(),
+            get(named("GenericSync")),
+            get(),
+            get(),
+            get()
+        )
+    }
+    viewModelOf(::SecurityPreferencesViewModel)
+    viewModelOf(::ShortcutsViewModel)
+    viewModelOf(::ShortcutEditViewModel)
+    viewModelOf(::SynchronizationLogViewModel)
+    viewModelOf(::ExportToDataViewModel)
+    viewModelOf(::ApplicationPreferencesViewModel)
+    viewModelOf(::CsvImportViewModel)
+    viewModelOf(::ConfirmationsPreferencesViewModel)
+    viewModelOf(::AnalyticsPreferencesViewModel)
+    viewModelOf(::TransactionsPreferencesViewModel)
 }

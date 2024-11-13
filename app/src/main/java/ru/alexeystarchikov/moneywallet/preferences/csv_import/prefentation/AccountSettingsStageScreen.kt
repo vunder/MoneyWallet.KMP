@@ -19,8 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.toImmutableList
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -46,7 +46,7 @@ fun AccountSettingsStageScreen(
     var amountValue by remember { mutableStateOf(BigDecimal.ZERO) }
     var amountCurrency by remember { mutableStateOf(emptyGuid()) }
     if (amountDialog) {
-        val amountViewModel = hiltViewModel<AmountViewModel>()
+        val amountViewModel = koinViewModel<AmountViewModel>()
         amountViewModel.setup(
             amountValue,
             amountCurrency,

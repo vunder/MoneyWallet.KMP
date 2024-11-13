@@ -14,7 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun AnalyticsContent(modifier: Modifier = Modifier) {
-    val viewModel = hiltViewModel<AnalyticsPreferencesViewModel>()
+    val viewModel = koinViewModel<AnalyticsPreferencesViewModel>()
     val crashReports = viewModel.crashReports.collectAsState()
     val autoSendCrashReports = viewModel.autoSendCrashReports.collectAsState()
     val sendAnalytics = viewModel.sendAnalytics.collectAsState()
