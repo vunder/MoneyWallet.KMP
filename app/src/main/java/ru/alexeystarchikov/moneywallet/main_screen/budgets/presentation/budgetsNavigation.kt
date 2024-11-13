@@ -8,19 +8,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.AccountSelectDialog
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.CategoriesSelectDialog
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ProjectsSelectDialog
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -35,6 +30,11 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.Bud
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.reports.presentation.settings.AccountSelectDialog
+import ru.alexeystarchikov.moneywallet.reports.presentation.settings.CategoriesSelectDialog
+import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ProjectsSelectDialog
+import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
@@ -45,7 +45,7 @@ fun NavGraphBuilder.budgetsNavigation(
     navController: NavHostController
 ) {
     composable(route = Screen.BudgetsList.route) { backStackEntry ->
-        val viewModel = hiltViewModel<BudgetsViewModel>(backStackEntry)
+        val viewModel = koinViewModel<BudgetsViewModel>(viewModelStoreOwner = backStackEntry)
         val additionalActions =
             remember { mutableStateMapOf<Int, @Composable ColumnScope.() -> Unit>() }
         BudgetListScreen(
@@ -65,7 +65,7 @@ fun NavGraphBuilder.budgetsNavigation(
         route = Screen.BudgetDetails.route + "/{budgetId}",
         arguments = listOf(navArgument("budgetId") { type = UUIDNavType() })
     ) { backStackEntry ->
-        val budgetDetailsViewModel = hiltViewModel<BudgetDetailsViewModel>(backStackEntry)
+        val budgetDetailsViewModel = koinViewModel<BudgetDetailsViewModel>(viewModelStoreOwner = backStackEntry)
 
         BudgetDetailsScreen(
             viewModel = budgetDetailsViewModel,
@@ -86,7 +86,7 @@ fun NavGraphBuilder.budgetsNavigation(
             nullable = true
         })
     ) { backStackEntry ->
-        val editViewModel = hiltViewModel<BudgetEditViewModel>(backStackEntry)
+        val editViewModel = koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = backStackEntry)
 
         BudgetEditScreen(
             viewModel = editViewModel,
@@ -118,7 +118,7 @@ fun NavGraphBuilder.budgetsNavigation(
         }
 //        val entry =
 //            remember(backStackEntry) { navController.getBackStackEntry(Screen.BudgetsList.route) }
-        val viewModel = hiltViewModel<BudgetsViewModel>(navController.previousBackStackEntry!!)
+        val viewModel = koinViewModel<BudgetsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
         BudgetDeleteDialog(
             name = budgetName ?: "",
@@ -131,9 +131,9 @@ fun NavGraphBuilder.budgetsNavigation(
     }
 
     dialog(route = Screen.BudgetEditAmount.route) {
-        val amountViewModel = hiltViewModel<AmountViewModel>()
+        val amountViewModel = koinViewModel<AmountViewModel>()
         val budgetEditViewModel =
-            hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         amountViewModel.setup(
             budgetEditViewModel.getLimit(),
             emptyGuid(),
@@ -153,7 +153,7 @@ fun NavGraphBuilder.budgetsNavigation(
 
     dialog(route = Screen.BudgetEditDateRange.route) {
         val budgetEditViewModel =
-            hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val type by budgetEditViewModel.type.collectAsState()
         val start by budgetEditViewModel.dateStart.collectAsState()
         val end by budgetEditViewModel.dateEnd.collectAsState()
@@ -171,7 +171,7 @@ fun NavGraphBuilder.budgetsNavigation(
 
     dialog(route = Screen.BudgetEditCategories.route) {
         val budgetEditViewModel =
-            hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val categories by budgetEditViewModel.sourceCategories.collectAsState(initial = emptyList())
         val selectedCategories = remember { budgetEditViewModel.getSelectedCategories() }
 
@@ -191,7 +191,7 @@ fun NavGraphBuilder.budgetsNavigation(
 
     dialog(route = Screen.BudgetEditProjects.route) {
         val budgetEditViewModel =
-            hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val projects by budgetEditViewModel.sourceProjects.collectAsState(initial = emptyList())
         val nullProject = remember { budgetEditViewModel.getNullProject() }
         val selectedProjects = remember { budgetEditViewModel.getSelectedProjects() }
@@ -212,7 +212,7 @@ fun NavGraphBuilder.budgetsNavigation(
 
     dialog(route = Screen.BudgetEditAccounts.route) {
         val budgetEditViewModel =
-            hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val accounts by budgetEditViewModel.sourceAccounts.collectAsState(initial = emptyList())
         val selectedAccounts = remember { budgetEditViewModel.getSelectedAccounts() }
 
@@ -230,7 +230,7 @@ fun NavGraphBuilder.budgetsNavigation(
 
     dialog(route = Screen.BudgetEditReceivers.route) {
         val budgetEditViewModel =
-            hiltViewModel<BudgetEditViewModel>(navController.previousBackStackEntry!!)
+            koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val receivers by budgetEditViewModel.sourceReceivers.collectAsState(initial = emptyList())
         val nullReceiver = remember { budgetEditViewModel.getNullReceiver() }
         val selectedReceivers = remember { budgetEditViewModel.getSelectedReceivers() }

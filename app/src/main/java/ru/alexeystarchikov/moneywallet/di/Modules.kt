@@ -65,6 +65,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetail
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.application.PinAskViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
@@ -207,7 +209,6 @@ val viewModelsModule = module {
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)
     viewModelOf(::ScheduledTransactionHistoryViewModel)
-    viewModelOf(::BudgetsViewModel)
     viewModelOf(::AccountListViewModel)
     viewModelOf(::AccountGroupListViewModel)
     viewModelOf(::ReceiversViewModel)
@@ -270,4 +271,8 @@ val viewModelsModule = module {
     viewModelOf(::ReportsViewModel)
     viewModelOf(::ReportDetailsViewModel)
     viewModelOf(::ReportSettingsViewModel)
+    // Budgets
+    viewModelOf(::BudgetsViewModel)
+    viewModelOf(::BudgetDetailsViewModel)
+    viewModelOf(::BudgetEditViewModel)
 }

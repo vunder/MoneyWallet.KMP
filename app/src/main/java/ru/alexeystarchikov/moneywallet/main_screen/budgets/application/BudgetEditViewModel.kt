@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,13 +37,11 @@ import java.math.BigDecimal
 import java.text.DateFormatSymbols
 import java.util.Calendar
 import java.util.Locale
-import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
 @OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class BudgetEditViewModel @Inject constructor(
+class BudgetEditViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor
@@ -398,7 +395,8 @@ class BudgetEditViewModel @Inject constructor(
         processTags(budget.id)
 
         if (needsUpdate) {
-            budget.balance = BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
+            budget.balance =
+                BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
             budget.lastUpdate = currentLocalDateTime()
             database.budgetDao.update(budget)
         }
