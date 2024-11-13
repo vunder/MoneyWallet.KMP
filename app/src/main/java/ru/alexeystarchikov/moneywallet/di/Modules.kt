@@ -86,6 +86,11 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTransferViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocationViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
@@ -217,4 +222,9 @@ val viewModelsModule = module {
     viewModelOf(::CalendarViewModel)
     viewModelOf(::CurrencyListViewModel)
     viewModelOf(::CurrencyViewModel)
+    viewModelOf(::TransactionEditViewModel)
+    viewModelOf(::SplitEditViewModel)
+    viewModelOf(::ScheduledTransactionEditViewModel)
+    viewModelOf(::CurrencyTransferViewModel)
+    viewModelOf(::CurrentLocationViewModel)
 }

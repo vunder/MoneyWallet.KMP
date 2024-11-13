@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -14,10 +13,8 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import java.math.BigDecimal
-import javax.inject.Inject
 
-@HiltViewModel
-class SplitEditViewModel @Inject constructor(
+class SplitEditViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
