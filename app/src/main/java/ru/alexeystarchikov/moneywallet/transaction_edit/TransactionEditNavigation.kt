@@ -940,7 +940,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 val hadChanges =
                     transactionEditViewModel.confirmTransfer(viewModel.destAmount().value)
                 val stack = navController.currentBackStack.value
-                stack[stack.size - 2].savedStateHandle["changed"] = hadChanges
+                if (stack.size > 1)
+                    stack[stack.size - 2].savedStateHandle["changed"] = hadChanges
                 // Popping current and transaction edit
                 navController.popBackStack()
                 navController.popBackStack()
