@@ -108,6 +108,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocat
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
+import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
@@ -275,4 +276,6 @@ val viewModelsModule = module {
     viewModelOf(::BudgetsViewModel)
     viewModelOf(::BudgetDetailsViewModel)
     viewModelOf(::BudgetEditViewModel)
+    // Transactions list
+    viewModelOf(::TransactionsListViewModel)
 }

@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -17,6 +16,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
@@ -52,7 +52,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val reviewType =
             ReviewType.valueOf(backStackEntry.arguments?.getString("reviewType") ?: "Total")
 
-        val viewModel = hiltViewModel<TransactionsListViewModel>()
+        val viewModel = koinViewModel<TransactionsListViewModel>()
         viewModel.setReviewType(reviewType)
         val selectedItems by viewModel.selectedIds.collectAsState()
 
@@ -122,7 +122,7 @@ fun NavGraphBuilder.transactionsNavigation(
     dialog(route = TransactionsScreen.Confirm.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
-        val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+        val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
 
         MarkSelectedAsConfirmedDialogContent(
@@ -138,7 +138,7 @@ fun NavGraphBuilder.transactionsNavigation(
     dialog(route = TransactionsScreen.Delete.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
-        val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+        val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner =  entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
         val localContext = LocalContext.current
 
@@ -159,7 +159,7 @@ fun NavGraphBuilder.transactionsNavigation(
     dialog(route = TransactionsScreen.ClearReceiver.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
-        val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+        val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
 
         ClearReceiverDialogContent(
@@ -175,7 +175,7 @@ fun NavGraphBuilder.transactionsNavigation(
     dialog(route = TransactionsScreen.ChangeReceiver.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
-        val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+        val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedReceiver by remember { mutableStateOf<ReceiverUiModel?>(null) }
@@ -195,7 +195,7 @@ fun NavGraphBuilder.transactionsNavigation(
                 )
             }
         } else {
-            val receiversViewModel = hiltViewModel<ReceiversViewModel>()
+            val receiversViewModel = koinViewModel<ReceiversViewModel>()
             val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
 
             ReceiverSelectDialogContent(
@@ -213,7 +213,7 @@ fun NavGraphBuilder.transactionsNavigation(
     dialog(route = TransactionsScreen.ChangeCategory.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
-        val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+        val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
@@ -233,7 +233,7 @@ fun NavGraphBuilder.transactionsNavigation(
                 )
             }
         } else {
-            val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
+            val categoriesViewModel = koinViewModel<CategorySelectViewModel>()
             val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(
                 initial = persistentListOf()
             )
@@ -255,7 +255,7 @@ fun NavGraphBuilder.transactionsNavigation(
     dialog(route = TransactionsScreen.ClearProject.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
-        val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+        val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
 
         ClearProjectDialogContent(
@@ -271,7 +271,7 @@ fun NavGraphBuilder.transactionsNavigation(
     dialog(route = TransactionsScreen.ChangeProject.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
-        val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+        val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedProject by remember { mutableStateOf<Project?>(null) }
@@ -291,7 +291,7 @@ fun NavGraphBuilder.transactionsNavigation(
                 )
             }
         } else {
-            val projectsViewModel = hiltViewModel<ProjectsViewModel>()
+            val projectsViewModel = koinViewModel<ProjectsViewModel>()
             val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
 
             ProjectSelectDialogContent(
@@ -309,7 +309,7 @@ fun NavGraphBuilder.transactionsNavigation(
     dialog(route = TransactionsScreen.ClearTags.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
-        val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+        val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
 
         ClearTagsDialogContent(
@@ -325,7 +325,7 @@ fun NavGraphBuilder.transactionsNavigation(
     dialog(route = TransactionsScreen.ChangeTags.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
-        val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+        val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
         var confirmationDialog by remember { mutableStateOf(false) }
         val selectedTags = remember { mutableStateListOf<String>() }
@@ -341,7 +341,7 @@ fun NavGraphBuilder.transactionsNavigation(
                 onDismiss = { navController.popBackStack() }
             )
         } else {
-            val tagsViewModel = hiltViewModel<TagsViewModel>()
+            val tagsViewModel = koinViewModel<TagsViewModel>()
             val tags by tagsViewModel.tagsFlat.collectAsState(initial = emptyList())
 
             SelectTagsDialogContent(
@@ -359,7 +359,7 @@ fun NavGraphBuilder.transactionsNavigation(
     dialog(route = TransactionsScreen.RemoveLocationData.route) { backStackEntry ->
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
-        val transactionsViewModel = hiltViewModel<TransactionsListViewModel>(entry)
+        val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
 
         RemoveLocationDataDialog(
