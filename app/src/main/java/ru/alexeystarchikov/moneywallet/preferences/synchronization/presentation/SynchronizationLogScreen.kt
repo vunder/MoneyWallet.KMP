@@ -13,15 +13,15 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -94,14 +94,12 @@ private fun LogItem(
     dateFormatProvider: (java.util.Date) -> String,
     onClick: (Uuid) -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick(data.id) }
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
+    ListItem(
+        modifier = Modifier.clickable { onClick(data.id) },
+        headlineContent = {
             Text(text = dateFormatProvider(data.startDate.toDate()))
+        },
+        overlineContent = {
             if (data.finishDate != null) {
                 val duration = getVConfDuration(
                     data.startDate.toDate().time,
@@ -109,26 +107,27 @@ private fun LogItem(
                 )
                 Text(text = duration)
             }
+        },
+        supportingContent = {
             Text(text = data.type.name)
+        },
+        trailingContent = {
+            Icon(
+                modifier = Modifier.fillMaxHeight(),
+                imageVector = when (data.status) {
+                    Status.Success -> Icons.Default.Check
+                    Status.Failure -> Icons.Default.Clear
+                    else -> Icons.Outlined.Info
+                },
+                contentDescription = null,
+                tint = when (data.status) {
+                    Status.Success -> customColors.amountPositiveColor
+                    Status.Failure -> MaterialTheme.colorScheme.error
+                    else -> customColors.todayColor
+                }
+            )
         }
-
-        Icon(
-            modifier = Modifier
-                .fillMaxHeight()
-                .align(Alignment.CenterVertically),
-            imageVector = when (data.status) {
-                Status.Success -> Icons.Default.Check
-                Status.Failure -> Icons.Default.Clear
-                else -> Icons.Outlined.Info
-            },
-            contentDescription = null,
-            tint = when (data.status) {
-                Status.Success -> customColors.amountPositiveColor
-                Status.Failure -> MaterialTheme.colorScheme.error
-                else -> customColors.todayColor
-            }
-        )
-    }
+    )
 }
 
 @Preview
