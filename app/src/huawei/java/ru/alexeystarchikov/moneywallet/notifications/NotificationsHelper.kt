@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.notifications
 
-import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet
 
 fun App.initNotifications() {
 

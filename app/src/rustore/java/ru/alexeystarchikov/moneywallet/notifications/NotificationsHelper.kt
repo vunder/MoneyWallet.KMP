@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.notifications
 
-import ru.alexeystarchikov.moneywallet.dagger.App
+import ru.alexeystarchikov.moneywallet.App
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.rustore.sdk.billingclient.utils.resolveForBilling
 import ru.rustore.sdk.core.exception.RuStoreException

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.dagger
+package ru.alexeystarchikov.moneywallet
 
 import android.app.Activity
 import android.app.Application
@@ -33,7 +33,6 @@ import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.context.startKoin
-import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
