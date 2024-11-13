@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineScope
@@ -47,11 +46,9 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class ReportDetailsViewModel @Inject constructor(
+class ReportDetailsViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val configLoader: ReportConfigLoader,
     private val reportEnumerator: ReportEnumerator,

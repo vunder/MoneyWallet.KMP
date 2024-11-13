@@ -21,6 +21,7 @@ import com.github.mikephil.charting.formatter.ValueFormatter
 import com.github.mikephil.charting.interfaces.dataprovider.LineDataProvider
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet
 import kotlinx.collections.immutable.ImmutableList
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
@@ -80,7 +81,7 @@ fun ProfitAndLossBarChartView(
                     override fun getFormattedValue(value: Float): String {
                         val index = value.toInt()
                         return if (index >= 0 && index < list.size)
-                            dateFormat.format(list[index].Date) ?: ""
+                            dateFormat.format(list[index].Date.toDate()) ?: ""
                         else ""
                     }
                 }

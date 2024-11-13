@@ -56,6 +56,7 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -84,6 +85,9 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
+import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
+import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
@@ -261,4 +265,9 @@ val viewModelsModule = module {
     viewModelOf(::ConfirmationsPreferencesViewModel)
     viewModelOf(::AnalyticsPreferencesViewModel)
     viewModelOf(::TransactionsPreferencesViewModel)
+    viewModelOf(::LoanCalculatorViewModel)
+    // Reports
+    viewModelOf(::ReportsViewModel)
+    viewModelOf(::ReportDetailsViewModel)
+    viewModelOf(::ReportSettingsViewModel)
 }

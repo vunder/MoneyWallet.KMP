@@ -234,7 +234,7 @@ class LicenseServiceImpl(
             null
     }
 
-    private suspend fun createGoogleBilling(
+    private fun createGoogleBilling(
         context: Context,
         productId: String,
         isSubscription: Boolean
@@ -344,6 +344,10 @@ class LicenseServiceImpl(
             this.developerPayload,
             isFree = false
         )
+
+    init {
+        Log.d("", "foo")
+    }
 
     companion object {
         private val TAG = LicenseService::class.java.simpleName
