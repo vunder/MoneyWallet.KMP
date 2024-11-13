@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.di
 
 import kotlinx.serialization.ExperimentalSerializationApi
+import org.koin.androidx.workmanager.dsl.worker
+import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -14,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
+import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfigurator
@@ -91,9 +94,14 @@ import ru.alexeystarchikov.moneywallet.preferences.transactions.application.Tran
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.reports.widget.ReportUpdateWorker
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
+import ru.alexeystarchikov.moneywallet.services.BackupWorker
+import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
+import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
@@ -110,6 +118,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTra
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
+import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
@@ -166,6 +175,18 @@ val synchronizationModule = module {
             )
         )
     }
+    worker {
+        SynchronizationWorker(
+            get(),
+            get(),
+            get(),
+            get(named("GenericSync")),
+            get(),
+            get(),
+            get(),
+            get()
+        )
+    }
 }
 
 val transactionProcessingModule = module {
@@ -191,6 +212,16 @@ val cloudBackupModule = module {
     }
     singleOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()
     singleOf(::DatabasePreferenceAccessorImpl).bind<DatabasePreferenceAccessor>()
+    worker {
+        BackupWorker(
+            get(),
+            get(),
+            get(named("GenericCloudStorageAuthenticator")),
+            get(),
+            get(),
+            get()
+        )
+    }
 }
 
 val calendarModule = module {
@@ -211,6 +242,7 @@ val viewModelsModule = module {
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)
     viewModelOf(::ScheduledTransactionHistoryViewModel)
+    workerOf(::ScheduledTransactionsWorker)
     viewModelOf(::ReceiversViewModel)
     viewModelOf(::CategoriesViewModel)
     viewModelOf(::ProjectsViewModel)
@@ -228,6 +260,7 @@ val viewModelsModule = module {
     viewModelOf(::CategorySelectViewModel)
     viewModelOf(::AccountEditViewModel)
     viewModelOf(::InterestRateSetupViewModel)
+    workerOf(::AccountsListUpdateWorker)
 
     viewModelOf(::CalendarViewModel)
 
@@ -273,16 +306,22 @@ val viewModelsModule = module {
             get()
         )
     }
+    workerOf(::DatabaseMaintenanceWorker)
 
     viewModelOf(::LoanCalculatorViewModel)
     // Reports
     viewModelOf(::ReportsViewModel)
     viewModelOf(::ReportDetailsViewModel)
     viewModelOf(::ReportSettingsViewModel)
+    workerOf(::ReportUpdateWorker)
     // Budgets
     viewModelOf(::BudgetsViewModel)
     viewModelOf(::BudgetDetailsViewModel)
     viewModelOf(::BudgetEditViewModel)
     // Transactions list
     viewModelOf(::TransactionsListViewModel)
+    workerOf(::TransactionsWidgetUpdateWorker)
+}
+
+val workersModule = module {
 }

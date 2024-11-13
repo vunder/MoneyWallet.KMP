@@ -363,7 +363,7 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.koin.android)
     implementation(libs.koin.navigation)
-//    implementation(libs.koin.workmanager)
+    implementation(libs.koin.workmanager)
 //    implementation(libs.koin.startup)
     implementation(libs.koin.compose)
     implementation(libs.koin.compose.viewmodel)

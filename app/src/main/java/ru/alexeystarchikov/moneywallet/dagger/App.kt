@@ -32,6 +32,8 @@ import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
+import org.koin.androidx.workmanager.koin.workManagerFactory
+import org.koin.core.component.KoinComponent
 import org.koin.core.context.startKoin
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
@@ -49,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.di.synchronizationModule
 import ru.alexeystarchikov.moneywallet.di.transactionProcessingModule
 import ru.alexeystarchikov.moneywallet.di.viewModelScopedModule
 import ru.alexeystarchikov.moneywallet.di.viewModelsModule
+import ru.alexeystarchikov.moneywallet.di.workersModule
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
@@ -83,7 +86,7 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
 @HiltAndroidApp
-open class App : Application(),
+open class App : Application(), KoinComponent,
     ActivityLifecycleCallbacks,
     SharedPreferences.OnSharedPreferenceChangeListener,
     Configuration.Provider {
@@ -138,6 +141,7 @@ open class App : Application(),
             // Reference Android context
             androidContext(this@App)
 
+            workManagerFactory()
             modules(
                 viewModelsModule,
                 internalInfrastructureModule,
@@ -154,7 +158,8 @@ open class App : Application(),
                 syncDiModule,
                 transactionsModule,
                 reportsModule,
-                transactionEditModule
+                transactionEditModule,
+                workersModule
             )
         }
 

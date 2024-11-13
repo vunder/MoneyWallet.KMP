@@ -61,10 +61,9 @@ import javax.inject.Named
 import kotlin.math.min
 import kotlin.random.Random
 
-@HiltWorker
-class BackupWorker @AssistedInject constructor(
-    @Assisted context: Context,
-    @Assisted workerParams: WorkerParameters,
+class BackupWorker(
+    context: Context,
+    workerParams: WorkerParameters,
     @Named("GenericCloudStorageAuthenticator") private val authenticator: AuthLayerWrapper,
     wdb: WorkDatabase,
     private val database: MoneyWalletDatabase,

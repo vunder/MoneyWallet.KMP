@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.appwidget.updateAll
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
@@ -12,8 +11,6 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.benasher44.uuid.Uuid
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
@@ -27,10 +24,9 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 
-@HiltWorker
-class TransactionsWidgetUpdateWorker @AssistedInject constructor(
-    @Assisted context: Context,
-    @Assisted workerParams: WorkerParameters,
+class TransactionsWidgetUpdateWorker(
+    context: Context,
+    workerParams: WorkerParameters,
     private val database: MoneyWalletDatabase,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor
 ) : CoroutineWorker(context, workerParams) {
@@ -45,8 +41,10 @@ class TransactionsWidgetUpdateWorker @AssistedInject constructor(
             )
         ).first()
 
-        val dateFormat = LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
-        val timeFormat = LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
+        val dateFormat =
+            LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+        val timeFormat =
+            LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
         val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
         val timeProvider: ((LocalDateTime) -> String) =
             if (transactionPrefsAccessor.showTime) { date ->

@@ -13,7 +13,6 @@ import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
-import androidx.hilt.work.HiltWorker
 import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -42,8 +41,6 @@ import com.mimetis.dotmim.sync.setup.SyncSetup
 import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.utcNow
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -98,10 +95,9 @@ import javax.inject.Named
 import kotlin.math.pow
 import kotlin.random.Random
 
-@HiltWorker
-class SynchronizationWorker @AssistedInject constructor(
-    @Assisted context: Context,
-    @Assisted workerParams: WorkerParameters,
+class SynchronizationWorker(
+    context: Context,
+    workerParams: WorkerParameters,
     private val syncService: SyncService,
     @Named("GenericSync") private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
@@ -261,8 +257,7 @@ class SynchronizationWorker @AssistedInject constructor(
                         licenseData.error ?: ""
                     )
                     finishWithError(wdb, work, "license", "license get error")
-                }
-                else if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data.validity < Validity.Valid) {
+                } else if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data.validity < Validity.Valid) {
                     licenseErrorNotification(
                         userId,
                         licenseData.error ?: "",

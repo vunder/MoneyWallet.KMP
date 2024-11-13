@@ -11,14 +11,15 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.hilt.work.HiltWorker
 import androidx.lifecycle.SavedStateHandle
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.reports.application.ReportCalculatorFactoryImpl
 import ru.alexeystarchikov.moneywallet.reports.application.ReportConfigLoaderImpl
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
@@ -27,20 +28,15 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.PieChartRenderInterface
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
 import java.lang.reflect.InvocationTargetException
 
-@HiltWorker
-class ReportUpdateWorker @AssistedInject constructor(
-    @Assisted context: Context,
-    @Assisted workerParams: WorkerParameters,
+class ReportUpdateWorker(
+    context: Context,
+    workerParams: WorkerParameters,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
 ) : CoroutineWorker(context, workerParams) {
@@ -86,7 +82,12 @@ class ReportUpdateWorker @AssistedInject constructor(
         if (typeName.isBlank() || mode < 0) return Result.failure()
 
         val reportDetailsViewModel = ReportDetailsViewModel(
-            SavedStateHandle(mapOf("reportType" to ReportClassType.valueOf(typeName), "configName" to config)),
+            SavedStateHandle(
+                mapOf(
+                    "reportType" to ReportClassType.valueOf(typeName),
+                    "configName" to config
+                )
+            ),
             ReportConfigLoaderImpl(applicationContext),
             ReportEnumeratorImpl(applicationContext),
             ReportCalculatorFactoryImpl(database, preferenceAccessor),
@@ -97,7 +98,8 @@ class ReportUpdateWorker @AssistedInject constructor(
         val chartItems = reportDetailsViewModel.items.drop(1).first()
 
         if (chartItems.isEmpty()) return Result.failure()
-        val renderClassName = "ru.alexeystarchikov.moneywallet.reports.widget.renders.${typeName}ReportRender"
+        val renderClassName =
+            "ru.alexeystarchikov.moneywallet.reports.widget.renders.${typeName}ReportRender"
         val renderClazz: Class<*>? = try {
             Class.forName(renderClassName)
         } catch (e: ClassNotFoundException) {
