@@ -43,7 +43,6 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
@@ -55,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.reports.widget.renders.BarChartRenderInte
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.PieChartRenderInterface
 
-@AndroidEntryPoint
 class ReportWidgetConfigureActivity : ComposableActivityBase() {
     private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var glanceId: GlanceId

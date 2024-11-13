@@ -33,8 +33,6 @@ google-publish = "3.10.0"
 google-review-ktx = "2.0.2"
 google-services = "4.4.2"
 gradle-versions = "0.51.0"
-hilt = "2.52"
-hilt-android = "1.2.0"
 hms-appservice = "6.14.0.300"
 hms-hianalytics = "6.12.0.301"
 hms-iap = "6.16.6.300"
@@ -106,9 +104,6 @@ androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constr
 androidx-core-testing = { module = "androidx.arch.core:core-testing", version.ref = "core-testing" }
 androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
-androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hilt-android" }
-androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hilt-android" }
-androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hilt-android" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation-compose" }
 androidx-navigation-safeargs = { module = "androidx.navigation:navigation-safe-args-gradle-plugin", version.ref = "navigation-compose" }
 androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
@@ -129,10 +124,6 @@ fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragm
 google-firebase-analytics-ktx = { group = "com.google.firebase", name = "firebase-analytics-ktx" }
 google-firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
 google-firebase-firestore-ktx = { group = "com.google.firebase", name = "firebase-firestore-ktx" }
-hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
-hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
-hilt-android-testing = { module = "com.google.dagger:hilt-android-testing", version.ref = "hilt" }
-hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
 hms-appservice = { module = "com.huawei.hms:appservice", version.ref = "hms-appservice" }
 hms-hianalytics = { module = "com.huawei.hms:hianalytics", version.ref = "hms-hianalytics" }
 hms-iap = { module = "com.huawei.hms:iap", version.ref = "hms-iap" }
@@ -217,7 +208,6 @@ koin-test-junit5 = { group = "io.insert-koin", name = "koin-test-junit5" }
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 composeInvestigator = { id = "land.sungbin.composeinvestigator", version.ref = "compose-investigator" }
-daggerHilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 googlePublish = { id = "com.github.triplet.play", version.ref = "google-publish" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }
 gradleVersions = { id = "com.github.ben-manes.versions", version.ref = "gradle-versions" }

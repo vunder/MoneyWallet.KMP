@@ -24,7 +24,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -67,7 +66,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.util.Date
-import javax.inject.Inject
 
 val LocalBillingHelper =
     staticCompositionLocalOf<BillingHelper> { error("No BillingHelper provided") }
@@ -76,7 +74,6 @@ val LocalSubscriptionHelper =
 val LocalSnackbarHostState =
     staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState provided") }
 
-@AndroidEntryPoint
 class MainActivity : ComposableActivityBase() {
     private val database: MoneyWalletDatabase by inject()
 
@@ -94,21 +91,11 @@ class MainActivity : ComposableActivityBase() {
 
     private val dashboardStorage: DashboardTotalsStorage by inject()
 
-    @Inject
-    lateinit var purchaseService: PurchaseService
-
-    @Inject
-    lateinit var licenseService: LicenseService
-
-    @Inject
-    lateinit var appReviewLauncher: AppReviewLauncher
-
-    @Inject
-    lateinit var appRateStorage: AppRateStorage
-
-    @Inject
-    lateinit var appRate: AppRate
-
+    private val purchaseService: PurchaseService by inject()
+    private val licenseService: LicenseService by inject()
+    private val appReviewLauncher: AppReviewLauncher by inject()
+    private val appRateStorage: AppRateStorage by inject()
+    private val appRate: AppRate by inject()
     private val screenLogger: ScreenLogger by inject()
 
     private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }

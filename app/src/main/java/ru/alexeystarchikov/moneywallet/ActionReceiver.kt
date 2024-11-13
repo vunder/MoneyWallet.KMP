@@ -6,15 +6,13 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
-import dagger.hilt.android.AndroidEntryPoint
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import javax.inject.Inject
 
-@AndroidEntryPoint
-class ActionReceiver : BroadcastReceiver() {
-    @Inject
-    lateinit var preferenceAccessor: PreferenceAccessor
+class ActionReceiver : BroadcastReceiver(), KoinComponent {
+    private val preferenceAccessor: PreferenceAccessor by inject()
 
     override fun onReceive(context: Context?, intent: Intent?) {
         if (intent?.extras?.containsKey(SignInHandlerActivity.NOTIFICATION_ID) == true) {

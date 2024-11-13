@@ -11,7 +11,6 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.Data
@@ -22,8 +21,6 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,14 +54,13 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
-import javax.inject.Named
 import kotlin.math.min
 import kotlin.random.Random
 
 class BackupWorker(
     context: Context,
     workerParams: WorkerParameters,
-    @Named("GenericCloudStorageAuthenticator") private val authenticator: AuthLayerWrapper,
+    private val authenticator: AuthLayerWrapper,
     wdb: WorkDatabase,
     private val database: MoneyWalletDatabase,
     private val cloudStorageFactory: CloudStorageFactory

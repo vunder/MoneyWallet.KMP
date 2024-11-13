@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.data
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
@@ -12,10 +11,9 @@ import ru.alexeystarchikov.moneywallet.helpers.toDate
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.regex.Pattern
-import javax.inject.Inject
 
-class MemoProcessorImpl @Inject constructor(
-    @ApplicationContext private val context: Context
+class MemoProcessorImpl(
+    private val context: Context
 ) : MemoProcessor {
     override fun processTemplates(input: String?, date: LocalDateTime): String? {
         if (input.isNullOrBlank()) {
@@ -23,14 +21,21 @@ class MemoProcessorImpl @Inject constructor(
         }
         var result = input
         result = Pattern
-            .compile(String.format("\\{(DATE|%s)\\}", context.getString(R.string.template_date)), Pattern.CASE_INSENSITIVE)
+            .compile(
+                String.format("\\{(DATE|%s)\\}", context.getString(R.string.template_date)),
+                Pattern.CASE_INSENSITIVE
+            )
             .matcher(result)
             .replaceAll(date.date.toString())
         result = Pattern
-            .compile(String.format("\\{(TIME|%s)\\}", context.getString(R.string.template_time)), Pattern.CASE_INSENSITIVE)
+            .compile(
+                String.format("\\{(TIME|%s)\\}", context.getString(R.string.template_time)),
+                Pattern.CASE_INSENSITIVE
+            )
             .matcher(result!!)
             .replaceAll(date.time.toString())
-        val template = String.format("\\{(DAY|MONTH|YEAR|%s|%s|%s)\\s*([+-]?)\\s*(\\d*)\\}",
+        val template = String.format(
+            "\\{(DAY|MONTH|YEAR|%s|%s|%s)\\s*([+-]?)\\s*(\\d*)\\}",
             context.getString(R.string.template_day),
             context.getString(R.string.template_month),
             context.getString(R.string.template_year)

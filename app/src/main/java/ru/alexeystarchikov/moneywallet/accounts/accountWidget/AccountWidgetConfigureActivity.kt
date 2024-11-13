@@ -43,9 +43,9 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 import org.koin.compose.KoinContext
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -57,17 +57,12 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.math.BigDecimal
-import javax.inject.Inject
 import kotlin.math.max
 import kotlin.math.min
 
-@AndroidEntryPoint
 class AccountWidgetConfigureActivity : AppCompatActivity() {
-    @Inject
-    lateinit var database: MoneyWalletDatabase
-
-    @Inject
-    lateinit var preferenceAccessor: ApplicationPreferenceAccessor
+    private val database: MoneyWalletDatabase by inject()
+    private val preferenceAccessor: ApplicationPreferenceAccessor by inject()
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 

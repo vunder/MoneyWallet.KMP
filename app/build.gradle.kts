@@ -4,7 +4,6 @@ plugins {
     alias(libs.plugins.jetbrainsKotlinParcelize)
     alias(libs.plugins.jetbrainsKotlinSerialization)
     id("kotlin-parcelize")
-    alias(libs.plugins.daggerHilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.compose.compiler)
     id("androidx.navigation.safeargs")
@@ -345,18 +344,6 @@ dependencies {
     ksp(libs.room.compiler)
     androidTestImplementation(libs.room.testing)
     implementation(libs.room.ktx)
-
-    // Hilt (IoC)
-    implementation(libs.hilt.android)
-    ksp(libs.hilt.android.compiler)
-    implementation(libs.androidx.hilt.work) // for WorkManager injection
-    ksp(libs.androidx.hilt.compiler) // for WorkManager injection
-    implementation(libs.androidx.hilt.navigation.compose) // for compose navigation
-    // Hilt For instrumentation tests
-    androidTestImplementation(libs.hilt.android.testing)
-    // Hilt For local unit tests
-    testImplementation(libs.hilt.android.testing)
-    kspAndroidTest(libs.hilt.compiler)
 
     // Koin (IoC)
     implementation(project.dependencies.platform(libs.koin.bom))

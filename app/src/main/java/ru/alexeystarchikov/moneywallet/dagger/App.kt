@@ -7,9 +7,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
-import androidx.hilt.work.HiltWorkerFactory
 import androidx.preference.PreferenceManager
-import androidx.work.Configuration
 import com.benasher44.uuid.Uuid
 import com.google.android.material.color.DynamicColors
 import com.microsoft.appcenter.AppCenter
@@ -17,7 +15,6 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
-import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -34,6 +31,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 import org.koin.core.context.startKoin
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
@@ -82,14 +80,11 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.di.transactionEditModule
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 import java.lang.ref.WeakReference
 import java.util.Date
-import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
-@HiltAndroidApp
-open class App : Application(), KoinComponent,
+class App : Application(), KoinComponent,
     ActivityLifecycleCallbacks,
-    SharedPreferences.OnSharedPreferenceChangeListener,
-    Configuration.Provider {
+    SharedPreferences.OnSharedPreferenceChangeListener {
 
     private var mActivity: WeakReference<Activity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
@@ -101,31 +96,13 @@ open class App : Application(), KoinComponent,
     private var job4Changes: Job? = null
     private val mEventsReceiver = EventsReceiver()
 
-    @Inject
-    lateinit var licenseService: LicenseService
+    private val mDatabase: MoneyWalletDatabase by inject()
 
-    @Inject
-    lateinit var workerFactory: HiltWorkerFactory
+    private val  preferenceAccessor: PreferenceAccessor by inject()
 
-    @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
+    private val  appPreferenceAccessor: ApplicationPreferenceAccessor by inject()
 
-    @Inject
-    lateinit var preferenceAccessor: PreferenceAccessor
-
-    @Inject
-    lateinit var appPreferenceAccessor: ApplicationPreferenceAccessor
-
-    @Inject
-    lateinit var dashboardTotalsStorage: DashboardTotalsStorage
-
-    @Inject
-    lateinit var appRate: AppRate
-
-    override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder()
-            .setWorkerFactory(workerFactory)
-            .build()
+    private val  dashboardTotalsStorage: DashboardTotalsStorage by inject()
 
 //    override fun onKoinStartup(): KoinAppDeclaration = {
 //        androidContext(this@App)
@@ -186,7 +163,7 @@ open class App : Application(), KoinComponent,
         registerActivityLifecycleCallbacks(this)
 
         CoroutineScope(Dispatchers.IO).launch {
-            licenseService.init(this@App)
+            getKoin().get<LicenseService>().init(this@App)
         }
 
         // Initializing notifications
@@ -328,7 +305,7 @@ open class App : Application(), KoinComponent,
         }
 
     private fun createRateAppReminder() {
-        appRate.monitor()
+        getKoin().inject<AppRate>().value.monitor()
     }
 
     @OptIn(FlowPreview::class)
