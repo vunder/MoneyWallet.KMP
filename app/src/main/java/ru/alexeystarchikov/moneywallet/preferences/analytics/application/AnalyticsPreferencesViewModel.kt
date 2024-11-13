@@ -2,14 +2,11 @@ package ru.alexeystarchikov.moneywallet.preferences.analytics.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
-import javax.inject.Inject
 
-@HiltViewModel
-class AnalyticsPreferencesViewModel @Inject constructor(
+class AnalyticsPreferencesViewModel(
     private val preferenceAccessor: PreferenceAccessor
 ) : ViewModel() {
     val crashReports

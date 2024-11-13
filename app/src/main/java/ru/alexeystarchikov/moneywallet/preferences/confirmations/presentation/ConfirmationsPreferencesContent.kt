@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.confirmations.application.ConfirmationsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
@@ -18,7 +18,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun ConfirmationsPreferencesContent(modifier: Modifier = Modifier) {
-    val viewModel = hiltViewModel<ConfirmationsPreferencesViewModel>()
+    val viewModel = koinViewModel<ConfirmationsPreferencesViewModel>()
     val exitConfirmation = viewModel.exitConfirmation.collectAsState()
     val scheduledTransactionExecution = viewModel.scheduledTransactionExecution.collectAsState()
     val confirmChangesCancellation = viewModel.confirmChangesCancellation.collectAsState()

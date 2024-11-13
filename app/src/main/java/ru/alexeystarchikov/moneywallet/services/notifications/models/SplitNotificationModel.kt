@@ -8,8 +8,11 @@ import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import java.math.BigDecimal
 
+@Serializable
 class SplitNotificationModel(
+    @Serializable(with = UuidSerializer::class)
     val id: Uuid,
+    @Serializable(with = BigDecimalSerializer::class)
     val amount: BigDecimal,
     val project: Project? = null,
     val category: Category? = null,

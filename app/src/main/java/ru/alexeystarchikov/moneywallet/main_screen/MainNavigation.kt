@@ -17,7 +17,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withCreated
@@ -31,6 +30,7 @@ import androidx.navigation.navDeepLink
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
@@ -71,7 +71,7 @@ fun MainNavigation(
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
 ) {
-    val pinAskViewModel = hiltViewModel<PinAskViewModel>()
+    val pinAskViewModel = koinViewModel<PinAskViewModel>()
     OnLifecycleEvent { _, e ->
         if (e == Lifecycle.Event.ON_RESUME
             && pinAskViewModel.lockInBackground()
@@ -93,7 +93,7 @@ fun MainNavigation(
             composable(
                 route = "enter-pin"
             ) {
-                val viewModel = hiltViewModel<PinAskViewModel>()
+                val viewModel = koinViewModel<PinAskViewModel>()
                 val useBiometrics = viewModel.useBiometrics.collectAsState()
 
                 val activity = LocalContext.current as? Activity
@@ -138,13 +138,16 @@ fun MainNavigation(
                     defaultValue = ""
                 })
             ) { backStackEntry ->
-                val mainViewModel = hiltViewModel<MainViewModel>(backStackEntry)
-                val scanViewModel = hiltViewModel<ScanQrCodeViewModel>(backStackEntry)
-                val dashboardVM = hiltViewModel<DashboardViewModel>()
-                val scheduleVM = hiltViewModel<ScheduledTransactionsViewModel>()
-                val budgetsVM = hiltViewModel<BudgetsViewModel>(backStackEntry)
-                val accountsVM = hiltViewModel<AccountListViewModel>()
-                val accountGroupsVM = hiltViewModel<AccountGroupListViewModel>()
+                val mainViewModel =
+                    koinViewModel<MainViewModel>(viewModelStoreOwner = backStackEntry)
+                val scanViewModel =
+                    koinViewModel<ScanQrCodeViewModel>(viewModelStoreOwner = backStackEntry)
+                val dashboardVM = koinViewModel<DashboardViewModel>()
+                val scheduleVM = koinViewModel<ScheduledTransactionsViewModel>()
+                val budgetsVM =
+                    koinViewModel<BudgetsViewModel>(viewModelStoreOwner = backStackEntry)
+                val accountsVM = koinViewModel<AccountListViewModel>()
+                val accountGroupsVM = koinViewModel<AccountGroupListViewModel>()
                 val initialTab = if (!backStackEntry.savedStateHandle.contains(("foo"))) {
                     backStackEntry.savedStateHandle["foo"] = true
                     backStackEntry.arguments?.getString("tab") ?: ""
@@ -197,7 +200,7 @@ fun MainNavigation(
             composable(route = "about") { backStackEntry ->
                 val billingHelper = LocalBillingHelper.current
                 val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
-                val mainViewModel = hiltViewModel<MainViewModel>(rootEntry)
+                val mainViewModel = koinViewModel<MainViewModel>(viewModelStoreOwner = rootEntry)
                 val proVersionStatus by mainViewModel.proVersionStatus.collectAsState()
 
                 AppAboutContent(
@@ -216,10 +219,10 @@ fun MainNavigation(
             preferencesNavigation(navController)
 
             composable(route = "catalogs") {
-                val receiversViewModel = hiltViewModel<ReceiversViewModel>()
-                val categoriesViewModel = hiltViewModel<CategoriesViewModel>()
-                val projectsViewModel = hiltViewModel<ProjectsViewModel>()
-                val tagsViewModel = hiltViewModel<TagsViewModel>()
+                val receiversViewModel = koinViewModel<ReceiversViewModel>()
+                val categoriesViewModel = koinViewModel<CategoriesViewModel>()
+                val projectsViewModel = koinViewModel<ProjectsViewModel>()
+                val tagsViewModel = koinViewModel<TagsViewModel>()
 
                 CatalogsScreen(
                     receiversViewModel,

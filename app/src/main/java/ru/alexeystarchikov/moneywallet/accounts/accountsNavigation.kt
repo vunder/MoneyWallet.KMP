@@ -22,12 +22,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
@@ -45,7 +45,6 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogCo
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
-import java.math.MathContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.accountsNavigation(
@@ -58,13 +57,13 @@ fun NavGraphBuilder.accountsNavigation(
         val accountId = remember(backStackEntry) {
             backStackEntry.arguments?.getString("accountId")?.toUUID() ?: emptyGuid()
         }
-        val viewModel = hiltViewModel<AccountEditViewModel>(backStackEntry)
+        val viewModel = koinViewModel<AccountEditViewModel>(viewModelStoreOwner = backStackEntry)
         viewModel.setId(accountId)
 
         var amountDialogValue by remember { mutableStateOf<BigDecimal?>(null) }
         var amountSetCallback by remember { mutableStateOf<(BigDecimal) -> Unit>({}) }
         if (amountDialogValue != null) {
-            val amountViewModel: AmountViewModel = hiltViewModel()
+            val amountViewModel: AmountViewModel = koinViewModel()
             val currency by viewModel.currency.collectAsState()
 
             amountViewModel.setup(
@@ -115,7 +114,8 @@ fun NavGraphBuilder.accountsNavigation(
         val accountGroupId = remember(backStackEntry) {
             backStackEntry.arguments?.getString("accountGroupId")?.toUUID() ?: emptyGuid()
         }
-        val viewModel = hiltViewModel<AccountGroupEditViewModel>(backStackEntry)
+        val viewModel =
+            koinViewModel<AccountGroupEditViewModel>(viewModelStoreOwner = backStackEntry)
         viewModel.setGroupId(accountGroupId)
 
         AccountGroupEditScreen(
@@ -131,7 +131,8 @@ fun NavGraphBuilder.accountsNavigation(
         val accountId = remember(backStackEntry) {
             backStackEntry.arguments?.getString("accountId")?.toUUID() ?: emptyGuid()
         }
-        val viewModel = hiltViewModel<AccountProjectionViewModel>(backStackEntry)
+        val viewModel =
+            koinViewModel<AccountProjectionViewModel>(viewModelStoreOwner = backStackEntry)
         viewModel.setAccountId(accountId)
 
         Scaffold(

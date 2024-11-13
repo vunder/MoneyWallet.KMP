@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.NotificationManagerCompat
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -21,6 +20,7 @@ import androidx.navigation.navDeepLink
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.runBlocking
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -58,8 +58,8 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
     navigation(route = PrefsScreen.Root.route, startDestination = PrefsScreen.ListScreen.route) {
         composable(route = PrefsScreen.ListScreen.route) { backStackEntry ->
-            val viewModel = hiltViewModel<PreferencesViewModel>(backStackEntry)
-            val syncViewModel = hiltViewModel<SynchronizationPreferencesViewModel>()
+            val viewModel = koinViewModel<PreferencesViewModel>(viewModelStoreOwner = backStackEntry)
+            val syncViewModel = koinViewModel<SynchronizationPreferencesViewModel>()
 
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_activity_title),
@@ -91,7 +91,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
         composable(route = PrefsScreen.SecurityScreen.route) { backStackEntry ->
             val securityPreferencesViewModel =
-                hiltViewModel<SecurityPreferencesViewModel>(backStackEntry)
+                koinViewModel<SecurityPreferencesViewModel>(viewModelStoreOwner = backStackEntry)
 
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_security),
@@ -124,7 +124,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     }
                 }
             val securityPreferencesViewModel =
-                hiltViewModel<SecurityPreferencesViewModel>(securityScreenEntry ?: backStackEntry)
+                koinViewModel<SecurityPreferencesViewModel>(viewModelStoreOwner = securityScreenEntry ?: backStackEntry)
 
             val mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: "")
             PreferenceScaffold(
@@ -195,7 +195,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         }
 
         composable(route = PrefsScreen.ShortcutsScreen.route) { backStackEntry ->
-            val shortcutsViewmodel = hiltViewModel<ShortcutsViewModel>(backStackEntry)
+            val shortcutsViewmodel = koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = backStackEntry)
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_shortcuts),
                 onGoBack = { navController.navigateUp() }
@@ -222,10 +222,10 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             })
         ) { backStackEntry ->
             val shortcutId = backStackEntry.arguments?.getString("shortcutId")
-            val shortcutEditViewModel: ShortcutEditViewModel = hiltViewModel(backStackEntry)
+            val shortcutEditViewModel: ShortcutEditViewModel = koinViewModel(viewModelStoreOwner = backStackEntry)
             shortcutEditViewModel.setShortcutId(shortcutId)
             val shortcutsViewmodel =
-                hiltViewModel<ShortcutsViewModel>(navController.previousBackStackEntry!!)
+                koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
             PreferenceScaffold(
                 title = stringResource(
@@ -293,8 +293,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             )
         ) { backStackEntry ->
             val shortcutEditViewModel: ShortcutEditViewModel =
-                hiltViewModel(navController.previousBackStackEntry!!)
-            val categoriesViewModel = hiltViewModel<CategorySelectViewModel>()
+                koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
+            val categoriesViewModel = koinViewModel<CategorySelectViewModel>()
             val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
             val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
             val selectedId =
@@ -319,9 +319,9 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 nullable = true
             })
         ) { backStackEntry ->
-            val receiversViewModel = hiltViewModel<ReceiversViewModel>()
+            val receiversViewModel = koinViewModel<ReceiversViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
-                hiltViewModel(navController.previousBackStackEntry!!)
+                koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
             val selectedId =
                 remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
@@ -347,10 +347,10 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         ) { backStackEntry ->
             val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID()
 
-            val accountListViewModel = hiltViewModel<AccountListViewModel>()
+            val accountListViewModel = koinViewModel<AccountListViewModel>()
             val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
             val shortcutEditViewModel: ShortcutEditViewModel =
-                hiltViewModel(navController.previousBackStackEntry!!)
+                koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
             AccountSelectDialogContent(
                 accounts = accounts,
                 onAccountSelected = { account ->
@@ -368,9 +368,9 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 nullable = true
             })
         ) { backStackEntry ->
-            val projectsViewModel = hiltViewModel<ProjectsViewModel>()
+            val projectsViewModel = koinViewModel<ProjectsViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
-                hiltViewModel(navController.previousBackStackEntry!!)
+                koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
             val selectedId =
                 remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
@@ -461,7 +461,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 }
             )
         ) {
-            val syncViewModel = hiltViewModel<SynchronizationPreferencesViewModel>()
+            val syncViewModel = koinViewModel<SynchronizationPreferencesViewModel>()
             val action = it.arguments?.getString("action")
             val notificationId = it.arguments?.getString("notificationId")?.toInt()
             val localContext = LocalContext.current

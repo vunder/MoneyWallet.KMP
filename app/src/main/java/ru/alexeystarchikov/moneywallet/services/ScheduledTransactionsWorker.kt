@@ -11,7 +11,6 @@ import android.net.Uri
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
-import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
@@ -20,8 +19,6 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.benasher44.uuid.Uuid
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
@@ -55,10 +52,9 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.random.Random
 
-@HiltWorker
-class ScheduledTransactionsWorker @AssistedInject constructor(
-    @Assisted context: Context,
-    @Assisted workerParams: WorkerParameters,
+class ScheduledTransactionsWorker(
+    context: Context,
+    workerParams: WorkerParameters,
     wdb: WorkDatabase,
     private val database: MoneyWalletDatabase,
     private val calculateInterestUseCase: CalculateInterestUseCase,

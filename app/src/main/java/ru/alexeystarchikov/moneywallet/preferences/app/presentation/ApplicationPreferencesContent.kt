@@ -28,9 +28,9 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.core.app.TaskStackBuilder
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
@@ -53,7 +53,7 @@ import java.util.Locale
 @Composable
 fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
     val localContext = LocalContext.current
-    val viewModel = hiltViewModel<ApplicationPreferencesViewModel>()
+    val viewModel = koinViewModel<ApplicationPreferencesViewModel>()
     val theme = viewModel.theme.collectAsState()
     val systemHasDynamicColors = remember { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
     val useDynamicColor = viewModel.useDynamicColor.collectAsState()

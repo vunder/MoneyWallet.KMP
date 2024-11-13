@@ -5,7 +5,6 @@ import androidx.core.database.getStringOrNull
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -70,12 +69,10 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import java.math.BigDecimal
-import javax.inject.Inject
 import kotlin.math.min
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel
-open class TransactionEditViewModel @Inject constructor(
+open class TransactionEditViewModel(
     savedStateHandle: SavedStateHandle,
     database: MoneyWalletDatabase,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,

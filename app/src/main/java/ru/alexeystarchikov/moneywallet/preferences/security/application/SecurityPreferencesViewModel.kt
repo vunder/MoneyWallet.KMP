@@ -2,14 +2,11 @@ package ru.alexeystarchikov.moneywallet.preferences.security.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
-import javax.inject.Inject
 
-@HiltViewModel
-class SecurityPreferencesViewModel @Inject constructor(
+class SecurityPreferencesViewModel(
     private val preferenceAccessor: SecurityPreferenceAccessor
 ) : ViewModel() {
     val passwordProtection

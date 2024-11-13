@@ -18,7 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.FileProvider
-import androidx.hilt.navigation.compose.hiltViewModel
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -38,8 +38,8 @@ fun DatabaseImportExportPreferencesContent(
 ) {
     val localContext = LocalContext.current
 //    val coroutineScope = rememberCoroutineScope()
-    val viewModel: DatabasePreferencesViewModel = hiltViewModel()
-    val exportViewModel: ExportToDataViewModel = hiltViewModel()
+    val viewModel: DatabasePreferencesViewModel = koinViewModel()
+    val exportViewModel: ExportToDataViewModel = koinViewModel()
     val exportState by exportViewModel.dataExportState.collectAsState()
     val snackbarHostState = LocalSnackbarHostState.current
 

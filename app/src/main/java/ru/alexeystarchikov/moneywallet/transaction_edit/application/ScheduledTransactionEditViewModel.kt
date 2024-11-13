@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
@@ -43,11 +42,9 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServic
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import java.math.BigDecimal
-import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class ScheduledTransactionEditViewModel @Inject constructor(
+class ScheduledTransactionEditViewModel(
     savedStateHandle: SavedStateHandle,
     database: MoneyWalletDatabase,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,

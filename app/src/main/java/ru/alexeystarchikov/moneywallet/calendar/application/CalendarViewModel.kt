@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.calendar.application
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -26,11 +25,9 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class CalendarViewModel @Inject constructor(
+class CalendarViewModel(
     private val useCases: CalendarUseCases,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
@@ -49,7 +46,8 @@ class CalendarViewModel @Inject constructor(
             .flatMapLatest { day ->
                 val dateFormat =
                     LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
-                val timeFormat = LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
+                val timeFormat =
+                    LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
                 val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
                 val timeProvider: ((LocalDateTime) -> String) =
                     if (preferenceAccessor.showTime) { d ->

@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.accounts.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,11 +46,9 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.text.SimpleDateFormat
 import java.time.YearMonth
 import java.util.Locale
-import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-@HiltViewModel
-class AccountProjectionViewModel @Inject constructor(
+class AccountProjectionViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
@@ -136,8 +133,10 @@ class AccountProjectionViewModel @Inject constructor(
             }
             var balance = accountBalance
 
-            val dateFormat = LocalDateTime.Format { byUnicodePattern(transactionPreferenceAccessor.dateFormat) }
-            val timeFormat = LocalDateTime.Format { byUnicodePattern(transactionPreferenceAccessor.timeFormat) }
+            val dateFormat =
+                LocalDateTime.Format { byUnicodePattern(transactionPreferenceAccessor.dateFormat) }
+            val timeFormat =
+                LocalDateTime.Format { byUnicodePattern(transactionPreferenceAccessor.timeFormat) }
             val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
             val timeProvider: ((LocalDateTime) -> String) =
                 if (transactionPreferenceAccessor.showTime) { date ->

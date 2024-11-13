@@ -2,17 +2,14 @@ package ru.alexeystarchikov.moneywallet.preferences.transactions.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
-import javax.inject.Inject
 
-@HiltViewModel
-class TransactionsPreferencesViewModel @Inject constructor(
+class TransactionsPreferencesViewModel(
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {

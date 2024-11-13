@@ -8,7 +8,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
@@ -41,16 +40,15 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
+import ru.alexeystarchikov.moneywallet.presentation.LocalDateSaver
 import java.io.File
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import javax.inject.Inject
 
 @OptIn(SavedStateHandleSaveableApi::class)
-@HiltViewModel
-class ExportToDataViewModel @Inject constructor(
+class ExportToDataViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: PreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
@@ -98,7 +96,7 @@ class ExportToDataViewModel @Inject constructor(
     fun setSelectedAccount(value: AccountUiModel) =
         _selectedAccount.update { value }
 
-    var startDate: LocalDate by savedStateHandle.saveable {
+    var startDate: LocalDate by savedStateHandle.saveable(stateSaver = LocalDateSaver) {
         val initial = if (database.transactionDao.noTransactions())
             currentLocalDateTime().date
         else
@@ -106,7 +104,7 @@ class ExportToDataViewModel @Inject constructor(
         mutableStateOf(initial)
     }
 
-    var endDate: LocalDate by savedStateHandle.saveable {
+    var endDate: LocalDate by savedStateHandle.saveable(stateSaver = LocalDateSaver) {
         val initial = if (database.transactionDao.noTransactions())
             currentLocalDateTime().date
         else

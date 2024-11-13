@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -11,6 +10,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
+import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -19,27 +20,12 @@ import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import javax.inject.Inject
-import javax.inject.Named
 
-@AndroidEntryPoint
 class SignInHandlerActivity : AppCompatActivity() {
-    @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
-
-    @Inject
-    @Named("GenericSync")
-    lateinit var authWrapper: AuthLayerWrapper
-
-    @Inject
-    @Named("GenericCloudStorageAuthenticator")
-    lateinit var backupAuthenticator: AuthLayerWrapper
-
-    @Inject
-    lateinit var cloudStorageFactory: CloudStorageFactory
-
-    @Inject
-    lateinit var preferenceAccessor: PreferenceAccessor
+    private val authWrapper: AuthLayerWrapper by inject(named("GenericSync"))
+    private val backupAuthenticator: AuthLayerWrapper by inject(named("GenericCloudStorageAuthenticator"))
+    private val cloudStorageFactory: CloudStorageFactory by inject()
+    private val preferenceAccessor: PreferenceAccessor by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

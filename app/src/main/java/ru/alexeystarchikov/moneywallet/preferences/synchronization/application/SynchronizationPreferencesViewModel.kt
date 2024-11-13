@@ -6,7 +6,6 @@ import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mimetis.dotmim.sync.SyncResult
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -37,13 +36,11 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseSer
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.util.Calendar
 import java.util.Locale
-import javax.inject.Inject
 import javax.inject.Named
 import kotlin.math.pow
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class SynchronizationPreferencesViewModel @Inject constructor(
+class SynchronizationPreferencesViewModel(
     private val preferenceAccessor: PreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val workDb: WorkDatabase,

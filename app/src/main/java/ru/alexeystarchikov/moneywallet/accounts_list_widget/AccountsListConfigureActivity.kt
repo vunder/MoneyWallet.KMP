@@ -29,11 +29,11 @@ import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
@@ -81,7 +81,7 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
 //            widget.update(context, glanceId)
 //        }
 
-        val viewModel = viewModel<AccountsListWidgetViewModel>()
+        val viewModel = koinViewModel<AccountsListWidgetViewModel>()
         val selectedItems = remember { mutableStateListOf<Uuid>() }
 
         LaunchedEffect(Unit) {

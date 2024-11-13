@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -25,6 +24,7 @@ import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.atTime
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toDate
@@ -40,7 +40,7 @@ import kotlin.math.abs
 @Composable
 fun SynchronizationLogScreen(modifier: Modifier = Modifier) {
     val snackbarHostState = LocalSnackbarHostState.current
-    val viewModel: SynchronizationLogViewModel = hiltViewModel()
+    val viewModel: SynchronizationLogViewModel = koinViewModel()
     val logItems = viewModel.log.collectAsLazyPagingItems()
     val coroutineScope = rememberCoroutineScope()
 

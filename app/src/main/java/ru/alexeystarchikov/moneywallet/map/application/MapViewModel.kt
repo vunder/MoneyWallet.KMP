@@ -6,10 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.sqlite.db.SimpleSQLiteQuery
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -36,12 +34,9 @@ import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
-import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel
 @Stable
-class MapViewModel @Inject constructor(
+class MapViewModel(
     private val database: MoneyWalletDatabase,
     private val locationObserver: LocationObserver,
     private val savedStateHandle: SavedStateHandle,
@@ -51,7 +46,8 @@ class MapViewModel @Inject constructor(
         savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _requireLocation = savedStateHandle.getStateFlow("require-location", true)
-    private val _dateFormat = LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
+    private val _dateFormat =
+        LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
 
     val location = _locationData
         .mapNotNull { it as? LocationData.Value }

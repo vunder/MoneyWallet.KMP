@@ -10,7 +10,6 @@ import androidx.paging.PagingData
 import androidx.paging.insertSeparators
 import androidx.paging.map
 import com.benasher44.uuid.Uuid
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -61,11 +60,9 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
 import java.time.YearMonth
-import javax.inject.Inject
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class AccountDetailsViewModel @Inject constructor(
+class AccountDetailsViewModel(
     private val database: MoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
@@ -133,8 +130,10 @@ class AccountDetailsViewModel @Inject constructor(
             ).flow.map { x -> x to (it.second.isEmpty() && it.third.isNone) }
         }
         .map { (pagingData, hasNoFilter) ->
-            val dateFormat = LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
-            val timeFormat = LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
+            val dateFormat =
+                LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+            val timeFormat =
+                LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
             val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
             val timeProvider: ((LocalDateTime) -> String) =
                 if (transactionPrefsAccessor.showTime)

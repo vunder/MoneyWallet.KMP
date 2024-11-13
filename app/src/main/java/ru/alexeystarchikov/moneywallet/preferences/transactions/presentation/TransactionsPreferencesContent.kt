@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.transactions.presentation
 
-import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,12 +46,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -73,7 +72,7 @@ fun TransactionsPreferencesContent(
     destination: String = ""
 ) {
     val localContext = LocalContext.current
-    val viewModel = hiltViewModel<TransactionsPreferencesViewModel>()
+    val viewModel = koinViewModel<TransactionsPreferencesViewModel>()
     val preserveDecimals = viewModel.preserveDecimals.collectAsState()
     val showTime = viewModel.showTime.collectAsState()
     val dateFormat = viewModel.dateFormat.collectAsState()
@@ -199,9 +198,7 @@ fun TransactionsPreferencesContent(
                     value = showQrScanIcon,
                     onChange = {
                         viewModel.setShowQrScanIcon(it)
-                        if (Locale.getDefault().language.lowercase()
-                                .contains("ru") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1
-                        ) {
+                        if (Locale.getDefault().language.lowercase().contains("ru")) {
                             if (it) {
                                 ShortcutsHelper.installQrCodeScanShortcut(localContext)
                             } else {

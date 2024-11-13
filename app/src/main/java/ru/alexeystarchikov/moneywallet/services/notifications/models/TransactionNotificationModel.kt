@@ -14,20 +14,23 @@ import ru.alexeystarchikov.moneywallet.models.TransactionImage
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import java.math.BigDecimal
 
+@Serializable
 data class TransactionNotificationModel(
-        var Id: Uuid = emptyGuid(),
-        var Receiver: Receiver? = null,
-        var Date: LocalDateTime? = null,
-        var Account: Account? = null,
-        var Amount: BigDecimal? = null,
-        var Category: Category? = null,
-        var Project: Project? = null,
-        var Confirmed: Boolean = false,
-        var Number: String? = null,
-        var Memo: String? = null,
-        var Contact: String? = null,
-        var Location: TransactionLocation? = null,
-        var Splits: MutableList<SplitNotificationModel>? = null,
-        var Images: MutableList<TransactionImage>? = null,
-        var Tags: List<String>? = null
+    @Serializable(with = UuidSerializer::class)
+    var Id: Uuid = emptyGuid(),
+    var Receiver: Receiver? = null,
+    var Date: LocalDateTime? = null,
+    var Account: Account? = null,
+    @Serializable(with = BigDecimalSerializer::class)
+    var Amount: BigDecimal? = null,
+    var Category: Category? = null,
+    var Project: Project? = null,
+    var Confirmed: Boolean = false,
+    var Number: String? = null,
+    var Memo: String? = null,
+    var Contact: String? = null,
+    var Location: TransactionLocation? = null,
+    var Splits: MutableList<SplitNotificationModel>? = null,
+    var Images: MutableList<TransactionImage>? = null,
+    var Tags: List<String>? = null
 )

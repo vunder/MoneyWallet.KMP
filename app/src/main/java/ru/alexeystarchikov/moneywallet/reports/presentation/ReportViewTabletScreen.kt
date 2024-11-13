@@ -24,10 +24,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.zip
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
@@ -115,7 +115,7 @@ fun ReportViewTabletScreen(
             },
             supportingPane = {
                 AnimatedPane(modifier = Modifier.safeContentPadding()) {
-                    val vm = hiltViewModel<ReportSettingsViewModel>()
+                    val vm = koinViewModel<ReportSettingsViewModel>()
 
                     LaunchedEffect(Unit) {
                         reportViewModel.configuration.zip(reportViewModel.calculator) { config, calculator ->

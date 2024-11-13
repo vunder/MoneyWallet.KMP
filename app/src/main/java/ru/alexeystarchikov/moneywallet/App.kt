@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.dagger
+package ru.alexeystarchikov.moneywallet
 
 import android.app.Activity
 import android.app.Application
@@ -7,9 +7,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
-import androidx.hilt.work.HiltWorkerFactory
 import androidx.preference.PreferenceManager
-import androidx.work.Configuration
 import com.benasher44.uuid.Uuid
 import com.google.android.material.color.DynamicColors
 import com.microsoft.appcenter.AppCenter
@@ -17,7 +15,6 @@ import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
-import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -30,12 +27,28 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import org.koin.android.ext.koin.androidContext
+import org.koin.android.ext.koin.androidLogger
+import org.koin.androidx.workmanager.koin.workManagerFactory
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
+import org.koin.core.context.startKoin
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
+import ru.alexeystarchikov.moneywallet.accounts.di.accountsModule
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.di.calendarModule
+import ru.alexeystarchikov.moneywallet.di.cloudBackupModule
+import ru.alexeystarchikov.moneywallet.di.databaseModule
+import ru.alexeystarchikov.moneywallet.di.internalInfrastructureModule
+import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
+import ru.alexeystarchikov.moneywallet.di.synchronizationModule
+import ru.alexeystarchikov.moneywallet.di.transactionProcessingModule
+import ru.alexeystarchikov.moneywallet.di.viewModelScopedModule
+import ru.alexeystarchikov.moneywallet.di.viewModelsModule
+import ru.alexeystarchikov.moneywallet.di.workersModule
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
@@ -44,9 +57,14 @@ import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.notifications.initNotifications
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.di.shortcutsPreferencesModule
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.di.syncDiModule
+import ru.alexeystarchikov.moneywallet.preferences.transactions.di.transactionsModule
+import ru.alexeystarchikov.moneywallet.reports.di.reportsModule
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportProcessingRequest
 import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendFailureNotification
@@ -57,17 +75,15 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotific
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.transaction_edit.di.transactionEditModule
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 import java.lang.ref.WeakReference
 import java.util.Date
-import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 
-@HiltAndroidApp
-open class App : Application(),
+class App : Application(), KoinComponent,
     ActivityLifecycleCallbacks,
-    SharedPreferences.OnSharedPreferenceChangeListener,
-    Configuration.Provider {
+    SharedPreferences.OnSharedPreferenceChangeListener {
 
     private var mActivity: WeakReference<Activity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
@@ -79,34 +95,49 @@ open class App : Application(),
     private var job4Changes: Job? = null
     private val mEventsReceiver = EventsReceiver()
 
-    @Inject
-    lateinit var licenseService: LicenseService
+    private val mDatabase: MoneyWalletDatabase by inject()
 
-    @Inject
-    lateinit var workerFactory: HiltWorkerFactory
+    private val  preferenceAccessor: PreferenceAccessor by inject()
 
-    @Inject
-    lateinit var mDatabase: MoneyWalletDatabase
+    private val  appPreferenceAccessor: ApplicationPreferenceAccessor by inject()
 
-    @Inject
-    lateinit var preferenceAccessor: PreferenceAccessor
+    private val  dashboardTotalsStorage: DashboardTotalsStorage by inject()
 
-    @Inject
-    lateinit var appPreferenceAccessor: ApplicationPreferenceAccessor
-
-    @Inject
-    lateinit var dashboardTotalsStorage: DashboardTotalsStorage
-
-    @Inject
-    lateinit var appRate: AppRate
-
-    override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder()
-            .setWorkerFactory(workerFactory)
-            .build()
+//    override fun onKoinStartup(): KoinAppDeclaration = {
+//        androidContext(this@App)
+//        modules(sharedModule, platformModule)
+//    }
 
     override fun onCreate() {
         super.onCreate()
+
+        startKoin {
+            // Log Koin into Android logger
+            androidLogger()
+            // Reference Android context
+            androidContext(this@App)
+
+            workManagerFactory()
+            modules(
+                viewModelsModule,
+                internalInfrastructureModule,
+                mobileServicesModule,
+                synchronizationModule,
+                transactionProcessingModule,
+                databaseModule,
+                cloudBackupModule,
+                calendarModule,
+                viewModelScopedModule,
+                accountsModule,
+                appRateModule,
+                shortcutsPreferencesModule,
+                syncDiModule,
+                transactionsModule,
+                reportsModule,
+                transactionEditModule,
+                workersModule
+            )
+        }
 
         DynamicColors.applyToActivitiesIfAvailable(this)
 
@@ -131,7 +162,7 @@ open class App : Application(),
         registerActivityLifecycleCallbacks(this)
 
         CoroutineScope(Dispatchers.IO).launch {
-            licenseService.init(this@App)
+            getKoin().get<LicenseService>().init(this@App)
         }
 
         // Initializing notifications
@@ -273,7 +304,7 @@ open class App : Application(),
         }
 
     private fun createRateAppReminder() {
-        appRate.monitor()
+        getKoin().inject<AppRate>().value.monitor()
     }
 
     @OptIn(FlowPreview::class)

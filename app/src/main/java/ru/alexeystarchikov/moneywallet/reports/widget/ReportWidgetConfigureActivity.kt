@@ -40,22 +40,20 @@ import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.ComposableActivityBase
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.PieChartRenderInterface
-import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
-@AndroidEntryPoint
 class ReportWidgetConfigureActivity : ComposableActivityBase() {
     private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var glanceId: GlanceId
@@ -86,7 +84,7 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
     @Composable
     override fun ScreenContent() {
-        val viewModel = hiltViewModel<ReportsViewModel>(this)
+        val viewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = this)
 
         var typeName by remember { mutableStateOf("") }
         var config by remember { mutableStateOf<String?>(null) }

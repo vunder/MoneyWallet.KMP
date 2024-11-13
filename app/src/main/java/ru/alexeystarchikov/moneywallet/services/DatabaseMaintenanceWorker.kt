@@ -12,7 +12,6 @@ import android.net.Uri
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
-import androidx.hilt.work.HiltWorker
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.work.BackoffPolicy
 import androidx.work.Data
@@ -24,8 +23,6 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.benasher44.uuid.Uuid
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
@@ -62,10 +59,9 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.random.Random
 
-@HiltWorker
-class DatabaseMaintenanceWorker @AssistedInject constructor(
-    @Assisted context: Context,
-    @Assisted workerParams: WorkerParameters,
+class DatabaseMaintenanceWorker(
+    context: Context,
+    workerParams: WorkerParameters,
     wdb: WorkDatabase,
     private val moneyWalletDatabase: MoneyWalletDatabase,
     private val dashboardStorage: DashboardTotalsStorage

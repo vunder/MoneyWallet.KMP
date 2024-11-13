@@ -24,11 +24,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
@@ -41,7 +41,7 @@ import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 
 @Composable
 fun DatabaseOtherPreferencesContent() {
-    val viewModel = hiltViewModel<DatabasePreferencesViewModel>()
+    val viewModel = koinViewModel<DatabasePreferencesViewModel>()
     val autoRunDatabaseCheck = viewModel.autoRunDatabaseCheck.collectAsState()
     val localContext = LocalContext.current
 

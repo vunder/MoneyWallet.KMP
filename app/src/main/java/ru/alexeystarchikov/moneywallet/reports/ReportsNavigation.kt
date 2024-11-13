@@ -28,7 +28,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -40,10 +39,13 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.window.core.layout.WindowWidthSizeClass
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
+import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.reports.presentation.NewReportDialog
@@ -52,8 +54,6 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewPhoneScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewTabletScreen
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import kotlin.reflect.typeOf
@@ -61,7 +61,7 @@ import kotlin.reflect.typeOf
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     composable<ReportRoutes.ReportsListScreen> { backStackEntry ->
-        val viewModel = hiltViewModel<ReportsViewModel>(backStackEntry)
+        val viewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = backStackEntry)
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -107,7 +107,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     ) { backStackEntry ->
         // Selecting report from widget
         val args = backStackEntry.toRoute<ReportRoutes.ReportScreen>()
-        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(backStackEntry)
+        val reportDetailsViewModel = koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = backStackEntry)
 
         val windowInfo = currentWindowAdaptiveInfo()
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
@@ -127,7 +127,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     null
                 }
             }
-            val reportsViewModel = hiltViewModel<ReportsViewModel>(rootEntry ?: backStackEntry)
+            val reportsViewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = rootEntry ?: backStackEntry)
 
             ReportViewTabletScreen(
                 reportsViewModel = reportsViewModel,
@@ -170,7 +170,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
 
-        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry)
+        val reportDetailsViewModel = koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
 
         backStackEntry.PassViaState<Boolean>("changed") {
             if (it)
@@ -239,7 +239,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
         val args = backStackEntry.toRoute<ReportRoutes.ReportSettingsScreen>()
-        val reportDetailsViewModel = hiltViewModel<ReportDetailsViewModel>(entry)
+        val reportDetailsViewModel = koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
 
         val newReportDialogOpened = remember { mutableStateOf(false) }
 
@@ -286,7 +286,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                         null
                     }
                 }
-                val reportsViewModel = hiltViewModel<ReportsViewModel>(rootEntry ?: backStackEntry)
+                val reportsViewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = rootEntry ?: backStackEntry)
                 val sourceTitle by reportDetailsViewModel.reportTitle.collectAsState()
                 val sourceDescription by reportDetailsViewModel.reportDescription.collectAsState()
 
@@ -303,7 +303,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 )
             }
 
-            val vm = hiltViewModel<ReportSettingsViewModel>()
+            val vm = koinViewModel<ReportSettingsViewModel>()
             LaunchedEffect(Unit) {
                 reportDetailsViewModel.configuration.zip(reportDetailsViewModel.calculator) { config, calculator ->
                     Pair(config, calculator)
