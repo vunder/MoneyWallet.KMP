@@ -345,10 +345,6 @@ class LicenseServiceImpl(
             isFree = false
         )
 
-    init {
-        Log.d("", "foo")
-    }
-
     companion object {
         private val TAG = LicenseService::class.java.simpleName
         private val PREFS_NAME = LicenseService::class.java.simpleName
