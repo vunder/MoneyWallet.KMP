@@ -31,6 +31,7 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.GlanceWidgetTheme
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import java.io.File
 
@@ -67,7 +68,7 @@ class ReportWidget : GlanceAppWidget() {
             val configName = currentState(key = CONFIG_KEY) ?: ""
             Log.d("", "provideContent $id $name")
 
-            GlanceTheme {
+            GlanceWidgetTheme {
                 Log.d("", "GlanceTheme $id")
                 Scaffold(
                     modifier = GlanceModifier.fillMaxSize(),

@@ -34,6 +34,7 @@ import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.GlanceWidgetTheme
 
 class TransactionsWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode
@@ -50,7 +51,7 @@ class TransactionsWidget : GlanceAppWidget() {
             else
                 Json.decodeFromString<List<TransactionUiModel.DataUiModel>>(rawData)
 
-            GlanceTheme {
+            GlanceWidgetTheme {
                 WidgetContent(transactions)
             }
         }

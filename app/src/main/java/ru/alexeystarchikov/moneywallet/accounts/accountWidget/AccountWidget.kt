@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.GlanceWidgetTheme
 import java.math.BigDecimal
 
 
@@ -69,7 +70,7 @@ class AccountWidget : GlanceAppWidget() {
                 null
             val currencyJson = currentState(key = CURRENCY) ?: ""
             val currency = Json.decodeFromString<CurrencyModel>(currencyJson)
-            GlanceTheme {
+            GlanceWidgetTheme {
                 WidgetContent(
                     Account(
                         id = accountId,

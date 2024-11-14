@@ -25,6 +25,7 @@ import androidx.glance.layout.fillMaxWidth
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.domain.AccountModel
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.GlanceWidgetTheme
 
 class AccountsListWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -37,7 +38,7 @@ class AccountsListWidget : GlanceAppWidget() {
 
             val accounts = remember(json) { Json.decodeFromString<List<AccountModel>>(json) }
 
-            GlanceTheme {
+            GlanceWidgetTheme {
                 Scaffold(
                     modifier = GlanceModifier.fillMaxSize()
                 ) {

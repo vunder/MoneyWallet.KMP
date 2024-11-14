@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.glance.GlanceTheme
+import androidx.glance.material3.ColorProviders
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 
 
@@ -149,4 +151,16 @@ fun AppTheme(
         colorScheme = colors,
         content = content
     )
+}
+
+@Composable
+fun GlanceWidgetTheme(content: @Composable () -> Unit) {
+    GlanceTheme(
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
+            GlanceTheme.colors
+        else
+            ColorProviders(light = LightColors, dark = DarkColors)
+    ) {
+        content()
+    }
 }
