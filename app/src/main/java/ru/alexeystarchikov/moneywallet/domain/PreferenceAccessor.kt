@@ -7,18 +7,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 interface PreferenceAccessor {
     val isRussian: Boolean
 
-    // Security
-    var passwordProtection: Boolean
-    val passwordProtectionFlow: Flow<Boolean>
-    var passwordPin: String
-    val passwordPinFlow: Flow<String>
-    var useBiometric: Boolean
-    val useBiometricFlow: Flow<Boolean>
-    var protectQuickInput: Boolean
-    val protectQuickInputFlow: Flow<Boolean>
-    var lockInBackground: Boolean
-    val lockInBackgroundFlow: Flow<Boolean>
-
     // Confirmations
     var exitConfirmation: Boolean
     val exitConfirmationFlow: Flow<Boolean>

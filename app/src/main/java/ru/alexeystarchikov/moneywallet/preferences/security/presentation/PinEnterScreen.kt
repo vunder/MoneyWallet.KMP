@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinInputMode
 fun PinEnterScreen(
     modifier: Modifier = Modifier,
     mode: PinEnterMode,
-    isCorrect: (String) -> Boolean,
+    isCorrect: suspend (String) -> Boolean,
     onEnter: (String) -> Unit,
     useBiometrics: Boolean
 ) {
@@ -106,11 +106,11 @@ fun PinEnterScreen(
                 modifier = modifier,
                 mode = PinInputMode.Enter,
                 onPinInput = {
-                    if (isCorrect(it))
-                        onEnter("xxx")
-                    else {
-                        keyboardController?.hide()
-                        coroutineScope.launch {
+                    coroutineScope.launch {
+                        if (isCorrect(it))
+                            onEnter("xxx")
+                        else {
+                            keyboardController?.hide()
                             snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
                         }
                     }
@@ -139,11 +139,11 @@ fun PinEnterScreen(
                 onPinInput = {
                     keyboardController?.hide()
                     if (!pinAsked) {
-                        if (isCorrect(it)) {
-                            pinMode = PinInputMode.New
-                            pinAsked = true
-                        } else {
-                            coroutineScope.launch {
+                        coroutineScope.launch {
+                            if (isCorrect(it)) {
+                                pinMode = PinInputMode.New
+                                pinAsked = true
+                            } else {
                                 snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
                             }
                         }
@@ -182,11 +182,11 @@ fun PinEnterScreen(
                 modifier = modifier,
                 mode = PinInputMode.Enter,
                 onPinInput = {
-                    if (isCorrect(it)) {
-                        onEnter(it)
-                    } else {
-                        snackbarHostState.currentSnackbarData?.dismiss()
-                        coroutineScope.launch {
+                    coroutineScope.launch {
+                        if (isCorrect(it)) {
+                            onEnter(it)
+                        } else {
+                            snackbarHostState.currentSnackbarData?.dismiss()
                             snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
                         }
                     }

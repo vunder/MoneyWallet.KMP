@@ -25,9 +25,11 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import org.koin.android.ext.android.inject
@@ -88,6 +90,8 @@ class MainActivity : ComposableActivityBase() {
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
 
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
+    private var passwordProtection = false
+    private var lockInBackground = false
 
     private val dashboardStorage: DashboardTotalsStorage by inject()
 
@@ -106,7 +110,6 @@ class MainActivity : ComposableActivityBase() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val crashReportsEventsReceiver = EventsReceiver()
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
-
     private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
 
     @Deprecated("")
@@ -121,7 +124,7 @@ class MainActivity : ComposableActivityBase() {
     }
 
     override fun onSettingContent(savedInstanceState: Bundle?) {
-        PreferencesHelper.fillDefaultValues(applicationContext, database)
+        PreferencesHelper.fillDefaultValues(applicationContext as App, database)
 
         if (!appStoreCheck.checkCurrentStore(this)) {
             AlertDialog.Builder(this)
@@ -247,6 +250,11 @@ class MainActivity : ComposableActivityBase() {
             billingHelper.onNewIntent(intent)
             subscriptionHelper.onNewIntent(intent)
         }
+
+        runBlocking {
+            passwordProtection = securityPreferenceAccessor.passwordProtectionFlow.first()
+            lockInBackground = securityPreferenceAccessor.lockInBackgroundFlow.first()
+        }
     }
 
     @Composable
@@ -264,6 +272,16 @@ class MainActivity : ComposableActivityBase() {
                     cancelExitConfirmation()
                     Log.d("", "main-navigation=${it.destination.route}")
                     screenLogger.pageStart(it.destination.route ?: "", it.destination.route ?: "")
+                }
+            }
+            launch {
+                securityPreferenceAccessor.passwordProtectionFlow.collect {
+                    passwordProtection = it
+                }
+            }
+            launch {
+                securityPreferenceAccessor.lockInBackgroundFlow.collect {
+                    lockInBackground = it
                 }
             }
         }
@@ -337,8 +355,7 @@ class MainActivity : ComposableActivityBase() {
             if (isRoot || !intent.dataString.isNullOrBlank()) {
                 MainNavigation(
                     navController = navController,
-                    usePinProtection = securityPreferenceAccessor.passwordProtection
-                            && (isRoot || securityPreferenceAccessor.lockInBackground),
+                    usePinProtection = passwordProtection && (isRoot || lockInBackground),
                     onGoBack = {
                         if (!navController.navigateUp())
                             onBackPressedDispatcher.onBackPressed()

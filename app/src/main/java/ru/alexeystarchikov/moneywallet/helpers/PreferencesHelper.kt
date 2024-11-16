@@ -15,9 +15,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.xml.sax.InputSource
+import ru.alexeystarchikov.moneywallet.App
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
+import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
@@ -61,11 +63,6 @@ object PreferencesHelper {
     const val DATABASE_AUTO_BACKUP = "auto_backup"
     const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
     const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
-    const val PASSWORD_PIN_VALUE = "password_pin_value"
-    const val PASSWORD_PROTECTION = "password_protection"
-    const val BIOMETRICS_PROTECTION = "security_biometrics"
-    const val PROTECT_QUICK_INPUT = "protect_quick_input"
-    const val LOCK_IN_BACKGROUND = "lock_in_background"
     const val EXPORT_DECIMAL_SEPARATOR = "export_decimal_separator"
     const val EXPORT_GROUP_SEPARATOR = "export_group_separator"
     const val EXPORT_DATE_FORMAT = "export_date_format"
@@ -106,7 +103,7 @@ object PreferencesHelper {
     const val TRANSACTION_FIELDS_ORDER_CONTAINER = "TransactionFieldsOrder"
 
     @SuppressLint("HardwareIds")
-    fun fillDefaultValues(context: Context, database: MoneyWalletDatabase) {
+    fun fillDefaultValues(context: App, database: MoneyWalletDatabase) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (sharedPreferences.getString("shared_data_device_name", null).isNullOrBlank()) {
             sharedPreferences.edit {
@@ -484,7 +481,13 @@ object PreferencesHelper {
             }
         }
 
-        sharedPreferences.edit { putInt(PREFS_VERSION, 20) }
+        if (version < 21) {
+            CoroutineScope(Dispatchers.Default).launch {
+                context.getKoin().get<SecurityPreferenceAccessor>().load()
+            }
+        }
+
+        sharedPreferences.edit { putInt(PREFS_VERSION, 21) }
     }
 
     fun readyToRestore(context: Context) {
@@ -697,26 +700,6 @@ object PreferencesHelper {
                 APPLICATION_PREFIX + "transactiondateformat" -> editor.putString(
                     TRANSACTION_DATE_FORMAT,
                     value
-                )
-
-                APPLICATION_PREFIX + "passwordprotection" -> editor.putBoolean(
-                    PASSWORD_PROTECTION,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "protectquickinput" -> editor.putBoolean(
-                    PROTECT_QUICK_INPUT,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "lockinbackground" -> editor.putBoolean(
-                    LOCK_IN_BACKGROUND,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "biometricsprotection" -> editor.putBoolean(
-                    BIOMETRICS_PROTECTION,
-                    java.lang.Boolean.parseBoolean(value)
                 )
 
                 APPLICATION_PREFIX + "exportdecimalseparator" -> editor.putString(
@@ -1246,26 +1229,6 @@ object PreferencesHelper {
 //        } else {
 //            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
 //        }
-        updateOptionsValue(
-            APPLICATION_PREFIX + "passwordprotection",
-            preferences.getBoolean(PASSWORD_PROTECTION, false),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "biometricsprotection",
-            preferences.getBoolean(BIOMETRICS_PROTECTION, false),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "protectquickinput",
-            preferences.getBoolean(PROTECT_QUICK_INPUT, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "lockinbackground",
-            preferences.getBoolean(LOCK_IN_BACKGROUND, true),
-            dao
-        )
         updateOptionsValue(
             APPLICATION_PREFIX + "viewclosedaccount",
             preferences.getBoolean(SHOW_CLOSED_ACCOUNTS, false),

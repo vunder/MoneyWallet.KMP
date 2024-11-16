@@ -1,99 +1,107 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.decrypt
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.encrypt
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 
 class SecurityPreferenceAccessorImpl(
-    context: Context
-) : SecurityPreferenceAccessor,
-    SharedPreferences.OnSharedPreferenceChangeListener {
-    private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
+    private val context: Context
+) : SecurityPreferenceAccessor {
+    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+        name = SECURITY_PREFS_NAME,
+    )
 
-    private val _passwordProtectionFlow = MutableStateFlow(0)
-    private val _passwordPinFlow = MutableStateFlow(0)
-    private val _useBiometricFlow = MutableStateFlow(0)
-    private val _protectQuickInputFlow = MutableStateFlow(0)
-    private val _lockInBackgroundFlow = MutableStateFlow(0)
-
-    override var passwordProtection: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.PASSWORD_PROTECTION, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.PASSWORD_PROTECTION, value)
-                if (!value)
-                    remove(PreferencesHelper.PASSWORD_PIN_VALUE)
-            }
+    override suspend fun load() {
+        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+        context.dataStore.edit {
+            if (preferences.contains(PASSWORD_PROTECTION.name))
+                it[PASSWORD_PROTECTION] = preferences.getBoolean(PASSWORD_PROTECTION.name, false)
+            if (preferences.contains(PASSWORD_PIN_VALUE.name))
+                it[PASSWORD_PIN_VALUE] = preferences.getString(PASSWORD_PIN_VALUE.name, "") ?: ""
+            if (preferences.contains(BIOMETRICS_PROTECTION.name))
+                it[BIOMETRICS_PROTECTION] =
+                    preferences.getBoolean(BIOMETRICS_PROTECTION.name, false)
+            if (preferences.contains(PROTECT_QUICK_INPUT.name))
+                it[PROTECT_QUICK_INPUT] = preferences.getBoolean(PROTECT_QUICK_INPUT.name, true)
+            if (preferences.contains(LOCK_IN_BACKGROUND.name))
+                it[LOCK_IN_BACKGROUND] = preferences.getBoolean(LOCK_IN_BACKGROUND.name, true)
         }
-    override val passwordProtectionFlow: Flow<Boolean>
-        get() = _passwordProtectionFlow.map { passwordProtection }
-
-    override var passwordPin: String
-        get() = _preferences.getString(PreferencesHelper.PASSWORD_PIN_VALUE, "")?.decrypt() ?: ""
-        set(value) {
-            _preferences.edit {
-                if (value.isBlank())
-                    remove(PreferencesHelper.PASSWORD_PIN_VALUE)
-                else
-                    putString(PreferencesHelper.PASSWORD_PIN_VALUE, value.encrypt())
-            }
-        }
-    override val passwordPinFlow: Flow<String>
-        get() = _passwordPinFlow.map { passwordPin }
-
-    override var useBiometric: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.BIOMETRICS_PROTECTION, value)
-            }
-        }
-    override val useBiometricFlow: Flow<Boolean>
-        get() = _useBiometricFlow.map { useBiometric }
-
-    override var protectQuickInput: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.PROTECT_QUICK_INPUT, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.PROTECT_QUICK_INPUT, value)
-            }
-        }
-    override val protectQuickInputFlow: Flow<Boolean>
-        get() = _protectQuickInputFlow.map { protectQuickInput }
-
-    override var lockInBackground: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.LOCK_IN_BACKGROUND, value)
-            }
-        }
-    override val lockInBackgroundFlow: Flow<Boolean>
-        get() = _lockInBackgroundFlow.map { lockInBackground }
-
-    init {
-        _preferences.registerOnSharedPreferenceChangeListener(this)
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (sharedPreferences == null || key == null)
-            return
-
-        when (key) {
-            PreferencesHelper.PASSWORD_PROTECTION -> _passwordProtectionFlow.update { it + 1 }
-            PreferencesHelper.PASSWORD_PIN_VALUE -> _passwordPinFlow.update { it + 1 }
-            PreferencesHelper.BIOMETRICS_PROTECTION -> _useBiometricFlow.update { it + 1 }
-            PreferencesHelper.PROTECT_QUICK_INPUT -> _protectQuickInputFlow.update { it + 1 }
-            PreferencesHelper.LOCK_IN_BACKGROUND -> _lockInBackgroundFlow.update { it + 1 }
+    override suspend fun setPasswordProtection(value: Boolean) {
+        context.dataStore.edit {
+            it[PASSWORD_PROTECTION] = value
+            if (!value)
+                it.remove(PASSWORD_PIN_VALUE)
         }
+    }
+
+    override val passwordProtectionFlow: Flow<Boolean> =
+        context.dataStore.data
+            .map { it[PASSWORD_PROTECTION] ?: false }
+
+    override suspend fun setPasswordPin(value: String) {
+        context.dataStore.edit {
+            if (value.isBlank()) {
+                it.remove(PASSWORD_PIN_VALUE)
+                it[PASSWORD_PROTECTION] = false
+            } else {
+                it[PASSWORD_PIN_VALUE] = value.encrypt()
+            }
+        }
+    }
+
+    override val passwordPinFlow: Flow<String> =
+        context.dataStore.data
+            .map { it[PASSWORD_PIN_VALUE]?.decrypt() ?: "" }
+
+    override suspend fun setUseBiometric(value: Boolean) {
+        context.dataStore.edit {
+            it[BIOMETRICS_PROTECTION] = value
+        }
+    }
+
+    override val useBiometricFlow: Flow<Boolean> =
+        context.dataStore.data
+            .map { it[BIOMETRICS_PROTECTION] ?: false }
+
+    override suspend fun setProtectQuickInput(value: Boolean) {
+        context.dataStore.edit {
+            it[PROTECT_QUICK_INPUT] = value
+        }
+    }
+
+    override val protectQuickInputFlow: Flow<Boolean> =
+        context.dataStore.data
+            .map { it[PROTECT_QUICK_INPUT] ?: true }
+
+    override suspend fun setLockInBackground(value: Boolean) {
+        context.dataStore.edit {
+            it[LOCK_IN_BACKGROUND] = value
+        }
+    }
+
+    override val lockInBackgroundFlow: Flow<Boolean> =
+        context.dataStore.data
+            .map { it[LOCK_IN_BACKGROUND] ?: true }
+
+    private companion object {
+        private val PASSWORD_PIN_VALUE = stringPreferencesKey("password_pin_value")
+        private val PASSWORD_PROTECTION = booleanPreferencesKey("password_protection")
+        private val BIOMETRICS_PROTECTION = booleanPreferencesKey("security_biometrics")
+        private val PROTECT_QUICK_INPUT = booleanPreferencesKey("protect_quick_input")
+        private val LOCK_IN_BACKGROUND = booleanPreferencesKey("lock_in_background")
+
+        private const val SECURITY_PREFS_NAME = "SecurityPreferences"
     }
 }
