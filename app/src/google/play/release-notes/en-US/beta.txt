@@ -1,1 +1,2 @@
+Fixed scheduled transaction tags while "Edit and Execute" operation
 Improved app stability in some cases
