@@ -8,11 +8,11 @@ import android.os.Build
 import androidx.core.app.NotificationManagerCompat
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 
 class ActionReceiver : BroadcastReceiver(), KoinComponent {
-    private val preferenceAccessor: PreferenceAccessor by inject()
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
 
     override fun onReceive(context: Context?, intent: Intent?) {
         if (intent?.extras?.containsKey(SignInHandlerActivity.NOTIFICATION_ID) == true) {
@@ -79,7 +79,7 @@ class ActionReceiver : BroadcastReceiver(), KoinComponent {
                     ?: false,
                 forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) ?: "",
                 wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
-                        && preferenceAccessor.autoSyncWifiOnly
+                        && syncPreferenceAccessor.autoSyncWifiOnly
             )
             intent?.removeExtra(SignInHandlerActivity.SCHEDULE_SYNC)
         }

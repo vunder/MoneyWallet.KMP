@@ -15,34 +15,6 @@ interface PreferenceAccessor {
     var confirmChangesCancellation: Boolean
     val confirmChangesCancellationFlow: Flow<Boolean>
 
-    // Database
-    var autoBackup: Boolean
-    val autoBackupFlow: Flow<Boolean>
-    var autoBackupPeriod: String
-    val autoBackupPeriodFlow: Flow<String>
-    var autoBackupAuthProvider: AuthProvider
-    val autoBackupAuthProviderFlow: Flow<AuthProvider>
-    var autoRunDatabaseCheck: Boolean
-    val autoRunDatabaseCheckFlow: Flow<Boolean>
-    var resetDatabaseSettings: String?
-    val resetDatabaseSettingsFlow: Flow<String?>
-
-    // Sync
-    var authProvider: AuthProvider
-    val authProviderFlow: Flow<AuthProvider>
-    var syncEnabled: Boolean
-    val syncEnabledFlow: Flow<Boolean>
-    var autoSyncEnabled: Boolean
-    val autoSyncEnabledFlow: Flow<Boolean>
-    var autoSyncPeriod: SyncPeriod
-    val autoSyncPeriodFlow: Flow<SyncPeriod>
-    var autoSyncWifiOnly: Boolean
-    val autoSyncWifiOnlyFlow: Flow<Boolean>
-    var syncShowResults: Boolean
-    val syncShowResultsFlow: Flow<Boolean>
-    var showSyncNotificationsWithResultsOnly: Boolean
-    val showSyncNotificationsWithResultsOnlyFlow: Flow<Boolean>
-
     val proVersionStatus: PurchaseStatus
     val proVersionStatusFlow: Flow<PurchaseStatus>
     val isProVersion: Boolean

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SynchronizationWorkerConfigurator
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -21,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 class SynchronizationPreferencesViewModelUnitTest {
     lateinit var prefsAccessor: PreferenceAccessor
     lateinit var appPrefsAccessor: ApplicationPreferenceAccessor
+    lateinit var syncPrefsAccessor: SynchronizationPreferenceAccessor
     lateinit var wdb: WorkDatabase
     lateinit var authWrapper: AuthLayerWrapper
     lateinit var licenseService: LicenseService
@@ -41,6 +43,7 @@ class SynchronizationPreferencesViewModelUnitTest {
     fun setup() {
         prefsAccessor = mockk<PreferenceAccessor>()
         appPrefsAccessor = mockk<ApplicationPreferenceAccessor>()
+        syncPrefsAccessor = mockk<SynchronizationPreferenceAccessor>()
         wdb = mockk<WorkDatabase>()
         authWrapper = mockk<AuthLayerWrapper>()
         licenseService = mockk<LicenseService>()
@@ -49,6 +52,7 @@ class SynchronizationPreferencesViewModelUnitTest {
         sut = SynchronizationPreferencesViewModel(
             prefsAccessor,
             appPrefsAccessor,
+            syncPrefsAccessor,
             wdb,
             authWrapper,
             licenseService,

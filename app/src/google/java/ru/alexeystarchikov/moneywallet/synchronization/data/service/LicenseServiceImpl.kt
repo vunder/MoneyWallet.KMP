@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
@@ -47,7 +47,7 @@ import java.util.Locale
 class LicenseServiceImpl(
     private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: SynchronizationPreferenceAccessor
 ) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = PREFS_NAME,

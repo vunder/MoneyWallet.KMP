@@ -33,7 +33,8 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -57,7 +58,8 @@ enum class DaysEnum(val days: Int) {
 }
 
 class DatabasePreferencesViewModel(
-    private val preferenceAccessor: PreferenceAccessor,
+    private val dbPreferenceAccessor: DatabasePreferenceAccessor,
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     @Named("GenericCloudStorageAuthenticator") private val authenticator: AuthLayerWrapper,
     val database: MoneyWalletDatabase,
@@ -68,23 +70,22 @@ class DatabasePreferencesViewModel(
 
     val hasAccounts = database.accountDao.hasItems()
 
-    val autoBackup
-        get() = preferenceAccessor.autoBackupFlow.stateIn(
+    val autoBackup = dbPreferenceAccessor.autoBackupFlow.stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            preferenceAccessor.autoBackup
+            dbPreferenceAccessor.autoBackup
         )
 
     fun setAutoBackup(value: Boolean) {
-        preferenceAccessor.autoBackup = value
+        dbPreferenceAccessor.autoBackup = value
     }
 
     val authProvider
-        get() = preferenceAccessor.autoBackupAuthProviderFlow
+        get() = dbPreferenceAccessor.autoBackupAuthProviderFlow
             .stateIn(
                 viewModelScope,
                 SharingStarted.Lazily,
-                preferenceAccessor.autoBackupAuthProvider
+                dbPreferenceAccessor.autoBackupAuthProvider
             )
     val signedIn = authenticator.state
         .onEach {
@@ -93,20 +94,20 @@ class DatabasePreferencesViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     fun setAuthProvider(value: AuthProvider) {
-        preferenceAccessor.autoBackupAuthProvider = value
+        dbPreferenceAccessor.autoBackupAuthProvider = value
     }
 
     val autoBackupPeriod
-        get() = preferenceAccessor.autoBackupPeriodFlow
+        get() = dbPreferenceAccessor.autoBackupPeriodFlow
             .map { DaysEnum.valueOf(it) }
             .stateIn(
                 viewModelScope,
                 SharingStarted.Lazily,
-                DaysEnum.valueOf(preferenceAccessor.autoBackupPeriod)
+                DaysEnum.valueOf(dbPreferenceAccessor.autoBackupPeriod)
             )
 
     fun setAutoBackupPeriod(value: DaysEnum) {
-        preferenceAccessor.autoBackupPeriod = value.name
+        dbPreferenceAccessor.autoBackupPeriod = value.name
     }
 
     val lastFinishedWorkFlow = workDb.workDao.lastTaskWork(BackupWorker::class.java.name)
@@ -139,14 +140,14 @@ class DatabasePreferencesViewModel(
     }
 
     val autoRunDatabaseCheck
-        get() = preferenceAccessor.autoRunDatabaseCheckFlow.stateIn(
+        get() = dbPreferenceAccessor.autoRunDatabaseCheckFlow.stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            preferenceAccessor.autoRunDatabaseCheck
+            dbPreferenceAccessor.autoRunDatabaseCheck
         )
 
     fun setAutoRunDatabaseCheck(value: Boolean) {
-        preferenceAccessor.autoRunDatabaseCheck = value
+        dbPreferenceAccessor.autoRunDatabaseCheck = value
     }
 
     fun restoreDatabase(context: Context, path: String): Boolean {
@@ -158,8 +159,8 @@ class DatabasePreferencesViewModel(
     }
 
     private fun doDatabaseRestore(context: Context, path: String) {
-        preferenceAccessor.autoSyncEnabled = false
-        preferenceAccessor.syncEnabled = false
+        syncPreferenceAccessor.autoSyncEnabled = false
+        syncPreferenceAccessor.syncEnabled = false
         database.close()
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("moneywallet.sqlite"))
         context.getDatabasePath(path)
@@ -205,14 +206,14 @@ class DatabasePreferencesViewModel(
     fun shrinkDatabase() = database.openHelper.writableDatabase.execSQL("VACUUM;")
 
     var resetSettings
-        get() = preferenceAccessor.resetDatabaseSettings
+        get() = dbPreferenceAccessor.resetDatabaseSettings
         set(value) {
-            preferenceAccessor.resetDatabaseSettings = value
+            dbPreferenceAccessor.resetDatabaseSettings = value
         }
 
     fun resetDatabase(helper: DatabaseResetHelper, context: Context) {
-        preferenceAccessor.autoSyncEnabled = false
-        preferenceAccessor.syncEnabled = false
+        syncPreferenceAccessor.autoSyncEnabled = false
+        syncPreferenceAccessor.syncEnabled = false
 
         if (helper.allData) {
             database.close()

@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.di.viewModelsModule
 import ru.alexeystarchikov.moneywallet.di.workersModule
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
@@ -98,8 +99,8 @@ class App : Application(), KoinComponent,
     private val mDatabase: MoneyWalletDatabase by inject()
 
     private val  preferenceAccessor: PreferenceAccessor by inject()
-
     private val  appPreferenceAccessor: ApplicationPreferenceAccessor by inject()
+    private val  syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
 
     private val  dashboardTotalsStorage: DashboardTotalsStorage by inject()
 
@@ -309,7 +310,7 @@ class App : Application(), KoinComponent,
 
     @OptIn(FlowPreview::class)
     private fun subscribe() {
-        if (preferenceAccessor.autoSyncEnabled)
+        if (syncPreferenceAccessor.autoSyncEnabled)
             job4Sync = CoroutineScope(Dispatchers.IO).launch {
                 mSyncFlow
                     .debounce(10.seconds)
@@ -392,13 +393,13 @@ class App : Application(), KoinComponent,
     }
 
     private fun onTransactionNotification() {
-        if (preferenceAccessor.syncEnabled && preferenceAccessor.autoSyncEnabled) {
+        if (syncPreferenceAccessor.syncEnabled && syncPreferenceAccessor.autoSyncEnabled) {
             // Do not keep sync notification
             SynchronizationWorker.launchOnce(
                 this,
                 forceHideNotification = true,
                 autoLaunch = true,
-                wifiOnly = preferenceAccessor.autoSyncWifiOnly
+                wifiOnly = syncPreferenceAccessor.autoSyncWifiOnly
             )
         }
     }

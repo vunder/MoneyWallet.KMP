@@ -14,8 +14,7 @@ import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -25,7 +24,7 @@ class SignInHandlerActivity : AppCompatActivity() {
     private val authWrapper: AuthLayerWrapper by inject(named("GenericSync"))
     private val backupAuthenticator: AuthLayerWrapper by inject(named("GenericCloudStorageAuthenticator"))
     private val cloudStorageFactory: CloudStorageFactory by inject()
-    private val preferenceAccessor: PreferenceAccessor by inject()
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,7 +56,7 @@ class SignInHandlerActivity : AppCompatActivity() {
                             forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE)
                                 ?: "",
                             wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
-                                    && preferenceAccessor.autoSyncWifiOnly
+                                    && syncPreferenceAccessor.autoSyncWifiOnly
                         )
                     }
                 BACKUP ->

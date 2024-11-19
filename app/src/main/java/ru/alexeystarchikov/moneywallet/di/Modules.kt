@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.application.ScreenLoggerImpl
 import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.SystemContactsProviderImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
@@ -59,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
@@ -136,6 +138,7 @@ val internalInfrastructureModule = module {
     singleOf(::ScreenLoggerImpl).bind<ScreenLogger>()
     singleOf(::PreferenceAccessorImpl).bind<PreferenceAccessor>()
     singleOf(::ApplicationPreferenceAccessorImpl).bind<ApplicationPreferenceAccessor>()
+    singleOf(::SynchronizationPreferenceAccessorImpl).bind<SynchronizationPreferenceAccessor>()
     singleOf(::TransactionPreferenceAccessorImpl).bind<TransactionPreferenceAccessor>()
     singleOf(::SecurityPreferenceAccessorImpl).bind<SecurityPreferenceAccessor>()
     singleOf(::AppTracerImpl).bind<AppTracer>()
@@ -238,7 +241,7 @@ val viewModelScopedModule = module {
 }
 
 val viewModelsModule = module {
-    viewModel { MainViewModel(get(), get(named("GenericSync")), get(), get()) }
+    viewModel { MainViewModel(get(), get(), get(named("GenericSync")), get(), get()) }
     viewModelOf(::ScanQrCodeViewModel)
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)
@@ -281,6 +284,7 @@ val viewModelsModule = module {
             get(),
             get(),
             get(),
+            get(),
             get(named("GenericSync")),
             get(),
             get(),
@@ -299,6 +303,7 @@ val viewModelsModule = module {
     viewModelOf(::TransactionsPreferencesViewModel)
     viewModel {
         DatabasePreferencesViewModel(
+            get(),
             get(),
             get(),
             get(named("GenericCloudStorageAuthenticator")),

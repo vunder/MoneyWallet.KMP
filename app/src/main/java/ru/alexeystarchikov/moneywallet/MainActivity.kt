@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -86,9 +87,8 @@ class MainActivity : ComposableActivityBase() {
     private val appStoreCheck: AppStoreCheck by inject()
 
     private val preferenceAccessor: PreferenceAccessor by inject()
-
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
-
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
     private var passwordProtection = false
     private var lockInBackground = false
@@ -204,7 +204,7 @@ class MainActivity : ComposableActivityBase() {
             subscriptionHelper.onNewIntent(intent)
         }
 
-        if (preferenceAccessor.syncEnabled) {
+        if (syncPreferenceAccessor.syncEnabled) {
             authWrapper.initialize(this, false)
         }
 

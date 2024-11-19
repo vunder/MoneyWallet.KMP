@@ -12,8 +12,6 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -32,22 +30,6 @@ class PreferenceAccessorImpl(
     private val _scheduledTransactionExecutionFlow = MutableStateFlow(0)
     private val _confirmChangesCancellationFlow = MutableStateFlow(0)
 
-    // Database
-    private val _autoBackupFlow = MutableStateFlow(0)
-    private val _autoBackupPeriodFlow = MutableStateFlow(0)
-    private val _autoBackupAuthProviderFlow = MutableStateFlow(0)
-    private val _autoRunDatabaseCheckFlow = MutableStateFlow(0)
-    private val _resetDatabaseSettingsFlow = MutableStateFlow(0)
-
-    // Sync
-    private val _authProviderFlow = MutableStateFlow(0)
-    private val _syncEnabledFlow = MutableStateFlow(0)
-    private val _autoSyncEnabledFlow = MutableStateFlow(0)
-    private val _autoSyncPeriodFlow = MutableStateFlow(0)
-    private val _autoSyncWifiOnlyFlow = MutableStateFlow(0)
-    private val _syncShowResultsFlow = MutableStateFlow(0)
-    private val _showSyncNotificationsWithResultsOnlyFlow = MutableStateFlow(0)
-
     // Analytics
     private val _crashReportsFlow = MutableStateFlow(0)
     private val _autoSendCrashReportsFlow = MutableStateFlow(0)
@@ -57,85 +39,6 @@ class PreferenceAccessorImpl(
 
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
-
-    override var authProvider: AuthProvider
-        get() = AuthProvider.valueOf(
-            _preferences.getString(PreferencesHelper.AUTH_PROVIDER, null)
-                ?: AuthProvider.Microsoft.name
-        )
-        set(value) {
-            _preferences.edit {
-                putString(PreferencesHelper.AUTH_PROVIDER, value.name)
-            }
-        }
-
-    override val authProviderFlow: Flow<AuthProvider>
-        get() = _authProviderFlow.map { authProvider }
-
-    override var syncEnabled: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SYNC_ENABLED, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.SYNC_ENABLED, value)
-            }
-        }
-    override val syncEnabledFlow: Flow<Boolean>
-        get() = _syncEnabledFlow.map { syncEnabled }
-
-    override var autoSyncEnabled: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.AUTO_SYNC, value)
-            }
-        }
-    override val autoSyncEnabledFlow: Flow<Boolean>
-        get() = _autoSyncEnabledFlow.map { autoSyncEnabled }
-
-    override var autoSyncPeriod: SyncPeriod
-        get() = SyncPeriod.entries.first {
-            it.value == _preferences.getInt(
-                PreferencesHelper.AUTO_SYNC_PERIOD,
-                0
-            )
-        }
-        set(value) {
-            _preferences.edit {
-                putInt(PreferencesHelper.AUTO_SYNC_PERIOD, value.value)
-            }
-        }
-    override val autoSyncPeriodFlow: Flow<SyncPeriod>
-        get() = _autoSyncPeriodFlow.map { autoSyncPeriod }
-
-    override var autoSyncWifiOnly: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.AUTO_SYNC_WIFI_ONLY, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.AUTO_SYNC_WIFI_ONLY, value)
-            }
-        }
-    override val autoSyncWifiOnlyFlow: Flow<Boolean>
-        get() = _autoSyncWifiOnlyFlow.map { autoSyncWifiOnly }
-
-    override var syncShowResults: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SYNC_SHOW_RESULTS, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.SYNC_SHOW_RESULTS, value)
-            }
-        }
-    override val syncShowResultsFlow: Flow<Boolean>
-        get() = _syncShowResultsFlow.map { syncShowResults }
-
-    override var showSyncNotificationsWithResultsOnly: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SYNC_SHOW_WITH_RESULTS_ONLY, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.SYNC_SHOW_WITH_RESULTS_ONLY, value)
-            }
-        }
-    override val showSyncNotificationsWithResultsOnlyFlow: Flow<Boolean>
-        get() = _showSyncNotificationsWithResultsOnlyFlow.map { showSyncNotificationsWithResultsOnly }
 
     override var exitConfirmation: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.APP_EXIT_CONFIRMATION, true)
@@ -169,64 +72,6 @@ class PreferenceAccessorImpl(
         }
     override val confirmChangesCancellationFlow: Flow<Boolean>
         get() = _confirmChangesCancellationFlow.map { confirmChangesCancellation }
-
-    override var autoBackup: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, value)
-            }
-        }
-    override val autoBackupFlow: Flow<Boolean>
-        get() = _autoBackupFlow.map { autoBackup }
-
-    override var autoBackupPeriod: String
-        get() = _preferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
-            ?: "3days"
-        set(value) {
-            _preferences.edit {
-                putString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, value)
-            }
-        }
-    override val autoBackupPeriodFlow: Flow<String>
-        get() = _autoBackupPeriodFlow.map { autoBackupPeriod }
-
-    override var autoBackupAuthProvider: AuthProvider
-        get() = AuthProvider.valueOf(
-            _preferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_AUTH_PROVIDER, null)
-                ?: AuthProvider.Microsoft.name
-        )
-        set(value) {
-            _preferences.edit {
-                putString(PreferencesHelper.DATABASE_AUTO_BACKUP_AUTH_PROVIDER, value.name)
-            }
-        }
-
-    override val autoBackupAuthProviderFlow: Flow<AuthProvider>
-        get() = _autoBackupAuthProviderFlow.map { autoBackupAuthProvider }
-
-    override var autoRunDatabaseCheck: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.AUTORUN_DATABASE_CHECK, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.AUTORUN_DATABASE_CHECK, value)
-            }
-        }
-    override val autoRunDatabaseCheckFlow: Flow<Boolean>
-        get() = _autoRunDatabaseCheckFlow.map { autoRunDatabaseCheck }
-
-    override var resetDatabaseSettings: String?
-        get() = _preferences.getString(PreferencesHelper.RESET_DATABASE_SETTINGS, null)
-        set(value) {
-            _preferences.edit {
-                if (value.isNullOrBlank())
-                    remove(PreferencesHelper.RESET_DATABASE_SETTINGS)
-                else
-                    putString(PreferencesHelper.RESET_DATABASE_SETTINGS, value)
-            }
-        }
-    override val resetDatabaseSettingsFlow: Flow<String?>
-        get() = _resetDatabaseSettingsFlow.map { resetDatabaseSettings }
 
     override var crashReports: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.CRASH_REPORTS_ENABLED, true)
@@ -356,20 +201,8 @@ class PreferenceAccessorImpl(
 
         when (key) {
             PreferencesHelper.APP_EXIT_CONFIRMATION -> _exitConfirmationFlow.update { it + 1 }
-            PreferencesHelper.AUTH_PROVIDER -> _authProviderFlow.update { it + 1 }
-            PreferencesHelper.SYNC_ENABLED -> _syncEnabledFlow.update { it + 1 }
-            PreferencesHelper.AUTO_SYNC -> _autoSyncEnabledFlow.update { it + 1 }
-            PreferencesHelper.AUTO_SYNC_PERIOD -> _autoSyncPeriodFlow.update { it + 1 }
-            PreferencesHelper.AUTO_SYNC_WIFI_ONLY -> _autoSyncWifiOnlyFlow.update { it + 1 }
-            PreferencesHelper.SYNC_SHOW_RESULTS -> _syncShowResultsFlow.update { it + 1 }
-            PreferencesHelper.SYNC_SHOW_WITH_RESULTS_ONLY -> _showSyncNotificationsWithResultsOnlyFlow.update { it + 1 }
             PreferencesHelper.SCHEDULE_EXECUTION_CONFIRMATION -> _scheduledTransactionExecutionFlow.update { it + 1 }
             PreferencesHelper.TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION -> _confirmChangesCancellationFlow.update { it + 1 }
-            PreferencesHelper.DATABASE_AUTO_BACKUP -> _autoBackupFlow.update { it + 1 }
-            PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> _autoBackupPeriodFlow.update { it + 1 }
-            PreferencesHelper.DATABASE_AUTO_BACKUP_AUTH_PROVIDER -> _autoBackupAuthProviderFlow.update { it + 1 }
-            PreferencesHelper.AUTORUN_DATABASE_CHECK -> _autoRunDatabaseCheckFlow.update { it + 1 }
-            PreferencesHelper.RESET_DATABASE_SETTINGS -> _resetDatabaseSettingsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_ENABLED -> _crashReportsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_AUTO_SEND -> _autoSendCrashReportsFlow.update { it + 1 }
             PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }
