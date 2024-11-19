@@ -515,6 +515,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
                     SplitUiModel(id = Uuid.randomUUID(), amount = Amount.Unknown)
                 )
             }
+            every { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
         }
 
         @Test
