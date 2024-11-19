@@ -828,6 +828,7 @@ ${item.name}"""
                         savedStateHandle["project"] = null
                         savedStateHandle["category"] = null
                     }
+                    savedStateHandle["tags"] = database.tagDao.getScheduledTags(id)
                 }
         }
 

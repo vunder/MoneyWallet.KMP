@@ -490,8 +490,11 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
     @Nested
     inner class EditAndExecute {
+        lateinit var id: Uuid
+
         @BeforeEach
         fun setup() {
+            id = Uuid.randomUUID()
             every {
                 memoProcessorMock.processTemplates(
                     any<String>(),
@@ -516,7 +519,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `should set transfer account and amount from the other transaction`() {
-            val id = Uuid.randomUUID()
             val otherId = Uuid.randomUUID()
             val otherAccountId = Uuid.randomUUID()
             coEvery { scheduledTransactionDaoMock.getItem(id) } returns ScheduledTransaction(
@@ -535,7 +537,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `should process memo with nextPayDate`() {
-            val id = Uuid.randomUUID()
             val transaction = ScheduledTransaction(
                 nextPayDate = LocalDateTime(2024, 5, 2, 15, 45, 12),
                 memo = "foo"
@@ -549,7 +550,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `should process splits memo with nextPayDate`() {
-            val id = Uuid.randomUUID()
             val transaction = ScheduledTransaction(
                 nextPayDate = LocalDateTime(2024, 5, 2, 15, 45, 12),
                 memo = "foo"
@@ -566,6 +566,16 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             verify(exactly = 3) {
                 memoProcessorMock.processTemplates("s", transaction.nextPayDate)
             }
+        }
+
+        @Test
+        fun `should have tags from scheduled transaction`() = runTest {
+            coEvery { scheduledTransactionDaoMock.getItem(id) } returns ScheduledTransaction()
+            every { tagDaoMock.getScheduledTags(id) } returns listOf("t1", "t3")
+
+            sut.editAndExecuteSchedule(id)
+
+            Assertions.assertArrayEquals(arrayOf("t1", "t3"), sut.tags.first().toTypedArray())
         }
     }
 
