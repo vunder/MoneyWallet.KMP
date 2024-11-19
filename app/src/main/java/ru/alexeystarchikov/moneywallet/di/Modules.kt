@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.di
 import kotlinx.serialization.ExperimentalSerializationApi
 import org.koin.androidx.workmanager.dsl.worker
 import org.koin.androidx.workmanager.dsl.workerOf
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
@@ -225,7 +226,7 @@ val cloudBackupModule = module {
 }
 
 val calendarModule = module {
-    singleOf(::CalendarUseCases).bind<CalendarUseCases>()
+    factoryOf(::CalendarUseCases).bind<CalendarUseCases>()
 }
 
 val viewModelScopedModule = module {
