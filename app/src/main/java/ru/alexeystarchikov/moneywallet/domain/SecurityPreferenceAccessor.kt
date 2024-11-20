@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
 
-interface SecurityPreferenceAccessor : SharedPreferenceLoader {
+interface SecurityPreferenceAccessor {
     suspend fun setPasswordProtection(value: Boolean)
     val passwordProtectionFlow: Flow<Boolean>
     suspend fun setPasswordPin(value: String)

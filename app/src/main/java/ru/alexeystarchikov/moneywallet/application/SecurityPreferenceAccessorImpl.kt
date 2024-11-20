@@ -7,7 +7,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.decrypt
@@ -20,23 +19,6 @@ class SecurityPreferenceAccessorImpl(
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = SECURITY_PREFS_NAME,
     )
-
-    override suspend fun load() {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        context.dataStore.edit {
-            if (preferences.contains(PASSWORD_PROTECTION.name))
-                it[PASSWORD_PROTECTION] = preferences.getBoolean(PASSWORD_PROTECTION.name, false)
-            if (preferences.contains(PASSWORD_PIN_VALUE.name))
-                it[PASSWORD_PIN_VALUE] = preferences.getString(PASSWORD_PIN_VALUE.name, "") ?: ""
-            if (preferences.contains(BIOMETRICS_PROTECTION.name))
-                it[BIOMETRICS_PROTECTION] =
-                    preferences.getBoolean(BIOMETRICS_PROTECTION.name, false)
-            if (preferences.contains(PROTECT_QUICK_INPUT.name))
-                it[PROTECT_QUICK_INPUT] = preferences.getBoolean(PROTECT_QUICK_INPUT.name, true)
-            if (preferences.contains(LOCK_IN_BACKGROUND.name))
-                it[LOCK_IN_BACKGROUND] = preferences.getBoolean(LOCK_IN_BACKGROUND.name, true)
-        }
-    }
 
     override suspend fun setPasswordProtection(value: Boolean) {
         context.dataStore.edit {
@@ -102,6 +84,6 @@ class SecurityPreferenceAccessorImpl(
         private val PROTECT_QUICK_INPUT = booleanPreferencesKey("protect_quick_input")
         private val LOCK_IN_BACKGROUND = booleanPreferencesKey("lock_in_background")
 
-        private const val SECURITY_PREFS_NAME = "SecurityPreferences"
+        private const val SECURITY_PREFS_NAME = "SecurityPreferences.db"
     }
 }

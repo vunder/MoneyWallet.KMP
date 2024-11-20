@@ -7,6 +7,11 @@ import android.content.SharedPreferences
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.benasher44.uuid.Uuid
@@ -14,12 +19,12 @@ import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import okio.Path.Companion.toPath
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.App
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
-import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
@@ -72,13 +77,6 @@ object PreferencesHelper {
     const val FNS_LK_PASSWORD = "fns_lk_password"
     const val TRANSACTION_AUTO_FILL = "transaction_auto_fill"
     const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
-    const val AUTH_PROVIDER = "auth_provider"
-    const val SYNC_ENABLED = "sync_enabled"
-    const val AUTO_SYNC = "auto_sync"
-    const val AUTO_SYNC_PERIOD = "auto_sync_period"
-    const val AUTO_SYNC_WIFI_ONLY = "auto_sync_wifi_only"
-    const val SYNC_SHOW_RESULTS = "sync_show_results"
-    const val SYNC_SHOW_WITH_RESULTS_ONLY = "sync_show_notifications_with_results_only"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
@@ -404,10 +402,10 @@ object PreferencesHelper {
             }
         }
         if (version < 17) {
-            if (sharedPreferences.contains(AUTO_SYNC_PERIOD)) {
-                val value = sharedPreferences.getString(AUTO_SYNC_PERIOD, "0")?.toIntOrNull() ?: 0
+            if (sharedPreferences.contains("auto_sync_period")) {
+                val value = sharedPreferences.getString("auto_sync_period", "0")?.toIntOrNull() ?: 0
                 sharedPreferences.edit {
-                    putInt(AUTO_SYNC_PERIOD, value)
+                    putInt("auto_sync_period", value)
                 }
             }
         }
@@ -483,7 +481,52 @@ object PreferencesHelper {
 
         if (version < 21) {
             CoroutineScope(Dispatchers.Default).launch {
-                context.getKoin().get<SecurityPreferenceAccessor>().load()
+                context.getKoin().apply {
+                    PreferenceDataStoreFactory.createWithPath(produceFile = { "SecurityPreferences.db".toPath() })
+                        .edit {
+                            if (sharedPreferences.contains("password_protection"))
+                                it[booleanPreferencesKey("password_protection")] =
+                                    sharedPreferences.getBoolean("password_protection", false)
+                            if (sharedPreferences.contains("password_pin_value"))
+                                it[stringPreferencesKey("password_pin_value")] =
+                                    sharedPreferences.getString("password_pin_value", "") ?: ""
+                            if (sharedPreferences.contains("security_biometrics"))
+                                it[booleanPreferencesKey("security_biometrics")] =
+                                    sharedPreferences.getBoolean("security_biometrics", false)
+                            if (sharedPreferences.contains("protect_quick_input"))
+                                it[booleanPreferencesKey("protect_quick_input")] =
+                                    sharedPreferences.getBoolean("protect_quick_input", true)
+                            if (sharedPreferences.contains("lock_in_background"))
+                                it[booleanPreferencesKey("lock_in_background")] =
+                                    sharedPreferences.getBoolean("lock_in_background", true)
+                        }
+                    PreferenceDataStoreFactory.createWithPath(produceFile = { "SynchronizationPreferences.db".toPath() })
+                        .edit {
+                            if (sharedPreferences.contains("auth_provider"))
+                                it[stringPreferencesKey("auth_provider")] =
+                                    sharedPreferences.getString("auth_provider", "") ?: ""
+                            if (sharedPreferences.contains("sync_enabled"))
+                                it[booleanPreferencesKey("sync_enabled")] =
+                                    sharedPreferences.getBoolean("sync_enabled", false)
+                            if (sharedPreferences.contains("auto_sync"))
+                                it[booleanPreferencesKey("auto_sync")] =
+                                    sharedPreferences.getBoolean("auto_sync", false)
+                            if (sharedPreferences.contains("auto_sync_period"))
+                                it[intPreferencesKey("auto_sync_period")] =
+                                    sharedPreferences.getInt("auto_sync_period", 0)
+                            if (sharedPreferences.contains("auto_sync_wifi_only"))
+                                it[booleanPreferencesKey("auto_sync_wifi_only")] =
+                                    sharedPreferences.getBoolean("auto_sync_wifi_only", true)
+                            if (sharedPreferences.contains("sync_show_results"))
+                                it[booleanPreferencesKey("sync_show_results")] =
+                                    sharedPreferences.getBoolean("sync_show_results", true)
+                            if (sharedPreferences.contains("sync_show_notifications_with_results_only"))
+                                it[booleanPreferencesKey("sync_show_notifications_with_results_only")] =
+                                    sharedPreferences.getBoolean(
+                                        "sync_show_notifications_with_results_only", false
+                                    )
+                        }
+                }
             }
         }
 
