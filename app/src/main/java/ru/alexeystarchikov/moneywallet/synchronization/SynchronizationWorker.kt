@@ -51,6 +51,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.daysUntil
 import kotlinx.serialization.encodeToString
@@ -114,9 +115,9 @@ class SynchronizationWorker(
         get() = super.resultDataBuilder
             .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
 
-    override fun canDoWork(lastWork: Work?): Boolean {
+    override suspend fun canDoWork(lastWork: Work?): Boolean {
         // Do not process in case sync disabled
-        if (!syncPreferenceAccessor.syncEnabled) {
+        if (!syncPreferenceAccessor.syncEnabledFlow.first()) {
             Log.d("sync", "Can not run sync, it is disabled")
             return false
         }

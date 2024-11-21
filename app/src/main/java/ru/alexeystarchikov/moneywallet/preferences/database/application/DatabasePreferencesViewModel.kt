@@ -71,10 +71,10 @@ class DatabasePreferencesViewModel(
     val hasAccounts = database.accountDao.hasItems()
 
     val autoBackup = dbPreferenceAccessor.autoBackupFlow.stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            dbPreferenceAccessor.autoBackup
-        )
+        viewModelScope,
+        SharingStarted.Lazily,
+        dbPreferenceAccessor.autoBackup
+    )
 
     fun setAutoBackup(value: Boolean) {
         dbPreferenceAccessor.autoBackup = value
@@ -160,7 +160,9 @@ class DatabasePreferencesViewModel(
 
     private fun doDatabaseRestore(context: Context, path: String) {
         syncPreferenceAccessor.autoSyncEnabled = false
-        syncPreferenceAccessor.syncEnabled = false
+        viewModelScope.launch {
+            syncPreferenceAccessor.setSyncEnabled(false)
+        }
         database.close()
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("moneywallet.sqlite"))
         context.getDatabasePath(path)
@@ -211,9 +213,9 @@ class DatabasePreferencesViewModel(
             dbPreferenceAccessor.resetDatabaseSettings = value
         }
 
-    fun resetDatabase(helper: DatabaseResetHelper, context: Context) {
+    fun resetDatabase(helper: DatabaseResetHelper, context: Context) = viewModelScope.launch {
         syncPreferenceAccessor.autoSyncEnabled = false
-        syncPreferenceAccessor.syncEnabled = false
+        syncPreferenceAccessor.setSyncEnabled(false)
 
         if (helper.allData) {
             database.close()

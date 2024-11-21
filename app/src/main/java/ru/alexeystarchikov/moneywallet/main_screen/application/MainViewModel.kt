@@ -23,7 +23,7 @@ class MainViewModel(
 ) : ViewModel() {
 
     val syncEnabled = syncPreferenceAccessor.syncEnabledFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, syncPreferenceAccessor.syncEnabled)
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
     val authState  = authWrapper.state
     val authUserId = authWrapper.userId
     val authHeader = authWrapper.authHeader

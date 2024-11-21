@@ -24,6 +24,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -204,8 +206,10 @@ class MainActivity : ComposableActivityBase() {
             subscriptionHelper.onNewIntent(intent)
         }
 
-        if (syncPreferenceAccessor.syncEnabled) {
-            authWrapper.initialize(this, false)
+        CoroutineScope(Dispatchers.IO).launch {
+            if (syncPreferenceAccessor.syncEnabledFlow.first()) {
+                authWrapper.initialize(this@MainActivity, false)
+            }
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU

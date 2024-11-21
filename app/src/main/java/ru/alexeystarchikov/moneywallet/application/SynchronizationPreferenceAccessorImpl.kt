@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -13,12 +14,11 @@ import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
 class SynchronizationPreferenceAccessorImpl(
-    context: Context
+    private val context: Context
 ) : SynchronizationPreferenceAccessor {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = SYNC_PREFS_NAME,
@@ -27,13 +27,13 @@ class SynchronizationPreferenceAccessorImpl(
                 SharedPreferencesMigration(
                     produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(ctx) },
                     keysToMigrate = setOf(
-                        AUTH_PROVIDER.name,
                         SYNC_ENABLED.name,
-                        AUTO_SYNC.name,
-                        AUTO_SYNC_PERIOD.name,
-                        AUTO_SYNC_WIFI_ONLY.name,
-                        SYNC_SHOW_RESULTS.name,
-                        SYNC_SHOW_WITH_RESULTS_ONLY.name
+//                        AUTH_PROVIDER.name,
+//                        AUTO_SYNC.name,
+//                        AUTO_SYNC_PERIOD.name,
+//                        AUTO_SYNC_WIFI_ONLY.name,
+//                        SYNC_SHOW_RESULTS.name,
+//                        SYNC_SHOW_WITH_RESULTS_ONLY.name
                     )
                 )
             )
@@ -58,13 +58,12 @@ class SynchronizationPreferenceAccessorImpl(
             AuthProvider.valueOf(it[AUTH_PROVIDER] ?: AuthProvider.Microsoft.name)
         }
 
-    override var syncEnabled: Boolean
-        get() = _preferences.getBoolean(SYNC_ENABLED.name, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(SYNC_ENABLED.name, value)
-            }
+    override suspend fun setSyncEnabled(value: Boolean) {
+        context.dataStore.edit {
+            it[SYNC_ENABLED] = value
         }
+    }
+
     override val syncEnabledFlow: Flow<Boolean> = context.dataStore.data
         .map { it[SYNC_ENABLED] ?: false }
 

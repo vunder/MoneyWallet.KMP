@@ -7,7 +7,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 interface SynchronizationPreferenceAccessor {
     var authProvider: AuthProvider
     val authProviderFlow: Flow<AuthProvider>
-    var syncEnabled: Boolean
+    suspend fun setSyncEnabled(value: Boolean)
     val syncEnabledFlow: Flow<Boolean>
     var autoSyncEnabled: Boolean
     val autoSyncEnabledFlow: Flow<Boolean>
