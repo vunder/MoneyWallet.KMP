@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
-interface SynchronizationPreferenceAccessor : PreferenceBackupRestore {
+interface SynchronizationPreferenceAccessor {
     var authProvider: AuthProvider
     val authProviderFlow: Flow<AuthProvider>
     var syncEnabled: Boolean

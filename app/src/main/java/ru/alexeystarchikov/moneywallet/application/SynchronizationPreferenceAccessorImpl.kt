@@ -42,14 +42,6 @@ class SynchronizationPreferenceAccessorImpl(
 
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
 
-    override suspend fun backup(): List<Option> {
-        TODO("Not yet implemented")
-    }
-
-    override suspend fun restore(options: List<Option>) {
-        TODO("Not yet implemented")
-    }
-
     override var authProvider: AuthProvider
         get() = AuthProvider.valueOf(
             _preferences.getString(AUTH_PROVIDER.name, null)
