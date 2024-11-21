@@ -34,14 +34,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
+import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
@@ -89,6 +92,7 @@ class MainActivity : ComposableActivityBase() {
     private val appStoreCheck: AppStoreCheck by inject()
 
     private val preferenceAccessor: PreferenceAccessor by inject()
+    private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
@@ -169,10 +173,12 @@ class MainActivity : ComposableActivityBase() {
         if (PreferencesHelper.isReadyToRestore(this)) {
             database.recreate(this.application)
             try {
+                val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
                 PreferencesHelper.restoreValues(
                     this,
                     database.optionDao.all,
                     database.openHelper.writableDatabase,
+                    preferencesToRestore,
                     dashboardStorage
                 )
             } catch (exception: java.lang.IllegalStateException) {
@@ -231,16 +237,20 @@ class MainActivity : ComposableActivityBase() {
                     .setTitle(R.string.prefs_app_analytics)
                     .setMessage(R.string.prefs_app_analytics_collect_warning)
                     .setPositiveButton(R.string.prefs_app_analytics_collect) { _, _ ->
-                        preferenceAccessor.sendAnalytics = true
-                        preferenceAccessor.crashReports = true
-                        preferenceAccessor.autoSendCrashReports = false
-                        prefs.edit().putLong("ever_asked", Date().time).apply()
+                        CoroutineScope(Dispatchers.IO).launch {
+                            analyticsPreferenceAccessor.setSendAnalytics(true)
+                            analyticsPreferenceAccessor.setCrashReports(true)
+                            analyticsPreferenceAccessor.setAutoSendCrashReports(false)
+                            prefs.edit().putLong("ever_asked", Date().time).apply()
+                        }
                     }
                     .setNegativeButton(R.string.prefs_app_analytics_ignore) { _, _ ->
-                        preferenceAccessor.sendAnalytics = false
-                        preferenceAccessor.crashReports = false
-                        preferenceAccessor.autoSendCrashReports = false
-                        prefs.edit().putLong("ever_asked", Date().time).apply()
+                        CoroutineScope(Dispatchers.IO).launch {
+                            analyticsPreferenceAccessor.setSendAnalytics(false)
+                            analyticsPreferenceAccessor.setCrashReports(false)
+                            analyticsPreferenceAccessor.setAutoSendCrashReports(false)
+                            prefs.edit().putLong("ever_asked", Date().time).apply()
+                        }
                     }
                     .show()
             }
@@ -375,17 +385,23 @@ class MainActivity : ComposableActivityBase() {
             SendingCrashReportsDialog(
                 onDismiss = { state.value = false },
                 onSendClick = {
-                    preferenceAccessor.autoSendCrashReports = false
-                    preferenceAccessor.crashReports = true
-                    state.value = false
+                    CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setAutoSendCrashReports(false)
+                        analyticsPreferenceAccessor.setCrashReports(true)
+                        state.value = false
+                    }
                 },
                 onDoNotSendClick = {
-                    preferenceAccessor.crashReports = false
-                    state.value = false
+                    CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setCrashReports(false)
+                        state.value = false
+                    }
                 },
                 onAlwaysSendClick = {
-                    preferenceAccessor.autoSendCrashReports = true
-                    state.value = false
+                    CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setAutoSendCrashReports(true)
+                        state.value = false
+                    }
                 },
             )
         }

@@ -52,8 +52,8 @@ import ru.alexeystarchikov.moneywallet.di.transactionProcessingModule
 import ru.alexeystarchikov.moneywallet.di.viewModelScopedModule
 import ru.alexeystarchikov.moneywallet.di.viewModelsModule
 import ru.alexeystarchikov.moneywallet.di.workersModule
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
@@ -98,7 +98,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
     private val mDatabase: MoneyWalletDatabase by inject()
 
-    private val preferenceAccessor: PreferenceAccessor by inject()
+    private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
     private val appPreferenceAccessor: ApplicationPreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
 
@@ -155,9 +155,9 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
         // Configuring crashes and analytics
         val prefs = getSharedPreferences("analytics_data", Context.MODE_PRIVATE)
         if (prefs.getLong("ever_asked", 0L) != 0L) {
-            preferenceAccessor.sendAnalytics = preferenceAccessor.sendAnalytics
-            preferenceAccessor.crashReports = preferenceAccessor.crashReports
-            preferenceAccessor.autoSendCrashReports = preferenceAccessor.autoSendCrashReports
+            CoroutineScope(Dispatchers.IO).launch {
+                analyticsPreferenceAccessor.configureService()
+            }
         }
 
         StoreHelper.configure(this)
@@ -302,7 +302,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 .collect { onTransactionNotification() }
         }
         CoroutineScope(Dispatchers.IO).launch {
-            syncPreferenceAccessor.autoSyncWifiOnlyFlow.collect{autoSyncWifiOnly = it}
+            syncPreferenceAccessor.autoSyncWifiOnlyFlow.collect { autoSyncWifiOnly = it }
         }
         job4Changes = CoroutineScope(Dispatchers.IO).launch {
             transactionChangeFlow

@@ -47,10 +47,12 @@ import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
@@ -80,6 +82,7 @@ fun DatabaseBackupPreferencesContent() {
     val coroutineScope = rememberCoroutineScope()
     if (isDialogShown) {
         val activity = LocalContext.current as Activity
+        val preferencesToBackup = getKoin().getAll<PreferenceBackupRestore>()
         BackupDialog(
             onDismiss = { isDialogShown = false },
             onSelect = {
@@ -89,7 +92,7 @@ fun DatabaseBackupPreferencesContent() {
                         backupToCloudStorage(viewModel, activity)
                     }
                 } else {
-                    backupToOtherApp(activity, viewModel.database)
+                    backupToOtherApp(activity, viewModel.database, preferencesToBackup)
                 }
             }
         )
@@ -311,7 +314,11 @@ private suspend fun backupToCloudStorage(
     }
 }
 
-private fun backupToOtherApp(activity: Activity, database: MoneyWalletDatabase) {
+private fun backupToOtherApp(
+    activity: Activity,
+    database: MoneyWalletDatabase,
+    preferencesToBackup: List<PreferenceBackupRestore>
+) {
     val backupFolder = File(activity.filesDir.path + "/backups")
     if (!backupFolder.exists()) {
         if (!backupFolder.mkdir()) {
@@ -333,7 +340,7 @@ private fun backupToOtherApp(activity: Activity, database: MoneyWalletDatabase) 
     ).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite"
     val outfile = File(backupFolder, filename)
     try {
-        val prepared = DatabaseHelper.prepareDatabaseBackup(database, activity, outfile, true)
+        val prepared = DatabaseHelper.prepareDatabaseBackup(database, preferencesToBackup, activity, outfile, true)
         if (!prepared) {
             Toast.makeText(
                 activity,

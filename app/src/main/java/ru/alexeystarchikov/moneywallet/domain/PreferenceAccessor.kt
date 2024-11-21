@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
 interface PreferenceAccessor {
     val isRussian: Boolean
@@ -19,12 +17,4 @@ interface PreferenceAccessor {
     var exportDecimalSeparator: String
     var exportGroupSeparator: String
     var exportFieldsOrder: String?
-
-    // Analytics
-    var crashReports: Boolean
-    val crashReportsFlow: Flow<Boolean>
-    var autoSendCrashReports: Boolean
-    val autoSendCrashReportsFlow: Flow<Boolean>
-    var sendAnalytics: Boolean
-    val sendAnalyticsFlow: Flow<Boolean>
 }

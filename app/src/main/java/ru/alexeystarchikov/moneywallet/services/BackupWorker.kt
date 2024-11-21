@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
@@ -63,6 +64,7 @@ class BackupWorker(
     private val authenticator: AuthLayerWrapper,
     wdb: WorkDatabase,
     private val database: MoneyWalletDatabase,
+    private val preferencesToBackup: List<PreferenceBackupRestore>,
     private val cloudStorageFactory: CloudStorageFactory
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private var notificationManager: NotificationManagerCompat? = null
@@ -114,6 +116,7 @@ class BackupWorker(
                     File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
                 if (!DatabaseHelper.prepareDatabaseBackup(
                         database,
+                        preferencesToBackup,
                         applicationContext,
                         encryptedBackup,
                         false

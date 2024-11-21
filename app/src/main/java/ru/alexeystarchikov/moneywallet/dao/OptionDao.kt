@@ -29,4 +29,7 @@ abstract class OptionDao {
 
     @Query("SELECT * FROM Option WHERE Name=:name LIMIT 1")
     abstract fun find(name: String): Option?
+
+    @Query("DELETE FROM Option")
+    abstract fun clean()
 }

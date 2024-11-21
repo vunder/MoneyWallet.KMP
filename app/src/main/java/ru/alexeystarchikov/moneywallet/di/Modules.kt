@@ -229,6 +229,7 @@ val cloudBackupModule = module {
             get(named("GenericCloudStorageAuthenticator")),
             get(),
             get(),
+            getAll(),
             get()
         )
     }

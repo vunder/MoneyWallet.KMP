@@ -14,11 +14,13 @@ import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.App
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
@@ -81,9 +83,6 @@ object PreferencesHelper {
     const val ACTIVATE_PROJECT_SEARCH = "activate_project_search"
     const val USE_CONTACTS = "use_contacts"
     const val QRCODE_SCAN_ICON_VISIBLE = "qrcode_scan_icon_visible"
-    const val CRASH_REPORTS_ENABLED = "crash_reports_enabled"
-    const val CRASH_REPORTS_AUTO_SEND = "crash_reports_auto_send"
-    const val ANALYTICS_ENABLED = "analytics_enabled"
     const val TRANSACTION_OPERATIONS = "transaction_operations"
     const val TRANSACTION_TEMPLATE_FIELDS = "transaction_template_fields"
     const val GROUP_TRANSACTIONS = "group_transactions"
@@ -496,6 +495,7 @@ object PreferencesHelper {
         activity: Activity,
         options: List<Option>,
         database: SupportSQLiteDatabase,
+        preferencesToRestore: List<PreferenceBackupRestore>,
         dashboardStorage: DashboardTotalsStorage
     ) {
         //Removing custom reports
@@ -615,20 +615,6 @@ object PreferencesHelper {
 
                 APPLICATION_PREFIX + "fnslklogin" -> editor.putString(FNS_LK_LOGIN, value)
                 APPLICATION_PREFIX + "fnslkpassword" -> editor.putString(FNS_LK_PASSWORD, value)
-                APPLICATION_PREFIX + "crashesenabled" -> editor.putBoolean(
-                    CRASH_REPORTS_ENABLED,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "crashesautosend" -> editor.putBoolean(
-                    CRASH_REPORTS_AUTO_SEND,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "analyticsenabled" -> editor.putBoolean(
-                    ANALYTICS_ENABLED,
-                    java.lang.Boolean.parseBoolean(value)
-                )
 
                 APPLICATION_PREFIX + "showtransactiontime" -> editor.putBoolean(
                     SHOW_TRANSACTION_TIME,
@@ -737,6 +723,9 @@ object PreferencesHelper {
         editor.apply()
         //Removing review data
         CoroutineScope(Dispatchers.IO).launch {
+            for (p in preferencesToRestore) {
+                p.restore(options)
+            }
             dashboardStorage.reset()
         }
     }
@@ -1132,7 +1121,14 @@ object PreferencesHelper {
         }
     }
 
-    fun backupValues(context: Context, dao: OptionDao) {
+    fun backupValues(context: Context, preferencesToBackup: List<PreferenceBackupRestore>, dao: OptionDao) {
+        runBlocking {
+            dao.clean()
+            for (p in preferencesToBackup) {
+                p.backup().forEach { dao.add(it) }
+            }
+        }
+
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao)
         updateOrRemoveOptionsValue(
@@ -1298,28 +1294,6 @@ object PreferencesHelper {
             dao
         )
 
-        //AppCenter
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "crashesenabled",
-            CRASH_REPORTS_ENABLED,
-            true,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "crashesautosend",
-            CRASH_REPORTS_AUTO_SEND,
-            false,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "analyticsenabled",
-            ANALYTICS_ENABLED,
-            true,
-            preferences,
-            dao
-        )
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "fillsplitfromreceipt",
             FILL_SPLIT_FROM_RECEIPT,
