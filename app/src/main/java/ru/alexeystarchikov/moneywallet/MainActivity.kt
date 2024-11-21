@@ -190,11 +190,7 @@ class MainActivity : ComposableActivityBase() {
             PreferencesHelper.restoreDone(this)
         }
 
-        billingHelper = BillingHelper(this).apply {
-            setOnPurchaseListener {
-                preferenceAccessor.fulfillProVersion(it)
-            }
-        }
+        billingHelper = BillingHelper(this)
         subscriptionHelper = SubscriptionHelper(
             purchaseService = purchaseService,
             licenseService = licenseService,

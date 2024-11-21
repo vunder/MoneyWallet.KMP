@@ -28,11 +28,6 @@ class MainViewModel(
     val authUserId = authWrapper.userId
     val authHeader = authWrapper.authHeader
 
-    val proVersionStatus = preferenceAccessor.proVersionStatusFlow.stateIn(
-        viewModelScope,
-        SharingStarted.Lazily,
-        preferenceAccessor.proVersionStatus
-    )
     val isRussian get() = preferenceAccessor.isRussian
 
     fun traceScreen(screenName: String) {

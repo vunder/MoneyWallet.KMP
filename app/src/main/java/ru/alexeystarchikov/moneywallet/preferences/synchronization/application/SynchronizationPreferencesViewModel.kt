@@ -242,8 +242,6 @@ class SynchronizationPreferencesViewModel(
 
     suspend fun resetLicense(context: Context) = licenseService.resetSavedLicense(context)
 
-    val isProVersion get() = preferenceAccessor.isProVersion
-
     fun getLicenseViaProVersion(context: Context) {
         viewModelScope.launch {
             purchaseProVersion(

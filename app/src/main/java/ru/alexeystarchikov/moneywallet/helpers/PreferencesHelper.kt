@@ -37,8 +37,6 @@ object PreferencesHelper {
     private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
-    const val PRO_VERSION_AVAILABILITY = "has_pro_version"
-    const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
     const val APP_THEME = "app_theme"
     const val USE_DYNAMIC_COLOR = "use_dynamic_color"
     const val APP_LANGUAGE = "app_language"

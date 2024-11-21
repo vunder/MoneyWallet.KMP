@@ -8,14 +8,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
 import java.util.Locale
 
 class PreferenceAccessorImpl(
@@ -34,8 +30,6 @@ class PreferenceAccessorImpl(
     private val _crashReportsFlow = MutableStateFlow(0)
     private val _autoSendCrashReportsFlow = MutableStateFlow(0)
     private val _sendAnalyticsFlow = MutableStateFlow(0)
-
-    private val _proVersionStatusFlow = MutableStateFlow(0)
 
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
@@ -106,47 +100,6 @@ class PreferenceAccessorImpl(
     override val sendAnalyticsFlow: Flow<Boolean>
         get() = _sendAnalyticsFlow.map { sendAnalytics }
 
-    override val proVersionStatus: PurchaseStatus
-        get() {
-            if (BuildConfig.DEBUG) return PurchaseStatus.Purchased
-
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.add(Calendar.DATE, -7)
-            val weekAgo = calendar.time.time
-
-            //No check timestamp or last time checked is more than a week ago
-            if (!_preferences.contains(PreferencesHelper.PRO_VERSION_AVAILABILITY) ||
-                !_preferences.contains(PreferencesHelper.PRO_VERSION_LAST_CHECK)
-                || ((_preferences.getLong(
-                    PreferencesHelper.PRO_VERSION_LAST_CHECK,
-                    0
-                ) - weekAgo) < 0)
-            ) return PurchaseStatus.Unknown
-
-            return if (_preferences.getBoolean(
-                    PreferencesHelper.PRO_VERSION_AVAILABILITY,
-                    false
-                )
-            ) PurchaseStatus.Purchased else PurchaseStatus.NotPurchased
-        }
-    override val proVersionStatusFlow: Flow<PurchaseStatus>
-        get() = _proVersionStatusFlow.map { proVersionStatus }
-
-    override val isProVersion: Boolean
-        get() = proVersionStatus == PurchaseStatus.Purchased
-    override val isProVersionFlow: Flow<Boolean>
-        get() = _proVersionStatusFlow.map { proVersionStatus == PurchaseStatus.Purchased }
-
-    override fun fulfillProVersion(fulfilled: Boolean) {
-        _preferences.edit {
-            putBoolean(PreferencesHelper.PRO_VERSION_AVAILABILITY, fulfilled)
-            if (fulfilled)
-                putLong(PreferencesHelper.PRO_VERSION_LAST_CHECK, Date().time)
-            else
-                remove(PreferencesHelper.PRO_VERSION_LAST_CHECK)
-        }
-    }
-
     override var exportDateFormat: String
         get() = _preferences.getString(
             PreferencesHelper.EXPORT_DATE_FORMAT,
@@ -206,7 +159,6 @@ class PreferenceAccessorImpl(
             PreferencesHelper.CRASH_REPORTS_ENABLED -> _crashReportsFlow.update { it + 1 }
             PreferencesHelper.CRASH_REPORTS_AUTO_SEND -> _autoSendCrashReportsFlow.update { it + 1 }
             PreferencesHelper.ANALYTICS_ENABLED -> _sendAnalyticsFlow.update { it + 1 }
-            PreferencesHelper.PRO_VERSION_AVAILABILITY, PreferencesHelper.PRO_VERSION_LAST_CHECK -> _proVersionStatusFlow.update { it + 1 }
         }
     }
 }

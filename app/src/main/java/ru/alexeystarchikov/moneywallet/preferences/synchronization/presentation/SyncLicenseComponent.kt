@@ -41,7 +41,7 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
 
     var showFreeMonthDialog by remember { mutableStateOf(false) }
     LaunchedEffect(signedIn, status) {
-        if (signedIn && status == SyncLicenseStatus.Invalid && !viewModel.isProVersion)
+        if (signedIn && status == SyncLicenseStatus.Invalid)
             showFreeMonthDialog = true
     }
 

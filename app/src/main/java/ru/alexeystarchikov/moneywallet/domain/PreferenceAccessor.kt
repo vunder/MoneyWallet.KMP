@@ -15,12 +15,6 @@ interface PreferenceAccessor {
     var confirmChangesCancellation: Boolean
     val confirmChangesCancellationFlow: Flow<Boolean>
 
-    val proVersionStatus: PurchaseStatus
-    val proVersionStatusFlow: Flow<PurchaseStatus>
-    val isProVersion: Boolean
-    val isProVersionFlow: Flow<Boolean>
-    fun fulfillProVersion(fulfilled: Boolean)
-
     var exportDateFormat: String
     var exportDecimalSeparator: String
     var exportGroupSeparator: String
