@@ -26,8 +26,8 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
@@ -51,13 +51,14 @@ import java.util.Locale
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScheduledTransactionsViewModel(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor,
+    confirmationsPreferenceAccessor: ConfirmationsPreferenceAccessor,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
     private val overdueCalculator: ScheduleOverdueCalculator
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<Int>(0)
     private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
+    private var _needAskScheduleExecution = true
 
     val schedules = combine(
         _triggerFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
@@ -155,7 +156,7 @@ class ScheduledTransactionsViewModel(
 
     fun hasNoAccounts() = !database.accountDao.hasItems()
 
-    fun needAskScheduleExecution() = preferenceAccessor.scheduledTransactionExecution
+    fun needAskScheduleExecution() = _needAskScheduleExecution
 
     fun execute(transactionId: Uuid) {
         viewModelScope.launch {
@@ -291,5 +292,10 @@ class ScheduledTransactionsViewModel(
                 if (it.tableName == "ScheduledTransaction")
                     _notificationsFlow.emit(1)
             }
+        viewModelScope.launch {
+            confirmationsPreferenceAccessor.scheduledTransactionExecutionFlow.collect {
+                _needAskScheduleExecution = it
+            }
+        }
     }
 }

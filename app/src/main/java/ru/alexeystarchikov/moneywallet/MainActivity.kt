@@ -42,8 +42,8 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -91,7 +91,7 @@ class MainActivity : ComposableActivityBase() {
 
     private val appStoreCheck: AppStoreCheck by inject()
 
-    private val preferenceAccessor: PreferenceAccessor by inject()
+    private val confirmationsPreferenceAccessor: ConfirmationsPreferenceAccessor by inject()
     private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
@@ -358,7 +358,7 @@ class MainActivity : ComposableActivityBase() {
 
             if (isRoot) {
                 val state =
-                    preferenceAccessor.exitConfirmationFlow.collectAsState(initial = preferenceAccessor.exitConfirmation)
+                    confirmationsPreferenceAccessor.exitConfirmationFlow.collectAsState(true)
                 MainScreenBackHandler(state, exitConfirmationCancellationFlow)
             }
 

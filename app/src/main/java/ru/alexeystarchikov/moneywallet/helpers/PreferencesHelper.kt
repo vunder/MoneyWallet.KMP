@@ -55,10 +55,6 @@ object PreferencesHelper {
     const val RESET_DATABASE_SETTINGS = "clear_database"
     const val AUTO_FILLING_FIELDS = "auto_filling_fields"
     const val PRESERVE_DECIMALS = "preserve_decimals"
-    const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
-    const val SCHEDULE_EXECUTION_CONFIRMATION = "schedule_execution_confirmation"
-    const val TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION =
-        "transaction_changes_cancellation_confirmation"
     const val DATABASE_AUTO_BACKUP = "auto_backup"
     const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
     const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
@@ -652,21 +648,6 @@ object PreferencesHelper {
                     java.lang.Boolean.parseBoolean(value)
                 )
 
-                APPLICATION_PREFIX + "appexitconfirmation" -> editor.putBoolean(
-                    APP_EXIT_CONFIRMATION,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "scheduleexecuteconfirmation" -> editor.putBoolean(
-                    SCHEDULE_EXECUTION_CONFIRMATION,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "transactionchangescancellationconfirmation" -> editor.putBoolean(
-                    TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
                 APPLICATION_PREFIX + "transactiondateformat" -> editor.putString(
                     TRANSACTION_DATE_FORMAT,
                     value
@@ -1165,21 +1146,6 @@ object PreferencesHelper {
         updateOptionsValue(
             APPLICATION_PREFIX + "preservedecimals",
             preferences.getBoolean(PRESERVE_DECIMALS, false),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "appexitconfirmation",
-            preferences.getBoolean(APP_EXIT_CONFIRMATION, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "scheduleexecuteconfirmation",
-            preferences.getBoolean(SCHEDULE_EXECUTION_CONFIRMATION, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "transactionchangescancellationconfirmation",
-            preferences.getBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, true),
             dao
         )
         updateOptionsValue(

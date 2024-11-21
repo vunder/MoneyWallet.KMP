@@ -4,44 +4,42 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 
 class ConfirmationsPreferencesViewModel(
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: ConfirmationsPreferenceAccessor
 ) : ViewModel() {
-    val exitConfirmation
-        get() = preferenceAccessor.exitConfirmationFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                preferenceAccessor.exitConfirmation
-            )
+    val exitConfirmation = preferenceAccessor.exitConfirmationFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            true
+        )
 
-    fun setExitConfirmation(value: Boolean) {
-        preferenceAccessor.exitConfirmation = value
+    fun setExitConfirmation(value: Boolean) = viewModelScope.launch {
+        preferenceAccessor.setExitConfirmation(value)
     }
 
-    val scheduledTransactionExecution
-        get() = preferenceAccessor.scheduledTransactionExecutionFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                preferenceAccessor.scheduledTransactionExecution
-            )
+    val scheduledTransactionExecution = preferenceAccessor.scheduledTransactionExecutionFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            true
+        )
 
-    fun setScheduledTransactionExecution(value: Boolean) {
-        preferenceAccessor.scheduledTransactionExecution = value
+    fun setScheduledTransactionExecution(value: Boolean) = viewModelScope.launch {
+        preferenceAccessor.setScheduledTransactionExecution(value)
     }
 
-    val confirmChangesCancellation
-        get() = preferenceAccessor.confirmChangesCancellationFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                preferenceAccessor.confirmChangesCancellation
-            )
+    val confirmChangesCancellation = preferenceAccessor.confirmChangesCancellationFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            true
+        )
 
-    fun setConfirmChangesCancellation(value: Boolean) {
-        preferenceAccessor.confirmChangesCancellation = value
+    fun setConfirmChangesCancellation(value: Boolean) = viewModelScope.launch {
+        preferenceAccessor.setConfirmChangesCancellation(value)
     }
 }
