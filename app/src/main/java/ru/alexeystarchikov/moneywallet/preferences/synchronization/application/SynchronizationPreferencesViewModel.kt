@@ -107,44 +107,44 @@ class SynchronizationPreferencesViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
-            syncPreferenceAccessor.autoSyncEnabled
+            false
         )
 
-    fun setAutoSyncEnabled(value: Boolean) {
-        syncPreferenceAccessor.autoSyncEnabled = value
+    fun setAutoSyncEnabled(value: Boolean) = viewModelScope.launch {
+        syncPreferenceAccessor.setSyncEnabled(value)
     }
 
     val autoSyncPeriod = syncPreferenceAccessor.autoSyncPeriodFlow
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
-            syncPreferenceAccessor.autoSyncPeriod
+            SyncPeriod.Hour
         )
 
-    fun setAutoSyncPeriod(value: SyncPeriod) {
-        syncPreferenceAccessor.autoSyncPeriod = value
+    fun setAutoSyncPeriod(value: SyncPeriod) = viewModelScope.launch {
+        syncPreferenceAccessor.setAutoSyncPeriod(value)
     }
 
     val autoSyncWifiOnly = syncPreferenceAccessor.autoSyncWifiOnlyFlow
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
-            syncPreferenceAccessor.autoSyncWifiOnly
+            false
         )
 
-    fun setAutoSyncWifiOnly(value: Boolean) {
-        syncPreferenceAccessor.autoSyncWifiOnly = value
+    fun setAutoSyncWifiOnly(value: Boolean) = viewModelScope.launch {
+        syncPreferenceAccessor.setAutoSyncWifiOnly(value)
     }
 
     val showResults = syncPreferenceAccessor.syncShowResultsFlow
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
-            syncPreferenceAccessor.syncShowResults
+            true
         )
 
-    fun setShowResults(value: Boolean) {
-        syncPreferenceAccessor.syncShowResults = value
+    fun setShowResults(value: Boolean) = viewModelScope.launch {
+        syncPreferenceAccessor.setSyncShowResults(value)
     }
 
     val showSyncNotificationsWithResultsOnly =
@@ -152,11 +152,11 @@ class SynchronizationPreferencesViewModel(
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
-                syncPreferenceAccessor.showSyncNotificationsWithResultsOnly
+                false
             )
 
-    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) {
-        syncPreferenceAccessor.showSyncNotificationsWithResultsOnly = value
+    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) = viewModelScope.launch {
+        syncPreferenceAccessor.setShowSyncNotificationsWithResultsOnly(value)
     }
 
     val extendedPreferences = appPreferenceAccessor.extendedPreferencesFlow

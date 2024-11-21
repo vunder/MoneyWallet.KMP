@@ -159,8 +159,8 @@ class DatabasePreferencesViewModel(
     }
 
     private fun doDatabaseRestore(context: Context, path: String) {
-        syncPreferenceAccessor.autoSyncEnabled = false
         viewModelScope.launch {
+            syncPreferenceAccessor.setAutoSyncEnabled(false)
             syncPreferenceAccessor.setSyncEnabled(false)
         }
         database.close()
@@ -214,7 +214,7 @@ class DatabasePreferencesViewModel(
         }
 
     fun resetDatabase(helper: DatabaseResetHelper, context: Context) = viewModelScope.launch {
-        syncPreferenceAccessor.autoSyncEnabled = false
+        syncPreferenceAccessor.setSyncEnabled(false)
         syncPreferenceAccessor.setSyncEnabled(false)
 
         if (helper.allData) {

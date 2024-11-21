@@ -124,7 +124,7 @@ class SynchronizationWorker(
 
         // Do not process in case auto-sync disabled and this is periodic task
         if (inputData.getString(JOB_TYPE) == "periodic"
-            && !syncPreferenceAccessor.autoSyncEnabled
+            && !syncPreferenceAccessor.autoSyncEnabledFlow.first()
         ) {
             Log.d("sync", "Can not run periodic sync, autosync it is disabled")
             return false
@@ -142,7 +142,7 @@ class SynchronizationWorker(
             return true
 
         if (lastWork != null) {
-            val period = syncPreferenceAccessor.autoSyncPeriod.value
+            val period = syncPreferenceAccessor.autoSyncPeriodFlow.first().value
             val daysPeriod = 2.0.pow(period) / 24
 
             // Do process if difference between last run and current time is less than 75% of sync period
@@ -174,8 +174,8 @@ class SynchronizationWorker(
         //Creating notification
         createNotificationChannel()
 
-        showSyncResults = syncPreferenceAccessor.syncShowResults
-        showWithResultsOnly = syncPreferenceAccessor.autoSyncWifiOnly
+        showSyncResults = syncPreferenceAccessor.syncShowResultsFlow.first()
+        showWithResultsOnly = syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
 
         val dontShowNotifications =
             this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) || !showSyncResults

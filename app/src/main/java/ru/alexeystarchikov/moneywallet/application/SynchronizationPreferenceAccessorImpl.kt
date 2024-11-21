@@ -2,14 +2,13 @@ package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
 import androidx.core.content.edit
-import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
-import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -18,26 +17,24 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPe
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
 class SynchronizationPreferenceAccessorImpl(
-    private val context: Context
+    context: Context
 ) : SynchronizationPreferenceAccessor {
-    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-        name = SYNC_PREFS_NAME,
-        produceMigrations = { ctx ->
-            listOf(
-                SharedPreferencesMigration(
-                    produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(ctx) },
-                    keysToMigrate = setOf(
-                        SYNC_ENABLED.name,
+    private val preferences = PreferenceDataStoreFactory.create(
+        migrations = listOf(
+            SharedPreferencesMigration(
+                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
+                keysToMigrate = setOf(
+                    SYNC_ENABLED.name,
 //                        AUTH_PROVIDER.name,
-//                        AUTO_SYNC.name,
-//                        AUTO_SYNC_PERIOD.name,
-//                        AUTO_SYNC_WIFI_ONLY.name,
-//                        SYNC_SHOW_RESULTS.name,
-//                        SYNC_SHOW_WITH_RESULTS_ONLY.name
-                    )
+                    AUTO_SYNC.name,
+                    AUTO_SYNC_PERIOD.name,
+                    AUTO_SYNC_WIFI_ONLY.name,
+                    SYNC_SHOW_RESULTS.name,
+                    SYNC_SHOW_WITH_RESULTS_ONLY.name
                 )
             )
-        }
+        ),
+        produceFile = { context.preferencesDataStoreFile(SYNC_PREFS_NAME) }
     )
 
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
@@ -53,73 +50,63 @@ class SynchronizationPreferenceAccessorImpl(
             }
         }
 
-    override val authProviderFlow: Flow<AuthProvider> = context.dataStore.data
+    override val authProviderFlow: Flow<AuthProvider> = preferences.data
         .map {
             AuthProvider.valueOf(it[AUTH_PROVIDER] ?: AuthProvider.Microsoft.name)
         }
 
     override suspend fun setSyncEnabled(value: Boolean) {
-        context.dataStore.edit {
+        preferences.edit {
             it[SYNC_ENABLED] = value
         }
     }
 
-    override val syncEnabledFlow: Flow<Boolean> = context.dataStore.data
+    override val syncEnabledFlow: Flow<Boolean> = preferences.data
         .map { it[SYNC_ENABLED] ?: false }
 
-    override var autoSyncEnabled: Boolean
-        get() = _preferences.getBoolean(AUTO_SYNC.name, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(AUTO_SYNC.name, value)
-            }
+    override suspend fun setAutoSyncEnabled(value: Boolean) {
+        preferences.edit {
+            it[AUTO_SYNC] = value
         }
-    override val autoSyncEnabledFlow: Flow<Boolean> = context.dataStore.data
+    }
+
+    override val autoSyncEnabledFlow: Flow<Boolean> = preferences.data
         .map { it[AUTO_SYNC] ?: false }
 
-    override var autoSyncPeriod: SyncPeriod
-        get() = SyncPeriod.entries.first {
-            it.value == _preferences.getInt(
-                AUTO_SYNC_PERIOD.name,
-                0
-            )
+    override suspend fun setAutoSyncPeriod(value: SyncPeriod) {
+        preferences.edit {
+            it[AUTO_SYNC_PERIOD] = value.value
         }
-        set(value) {
-            _preferences.edit {
-                putInt(AUTO_SYNC_PERIOD.name, value.value)
-            }
-        }
-    override val autoSyncPeriodFlow: Flow<SyncPeriod> = context.dataStore.data
+    }
+
+    override val autoSyncPeriodFlow: Flow<SyncPeriod> = preferences.data
         .map { data -> SyncPeriod.entries.first { x -> x.value == (data[AUTO_SYNC_PERIOD] ?: 0) } }
 
-    override var autoSyncWifiOnly: Boolean
-        get() = _preferences.getBoolean(AUTO_SYNC_WIFI_ONLY.name, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(AUTO_SYNC_WIFI_ONLY.name, value)
-            }
+    override suspend fun setAutoSyncWifiOnly(value: Boolean) {
+        preferences.edit {
+            it[AUTO_SYNC_WIFI_ONLY] = value
         }
-    override val autoSyncWifiOnlyFlow: Flow<Boolean> = context.dataStore.data
+    }
+
+    override val autoSyncWifiOnlyFlow: Flow<Boolean> = preferences.data
         .map { it[AUTO_SYNC_WIFI_ONLY] ?: true }
 
-    override var syncShowResults: Boolean
-        get() = _preferences.getBoolean(SYNC_SHOW_RESULTS.name, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(SYNC_SHOW_RESULTS.name, value)
-            }
+    override suspend fun setSyncShowResults(value: Boolean) {
+        preferences.edit {
+            it[SYNC_SHOW_RESULTS] = value
         }
-    override val syncShowResultsFlow: Flow<Boolean> = context.dataStore.data
+    }
+
+    override val syncShowResultsFlow: Flow<Boolean> = preferences.data
         .map { it[SYNC_SHOW_RESULTS] ?: true }
 
-    override var showSyncNotificationsWithResultsOnly: Boolean
-        get() = _preferences.getBoolean(SYNC_SHOW_WITH_RESULTS_ONLY.name, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(SYNC_SHOW_WITH_RESULTS_ONLY.name, value)
-            }
+    override suspend fun setShowSyncNotificationsWithResultsOnly(value: Boolean) {
+        preferences.edit {
+            it[SYNC_SHOW_WITH_RESULTS_ONLY] = value
         }
-    override val showSyncNotificationsWithResultsOnlyFlow: Flow<Boolean> = context.dataStore.data
+    }
+
+    override val showSyncNotificationsWithResultsOnlyFlow: Flow<Boolean> = preferences.data
         .map { it[SYNC_SHOW_WITH_RESULTS_ONLY] ?: false }
 
     private companion object {

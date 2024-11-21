@@ -9,14 +9,14 @@ interface SynchronizationPreferenceAccessor {
     val authProviderFlow: Flow<AuthProvider>
     suspend fun setSyncEnabled(value: Boolean)
     val syncEnabledFlow: Flow<Boolean>
-    var autoSyncEnabled: Boolean
+    suspend fun setAutoSyncEnabled(value: Boolean)
     val autoSyncEnabledFlow: Flow<Boolean>
-    var autoSyncPeriod: SyncPeriod
+    suspend fun setAutoSyncPeriod(value: SyncPeriod)
     val autoSyncPeriodFlow: Flow<SyncPeriod>
-    var autoSyncWifiOnly: Boolean
+    suspend fun setAutoSyncWifiOnly(value: Boolean)
     val autoSyncWifiOnlyFlow: Flow<Boolean>
-    var syncShowResults: Boolean
+    suspend fun setSyncShowResults(value: Boolean)
     val syncShowResultsFlow: Flow<Boolean>
-    var showSyncNotificationsWithResultsOnly: Boolean
+    suspend fun setShowSyncNotificationsWithResultsOnly(value: Boolean)
     val showSyncNotificationsWithResultsOnlyFlow: Flow<Boolean>
 }
