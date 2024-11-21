@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.application.AppTracerImpl
 import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfiguratorImpl
@@ -59,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
@@ -147,6 +149,9 @@ val internalInfrastructureModule = module {
         .bind<PreferenceBackupRestore>()
     singleOf(::ConfirmationsPreferenceAccessorImpl)
         .bind<ConfirmationsPreferenceAccessor>()
+        .bind<PreferenceBackupRestore>()
+    singleOf(::DataExportPreferenceAccessorImpl)
+        .bind<DataExportPreferenceAccessor>()
         .bind<PreferenceBackupRestore>()
     singleOf(::ApplicationPreferenceAccessorImpl).bind<ApplicationPreferenceAccessor>()
     singleOf(::SynchronizationPreferenceAccessorImpl).bind<SynchronizationPreferenceAccessor>()
