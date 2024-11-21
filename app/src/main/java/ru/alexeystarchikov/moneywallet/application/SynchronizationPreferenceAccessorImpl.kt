@@ -1,18 +1,16 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Option
@@ -24,6 +22,22 @@ class SynchronizationPreferenceAccessorImpl(
 ) : SynchronizationPreferenceAccessor {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = SYNC_PREFS_NAME,
+        produceMigrations = { ctx ->
+            listOf(
+                SharedPreferencesMigration(
+                    produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(ctx) },
+                    keysToMigrate = setOf(
+                        AUTH_PROVIDER.name,
+                        SYNC_ENABLED.name,
+                        AUTO_SYNC.name,
+                        AUTO_SYNC_PERIOD.name,
+                        AUTO_SYNC_WIFI_ONLY.name,
+                        SYNC_SHOW_RESULTS.name,
+                        SYNC_SHOW_WITH_RESULTS_ONLY.name
+                    )
+                )
+            )
+        }
     )
 
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
@@ -127,6 +141,6 @@ class SynchronizationPreferenceAccessorImpl(
         val SYNC_SHOW_WITH_RESULTS_ONLY =
             booleanPreferencesKey("sync_show_notifications_with_results_only")
 
-        const val SYNC_PREFS_NAME = "SynchronizationPreferences.db"
+        const val SYNC_PREFS_NAME = "SynchronizationPreferences.preferences_pb"
     }
 }
