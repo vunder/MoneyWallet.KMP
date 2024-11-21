@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionVie
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
+import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
@@ -51,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
@@ -58,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -137,6 +140,9 @@ val internalInfrastructureModule = module {
     singleOf(::TimeServiceImpl).bind<TimeService>()
     singleOf(::ScreenLoggerImpl).bind<ScreenLogger>()
     singleOf(::PreferenceAccessorImpl).bind<PreferenceAccessor>()
+    singleOf(::AnalyticsPreferenceAccessorImpl)
+        .bind<AnalyticsPreferenceAccessor>()
+        .bind<PreferenceBackupRestore>()
     singleOf(::ApplicationPreferenceAccessorImpl).bind<ApplicationPreferenceAccessor>()
     singleOf(::SynchronizationPreferenceAccessorImpl).bind<SynchronizationPreferenceAccessor>()
     singleOf(::TransactionPreferenceAccessorImpl).bind<TransactionPreferenceAccessor>()
