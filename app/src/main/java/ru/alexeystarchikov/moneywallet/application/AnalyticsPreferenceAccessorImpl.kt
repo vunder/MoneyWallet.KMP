@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
+import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -16,17 +18,17 @@ class AnalyticsPreferenceAccessorImpl(
     private val appTracerConfigurator: AppTracerConfigurator
 ) : AnalyticsPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
-//        migrations = listOf(
-//            SharedPreferencesMigration(
-//                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
-//                keysToMigrate = setOf(
-//                    CRASH_REPORTS_ENABLED.name,
-//                    CRASH_REPORTS_AUTO_SEND.name,
-//                    ANALYTICS_ENABLED.name
-//                )
-//            )
-//        ),
-        produceFile = { context.preferencesDataStoreFile(SYNC_PREFS_NAME) }
+        migrations = listOf(
+            SharedPreferencesMigration(
+                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
+                keysToMigrate = setOf(
+                    CRASH_REPORTS_ENABLED.name,
+                    CRASH_REPORTS_AUTO_SEND.name,
+                    ANALYTICS_ENABLED.name
+                )
+            )
+        ),
+        produceFile = { context.preferencesDataStoreFile(PREFS_NAME) }
     )
 
     override suspend fun backup(): List<Option> {
@@ -100,6 +102,6 @@ class AnalyticsPreferenceAccessorImpl(
         val CRASH_REPORTS_AUTO_SEND = booleanPreferencesKey("crash_reports_auto_send")
         val ANALYTICS_ENABLED = booleanPreferencesKey("analytics_enabled")
 
-        const val SYNC_PREFS_NAME = "AnalyticsPreferences"
+        const val PREFS_NAME = "AnalyticsPreferences"
     }
 }
