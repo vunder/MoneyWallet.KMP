@@ -119,6 +119,6 @@ class SynchronizationPreferenceAccessorImpl(
         val SYNC_SHOW_WITH_RESULTS_ONLY =
             booleanPreferencesKey("sync_show_notifications_with_results_only")
 
-        const val SYNC_PREFS_NAME = "SynchronizationPreferences.preferences_pb"
+        const val SYNC_PREFS_NAME = "SynchronizationPreferences"
     }
 }

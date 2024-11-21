@@ -9,6 +9,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
@@ -56,7 +57,7 @@ class SignInHandlerActivity : AppCompatActivity() {
                             forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE)
                                 ?: "",
                             wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
-                                    && syncPreferenceAccessor.autoSyncWifiOnly
+                                    && syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
                         )
                     }
                 BACKUP ->
@@ -83,7 +84,7 @@ class SignInHandlerActivity : AppCompatActivity() {
         }
     }
 
-    private fun AuthLayerWrapper.wrapInitialize(callback: () -> Unit) {
+    private fun AuthLayerWrapper.wrapInitialize(callback: suspend () -> Unit) {
         if (!this.initialize(this@SignInHandlerActivity, true)) {
             val channel = Channel<AuthState>()
             val scope = CoroutineScope(Dispatchers.IO + Job())

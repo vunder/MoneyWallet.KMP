@@ -4,7 +4,6 @@ import android.app.Activity
 import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.content.Context
-import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
 import androidx.preference.PreferenceManager
@@ -17,11 +16,15 @@ import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.model.ErrorReport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
@@ -53,7 +56,6 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -82,9 +84,7 @@ import java.lang.ref.WeakReference
 import java.util.Date
 import kotlin.time.Duration.Companion.seconds
 
-class App : Application(), KoinComponent,
-    ActivityLifecycleCallbacks,
-    SharedPreferences.OnSharedPreferenceChangeListener {
+class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
     private var mActivity: WeakReference<Activity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
@@ -98,11 +98,13 @@ class App : Application(), KoinComponent,
 
     private val mDatabase: MoneyWalletDatabase by inject()
 
-    private val  preferenceAccessor: PreferenceAccessor by inject()
-    private val  appPreferenceAccessor: ApplicationPreferenceAccessor by inject()
-    private val  syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
+    private val preferenceAccessor: PreferenceAccessor by inject()
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor by inject()
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
 
-    private val  dashboardTotalsStorage: DashboardTotalsStorage by inject()
+    private val dashboardTotalsStorage: DashboardTotalsStorage by inject()
+
+    private var autoSyncWifiOnly = false
 
 //    override fun onKoinStartup(): KoinAppDeclaration = {
 //        androidContext(this@App)
@@ -169,9 +171,6 @@ class App : Application(), KoinComponent,
         // Initializing notifications
         initNotifications()
 
-        PreferenceManager.getDefaultSharedPreferences(this)
-            .registerOnSharedPreferenceChangeListener(this)
-
         subscribe()
 
         triggerWidgetsOnAppUpdate(this)
@@ -180,8 +179,6 @@ class App : Application(), KoinComponent,
     }
 
     override fun onTerminate() {
-        PreferenceManager.getDefaultSharedPreferences(this)
-            .unregisterOnSharedPreferenceChangeListener(this)
         super.onTerminate()
 
         mTransactionsWatcherService?.destroy()
@@ -269,21 +266,6 @@ class App : Application(), KoinComponent,
     //                return Arrays.asList(textLog, binaryLog);
     //            }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
-        if (key == PreferencesHelper.SYNC_ENABLED || key == PreferencesHelper.AUTO_SYNC) {
-            if (sharedPreferences.getBoolean(
-                    PreferencesHelper.SYNC_ENABLED,
-                    false
-                ) && sharedPreferences.getBoolean(PreferencesHelper.AUTO_SYNC, false)
-            ) {
-                unsubscribe()
-                subscribe()
-            } else {
-                unsubscribe(false)
-            }
-        }
-    }
-
     private fun createCrashesListener(): AbstractCrashesListener =
         object : AbstractCrashesListener() {
             override fun shouldAwaitUserConfirmation(): Boolean {
@@ -308,14 +290,20 @@ class App : Application(), KoinComponent,
         getKoin().inject<AppRate>().value.monitor()
     }
 
-    @OptIn(FlowPreview::class)
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     private fun subscribe() {
-        if (syncPreferenceAccessor.autoSyncEnabled)
-            job4Sync = CoroutineScope(Dispatchers.IO).launch {
-                mSyncFlow
-                    .debounce(10.seconds)
-                    .collect { onTransactionNotification() }
-            }
+        job4Sync = CoroutineScope(Dispatchers.IO).launch {
+            combine(
+                syncPreferenceAccessor.autoSyncEnabledFlow,
+                syncPreferenceAccessor.syncEnabledFlow
+            ) { p1, p2 -> p1 && p2 }
+                .filter { it }
+                .flatMapLatest { mSyncFlow.debounce(10.seconds) }
+                .collect { onTransactionNotification() }
+        }
+        CoroutineScope(Dispatchers.IO).launch {
+            syncPreferenceAccessor.autoSyncWifiOnlyFlow.collect{autoSyncWifiOnly = it}
+        }
         job4Changes = CoroutineScope(Dispatchers.IO).launch {
             transactionChangeFlow
                 .debounce(1.seconds)
@@ -393,15 +381,13 @@ class App : Application(), KoinComponent,
     }
 
     private fun onTransactionNotification() {
-        if (syncPreferenceAccessor.syncEnabled && syncPreferenceAccessor.autoSyncEnabled) {
-            // Do not keep sync notification
-            SynchronizationWorker.launchOnce(
-                this,
-                forceHideNotification = true,
-                autoLaunch = true,
-                wifiOnly = syncPreferenceAccessor.autoSyncWifiOnly
-            )
-        }
+        // Do not keep sync notification
+        SynchronizationWorker.launchOnce(
+            this,
+            forceHideNotification = true,
+            autoLaunch = true,
+            wifiOnly = autoSyncWifiOnly
+        )
     }
 
     private fun onAccountUpdated() {

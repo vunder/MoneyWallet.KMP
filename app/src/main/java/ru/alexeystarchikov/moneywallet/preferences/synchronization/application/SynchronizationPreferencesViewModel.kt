@@ -111,7 +111,7 @@ class SynchronizationPreferencesViewModel(
         )
 
     fun setAutoSyncEnabled(value: Boolean) = viewModelScope.launch {
-        syncPreferenceAccessor.setSyncEnabled(value)
+        syncPreferenceAccessor.setAutoSyncEnabled(value)
     }
 
     val autoSyncPeriod = syncPreferenceAccessor.autoSyncPeriodFlow
