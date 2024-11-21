@@ -7,11 +7,6 @@ import android.content.SharedPreferences
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
-import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.benasher44.uuid.Uuid
@@ -19,7 +14,6 @@ import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import okio.Path.Companion.toPath
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.App
 import ru.alexeystarchikov.moneywallet.BuildConfig
@@ -479,58 +473,7 @@ object PreferencesHelper {
             }
         }
 
-        if (version < 21) {
-            CoroutineScope(Dispatchers.Default).launch {
-                context.getKoin().apply {
-                    PreferenceDataStoreFactory.createWithPath(produceFile = { "SecurityPreferences.db".toPath() })
-                        .edit {
-                            if (sharedPreferences.contains("password_protection"))
-                                it[booleanPreferencesKey("password_protection")] =
-                                    sharedPreferences.getBoolean("password_protection", false)
-                            if (sharedPreferences.contains("password_pin_value"))
-                                it[stringPreferencesKey("password_pin_value")] =
-                                    sharedPreferences.getString("password_pin_value", "") ?: ""
-                            if (sharedPreferences.contains("security_biometrics"))
-                                it[booleanPreferencesKey("security_biometrics")] =
-                                    sharedPreferences.getBoolean("security_biometrics", false)
-                            if (sharedPreferences.contains("protect_quick_input"))
-                                it[booleanPreferencesKey("protect_quick_input")] =
-                                    sharedPreferences.getBoolean("protect_quick_input", true)
-                            if (sharedPreferences.contains("lock_in_background"))
-                                it[booleanPreferencesKey("lock_in_background")] =
-                                    sharedPreferences.getBoolean("lock_in_background", true)
-                        }
-                    PreferenceDataStoreFactory.createWithPath(produceFile = { "SynchronizationPreferences.db".toPath() })
-                        .edit {
-                            if (sharedPreferences.contains("auth_provider"))
-                                it[stringPreferencesKey("auth_provider")] =
-                                    sharedPreferences.getString("auth_provider", "") ?: ""
-                            if (sharedPreferences.contains("sync_enabled"))
-                                it[booleanPreferencesKey("sync_enabled")] =
-                                    sharedPreferences.getBoolean("sync_enabled", false)
-                            if (sharedPreferences.contains("auto_sync"))
-                                it[booleanPreferencesKey("auto_sync")] =
-                                    sharedPreferences.getBoolean("auto_sync", false)
-                            if (sharedPreferences.contains("auto_sync_period"))
-                                it[intPreferencesKey("auto_sync_period")] =
-                                    sharedPreferences.getInt("auto_sync_period", 0)
-                            if (sharedPreferences.contains("auto_sync_wifi_only"))
-                                it[booleanPreferencesKey("auto_sync_wifi_only")] =
-                                    sharedPreferences.getBoolean("auto_sync_wifi_only", true)
-                            if (sharedPreferences.contains("sync_show_results"))
-                                it[booleanPreferencesKey("sync_show_results")] =
-                                    sharedPreferences.getBoolean("sync_show_results", true)
-                            if (sharedPreferences.contains("sync_show_notifications_with_results_only"))
-                                it[booleanPreferencesKey("sync_show_notifications_with_results_only")] =
-                                    sharedPreferences.getBoolean(
-                                        "sync_show_notifications_with_results_only", false
-                                    )
-                        }
-                }
-            }
-        }
-
-        sharedPreferences.edit { putInt(PREFS_VERSION, 21) }
+        sharedPreferences.edit { putInt(PREFS_VERSION, 20) }
     }
 
     fun readyToRestore(context: Context) {

@@ -2,11 +2,13 @@ package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.decrypt
@@ -18,6 +20,20 @@ class SecurityPreferenceAccessorImpl(
 ) : SecurityPreferenceAccessor {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = SECURITY_PREFS_NAME,
+        produceMigrations = { ctx ->
+            listOf(
+                SharedPreferencesMigration(
+                    produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(ctx) },
+                    keysToMigrate = setOf(
+                        PASSWORD_PIN_VALUE.name,
+                        PASSWORD_PROTECTION.name,
+                        BIOMETRICS_PROTECTION.name,
+                        PROTECT_QUICK_INPUT.name,
+                        LOCK_IN_BACKGROUND.name
+                    )
+                )
+            )
+        }
     )
 
     override suspend fun setPasswordProtection(value: Boolean) {
@@ -84,6 +100,6 @@ class SecurityPreferenceAccessorImpl(
         private val PROTECT_QUICK_INPUT = booleanPreferencesKey("protect_quick_input")
         private val LOCK_IN_BACKGROUND = booleanPreferencesKey("lock_in_background")
 
-        private const val SECURITY_PREFS_NAME = "SecurityPreferences.db"
+        private const val SECURITY_PREFS_NAME = "SecurityPreferences.preferences_pb"
     }
 }
