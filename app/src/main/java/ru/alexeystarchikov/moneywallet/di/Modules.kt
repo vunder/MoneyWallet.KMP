@@ -31,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorI
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfiguratorImpl
-import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
@@ -63,7 +62,6 @@ import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
@@ -143,7 +141,6 @@ val internalInfrastructureModule = module {
     singleOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::TimeServiceImpl).bind<TimeService>()
     singleOf(::ScreenLoggerImpl).bind<ScreenLogger>()
-    singleOf(::PreferenceAccessorImpl).bind<PreferenceAccessor>()
     singleOf(::AnalyticsPreferenceAccessorImpl)
         .bind<AnalyticsPreferenceAccessor>()
         .bind<PreferenceBackupRestore>()
@@ -298,7 +295,6 @@ val viewModelsModule = module {
     viewModelOf(::PreferencesViewModel)
     viewModel {
         SynchronizationPreferencesViewModel(
-            get(),
             get(),
             get(),
             get(),

@@ -9,12 +9,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 
 @Stable
 class ScanQrCodeViewModel(
     private val applicationPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val preferenceAccessor: PreferenceAccessor,
     private val database: MoneyWalletDatabase,
 ) : ViewModel() {
     val showQrScanIcon = combine(
@@ -29,5 +27,5 @@ class ScanQrCodeViewModel(
 
     fun hasNoAccounts() = !database.accountDao.hasItems()
 
-    val isRussian get() = preferenceAccessor.isRussian
+    val isRussian get() = applicationPreferenceAccessor.isRussian
 }
