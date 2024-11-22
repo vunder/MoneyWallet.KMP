@@ -349,11 +349,7 @@ class DatabasePreferencesViewModel(
     }
 
     val extendedPreferences = appPreferenceAccessor.extendedPreferencesFlow
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            appPreferenceAccessor.extendedPreferences
-        )
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     fun resetAccountsBalance() {
         database.openHelper.writableDatabase.execSQL("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID)")

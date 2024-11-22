@@ -9,12 +9,8 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 class PreferencesViewModel(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
-    val extendedPreferences
-        get() = appPreferenceAccessor.extendedPreferencesFlow.stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            appPreferenceAccessor.extendedPreferences
-        )
+    val extendedPreferences = appPreferenceAccessor.extendedPreferencesFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val isRussian get() = appPreferenceAccessor.isRussian
 }

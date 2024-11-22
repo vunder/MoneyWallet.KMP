@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -131,7 +132,7 @@ class DashboardViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            DashboardValuesState.Empty.copy(showAnnualValue = appPreferenceAccessor.yearlyDashboardValues)
+            DashboardValuesState.Empty.copy(showAnnualValue = false)
         )
 
     fun noAccounts() = !database.accountDao.hasItems()
@@ -139,10 +140,11 @@ class DashboardViewModel(
     fun triggerDate() = savedStateHandle.set("Date", LocalDate.now())
 
     private suspend fun updateValues(forceUpdate: Boolean) {
+        val month = appPreferenceAccessor.yearlyDashboardValuesMonthFlow.first()
         dashboardStorage.update { accessor ->
             val calendar = Instant.fromEpochMilliseconds(accessor.lastUpdateDate)
                 .toLocalDateTime(TimeZone.currentSystemDefault())
-            val reviewHelper = DashboardHelper(appPreferenceAccessor.yearlyDashboardValuesMonth)
+            val reviewHelper = DashboardHelper(month)
             if (forceUpdate
                 || calendar < reviewHelper.dayStart!!
                 || calendar > reviewHelper.dayEnd!!

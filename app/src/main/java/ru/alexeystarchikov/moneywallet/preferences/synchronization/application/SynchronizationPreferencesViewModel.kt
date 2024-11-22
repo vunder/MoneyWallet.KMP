@@ -158,11 +158,7 @@ class SynchronizationPreferencesViewModel(
     }
 
     val extendedPreferences = appPreferenceAccessor.extendedPreferencesFlow
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            appPreferenceAccessor.extendedPreferences
-        )
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val authHeader get() = authWrapper.authHeader
     val userId get() = authWrapper.userId

@@ -519,18 +519,6 @@ object PreferencesHelper {
 //        editor.clear()
         for ((_, name, value) in options) {
             when (name.lowercase(Locale.getDefault())) {
-                APPLICATION_PREFIX + "theme" -> editor.putString(APP_THEME, value)
-                APPLICATION_PREFIX + "usedynamiccolor" -> editor.putBoolean(
-                    USE_DYNAMIC_COLOR,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "currentlanguage" -> if (value != "System") {
-                    editor.putString(APP_LANGUAGE, value)
-                } else {
-                    editor.remove(APP_LANGUAGE)
-                }
-
                 APPLICATION_PREFIX + "lastusedaccountid" -> editor.putUUID(
                     LAST_USED_ACCOUNT_ID,
                     value!!.toUUID()
@@ -657,11 +645,6 @@ object PreferencesHelper {
 
                 APPLICATION_PREFIX + "autorundatabasecheck" -> editor.putBoolean(
                     AUTORUN_DATABASE_CHECK,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "yearlyvaluesondashboard" -> editor.putBoolean(
-                    SHOW_YEARLY_VALUES_ON_DASHBOARD,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
@@ -1099,20 +1082,6 @@ object PreferencesHelper {
             preferences,
             dao
         )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "theme",
-            APP_THEME,
-            "System",
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "usedynamiccolor",
-            USE_DYNAMIC_COLOR,
-            false,
-            preferences,
-            dao
-        )
         updateOptionsValue(
             APPLICATION_PREFIX + "transactionautofill",
             preferences.getBoolean(TRANSACTION_AUTO_FILL, true),
@@ -1254,12 +1223,6 @@ object PreferencesHelper {
             )
         } else
             removeOptionsValue(APPLICATION_PREFIX + "autofillingfields", dao)
-        val language = preferences.getString(APP_LANGUAGE, null)
-        if (!language.isNullOrBlank() && language != "System") {
-            updateOptionsValue(APPLICATION_PREFIX + "currentlanguage", language, dao)
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "currentlanguage", dao)
-        }
         //Accounts order
         val order = preferences.getString(ACCOUNTS_ORDER, "")
         if (!order.isNullOrBlank()) {
@@ -1284,13 +1247,6 @@ object PreferencesHelper {
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "autorundatabasecheck",
             AUTORUN_DATABASE_CHECK,
-            true,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "yearlyvaluesondashboard",
-            SHOW_YEARLY_VALUES_ON_DASHBOARD,
             true,
             preferences,
             dao

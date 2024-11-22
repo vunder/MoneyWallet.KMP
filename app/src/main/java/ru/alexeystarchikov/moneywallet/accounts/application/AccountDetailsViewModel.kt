@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
@@ -272,13 +273,8 @@ class AccountDetailsViewModel(
         get() = filter.value.isNotNone
     val hasFilterFlow = filter.map { it.isNotNone }
 
-    val transactionOperations
-        get() = applicationPrefsAccessor.transactionOperationsFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                applicationPrefsAccessor.transactionOperations
-            )
+    val transactionOperations = applicationPrefsAccessor.transactionOperationsFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, TransactionOperations.DefaultSet)
 
     fun maskSelectedAsConfirmed() {
         useCasesFactory.getConfirmTransactionsUseCase()(selectedIds.value)

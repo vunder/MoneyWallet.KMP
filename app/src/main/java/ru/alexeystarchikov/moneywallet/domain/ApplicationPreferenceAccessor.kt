@@ -4,22 +4,22 @@ import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Theme
 
-interface ApplicationPreferenceAccessor {
+interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     val isRussian: Boolean
 
-    var theme: Theme
+    suspend fun setTheme(value: Theme)
     val themeFlow: Flow<Theme>
-    var useDynamicColor: Boolean
+    suspend fun setUseDynamicColor(value: Boolean)
     val useDynamicColorFlow: Flow<Boolean>
-    var language: String
+    suspend fun setLanguage(value: String)
     val languageFlow: Flow<String>
-    var yearlyDashboardValues: Boolean
+    suspend fun setYearlyDashboardValues(value: Boolean)
     val yearlyDashboardValuesFlow: Flow<Boolean>
-    var yearlyDashboardValuesMonth: Int
+    suspend fun setYearlyDashboardValuesMonth(value: Int)
     val yearlyDashboardValuesMonthFlow: Flow<Int>
-    var extendedPreferences: Boolean
+    suspend fun setExtendedPreferences(value: Boolean)
     val extendedPreferencesFlow: Flow<Boolean>
-    var transactionOperations: TransactionOperations
+    suspend fun setTransactionOperations(value: TransactionOperations)
     val transactionOperationsFlow: Flow<TransactionOperations>
 
     // Runtime
@@ -38,6 +38,7 @@ interface ApplicationPreferenceAccessor {
     val showClosedAccountsFlow: Flow<Boolean>
     var showAccountGroups: Boolean
     val showAccountGroupsFlow: Flow<Boolean>
+
     // Runtime - Transactions
     var preserveDecimals: Boolean
     val preserveDecimalsFlow: Flow<Boolean>

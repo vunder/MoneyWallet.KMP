@@ -3,15 +3,20 @@ package ru.alexeystarchikov.moneywallet.application
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import androidx.datastore.preferences.SharedPreferencesMigration
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.preference.PreferenceManager
 import com.benasher44.uuid.Uuid
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -19,15 +24,29 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.Locale
 
-class ApplicationPreferenceAccessorImpl(
-    context: Context,
-    private val dashboardStorage: DashboardTotalsStorage
-) : ApplicationPreferenceAccessor,
+class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenceAccessor,
     SharedPreferences.OnSharedPreferenceChangeListener {
+    private val preferences = PreferenceDataStoreFactory.create(
+        migrations = listOf(
+            SharedPreferencesMigration(
+                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
+                keysToMigrate = setOf(
+                    APP_THEME.name,
+                    USE_DYNAMIC_COLOR.name,
+                    APP_LANGUAGE.name,
+                    SHOW_YEARLY_VALUES_ON_DASHBOARD.name,
+                    YEARLY_VALUES_ON_DASHBOARD_MONTH.name,
+                    APP_EXTENDED_PREFERENCES.name,
+                    TRANSACTION_OPERATIONS.name
+                )
+            )
+        ),
+        produceFile = { context.preferencesDataStoreFile(APP_PREFS_NAME) }
+    )
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
 
     private val _themeFlow = MutableStateFlow(0)
@@ -48,101 +67,105 @@ class ApplicationPreferenceAccessorImpl(
     private val _preserveDecimalsFlow = MutableStateFlow(0)
     private val _showQrScanIconFlow = MutableStateFlow(0)
 
+    override suspend fun backup(): List<Option> {
+        val data = preferences.data.first()
+        return listOfNotNull(
+            data[APP_THEME]?.let {
+                Option("application.theme", it)
+            },
+            data[USE_DYNAMIC_COLOR]?.let {
+                Option("application.usedynamiccolor", java.lang.Boolean.toString(it))
+            },
+            data[APP_LANGUAGE]?.let {
+                if (it != "System")
+                    Option("application.currentlanguage", it)
+                else
+                    null
+            },
+            data[SHOW_YEARLY_VALUES_ON_DASHBOARD]?.let {
+                Option("application.yearlyvaluesondashboard", java.lang.Boolean.toString(it))
+            },
+            data[YEARLY_VALUES_ON_DASHBOARD_MONTH]?.let {
+                Option("application.yearlyvaluesondashboardmonth", it.toString())
+            },
+            data[TRANSACTION_OPERATIONS]?.let {
+                Option("application.transactionoperations", it.toString())
+            },
+        )
+    }
+
+    override suspend fun restore(options: List<Option>) {
+        preferences.edit { data ->
+            options.firstOrNull { it.name == "application.theme" && !it.value.isNullOrBlank() }
+                ?.let { data[APP_THEME] = it.value!! }
+            options.firstOrNull { it.name == "application.usedynamiccolor" && !it.value.isNullOrBlank() }
+                ?.let { data[USE_DYNAMIC_COLOR] = java.lang.Boolean.parseBoolean(it.value) }
+            options.firstOrNull { it.name == "application.currentlanguage" && !it.value.isNullOrBlank() && it.value != "System" }
+                ?.let { data[APP_LANGUAGE] = it.value!! }
+            options.firstOrNull { it.name == "application.yearlyvaluesondashboard" && !it.value.isNullOrBlank() }
+                ?.let {
+                    data[SHOW_YEARLY_VALUES_ON_DASHBOARD] = java.lang.Boolean.parseBoolean(it.value)
+                }
+            options.firstOrNull { it.name == "application.yearlyvaluesondashboardmonth" && !it.value.isNullOrBlank() }
+                ?.let { data[YEARLY_VALUES_ON_DASHBOARD_MONTH] = it.value!!.toInt() }
+            options.firstOrNull { it.name == "application.transactionoperations" && !it.value.isNullOrBlank() }
+                ?.let { data[TRANSACTION_OPERATIONS] = it.value!!.toInt() }
+        }
+    }
+
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
 
-    override var theme: Theme
-        get() = Theme.fromString(
-            _preferences.getString(PreferencesHelper.APP_THEME, "Default") ?: "Default"
-        )
-        set(value) {
-            _preferences.edit {
-                putString(PreferencesHelper.APP_THEME, value.name)
-            }
-        }
-    override val themeFlow: Flow<Theme>
-        get() = _themeFlow.map { theme }
-
-    override var useDynamicColor: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.USE_DYNAMIC_COLOR, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.USE_DYNAMIC_COLOR, value)
-            }
-        }
-    override val useDynamicColorFlow: Flow<Boolean>
-        get() = _useDynamicColorFlow.map { useDynamicColor }
-
-    override var language: String
-        get() = _preferences.getString(PreferencesHelper.APP_LANGUAGE, "System") ?: "System"
-        set(value) {
-            _preferences.edit {
-                putString(PreferencesHelper.APP_LANGUAGE, value)
-            }
-        }
-    override val languageFlow: Flow<String>
-        get() = _languageFlow.map { language }
-
-    override var yearlyDashboardValues: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD, value)
-            }
-        }
-    override val yearlyDashboardValuesFlow: Flow<Boolean>
-        get() = _yearlyDashboardValuesFlow.map { yearlyDashboardValues }
-
-    override var yearlyDashboardValuesMonth: Int
-        get() = _preferences.getInt(PreferencesHelper.YEARLY_VALUES_ON_DASHBOARD_MONTH, 0)
-        set(value) {
-            _preferences.edit {
-                putInt(PreferencesHelper.YEARLY_VALUES_ON_DASHBOARD_MONTH, value)
-                resetDashboard()
-            }
-        }
-
-    override val yearlyDashboardValuesMonthFlow: Flow<Int>
-        get() = _yearlyDashboardValuesMonthFlow.map { yearlyDashboardValuesMonth }
-
-    override var extendedPreferences: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.APP_EXTENDED_PREFERENCES, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.APP_EXTENDED_PREFERENCES, value)
-            }
-        }
-    override val extendedPreferencesFlow: Flow<Boolean>
-        get() = _extendedPreferencesFlow.map { extendedPreferences }
-
-    override var transactionOperations: TransactionOperations
-        get() = TransactionOperations(
-            _preferences.getInt(
-                PreferencesHelper.TRANSACTION_OPERATIONS,
-                (TransactionOperations.Confirm
-                        + TransactionOperations.Delete
-                        + TransactionOperations.Duplicate
-                        + TransactionOperations.Schedule
-                        + TransactionOperations.ChangeReceiver
-                        + TransactionOperations.ChangeCategory
-                        + TransactionOperations.ChangeProject
-                        + TransactionOperations.ClearLocation).value
-            )
-        )
-        set(value) {
-            _preferences.edit {
-                putInt(PreferencesHelper.TRANSACTION_OPERATIONS, value.value)
-            }
-        }
-
-    override val transactionOperationsFlow: Flow<TransactionOperations>
-        get() = _transactionOperationsFlow.map { transactionOperations }
-
-    private fun resetDashboard() {
-        CoroutineScope(Dispatchers.IO).launch {
-            dashboardStorage.reset()
-        }
+    override suspend fun setTheme(value: Theme) {
+        preferences.edit { it[APP_THEME] = value.name }
     }
+
+    override val themeFlow: Flow<Theme> = preferences.data
+        .map { it[APP_THEME] ?: "System" }
+        .map { Theme.fromString(it) }
+
+    override suspend fun setUseDynamicColor(value: Boolean) {
+        preferences.edit { it[USE_DYNAMIC_COLOR] = value }
+    }
+
+    override val useDynamicColorFlow: Flow<Boolean> = preferences.data
+        .map { it[USE_DYNAMIC_COLOR] ?: true }
+
+    override suspend fun setLanguage(value: String) {
+        preferences.edit { it[APP_LANGUAGE] = value }
+    }
+
+    override val languageFlow: Flow<String> = preferences.data
+        .map { it[APP_LANGUAGE] ?: "System" }
+
+    override suspend fun setYearlyDashboardValues(value: Boolean) {
+        preferences.edit { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] = value }
+    }
+
+    override val yearlyDashboardValuesFlow: Flow<Boolean> = preferences.data
+        .map { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] ?: false }
+
+    override suspend fun setYearlyDashboardValuesMonth(value: Int) {
+        preferences.edit { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] = value }
+    }
+
+    override val yearlyDashboardValuesMonthFlow: Flow<Int> = preferences.data
+        .map { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] ?: 0 }
+
+    override suspend fun setExtendedPreferences(value: Boolean) {
+        preferences.edit { it[APP_EXTENDED_PREFERENCES] = value }
+    }
+
+    override val extendedPreferencesFlow: Flow<Boolean> = preferences.data
+        .map { it[APP_EXTENDED_PREFERENCES] ?: false }
+
+    override suspend fun setTransactionOperations(value: TransactionOperations) {
+        preferences.edit { it[TRANSACTION_OPERATIONS] = value.value }
+    }
+
+    override val transactionOperationsFlow: Flow<TransactionOperations> = preferences.data
+        .map { it[TRANSACTION_OPERATIONS] ?: TransactionOperations.DefaultSet.value }
+        .map { TransactionOperations(it) }
 
     override var lastUsedCategoryId: Uuid
         get() = _preferences.getUUID(PreferencesHelper.LAST_USED_CATEGORY_ID)
@@ -286,5 +309,17 @@ class ApplicationPreferenceAccessorImpl(
             PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimalsFlow.update { it + 1 }
             PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE -> _showQrScanIconFlow.update { it + 1 }
         }
+    }
+
+    private companion object {
+        val APP_THEME = stringPreferencesKey("app_theme")
+        val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
+        val SHOW_YEARLY_VALUES_ON_DASHBOARD = booleanPreferencesKey("yearly_values_on_dashboard")
+        val YEARLY_VALUES_ON_DASHBOARD_MONTH = intPreferencesKey("yearly_values_on_dashboard_month")
+        val APP_EXTENDED_PREFERENCES = booleanPreferencesKey("application_extended_preferences")
+        val TRANSACTION_OPERATIONS = intPreferencesKey("transaction_operations")
+
+        const val APP_PREFS_NAME = "ApplicationPreferences"
     }
 }
