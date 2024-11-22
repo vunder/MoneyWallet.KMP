@@ -126,11 +126,12 @@ fun ExportToExcelDialog(
                     }
 
                     if (showFieldsOrderDialog) {
+                        val fieldsOrder by viewModel.fieldsOrder.collectAsState(emptyList())
                         ExportFieldsOrderDialog(
-                            fields = viewModel.fieldsOrder,
+                            fields = fieldsOrder,
                             onConfirm = {
                                 showFieldsOrderDialog = false
-                                viewModel.fieldsOrder = it
+                                viewModel.setFieldsOrder(it)
                             },
                             onDismiss = { showFieldsOrderDialog = false }
                         )

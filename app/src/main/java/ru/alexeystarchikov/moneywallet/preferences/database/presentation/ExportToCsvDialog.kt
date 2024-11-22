@@ -130,25 +130,29 @@ fun ExportToCsvDialog(
                     }
 
                     if (showFieldsOrderDialog) {
+                        val fieldsOrder by viewModel.fieldsOrder.collectAsState(emptyList())
                         ExportFieldsOrderDialog(
-                            fields = viewModel.fieldsOrder,
+                            fields = fieldsOrder,
                             onConfirm = {
                                 showFieldsOrderDialog = false
-                                viewModel.fieldsOrder = it
+                                viewModel.setFieldsOrder(it)
                             },
                             onDismiss = { showFieldsOrderDialog = false }
                         )
                     }
                     if (showDataFormatDialog) {
+                        val dateFormat by viewModel.dateFormat.collectAsState("")
+                        val decimalSeparator by viewModel.decimalSeparator.collectAsState("")
+                        val groupSeparator by viewModel.groupSeparator.collectAsState("")
                         ExportDataFormatDialog(
-                            dateFormat = viewModel.dateFormat,
-                            decimalSeparator = viewModel.decimalSeparator,
-                            groupSeparator = viewModel.groupSeparator,
+                            dateFormat = dateFormat,
+                            decimalSeparator = decimalSeparator,
+                            groupSeparator = groupSeparator,
                             onConfirm = { format, decimal, group ->
                                 showDataFormatDialog = false
-                                viewModel.dateFormat = format
-                                viewModel.decimalSeparator = decimal
-                                viewModel.groupSeparator = group
+                                viewModel.setDateFormat(format)
+                                viewModel.setDecimalSeparator(decimal)
+                                viewModel.setGroupSeparator(group)
                             },
                             onDismiss = { showDataFormatDialog = false }
                         )
@@ -199,7 +203,9 @@ fun ExportToCsvDialog(
                                 TextButton(
                                     onClick = {
                                         requestEndDate = false
-                                        viewModel.endDate = Instant.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
+                                        viewModel.endDate = Instant.fromEpochMilliseconds(
+                                            dateState.selectedDateMillis ?: 0
+                                        )
                                             .toLocalDateTime(TimeZone.currentSystemDefault())
                                             .date
                                     },

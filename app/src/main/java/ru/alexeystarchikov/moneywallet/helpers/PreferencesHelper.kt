@@ -58,10 +58,6 @@ object PreferencesHelper {
     const val DATABASE_AUTO_BACKUP = "auto_backup"
     const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
     const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
-    const val EXPORT_DECIMAL_SEPARATOR = "export_decimal_separator"
-    const val EXPORT_GROUP_SEPARATOR = "export_group_separator"
-    const val EXPORT_DATE_FORMAT = "export_date_format"
-    const val EXPORT_FIELDS_ORDER = "export_fields_order"
     const val TRANSACTION_DATE_FORMAT = "transaction_date_format"
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"
@@ -653,22 +649,6 @@ object PreferencesHelper {
                     value
                 )
 
-                APPLICATION_PREFIX + "exportdecimalseparator" -> editor.putString(
-                    EXPORT_DECIMAL_SEPARATOR,
-                    value
-                )
-
-                APPLICATION_PREFIX + "exportgroupseparator" -> editor.putString(
-                    EXPORT_GROUP_SEPARATOR,
-                    value
-                )
-
-                APPLICATION_PREFIX + "exportdateformat" -> editor.putString(
-                    EXPORT_DATE_FORMAT,
-                    value
-                )
-
-                APPLICATION_PREFIX + "fieldsorder" -> editor.putString(EXPORT_FIELDS_ORDER, value)
                 PREFS_VERSION -> editor.putInt(PREFS_VERSION, value!!.toInt())
                 APPLICATION_PREFIX + "autogeneratetransactionnumber" -> editor.putBoolean(
                     AUTO_GENERATE_TRANSACTION_NUMBER,
@@ -702,11 +682,11 @@ object PreferencesHelper {
             }
         }
         editor.apply()
-        //Removing review data
         CoroutineScope(Dispatchers.IO).launch {
             for (p in preferencesToRestore) {
                 p.restore(options)
             }
+            // Removing review data
             dashboardStorage.reset()
         }
     }
@@ -1226,36 +1206,6 @@ object PreferencesHelper {
         updateOrRemoveUUIDOptionsValue(
             APPLICATION_PREFIX + "lastusedprojectid",
             LAST_USED_PROJECT_ID,
-            preferences,
-            dao
-        )
-
-        //Export options
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "exportdecimalseparator",
-            EXPORT_DECIMAL_SEPARATOR,
-            null,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "exportgroupseparator",
-            EXPORT_GROUP_SEPARATOR,
-            null,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "exportdateformat",
-            EXPORT_DATE_FORMAT,
-            null,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "fieldsorder",
-            EXPORT_FIELDS_ORDER,
-            null,
             preferences,
             dao
         )
