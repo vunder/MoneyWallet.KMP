@@ -49,14 +49,6 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
     )
     private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
 
-    private val _themeFlow = MutableStateFlow(0)
-    private val _useDynamicColorFlow = MutableStateFlow(0)
-    private val _languageFlow = MutableStateFlow(0)
-    private val _yearlyDashboardValuesFlow = MutableStateFlow(0)
-    private val _yearlyDashboardValuesMonthFlow = MutableStateFlow(0)
-    private val _extendedPreferencesFlow = MutableStateFlow(0)
-    private val _transactionOperationsFlow = MutableStateFlow(0)
-
     // Runtime
     private val _accountsOrderFlow = MutableStateFlow(0)
     private val _budgetsOrderFlow = MutableStateFlow(0)
@@ -273,8 +265,8 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
                 putBoolean(PreferencesHelper.PRESERVE_DECIMALS, value)
             }
         }
-    override val preserveDecimalsFlow: Flow<Boolean>
-        get() = _preserveDecimalsFlow.map { preserveDecimals }
+    override val preserveDecimalsFlow: Flow<Boolean> = preferences.data
+        .map { it[PRESERVE_DECIMALS] ?: false }
 
     override var showQrScanIcon: Boolean
         get() = _preferences.getBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, true)
@@ -283,8 +275,8 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
                 putBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, value)
             }
         }
-    override val showQrScanIconFlow: Flow<Boolean>
-        get() = _showQrScanIconFlow.map { showQrScanIcon }
+    override val showQrScanIconFlow: Flow<Boolean> = preferences.data
+        .map { it[QRCODE_SCAN_ICON_VISIBLE] ?: true }
 
     init {
         _preferences.registerOnSharedPreferenceChangeListener(this)
@@ -295,13 +287,6 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
             return
 
         when (key) {
-            PreferencesHelper.APP_THEME -> _themeFlow.update { it + 1 }
-            PreferencesHelper.USE_DYNAMIC_COLOR -> _useDynamicColorFlow.update { it + 1 }
-            PreferencesHelper.APP_LANGUAGE -> _languageFlow.update { it + 1 }
-            PreferencesHelper.APP_EXTENDED_PREFERENCES -> _extendedPreferencesFlow.update { it + 1 }
-            PreferencesHelper.SHOW_YEARLY_VALUES_ON_DASHBOARD -> _yearlyDashboardValuesFlow.update { it + 1 }
-            PreferencesHelper.YEARLY_VALUES_ON_DASHBOARD_MONTH -> _yearlyDashboardValuesMonthFlow.update { it + 1 }
-            PreferencesHelper.TRANSACTION_OPERATIONS -> _transactionOperationsFlow.update { it + 1 }
             PreferencesHelper.SHOW_CLOSED_ACCOUNTS -> _showClosedAccountsFlow.update { it + 1 }
             PreferencesHelper.ACCOUNTS_ORDER -> _accountsOrderFlow.update { it + 1 }
             PreferencesHelper.BUDGETS_ORDER -> _budgetsOrderFlow.update { it + 1 }
@@ -319,6 +304,9 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         val YEARLY_VALUES_ON_DASHBOARD_MONTH = intPreferencesKey("yearly_values_on_dashboard_month")
         val APP_EXTENDED_PREFERENCES = booleanPreferencesKey("application_extended_preferences")
         val TRANSACTION_OPERATIONS = intPreferencesKey("transaction_operations")
+
+        val PRESERVE_DECIMALS = booleanPreferencesKey("preserve_decimals")
+        val QRCODE_SCAN_ICON_VISIBLE = booleanPreferencesKey("qrcode_scan_icon_visible")
 
         const val APP_PREFS_NAME = "ApplicationPreferences"
     }

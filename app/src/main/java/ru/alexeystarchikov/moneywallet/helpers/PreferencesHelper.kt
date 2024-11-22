@@ -39,9 +39,6 @@ object PreferencesHelper {
     private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
-    const val APP_THEME = "app_theme"
-    const val USE_DYNAMIC_COLOR = "use_dynamic_color"
-    const val APP_LANGUAGE = "app_language"
     const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
     const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
     const val LAST_USED_CATEGORY_ID = "last_used_category_id"
@@ -66,16 +63,12 @@ object PreferencesHelper {
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
-    const val SHOW_YEARLY_VALUES_ON_DASHBOARD = "yearly_values_on_dashboard"
-    const val YEARLY_VALUES_ON_DASHBOARD_MONTH = "yearly_values_on_dashboard_month"
     const val BUDGETS_ORDER = "budgets_order"
-    const val APP_EXTENDED_PREFERENCES = "application_extended_preferences"
     const val ACTIVATE_RECEIVER_SEARCH = "activate_receiver_search"
     const val ACTIVATE_CATEGORY_SEARCH = "activate_category_search"
     const val ACTIVATE_PROJECT_SEARCH = "activate_project_search"
     const val USE_CONTACTS = "use_contacts"
     const val QRCODE_SCAN_ICON_VISIBLE = "qrcode_scan_icon_visible"
-    const val TRANSACTION_OPERATIONS = "transaction_operations"
     const val TRANSACTION_TEMPLATE_FIELDS = "transaction_template_fields"
     const val GROUP_TRANSACTIONS = "group_transactions"
 
@@ -646,11 +639,6 @@ object PreferencesHelper {
                 APPLICATION_PREFIX + "autorundatabasecheck" -> editor.putBoolean(
                     AUTORUN_DATABASE_CHECK,
                     java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "transaction_operations" -> editor.putInt(
-                    TRANSACTION_OPERATIONS,
-                    value!!.toInt()
                 )
 
                 APPLICATION_PREFIX + "transaction_template_fields" -> editor.putInt(
@@ -1248,13 +1236,6 @@ object PreferencesHelper {
             APPLICATION_PREFIX + "autorundatabasecheck",
             AUTORUN_DATABASE_CHECK,
             true,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "transaction_operations",
-            TRANSACTION_OPERATIONS,
-            0,
             preferences,
             dao
         )
