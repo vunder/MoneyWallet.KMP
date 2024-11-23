@@ -64,10 +64,9 @@ class AccountProjectionViewModel(
             .map { if (it < 12) it + 1 else (it - 10) * 12 }
             .distinctUntilChanged()
     ) { schedules, months ->
-
         val today = currentLocalDateTime().date
         val maxDate =
-            kotlinx.datetime.LocalDate(today.year, today.month, 1).plus(1, DateTimeUnit.MONTH)
+            kotlinx.datetime.LocalDate(today.year, today.month, 1).plus(months, DateTimeUnit.MONTH)
                 .atTime(0, 0, 0)
         val list = mutableListOf<ScheduleDetails>()
         for (schedule in schedules) {
@@ -111,8 +110,13 @@ class AccountProjectionViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val projection =
-        combine(_schedules, _accountBalance, _currency) { list, accountBalance, currency ->
-            list.forEach { x -> x.currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals) }
+        combine(
+            _schedules,
+            _accountBalance,
+            _currency,
+            transactionPreferenceAccessor.preserveDecimalsFlow
+        ) { list, accountBalance, currency, preserveDecimals ->
+            list.forEach { x -> x.currency.setPreserveDecimals(preserveDecimals) }
             val data = list.map {
                 ProjectionModel.ProjectionData(
                     it.transaction.date,
@@ -187,7 +191,7 @@ class AccountProjectionViewModel(
                             categoryName = item.category,
                             projectName = if (hasProjectField) item.project else null,
                             otherAccountName = item.otherAccount,
-//                            tags = if (hasTags) details.tags?.split('|') else null
+//                            tags = if (hasTagsField) item..tags?.split('|') else null
                         )
                     }
                     .toImmutableList()

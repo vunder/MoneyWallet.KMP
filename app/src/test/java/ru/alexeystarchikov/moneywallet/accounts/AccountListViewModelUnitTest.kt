@@ -88,7 +88,6 @@ class AccountListViewModelUnitTest {
         _preserveDecimalsFlow = MutableStateFlow(false)
         trnPreferenceAccessor = mockk<TransactionPreferenceAccessor> {
             every { preserveDecimalsFlow } returns _preserveDecimalsFlow
-            every { preserveDecimals } returns false
         }
 
         dashboardStorage = mockk<DashboardTotalsStorage>()

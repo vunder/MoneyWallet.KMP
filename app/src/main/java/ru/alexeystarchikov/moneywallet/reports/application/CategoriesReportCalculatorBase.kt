@@ -25,7 +25,7 @@ abstract class CategoriesReportCalculatorBase(
     protected open val defaultCategories: List<Category>
         get() = emptyList()
 
-    override fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
+    override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
             return ReportCalculationResult()
 

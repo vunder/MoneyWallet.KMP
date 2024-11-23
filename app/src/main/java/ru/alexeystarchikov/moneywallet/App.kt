@@ -23,9 +23,11 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
@@ -346,11 +348,16 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                     if (account.id.isEmpty() && account.currencyId.isEmpty()) {
                         this.updateAllAccountWidgets()
                     } else {
-                        mDatabase.currencyRepo.observeAll.first()
-                            .firstOrNull { c -> c.id == account.currencyId }?.let { currency ->
-                                currency.setPreserveDecimals(trnPreferenceAccessor.preserveDecimals)
-                                updateAccountWidget(account, currency)
+                        mDatabase.currencyRepo.observeAll
+                            .map { x -> x.firstOrNull { c -> c.id == account.currencyId } }
+                            .flatMapLatest { trnPreferenceAccessor.preserveDecimalsFlow.map { x -> it to x } }
+                            .map { x ->
+                                x.first?.setPreserveDecimals(x.second)
+                                x.first
                             }
+                            .take(1)
+                            .filterNotNull()
+                            .collect { currency -> updateAccountWidget(account, currency) }
                     }
                 } else if (it.dataTable == "Transaction") {
                     TransactionsWidgetUpdateWorker.launchOnce(this)
@@ -399,14 +406,14 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
         CoroutineScope(Dispatchers.IO).launch {
             val accounts = mDatabase.accountRepo.allWithBalance.first()
                 .filter { tempSet.contains(it.id) }
-            val currencies = mDatabase.currencyRepo.observeAll
-                .map { list ->
-                    val flag = trnPreferenceAccessor.preserveDecimals
-                    list
-                        .onEach { it.setPreserveDecimals(flag) }
-                        .associateBy { it.id }
-                }
-                .first()
+            val currencies = combine(
+                mDatabase.currencyRepo.observeAll,
+                trnPreferenceAccessor.preserveDecimalsFlow
+            ) { list, preserveDecimals ->
+                list
+                    .onEach { it.setPreserveDecimals(preserveDecimals) }
+                    .associateBy { it.id }
+            }.first()
             this@App.applicationContext.updateAccountWidgets(accounts, currencies)
         }
         //AccountBalance widgets

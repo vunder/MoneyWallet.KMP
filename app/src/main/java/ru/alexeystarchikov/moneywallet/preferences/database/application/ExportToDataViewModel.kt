@@ -13,6 +13,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -49,12 +51,12 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-@OptIn(SavedStateHandleSaveableApi::class)
+@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
 class ExportToDataViewModel(
     private val database: MoneyWalletDatabase,
     private val exportPreferenceAccessor: DataExportPreferenceAccessor,
     appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val trnPreferenceAccessor: TransactionPreferenceAccessor,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     savedStateHandle: SavedStateHandle,
     private val accountModelFactory: AccountUiModelFactory
 ) : ViewModel() {
@@ -69,15 +71,21 @@ class ExportToDataViewModel(
 
     val accounts = combine(
         database.accountRepo.allWithBalance,
-        database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
+        transactionPreferenceAccessor.preserveDecimalsFlow
+            .flatMapLatest { preserveDecimals ->
+                database.currencyRepo.observeAll
+                    .map { list ->
+                        list
+                            .onEach { it.setPreserveDecimals(preserveDecimals) }
+                            .associateBy { it.id }
+                    }
+            },
         appPreferenceAccessor.showClosedAccountsFlow
     ) { accounts, currencies, showClosedAccounts ->
-        val preserveDecimals = trnPreferenceAccessor.preserveDecimals
         accounts
             .filter { showClosedAccounts || it.isOpen }
             .map {
                 val currency = currencies[it.currencyId] ?: Currency.UNKNOWN
-                currency.setPreserveDecimals(preserveDecimals)
                 accountModelFactory.create(it, currency)
             }
             .toImmutableList()

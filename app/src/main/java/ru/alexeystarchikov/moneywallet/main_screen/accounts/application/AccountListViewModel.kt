@@ -6,9 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -26,10 +28,11 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import kotlin.math.max
 import kotlin.math.min
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountListViewModel(
     private val database: MoneyWalletDatabase,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val trnPreferenceAccessor: TransactionPreferenceAccessor,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
@@ -53,11 +56,12 @@ class AccountListViewModel(
 
     val accounts = combine(
         accountsFlow,
-        database.currencyRepo.observeAll.map { list ->
-            val preserveDecimals = trnPreferenceAccessor.preserveDecimals
-            list
-                .onEach { it.setPreserveDecimals(preserveDecimals) }
-                .associateBy { it.id }
+        transactionPreferenceAccessor.preserveDecimalsFlow.flatMapLatest { preserveDecimals ->
+            database.currencyRepo.observeAll.map { list ->
+                list
+                    .onEach { it.setPreserveDecimals(preserveDecimals) }
+                    .associateBy { it.id }
+            }
         }
     ) { accounts, currencies ->
         accounts

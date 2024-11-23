@@ -28,7 +28,7 @@ class DynamicsInCategoriesReportCalculator(
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.HalfYear
 
-    override fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
+    override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
             return ReportCalculationResult()
 

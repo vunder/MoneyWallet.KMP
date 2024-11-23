@@ -18,7 +18,7 @@ class ReceiversReportCalculator(
     database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
-    override fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
+    override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
             return ReportCalculationResult()
 

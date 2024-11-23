@@ -61,7 +61,14 @@ class ScheduledTransactionsViewModel(
     private var _needAskScheduleExecution = true
 
     val schedules = combine(
-        _triggerFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
+        _triggerFlow
+            .flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() }
+            .flatMapLatest { list ->
+                transactionPrefsAccessor.preserveDecimalsFlow.map { preserveDecimals ->
+                    list.forEach { it.currency.setPreserveDecimals(preserveDecimals) }
+                    list
+                }
+            },
         database.currencyRateDao.latestRates().map { it.associateBy { i -> i.parentCurrencyId } },
         transactionPrefsAccessor.transactionTemplateFieldsFlow
     ) { data, rates, fields ->
@@ -86,7 +93,6 @@ class ScheduledTransactionsViewModel(
         val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
         data.map {
-            it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
             val rate = rates[it.currency.id]?.rate ?: 1.0
 
             ScheduleUiModel.from(
@@ -106,9 +112,15 @@ class ScheduledTransactionsViewModel(
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    val scheduleGroups = combine(schedules, database.currencyRepo.mainCurrency)
-    { scheduledTransactions, mainCurrency ->
-        mainCurrency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
+    val scheduleGroups = combine(
+        schedules,
+        database.currencyRepo.mainCurrency.flatMapLatest { currency ->
+            transactionPrefsAccessor.preserveDecimalsFlow.map { preserveDecimals ->
+                currency.setPreserveDecimals(preserveDecimals)
+                currency
+            }
+        }
+    ) { scheduledTransactions, mainCurrency ->
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.resetTime()
         val now = Instant.fromEpochMilliseconds(calendar.timeInMillis)

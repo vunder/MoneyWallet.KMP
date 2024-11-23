@@ -5,9 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -20,19 +23,23 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.math.BigDecimal
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountGroupListViewModel(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor,
+    preferenceAccessor: TransactionPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     val accountGroups = combine(
         database.accountRepo.groupsWithDetails,
-        database.currencyDao.observeAll(),
+        preferenceAccessor.preserveDecimalsFlow.flatMapLatest { preserveDecimals ->
+            database.currencyDao.observeAll()
+                .map { list ->
+                    list.forEach { it.setPreserveDecimals(preserveDecimals) }
+                    list
+                }
+        },
         database.currencyRateDao.latestRates()
     ) { groups, currencies, rates ->
-        val preserveDecimals = preferenceAccessor.preserveDecimals
-        currencies.forEach { it.setPreserveDecimals(preserveDecimals) }
-
         val currencySet = currencies.associateBy { it.id }
         val mainCurrency = currencies.firstOrNull { it.isMain } ?: Currency.UNKNOWN
         val ratesSet = rates.associateBy { it.parentCurrencyId }
@@ -55,7 +62,7 @@ class AccountGroupListViewModel(
             )
         }.toImmutableList()
     }
-    .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     fun deleteGroup(id: Uuid) = viewModelScope.launch {
         database.accountDao.getGroup(id).first()?.let { group ->

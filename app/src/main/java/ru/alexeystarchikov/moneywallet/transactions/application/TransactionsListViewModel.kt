@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -81,12 +82,16 @@ class TransactionsListViewModel(
     val transactions: Flow<PagingData<TransactionUiModel>> = commonParameters
         .combine(_forceUpdate) { source, _ -> source }
         .flatMapLatest {
+            val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
             val factory = database.transactionDao.getReviewTransactions(
                 it.reviewType,
                 it.searchPattern,
                 it.filterMode,
                 it.yearlyMonth
-            )
+            ).map { x ->
+                x.currency.setPreserveDecimals(preserveDecimals)
+                x
+            }
             val config = PagingConfig(
                 enablePlaceholders = true,
                 pageSize = 100
@@ -118,11 +123,9 @@ class TransactionsListViewModel(
             val hasProjectField = fields.contains(TransactionTemplateFields.Project)
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
-            val preserveDecimals = transactionPrefsAccessor.preserveDecimals
 
             return@map if (transactionPrefsAccessor.groupTransactions)
                 pagingData.map {
-                    it.currency.setPreserveDecimals(preserveDecimals)
                     TransactionUiModel.DataUiModel.from(
                         it,
                         yearProvider,
@@ -142,7 +145,6 @@ class TransactionsListViewModel(
                     }
             else
                 pagingData.map {
-                    it.currency.setPreserveDecimals(preserveDecimals)
                     TransactionUiModel.DataUiModel.from(
                         it,
                         yearProvider,

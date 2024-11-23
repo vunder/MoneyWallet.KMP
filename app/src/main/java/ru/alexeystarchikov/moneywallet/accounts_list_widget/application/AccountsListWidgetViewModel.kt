@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -14,23 +15,24 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 
 class AccountsListWidgetViewModel(
     database: MoneyWalletDatabase,
-    preferenceAccessor: ApplicationPreferenceAccessor,
-    private val trnPreferenceAccessor: TransactionPreferenceAccessor,
+    applicationPreferenceAccessor: ApplicationPreferenceAccessor,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _selectedItems = MutableStateFlow<List<Uuid>>(emptyList())
 
     val accounts = combine(
         database.accountRepo.allWithBalance.map { it.toMutableList() },
-        database.currencyRepo.observeAll.map { list ->
-            val flag = trnPreferenceAccessor.preserveDecimals
-            list
-                .onEach { it.setPreserveDecimals(flag) }
-                .associateBy { it.id }
+        transactionPreferenceAccessor.preserveDecimalsFlow.flatMapLatest { preserveDecimals ->
+            database.currencyRepo.observeAll.map { list ->
+                list
+                    .onEach { it.setPreserveDecimals(preserveDecimals) }
+                    .associateBy { it.id }
+            }
         },
-        preferenceAccessor.showClosedAccountsFlow,
+        applicationPreferenceAccessor.showClosedAccountsFlow,
         _selectedItems,
-        preferenceAccessor.accountsOrderFlow
+        applicationPreferenceAccessor.accountsOrderFlow
     ) { accounts, currencies, showClosed, selected, order ->
         if (order.isNotEmpty()) {
             for ((index, id) in order.withIndex()) {

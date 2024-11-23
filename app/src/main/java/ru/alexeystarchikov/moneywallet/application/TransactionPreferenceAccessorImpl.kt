@@ -3,9 +3,15 @@ package ru.alexeystarchikov.moneywallet.application
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import androidx.datastore.preferences.SharedPreferencesMigration
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.decrypt
@@ -13,17 +19,29 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.encrypt
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.models.Option
 import java.util.Locale
 
 class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenceAccessor,
     SharedPreferences.OnSharedPreferenceChangeListener {
-    private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
+    private val _preferences = PreferenceDataStoreFactory.create(
+        migrations = listOf(
+            SharedPreferencesMigration(
+                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
+                keysToMigrate = setOf(
+                    PRESERVE_DECIMALS.name,
+                )
+            )
+        ),
+        produceFile = { context.preferencesDataStoreFile(TRANSACTION_PREFS_NAME) }
+    )
+
+    private val preferences = PreferenceManager.getDefaultSharedPreferences(context)
     private val _fieldsOrderPreferences = context.getSharedPreferences(
         PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER,
         Context.MODE_PRIVATE
     )
 
-    private val _preserveDecimalsFlow = MutableStateFlow(0)
     private val _showTimeFlow = MutableStateFlow(0)
     private val _dateFormatFlow = MutableStateFlow(0)
     private val _transactionAutoFillFlow = MutableStateFlow(0)
@@ -59,23 +77,37 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     private val _fnsLoginFlow = MutableStateFlow(0)
     private val _fnsPasswordFlow = MutableStateFlow(0)
 
+    override suspend fun backup(): List<Option> {
+        val data = _preferences.data.first()
+        return listOfNotNull(
+            data[PRESERVE_DECIMALS]?.let {
+                Option("application.preservedecimals", java.lang.Boolean.toString(it))
+            },
+        )
+    }
+
+    override suspend fun restore(options: List<Option>) {
+        _preferences.edit { data ->
+            options.firstOrNull { it.name == "application.preservedecimals" && !it.value.isNullOrBlank() }
+                ?.let { data[PRESERVE_DECIMALS] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(PRESERVE_DECIMALS) }
+        }
+    }
+
     override val isRussian: Boolean
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
 
-    override var preserveDecimals: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.PRESERVE_DECIMALS, value)
-            }
-        }
-    override val preserveDecimalsFlow: Flow<Boolean>
-        get() = _preserveDecimalsFlow.map { preserveDecimals }
+    override suspend fun setPreserveDecimals(value: Boolean) {
+        _preferences.edit { it[PRESERVE_DECIMALS] = value }
+    }
+
+    override val preserveDecimalsFlow = _preferences.data
+        .map { it[PRESERVE_DECIMALS] ?: false }
 
     override var showTime: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
+        get() = preferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, value)
             }
         }
@@ -83,10 +115,10 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _showTimeFlow.map { showTime }
 
     override var dateFormat: String
-        get() = _preferences.getString(PreferencesHelper.TRANSACTION_DATE_FORMAT, "dd/MM")
+        get() = preferences.getString(PreferencesHelper.TRANSACTION_DATE_FORMAT, "dd/MM")
             ?: "dd/MM"
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putString(PreferencesHelper.TRANSACTION_DATE_FORMAT, value)
             }
         }
@@ -97,9 +129,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = "HH:mm"
 
     override var transactionAutoFill: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
+        get() = preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, value)
             }
         }
@@ -107,9 +139,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _transactionAutoFillFlow.map { transactionAutoFill }
 
     override var autoFillingFields: String?
-        get() = _preferences.getString(PreferencesHelper.AUTO_FILLING_FIELDS, null)
+        get() = preferences.getString(PreferencesHelper.AUTO_FILLING_FIELDS, null)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putString(PreferencesHelper.AUTO_FILLING_FIELDS, value)
             }
         }
@@ -117,9 +149,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _autoFillingFieldsFlow.map { autoFillingFields }
 
     override var autoCorrectAmount: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT, true)
+        get() = preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT, true)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT, value)
             }
         }
@@ -127,9 +159,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _autoCorrectAmountFlow.map { autoCorrectAmount }
 
     override var useLocationByDefault: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
+        get() = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, value)
             }
         }
@@ -137,9 +169,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _useLocationByDefaultFlow.map { useLocationByDefault }
 
     override var activateReceiverSearch: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, true)
+        get() = preferences.getBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, true)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, value)
             }
         }
@@ -147,9 +179,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _activateReceiverSearchFlow.map { activateReceiverSearch }
 
     override var activateCategorySearch: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_CATEGORY_SEARCH, true)
+        get() = preferences.getBoolean(PreferencesHelper.ACTIVATE_CATEGORY_SEARCH, true)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.ACTIVATE_CATEGORY_SEARCH, value)
             }
         }
@@ -157,9 +189,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _activateCategorySearchFlow.map { activateCategorySearch }
 
     override var activateProjectSearch: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.ACTIVATE_PROJECT_SEARCH, true)
+        get() = preferences.getBoolean(PreferencesHelper.ACTIVATE_PROJECT_SEARCH, true)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.ACTIVATE_PROJECT_SEARCH, value)
             }
         }
@@ -167,9 +199,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _activateProjectSearchFlow.map { activateProjectSearch }
 
     override var useContacts: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.USE_CONTACTS, true)
+        get() = preferences.getBoolean(PreferencesHelper.USE_CONTACTS, true)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.USE_CONTACTS, value)
             }
         }
@@ -177,9 +209,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _useContactsFlow.map { useContacts }
 
     override var generateTransactionNumber: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, false)
+        get() = preferences.getBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, false)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, value)
             }
         }
@@ -188,13 +220,13 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
 
     override var transactionTemplateFields: TransactionTemplateFields
         get() = TransactionTemplateFields(
-            _preferences.getInt(
+            preferences.getInt(
                 PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS,
                 TransactionTemplateFields.all.value
             )
         )
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 if (value == TransactionTemplateFields.all)
                     remove(PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS)
                 else
@@ -226,9 +258,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _fieldsOrder.map { fieldsOrder }
 
     override var groupTransactions: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.GROUP_TRANSACTIONS, false)
+        get() = preferences.getBoolean(PreferencesHelper.GROUP_TRANSACTIONS, false)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.GROUP_TRANSACTIONS, value)
             }
         }
@@ -236,9 +268,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _groupTransactions.map { groupTransactions }
 
     override var fillSplitsFromReceipt: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false)
+        get() = preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false)
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, value)
             }
         }
@@ -246,9 +278,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _fillSplitsFromReceiptFlow.map { fillSplitsFromReceipt }
 
     override var fnsLogin: String?
-        get() = _preferences.getString(PreferencesHelper.FNS_LK_LOGIN, null)?.decrypt()
+        get() = preferences.getString(PreferencesHelper.FNS_LK_LOGIN, null)?.decrypt()
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 value
                     ?.let { putString(PreferencesHelper.FNS_LK_LOGIN, it.encrypt()) }
                     ?: run { remove(PreferencesHelper.FNS_LK_LOGIN) }
@@ -258,9 +290,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _fnsLoginFlow.map { fnsLogin }
 
     override var fnsPassword: String?
-        get() = _preferences.getString(PreferencesHelper.FNS_LK_PASSWORD, null)?.decrypt()
+        get() = preferences.getString(PreferencesHelper.FNS_LK_PASSWORD, null)?.decrypt()
         set(value) {
-            _preferences.edit {
+            preferences.edit {
                 value
                     ?.let { putString(PreferencesHelper.FNS_LK_PASSWORD, it.encrypt()) }
                     ?: run { remove(PreferencesHelper.FNS_LK_PASSWORD) }
@@ -270,7 +302,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         get() = _fnsPasswordFlow.map { fnsPassword }
 
     init {
-        _preferences.registerOnSharedPreferenceChangeListener(this)
+        preferences.registerOnSharedPreferenceChangeListener(this)
         _fieldsOrderPreferences.registerOnSharedPreferenceChangeListener(this)
     }
 
@@ -282,7 +314,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 return
 
             when (key) {
-                PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimalsFlow.update { it + 1 }
                 PreferencesHelper.SHOW_TRANSACTION_TIME -> _showTimeFlow.update { it + 1 }
                 PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormatFlow.update { it + 1 }
                 PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFillFlow.update { it + 1 }
@@ -301,5 +332,11 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 PreferencesHelper.GROUP_TRANSACTIONS -> _groupTransactions.update { it + 1 }
             }
         }
+    }
+
+    private companion object {
+        val PRESERVE_DECIMALS = booleanPreferencesKey("preserve_decimals")
+
+        const val TRANSACTION_PREFS_NAME = "TransactionPreferences"
     }
 }

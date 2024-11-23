@@ -15,10 +15,10 @@ class TransactionsPreferencesViewModel(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
     val preserveDecimals = preferenceAccessor.preserveDecimalsFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.preserveDecimals)
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun setPreserveDecimals(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.preserveDecimals = value
+        preferenceAccessor.setPreserveDecimals(value)
     }
 
     val showTime = preferenceAccessor.showTimeFlow

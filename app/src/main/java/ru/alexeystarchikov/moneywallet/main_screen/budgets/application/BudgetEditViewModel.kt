@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -74,7 +73,12 @@ class BudgetEditViewModel(
     fun getLimit(): BigDecimal = savedStateHandle.get<BigDecimal>("limit") ?: BigDecimal.ZERO
     fun setLimit(value: BigDecimal) = savedStateHandle.set("limit", value)
     val limitText = combine(
-        database.currencyRepo.mainCurrency.onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) },
+        database.currencyRepo.mainCurrency.flatMapLatest { currency ->
+            preferenceAccessor.preserveDecimalsFlow.map {
+                currency.setPreserveDecimals(it)
+                currency
+            }
+        },
         savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
     ) { currency, amount ->
         currency.amountToText(amount)

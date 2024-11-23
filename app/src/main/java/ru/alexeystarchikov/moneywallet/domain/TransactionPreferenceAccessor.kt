@@ -2,11 +2,12 @@ package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
 
-interface TransactionPreferenceAccessor {
+interface TransactionPreferenceAccessor:PreferenceBackupRestore {
     val isRussian: Boolean
 
-    var preserveDecimals: Boolean
+    suspend fun setPreserveDecimals(value:  Boolean)
     val preserveDecimalsFlow: Flow<Boolean>
+
     var showTime: Boolean
     val showTimeFlow: Flow<Boolean>
     var dateFormat: String

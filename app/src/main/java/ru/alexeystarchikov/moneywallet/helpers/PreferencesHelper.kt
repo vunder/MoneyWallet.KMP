@@ -44,7 +44,6 @@ object PreferencesHelper {
     const val SHOW_TRANSACTION_TIME = "show_transaction_time"
     const val RESET_DATABASE_SETTINGS = "clear_database"
     const val AUTO_FILLING_FIELDS = "auto_filling_fields"
-    const val PRESERVE_DECIMALS = "preserve_decimals"
     const val DATABASE_AUTO_BACKUP = "auto_backup"
     const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
     const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
@@ -569,11 +568,6 @@ object PreferencesHelper {
                     database
                 )
 
-                APPLICATION_PREFIX + "preservedecimals" -> editor.putBoolean(
-                    PRESERVE_DECIMALS,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
                 APPLICATION_PREFIX + "transactiondateformat" -> editor.putString(
                     TRANSACTION_DATE_FORMAT,
                     value
@@ -990,11 +984,6 @@ object PreferencesHelper {
         updateOptionsValue(
             APPLICATION_PREFIX + "autocorrectamount",
             preferences.getBoolean(TRANSACTION_AUTO_CORRECT_AMOUNT, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "preservedecimals",
-            preferences.getBoolean(PRESERVE_DECIMALS, false),
             dao
         )
         updateOptionsValue(

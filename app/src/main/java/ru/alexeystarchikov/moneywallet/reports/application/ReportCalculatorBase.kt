@@ -6,6 +6,7 @@ import androidx.paging.PagingData
 import androidx.sqlite.db.SupportSQLiteQuery
 import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -58,14 +59,14 @@ abstract class ReportCalculatorBase(
     val frequency: ReportFrequency
         get() = configuration.reportFrequency(ReportFrequency.Month)
 
-    fun getCurrency(): Currency {
+    suspend fun getCurrency(): Currency {
         val currencyId = configuration.currencyId
         val currency =
             if (currencyId.isNotEmpty())
                 database.currencyDao[currencyId]
             else
                 database.currencyDao.main()
-        currency?.setPreserveDecimals(preferenceAccessor.preserveDecimals)
+        currency?.setPreserveDecimals(preferenceAccessor.preserveDecimalsFlow.first())
         return currency ?: Currency.UNKNOWN
     }
 

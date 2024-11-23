@@ -64,7 +64,7 @@ class TransactionsWidgetUpdateWorker(
         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
         val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
-        val preserveDecimals = transactionPrefsAccessor.preserveDecimals
+        val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
 
         val models = transactions.map {
             it.currency.setPreserveDecimals(preserveDecimals)

@@ -442,7 +442,7 @@ class ScheduledTransactionEditViewModel(
             val splits = database.scheduledTransactionDao.getSplits(transaction.id)
             val currency = database.currencyDao.getForAccount(transaction.accountId)
                 ?: Currency.UNKNOWN
-            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals)
+            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
             _splits.update {
                 splits.map {
                     splitDataModelFactory.from(

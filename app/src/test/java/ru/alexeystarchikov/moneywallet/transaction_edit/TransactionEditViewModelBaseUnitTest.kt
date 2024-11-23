@@ -83,7 +83,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { generateTransactionNumber } returns false
             every { fieldsOrderFlow } returns flowOf(emptyList())
             every { fieldsOrder } returns emptyList()
-            every { preserveDecimals } returns true
+            every { preserveDecimalsFlow } returns flowOf(true)
         }
         appPreferenceAccessorMock = mockk<ApplicationPreferenceAccessor> {
             every { lastUsedAccountIdFlow } returns flowOf(null)

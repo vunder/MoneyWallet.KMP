@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -100,7 +99,12 @@ abstract class TransactionEditViewModelBase(
     }
         .flatMapLatest { account ->
             database.currencyRepo.byId(account.currencyId)
-                .onEach { it?.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals) }
+                .flatMapLatest { currency ->
+                    transactionPreferenceAccessor.preserveDecimalsFlow.map { preserveDecimals ->
+                        currency?.setPreserveDecimals(preserveDecimals)
+                        currency
+                    }
+                }
                 .map { account to (it ?: Currency.UNKNOWN) }
         }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
@@ -176,7 +180,7 @@ abstract class TransactionEditViewModelBase(
                 .first { it.id == accountId }
             val currency = database.currencyRepo.observeAll.first()
                 .first { it.id == otherAccount.currencyId }
-            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals)
+            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
             CategoryData.Transfer(
                 AccountUiModel.GenericAccountUiModel(
                     id = otherAccount.id,
@@ -344,7 +348,7 @@ abstract class TransactionEditViewModelBase(
             changed()
         }
 
-    private fun fillReceiverData(receiverId: Uuid) {
+    private suspend fun fillReceiverData(receiverId: Uuid) {
         val transaction = database.transactionDao.getLatestTransactionForReceiver(receiverId)
         if (transaction != null) {
             val helper = AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFields)
@@ -387,7 +391,7 @@ abstract class TransactionEditViewModelBase(
                         val splits = database.transactionDao.getSplits(transaction.id)
                         val currency = database.currencyDao.getForAccount(transaction.accountId)
                             ?: Currency.UNKNOWN
-                        currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals)
+                        currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
                         if (splits.isNotEmpty()) {
                             clearSplits()
                             _splits.update {

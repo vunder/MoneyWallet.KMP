@@ -25,7 +25,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -87,8 +86,9 @@ class AccountDetailsViewModel(
         .combine(database.currencyRepo.observeAll) { account, currencies ->
             account to (currencies.firstOrNull { it.id == account.currencyId } ?: Currency.UNKNOWN)
         }
-        .onEach {
-            it.second.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
+        .combine(transactionPrefsAccessor.preserveDecimalsFlow) { data, preserveDecimals ->
+            data.second.setPreserveDecimals(preserveDecimals)
+            data
         }
 
     val accountRaw = _accountFlow
