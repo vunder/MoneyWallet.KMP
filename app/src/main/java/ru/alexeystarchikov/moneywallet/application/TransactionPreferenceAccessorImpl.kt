@@ -7,6 +7,7 @@ import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
@@ -30,6 +31,8 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
                 keysToMigrate = setOf(
                     PRESERVE_DECIMALS.name,
+                    SHOW_TRANSACTION_TIME.name,
+                    TRANSACTION_DATE_FORMAT.name
                 )
             )
         ),
@@ -42,8 +45,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         Context.MODE_PRIVATE
     )
 
-    private val _showTimeFlow = MutableStateFlow(0)
-    private val _dateFormatFlow = MutableStateFlow(0)
     private val _transactionAutoFillFlow = MutableStateFlow(0)
     private val _autoFillingFieldsFlow = MutableStateFlow(0)
     private val _autoCorrectAmountFlow = MutableStateFlow(0)
@@ -83,6 +84,12 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             data[PRESERVE_DECIMALS]?.let {
                 Option("application.preservedecimals", java.lang.Boolean.toString(it))
             },
+            data[SHOW_TRANSACTION_TIME]?.let {
+                Option("application.showtransactiontime", java.lang.Boolean.toString(it))
+            },
+            data[TRANSACTION_DATE_FORMAT]?.let {
+                Option("application.transactiondateformat", it)
+            },
         )
     }
 
@@ -91,6 +98,12 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             options.firstOrNull { it.name == "application.preservedecimals" && !it.value.isNullOrBlank() }
                 ?.let { data[PRESERVE_DECIMALS] = java.lang.Boolean.parseBoolean(it.value) }
                 ?: run { data.remove(PRESERVE_DECIMALS) }
+            options.firstOrNull { it.name == "application.showtransactiontime" && !it.value.isNullOrBlank() }
+                ?.let { data[SHOW_TRANSACTION_TIME] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(SHOW_TRANSACTION_TIME) }
+            options.firstOrNull { it.name == "application.transactiondateformat" && !it.value.isNullOrBlank() }
+                ?.let { data[TRANSACTION_DATE_FORMAT] = it.value!! }
+                ?: run { data.remove(TRANSACTION_DATE_FORMAT) }
         }
     }
 
@@ -104,29 +117,22 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override val preserveDecimalsFlow = _preferences.data
         .map { it[PRESERVE_DECIMALS] ?: false }
 
-    override var showTime: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, false)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.SHOW_TRANSACTION_TIME, value)
-            }
-        }
-    override val showTimeFlow: Flow<Boolean>
-        get() = _showTimeFlow.map { showTime }
+    override suspend fun setShowTime(value: Boolean) {
+        _preferences.edit { it[SHOW_TRANSACTION_TIME] = value }
+    }
 
-    override var dateFormat: String
-        get() = preferences.getString(PreferencesHelper.TRANSACTION_DATE_FORMAT, "dd/MM")
-            ?: "dd/MM"
-        set(value) {
-            preferences.edit {
-                putString(PreferencesHelper.TRANSACTION_DATE_FORMAT, value)
-            }
-        }
-    override val dateFormatFlow: Flow<String>
-        get() = _dateFormatFlow.map { dateFormat }
+    override val showTimeFlow: Flow<Boolean> = _preferences.data
+        .map { it[SHOW_TRANSACTION_TIME] ?: false }
 
-    override val timeFormat: String
-        get() = "HH:mm"
+    override suspend fun setDateFormat(value: String) {
+        _preferences.edit { it[TRANSACTION_DATE_FORMAT] = value }
+    }
+
+    override val dateFormatFlow: Flow<String> = _preferences.data
+        .map { it[TRANSACTION_DATE_FORMAT] ?: "dd/MM" }
+        .map { it.replace('/', '.') }
+
+    override val timeFormat: String = "HH:mm"
 
     override var transactionAutoFill: Boolean
         get() = preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
@@ -314,8 +320,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 return
 
             when (key) {
-                PreferencesHelper.SHOW_TRANSACTION_TIME -> _showTimeFlow.update { it + 1 }
-                PreferencesHelper.TRANSACTION_DATE_FORMAT -> _dateFormatFlow.update { it + 1 }
                 PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFillFlow.update { it + 1 }
                 PreferencesHelper.AUTO_FILLING_FIELDS -> _autoFillingFieldsFlow.update { it + 1 }
                 PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT -> _autoCorrectAmountFlow.update { it + 1 }
@@ -336,6 +340,8 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
 
     private companion object {
         val PRESERVE_DECIMALS = booleanPreferencesKey("preserve_decimals")
+        val SHOW_TRANSACTION_TIME = booleanPreferencesKey("show_transaction_time")
+        val TRANSACTION_DATE_FORMAT = stringPreferencesKey("transaction_date_format")
 
         const val TRANSACTION_PREFS_NAME = "TransactionPreferences"
     }

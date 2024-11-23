@@ -41,13 +41,14 @@ class TransactionsWidgetUpdateWorker(
             )
         ).first()
 
-        val dateFormat =
-            LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+        val dateFormat = transactionPrefsAccessor.dateFormatFlow.first().let { fmt ->
+            LocalDateTime.Format { byUnicodePattern(fmt) }
+        }
         val timeFormat =
             LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
         val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
         val timeProvider: ((LocalDateTime) -> String) =
-            if (transactionPrefsAccessor.showTime) { date ->
+            if (transactionPrefsAccessor.showTimeFlow.first()) { date ->
                 timeFormat.format(date)
             } else { _ -> "" }
         val currentYear = currentLocalDateTime().year

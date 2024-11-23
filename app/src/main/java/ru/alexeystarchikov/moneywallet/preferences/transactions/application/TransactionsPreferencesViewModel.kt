@@ -22,17 +22,17 @@ class TransactionsPreferencesViewModel(
     }
 
     val showTime = preferenceAccessor.showTimeFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.showTime)
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun setShowTime(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.showTime = value
+        preferenceAccessor.setShowTime(value)
     }
 
     val dateFormat = preferenceAccessor.dateFormatFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.dateFormat)
+        .stateIn(viewModelScope, SharingStarted.Lazily, "dd.MM")
 
     fun setDateFormat(value: String) = viewModelScope.launch {
-        preferenceAccessor.dateFormat = value
+        preferenceAccessor.setDateFormat(value)
     }
 
     val transactionAutoFill = preferenceAccessor.transactionAutoFillFlow

@@ -41,13 +41,11 @@ object PreferencesHelper {
     const val PRO_VERSION_HMS = "pro_version_hms"
     const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
     const val USE_LOCATION_BY_DEFAULT = "default_location_usage"
-    const val SHOW_TRANSACTION_TIME = "show_transaction_time"
     const val RESET_DATABASE_SETTINGS = "clear_database"
     const val AUTO_FILLING_FIELDS = "auto_filling_fields"
     const val DATABASE_AUTO_BACKUP = "auto_backup"
     const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
     const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
-    const val TRANSACTION_DATE_FORMAT = "transaction_date_format"
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"
     const val TRANSACTION_AUTO_FILL = "transaction_auto_fill"
@@ -537,11 +535,6 @@ object PreferencesHelper {
                 APPLICATION_PREFIX + "fnslklogin" -> editor.putString(FNS_LK_LOGIN, value)
                 APPLICATION_PREFIX + "fnslkpassword" -> editor.putString(FNS_LK_PASSWORD, value)
 
-                APPLICATION_PREFIX + "showtransactiontime" -> editor.putBoolean(
-                    SHOW_TRANSACTION_TIME,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
                 "container_transactiobeditfieldsorder" -> restoreTransactionFieldsOrder(
                     activity,
                     value!!
@@ -566,11 +559,6 @@ object PreferencesHelper {
                     value,
                     options,
                     database
-                )
-
-                APPLICATION_PREFIX + "transactiondateformat" -> editor.putString(
-                    TRANSACTION_DATE_FORMAT,
-                    value
                 )
 
                 PREFS_VERSION -> editor.putInt(PREFS_VERSION, value!!.toInt())
@@ -953,10 +941,6 @@ object PreferencesHelper {
         }
     }
 
-    private fun getTransactionDateFormat(preferences: SharedPreferences): String {
-        return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
-    }
-
     private fun setUUID(preferences: SharedPreferences, option: String, uuid: Uuid?) {
         preferences.edit {
             if (uuid == null || uuid.isEmpty())
@@ -984,11 +968,6 @@ object PreferencesHelper {
         updateOptionsValue(
             APPLICATION_PREFIX + "autocorrectamount",
             preferences.getBoolean(TRANSACTION_AUTO_CORRECT_AMOUNT, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "transactiondateformat",
-            getTransactionDateFormat(preferences),
             dao
         )
         //        updateOptionsValue(APPLICATION_PREFIX + "automaticallybackupdatabase", preferences.getBoolean(DATABASE_AUTO_BACKUP, false), dao);
@@ -1052,13 +1031,6 @@ object PreferencesHelper {
             APPLICATION_PREFIX + "fnslkpassword",
             FNS_LK_PASSWORD,
             "",
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "showtransactiontime",
-            SHOW_TRANSACTION_TIME,
-            false,
             preferences,
             dao
         )

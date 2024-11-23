@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -43,13 +44,14 @@ class CalendarViewModel(
 
     val listOfTransactionsCollections = _currentDateFlow
         .flatMapLatest { day ->
-            val dateFormat =
-                LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
+            val dateFormat =preferenceAccessor.dateFormatFlow.first().let { fmt ->
+                LocalDateTime.Format { byUnicodePattern(fmt) }
+            }
             val timeFormat =
                 LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
             val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
             val timeProvider: ((LocalDateTime) -> String) =
-                if (preferenceAccessor.showTime) { d ->
+                if (preferenceAccessor.showTimeFlow.first()) { d ->
                     timeFormat.format(d)
                 } else { _ -> "" }
             val currentYear = currentLocalDateTime().year

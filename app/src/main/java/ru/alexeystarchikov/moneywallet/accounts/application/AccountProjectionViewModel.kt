@@ -135,13 +135,14 @@ class AccountProjectionViewModel(
             }
             var balance = accountBalance
 
-            val dateFormat =
-                LocalDateTime.Format { byUnicodePattern(transactionPreferenceAccessor.dateFormat) }
+            val dateFormat = transactionPreferenceAccessor.dateFormatFlow.first().let { fmt ->
+                LocalDateTime.Format { byUnicodePattern(fmt) }
+            }
             val timeFormat =
                 LocalDateTime.Format { byUnicodePattern(transactionPreferenceAccessor.timeFormat) }
             val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
             val timeProvider: ((LocalDateTime) -> String) =
-                if (transactionPreferenceAccessor.showTime) { date ->
+                if (transactionPreferenceAccessor.showTimeFlow.first()) { date ->
                     timeFormat.format(date)
                 } else { _ -> "" }
             val currentYear = YearMonth.now().year

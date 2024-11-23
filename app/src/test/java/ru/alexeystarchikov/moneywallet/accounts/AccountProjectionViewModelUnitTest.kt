@@ -51,9 +51,9 @@ class AccountProjectionViewModelUnitTest {
 
         transactionPreferenceAccessor = mockk {
             every { preserveDecimalsFlow } returns flowOf(false)
-            every { dateFormat } returns ""
+            every { dateFormatFlow } returns flowOf("")
             every { timeFormat } returns ""
-            every { showTime } returns false
+            every { showTimeFlow } returns flowOf(false)
             every { transactionTemplateFields } returns TransactionTemplateFields(0)
         }
         memoProcessor = mockk {

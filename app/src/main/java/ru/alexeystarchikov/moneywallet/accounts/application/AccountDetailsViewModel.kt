@@ -132,12 +132,14 @@ class AccountDetailsViewModel(
         }
         .map { (pagingData, hasNoFilter) ->
             val dateFormat =
-                LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+                transactionPrefsAccessor.dateFormatFlow.first().let { fmt ->
+                    LocalDateTime.Format { byUnicodePattern(fmt) }
+                }
             val timeFormat =
                 LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
             val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
             val timeProvider: ((LocalDateTime) -> String) =
-                if (transactionPrefsAccessor.showTime)
+                if (transactionPrefsAccessor.showTimeFlow.first())
                     { date -> date.format(timeFormat) }
                 else
                     { _ -> "" }

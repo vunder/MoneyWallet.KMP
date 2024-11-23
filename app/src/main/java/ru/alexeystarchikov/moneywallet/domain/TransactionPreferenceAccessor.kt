@@ -8,11 +8,12 @@ interface TransactionPreferenceAccessor:PreferenceBackupRestore {
     suspend fun setPreserveDecimals(value:  Boolean)
     val preserveDecimalsFlow: Flow<Boolean>
 
-    var showTime: Boolean
+    suspend fun setShowTime(value: Boolean)
     val showTimeFlow: Flow<Boolean>
-    var dateFormat: String
+    suspend fun setDateFormat(value: String)
     val dateFormatFlow: Flow<String>
     val timeFormat: String
+
     var transactionAutoFill: Boolean
     val transactionAutoFillFlow: Flow<Boolean>
     var autoFillingFields: String?

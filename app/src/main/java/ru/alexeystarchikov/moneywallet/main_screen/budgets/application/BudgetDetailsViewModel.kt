@@ -124,9 +124,10 @@ class BudgetDetailsViewModel(
                         && old.endDate == new.endDate
             },
         _dateFlow,
-        _mainCurrencyFlow
-    ) { budget, date, mainCurrency ->
-        getStatistics(budget, mainCurrency, date).toImmutableList()
+        _mainCurrencyFlow,
+        preferenceAccessor.dateFormatFlow
+    ) { budget, date, mainCurrency, dateFormat ->
+        getStatistics(budget, mainCurrency, date, dateFormat).toImmutableList()
     }
 
     private val _infoWithPeriodsFlow = MutableStateFlow<Pair<AmountLeft, String>?>(null)
@@ -163,13 +164,14 @@ class BudgetDetailsViewModel(
             )
             Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
                 .map { pagingData ->
-                    val dateFormat =
-                        LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
+                    val dateFormat =preferenceAccessor.dateFormatFlow.first().let { fmt ->
+                        LocalDateTime.Format { byUnicodePattern(fmt) }
+                    }
                     val timeFormat =
                         LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
                     val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
                     val timeProvider: ((LocalDateTime) -> String) =
-                        if (preferenceAccessor.showTime) { date ->
+                        if (preferenceAccessor.showTimeFlow.first()) { date ->
                             timeFormat.format(date)
                         } else { _ -> "" }
                     val currentYear = currentLocalDateTime().year
@@ -361,7 +363,8 @@ class BudgetDetailsViewModel(
     private fun getStatistics(
         budget: Budget,
         currency: Currency,
-        date: LocalDateTime
+        date: LocalDateTime,
+        dateFormat: String
     ): List<StatisticsModel> {
         val periods: MutableList<StatisticsModel> = ArrayList()
         var calendar = date.date
@@ -383,7 +386,7 @@ class BudgetDetailsViewModel(
             val period = when (budget.type) {
                 BudgetType.Weekly -> {
                     val dateFormat =
-                        LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
+                        LocalDateTime.Format { byUnicodePattern(dateFormat) }
                     String.format(
                         "%s - %s",
                         helper.dateStart.format(dateFormat),

@@ -153,11 +153,14 @@ class ReportDetailsViewModel(
             .flatMapLatest { list ->
                 flow {
                     val result = CoroutineScope(Dispatchers.IO).async {
-                        val dateFormat = LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
-                        val timeFormat = LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
+                        val dateFormat = preferenceAccessor.dateFormatFlow.first().let { fmt ->
+                            LocalDateTime.Format { byUnicodePattern(fmt) }
+                        }
+                        val timeFormat =
+                            LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
                         val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
                         val timeProvider: ((LocalDateTime) -> String) =
-                            if (preferenceAccessor.showTime) { date ->
+                            if (preferenceAccessor.showTimeFlow.first()) { date ->
                                 timeFormat.format(date)
                             } else { _ -> "" }
                         val currentYear = currentLocalDateTime().year
@@ -203,7 +206,11 @@ class ReportDetailsViewModel(
             .cachedIn(viewModelScope)
 
     fun saveNewReport(presenter: ReportPresenter) {
-        configLoader.save(presenter.reportType, presenter.configName, _configuration.replayCache.last())
+        configLoader.save(
+            presenter.reportType,
+            presenter.configName,
+            _configuration.replayCache.last()
+        )
         savedStateHandle["reportType"] = ReportClassType.None
         savedStateHandle["reportType"] = presenter.reportType
         savedStateHandle["configName"] = presenter.configName

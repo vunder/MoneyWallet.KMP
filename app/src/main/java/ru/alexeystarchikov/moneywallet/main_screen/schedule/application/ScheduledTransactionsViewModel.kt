@@ -9,6 +9,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -70,10 +71,11 @@ class ScheduledTransactionsViewModel(
                 }
             },
         database.currencyRateDao.latestRates().map { it.associateBy { i -> i.parentCurrencyId } },
-        transactionPrefsAccessor.transactionTemplateFieldsFlow
-    ) { data, rates, fields ->
+        transactionPrefsAccessor.transactionTemplateFieldsFlow,
+        transactionPrefsAccessor.dateFormatFlow
+    ) { data, rates, fields, dateFormat ->
         val dateFormat =
-            LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+            LocalDateTime.Format { byUnicodePattern(dateFormat) }
         val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
         val currentYear = currentLocalDateTime().year
         val yearProvider: ((LocalDateTime) -> Int?) = {
