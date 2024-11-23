@@ -242,7 +242,7 @@ class DatabasePreferencesViewModel(
                 clearTable(db, "BudgetReceiver")
                 clearTable(db, "BudgetTag")
                 clearTable(db, "Budget")
-                appPreferenceAccessor.budgetsOrder = emptyList()
+                appPreferenceAccessor.setBudgetsOrder(emptyList())
             }
             if (helper.categoriesData || helper.projectsData || helper.receiversData) {
                 if (!helper.transactionsData) {
@@ -324,7 +324,7 @@ class DatabasePreferencesViewModel(
             }
             if (helper.accountsData) {
                 clearTable(db, "Account")
-                appPreferenceAccessor.accountsOrder = emptyList()
+                appPreferenceAccessor.setAccountsOrder(emptyList())
             }
             if (helper.currenciesData) {
                 clearTable(db, "CurrencyRate")

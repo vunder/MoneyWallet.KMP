@@ -163,7 +163,6 @@ object DatabaseHelper {
     ): Boolean {
         // Preparing database file
         Log.d("db helper", "prepare: start")
-        PreferencesHelper.check(context, database)
         PreferencesHelper.backupValues(context, preferencesToBack, database.optionDao)
         if (performVacuum) {
             Log.d("db helper", "prepare: vacuum")

@@ -680,14 +680,14 @@ ${item.name}"""
         eventsReceiver.unsubscribe()
     }
 
-    protected fun fillFieldsFromTransaction(transaction: Transaction?, duplicate: Boolean) {
+    protected suspend fun fillFieldsFromTransaction(transaction: Transaction?, duplicate: Boolean) {
         if (accountId.isEmpty()) {
             savedStateHandle["account"] = transaction?.accountId
-                ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
+                ?: appPreferenceAccessor.lastUsedAccountIdFlow.first()?.ifEmpty {
                     database.accountDao.firstOpenId()
                         ?: database.accountDao.first()?.id
-                        ?: emptyGuid()
                 }
+                        ?: emptyGuid()
         }
         savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
         if (transaction?.otherTransactionId != null) {
@@ -717,7 +717,7 @@ ${item.name}"""
             val splits = database.transactionDao.getSplits(transaction.id)
             val currency = database.currencyDao.getForAccount(transaction.accountId)
                 ?: Currency.UNKNOWN
-            currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals)
             _splits.update {
                 splits.map {
                     splitDataModelFactory.from(
@@ -758,12 +758,12 @@ ${item.name}"""
                     if (id.isNotEmpty()) database.transactionDao.getFlow(id).first() else null
 
 //                discardChanges()
-                savedStateHandle["date"]=(
-                    if (!duplicate)
-                        transaction?.date ?: currentLocalDateTime()
-                    else
-                        currentLocalDateTime()
-                ).toString()
+                savedStateHandle["date"] = (
+                        if (!duplicate)
+                            transaction?.date ?: currentLocalDateTime()
+                        else
+                            currentLocalDateTime()
+                        ).toString()
 
                 fillFieldsFromTransaction(transaction, duplicate)
             }
@@ -776,7 +776,7 @@ ${item.name}"""
                     val transaction = database.scheduledTransactionDao.getItem(id)!!
 
 //                    discardChanges()
-                    savedStateHandle["date"]=currentLocalDateTime().toString()
+                    savedStateHandle["date"] = currentLocalDateTime().toString()
 
                     fillFieldsFromTransaction(
                         Transaction(
@@ -809,7 +809,7 @@ ${item.name}"""
                     val splits = database.scheduledTransactionDao.getSplits(id)
                     val currency = database.currencyDao.getForAccount(transaction.accountId)
                         ?: Currency.UNKNOWN
-                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                    currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals)
                     _splits.update {
                         splits.map {
                             splitDataModelFactory.from(

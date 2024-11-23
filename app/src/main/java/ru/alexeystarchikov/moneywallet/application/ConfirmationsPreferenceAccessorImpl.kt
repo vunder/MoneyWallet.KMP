@@ -50,17 +50,20 @@ class ConfirmationsPreferenceAccessorImpl(
 
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->
-            options.firstOrNull { it.name == "application.appexitconfirmation" }?.let {
-                data[APP_EXIT_CONFIRMATION] = java.lang.Boolean.parseBoolean(it.value)
-            }
-            options.firstOrNull { it.name == "application.scheduleexecuteconfirmation" }?.let {
-                data[SCHEDULE_EXECUTION_CONFIRMATION] = java.lang.Boolean.parseBoolean(it.value)
-            }
+            options.firstOrNull { it.name == "application.appexitconfirmation" }
+                ?.let { data[APP_EXIT_CONFIRMATION] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(APP_EXIT_CONFIRMATION) }
+            options.firstOrNull { it.name == "application.scheduleexecuteconfirmation" }
+                ?.let {
+                    data[SCHEDULE_EXECUTION_CONFIRMATION] = java.lang.Boolean.parseBoolean(it.value)
+                }
+                ?: run { data.remove(SCHEDULE_EXECUTION_CONFIRMATION) }
             options.firstOrNull { it.name == "application.transactionchangescancellationconfirmation" }
                 ?.let {
                     data[TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION] =
                         java.lang.Boolean.parseBoolean(it.value)
                 }
+                ?: run { data.remove(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION) }
         }
     }
 

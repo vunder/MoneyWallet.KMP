@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import com.benasher44.uuid.Uuid
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -66,7 +67,7 @@ import kotlin.math.min
 
 class AccountWidgetConfigureActivity : AppCompatActivity() {
     private val database: MoneyWalletDatabase by inject()
-    private val appPrefs : ApplicationPreferenceAccessor by inject()
+    private val appPrefs: ApplicationPreferenceAccessor by inject()
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
@@ -105,17 +106,19 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     @Preview
     @Composable
     private fun Content() {
-        val sourceAccounts by database.accountRepo.allWithBalance
-            .map { list ->
-                val showClosed = appPrefs.showClosedAccounts
-                list.filter { showClosed || it.isOpen }.associateBy { it.id }
-            }
+        val sourceAccounts by combine(
+            database.accountRepo.allWithBalance,
+            appPrefs.showClosedAccountsFlow
+        )
+        { list, showClosed ->
+            list.filter { showClosed || it.isOpen }.associateBy { it.id }
+        }
             .collectAsState(emptyMap())
         val sourceCurrencies by database.currencyRepo.observeAll
             .map { list -> list.associateBy { it.id } }
             .collectAsState(emptyMap())
 
-        val order = appPrefs.accountsOrder
+        val order by appPrefs.accountsOrderFlow.collectAsState(emptyList())
         val accounts = remember(sourceAccounts, sourceCurrencies) {
             val list = sourceAccounts.values.toMutableList()
             if (order.isNotEmpty()) {

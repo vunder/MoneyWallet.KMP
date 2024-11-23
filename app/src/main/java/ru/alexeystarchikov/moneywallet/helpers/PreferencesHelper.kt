@@ -39,14 +39,7 @@ object PreferencesHelper {
     private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
-    const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
-    const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
-    const val LAST_USED_CATEGORY_ID = "last_used_category_id"
-    const val LAST_USED_TRANSFER_ACCOUNT_ID = "last_used_transfer_account_id"
-    const val LAST_USED_PROJECT_ID = "last_used_project_id"
     const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
-    const val ACCOUNTS_ORDER = "accounts_order"
-    const val SHOW_CLOSED_ACCOUNTS = "show_closed_accounts"
     const val USE_LOCATION_BY_DEFAULT = "default_location_usage"
     const val SHOW_TRANSACTION_TIME = "show_transaction_time"
     const val RESET_DATABASE_SETTINGS = "clear_database"
@@ -63,12 +56,10 @@ object PreferencesHelper {
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
-    const val BUDGETS_ORDER = "budgets_order"
     const val ACTIVATE_RECEIVER_SEARCH = "activate_receiver_search"
     const val ACTIVATE_CATEGORY_SEARCH = "activate_category_search"
     const val ACTIVATE_PROJECT_SEARCH = "activate_project_search"
     const val USE_CONTACTS = "use_contacts"
-    const val QRCODE_SCAN_ICON_VISIBLE = "qrcode_scan_icon_visible"
     const val TRANSACTION_TEMPLATE_FIELDS = "transaction_template_fields"
     const val GROUP_TRANSACTIONS = "group_transactions"
 
@@ -512,39 +503,6 @@ object PreferencesHelper {
 //        editor.clear()
         for ((_, name, value) in options) {
             when (name.lowercase(Locale.getDefault())) {
-                APPLICATION_PREFIX + "lastusedaccountid" -> editor.putUUID(
-                    LAST_USED_ACCOUNT_ID,
-                    value!!.toUUID()
-                )
-
-                APPLICATION_PREFIX + "lastusedcategoryid" -> editor.putUUID(
-                    LAST_USED_CATEGORY_ID,
-                    value!!.toUUID()
-                )
-
-                APPLICATION_PREFIX + "lastusedtransferaccountid" -> editor.putUUID(
-                    "last_used_transfer_account_id",
-                    value!!.toUUID()
-                )
-
-                APPLICATION_PREFIX + "lastusedprojectid" -> editor.putUUID(
-                    LAST_USED_PROJECT_ID,
-                    value!!.toUUID()
-                )
-
-                APPLICATION_PREFIX + "accountsorder" -> {
-                    editor.putString(ACCOUNTS_ORDER, value?.uppercase())
-                }
-
-                APPLICATION_PREFIX + "budgetsorder" -> {
-                    editor.putString(BUDGETS_ORDER, value?.uppercase())
-                }
-
-                APPLICATION_PREFIX + "viewclosedaccount" -> editor.putBoolean(
-                    SHOW_CLOSED_ACCOUNTS,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
                 APPLICATION_PREFIX + "activatereceiversearch" -> editor.putBoolean(
                     ACTIVATE_RECEIVER_SEARCH,
                     java.lang.Boolean.parseBoolean(value)
@@ -565,21 +523,12 @@ object PreferencesHelper {
                     java.lang.Boolean.parseBoolean(value)
                 )
 
-                APPLICATION_PREFIX + "qrcodescanvisible" -> editor.putBoolean(
-                    QRCODE_SCAN_ICON_VISIBLE,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
                 APPLICATION_PREFIX + "defaultlocationusage" -> editor.putBoolean(
                     USE_LOCATION_BY_DEFAULT,
                     java.lang.Boolean.parseBoolean(value)
                 )
 
                 "customreports" -> restoreCustomReports(activity, value!!, options, database)
-                APPLICATION_PREFIX + "viewgroupsofaccounts" -> editor.putBoolean(
-                    VIEW_GROUPS_OF_ACCOUNTS,
-                    java.lang.Boolean.parseBoolean(value)
-                )
 
                 APPLICATION_PREFIX + "fillsplitfromreceipt" -> editor.putBoolean(
                     FILL_SPLIT_FROM_RECEIPT,
@@ -1023,36 +972,6 @@ object PreferencesHelper {
         }
     }
 
-    fun check(context: Context, database: MoneyWalletDatabase) {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        if (preferences.contains(LAST_USED_ACCOUNT_ID) && preferences.all[LAST_USED_ACCOUNT_ID] !is String) {
-            val uuid =
-                database.idReferenceDao.get("Account", preferences.getInt(LAST_USED_ACCOUNT_ID, -1))
-            setUUID(preferences, LAST_USED_ACCOUNT_ID, uuid)
-        }
-        if (preferences.contains(LAST_USED_CATEGORY_ID) && preferences.all["last_used_category_id"] !is String) {
-            val uuid = database.idReferenceDao.get(
-                "Category",
-                preferences.getInt(LAST_USED_CATEGORY_ID, -1)
-            )
-            setUUID(preferences, LAST_USED_CATEGORY_ID, uuid)
-        }
-        if (preferences.contains("last_used_transfer_account_id") && preferences.all["last_used_transfer_account_id"] !is String) {
-            val uuid = database.idReferenceDao.get(
-                "Account",
-                preferences.getInt("last_used_transfer_account_id", -1)
-            )
-            setUUID(preferences, "last_used_transfer_account_id", uuid)
-        }
-        if (preferences.contains(LAST_USED_PROJECT_ID) && preferences.all[LAST_USED_PROJECT_ID] !is String) {
-            val uuid = database.idReferenceDao.get(
-                "Project",
-                preferences.getInt(LAST_USED_PROJECT_ID, -1)
-            )
-            setUUID(preferences, LAST_USED_PROJECT_ID, uuid)
-        }
-    }
-
     fun backupValues(context: Context, preferencesToBackup: List<PreferenceBackupRestore>, dao: OptionDao) {
         runBlocking {
             dao.clean()
@@ -1063,13 +982,6 @@ object PreferencesHelper {
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao)
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "viewgroupsofaccounts",
-            VIEW_GROUPS_OF_ACCOUNTS,
-            false,
-            preferences,
-            dao
-        )
         updateOptionsValue(
             APPLICATION_PREFIX + "transactionautofill",
             preferences.getBoolean(TRANSACTION_AUTO_FILL, true),
@@ -1113,11 +1025,6 @@ object PreferencesHelper {
 //            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
 //        }
         updateOptionsValue(
-            APPLICATION_PREFIX + "viewclosedaccount",
-            preferences.getBoolean(SHOW_CLOSED_ACCOUNTS, false),
-            dao
-        )
-        updateOptionsValue(
             APPLICATION_PREFIX + "activatereceiversearch",
             preferences.getBoolean(ACTIVATE_RECEIVER_SEARCH, true),
             dao
@@ -1135,35 +1042,6 @@ object PreferencesHelper {
         updateOptionsValue(
             APPLICATION_PREFIX + "usecontacts",
             preferences.getBoolean(USE_CONTACTS, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "qrcodescanvisible",
-            preferences.getBoolean(QRCODE_SCAN_ICON_VISIBLE, true),
-            dao
-        )
-        updateOrRemoveUUIDOptionsValue(
-            APPLICATION_PREFIX + "lastusedaccountid",
-            LAST_USED_ACCOUNT_ID,
-            preferences,
-            dao
-        )
-        updateOrRemoveUUIDOptionsValue(
-            APPLICATION_PREFIX + "lastusedcategoryid",
-            LAST_USED_CATEGORY_ID,
-            preferences,
-            dao
-        )
-        updateOrRemoveUUIDOptionsValue(
-            APPLICATION_PREFIX + "lastusedtransferaccountid",
-            "last_used_transfer_account_id",
-            preferences,
-            dao
-        )
-        updateOrRemoveUUIDOptionsValue(
-            APPLICATION_PREFIX + "lastusedprojectid",
-            LAST_USED_PROJECT_ID,
-            preferences,
             dao
         )
 
@@ -1211,20 +1089,6 @@ object PreferencesHelper {
             )
         } else
             removeOptionsValue(APPLICATION_PREFIX + "autofillingfields", dao)
-        //Accounts order
-        val order = preferences.getString(ACCOUNTS_ORDER, "")
-        if (!order.isNullOrBlank()) {
-            updateOptionsValue(APPLICATION_PREFIX + "accountsorder", order, dao)
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao)
-        }
-        //Budgets order
-        val budgetsOrder = preferences.getString(BUDGETS_ORDER, "")
-        if (!budgetsOrder.isNullOrBlank()) {
-            updateOptionsValue(APPLICATION_PREFIX + "budgetsorder", budgetsOrder, dao)
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "budgetsorder", dao)
-        }
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "autogeneratetransactionnumber",
             AUTO_GENERATE_TRANSACTION_NUMBER,

@@ -48,15 +48,15 @@ class AnalyticsPreferenceAccessorImpl(
 
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->
-            options.firstOrNull { it.name == "application.crashesenabled" }?.let {
-                data[CRASH_REPORTS_ENABLED] = java.lang.Boolean.parseBoolean(it.value)
-            }
-            options.firstOrNull { it.name == "application.crashesautosend" }?.let {
-                data[CRASH_REPORTS_AUTO_SEND] = java.lang.Boolean.parseBoolean(it.value)
-            }
-            options.firstOrNull { it.name == "application.analyticsenabled" }?.let {
-                data[ANALYTICS_ENABLED] = java.lang.Boolean.parseBoolean(it.value)
-            }
+            options.firstOrNull { it.name == "application.crashesenabled" }
+                ?.let { data[CRASH_REPORTS_ENABLED] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(CRASH_REPORTS_ENABLED) }
+            options.firstOrNull { it.name == "application.crashesautosend" }
+                ?.let { data[CRASH_REPORTS_AUTO_SEND] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(CRASH_REPORTS_AUTO_SEND) }
+            options.firstOrNull { it.name == "application.analyticsenabled" }
+                ?.let { data[ANALYTICS_ENABLED] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(ANALYTICS_ENABLED) }
         }
     }
 

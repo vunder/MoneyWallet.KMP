@@ -23,25 +23,24 @@ interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     val transactionOperationsFlow: Flow<TransactionOperations>
 
     // Runtime
-    var lastUsedCategoryId: Uuid
-    fun resetLastUsedCategory()
-    var lastUsedTransferAccountId: Uuid
-    fun resetLastUsedTransferAccount()
-    var lastUsedAccountId: Uuid
-    fun resetLastUsedAccount()
-    var lastUsedProjectId: Uuid
-    var accountsOrder: List<Uuid>
+    suspend fun setLastUsedCategoryId(value: Uuid?)
+    val lastUsedCategoryIdFlow: Flow<Uuid?>
+    suspend fun setLastUsedTransferAccountId(value: Uuid?)
+    val lastUsedTransferAccountIdFlow: Flow<Uuid?>
+    suspend fun setLastUsedAccountId(value: Uuid?)
+    val lastUsedAccountIdFlow: Flow<Uuid?>
+    suspend fun setLastUsedProjectId(value: Uuid?)
+    val lastUsedProjectIdFlow: Flow<Uuid?>
+
+    suspend fun setAccountsOrder(value: List<Uuid>)
     val accountsOrderFlow: Flow<List<Uuid>>
-    var budgetsOrder: List<Uuid>
+    suspend fun setBudgetsOrder(value: List<Uuid>)
     val budgetsOrderFlow: Flow<List<Uuid>>
-    var showClosedAccounts: Boolean
+    suspend fun setShowClosedAccounts(value: Boolean)
     val showClosedAccountsFlow: Flow<Boolean>
-    var showAccountGroups: Boolean
+    suspend fun setShowAccountGroups(value: Boolean)
     val showAccountGroupsFlow: Flow<Boolean>
 
-    // Runtime - Transactions
-    var preserveDecimals: Boolean
-    val preserveDecimalsFlow: Flow<Boolean>
-    var showQrScanIcon: Boolean
+    suspend fun setShowQrScanIcon(value: Boolean)
     val showQrScanIconFlow: Flow<Boolean>
 }

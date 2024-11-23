@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import android.content.SharedPreferences
-import androidx.core.content.edit
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -13,24 +11,19 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.preference.PreferenceManager
 import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.Locale
 
-class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenceAccessor,
-    SharedPreferences.OnSharedPreferenceChangeListener {
-    private val preferences = PreferenceDataStoreFactory.create(
+class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenceAccessor {
+    private val _preferences = PreferenceDataStoreFactory.create(
         migrations = listOf(
             SharedPreferencesMigration(
                 produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
@@ -41,26 +34,27 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
                     SHOW_YEARLY_VALUES_ON_DASHBOARD.name,
                     YEARLY_VALUES_ON_DASHBOARD_MONTH.name,
                     APP_EXTENDED_PREFERENCES.name,
-                    TRANSACTION_OPERATIONS.name
+                    TRANSACTION_OPERATIONS.name,
+
+                    LAST_USED_PROJECT_ID.name,
+                    LAST_USED_CATEGORY_ID.name,
+                    LAST_USED_ACCOUNT_ID.name,
+                    LAST_USED_TRANSFER_ACCOUNT_ID.name,
+
+                    ACCOUNTS_ORDER.name,
+                    BUDGETS_ORDER.name,
+                    SHOW_CLOSED_ACCOUNTS.name,
+                    VIEW_GROUPS_OF_ACCOUNTS.name,
+
+                    QRCODE_SCAN_ICON_VISIBLE.name
                 )
             )
         ),
         produceFile = { context.preferencesDataStoreFile(APP_PREFS_NAME) }
     )
-    private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
-
-    // Runtime
-    private val _accountsOrderFlow = MutableStateFlow(0)
-    private val _budgetsOrderFlow = MutableStateFlow(0)
-    private val _showClosedAccountsFlow = MutableStateFlow(0)
-    private val _showAccountGroupsFlow = MutableStateFlow(0)
-
-    // Runtime - Transactions
-    private val _preserveDecimalsFlow = MutableStateFlow(0)
-    private val _showQrScanIconFlow = MutableStateFlow(0)
 
     override suspend fun backup(): List<Option> {
-        val data = preferences.data.first()
+        val data = _preferences.data.first()
         return listOfNotNull(
             data[APP_THEME]?.let {
                 Option("application.theme", it)
@@ -83,25 +77,90 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
             data[TRANSACTION_OPERATIONS]?.let {
                 Option("application.transactionoperations", it.toString())
             },
+
+            data[LAST_USED_CATEGORY_ID]?.let {
+                Option("application.lastusedcategoryid", it)
+            },
+            data[LAST_USED_PROJECT_ID]?.let {
+                Option("application.lastusedprojectid", it)
+            },
+            data[LAST_USED_ACCOUNT_ID]?.let {
+                Option("application.lastusedaccountid", it)
+            },
+            data[LAST_USED_TRANSFER_ACCOUNT_ID]?.let {
+                Option("application.lastusedtransferaccountid", it)
+            },
+
+            data[ACCOUNTS_ORDER]?.let {
+                Option("application.accountsorder", it)
+            },
+            data[BUDGETS_ORDER]?.let {
+                Option("application.budgetsorder", it)
+            },
+            data[SHOW_CLOSED_ACCOUNTS]?.let {
+                Option("application.viewclosedaccount", java.lang.Boolean.toString(it))
+            },
+            data[VIEW_GROUPS_OF_ACCOUNTS]?.let {
+                Option("application.viewgroupsofaccounts", java.lang.Boolean.toString(it))
+            },
+            data[QRCODE_SCAN_ICON_VISIBLE]?.let {
+                Option("application.qrcodescanvisible", java.lang.Boolean.toString(it))
+            },
         )
     }
 
     override suspend fun restore(options: List<Option>) {
-        preferences.edit { data ->
+        _preferences.edit { data ->
             options.firstOrNull { it.name == "application.theme" && !it.value.isNullOrBlank() }
                 ?.let { data[APP_THEME] = it.value!! }
+                ?: run { data.remove(APP_THEME) }
             options.firstOrNull { it.name == "application.usedynamiccolor" && !it.value.isNullOrBlank() }
                 ?.let { data[USE_DYNAMIC_COLOR] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(USE_DYNAMIC_COLOR) }
             options.firstOrNull { it.name == "application.currentlanguage" && !it.value.isNullOrBlank() && it.value != "System" }
                 ?.let { data[APP_LANGUAGE] = it.value!! }
+                ?: run { data.remove(APP_LANGUAGE) }
             options.firstOrNull { it.name == "application.yearlyvaluesondashboard" && !it.value.isNullOrBlank() }
                 ?.let {
                     data[SHOW_YEARLY_VALUES_ON_DASHBOARD] = java.lang.Boolean.parseBoolean(it.value)
                 }
+                ?: run { data.remove(SHOW_YEARLY_VALUES_ON_DASHBOARD) }
             options.firstOrNull { it.name == "application.yearlyvaluesondashboardmonth" && !it.value.isNullOrBlank() }
                 ?.let { data[YEARLY_VALUES_ON_DASHBOARD_MONTH] = it.value!!.toInt() }
+                ?: run { data.remove(YEARLY_VALUES_ON_DASHBOARD_MONTH) }
             options.firstOrNull { it.name == "application.transactionoperations" && !it.value.isNullOrBlank() }
                 ?.let { data[TRANSACTION_OPERATIONS] = it.value!!.toInt() }
+                ?: run { data.remove(TRANSACTION_OPERATIONS) }
+
+            options.firstOrNull { it.name == "application.lastusedcategoryid" && !it.value.isNullOrBlank() }
+                ?.let { data[LAST_USED_CATEGORY_ID] = it.value!! }
+                ?: run { data.remove(LAST_USED_CATEGORY_ID) }
+            options.firstOrNull { it.name == "application.lastusedprojectid" && !it.value.isNullOrBlank() }
+                ?.let { data[LAST_USED_PROJECT_ID] = it.value!! }
+                ?: run { data.remove(LAST_USED_PROJECT_ID) }
+            options.firstOrNull { it.name == "application.lastusedaccountid" && !it.value.isNullOrBlank() }
+                ?.let { data[LAST_USED_ACCOUNT_ID] = it.value!! }
+                ?: run { data.remove(LAST_USED_ACCOUNT_ID) }
+            options.firstOrNull { it.name == "application.lastusedtransferaccountid" && !it.value.isNullOrBlank() }
+                ?.let { data[LAST_USED_TRANSFER_ACCOUNT_ID] = it.value!! }
+                ?: run { data.remove(LAST_USED_TRANSFER_ACCOUNT_ID) }
+
+            options.firstOrNull { it.name == "application.accountsorder" && !it.value.isNullOrBlank() }
+                ?.let { data[ACCOUNTS_ORDER] = it.value!!.uppercase() }
+                ?: run { data.remove(ACCOUNTS_ORDER) }
+            options.firstOrNull { it.name == "application.budgetsorder" && !it.value.isNullOrBlank() }
+                ?.let { data[BUDGETS_ORDER] = it.value!!.uppercase() }
+                ?: run { data.remove(BUDGETS_ORDER) }
+            options.firstOrNull { it.name == "application.viewclosedaccount" && !it.value.isNullOrBlank() }
+                ?.let { data[SHOW_CLOSED_ACCOUNTS] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(SHOW_CLOSED_ACCOUNTS) }
+            options.firstOrNull { it.name == "application.viewgroupsofaccounts" && !it.value.isNullOrBlank() }
+                ?.let { data[VIEW_GROUPS_OF_ACCOUNTS] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(VIEW_GROUPS_OF_ACCOUNTS) }
+
+            options.firstOrNull { it.name == "application.qrcodescanvisible" && !it.value.isNullOrBlank() }
+                ?.let { data[QRCODE_SCAN_ICON_VISIBLE] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(QRCODE_SCAN_ICON_VISIBLE) }
         }
     }
 
@@ -109,203 +168,187 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
 
     override suspend fun setTheme(value: Theme) {
-        preferences.edit { it[APP_THEME] = value.name }
+        _preferences.edit { it[APP_THEME] = value.name }
     }
 
-    override val themeFlow: Flow<Theme> = preferences.data
+    override val themeFlow: Flow<Theme> = _preferences.data
         .map { it[APP_THEME] ?: "System" }
         .map { Theme.fromString(it) }
 
     override suspend fun setUseDynamicColor(value: Boolean) {
-        preferences.edit { it[USE_DYNAMIC_COLOR] = value }
+        _preferences.edit { it[USE_DYNAMIC_COLOR] = value }
     }
 
-    override val useDynamicColorFlow: Flow<Boolean> = preferences.data
+    override val useDynamicColorFlow: Flow<Boolean> = _preferences.data
         .map { it[USE_DYNAMIC_COLOR] ?: true }
 
     override suspend fun setLanguage(value: String) {
-        preferences.edit { it[APP_LANGUAGE] = value }
+        _preferences.edit { it[APP_LANGUAGE] = value }
     }
 
-    override val languageFlow: Flow<String> = preferences.data
+    override val languageFlow: Flow<String> = _preferences.data
         .map { it[APP_LANGUAGE] ?: "System" }
 
     override suspend fun setYearlyDashboardValues(value: Boolean) {
-        preferences.edit { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] = value }
+        _preferences.edit { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] = value }
     }
 
-    override val yearlyDashboardValuesFlow: Flow<Boolean> = preferences.data
+    override val yearlyDashboardValuesFlow: Flow<Boolean> = _preferences.data
         .map { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] ?: false }
 
     override suspend fun setYearlyDashboardValuesMonth(value: Int) {
-        preferences.edit { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] = value }
+        _preferences.edit { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] = value }
     }
 
-    override val yearlyDashboardValuesMonthFlow: Flow<Int> = preferences.data
+    override val yearlyDashboardValuesMonthFlow: Flow<Int> = _preferences.data
         .map { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] ?: 0 }
 
     override suspend fun setExtendedPreferences(value: Boolean) {
-        preferences.edit { it[APP_EXTENDED_PREFERENCES] = value }
+        _preferences.edit { it[APP_EXTENDED_PREFERENCES] = value }
     }
 
-    override val extendedPreferencesFlow: Flow<Boolean> = preferences.data
+    override val extendedPreferencesFlow: Flow<Boolean> = _preferences.data
         .map { it[APP_EXTENDED_PREFERENCES] ?: false }
 
     override suspend fun setTransactionOperations(value: TransactionOperations) {
-        preferences.edit { it[TRANSACTION_OPERATIONS] = value.value }
+        _preferences.edit { it[TRANSACTION_OPERATIONS] = value.value }
     }
 
-    override val transactionOperationsFlow: Flow<TransactionOperations> = preferences.data
+    override val transactionOperationsFlow: Flow<TransactionOperations> = _preferences.data
         .map { it[TRANSACTION_OPERATIONS] ?: TransactionOperations.DefaultSet.value }
         .map { TransactionOperations(it) }
 
-    override var lastUsedCategoryId: Uuid
-        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_CATEGORY_ID)
-        set(value) {
-            _preferences.edit {
-                putUUID(PreferencesHelper.LAST_USED_CATEGORY_ID, value)
-            }
+    override suspend fun setLastUsedCategoryId(value: Uuid?) {
+        _preferences.edit {
+            if (value != null && value.isNotEmpty())
+                it[LAST_USED_CATEGORY_ID] = value.asString()
+            else
+                it.remove(LAST_USED_CATEGORY_ID)
         }
+    }
 
-    override fun resetLastUsedCategory() =
-        _preferences.edit { remove(PreferencesHelper.LAST_USED_CATEGORY_ID) }
+    override val lastUsedCategoryIdFlow: Flow<Uuid?> = _preferences.data
+        .map { it[LAST_USED_CATEGORY_ID] }
+        .map { it?.toUUID() }
 
-    override var lastUsedTransferAccountId: Uuid
-        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID)
-        set(value) {
-            _preferences.edit {
-                putUUID(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID, value)
-            }
+    override suspend fun setLastUsedTransferAccountId(value: Uuid?) {
+        _preferences.edit {
+            if (value != null && value.isNotEmpty())
+                it[LAST_USED_TRANSFER_ACCOUNT_ID] = value.asString()
+            else
+                it.remove(LAST_USED_TRANSFER_ACCOUNT_ID)
         }
+    }
 
-    override fun resetLastUsedTransferAccount() =
-        _preferences.edit { remove(PreferencesHelper.LAST_USED_TRANSFER_ACCOUNT_ID) }
+    override val lastUsedTransferAccountIdFlow: Flow<Uuid?> = _preferences.data
+        .map { it[LAST_USED_TRANSFER_ACCOUNT_ID] }
+        .map { it?.toUUID() }
 
-    override var lastUsedAccountId: Uuid
-        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID)
-        set(value) {
-            _preferences.edit {
-                putUUID(PreferencesHelper.LAST_USED_ACCOUNT_ID, value)
-            }
+    override suspend fun setLastUsedAccountId(value: Uuid?) {
+        _preferences.edit {
+            if (value != null && value.isNotEmpty())
+                it[LAST_USED_ACCOUNT_ID] = value.asString()
+            else
+                it.remove(LAST_USED_ACCOUNT_ID)
         }
+    }
 
-    override fun resetLastUsedAccount() =
-        _preferences.edit { remove(PreferencesHelper.LAST_USED_ACCOUNT_ID) }
+    override val lastUsedAccountIdFlow: Flow<Uuid?> = _preferences.data
+        .map { it[LAST_USED_ACCOUNT_ID] }
+        .map { it?.toUUID() }
 
-    override var lastUsedProjectId: Uuid
-        get() = _preferences.getUUID(PreferencesHelper.LAST_USED_PROJECT_ID)
-        set(value) = _preferences.edit { putUUID(PreferencesHelper.LAST_USED_PROJECT_ID, value) }
+    override suspend fun setLastUsedProjectId(value: Uuid?) {
+        _preferences.edit {
+            if (value != null && value.isNotEmpty())
+                it[LAST_USED_PROJECT_ID] = value.asString()
+            else
+                it.remove(LAST_USED_PROJECT_ID)
+        }
+    }
 
-    override var accountsOrder: List<Uuid>
-        get() {
-            val valueString = _preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, "") ?: ""
-            return valueString
+    override val lastUsedProjectIdFlow: Flow<Uuid?> = _preferences.data
+        .map { it[LAST_USED_PROJECT_ID] }
+        .map { it?.toUUID() }
+
+    override suspend fun setAccountsOrder(value: List<Uuid>) {
+        _preferences.edit {
+            if (value.isNotEmpty())
+                it[ACCOUNTS_ORDER] = value.joinToString(",") { x -> x.asString() }
+            else
+                it.remove(ACCOUNTS_ORDER)
+        }
+    }
+
+    override val accountsOrderFlow: Flow<List<Uuid>> = _preferences.data
+        .map { it[ACCOUNTS_ORDER] ?: "" }
+        .map { valueString ->
+            valueString
                 .split(",".toRegex())
                 .filter { it.isNotBlank() }
                 .map { it.toUUID() }
         }
-        set(value) {
-            _preferences.edit {
-                if (value.isNotEmpty())
-                    putString(
-                        PreferencesHelper.ACCOUNTS_ORDER,
-                        value.joinToString(",") { it.asString() })
-                else
-                    remove(PreferencesHelper.ACCOUNTS_ORDER)
-            }
-        }
-    override val accountsOrderFlow: Flow<List<Uuid>>
-        get() = _accountsOrderFlow.map { accountsOrder }
 
-    override var budgetsOrder: List<Uuid>
-        get() {
-            val valueString = _preferences.getString(PreferencesHelper.BUDGETS_ORDER, "") ?: ""
-            return valueString
+    override suspend fun setBudgetsOrder(value: List<Uuid>) {
+        _preferences.edit {
+            if (value.isNotEmpty())
+                it[BUDGETS_ORDER] = value.joinToString(",") { x -> x.asString() }
+            else
+                it.remove(BUDGETS_ORDER)
+        }
+    }
+
+    override val budgetsOrderFlow: Flow<List<Uuid>> = _preferences.data
+        .map { it[BUDGETS_ORDER] ?: "" }
+        .map { valueString ->
+            valueString
                 .split(",".toRegex())
                 .filter { it.isNotBlank() }
                 .map { it.toUUID() }
         }
-        set(value) {
-            _preferences.edit {
-                if (value.isNotEmpty())
-                    putString(
-                        PreferencesHelper.BUDGETS_ORDER,
-                        value.joinToString(",") { it.asString() })
-                else
-                    remove(PreferencesHelper.BUDGETS_ORDER)
-            }
-        }
-    override val budgetsOrderFlow: Flow<List<Uuid>>
-        get() = _budgetsOrderFlow.map { budgetsOrder }
 
-    override var showClosedAccounts: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.SHOW_CLOSED_ACCOUNTS, value)
-            }
-        }
-    override val showClosedAccountsFlow: Flow<Boolean>
-        get() = _showClosedAccountsFlow.map { showClosedAccounts }
+    override suspend fun setShowClosedAccounts(value: Boolean) {
+        _preferences.edit { it[SHOW_CLOSED_ACCOUNTS] = value }
+    }
 
-    override var showAccountGroups: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS, value)
-            }
-        }
-    override val showAccountGroupsFlow: Flow<Boolean>
-        get() = _showAccountGroupsFlow.map { showAccountGroups }
+    override val showClosedAccountsFlow: Flow<Boolean> = _preferences.data
+        .map { it[SHOW_CLOSED_ACCOUNTS] ?: true }
 
-    override var preserveDecimals: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.PRESERVE_DECIMALS, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.PRESERVE_DECIMALS, value)
-            }
-        }
-    override val preserveDecimalsFlow: Flow<Boolean> = preferences.data
-        .map { it[PRESERVE_DECIMALS] ?: false }
+    override suspend fun setShowAccountGroups(value: Boolean) {
+        _preferences.edit { it[VIEW_GROUPS_OF_ACCOUNTS] = value }
+    }
 
-    override var showQrScanIcon: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE, value)
-            }
-        }
-    override val showQrScanIconFlow: Flow<Boolean> = preferences.data
+    override val showAccountGroupsFlow: Flow<Boolean> = _preferences.data
+        .map { it[VIEW_GROUPS_OF_ACCOUNTS] ?: false }
+
+    override suspend fun setShowQrScanIcon(value: Boolean) {
+        _preferences.edit { it[QRCODE_SCAN_ICON_VISIBLE] = value }
+    }
+
+    override val showQrScanIconFlow: Flow<Boolean> = _preferences.data
         .map { it[QRCODE_SCAN_ICON_VISIBLE] ?: true }
-
-    init {
-        _preferences.registerOnSharedPreferenceChangeListener(this)
-    }
-
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (sharedPreferences == null || key == null)
-            return
-
-        when (key) {
-            PreferencesHelper.SHOW_CLOSED_ACCOUNTS -> _showClosedAccountsFlow.update { it + 1 }
-            PreferencesHelper.ACCOUNTS_ORDER -> _accountsOrderFlow.update { it + 1 }
-            PreferencesHelper.BUDGETS_ORDER -> _budgetsOrderFlow.update { it + 1 }
-            PreferencesHelper.VIEW_GROUPS_OF_ACCOUNTS -> _showAccountGroupsFlow.update { it + 1 }
-            PreferencesHelper.PRESERVE_DECIMALS -> _preserveDecimalsFlow.update { it + 1 }
-            PreferencesHelper.QRCODE_SCAN_ICON_VISIBLE -> _showQrScanIconFlow.update { it + 1 }
-        }
-    }
 
     private companion object {
         val APP_THEME = stringPreferencesKey("app_theme")
         val USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         val APP_LANGUAGE = stringPreferencesKey("app_language")
-        val SHOW_YEARLY_VALUES_ON_DASHBOARD = booleanPreferencesKey("yearly_values_on_dashboard")
-        val YEARLY_VALUES_ON_DASHBOARD_MONTH = intPreferencesKey("yearly_values_on_dashboard_month")
-        val APP_EXTENDED_PREFERENCES = booleanPreferencesKey("application_extended_preferences")
+        val SHOW_YEARLY_VALUES_ON_DASHBOARD =
+            booleanPreferencesKey("yearly_values_on_dashboard")
+        val YEARLY_VALUES_ON_DASHBOARD_MONTH =
+            intPreferencesKey("yearly_values_on_dashboard_month")
+        val APP_EXTENDED_PREFERENCES =
+            booleanPreferencesKey("application_extended_preferences")
         val TRANSACTION_OPERATIONS = intPreferencesKey("transaction_operations")
 
-        val PRESERVE_DECIMALS = booleanPreferencesKey("preserve_decimals")
+        val LAST_USED_ACCOUNT_ID = stringPreferencesKey("last_used_account_id")
+        val LAST_USED_CATEGORY_ID = stringPreferencesKey("last_used_category_id")
+        val LAST_USED_TRANSFER_ACCOUNT_ID = stringPreferencesKey("last_used_transfer_account_id")
+        val LAST_USED_PROJECT_ID = stringPreferencesKey("last_used_project_id")
+
+        val ACCOUNTS_ORDER = stringPreferencesKey("accounts_order")
+        val BUDGETS_ORDER = stringPreferencesKey("budgets_order")
+        val SHOW_CLOSED_ACCOUNTS = booleanPreferencesKey("show_closed_accounts")
+        val VIEW_GROUPS_OF_ACCOUNTS = booleanPreferencesKey("view_groups_of_accounts")
+
         val QRCODE_SCAN_ICON_VISIBLE = booleanPreferencesKey("qrcode_scan_icon_visible")
 
         const val APP_PREFS_NAME = "ApplicationPreferences"

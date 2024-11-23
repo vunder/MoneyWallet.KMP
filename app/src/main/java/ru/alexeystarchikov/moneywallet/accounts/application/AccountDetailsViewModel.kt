@@ -67,7 +67,7 @@ class AccountDetailsViewModel(
     private val database: MoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
-    private val applicationPrefsAccessor: ApplicationPreferenceAccessor,
+    applicationPrefsAccessor: ApplicationPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory,
     private val useCasesFactory: TransactionsUseCasesFactory,
     private val dashboardStorage: DashboardTotalsStorage,
@@ -88,7 +88,7 @@ class AccountDetailsViewModel(
             account to (currencies.firstOrNull { it.id == account.currencyId } ?: Currency.UNKNOWN)
         }
         .onEach {
-            it.second.setPreserveDecimals(applicationPrefsAccessor.preserveDecimals)
+            it.second.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
         }
 
     val accountRaw = _accountFlow

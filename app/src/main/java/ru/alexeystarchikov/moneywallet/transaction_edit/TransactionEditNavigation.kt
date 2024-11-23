@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,7 +31,9 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -253,6 +256,8 @@ fun NavGraphBuilder.transactionEditNavigation(
             navController.navigateUp()
         }
 
+        val coroutineScope = rememberCoroutineScope()
+
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
             scanViewModel = scanViewModel,
@@ -266,12 +271,14 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
             },
             onTransactionCategoryChangeRequest = {
-                navController.navigate(
-                    TransactionEditScreen.CategoryTransactionSelectScreen.select(
-                        transactionEditViewModel.preferredCategoryId,
-                        transactionEditViewModel.preferredAccountId
+                coroutineScope.launch {
+                    navController.navigate(
+                        TransactionEditScreen.CategoryTransactionSelectScreen.select(
+                            transactionEditViewModel.preferredCategoryId.first(),
+                            transactionEditViewModel.preferredAccountId.first()
+                        )
                     )
-                )
+                }
             },
             onReceiverChangeRequest = {
                 navController.navigate(
@@ -289,11 +296,13 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
             },
             onProjectSelectRequest = {
-                navController.navigate(
-                    TransactionEditScreen.ProjectSelectScreen.select(
-                        transactionEditViewModel.preferredProjectId
+                coroutineScope.launch {
+                    navController.navigate(
+                        TransactionEditScreen.ProjectSelectScreen.select(
+                            transactionEditViewModel.preferredProjectId.first()
+                        )
                     )
-                )
+                }
             },
             onAddSplit = {
                 val amount = when (val splitsSum = transactionEditViewModel.splitsSum.value) {
@@ -386,7 +395,8 @@ fun NavGraphBuilder.transactionEditNavigation(
             type = NavType.StringType
         })
     ) { backStackEntry ->
-        val accountListViewModel = koinViewModel<AccountListViewModel>(viewModelStoreOwner = backStackEntry)
+        val accountListViewModel =
+            koinViewModel<AccountListViewModel>(viewModelStoreOwner = backStackEntry)
         val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
         val selectedId = backStackEntry.arguments?.getString("account")?.toUUID()
 
@@ -414,8 +424,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             }
         )
     ) { backStackEntry ->
-        val categoriesViewModel = koinViewModel<CategorySelectViewModel>(viewModelStoreOwner = backStackEntry)
-        val accountListViewModel = koinViewModel<AccountListViewModel>(viewModelStoreOwner = backStackEntry)
+        val categoriesViewModel =
+            koinViewModel<CategorySelectViewModel>(viewModelStoreOwner = backStackEntry)
+        val accountListViewModel =
+            koinViewModel<AccountListViewModel>(viewModelStoreOwner = backStackEntry)
         val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
         val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
         val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
@@ -666,7 +678,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         } ?: BigDecimal.ZERO
         val memoValue = backStackEntry.arguments?.getString("memo") ?: ""
 
-        val splitEditViewModel = koinViewModel<SplitEditViewModel>(viewModelStoreOwner = backStackEntry)
+        val splitEditViewModel =
+            koinViewModel<SplitEditViewModel>(viewModelStoreOwner = backStackEntry)
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             splitEditViewModel.setCategoryId(categoryId)
             splitEditViewModel.setProjectId(projectId)
@@ -758,6 +771,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val categoriesViewModel = koinViewModel<CategorySelectViewModel>()
         val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
         val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
+        val lastUsedCategoryId by categoriesViewModel.lastUsedCategoryId.collectAsState(null)
 
         CategoryAndAccountSelectDialogContent(
             topCategories = topCategories,
@@ -769,7 +783,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigateUp()
             },
             searchActive = categoriesViewModel.activateCategorySearch,
-            selectedCategory = categoryId ?: categoriesViewModel.lastUsedCategoryId,
+            selectedCategory = categoryId ?: lastUsedCategoryId,
         )
     }
 
@@ -788,10 +802,11 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         val projectsViewModel = koinViewModel<ProjectsViewModel>()
         val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
+        val lastUsedProjectId by projectsViewModel.lastUsedProjectId.collectAsState(null)
 
         ProjectSelectDialogContent(
             projects = projects,
-            scrollToItem = projectId ?: projectsViewModel.lastUsedProjectId,
+            scrollToItem = projectId ?: lastUsedProjectId,
             onQueryChange = projectsViewModel::setQuery,
             onSelected = {
                 projectsViewModel.setLastUsedProjectId(it.id)

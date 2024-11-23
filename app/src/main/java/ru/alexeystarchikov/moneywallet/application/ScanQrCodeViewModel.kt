@@ -22,7 +22,7 @@ class ScanQrCodeViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            applicationPreferenceAccessor.showQrScanIcon && applicationPreferenceAccessor.isRussian
+            applicationPreferenceAccessor.isRussian
         )
 
     fun hasNoAccounts() = !database.accountDao.hasItems()

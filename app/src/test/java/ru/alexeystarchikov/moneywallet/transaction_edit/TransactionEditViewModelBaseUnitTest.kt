@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -61,6 +62,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var currencyDaoMock: CurrencyDao
     protected lateinit var splitDataModelFactoryMock: SplitDataModelFactory
     protected lateinit var databaseMock: MoneyWalletDatabase
+    protected val lastUsedProjectFlow = MutableStateFlow<Uuid?>(null)
+    protected val lastUsedCategoryFlow = MutableStateFlow<Uuid?>(null)
+    protected val lastUsedTransferAccountFlow = MutableStateFlow<Uuid?>(null)
 
     protected lateinit var _sut: TransactionEditViewModelBase
 
@@ -79,11 +83,13 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { generateTransactionNumber } returns false
             every { fieldsOrderFlow } returns flowOf(emptyList())
             every { fieldsOrder } returns emptyList()
+            every { preserveDecimals } returns true
         }
         appPreferenceAccessorMock = mockk<ApplicationPreferenceAccessor> {
-            every { lastUsedAccountId } returns emptyGuid()
-            every { lastUsedTransferAccountId } returns emptyGuid()
-            every { preserveDecimals } returns true
+            every { lastUsedAccountIdFlow } returns flowOf(null)
+            every { lastUsedTransferAccountIdFlow } returns lastUsedTransferAccountFlow
+            every { lastUsedCategoryIdFlow } returns lastUsedCategoryFlow
+            every { lastUsedProjectIdFlow } returns lastUsedProjectFlow
         }
 
         categoryUiModelFactoryMock = mockk<CategoryUiModelFactory> {
@@ -357,54 +363,47 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
     @Nested
     inner class PreferredCategoryId {
-        @BeforeEach
-        fun setup() {
-            every { appPreferenceAccessorMock.lastUsedCategoryId } returns emptyGuid()
-        }
-
         @Test
-        fun `should return current category if that was set`() {
+        fun `should return current category if that was set`()  = runTest{
             val id = Uuid.randomUUID()
             _sut.categoryId = id
 
-            Assertions.assertEquals(id, _sut.preferredCategoryId)
+            Assertions.assertEquals(id, _sut.preferredCategoryId.first())
         }
 
         @Test
-        fun `should return current category (null) if this is a transfer`() {
+        fun `should return current category (null) if this is a transfer`() = runTest {
             _sut.otherAccountId = Uuid.randomUUID()
 
-            Assertions.assertNull(_sut.preferredCategoryId)
+            Assertions.assertNull(_sut.preferredCategoryId.first())
         }
 
         @Test
-        fun `should retrieve category from preferences if current category is null and no transfer`() {
+        fun `should retrieve category from preferences if current category is null and no transfer`()  = runTest{
             _sut.categoryId = null
             _sut.otherAccountId = null
 
-            _sut.preferredCategoryId
+            _sut.preferredCategoryId.first()
 
-            verify { appPreferenceAccessorMock.lastUsedCategoryId }
+            verify { appPreferenceAccessorMock.lastUsedCategoryIdFlow }
         }
 
         @Test
-        fun `should return null when last used category is empty`() {
-            every { appPreferenceAccessorMock.lastUsedCategoryId } returns emptyGuid()
-
+        fun `should return null when last used category is empty`() = runTest {
             _sut.categoryId = null
             _sut.otherAccountId = null
 
-            Assertions.assertNull(_sut.preferredCategoryId)
+            Assertions.assertNull(_sut.preferredCategoryId.first())
         }
 
         @Test
-        fun `should return last used category`() {
+        fun `should return last used category`()  = runTest{
             val id = Uuid.randomUUID()
-            every { appPreferenceAccessorMock.lastUsedCategoryId } returns id
+            lastUsedCategoryFlow.emit(id)
             _sut.categoryId = null
             _sut.otherAccountId = null
 
-            Assertions.assertEquals(id, _sut.preferredCategoryId)
+            Assertions.assertEquals(id, _sut.preferredCategoryId.first())
         }
     }
 
@@ -412,76 +411,76 @@ abstract class TransactionEditViewModelBaseUnitTest {
     inner class PreferredAccountId {
         @BeforeEach
         fun setup() {
-            every { appPreferenceAccessorMock.lastUsedTransferAccountId } returns emptyGuid()
+            every { appPreferenceAccessorMock.lastUsedTransferAccountIdFlow } returns flowOf(
+                emptyGuid()
+            )
         }
 
         @Test
-        fun `should return current transfer account if that was set`() {
+        fun `should return current transfer account if that was set`() = runTest {
             val id = Uuid.randomUUID()
             _sut.otherAccountId = id
 
-            Assertions.assertEquals(id, _sut.preferredAccountId)
+            Assertions.assertEquals(id, _sut.preferredAccountId.first())
         }
 
         @Test
-        fun `should return current transfer account (null) if this is a payment to category`() {
-            _sut.categoryId = Uuid.randomUUID()
+        fun `should return current transfer account (null) if this is a payment to category`() =
+            runTest {
+                _sut.categoryId = Uuid.randomUUID()
 
-            Assertions.assertNull(_sut.preferredAccountId)
-        }
+                Assertions.assertNull(_sut.preferredAccountId.first())
+            }
 
         @Test
-        fun `should retrieve account from preferences if current account is null and no transfer`() {
+        fun `should retrieve account from preferences if current account is null and no transfer`() = runTest {
             _sut.categoryId = null
             _sut.otherAccountId = null
 
-            _sut.preferredAccountId
+            _sut.preferredAccountId.first()
 
-            verify { appPreferenceAccessorMock.lastUsedTransferAccountId }
+            verify { appPreferenceAccessorMock.lastUsedTransferAccountIdFlow }
         }
 
         @Test
-        fun `should return null when last used account is empty`() {
+        fun `should return null when last used account is empty`() = runTest {
             _sut.categoryId = null
             _sut.otherAccountId = null
 
-            Assertions.assertNull(_sut.preferredAccountId)
+            Assertions.assertNull(_sut.preferredAccountId.first())
         }
 
         @Test
-        fun `should return null if last used account is empty`() {
-            every { appPreferenceAccessorMock.lastUsedTransferAccountId } returns emptyGuid()
+        fun `should return null if last used account is empty`() = runTest {
+            every { appPreferenceAccessorMock.lastUsedTransferAccountIdFlow } returns flowOf(
+                emptyGuid()
+            )
 
             _sut.categoryId = null
             _sut.otherAccountId = null
 
-            Assertions.assertNull(_sut.preferredAccountId)
+            Assertions.assertNull(_sut.preferredAccountId.first())
         }
 
         @Test
-        fun `should return last used account`() {
+        fun `should return last used account`() = runTest {
             val id = Uuid.randomUUID()
-            every { appPreferenceAccessorMock.lastUsedTransferAccountId } returns id
+            lastUsedTransferAccountFlow.emit(id)
             _sut.categoryId = null
             _sut.otherAccountId = null
 
-            Assertions.assertEquals(id, _sut.preferredAccountId)
+            Assertions.assertEquals(id, _sut.preferredAccountId.first())
         }
     }
 
     @Nested
     inner class PreferredProjectId {
-        @BeforeEach
-        fun setup() {
-            every { appPreferenceAccessorMock.lastUsedProjectId } returns emptyGuid()
-        }
-
         @Test
-        fun `should return current project account if that was set`() {
+        fun `should return current project account if that was set`() = runTest {
             val id = Uuid.randomUUID()
             _sut.projectId = id
 
-            Assertions.assertEquals(id, _sut.preferredProjectId)
+            Assertions.assertEquals(id, _sut.preferredProjectId.first())
         }
 
         @Test
@@ -490,17 +489,17 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
             _sut.preferredProjectId
 
-            verify { appPreferenceAccessorMock.lastUsedProjectId }
+            verify { appPreferenceAccessorMock.lastUsedProjectIdFlow }
         }
 
         @Test
-        fun `should return last used project`() {
+        fun `should return last used project`() = runTest {
             val id = Uuid.randomUUID()
-            every { appPreferenceAccessorMock.lastUsedProjectId } returns id
+            lastUsedProjectFlow.emit(id)
             _sut.projectId = null
             _sut.otherAccountId = null
 
-            Assertions.assertEquals(id, _sut.preferredProjectId)
+            Assertions.assertEquals(id, _sut.preferredProjectId.first())
         }
     }
 

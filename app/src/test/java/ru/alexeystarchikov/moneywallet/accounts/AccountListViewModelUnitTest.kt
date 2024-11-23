@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -41,10 +42,12 @@ class AccountListViewModelUnitTest {
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var currencyRateDaoMock: CurrencyRateDao
     private lateinit var preferenceAccessor: ApplicationPreferenceAccessor
+    private lateinit var trnPreferenceAccessor: TransactionPreferenceAccessor
     private lateinit var dashboardStorage: DashboardTotalsStorage
     private lateinit var accountUiModelFactory: AccountUiModelFactory
     private lateinit var _showAccountGroupsFlow: MutableStateFlow<Boolean>
     private lateinit var _showClosedAccountsFlow: MutableStateFlow<Boolean>
+    private lateinit var _preserveDecimalsFlow: MutableStateFlow<Boolean>
     private lateinit var _all: MutableSharedFlow<List<Account>>
 
     @get:Rule
@@ -56,10 +59,7 @@ class AccountListViewModelUnitTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
 
-        _showAccountGroupsFlow = MutableStateFlow(false)
-        _showClosedAccountsFlow = MutableStateFlow(true)
         _all = MutableSharedFlow(replay = 1)
-
         accountDaoMock = mockk<AccountDao> {
             every { all } returns _all
             every { update(any<Account>()) } returns Unit
@@ -77,12 +77,17 @@ class AccountListViewModelUnitTest {
         every { dbMock.currencyRateDao } returns currencyRateDaoMock
         val databaseMock = MoneyWalletDatabase(dbMock)
 
+        _showAccountGroupsFlow = MutableStateFlow(false)
+        _showClosedAccountsFlow = MutableStateFlow(true)
         preferenceAccessor = mockk<ApplicationPreferenceAccessor> {
             every { showAccountGroupsFlow } returns _showAccountGroupsFlow
-            every { showAccountGroups } returns false
             every { accountsOrderFlow } returns flowOf(emptyList())
             every { showClosedAccountsFlow } returns _showClosedAccountsFlow
-            every { showClosedAccounts } returns true
+        }
+
+        _preserveDecimalsFlow = MutableStateFlow(false)
+        trnPreferenceAccessor = mockk<TransactionPreferenceAccessor> {
+            every { preserveDecimalsFlow } returns _preserveDecimalsFlow
             every { preserveDecimals } returns false
         }
 
@@ -103,6 +108,7 @@ class AccountListViewModelUnitTest {
         sut = AccountListViewModel(
             databaseMock,
             preferenceAccessor,
+            trnPreferenceAccessor,
             dashboardStorage,
             accountUiModelFactory
         )

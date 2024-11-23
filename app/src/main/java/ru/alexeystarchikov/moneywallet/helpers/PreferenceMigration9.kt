@@ -15,12 +15,12 @@ import java.util.Date
 
 object PreferenceMigration9 {
     fun migrate(database: MoneyWalletDatabase, preferences: SharedPreferences, context: Context) {
-        mapId(database, preferences, PreferencesHelper.LAST_USED_ACCOUNT_ID, "Account")
+        mapId(database, preferences, "last_used_account_id", "Account")
         mapId(database, preferences, "last_used_category_id", "Category")
         mapId(database, preferences, "last_used_transfer_account_id", "Account")
         mapId(database, preferences, "last_used_project_id", "Project")
 
-        preferences.getString(PreferencesHelper.ACCOUNTS_ORDER, null)?.let { value ->
+        preferences.getString("accounts_order", null)?.let { value ->
             val time = Date().time
             val items = value.split(",".toRegex())
             if (!items.any() || items.first().toIntOrNull() == null)
@@ -37,10 +37,7 @@ object PreferenceMigration9 {
                     .mapNotNull { it.toIntOrNull() }
                     .mapNotNull { table[it] }
             }
-            preferences.edit().putString(
-                PreferencesHelper.ACCOUNTS_ORDER,
-                uuids.joinToString(",")
-            ).apply()
+            preferences.edit().putString("accounts_order", uuids.joinToString(",")).apply()
             Log.d("PreferenceMigration9", "ACCOUNTS_ORDER in ${Date().time - time}ms")
         }
 

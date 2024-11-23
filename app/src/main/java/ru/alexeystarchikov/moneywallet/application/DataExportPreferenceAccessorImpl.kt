@@ -55,12 +55,16 @@ class DataExportPreferenceAccessorImpl(
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.exportdecimalseparator" && !it.value.isNullOrBlank() }
                 ?.let { data[EXPORT_DECIMAL_SEPARATOR] = it.value!! }
+                ?: run { data.remove(EXPORT_DECIMAL_SEPARATOR) }
             options.firstOrNull { it.name == "application.exportgroupseparator" && !it.value.isNullOrBlank() }
                 ?.let { data[EXPORT_GROUP_SEPARATOR] = it.value!! }
+                ?: run { data.remove(EXPORT_GROUP_SEPARATOR) }
             options.firstOrNull { it.name == "application.exportdateformat" && !it.value.isNullOrBlank() }
                 ?.let { data[EXPORT_DATE_FORMAT] = it.value!! }
+                ?: run { data.remove(EXPORT_DATE_FORMAT) }
             options.firstOrNull { it.name == "application.fieldsorder" && !it.value.isNullOrBlank() }
                 ?.let { data[EXPORT_FIELDS_ORDER] = it.value!! }
+                ?: run { data.remove(EXPORT_FIELDS_ORDER) }
         }
     }
 

@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -39,12 +40,13 @@ class AccountGroupEditViewModel(
     private val database: MoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
+    private val trnPreferenceAccessor: TransactionPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _idFlow = MutableStateFlow(emptyGuid())
     private val _accounts = savedStateHandle.getStateFlow<List<Uuid>>("accounts", emptyList())
     private val _currencies = database.currencyRepo.observeAll.map { list ->
-        val preserve = preferenceAccessor.preserveDecimals
+        val preserve = trnPreferenceAccessor.preserveDecimals
         list
             .onEach { it.setPreserveDecimals(preserve) }
             .associateBy { it.id }
@@ -75,10 +77,11 @@ class AccountGroupEditViewModel(
     val availableAccounts = combine(
         database.accountRepo.allWithBalance,
         _accounts,
-        _currencies
-    ) { accounts, groupAccounts, currencies ->
+        _currencies,
+        preferenceAccessor.showClosedAccountsFlow
+    ) { accounts, groupAccounts, currencies, showClosed ->
         accounts
-            .filter { it.isOpen || preferenceAccessor.showClosedAccounts }
+            .filter { it.isOpen || showClosed }
             .filter { !groupAccounts.contains(it.id) }
             .map { accountUiModelFactory.create(it, currencies[it.currencyId] ?: Currency.UNKNOWN) }
             .toImmutableList()

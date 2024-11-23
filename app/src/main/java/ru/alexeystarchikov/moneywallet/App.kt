@@ -55,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.di.workersModule
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
@@ -100,6 +101,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
     private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
     private val appPreferenceAccessor: ApplicationPreferenceAccessor by inject()
+    private val trnPreferenceAccessor: TransactionPreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
 
     private val dashboardTotalsStorage: DashboardTotalsStorage by inject()
@@ -346,7 +348,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                     } else {
                         mDatabase.currencyRepo.observeAll.first()
                             .firstOrNull { c -> c.id == account.currencyId }?.let { currency ->
-                                currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                                currency.setPreserveDecimals(trnPreferenceAccessor.preserveDecimals)
                                 updateAccountWidget(account, currency)
                             }
                     }
@@ -399,7 +401,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 .filter { tempSet.contains(it.id) }
             val currencies = mDatabase.currencyRepo.observeAll
                 .map { list ->
-                    val flag = appPreferenceAccessor.preserveDecimals
+                    val flag = trnPreferenceAccessor.preserveDecimals
                     list
                         .onEach { it.setPreserveDecimals(flag) }
                         .associateBy { it.id }

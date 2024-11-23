@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
@@ -27,14 +28,15 @@ import kotlin.math.min
 
 class AccountListViewModel(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: ApplicationPreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    private val trnPreferenceAccessor: TransactionPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val accountsFlow = combine(
         database.accountRepo.allWithBalance.map { it.toMutableList() },
-        preferenceAccessor.accountsOrderFlow,
-        preferenceAccessor.showClosedAccountsFlow
+        appPreferenceAccessor.accountsOrderFlow,
+        appPreferenceAccessor.showClosedAccountsFlow
     ) { accounts, order, showClosed ->
         Log.d("accounts list", "viewmodel: New list of accounts from repo")
         if (order.isNotEmpty()) {
@@ -52,7 +54,7 @@ class AccountListViewModel(
     val accounts = combine(
         accountsFlow,
         database.currencyRepo.observeAll.map { list ->
-            val preserveDecimals = preferenceAccessor.preserveDecimals
+            val preserveDecimals = trnPreferenceAccessor.preserveDecimals
             list
                 .onEach { it.setPreserveDecimals(preserveDecimals) }
                 .associateBy { it.id }
@@ -66,27 +68,27 @@ class AccountListViewModel(
     }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
 
-    val showClosedAccounts = preferenceAccessor.showClosedAccountsFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.showClosedAccounts)
+    val showClosedAccounts = appPreferenceAccessor.showClosedAccountsFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    val showAccounts = preferenceAccessor.showAccountGroupsFlow
+    val showAccounts = appPreferenceAccessor.showAccountGroupsFlow
         .map { !it }
-        .stateIn(viewModelScope, SharingStarted.Lazily, !preferenceAccessor.showAccountGroups)
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setAccountId(value: Uuid) {
-        preferenceAccessor.lastUsedAccountId = value
+    fun setAccountId(value: Uuid) = viewModelScope.launch {
+        appPreferenceAccessor.setLastUsedAccountId(value)
     }
 
-    fun setViewGroups(value: Boolean) {
-        preferenceAccessor.showAccountGroups = value
+    fun setViewGroups(value: Boolean) = viewModelScope.launch {
+        appPreferenceAccessor.setShowAccountGroups(value)
     }
 
-    fun setAccountsOrder(value: List<Uuid>) {
-        preferenceAccessor.accountsOrder = value
+    fun setAccountsOrder(value: List<Uuid>) = viewModelScope.launch {
+        appPreferenceAccessor.setAccountsOrder(value)
     }
 
-    fun setShowClosedAccounts(value: Boolean) {
-        preferenceAccessor.showClosedAccounts = value
+    fun setShowClosedAccounts(value: Boolean) = viewModelScope.launch {
+        appPreferenceAccessor.setShowClosedAccounts(value)
     }
 
     fun deleteAccount(accountId: Uuid, context: Context) =

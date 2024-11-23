@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapHelper
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
@@ -52,7 +53,8 @@ import java.util.Locale
 class ExportToDataViewModel(
     private val database: MoneyWalletDatabase,
     private val exportPreferenceAccessor: DataExportPreferenceAccessor,
-    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    appPreferenceAccessor: ApplicationPreferenceAccessor,
+    private val trnPreferenceAccessor: TransactionPreferenceAccessor,
     savedStateHandle: SavedStateHandle,
     private val accountModelFactory: AccountUiModelFactory
 ) : ViewModel() {
@@ -67,10 +69,10 @@ class ExportToDataViewModel(
 
     val accounts = combine(
         database.accountRepo.allWithBalance,
-        database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }
-    ) { accounts, currencies ->
-        val showClosedAccounts = appPreferenceAccessor.showClosedAccounts
-        val preserveDecimals = appPreferenceAccessor.preserveDecimals
+        database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
+        appPreferenceAccessor.showClosedAccountsFlow
+    ) { accounts, currencies, showClosedAccounts ->
+        val preserveDecimals = trnPreferenceAccessor.preserveDecimals
         accounts
             .filter { showClosedAccounts || it.isOpen }
             .map {

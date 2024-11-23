@@ -38,7 +38,7 @@ import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -100,7 +100,7 @@ abstract class TransactionEditViewModelBase(
     }
         .flatMapLatest { account ->
             database.currencyRepo.byId(account.currencyId)
-                .onEach { it?.setPreserveDecimals(appPreferenceAccessor.preserveDecimals) }
+                .onEach { it?.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals) }
                 .map { account to (it ?: Currency.UNKNOWN) }
         }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
@@ -176,7 +176,7 @@ abstract class TransactionEditViewModelBase(
                 .first { it.id == accountId }
             val currency = database.currencyRepo.observeAll.first()
                 .first { it.id == otherAccount.currencyId }
-            currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals)
             CategoryData.Transfer(
                 AccountUiModel.GenericAccountUiModel(
                     id = otherAccount.id,
@@ -288,24 +288,27 @@ abstract class TransactionEditViewModelBase(
             changed()
         }
 
-    val preferredCategoryId
-        get() = if (categoryId == null && otherAccountId == null) {
-            appPreferenceAccessor.lastUsedCategoryId.let {
-                if (it.isEmpty())
-                    null
-                else
-                    it
-            }
-        } else categoryId
-    val preferredAccountId
-        get() = if (categoryId == null && otherAccountId == null) {
-            appPreferenceAccessor.lastUsedTransferAccountId.let {
-                if (it.isEmpty())
-                    null
-                else
-                    it
-            }
-        } else otherAccountId
+    val preferredCategoryId = combine(
+        _categoryId,
+        _otherAccountId,
+        appPreferenceAccessor.lastUsedCategoryIdFlow
+    ) { category, otherAccount, lastUsedCategory ->
+        if (category == null && otherAccount == null)
+            lastUsedCategory?.ifEmpty { null }
+        else
+            category
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val preferredAccountId = combine(
+        _categoryId,
+        _otherAccountId,
+        appPreferenceAccessor.lastUsedTransferAccountIdFlow
+    ) { category, otherAccount, lastUsedTransferAccount ->
+        if (category == null && otherAccount == null)
+            lastUsedTransferAccount?.ifEmpty { null }
+        else
+            otherAccount
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     var otherAccountId: Uuid?
         get() = savedStateHandle.get<Uuid>("other-account")
@@ -384,7 +387,7 @@ abstract class TransactionEditViewModelBase(
                         val splits = database.transactionDao.getSplits(transaction.id)
                         val currency = database.currencyDao.getForAccount(transaction.accountId)
                             ?: Currency.UNKNOWN
-                        currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                        currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals)
                         if (splits.isNotEmpty()) {
                             clearSplits()
                             _splits.update {
@@ -422,13 +425,12 @@ abstract class TransactionEditViewModelBase(
             changed()
         }
 
-    val preferredProjectId
-        get() = projectId ?: appPreferenceAccessor.lastUsedProjectId.let {
-            if (it.isEmpty())
-                null
-            else
-                it
-        }
+    val preferredProjectId = combine(
+        _projectId,
+        appPreferenceAccessor.lastUsedProjectIdFlow
+    ) { project, lastUsedProject ->
+        project ?: lastUsedProject?.ifEmpty { null }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setConfirmed(value: Boolean) {
         savedStateHandle["confirmed"] = value

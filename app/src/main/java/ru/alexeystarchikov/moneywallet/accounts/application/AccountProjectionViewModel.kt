@@ -30,7 +30,6 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
-import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -50,7 +49,6 @@ import java.util.Locale
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class AccountProjectionViewModel(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: ApplicationPreferenceAccessor,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
@@ -114,7 +112,7 @@ class AccountProjectionViewModel(
 
     val projection =
         combine(_schedules, _accountBalance, _currency) { list, accountBalance, currency ->
-            list.forEach { x -> x.currency.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
+            list.forEach { x -> x.currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals) }
             val data = list.map {
                 ProjectionModel.ProjectionData(
                     it.transaction.date,

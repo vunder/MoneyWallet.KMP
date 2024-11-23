@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.FlowPreview
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
@@ -78,16 +80,16 @@ class CategorySelectViewModel(
 
     fun setFilter(value: String) = _filterFlow.update { value }
 
-    fun setLastUsedCategoryId(value: Uuid) {
-        preferenceAccessor.resetLastUsedTransferAccount()
-        preferenceAccessor.lastUsedCategoryId = value
+    fun setLastUsedCategoryId(value: Uuid) = viewModelScope.launch {
+        preferenceAccessor.setLastUsedTransferAccountId(null)
+        preferenceAccessor.setLastUsedCategoryId(value)
     }
 
-    val lastUsedCategoryId get() = preferenceAccessor.lastUsedCategoryId
+    val lastUsedCategoryId = preferenceAccessor.lastUsedCategoryIdFlow
 
-    fun setLastUsedTransferAccountId(value: Uuid) {
-        preferenceAccessor.resetLastUsedCategory()
-        preferenceAccessor.lastUsedTransferAccountId = value
+    fun setLastUsedTransferAccountId(value: Uuid) = viewModelScope.launch {
+        preferenceAccessor.setLastUsedCategoryId(null)
+        preferenceAccessor.setLastUsedTransferAccountId(value)
     }
 
     private fun filterCategories(
