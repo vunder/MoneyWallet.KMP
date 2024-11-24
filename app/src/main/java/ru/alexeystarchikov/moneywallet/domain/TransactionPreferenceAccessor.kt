@@ -14,8 +14,9 @@ interface TransactionPreferenceAccessor:PreferenceBackupRestore {
     val dateFormatFlow: Flow<String>
     val timeFormat: String
 
-    var transactionAutoFill: Boolean
+    suspend fun setTransactionAutoFill(value: Boolean)
     val transactionAutoFillFlow: Flow<Boolean>
+
     var autoFillingFields: String?
     val autoFillingFieldsFlow: Flow<String?>
     var autoCorrectAmount: Boolean

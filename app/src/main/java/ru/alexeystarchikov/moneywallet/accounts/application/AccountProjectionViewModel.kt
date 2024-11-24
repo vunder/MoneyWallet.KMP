@@ -61,7 +61,7 @@ class AccountProjectionViewModel(
             .filter { it.isNotEmpty() }
             .flatMapLatest { database.scheduledTransactionDao.getProjectionFlow(it) },
         _monthsCountFlow.debounce(500)
-            .map { if (it < 12) it + 1 else (it - 10) * 12 }
+//            .map { if (it < 12) it + 1 else (it - 10) * 12 }
             .distinctUntilChanged()
     ) { schedules, months ->
         val today = currentLocalDateTime().date

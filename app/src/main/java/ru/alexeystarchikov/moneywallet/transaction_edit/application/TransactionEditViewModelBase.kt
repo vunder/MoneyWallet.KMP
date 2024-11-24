@@ -337,7 +337,7 @@ abstract class TransactionEditViewModelBase(
             viewModelScope.launch {
                 if (value != null
                     && _receiverId.value == null
-                    && transactionPreferenceAccessor.transactionAutoFill
+                    && transactionPreferenceAccessor.transactionAutoFillFlow.first()
                     && !editMode.first()
                     && _id.first() !is Id.ScheduledTransactionId
                 ) {

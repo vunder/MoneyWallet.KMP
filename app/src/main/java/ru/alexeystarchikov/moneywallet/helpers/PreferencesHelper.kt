@@ -48,7 +48,6 @@ object PreferencesHelper {
     const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"
-    const val TRANSACTION_AUTO_FILL = "transaction_auto_fill"
     const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
@@ -960,11 +959,6 @@ object PreferencesHelper {
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao)
-        updateOptionsValue(
-            APPLICATION_PREFIX + "transactionautofill",
-            preferences.getBoolean(TRANSACTION_AUTO_FILL, true),
-            dao
-        )
         updateOptionsValue(
             APPLICATION_PREFIX + "autocorrectamount",
             preferences.getBoolean(TRANSACTION_AUTO_CORRECT_AMOUNT, true),

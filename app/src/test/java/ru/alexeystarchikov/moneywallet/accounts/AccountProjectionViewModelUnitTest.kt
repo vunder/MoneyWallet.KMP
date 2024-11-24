@@ -15,6 +15,9 @@ import kotlinx.datetime.LocalDateTime
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.FieldSource
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -85,8 +88,17 @@ class AccountProjectionViewModelUnitTest {
         sut = AccountProjectionViewModel(databaseMock, transactionPreferenceAccessor, memoProcessor)
     }
 
-    @Test
-    fun `projection should have projection count`() = runTest {
+    @ParameterizedTest
+    @CsvSource(
+        "1, 2",
+        "2, 3",
+        "11, 12",
+        "12, 24",
+        "13, 36",
+        "16, 72",
+        "20, 120"
+    )
+    fun `projection should have projection count`(factor: Float, count: Int) = runTest {
         every { scheduleDaoMock.getProjectionFlow(any<Uuid>()) } returns flowOf(
             listOf(
                 ScheduleDetails(
@@ -101,10 +113,14 @@ class AccountProjectionViewModelUnitTest {
             )
         )
         sut.setAccountId(Uuid.randomUUID())
-        sut.setFactor(16f)
+        sut.setFactor(factor)
 
         val result = sut.projection.drop(1).first()
 
-        Assertions.assertEquals(72, result.size)
+        Assertions.assertEquals(count, result.size)
+    }
+
+    companion object {
+        val FactorAndMonths = listOf(16f to 72)
     }
 }

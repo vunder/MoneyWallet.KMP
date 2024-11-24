@@ -36,10 +36,10 @@ class TransactionsPreferencesViewModel(
     }
 
     val transactionAutoFill = preferenceAccessor.transactionAutoFillFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.transactionAutoFill)
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     fun setTransactionAutoFill(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.transactionAutoFill = value
+        preferenceAccessor.setTransactionAutoFill(value)
     }
 
     val autoFillingFields = preferenceAccessor.autoFillingFieldsFlow

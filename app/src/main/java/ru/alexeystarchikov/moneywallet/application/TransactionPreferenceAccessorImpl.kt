@@ -32,7 +32,8 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 keysToMigrate = setOf(
                     PRESERVE_DECIMALS.name,
                     SHOW_TRANSACTION_TIME.name,
-                    TRANSACTION_DATE_FORMAT.name
+                    TRANSACTION_DATE_FORMAT.name,
+                    TRANSACTION_AUTO_FILL.name
                 )
             )
         ),
@@ -45,7 +46,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         Context.MODE_PRIVATE
     )
 
-    private val _transactionAutoFillFlow = MutableStateFlow(0)
     private val _autoFillingFieldsFlow = MutableStateFlow(0)
     private val _autoCorrectAmountFlow = MutableStateFlow(0)
     private val _useLocationByDefaultFlow = MutableStateFlow(0)
@@ -90,6 +90,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             data[TRANSACTION_DATE_FORMAT]?.let {
                 Option("application.transactiondateformat", it)
             },
+            data[TRANSACTION_AUTO_FILL]?.let {
+                Option("application.transactionautofill", java.lang.Boolean.toString(it))
+            },
         )
     }
 
@@ -104,6 +107,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             options.firstOrNull { it.name == "application.transactiondateformat" && !it.value.isNullOrBlank() }
                 ?.let { data[TRANSACTION_DATE_FORMAT] = it.value!! }
                 ?: run { data.remove(TRANSACTION_DATE_FORMAT) }
+            options.firstOrNull { it.name == "application.transactionautofill" && !it.value.isNullOrBlank() }
+                ?.let { data[TRANSACTION_AUTO_FILL] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(TRANSACTION_AUTO_FILL) }
         }
     }
 
@@ -134,15 +140,12 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
 
     override val timeFormat: String = "HH:mm"
 
-    override var transactionAutoFill: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, true)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.TRANSACTION_AUTO_FILL, value)
-            }
-        }
-    override val transactionAutoFillFlow: Flow<Boolean>
-        get() = _transactionAutoFillFlow.map { transactionAutoFill }
+    override suspend fun setTransactionAutoFill(value: Boolean) {
+        _preferences.edit { it[TRANSACTION_AUTO_FILL] = value }
+    }
+
+    override val transactionAutoFillFlow: Flow<Boolean> = _preferences.data
+        .map { it[TRANSACTION_AUTO_FILL] ?: true }
 
     override var autoFillingFields: String?
         get() = preferences.getString(PreferencesHelper.AUTO_FILLING_FIELDS, null)
@@ -320,7 +323,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 return
 
             when (key) {
-                PreferencesHelper.TRANSACTION_AUTO_FILL -> _transactionAutoFillFlow.update { it + 1 }
                 PreferencesHelper.AUTO_FILLING_FIELDS -> _autoFillingFieldsFlow.update { it + 1 }
                 PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT -> _autoCorrectAmountFlow.update { it + 1 }
                 PreferencesHelper.USE_LOCATION_BY_DEFAULT -> _useLocationByDefaultFlow.update { it + 1 }
@@ -342,6 +344,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         val PRESERVE_DECIMALS = booleanPreferencesKey("preserve_decimals")
         val SHOW_TRANSACTION_TIME = booleanPreferencesKey("show_transaction_time")
         val TRANSACTION_DATE_FORMAT = stringPreferencesKey("transaction_date_format")
+        val TRANSACTION_AUTO_FILL = booleanPreferencesKey("transaction_auto_fill")
 
         const val TRANSACTION_PREFS_NAME = "TransactionPreferences"
     }

@@ -65,6 +65,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected val lastUsedProjectFlow = MutableStateFlow<Uuid?>(null)
     protected val lastUsedCategoryFlow = MutableStateFlow<Uuid?>(null)
     protected val lastUsedTransferAccountFlow = MutableStateFlow<Uuid?>(null)
+    protected val transactionAutoFillFlow = MutableStateFlow(false)
 
     protected lateinit var _sut: TransactionEditViewModelBase
 
@@ -84,6 +85,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { fieldsOrderFlow } returns flowOf(emptyList())
             every { fieldsOrder } returns emptyList()
             every { preserveDecimalsFlow } returns flowOf(true)
+            every { transactionAutoFillFlow } returns this@TransactionEditViewModelBaseUnitTest.transactionAutoFillFlow
         }
         appPreferenceAccessorMock = mockk<ApplicationPreferenceAccessor> {
             every { lastUsedAccountIdFlow } returns flowOf(null)
@@ -538,13 +540,13 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Nested
     inner class FillReceiverData {
         @BeforeEach
-        fun setup() {
-            every { transactionPreferenceAccessorMock.transactionAutoFill } returns true
+        fun setup() = runTest {
+            transactionAutoFillFlow.emit(true)
         }
 
         @Test
-        fun `should not get transaction when auto-fill disabled`() {
-            every { transactionPreferenceAccessorMock.transactionAutoFill } returns false
+        fun `should not get transaction when auto-fill disabled`() = runTest {
+            transactionAutoFillFlow.emit(false)
 
             _sut.receiverId = Uuid.randomUUID()
 
