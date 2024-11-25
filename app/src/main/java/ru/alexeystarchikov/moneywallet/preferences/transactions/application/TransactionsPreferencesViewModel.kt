@@ -43,24 +43,24 @@ class TransactionsPreferencesViewModel(
     }
 
     val autoFillingFields = preferenceAccessor.autoFillingFieldsFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.autoFillingFields)
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
     fun setAutoFillingFields(value: String?) = viewModelScope.launch {
-        preferenceAccessor.autoFillingFields = value
+        preferenceAccessor.setAutoFillingFields(value)
     }
 
     val autoCorrectAmount = preferenceAccessor.autoCorrectAmountFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.autoCorrectAmount)
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     fun setAutoCorrectAmount(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.autoCorrectAmount = value
+        preferenceAccessor.setAutoCorrectAmount(value)
     }
 
     val useLocationByDefault = preferenceAccessor.useLocationByDefaultFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.useLocationByDefault)
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     fun setUseLocationByDefault(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.useLocationByDefault = value
+        preferenceAccessor.setUseLocationByDefault(value)
     }
 
     val activateReceiverSearch = preferenceAccessor.activateReceiverSearchFlow

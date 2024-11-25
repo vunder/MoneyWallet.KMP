@@ -81,6 +81,7 @@ abstract class TransactionEditViewModelBase(
     private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     protected val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
     protected val _otherAmount = savedStateHandle.getStateFlow("other-amount", BigDecimal.ZERO)
+    protected var _autoCorrectAmount = false
     private val _accountId = savedStateHandle.getStateFlow<Uuid?>("account", null)
     private val _accountChanged = savedStateHandle.getStateFlow("account-changed", false)
 
@@ -285,7 +286,7 @@ abstract class TransactionEditViewModelBase(
             savedStateHandle["category"] = value
             savedStateHandle["other-account"] = null
             savedStateHandle["other-amount"] = BigDecimal.ZERO
-            if (transactionPreferenceAccessor.autoCorrectAmount) {
+            if (_autoCorrectAmount) {
                 checkAutoCorrectAmount()
             }
             clearSplits()
@@ -351,7 +352,7 @@ abstract class TransactionEditViewModelBase(
     private suspend fun fillReceiverData(receiverId: Uuid) {
         val transaction = database.transactionDao.getLatestTransactionForReceiver(receiverId)
         if (transaction != null) {
-            val helper = AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFields)
+            val helper = AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFieldsFlow.first())
             //Account
             if (!_accountChanged.value && (helper.allFields() || helper.account())) {
                 if (_accountId.value != transaction.accountId) {
@@ -373,7 +374,7 @@ abstract class TransactionEditViewModelBase(
                     if (helper.allFields() || helper.category()) {
                         if (transaction.categoryId != null && _categoryId.value == null) {
                             this.categoryId = transaction.categoryId
-                            if (transactionPreferenceAccessor.autoCorrectAmount) {
+                            if (transactionPreferenceAccessor.autoCorrectAmountFlow.first()) {
                                 checkAutoCorrectAmount()
                             }
                         } else if (transaction.otherTransactionId != null && _otherAccountId.value == null) {
@@ -728,6 +729,12 @@ abstract class TransactionEditViewModelBase(
                 else
                     amount < BigDecimal.ZERO
             }.collect { isNegative = it }
+        }
+
+        viewModelScope.launch {
+            transactionPreferenceAccessor.autoCorrectAmountFlow.collect {
+                _autoCorrectAmount = it
+            }
         }
     }
 }

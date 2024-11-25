@@ -117,7 +117,7 @@ open class TransactionEditViewModel(
     /**
      * Location
      */
-    val useLocationByDefault get() = transactionPreferenceAccessor.useLocationByDefault
+    val useLocationByDefault = transactionPreferenceAccessor.useLocationByDefaultFlow
     val useLocation = _useLocation
     val canChangeUseLocation =
         combine(editMode, _canTrackLocation) { edit, track -> !edit && track }
@@ -242,7 +242,7 @@ open class TransactionEditViewModel(
             else
                 null
             val oldTransactionNotification = ModelFactory.toNotification(database, oldTransaction)
-            if (transactionPreferenceAccessor.autoCorrectAmount) {
+            if (_autoCorrectAmount) {
                 checkAutoCorrectAmount()
             }
             val transactionId = saveTransaction(id)
@@ -702,7 +702,7 @@ ${item.name}"""
         savedStateHandle["receiver"] = transaction?.receiverId
         savedStateHandle["project"] = transaction?.projectId
         savedStateHandle["use-location"] =
-            transactionPreferenceAccessor.useLocationByDefault
+            transactionPreferenceAccessor.useLocationByDefaultFlow.first()
         savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
         savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
         savedStateHandle["number"] = if (!duplicate && transaction != null)
@@ -875,7 +875,5 @@ ${item.name}"""
             Log.d("", "Receipt info within TransactionEditViewModel1 $it")
             handleReceiptInfo(it)
         }
-
-        Log.d("", "TransactionEditViewModel1 init")
     }
 }

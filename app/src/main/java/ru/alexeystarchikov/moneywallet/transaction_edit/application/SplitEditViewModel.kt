@@ -23,11 +23,12 @@ class SplitEditViewModel(
     private val _pid = savedStateHandle.getStateFlow<Uuid?>("pid", null)
     private val _curId = savedStateHandle.getStateFlow<Uuid?>("curId", null)
     private val _amount = savedStateHandle.getStateFlow("a", BigDecimal.ZERO)
+    private var autoCorrectAmount = true
     private val _memo = savedStateHandle.getStateFlow("m", "")
 
     fun setCategoryId(value: Uuid?, isIncome: Boolean? = null) {
         savedStateHandle["cid"] = value
-        if (transactionPreferenceAccessor.autoCorrectAmount) {
+        if (autoCorrectAmount) {
             if (isIncome == true) {
                 savedStateHandle["a"] = _amount.value.abs()
             } else if (isIncome == false) {
@@ -66,7 +67,7 @@ class SplitEditViewModel(
     val memo = _memo
 
     fun checkAmount() {
-        if (_cid.value != null && transactionPreferenceAccessor.autoCorrectAmount) {
+        if (_cid.value != null && autoCorrectAmount) {
             val category = database.categoryDao[_cid.value]
             if (category?.isIncome == false)
                 setAmount(_amount.value.abs().negate())
@@ -86,6 +87,12 @@ class SplitEditViewModel(
                 else
                     amount < BigDecimal.ZERO
             }.collect { isNegative = it }
+        }
+
+        viewModelScope.launch {
+            transactionPreferenceAccessor.autoCorrectAmountFlow.collect {
+                autoCorrectAmount = it
+            }
         }
     }
 }

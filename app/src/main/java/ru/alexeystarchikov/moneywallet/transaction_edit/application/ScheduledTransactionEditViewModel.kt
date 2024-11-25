@@ -190,7 +190,7 @@ class ScheduledTransactionEditViewModel(
             emptyGuid()
 
         database.runInTransaction {
-            if (transactionPreferenceAccessor.autoCorrectAmount) {
+            if (_autoCorrectAmount) {
                 checkAutoCorrectAmount()
             }
 

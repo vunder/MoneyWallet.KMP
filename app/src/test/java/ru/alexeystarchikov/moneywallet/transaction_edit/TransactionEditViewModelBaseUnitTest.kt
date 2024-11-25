@@ -66,6 +66,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected val lastUsedCategoryFlow = MutableStateFlow<Uuid?>(null)
     protected val lastUsedTransferAccountFlow = MutableStateFlow<Uuid?>(null)
     protected val transactionAutoFillFlow = MutableStateFlow(false)
+    protected val autoCorrectAmount = MutableStateFlow(true)
+    protected val useLocationByDefault = MutableStateFlow(true)
 
     protected lateinit var _sut: TransactionEditViewModelBase
 
@@ -78,9 +80,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
         savedStateHandle = SavedStateHandle()
 
         transactionPreferenceAccessorMock = mockk<TransactionPreferenceAccessor> {
-            every { autoCorrectAmount } returns true
+            every { autoCorrectAmountFlow } returns autoCorrectAmount
             every { useContacts } returns true
-            every { useLocationByDefault } returns true
+            every { useLocationByDefaultFlow } returns useLocationByDefault
             every { generateTransactionNumber } returns false
             every { fieldsOrderFlow } returns flowOf(emptyList())
             every { fieldsOrder } returns emptyList()
@@ -163,8 +165,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
         @Test
-        fun `should change amount sign to negative when category is expense`() {
-            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+        fun `should change amount sign to negative when category is expense`() = runTest {
+            autoCorrectAmount.emit(true)
 
             _sut.categoryId = Uuid.randomUUID()
 
@@ -172,13 +174,14 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
         @Test
-        fun `should not change amount sign to negative when category is expense but not auto-correction`() {
-            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
+        fun `should not change amount sign to negative when category is expense but not auto-correction`() =
+            runTest {
+                autoCorrectAmount.emit(false)
 
-            _sut.categoryId = Uuid.randomUUID()
+                _sut.categoryId = Uuid.randomUUID()
 
-            Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
-        }
+                Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
+            }
     }
 
     @Nested
@@ -189,8 +192,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
         @Test
-        fun `should not change amount sign to negative when category is null`() {
-            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+        fun `should not change amount sign to negative when category is null`() = runTest {
+            autoCorrectAmount.emit(true)
 
             _sut.categoryId = Uuid.randomUUID()
 
@@ -198,27 +201,27 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
         @Test
-        fun `should not change amount sign to negative when category is null but not auto-correction`() {
-            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
+        fun `should not change amount sign to negative when category is null but not auto-correction`() =
+            runTest {
+                autoCorrectAmount.emit(false)
 
-            _sut.categoryId = Uuid.randomUUID()
+                _sut.categoryId = Uuid.randomUUID()
 
-            Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
-        }
+                Assertions.assertEquals(BigDecimal.ONE, _sut.amount)
+            }
     }
 
     @Nested
     inner class TransferCategoryAmount {
         @ParameterizedTest
         @ValueSource(doubles = [1.0, -1.0])
-        fun `should change not amount sign to negative for transfer`(value: Double) {
-            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+        fun `should change not amount sign to negative for transfer`(value: Double) = runTest {
+            autoCorrectAmount.emit(true)
             savedStateHandle["amount"] = BigDecimal(value)
 
             _sut.otherAccountId = Uuid.randomUUID()
 
             Assertions.assertEquals(BigDecimal(value), _sut.amount)
-            verify(exactly = 0) { transactionPreferenceAccessorMock.autoCorrectAmount }
         }
     }
 
@@ -235,8 +238,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
         @Test
-        fun `should change amount sign to negative when category is income`() {
-            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+        fun `should change amount sign to negative when category is income`() = runTest {
+            autoCorrectAmount.emit(true)
 
             _sut.categoryId = Uuid.randomUUID()
 
@@ -244,13 +247,14 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
         @Test
-        fun `should not change amount sign to negative when category is income but not auto-correction`() {
-            every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
+        fun `should not change amount sign to negative when category is income but not auto-correction`() =
+            runTest {
+                autoCorrectAmount.emit(false)
 
-            _sut.categoryId = Uuid.randomUUID()
+                _sut.categoryId = Uuid.randomUUID()
 
-            Assertions.assertEquals(BigDecimal.TEN.negate(), _sut.amount)
-        }
+                Assertions.assertEquals(BigDecimal.TEN.negate(), _sut.amount)
+            }
     }
 
     @Nested
@@ -366,7 +370,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Nested
     inner class PreferredCategoryId {
         @Test
-        fun `should return current category if that was set`()  = runTest{
+        fun `should return current category if that was set`() = runTest {
             val id = Uuid.randomUUID()
             _sut.categoryId = id
 
@@ -381,14 +385,15 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
         @Test
-        fun `should retrieve category from preferences if current category is null and no transfer`()  = runTest{
-            _sut.categoryId = null
-            _sut.otherAccountId = null
+        fun `should retrieve category from preferences if current category is null and no transfer`() =
+            runTest {
+                _sut.categoryId = null
+                _sut.otherAccountId = null
 
-            _sut.preferredCategoryId.first()
+                _sut.preferredCategoryId.first()
 
-            verify { appPreferenceAccessorMock.lastUsedCategoryIdFlow }
-        }
+                verify { appPreferenceAccessorMock.lastUsedCategoryIdFlow }
+            }
 
         @Test
         fun `should return null when last used category is empty`() = runTest {
@@ -399,7 +404,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
         @Test
-        fun `should return last used category`()  = runTest{
+        fun `should return last used category`() = runTest {
             val id = Uuid.randomUUID()
             lastUsedCategoryFlow.emit(id)
             _sut.categoryId = null
@@ -435,14 +440,15 @@ abstract class TransactionEditViewModelBaseUnitTest {
             }
 
         @Test
-        fun `should retrieve account from preferences if current account is null and no transfer`() = runTest {
-            _sut.categoryId = null
-            _sut.otherAccountId = null
+        fun `should retrieve account from preferences if current account is null and no transfer`() =
+            runTest {
+                _sut.categoryId = null
+                _sut.otherAccountId = null
 
-            _sut.preferredAccountId.first()
+                _sut.preferredAccountId.first()
 
-            verify { appPreferenceAccessorMock.lastUsedTransferAccountIdFlow }
-        }
+                verify { appPreferenceAccessorMock.lastUsedTransferAccountIdFlow }
+            }
 
         @Test
         fun `should return null when last used account is empty`() = runTest {
@@ -559,7 +565,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) } returns Transaction(
                 accountId = accountId
             )
-            every { transactionPreferenceAccessorMock.autoFillingFields } returns "Account"
+            every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("Account")
             val accounts = listOf(Account(id = accountId, balance = BigDecimal.ZERO))
             every { accountDaoMock.all() } returns accounts
             every { databaseMock.query(any<String>(), any<Array<Any>>()) } returns mockk<Cursor> {
@@ -577,7 +583,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) } returns Transaction(
                 accountId = accountId
             )
-            every { transactionPreferenceAccessorMock.autoFillingFields } returns "Account"
+            every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("Account")
             every { accountDaoMock.all() } returns emptyList()
             every { databaseMock.query(any<String>(), any<Array<Any>>()) } returns mockk<Cursor> {
                 every { moveToNext() } returns false

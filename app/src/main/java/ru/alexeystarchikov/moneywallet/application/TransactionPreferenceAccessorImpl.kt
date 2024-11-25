@@ -33,7 +33,10 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                     PRESERVE_DECIMALS.name,
                     SHOW_TRANSACTION_TIME.name,
                     TRANSACTION_DATE_FORMAT.name,
-                    TRANSACTION_AUTO_FILL.name
+                    TRANSACTION_AUTO_FILL.name,
+                    AUTO_FILLING_FIELDS.name,
+                    TRANSACTION_AUTO_CORRECT_AMOUNT.name,
+                    USE_LOCATION_BY_DEFAULT.name
                 )
             )
         ),
@@ -46,9 +49,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         Context.MODE_PRIVATE
     )
 
-    private val _autoFillingFieldsFlow = MutableStateFlow(0)
-    private val _autoCorrectAmountFlow = MutableStateFlow(0)
-    private val _useLocationByDefaultFlow = MutableStateFlow(0)
     private val _activateCategorySearchFlow = MutableStateFlow(0)
     private val _activateReceiverSearchFlow = MutableStateFlow(0)
     private val _activateProjectSearchFlow = MutableStateFlow(0)
@@ -93,6 +93,17 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             data[TRANSACTION_AUTO_FILL]?.let {
                 Option("application.transactionautofill", java.lang.Boolean.toString(it))
             },
+            data[AUTO_FILLING_FIELDS]?.let {
+                Option(
+                    "application.autofillingfields",
+                    it.split(",").joinToString("&") { x -> "$x=True" })
+            },
+            data[TRANSACTION_AUTO_CORRECT_AMOUNT]?.let {
+                Option("application.TRANSACTION_AUTO_CORRECT_AMOUNT", java.lang.Boolean.toString(it))
+            },
+            data[USE_LOCATION_BY_DEFAULT]?.let {
+                Option("application.defaultlocationusage", java.lang.Boolean.toString(it))
+            },
         )
     }
 
@@ -110,6 +121,21 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             options.firstOrNull { it.name == "application.transactionautofill" && !it.value.isNullOrBlank() }
                 ?.let { data[TRANSACTION_AUTO_FILL] = java.lang.Boolean.parseBoolean(it.value) }
                 ?: run { data.remove(TRANSACTION_AUTO_FILL) }
+            options.firstOrNull { it.name == "application.autofillingfields" && !it.value.isNullOrBlank() }
+                ?.let { o ->
+                    data[AUTO_FILLING_FIELDS] = o.value!!
+                        .split("&".toRegex())
+                        .map { it.split("=".toRegex()) }
+                        .filter { it.size > 1 && it.last() == "True" }
+                        .joinToString(",") { it.first() }
+                }
+                ?: run { data.remove(AUTO_FILLING_FIELDS) }
+            options.firstOrNull { it.name == "application.TRANSACTION_AUTO_CORRECT_AMOUNT" && !it.value.isNullOrBlank() }
+                ?.let { data[TRANSACTION_AUTO_CORRECT_AMOUNT] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(TRANSACTION_AUTO_CORRECT_AMOUNT) }
+            options.firstOrNull { it.name == "application.defaultlocationusage" && !it.value.isNullOrBlank() }
+                ?.let { data[USE_LOCATION_BY_DEFAULT] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(USE_LOCATION_BY_DEFAULT) }
         }
     }
 
@@ -147,35 +173,31 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override val transactionAutoFillFlow: Flow<Boolean> = _preferences.data
         .map { it[TRANSACTION_AUTO_FILL] ?: true }
 
-    override var autoFillingFields: String?
-        get() = preferences.getString(PreferencesHelper.AUTO_FILLING_FIELDS, null)
-        set(value) {
-            preferences.edit {
-                putString(PreferencesHelper.AUTO_FILLING_FIELDS, value)
-            }
+    override suspend fun setAutoFillingFields(value: String?) {
+        _preferences.edit {
+            if (!value.isNullOrBlank())
+                it[AUTO_FILLING_FIELDS] = value
+            else
+                it.remove(AUTO_FILLING_FIELDS)
         }
-    override val autoFillingFieldsFlow: Flow<String?>
-        get() = _autoFillingFieldsFlow.map { autoFillingFields }
+    }
 
-    override var autoCorrectAmount: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT, true)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT, value)
-            }
-        }
-    override val autoCorrectAmountFlow: Flow<Boolean>
-        get() = _autoCorrectAmountFlow.map { autoCorrectAmount }
+    override val autoFillingFieldsFlow: Flow<String?> = _preferences.data
+        .map { it[AUTO_FILLING_FIELDS] }
 
-    override var useLocationByDefault: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, true)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.USE_LOCATION_BY_DEFAULT, value)
-            }
-        }
-    override val useLocationByDefaultFlow: Flow<Boolean>
-        get() = _useLocationByDefaultFlow.map { useLocationByDefault }
+    override suspend fun setAutoCorrectAmount(value: Boolean) {
+        _preferences.edit { it[TRANSACTION_AUTO_CORRECT_AMOUNT] = value }
+    }
+
+    override val autoCorrectAmountFlow: Flow<Boolean> = _preferences.data
+        .map { it[TRANSACTION_AUTO_CORRECT_AMOUNT] ?: true }
+
+    override suspend fun setUseLocationByDefault(value: Boolean) {
+        _preferences.edit { it[USE_LOCATION_BY_DEFAULT] = value }
+    }
+
+    override val useLocationByDefaultFlow: Flow<Boolean> = _preferences.data
+        .map { it[USE_LOCATION_BY_DEFAULT] ?: true }
 
     override var activateReceiverSearch: Boolean
         get() = preferences.getBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, true)
@@ -323,9 +345,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 return
 
             when (key) {
-                PreferencesHelper.AUTO_FILLING_FIELDS -> _autoFillingFieldsFlow.update { it + 1 }
-                PreferencesHelper.TRANSACTION_AUTO_CORRECT_AMOUNT -> _autoCorrectAmountFlow.update { it + 1 }
-                PreferencesHelper.USE_LOCATION_BY_DEFAULT -> _useLocationByDefaultFlow.update { it + 1 }
                 PreferencesHelper.ACTIVATE_RECEIVER_SEARCH -> _activateReceiverSearchFlow.update { it + 1 }
                 PreferencesHelper.ACTIVATE_CATEGORY_SEARCH -> _activateCategorySearchFlow.update { it + 1 }
                 PreferencesHelper.ACTIVATE_PROJECT_SEARCH -> _activateProjectSearchFlow.update { it + 1 }
@@ -345,6 +364,9 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         val SHOW_TRANSACTION_TIME = booleanPreferencesKey("show_transaction_time")
         val TRANSACTION_DATE_FORMAT = stringPreferencesKey("transaction_date_format")
         val TRANSACTION_AUTO_FILL = booleanPreferencesKey("transaction_auto_fill")
+        val AUTO_FILLING_FIELDS = stringPreferencesKey("auto_filling_fields")
+        val TRANSACTION_AUTO_CORRECT_AMOUNT = booleanPreferencesKey("auto_correct_amount")
+        val USE_LOCATION_BY_DEFAULT = booleanPreferencesKey("default_location_usage")
 
         const val TRANSACTION_PREFS_NAME = "TransactionPreferences"
     }

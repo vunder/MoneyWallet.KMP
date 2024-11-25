@@ -40,15 +40,12 @@ object PreferencesHelper {
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
     const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
-    const val USE_LOCATION_BY_DEFAULT = "default_location_usage"
     const val RESET_DATABASE_SETTINGS = "clear_database"
-    const val AUTO_FILLING_FIELDS = "auto_filling_fields"
     const val DATABASE_AUTO_BACKUP = "auto_backup"
     const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
     const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
     const val FNS_LK_LOGIN = "fns_lk_login"
     const val FNS_LK_PASSWORD = "fns_lk_password"
-    const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
@@ -519,11 +516,6 @@ object PreferencesHelper {
                     java.lang.Boolean.parseBoolean(value)
                 )
 
-                APPLICATION_PREFIX + "defaultlocationusage" -> editor.putBoolean(
-                    USE_LOCATION_BY_DEFAULT,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
                 "customreports" -> restoreCustomReports(activity, value!!, options, database)
 
                 APPLICATION_PREFIX + "fillsplitfromreceipt" -> editor.putBoolean(
@@ -543,15 +535,6 @@ object PreferencesHelper {
                     RESET_DATABASE_SETTINGS,
                     value
                 )
-
-                APPLICATION_PREFIX + "autofillingfields" -> if (!value.isNullOrBlank()) {
-                    val ids = value
-                        .split("&".toRegex())
-                        .map { it.split("=".toRegex()) }
-                        .filter { it.size > 1 && it.last() == "True" }
-                        .map { it.first() }
-                    editor.putString(AUTO_FILLING_FIELDS, ids.joinToString(","))
-                }
 
                 APPLICATION_PREFIX + "containers" -> restoreDefaultReports(
                     activity,
@@ -940,15 +923,6 @@ object PreferencesHelper {
         }
     }
 
-    private fun setUUID(preferences: SharedPreferences, option: String, uuid: Uuid?) {
-        preferences.edit {
-            if (uuid == null || uuid.isEmpty())
-                remove(option)
-            else
-                putUUID(option, uuid)
-        }
-    }
-
     fun backupValues(context: Context, preferencesToBackup: List<PreferenceBackupRestore>, dao: OptionDao) {
         runBlocking {
             dao.clean()
@@ -959,11 +933,6 @@ object PreferencesHelper {
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
         updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao)
-        updateOptionsValue(
-            APPLICATION_PREFIX + "autocorrectamount",
-            preferences.getBoolean(TRANSACTION_AUTO_CORRECT_AMOUNT, true),
-            dao
-        )
         //        updateOptionsValue(APPLICATION_PREFIX + "automaticallybackupdatabase", preferences.getBoolean(DATABASE_AUTO_BACKUP, false), dao);
 //        if (preferences.contains(DATABASE_AUTO_BACKUP_PERIOD)) {
 //            String value = preferences.getString(DATABASE_AUTO_BACKUP_PERIOD, "");
@@ -1035,15 +1004,6 @@ object PreferencesHelper {
             preferences,
             dao
         )
-        if (preferences.contains(AUTO_FILLING_FIELDS)) {
-            updateOptionsValue(
-                APPLICATION_PREFIX + "autofillingfields",
-                preferences.getString(AUTO_FILLING_FIELDS, "")!!.split(",".toRegex())
-                    .joinToString("&") { "$it=True" },
-                dao
-            )
-        } else
-            removeOptionsValue(APPLICATION_PREFIX + "autofillingfields", dao)
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "autogeneratetransactionnumber",
             AUTO_GENERATE_TRANSACTION_NUMBER,
@@ -1090,23 +1050,6 @@ object PreferencesHelper {
     ) {
         if (preferences.contains(internalName)) {
             updateOptionsValue(externalName, preferences.getString(internalName, defaultValue), dao)
-        } else {
-            removeOptionsValue(externalName, dao)
-        }
-    }
-
-    private fun updateOrRemoveUUIDOptionsValue(
-        externalName: String,
-        internalName: String,
-        preferences: SharedPreferences,
-        dao: OptionDao
-    ) {
-        if (preferences.contains(internalName)) {
-            updateOptionsValue(
-                externalName,
-                preferences.getUUID(internalName).asString(),
-                dao
-            )
         } else {
             removeOptionsValue(externalName, dao)
         }

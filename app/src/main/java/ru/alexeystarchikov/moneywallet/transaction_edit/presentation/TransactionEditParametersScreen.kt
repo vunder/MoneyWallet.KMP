@@ -77,11 +77,13 @@ fun TransactionEditParametersScreen(
         onPermissionsResult = { viewModel.setCanTrackLocation(it.values.contains(true)) }
     )
     LaunchedEffect(Unit) {
-        if (viewModel.useLocationByDefault) {
-            if (locationPermission.permissions.all { !it.status.isGranted } && locationPermission.shouldShowRationale) {
-                showLocationRationalDialog = true
-            } else if (locationPermission.permissions.any { it.status.isGranted })
-                viewModel.setCanTrackLocation(true)
+        viewModel.useLocationByDefault.collect { useLocationByDefault ->
+            if (useLocationByDefault) {
+                if (locationPermission.permissions.all { !it.status.isGranted } && locationPermission.shouldShowRationale) {
+                    showLocationRationalDialog = true
+                } else if (locationPermission.permissions.any { it.status.isGranted })
+                    viewModel.setCanTrackLocation(true)
+            }
         }
     }
     if (showLocationRationalDialog) {
@@ -118,16 +120,20 @@ fun TransactionEditParametersScreen(
 
     var requestDate by remember { mutableStateOf(false) }
     if (requestDate) {
-        val dateState = rememberDatePickerState(initialSelectedDateMillis = date.value.value.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds())
+        val dateState = rememberDatePickerState(
+            initialSelectedDateMillis = date.value.value.toInstant(TimeZone.currentSystemDefault())
+                .toEpochMilliseconds()
+        )
         DatePickerDialog(
             onDismissRequest = { requestDate = false },
             confirmButton = {
                 TextButton(
                     onClick = {
                         requestDate = false
-                        viewModel.setDate(Instant.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
-                            .date
+                        viewModel.setDate(
+                            Instant.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
+                                .toLocalDateTime(TimeZone.currentSystemDefault())
+                                .date
                         )
                     },
                     enabled = dateState.selectedDateMillis != null

@@ -16,12 +16,12 @@ interface TransactionPreferenceAccessor:PreferenceBackupRestore {
 
     suspend fun setTransactionAutoFill(value: Boolean)
     val transactionAutoFillFlow: Flow<Boolean>
-
-    var autoFillingFields: String?
+    suspend fun setAutoFillingFields(value: String?)
     val autoFillingFieldsFlow: Flow<String?>
-    var autoCorrectAmount: Boolean
+    suspend fun setAutoCorrectAmount(value: Boolean)
     val autoCorrectAmountFlow: Flow<Boolean>
-    var useLocationByDefault: Boolean
+    suspend fun setUseLocationByDefault(value: Boolean)
+
     val useLocationByDefaultFlow: Flow<Boolean>
     var activateReceiverSearch: Boolean
     val activateReceiverSearchFlow: Flow<Boolean>
