@@ -618,10 +618,10 @@ open class TransactionEditViewModel(
     }
 
     private suspend fun scanSplits(receiptInfo: ReceiptInfo) {
-        if (!transactionPreferenceAccessor.fillSplitsFromReceipt)
+        if (!transactionPreferenceAccessor.fillSplitsFromReceiptFlow.first())
             return
-        val login = transactionPreferenceAccessor.fnsLogin
-        val password = transactionPreferenceAccessor.fnsPassword
+        val login = transactionPreferenceAccessor.fnsLoginFlow.first()
+        val password = transactionPreferenceAccessor.fnsPasswordFlow.first()
 
         if (login.isNullOrEmpty() || password.isNullOrEmpty()) {
             _receiptScanState.emit(ReceiptScanStatus.LoginDataError)
@@ -707,7 +707,7 @@ ${item.name}"""
         savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
         savedStateHandle["number"] = if (!duplicate && transaction != null)
             transaction.number ?: ""
-        else if (transactionPreferenceAccessor.generateTransactionNumber)
+        else if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
             getNextNumber(accountId)
         else
             ""

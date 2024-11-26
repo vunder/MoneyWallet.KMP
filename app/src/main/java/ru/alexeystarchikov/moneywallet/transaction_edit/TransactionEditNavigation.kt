@@ -433,6 +433,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         val selectedCategoryId = backStackEntry.arguments?.getString("category")?.toUUID()
         val selectedAccountId = backStackEntry.arguments?.getString("account")?.toUUID()
 
+        val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
+
         CategoryAndAccountSelectDialogContent(
             topCategories = topCategories,
             categories = categories,
@@ -448,7 +450,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.previousBackStackEntry?.savedStateHandle?.set("other-account", it.id)
                 navController.navigateUp()
             },
-            searchActive = categoriesViewModel.activateCategorySearch,
+            searchActive = activateCategorySearch,
             selectedCategory = selectedCategoryId,
             selectedAccount = selectedAccountId,
             onAddCategory = { navController.navigate(TransactionEditScreen.AddCategoryScreen.route) }
@@ -487,6 +489,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val selectedProject = backStackEntry.arguments?.getString("project")?.toUUID()
         val projectsViewModel = koinViewModel<ProjectsViewModel>()
         val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
+        val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
 
         ProjectSelectDialogContent(
             projects = projects,
@@ -497,7 +500,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.previousBackStackEntry?.savedStateHandle?.set("project", it.id)
                 navController.navigateUp()
             },
-            isSearchActive = projectsViewModel.activateProjectSearch,
+            isSearchActive = activateProjectSearch,
             onAddProject = { navController.navigate(TransactionEditScreen.AddProjectScreen.route) }
         )
     }
@@ -544,6 +547,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         receiversViewModel.setUseLocation(useLocation)
         val receivers by receiversViewModel.receivers.collectAsState(initial = persistentListOf())
         val closestReceivers by receiversViewModel.closestReceivers.collectAsState(initial = persistentListOf())
+        val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
 
         ReceiverSelectDialogContent(
             closestReceivers = closestReceivers,
@@ -554,7 +558,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.previousBackStackEntry?.savedStateHandle?.set("receiver", it.id)
                 navController.navigateUp()
             },
-            isSearchActive = receiversViewModel.activateReceiverSearch,
+            isSearchActive = activateReceiverSearch,
             onAddReceiver = { navController.navigate(TransactionEditScreen.AddReceiverScreen.route) }
         )
     }
@@ -771,6 +775,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
         val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
         val lastUsedCategoryId by categoriesViewModel.lastUsedCategoryId.collectAsState(null)
+        val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
 
         CategoryAndAccountSelectDialogContent(
             topCategories = topCategories,
@@ -781,7 +786,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 splitEditViewModel.setCategoryId(it.id, it is CategoryUiModel.IncomeCategoryUiModel)
                 navController.navigateUp()
             },
-            searchActive = categoriesViewModel.activateCategorySearch,
+            searchActive = activateCategorySearch,
             selectedCategory = categoryId ?: lastUsedCategoryId,
         )
     }
@@ -802,6 +807,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val projectsViewModel = koinViewModel<ProjectsViewModel>()
         val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
         val lastUsedProjectId by projectsViewModel.lastUsedProjectId.collectAsState(null)
+        val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
 
         ProjectSelectDialogContent(
             projects = projects,
@@ -812,7 +818,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 splitEditViewModel.setProjectId(it.id)
                 navController.navigateUp()
             },
-            isSearchActive = projectsViewModel.activateProjectSearch
+            isSearchActive = activateProjectSearch
         )
     }
 

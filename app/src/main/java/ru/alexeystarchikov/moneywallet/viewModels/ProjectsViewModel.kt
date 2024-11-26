@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 class ProjectsViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
-    private val transactionPreferenceAccessor: TransactionPreferenceAccessor
+    transactionPreferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
@@ -120,6 +120,6 @@ class ProjectsViewModel(
         return result.distinctBy { it.id }.sortedBy { it.fullName }
     }
 
-    val activateProjectSearch
-        get() = transactionPreferenceAccessor.activateProjectSearch
+    val activateProjectSearch = transactionPreferenceAccessor.activateProjectSearchFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 }

@@ -178,6 +178,8 @@ class ReportDetailsViewModel(
                         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
                         val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
+                        val groupTransactions = preferenceAccessor.groupTransactionsFlow.first()
+
                         list.map {
                             TransactionUiModel.DataUiModel.from(
                                 it,
@@ -191,7 +193,7 @@ class ReportDetailsViewModel(
                             )
                         }
                             .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
-                                if (preferenceAccessor.groupTransactions
+                                if (groupTransactions
                                     && after != null
                                     && before?.date?.value?.dayOfMonth != after.date.value.dayOfMonth
                                 )

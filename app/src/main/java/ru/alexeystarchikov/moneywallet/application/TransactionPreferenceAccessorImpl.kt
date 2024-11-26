@@ -36,7 +36,17 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                     TRANSACTION_AUTO_FILL.name,
                     AUTO_FILLING_FIELDS.name,
                     TRANSACTION_AUTO_CORRECT_AMOUNT.name,
-                    USE_LOCATION_BY_DEFAULT.name
+                    USE_LOCATION_BY_DEFAULT.name,
+                    ACTIVATE_RECEIVER_SEARCH.name,
+                    ACTIVATE_CATEGORY_SEARCH.name,
+                    ACTIVATE_PROJECT_SEARCH.name,
+                    USE_CONTACTS.name,
+                    AUTO_GENERATE_TRANSACTION_NUMBER.name,
+                    GROUP_TRANSACTIONS.name,
+
+                    FILL_SPLIT_FROM_RECEIPT.name,
+                    FNS_LK_LOGIN.name,
+                    FNS_LK_PASSWORD.name
                 )
             )
         ),
@@ -49,13 +59,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         Context.MODE_PRIVATE
     )
 
-    private val _activateCategorySearchFlow = MutableStateFlow(0)
-    private val _activateReceiverSearchFlow = MutableStateFlow(0)
-    private val _activateProjectSearchFlow = MutableStateFlow(0)
-    private val _useContactsFlow = MutableStateFlow(0)
-    private val _generateTransactionNumberFlow = MutableStateFlow(0)
     private val _transactionTemplateFields = MutableStateFlow(0)
-    private val _groupTransactions = MutableStateFlow(0)
 
     // Transaction fields order
     private val _fieldsOrder = MutableStateFlow(0)
@@ -72,11 +76,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         "ContactEdit",
         "TagsEdit"
     )
-
-    // QR
-    private val _fillSplitsFromReceiptFlow = MutableStateFlow(0)
-    private val _fnsLoginFlow = MutableStateFlow(0)
-    private val _fnsPasswordFlow = MutableStateFlow(0)
 
     override suspend fun backup(): List<Option> {
         val data = _preferences.data.first()
@@ -99,10 +98,40 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                     it.split(",").joinToString("&") { x -> "$x=True" })
             },
             data[TRANSACTION_AUTO_CORRECT_AMOUNT]?.let {
-                Option("application.TRANSACTION_AUTO_CORRECT_AMOUNT", java.lang.Boolean.toString(it))
+                Option(
+                    "application.TRANSACTION_AUTO_CORRECT_AMOUNT",
+                    java.lang.Boolean.toString(it)
+                )
             },
             data[USE_LOCATION_BY_DEFAULT]?.let {
                 Option("application.defaultlocationusage", java.lang.Boolean.toString(it))
+            },
+            data[ACTIVATE_RECEIVER_SEARCH]?.let {
+                Option("application.activatereceiversearch", java.lang.Boolean.toString(it))
+            },
+            data[ACTIVATE_CATEGORY_SEARCH]?.let {
+                Option("application.activatecategorysearch", java.lang.Boolean.toString(it))
+            },
+            data[ACTIVATE_PROJECT_SEARCH]?.let {
+                Option("application.activateprojectsearch", java.lang.Boolean.toString(it))
+            },
+            data[USE_CONTACTS]?.let {
+                Option("application.usecontacts", java.lang.Boolean.toString(it))
+            },
+            data[AUTO_GENERATE_TRANSACTION_NUMBER]?.let {
+                Option("application.autogeneratetransactionnumber", java.lang.Boolean.toString(it))
+            },
+            data[GROUP_TRANSACTIONS]?.let {
+                Option("application.grouptransactions", java.lang.Boolean.toString(it))
+            },
+            data[FILL_SPLIT_FROM_RECEIPT]?.let {
+                Option("application.fillsplitfromreceipt", java.lang.Boolean.toString(it))
+            },
+            data[FNS_LK_LOGIN]?.let {
+                Option("application.fnslklogin", it)
+            },
+            data[FNS_LK_PASSWORD]?.let {
+                Option("application.fnslkpassword", it)
             },
         )
     }
@@ -131,11 +160,43 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 }
                 ?: run { data.remove(AUTO_FILLING_FIELDS) }
             options.firstOrNull { it.name == "application.TRANSACTION_AUTO_CORRECT_AMOUNT" && !it.value.isNullOrBlank() }
-                ?.let { data[TRANSACTION_AUTO_CORRECT_AMOUNT] = java.lang.Boolean.parseBoolean(it.value) }
+                ?.let {
+                    data[TRANSACTION_AUTO_CORRECT_AMOUNT] = java.lang.Boolean.parseBoolean(it.value)
+                }
                 ?: run { data.remove(TRANSACTION_AUTO_CORRECT_AMOUNT) }
             options.firstOrNull { it.name == "application.defaultlocationusage" && !it.value.isNullOrBlank() }
                 ?.let { data[USE_LOCATION_BY_DEFAULT] = java.lang.Boolean.parseBoolean(it.value) }
                 ?: run { data.remove(USE_LOCATION_BY_DEFAULT) }
+            options.firstOrNull { it.name == "application.activatereceiversearch" && !it.value.isNullOrBlank() }
+                ?.let { data[ACTIVATE_RECEIVER_SEARCH] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(ACTIVATE_RECEIVER_SEARCH) }
+            options.firstOrNull { it.name == "application.activatecategorysearch" && !it.value.isNullOrBlank() }
+                ?.let { data[ACTIVATE_CATEGORY_SEARCH] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(ACTIVATE_CATEGORY_SEARCH) }
+            options.firstOrNull { it.name == "application.activateprojectsearch" && !it.value.isNullOrBlank() }
+                ?.let { data[ACTIVATE_PROJECT_SEARCH] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(ACTIVATE_PROJECT_SEARCH) }
+            options.firstOrNull { it.name == "application.usecontacts" && !it.value.isNullOrBlank() }
+                ?.let { data[USE_CONTACTS] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(USE_CONTACTS) }
+            options.firstOrNull { it.name == "application.autogeneratetransactionnumber" && !it.value.isNullOrBlank() }
+                ?.let {
+                    data[AUTO_GENERATE_TRANSACTION_NUMBER] =
+                        java.lang.Boolean.parseBoolean(it.value)
+                }
+                ?: run { data.remove(AUTO_GENERATE_TRANSACTION_NUMBER) }
+            options.firstOrNull { it.name == "application.grouptransactions" && !it.value.isNullOrBlank() }
+                ?.let { data[GROUP_TRANSACTIONS] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(GROUP_TRANSACTIONS) }
+            options.firstOrNull { it.name == "application.fillsplitfromreceipt" && !it.value.isNullOrBlank() }
+                ?.let { data[FILL_SPLIT_FROM_RECEIPT] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(FILL_SPLIT_FROM_RECEIPT) }
+            options.firstOrNull { it.name == "application.fnslklogin" && !it.value.isNullOrBlank() }
+                ?.let { data[FNS_LK_LOGIN] = it.value!! }
+                ?: run { data.remove(FNS_LK_LOGIN) }
+            options.firstOrNull { it.name == "application.fnslkpassword" && !it.value.isNullOrBlank() }
+                ?.let { data[FNS_LK_PASSWORD] = it.value!! }
+                ?: run { data.remove(FNS_LK_PASSWORD) }
         }
     }
 
@@ -199,55 +260,40 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override val useLocationByDefaultFlow: Flow<Boolean> = _preferences.data
         .map { it[USE_LOCATION_BY_DEFAULT] ?: true }
 
-    override var activateReceiverSearch: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, true)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.ACTIVATE_RECEIVER_SEARCH, value)
-            }
-        }
-    override val activateReceiverSearchFlow: Flow<Boolean>
-        get() = _activateReceiverSearchFlow.map { activateReceiverSearch }
+    override suspend fun setActivateReceiverSearch(value: Boolean) {
+        _preferences.edit { it[ACTIVATE_RECEIVER_SEARCH] = value }
+    }
 
-    override var activateCategorySearch: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.ACTIVATE_CATEGORY_SEARCH, true)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.ACTIVATE_CATEGORY_SEARCH, value)
-            }
-        }
-    override val activateCategorySearchFlow: Flow<Boolean>
-        get() = _activateCategorySearchFlow.map { activateCategorySearch }
+    override val activateReceiverSearchFlow: Flow<Boolean> = _preferences.data
+        .map { it[ACTIVATE_RECEIVER_SEARCH] ?: true }
 
-    override var activateProjectSearch: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.ACTIVATE_PROJECT_SEARCH, true)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.ACTIVATE_PROJECT_SEARCH, value)
-            }
-        }
-    override val activateProjectSearchFlow: Flow<Boolean>
-        get() = _activateProjectSearchFlow.map { activateProjectSearch }
+    override suspend fun setActivateCategorySearch(value: Boolean) {
+        _preferences.edit { it[ACTIVATE_CATEGORY_SEARCH] = value }
+    }
 
-    override var useContacts: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.USE_CONTACTS, true)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.USE_CONTACTS, value)
-            }
-        }
-    override val useContactsFlow: Flow<Boolean>
-        get() = _useContactsFlow.map { useContacts }
+    override val activateCategorySearchFlow: Flow<Boolean> = _preferences.data
+        .map { it[ACTIVATE_CATEGORY_SEARCH] ?: true }
 
-    override var generateTransactionNumber: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, false)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER, value)
-            }
-        }
-    override val generateTransactionNumberFlow: Flow<Boolean>
-        get() = _generateTransactionNumberFlow.map { generateTransactionNumber }
+    override suspend fun setActivateProjectSearch(value: Boolean) {
+        _preferences.edit { it[ACTIVATE_PROJECT_SEARCH] = value }
+    }
+
+    override val activateProjectSearchFlow: Flow<Boolean> = _preferences.data
+        .map { it[ACTIVATE_PROJECT_SEARCH] ?: true }
+
+    override suspend fun setUseContacts(value: Boolean) {
+        _preferences.edit { it[USE_CONTACTS] = value }
+    }
+
+    override val useContactsFlow: Flow<Boolean> = _preferences.data
+        .map { it[USE_CONTACTS] ?: true }
+
+    override suspend fun setGenerateTransactionNumber(value: Boolean) {
+        _preferences.edit { it[AUTO_GENERATE_TRANSACTION_NUMBER] = value }
+    }
+
+    override val generateTransactionNumberFlow: Flow<Boolean> = _preferences.data
+        .map { it[AUTO_GENERATE_TRANSACTION_NUMBER] ?: false }
 
     override var transactionTemplateFields: TransactionTemplateFields
         get() = TransactionTemplateFields(
@@ -288,49 +334,43 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override val fieldsOrderFlow: Flow<List<String>>
         get() = _fieldsOrder.map { fieldsOrder }
 
-    override var groupTransactions: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.GROUP_TRANSACTIONS, false)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.GROUP_TRANSACTIONS, value)
-            }
-        }
-    override val groupTransactionsFlow: Flow<Boolean>
-        get() = _groupTransactions.map { groupTransactions }
+    override suspend fun setGroupTransactions(value: Boolean) {
+        _preferences.edit { it[GROUP_TRANSACTIONS] = value }
+    }
 
-    override var fillSplitsFromReceipt: Boolean
-        get() = preferences.getBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, false)
-        set(value) {
-            preferences.edit {
-                putBoolean(PreferencesHelper.FILL_SPLIT_FROM_RECEIPT, value)
-            }
-        }
-    override val fillSplitsFromReceiptFlow: Flow<Boolean>
-        get() = _fillSplitsFromReceiptFlow.map { fillSplitsFromReceipt }
+    override val groupTransactionsFlow: Flow<Boolean> = _preferences.data
+        .map { it[GROUP_TRANSACTIONS] ?: false }
 
-    override var fnsLogin: String?
-        get() = preferences.getString(PreferencesHelper.FNS_LK_LOGIN, null)?.decrypt()
-        set(value) {
-            preferences.edit {
-                value
-                    ?.let { putString(PreferencesHelper.FNS_LK_LOGIN, it.encrypt()) }
-                    ?: run { remove(PreferencesHelper.FNS_LK_LOGIN) }
-            }
-        }
-    override val fnsLoginFlow: Flow<String?>
-        get() = _fnsLoginFlow.map { fnsLogin }
+    override suspend fun setFillSplitsFromReceipt(value: Boolean) {
+        _preferences.edit { it[FILL_SPLIT_FROM_RECEIPT] = value }
+    }
 
-    override var fnsPassword: String?
-        get() = preferences.getString(PreferencesHelper.FNS_LK_PASSWORD, null)?.decrypt()
-        set(value) {
-            preferences.edit {
-                value
-                    ?.let { putString(PreferencesHelper.FNS_LK_PASSWORD, it.encrypt()) }
-                    ?: run { remove(PreferencesHelper.FNS_LK_PASSWORD) }
-            }
+    override val fillSplitsFromReceiptFlow: Flow<Boolean> = _preferences.data
+        .map { it[FILL_SPLIT_FROM_RECEIPT] ?: false }
+
+    override suspend fun setFnsLogin(value: String?) {
+        _preferences.edit {
+            if (value.isNullOrBlank())
+                it.remove(FNS_LK_LOGIN)
+            else
+                it[FNS_LK_LOGIN] = value.encrypt()
         }
-    override val fnsPasswordFlow: Flow<String?>
-        get() = _fnsPasswordFlow.map { fnsPassword }
+    }
+
+    override val fnsLoginFlow: Flow<String?> = _preferences.data
+        .map { it[FNS_LK_LOGIN]?.decrypt() }
+
+    override suspend fun setFnsPassword(value: String?) {
+        _preferences.edit {
+            if (value.isNullOrBlank())
+                it.remove(FNS_LK_PASSWORD)
+            else
+                it[FNS_LK_PASSWORD] = value.encrypt()
+        }
+    }
+
+    override val fnsPasswordFlow: Flow<String?> = _preferences.data
+        .map { it[FNS_LK_PASSWORD]?.decrypt() }
 
     init {
         preferences.registerOnSharedPreferenceChangeListener(this)
@@ -345,16 +385,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 return
 
             when (key) {
-                PreferencesHelper.ACTIVATE_RECEIVER_SEARCH -> _activateReceiverSearchFlow.update { it + 1 }
-                PreferencesHelper.ACTIVATE_CATEGORY_SEARCH -> _activateCategorySearchFlow.update { it + 1 }
-                PreferencesHelper.ACTIVATE_PROJECT_SEARCH -> _activateProjectSearchFlow.update { it + 1 }
-                PreferencesHelper.USE_CONTACTS -> _useContactsFlow.update { it + 1 }
-                PreferencesHelper.AUTO_GENERATE_TRANSACTION_NUMBER -> _generateTransactionNumberFlow.update { it + 1 }
-                PreferencesHelper.FILL_SPLIT_FROM_RECEIPT -> _fillSplitsFromReceiptFlow.update { it + 1 }
-                PreferencesHelper.FNS_LK_LOGIN -> _fnsLoginFlow.update { it + 1 }
-                PreferencesHelper.FNS_LK_PASSWORD -> _fnsPasswordFlow.update { it + 1 }
                 PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS -> _transactionTemplateFields.update { it + 1 }
-                PreferencesHelper.GROUP_TRANSACTIONS -> _groupTransactions.update { it + 1 }
             }
         }
     }
@@ -367,6 +398,17 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         val AUTO_FILLING_FIELDS = stringPreferencesKey("auto_filling_fields")
         val TRANSACTION_AUTO_CORRECT_AMOUNT = booleanPreferencesKey("auto_correct_amount")
         val USE_LOCATION_BY_DEFAULT = booleanPreferencesKey("default_location_usage")
+        val ACTIVATE_RECEIVER_SEARCH = booleanPreferencesKey("activate_receiver_search")
+        val ACTIVATE_CATEGORY_SEARCH = booleanPreferencesKey("activate_category_search")
+        val ACTIVATE_PROJECT_SEARCH = booleanPreferencesKey("activate_project_search")
+        val USE_CONTACTS = booleanPreferencesKey("use_contacts")
+        val AUTO_GENERATE_TRANSACTION_NUMBER =
+            booleanPreferencesKey("auto_generate_transaction_number")
+        val GROUP_TRANSACTIONS = booleanPreferencesKey("group_transactions")
+
+        val FILL_SPLIT_FROM_RECEIPT = booleanPreferencesKey("scan_fill_split")
+        val FNS_LK_LOGIN = stringPreferencesKey("fns_lk_login")
+        val FNS_LK_PASSWORD = stringPreferencesKey("fns_lk_password")
 
         const val TRANSACTION_PREFS_NAME = "TransactionPreferences"
     }

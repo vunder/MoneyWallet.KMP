@@ -333,6 +333,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val selectedId =
                 remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
             val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
+            val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
+
             ReceiverSelectDialogContent(
                 receivers = receivers.toImmutableList(),
                 scrollToItem = selectedId,
@@ -341,7 +343,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     shortcutEditViewModel.setReceiverId(receiver.id)
                     navController.popBackStack()
                 },
-                isSearchActive = receiversViewModel.activateReceiverSearch
+                isSearchActive = activateReceiverSearch
             )
         }
 
@@ -382,6 +384,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val selectedId =
                 remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
             val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
+            val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
+
             ProjectSelectDialogContent(
                 projects = projects.toImmutableList(),
                 scrollToItem = selectedId,
@@ -390,7 +394,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     shortcutEditViewModel.setProjectId(project.id)
                     navController.popBackStack()
                 },
-                isSearchActive = projectsViewModel.activateProjectSearch
+                isSearchActive = activateProjectSearch
             )
         }
 

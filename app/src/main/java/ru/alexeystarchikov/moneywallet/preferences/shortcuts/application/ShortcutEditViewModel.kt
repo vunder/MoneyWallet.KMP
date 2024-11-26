@@ -206,5 +206,5 @@ class ShortcutEditViewModel(
 
     fun setCanReadContacts(value: Boolean) = savedStateHandle.set("can-read-contacts", value)
 
-    val useContacts = transactionPreferenceAccessor.useContacts
+    val useContacts = transactionPreferenceAccessor.useContactsFlow
 }

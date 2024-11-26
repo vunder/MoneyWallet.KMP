@@ -160,8 +160,9 @@ class AccountDetailsViewModel(
 
             val accountData = _accountFlow.first()
             var balance = accountData.first.balance ?: BigDecimal.ZERO
+            val groupTransactions = transactionPrefsAccessor.groupTransactionsFlow.first()
 
-            return@map if (transactionPrefsAccessor.groupTransactions)
+            return@map if (groupTransactions)
                 pagingData.map {
                     val model = AccountTransactionUiModel.DataUiModel.from(
                         it,

@@ -124,8 +124,9 @@ class TransactionsListViewModel(
             val hasProjectField = fields.contains(TransactionTemplateFields.Project)
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+            val groupTransactions = transactionPrefsAccessor.groupTransactionsFlow.first()
 
-            return@map if (transactionPrefsAccessor.groupTransactions)
+            return@map if (groupTransactions)
                 pagingData.map {
                     TransactionUiModel.DataUiModel.from(
                         it,

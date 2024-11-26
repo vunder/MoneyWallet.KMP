@@ -81,9 +81,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         transactionPreferenceAccessorMock = mockk<TransactionPreferenceAccessor> {
             every { autoCorrectAmountFlow } returns autoCorrectAmount
-            every { useContacts } returns true
+            every { useContactsFlow } returns flowOf(true)
             every { useLocationByDefaultFlow } returns useLocationByDefault
-            every { generateTransactionNumber } returns false
+            every { generateTransactionNumberFlow } returns flowOf(false)
             every { fieldsOrderFlow } returns flowOf(emptyList())
             every { fieldsOrder } returns emptyList()
             every { preserveDecimalsFlow } returns flowOf(true)

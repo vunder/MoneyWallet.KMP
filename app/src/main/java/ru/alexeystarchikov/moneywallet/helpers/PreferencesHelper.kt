@@ -39,22 +39,13 @@ object PreferencesHelper {
     private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
-    const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
     const val RESET_DATABASE_SETTINGS = "clear_database"
     const val DATABASE_AUTO_BACKUP = "auto_backup"
     const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
     const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
-    const val FNS_LK_LOGIN = "fns_lk_login"
-    const val FNS_LK_PASSWORD = "fns_lk_password"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
-    const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
-    const val ACTIVATE_RECEIVER_SEARCH = "activate_receiver_search"
-    const val ACTIVATE_CATEGORY_SEARCH = "activate_category_search"
-    const val ACTIVATE_PROJECT_SEARCH = "activate_project_search"
-    const val USE_CONTACTS = "use_contacts"
     const val TRANSACTION_TEMPLATE_FIELDS = "transaction_template_fields"
-    const val GROUP_TRANSACTIONS = "group_transactions"
 
     // Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -496,35 +487,7 @@ object PreferencesHelper {
 //        editor.clear()
         for ((_, name, value) in options) {
             when (name.lowercase(Locale.getDefault())) {
-                APPLICATION_PREFIX + "activatereceiversearch" -> editor.putBoolean(
-                    ACTIVATE_RECEIVER_SEARCH,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "activatecategorysearch" -> editor.putBoolean(
-                    ACTIVATE_CATEGORY_SEARCH,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "activateprojectsearch" -> editor.putBoolean(
-                    ACTIVATE_PROJECT_SEARCH,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "usecontacts" -> editor.putBoolean(
-                    USE_CONTACTS,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
                 "customreports" -> restoreCustomReports(activity, value!!, options, database)
-
-                APPLICATION_PREFIX + "fillsplitfromreceipt" -> editor.putBoolean(
-                    FILL_SPLIT_FROM_RECEIPT,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "fnslklogin" -> editor.putString(FNS_LK_LOGIN, value)
-                APPLICATION_PREFIX + "fnslkpassword" -> editor.putString(FNS_LK_PASSWORD, value)
 
                 "container_transactiobeditfieldsorder" -> restoreTransactionFieldsOrder(
                     activity,
@@ -544,10 +507,6 @@ object PreferencesHelper {
                 )
 
                 PREFS_VERSION -> editor.putInt(PREFS_VERSION, value!!.toInt())
-                APPLICATION_PREFIX + "autogeneratetransactionnumber" -> editor.putBoolean(
-                    AUTO_GENERATE_TRANSACTION_NUMBER,
-                    java.lang.Boolean.parseBoolean(value)
-                )
 
                 APPLICATION_PREFIX + "autorundatabasecheck" -> editor.putBoolean(
                     AUTORUN_DATABASE_CHECK,
@@ -557,11 +516,6 @@ object PreferencesHelper {
                 APPLICATION_PREFIX + "transaction_template_fields" -> editor.putInt(
                     TRANSACTION_TEMPLATE_FIELDS,
                     value!!.toInt()
-                )
-
-                APPLICATION_PREFIX + "group_transactions" -> editor.putBoolean(
-                    GROUP_TRANSACTIONS,
-                    java.lang.Boolean.parseBoolean(value)
                 )
             }
         }
@@ -923,7 +877,11 @@ object PreferencesHelper {
         }
     }
 
-    fun backupValues(context: Context, preferencesToBackup: List<PreferenceBackupRestore>, dao: OptionDao) {
+    fun backupValues(
+        context: Context,
+        preferencesToBackup: List<PreferenceBackupRestore>,
+        dao: OptionDao
+    ) {
         runBlocking {
             dao.clean()
             for (p in preferencesToBackup) {
@@ -955,59 +913,11 @@ object PreferencesHelper {
 //        } else {
 //            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
 //        }
-        updateOptionsValue(
-            APPLICATION_PREFIX + "activatereceiversearch",
-            preferences.getBoolean(ACTIVATE_RECEIVER_SEARCH, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "activatecategorysearch",
-            preferences.getBoolean(ACTIVATE_CATEGORY_SEARCH, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "activateprojectsearch",
-            preferences.getBoolean(ACTIVATE_PROJECT_SEARCH, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "usecontacts",
-            preferences.getBoolean(USE_CONTACTS, true),
-            dao
-        )
 
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "fillsplitfromreceipt",
-            FILL_SPLIT_FROM_RECEIPT,
-            false,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "fnslklogin",
-            FNS_LK_LOGIN,
-            "",
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "fnslkpassword",
-            FNS_LK_PASSWORD,
-            "",
-            preferences,
-            dao
-        )
         updateOrRemoveOptionsValue(
             APPLICATION_PREFIX + "resetdatabasesettings",
             RESET_DATABASE_SETTINGS,
             "",
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "autogeneratetransactionnumber",
-            AUTO_GENERATE_TRANSACTION_NUMBER,
-            false,
             preferences,
             dao
         )
@@ -1022,13 +932,6 @@ object PreferencesHelper {
             APPLICATION_PREFIX + "transaction_template_fields",
             TRANSACTION_TEMPLATE_FIELDS,
             0,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "group_transactions",
-            GROUP_TRANSACTIONS,
-            false,
             preferences,
             dao
         )

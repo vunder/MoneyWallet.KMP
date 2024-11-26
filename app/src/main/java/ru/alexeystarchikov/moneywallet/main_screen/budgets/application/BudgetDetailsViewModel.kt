@@ -188,6 +188,8 @@ class BudgetDetailsViewModel(
                     val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
                     val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
+                    val groupTransactions = preferenceAccessor.groupTransactionsFlow.first()
+
                     pagingData.map {
                         TransactionUiModel.DataUiModel.from(
                             it,
@@ -201,7 +203,7 @@ class BudgetDetailsViewModel(
                         )
                     }
                         .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
-                            if (preferenceAccessor.groupTransactions
+                            if (groupTransactions
                                 && after != null
                                 && before?.date?.value?.date != after.date.value.date
                             )
@@ -385,12 +387,11 @@ class BudgetDetailsViewModel(
                 )
             val period = when (budget.type) {
                 BudgetType.Weekly -> {
-                    val dateFormat =
-                        LocalDateTime.Format { byUnicodePattern(dateFormat) }
+                    val dateTimeFormat = LocalDateTime.Format { byUnicodePattern(dateFormat) }
                     String.format(
                         "%s - %s",
-                        helper.dateStart.format(dateFormat),
-                        helper.budgetDateEnd.format(dateFormat)
+                        helper.dateStart.format(dateTimeFormat),
+                        helper.budgetDateEnd.format(dateTimeFormat)
                     )
                 }
 

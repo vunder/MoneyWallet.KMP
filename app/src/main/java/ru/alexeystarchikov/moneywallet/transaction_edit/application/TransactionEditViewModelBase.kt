@@ -118,7 +118,7 @@ abstract class TransactionEditViewModelBase(
     private val _number = savedStateHandle.getStateFlow("number", "")
     private val _autoGenerateNumber = savedStateHandle.getStateFlow(
         "auto-generate-number",
-        transactionPreferenceAccessor.generateTransactionNumber
+        false
     )
     private val _canReadContacts = savedStateHandle.getStateFlow("can-read-contacts", false)
     private val _contact = savedStateHandle.getStateFlow("contact", "")
@@ -484,7 +484,7 @@ abstract class TransactionEditViewModelBase(
         return "1"
     }
 
-    val useContacts get() = transactionPreferenceAccessor.useContacts
+    val useContacts  = transactionPreferenceAccessor.useContactsFlow
 
     /**
      * Splits
@@ -707,6 +707,10 @@ abstract class TransactionEditViewModelBase(
     }
 
     init {
+        viewModelScope.launch {
+            savedStateHandle["auto-generate-number"] = transactionPreferenceAccessor.generateTransactionNumberFlow.first()
+        }
+
         viewModelScope.launch {
             combine(_accountFlow, _otherAccountId) { account, otherId ->
                 if (otherId == null) {

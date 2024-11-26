@@ -64,42 +64,38 @@ class TransactionsPreferencesViewModel(
     }
 
     val activateReceiverSearch = preferenceAccessor.activateReceiverSearchFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.activateReceiverSearch)
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     fun setActivateReceiverSearch(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.activateReceiverSearch = value
+        preferenceAccessor.setActivateReceiverSearch(value)
     }
 
     val activateCategorySearch = preferenceAccessor.activateCategorySearchFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.activateCategorySearch)
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     fun setActivateCategorySearch(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.activateCategorySearch = value
+        preferenceAccessor.setActivateCategorySearch(value)
     }
 
     val activateProjectSearch = preferenceAccessor.activateProjectSearchFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.activateProjectSearch)
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setActivateProjectSearch(value: Boolean) {
-        preferenceAccessor.activateProjectSearch = value
+    fun setActivateProjectSearch(value: Boolean) = viewModelScope.launch {
+        preferenceAccessor.setActivateProjectSearch(value)
     }
 
     val useContacts = preferenceAccessor.useContactsFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.useContacts)
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     fun setUseContacts(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.useContacts = value
+        preferenceAccessor.setUseContacts(value)
     }
 
     val generateTransactionNumber = preferenceAccessor.generateTransactionNumberFlow
-        .stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            preferenceAccessor.generateTransactionNumber
-        )
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun setGenerateTransactionNumber(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.generateTransactionNumber = value
+        preferenceAccessor.setGenerateTransactionNumber(value)
     }
 
     val isRussian
@@ -113,38 +109,30 @@ class TransactionsPreferencesViewModel(
     }
 
     val fillSplitsFromReceipt = preferenceAccessor.fillSplitsFromReceiptFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.fillSplitsFromReceipt)
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun setFillSplitsFromReceipt(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.fillSplitsFromReceipt = value
+        preferenceAccessor.setFillSplitsFromReceipt(value)
     }
 
     val fnsSignedIn = combine(
         preferenceAccessor.fnsLoginFlow,
         preferenceAccessor.fnsPasswordFlow
     ) { login, password -> hasCredentials(login, password) }
-        .stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            hasCredentials(preferenceAccessor.fnsLogin, preferenceAccessor.fnsPassword)
-        )
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     val fnsLogin = preferenceAccessor.fnsLoginFlow
-        .stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            preferenceAccessor.fnsLogin
-        )
+        .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     fun setFnsLogin(value: String?) = viewModelScope.launch {
-        preferenceAccessor.fnsLogin = value
+        preferenceAccessor.setFnsLogin(value)
     }
 
     val fnsPassword = preferenceAccessor.fnsPasswordFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.fnsPassword)
+        .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     fun setFnsPassword(value: String?) = viewModelScope.launch {
-        preferenceAccessor.fnsPassword = value
+        preferenceAccessor.setFnsPassword(value)
     }
 
     val transactionTemplateFields = preferenceAccessor.transactionTemplateFieldsFlow
@@ -159,10 +147,10 @@ class TransactionsPreferencesViewModel(
     }
 
     val groupTransactions = preferenceAccessor.groupTransactionsFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.groupTransactions)
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun setGroupTransactions(value: Boolean) = viewModelScope.launch {
-        preferenceAccessor.groupTransactions = value
+        preferenceAccessor.setGroupTransactions(value)
     }
 
     private fun hasCredentials(login: String?, password: String?) =

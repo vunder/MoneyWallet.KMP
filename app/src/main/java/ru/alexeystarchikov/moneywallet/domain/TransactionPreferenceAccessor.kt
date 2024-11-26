@@ -13,7 +13,6 @@ interface TransactionPreferenceAccessor:PreferenceBackupRestore {
     suspend fun setDateFormat(value: String)
     val dateFormatFlow: Flow<String>
     val timeFormat: String
-
     suspend fun setTransactionAutoFill(value: Boolean)
     val transactionAutoFillFlow: Flow<Boolean>
     suspend fun setAutoFillingFields(value: String?)
@@ -21,30 +20,30 @@ interface TransactionPreferenceAccessor:PreferenceBackupRestore {
     suspend fun setAutoCorrectAmount(value: Boolean)
     val autoCorrectAmountFlow: Flow<Boolean>
     suspend fun setUseLocationByDefault(value: Boolean)
-
     val useLocationByDefaultFlow: Flow<Boolean>
-    var activateReceiverSearch: Boolean
+    suspend fun setActivateReceiverSearch(value: Boolean)
     val activateReceiverSearchFlow: Flow<Boolean>
-    var activateCategorySearch: Boolean
+    suspend fun setActivateCategorySearch(value: Boolean)
     val activateCategorySearchFlow: Flow<Boolean>
-    var activateProjectSearch: Boolean
+    suspend fun setActivateProjectSearch(value: Boolean)
     val activateProjectSearchFlow: Flow<Boolean>
-    var useContacts: Boolean
+    suspend fun setUseContacts(value: Boolean)
     val useContactsFlow: Flow<Boolean>
-    var generateTransactionNumber: Boolean
+    suspend fun setGenerateTransactionNumber(value: Boolean)
     val generateTransactionNumberFlow: Flow<Boolean>
-    var groupTransactions: Boolean
+    suspend fun setGroupTransactions(value: Boolean)
     val groupTransactionsFlow: Flow<Boolean>
+
     var transactionTemplateFields: TransactionTemplateFields
     val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>
     var fieldsOrder: List<String>
     val fieldsOrderFlow: Flow<List<String>>
 
     // QR
-    var fillSplitsFromReceipt: Boolean
+    suspend fun setFillSplitsFromReceipt(value: Boolean)
     val fillSplitsFromReceiptFlow: Flow<Boolean>
-    var fnsLogin: String?
+    suspend fun setFnsLogin(value: String?)
     val fnsLoginFlow: Flow<String?>
-    var fnsPassword: String?
+    suspend fun setFnsPassword(value: String?)
     val fnsPasswordFlow: Flow<String?>
 }

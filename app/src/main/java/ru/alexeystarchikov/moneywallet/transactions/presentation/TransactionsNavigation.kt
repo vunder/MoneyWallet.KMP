@@ -197,6 +197,7 @@ fun NavGraphBuilder.transactionsNavigation(
         } else {
             val receiversViewModel = koinViewModel<ReceiversViewModel>()
             val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
+            val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
 
             ReceiverSelectDialogContent(
                 receivers = receivers.toImmutableList(),
@@ -205,7 +206,7 @@ fun NavGraphBuilder.transactionsNavigation(
                     selectedReceiver = receiver
                     confirmationDialog = true
                 },
-                isSearchActive = receiversViewModel.activateReceiverSearch
+                isSearchActive = activateReceiverSearch
             )
         }
     }
@@ -238,6 +239,7 @@ fun NavGraphBuilder.transactionsNavigation(
                 initial = persistentListOf()
             )
             val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
+            val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
 
             CategoryAndAccountSelectDialogContent(
                 topCategories = topCategories,
@@ -247,7 +249,7 @@ fun NavGraphBuilder.transactionsNavigation(
                     selectedCategory = category
                     confirmationDialog = true
                 },
-                searchActive = categoriesViewModel.activateCategorySearch
+                searchActive = activateCategorySearch
             )
         }
     }
@@ -293,6 +295,7 @@ fun NavGraphBuilder.transactionsNavigation(
         } else {
             val projectsViewModel = koinViewModel<ProjectsViewModel>()
             val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
+            val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
 
             ProjectSelectDialogContent(
                 projects = projects.toImmutableList(),
@@ -301,7 +304,7 @@ fun NavGraphBuilder.transactionsNavigation(
                     selectedProject = category
                     confirmationDialog = true
                 },
-                isSearchActive = projectsViewModel.activateProjectSearch
+                isSearchActive = activateProjectSearch
             )
         }
     }

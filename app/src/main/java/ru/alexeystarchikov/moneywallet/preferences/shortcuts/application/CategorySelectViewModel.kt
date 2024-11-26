@@ -6,10 +6,12 @@ import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -25,7 +27,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 class CategorySelectViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
-    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
 ) : ViewModel() {
     private val _filterFlow = MutableStateFlow("")
     private val filter = _filterFlow.debounce(300).distinctUntilChanged()
@@ -113,8 +115,8 @@ class CategorySelectViewModel(
         return result.distinctBy { it.id }.sortedBy { "${if (it.isIncome) 0 else 1}${it.fullName}" }
     }
 
-    val activateCategorySearch
-        get() = transactionPreferenceAccessor.activateCategorySearch
+    val activateCategorySearch = transactionPreferenceAccessor.activateCategorySearchFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     fun add(
         name: String,
