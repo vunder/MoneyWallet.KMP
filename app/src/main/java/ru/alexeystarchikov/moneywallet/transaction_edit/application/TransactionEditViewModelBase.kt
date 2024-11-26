@@ -352,7 +352,8 @@ abstract class TransactionEditViewModelBase(
     private suspend fun fillReceiverData(receiverId: Uuid) {
         val transaction = database.transactionDao.getLatestTransactionForReceiver(receiverId)
         if (transaction != null) {
-            val helper = AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFieldsFlow.first())
+            val helper =
+                AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFieldsFlow.first())
             //Account
             if (!_accountChanged.value && (helper.allFields() || helper.account())) {
                 if (_accountId.value != transaction.accountId) {
@@ -484,7 +485,7 @@ abstract class TransactionEditViewModelBase(
         return "1"
     }
 
-    val useContacts  = transactionPreferenceAccessor.useContactsFlow
+    val useContacts = transactionPreferenceAccessor.useContactsFlow
 
     /**
      * Splits
@@ -610,11 +611,7 @@ abstract class TransactionEditViewModelBase(
     }
 
     val fieldsOrder = transactionPreferenceAccessor.fieldsOrderFlow
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(1000),
-            transactionPreferenceAccessor.fieldsOrder
-        )
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), emptyList())
 
     val splitsHasRemain = combine(splits, _amount) { splits, amount ->
         val sum = splits.sumOf { it.amount.value }
@@ -708,7 +705,8 @@ abstract class TransactionEditViewModelBase(
 
     init {
         viewModelScope.launch {
-            savedStateHandle["auto-generate-number"] = transactionPreferenceAccessor.generateTransactionNumberFlow.first()
+            savedStateHandle["auto-generate-number"] =
+                transactionPreferenceAccessor.generateTransactionNumberFlow.first()
         }
 
         viewModelScope.launch {

@@ -86,7 +86,7 @@ class CalendarViewModel(
                     database.transactionDao
                         .getTransactionsDetails(day.atTime(0, 0))
                         .map { list ->
-                            val fields = preferenceAccessor.transactionTemplateFields
+                            val fields = preferenceAccessor.transactionTemplateFieldsFlow.first()
                             val hasReceiverField =
                                 fields.contains(TransactionTemplateFields.Receiver)
                             val hasProjectField =

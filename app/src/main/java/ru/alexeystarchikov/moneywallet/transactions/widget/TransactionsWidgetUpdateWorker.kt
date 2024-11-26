@@ -60,7 +60,7 @@ class TransactionsWidgetUpdateWorker(
                 null
         }
 
-        val fields = transactionPrefsAccessor.transactionTemplateFields
+        val fields = transactionPrefsAccessor.transactionTemplateFieldsFlow.first()
         val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)

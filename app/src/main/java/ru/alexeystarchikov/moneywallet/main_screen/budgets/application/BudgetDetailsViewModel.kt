@@ -182,7 +182,7 @@ class BudgetDetailsViewModel(
                         else
                             null
                     }
-                    val fields = preferenceAccessor.transactionTemplateFields
+                    val fields = preferenceAccessor.transactionTemplateFieldsFlow.first()
                     val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
                     val hasProjectField = fields.contains(TransactionTemplateFields.Project)
                     val hasMemoField = fields.contains(TransactionTemplateFields.Memo)

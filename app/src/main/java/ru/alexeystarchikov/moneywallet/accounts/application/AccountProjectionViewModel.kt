@@ -154,7 +154,7 @@ class AccountProjectionViewModel(
                     null
             }
             val dateFormatter = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
-            val fields = transactionPreferenceAccessor.transactionTemplateFields
+            val fields = transactionPreferenceAccessor.transactionTemplateFieldsFlow.first()
             val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
             val hasProjectField = fields.contains(TransactionTemplateFields.Project)
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)

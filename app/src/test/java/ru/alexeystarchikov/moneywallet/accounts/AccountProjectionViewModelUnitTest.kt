@@ -14,10 +14,8 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDateTime
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
-import org.junit.jupiter.params.provider.FieldSource
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -57,7 +55,7 @@ class AccountProjectionViewModelUnitTest {
             every { dateFormatFlow } returns flowOf("")
             every { timeFormat } returns ""
             every { showTimeFlow } returns flowOf(false)
-            every { transactionTemplateFields } returns TransactionTemplateFields(0)
+            every { transactionTemplateFieldsFlow } returns flowOf(TransactionTemplateFields(0))
         }
         memoProcessor = mockk {
             every { processTemplates(any<String>(), any<LocalDateTime>()) } answers { firstArg() }

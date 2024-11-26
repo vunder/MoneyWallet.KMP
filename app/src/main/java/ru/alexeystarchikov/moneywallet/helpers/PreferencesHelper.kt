@@ -45,11 +45,9 @@ object PreferencesHelper {
     const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
     const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
-    const val TRANSACTION_TEMPLATE_FIELDS = "transaction_template_fields"
 
     // Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
-    const val TRANSACTION_FIELDS_ORDER_CONTAINER = "TransactionFieldsOrder"
 
     @SuppressLint("HardwareIds")
     fun fillDefaultValues(context: App, database: MoneyWalletDatabase) {
@@ -362,10 +360,10 @@ object PreferencesHelper {
         }
         if (version < 18) {
             try {
-                sharedPreferences.getBoolean(AUTORUN_DATABASE_CHECK, false)
+                sharedPreferences.getBoolean("autorun_database_check", false)
             } catch (ignore: Throwable) {
                 sharedPreferences.edit {
-                    remove(AUTORUN_DATABASE_CHECK)
+                    remove("autorun_database_check")
                 }
             }
         }
@@ -480,19 +478,12 @@ object PreferencesHelper {
         }
         activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
             .edit { clear() }
-        activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
-            .edit { clear() }
         val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
         val editor = preferences.edit()
 //        editor.clear()
         for ((_, name, value) in options) {
             when (name.lowercase(Locale.getDefault())) {
                 "customreports" -> restoreCustomReports(activity, value!!, options, database)
-
-                "container_transactiobeditfieldsorder" -> restoreTransactionFieldsOrder(
-                    activity,
-                    value!!
-                )
 
                 APPLICATION_PREFIX + "resetdatabasesettings" -> editor.putString(
                     RESET_DATABASE_SETTINGS,
@@ -511,11 +502,6 @@ object PreferencesHelper {
                 APPLICATION_PREFIX + "autorundatabasecheck" -> editor.putBoolean(
                     AUTORUN_DATABASE_CHECK,
                     java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "transaction_template_fields" -> editor.putInt(
-                    TRANSACTION_TEMPLATE_FIELDS,
-                    value!!.toInt()
                 )
             }
         }
@@ -761,63 +747,6 @@ object PreferencesHelper {
         editor.apply()
     }
 
-    private fun restoreTransactionFieldsOrder(activity: Activity, xmlString: String) {
-        val factory = DocumentBuilderFactory.newInstance()
-        try {
-            val builder = factory.newDocumentBuilder()
-            val dom = builder.parse(InputSource(StringReader(xmlString)))
-            val root = dom.documentElement
-            val valueNodes = root.getElementsByTagName("ContainerValue")
-            val prefs = activity.getSharedPreferences(
-                TRANSACTION_FIELDS_ORDER_CONTAINER,
-                Context.MODE_PRIVATE
-            )
-            val prefsEditor = prefs.edit()
-            prefsEditor.clear()
-            for (i in 0 until valueNodes.length) {
-                val valueNode = valueNodes.item(i)
-                val subNodes = valueNode.childNodes
-                var fieldName: String? = ""
-                var fieldPosition = -1
-                for (j in 0 until subNodes.length) {
-                    val childNode = subNodes.item(j)
-                    val value = childNode.textContent
-                    when (childNode.nodeName) {
-                        "Name" -> fieldName = value
-                        "Value" -> fieldPosition = extractIntFromXml(value)
-                    }
-                }
-                if (!fieldName.isNullOrBlank() && fieldPosition >= 0) {
-                    prefsEditor.putInt(fieldName, fieldPosition)
-                }
-            }
-            prefsEditor.apply()
-        } catch (e: Exception) {
-            val properties = hashMapOf(
-                "Source" to "PreferencesHelper.restoreTransactionFieldsOrder",
-                "xmlString" to xmlString
-            )
-            CrashesHelper.logError(e, properties, null)
-        }
-    }
-
-    private fun extractIntFromXml(xmlString: String): Int {
-        val factory = DocumentBuilderFactory.newInstance()
-        return try {
-            val builder = factory.newDocumentBuilder()
-            val dom = builder.parse(InputSource(StringReader(xmlString)))
-            val root = dom.documentElement
-            root.textContent.toInt()
-        } catch (e: Exception) {
-            val properties = hashMapOf(
-                "Source" to "PreferencesHelper.extractIntFromXml",
-                "xmlString" to xmlString
-            )
-            CrashesHelper.logError(e, properties, null)
-            -1
-        }
-    }
-
     private fun restoreDefaultReports(
         activity: Activity,
         containers: String?,
@@ -890,7 +819,6 @@ object PreferencesHelper {
         }
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao)
         //        updateOptionsValue(APPLICATION_PREFIX + "automaticallybackupdatabase", preferences.getBoolean(DATABASE_AUTO_BACKUP, false), dao);
 //        if (preferences.contains(DATABASE_AUTO_BACKUP_PERIOD)) {
 //            String value = preferences.getString(DATABASE_AUTO_BACKUP_PERIOD, "");
@@ -928,18 +856,9 @@ object PreferencesHelper {
             preferences,
             dao
         )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "transaction_template_fields",
-            TRANSACTION_TEMPLATE_FIELDS,
-            0,
-            preferences,
-            dao
-        )
         //Reports
         backupStandardReportSettings(context, dao)
         backupCustomReportSettings(context, dao)
-        //Transaction fields order
-        backupTransactionFieldsOrder(context, dao)
         //Containers
         backupContainers(context, dao)
     }
@@ -1338,45 +1257,7 @@ object PreferencesHelper {
         }
     }
 
-    private fun backupTransactionFieldsOrder(context: Context, dao: OptionDao) {
-        val preferences =
-            context.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
-        var fieldsOrder = dao.find("container_transactiobeditfieldsorder")
-        val all = preferences.all
-        val count = all.size
-        if (count > 0) {
-            if (fieldsOrder == null) {
-                fieldsOrder = Option()
-                fieldsOrder.name = "container_transactiobeditfieldsorder"
-            }
-            //
-            val builder = StringBuilder(
-                "<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
-                        "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">"
-            )
-            for (fieldName in all.keys) {
-                fillContainer(
-                    builder,
-                    fieldName,
-                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                            "&lt;int&gt;" + preferences.getInt(fieldName, 0) + "&lt;/int&gt;",
-                    "System.Int32"
-                )
-            }
-            builder.append("</ArrayOfContainerValue>")
-            //
-            fieldsOrder.value = builder.toString()
-            if (fieldsOrder.id.isEmpty()) {
-                dao.add(fieldsOrder)
-            } else {
-                dao.update(fieldsOrder)
-            }
-        } else if (fieldsOrder != null) {
-            dao.remove(fieldsOrder)
-        }
-    }
-
-    private fun fillContainer(builder: StringBuilder, name: String, value: String, type: String) {
+    fun fillContainer(builder: StringBuilder, name: String, value: String, type: String) {
         builder.appendLine("<ContainerValue>")
             .appendLine(tagValue("Name", name))
             .appendLine(tagValue("Value", value))
@@ -1404,9 +1285,7 @@ object PreferencesHelper {
         var option = dao.find("containers")
 
         //Transaction fields order
-        val fieldsOrderPrefs =
-            context.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
-        if (fieldsOrderPrefs.all.isNotEmpty()) {
+        if (dao.find("container_transactiobeditfieldsorder") != null) {
             containers.add("TransactiobEditFieldsOrder")
         }
         //Standard reports

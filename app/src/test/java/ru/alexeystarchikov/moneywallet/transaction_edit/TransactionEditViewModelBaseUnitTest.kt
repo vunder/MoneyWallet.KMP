@@ -85,7 +85,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { useLocationByDefaultFlow } returns useLocationByDefault
             every { generateTransactionNumberFlow } returns flowOf(false)
             every { fieldsOrderFlow } returns flowOf(emptyList())
-            every { fieldsOrder } returns emptyList()
             every { preserveDecimalsFlow } returns flowOf(true)
             every { transactionAutoFillFlow } returns this@TransactionEditViewModelBaseUnitTest.transactionAutoFillFlow
         }

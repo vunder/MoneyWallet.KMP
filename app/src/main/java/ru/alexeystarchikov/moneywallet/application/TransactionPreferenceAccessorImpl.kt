@@ -1,30 +1,30 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import android.content.SharedPreferences
-import androidx.core.content.edit
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
+import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.decrypt
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.encrypt
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper.fillContainer
 import ru.alexeystarchikov.moneywallet.models.Option
+import java.io.StringReader
 import java.util.Locale
+import javax.xml.parsers.DocumentBuilderFactory
 
-class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenceAccessor,
-    SharedPreferences.OnSharedPreferenceChangeListener {
+class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
         migrations = listOf(
             SharedPreferencesMigration(
@@ -43,6 +43,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                     USE_CONTACTS.name,
                     AUTO_GENERATE_TRANSACTION_NUMBER.name,
                     GROUP_TRANSACTIONS.name,
+                    TRANSACTION_TEMPLATE_FIELDS.name,
 
                     FILL_SPLIT_FROM_RECEIPT.name,
                     FNS_LK_LOGIN.name,
@@ -53,16 +54,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         produceFile = { context.preferencesDataStoreFile(TRANSACTION_PREFS_NAME) }
     )
 
-    private val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-    private val _fieldsOrderPreferences = context.getSharedPreferences(
-        PreferencesHelper.TRANSACTION_FIELDS_ORDER_CONTAINER,
-        Context.MODE_PRIVATE
-    )
-
-    private val _transactionTemplateFields = MutableStateFlow(0)
-
-    // Transaction fields order
-    private val _fieldsOrder = MutableStateFlow(0)
     private val allFields = listOf(
         "DatePicker",
         "AmountTextBox",
@@ -76,8 +67,25 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         "ContactEdit",
         "TagsEdit"
     )
+    private val _fieldsOrderPreferences = PreferenceDataStoreFactory.create(
+        migrations = listOf(
+            SharedPreferencesMigration(
+                produceSharedPreferences = {
+                    context.getSharedPreferences(
+                        "TransactionFieldsOrder",
+                        Context.MODE_PRIVATE
+                    )
+                },
+                keysToMigrate = allFields.toSet()
+            )
+        ),
+        produceFile = { context.preferencesDataStoreFile(FIELDS_ORDER_PREFS_NAME) }
+    )
 
     override suspend fun backup(): List<Option> {
+        // Transaction fields order
+        val fieldsOrder = backupTransactionFieldsOrder()
+        // Preferences
         val data = _preferences.data.first()
         return listOfNotNull(
             data[PRESERVE_DECIMALS]?.let {
@@ -124,6 +132,10 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             data[GROUP_TRANSACTIONS]?.let {
                 Option("application.grouptransactions", java.lang.Boolean.toString(it))
             },
+            data[TRANSACTION_TEMPLATE_FIELDS]?.let {
+                Option("application.transactiontemplatefields", it.toString())
+            },
+
             data[FILL_SPLIT_FROM_RECEIPT]?.let {
                 Option("application.fillsplitfromreceipt", java.lang.Boolean.toString(it))
             },
@@ -133,6 +145,8 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             data[FNS_LK_PASSWORD]?.let {
                 Option("application.fnslkpassword", it)
             },
+
+            fieldsOrder
         )
     }
 
@@ -188,6 +202,16 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             options.firstOrNull { it.name == "application.grouptransactions" && !it.value.isNullOrBlank() }
                 ?.let { data[GROUP_TRANSACTIONS] = java.lang.Boolean.parseBoolean(it.value) }
                 ?: run { data.remove(GROUP_TRANSACTIONS) }
+            options.firstOrNull { it.name == "application.transactiontemplatefields" && !it.value.isNullOrBlank() }
+                ?.let {
+                    try {
+                        data[TRANSACTION_TEMPLATE_FIELDS] = Integer.parseInt(it.value!!)
+                    } catch (ex: Throwable) {
+                        data.remove(TRANSACTION_TEMPLATE_FIELDS)
+                    }
+                }
+                ?: run { data.remove(TRANSACTION_TEMPLATE_FIELDS) }
+
             options.firstOrNull { it.name == "application.fillsplitfromreceipt" && !it.value.isNullOrBlank() }
                 ?.let { data[FILL_SPLIT_FROM_RECEIPT] = java.lang.Boolean.parseBoolean(it.value) }
                 ?: run { data.remove(FILL_SPLIT_FROM_RECEIPT) }
@@ -197,6 +221,91 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             options.firstOrNull { it.name == "application.fnslkpassword" && !it.value.isNullOrBlank() }
                 ?.let { data[FNS_LK_PASSWORD] = it.value!! }
                 ?: run { data.remove(FNS_LK_PASSWORD) }
+
+            options.firstOrNull { it.name == "container_transactiobeditfieldsorder" && !it.value.isNullOrBlank()}
+                ?.let { restoreTransactionFieldsOrder(it.value!!) }
+                ?: run { _fieldsOrderPreferences.edit { it.clear() } }
+        }
+    }
+
+    private suspend fun backupTransactionFieldsOrder():Option? {
+        val data = _fieldsOrderPreferences.data.first()
+        val fieldsOrder = Option(name = "container_transactiobeditfieldsorder")
+        val all = data.asMap()
+        val count = all.size
+        if (count > 0) {
+            val builder = StringBuilder(
+                "<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
+                        "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">"
+            )
+            for (fieldName in all.keys) {
+                fillContainer(
+                    builder,
+                    fieldName.name,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;int&gt;" + (data[fieldName] ?: 0) + "&lt;/int&gt;",
+                    "System.Int32"
+                )
+            }
+            builder.append("</ArrayOfContainerValue>")
+            //
+            fieldsOrder.value = builder.toString()
+            return fieldsOrder
+        }
+
+        return null
+    }
+
+    private suspend fun restoreTransactionFieldsOrder(xmlString: String) {
+        _fieldsOrderPreferences.edit { data ->
+            val factory = DocumentBuilderFactory.newInstance()
+            try {
+                val builder = factory.newDocumentBuilder()
+                val dom = builder.parse(InputSource(StringReader(xmlString)))
+                val root = dom.documentElement
+                val valueNodes = root.getElementsByTagName("ContainerValue")
+                data.clear()
+                for (i in 0 until valueNodes.length) {
+                    val valueNode = valueNodes.item(i)
+                    val subNodes = valueNode.childNodes
+                    var fieldName: String? = ""
+                    var fieldPosition = -1
+                    for (j in 0 until subNodes.length) {
+                        val childNode = subNodes.item(j)
+                        val value = childNode.textContent
+                        when (childNode.nodeName) {
+                            "Name" -> fieldName = value
+                            "Value" -> fieldPosition = extractIntFromXml(value)
+                        }
+                    }
+                    if (!fieldName.isNullOrBlank() && fieldPosition >= 0) {
+                        data[intPreferencesKey(fieldName)] = fieldPosition
+                    }
+                }
+            } catch (e: Exception) {
+                val properties = hashMapOf(
+                    "Source" to "TransactionPreferenceAccessorImpl.restoreTransactionFieldsOrder",
+                    "xmlString" to xmlString
+                )
+                CrashesHelper.logError(e, properties, null)
+            }
+        }
+    }
+
+    private fun extractIntFromXml(xmlString: String): Int {
+        val factory = DocumentBuilderFactory.newInstance()
+        return try {
+            val builder = factory.newDocumentBuilder()
+            val dom = builder.parse(InputSource(StringReader(xmlString)))
+            val root = dom.documentElement
+            root.textContent.toInt()
+        } catch (e: Exception) {
+            val properties = hashMapOf(
+                "Source" to "TransactionPreferenceAccessorImpl.extractIntFromXml",
+                "xmlString" to xmlString
+            )
+            CrashesHelper.logError(e, properties, null)
+            -1
         }
     }
 
@@ -295,44 +404,38 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override val generateTransactionNumberFlow: Flow<Boolean> = _preferences.data
         .map { it[AUTO_GENERATE_TRANSACTION_NUMBER] ?: false }
 
-    override var transactionTemplateFields: TransactionTemplateFields
-        get() = TransactionTemplateFields(
-            preferences.getInt(
-                PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS,
-                TransactionTemplateFields.all.value
-            )
-        )
-        set(value) {
-            preferences.edit {
-                if (value == TransactionTemplateFields.all)
-                    remove(PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS)
-                else
-                    putInt(PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS, value.value)
+    override suspend fun setTransactionTemplateFields(value: TransactionTemplateFields) {
+        _preferences.edit {
+            if (value.value == TransactionTemplateFields.all.value)
+                it.remove(TRANSACTION_TEMPLATE_FIELDS)
+            else
+                it[TRANSACTION_TEMPLATE_FIELDS] = value.value
+        }
+    }
+
+    override val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields> = _preferences.data
+        .map { it[TRANSACTION_TEMPLATE_FIELDS] }
+        .map { it?.let { x -> TransactionTemplateFields(x) } ?: TransactionTemplateFields.all }
+
+    override suspend fun setFieldsOrder(value: List<String>) {
+        _fieldsOrderPreferences.edit { data ->
+            value.forEachIndexed { index, s ->
+                data[intPreferencesKey(s)] = index
             }
         }
-    override val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>
-        get() = _transactionTemplateFields.map { transactionTemplateFields }
+    }
 
-    override var fieldsOrder: List<String>
-        get() {
+    override val fieldsOrderFlow: Flow<List<String>> = _fieldsOrderPreferences.data
+        .map { data ->
             val newList = allFields.toMutableList()
             allFields.forEach {
-                val position = _fieldsOrderPreferences.getInt(it, -1)
+                val position = data[intPreferencesKey(it)] ?: -1
                 if (position > -1) {
                     newList.add(position, newList.removeAt(newList.indexOf(it)))
                 }
             }
-            return newList.toList()
+            newList.toList()
         }
-        set(value) {
-            _fieldsOrderPreferences.edit {
-                value.forEachIndexed { index, s ->
-                    putInt(s, index)
-                }
-            }
-        }
-    override val fieldsOrderFlow: Flow<List<String>>
-        get() = _fieldsOrder.map { fieldsOrder }
 
     override suspend fun setGroupTransactions(value: Boolean) {
         _preferences.edit { it[GROUP_TRANSACTIONS] = value }
@@ -372,24 +475,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override val fnsPasswordFlow: Flow<String?> = _preferences.data
         .map { it[FNS_LK_PASSWORD]?.decrypt() }
 
-    init {
-        preferences.registerOnSharedPreferenceChangeListener(this)
-        _fieldsOrderPreferences.registerOnSharedPreferenceChangeListener(this)
-    }
-
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (sharedPreferences == _fieldsOrderPreferences)
-            _fieldsOrder.update { it + 1 }
-        else {
-            if (sharedPreferences == null || key == null)
-                return
-
-            when (key) {
-                PreferencesHelper.TRANSACTION_TEMPLATE_FIELDS -> _transactionTemplateFields.update { it + 1 }
-            }
-        }
-    }
-
     private companion object {
         val PRESERVE_DECIMALS = booleanPreferencesKey("preserve_decimals")
         val SHOW_TRANSACTION_TIME = booleanPreferencesKey("show_transaction_time")
@@ -405,11 +490,13 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         val AUTO_GENERATE_TRANSACTION_NUMBER =
             booleanPreferencesKey("auto_generate_transaction_number")
         val GROUP_TRANSACTIONS = booleanPreferencesKey("group_transactions")
+        val TRANSACTION_TEMPLATE_FIELDS = intPreferencesKey("transaction_template_fields")
 
         val FILL_SPLIT_FROM_RECEIPT = booleanPreferencesKey("scan_fill_split")
         val FNS_LK_LOGIN = stringPreferencesKey("fns_lk_login")
         val FNS_LK_PASSWORD = stringPreferencesKey("fns_lk_password")
 
         const val TRANSACTION_PREFS_NAME = "TransactionPreferences"
+        const val FIELDS_ORDER_PREFS_NAME = "TransactionFieldsOrder"
     }
 }

@@ -2,10 +2,10 @@ package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
 
-interface TransactionPreferenceAccessor:PreferenceBackupRestore {
+interface TransactionPreferenceAccessor : PreferenceBackupRestore {
     val isRussian: Boolean
 
-    suspend fun setPreserveDecimals(value:  Boolean)
+    suspend fun setPreserveDecimals(value: Boolean)
     val preserveDecimalsFlow: Flow<Boolean>
 
     suspend fun setShowTime(value: Boolean)
@@ -33,10 +33,9 @@ interface TransactionPreferenceAccessor:PreferenceBackupRestore {
     val generateTransactionNumberFlow: Flow<Boolean>
     suspend fun setGroupTransactions(value: Boolean)
     val groupTransactionsFlow: Flow<Boolean>
-
-    var transactionTemplateFields: TransactionTemplateFields
+    suspend fun setTransactionTemplateFields(value: TransactionTemplateFields)
     val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>
-    var fieldsOrder: List<String>
+    suspend fun setFieldsOrder(value: List<String>)
     val fieldsOrderFlow: Flow<List<String>>
 
     // QR

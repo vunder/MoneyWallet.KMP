@@ -136,14 +136,10 @@ class TransactionsPreferencesViewModel(
     }
 
     val transactionTemplateFields = preferenceAccessor.transactionTemplateFieldsFlow
-        .stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            preferenceAccessor.transactionTemplateFields
-        )
+        .stateIn(viewModelScope, SharingStarted.Lazily, TransactionTemplateFields.all)
 
     fun setTransactionTemplateFields(value: TransactionTemplateFields) = viewModelScope.launch {
-        preferenceAccessor.transactionTemplateFields = value
+        preferenceAccessor.setTransactionTemplateFields(value)
     }
 
     val groupTransactions = preferenceAccessor.groupTransactionsFlow

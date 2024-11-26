@@ -593,8 +593,8 @@ open class TransactionEditViewModel(
         return image
     }
 
-    fun setFieldsOrder(value: List<String>) {
-        transactionPreferenceAccessor.fieldsOrder = value
+    fun setFieldsOrder(value: List<String>) = viewModelScope.launch {
+        transactionPreferenceAccessor.setFieldsOrder(value)
     }
 
     /**
