@@ -39,12 +39,7 @@ object PreferencesHelper {
     private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
-    const val RESET_DATABASE_SETTINGS = "clear_database"
-    const val DATABASE_AUTO_BACKUP = "auto_backup"
-    const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
-    const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
-    const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
 
     // Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
@@ -485,11 +480,6 @@ object PreferencesHelper {
             when (name.lowercase(Locale.getDefault())) {
                 "customreports" -> restoreCustomReports(activity, value!!, options, database)
 
-                APPLICATION_PREFIX + "resetdatabasesettings" -> editor.putString(
-                    RESET_DATABASE_SETTINGS,
-                    value
-                )
-
                 APPLICATION_PREFIX + "containers" -> restoreDefaultReports(
                     activity,
                     value,
@@ -498,11 +488,6 @@ object PreferencesHelper {
                 )
 
                 PREFS_VERSION -> editor.putInt(PREFS_VERSION, value!!.toInt())
-
-                APPLICATION_PREFIX + "autorundatabasecheck" -> editor.putBoolean(
-                    AUTORUN_DATABASE_CHECK,
-                    java.lang.Boolean.parseBoolean(value)
-                )
             }
         }
         editor.apply()
@@ -842,97 +827,11 @@ object PreferencesHelper {
 //            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
 //        }
 
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "resetdatabasesettings",
-            RESET_DATABASE_SETTINGS,
-            "",
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "autorundatabasecheck",
-            AUTORUN_DATABASE_CHECK,
-            true,
-            preferences,
-            dao
-        )
         //Reports
         backupStandardReportSettings(context, dao)
         backupCustomReportSettings(context, dao)
         //Containers
         backupContainers(context, dao)
-    }
-
-    private fun updateOrRemoveOptionsValue(
-        externalName: String,
-        internalName: String,
-        defaultValue: String?,
-        preferences: SharedPreferences,
-        dao: OptionDao
-    ) {
-        if (preferences.contains(internalName)) {
-            updateOptionsValue(externalName, preferences.getString(internalName, defaultValue), dao)
-        } else {
-            removeOptionsValue(externalName, dao)
-        }
-    }
-
-    private fun updateOrRemoveOptionsValue(
-        externalName: String,
-        internalName: String,
-        defaultValue: Int,
-        preferences: SharedPreferences,
-        dao: OptionDao
-    ) {
-        if (preferences.contains(internalName)) {
-            updateOptionsValue(
-                externalName,
-                preferences.getInt(internalName, defaultValue).toString(),
-                dao
-            )
-        } else {
-            removeOptionsValue(externalName, dao)
-        }
-    }
-
-    private fun updateOrRemoveOptionsValue(
-        externalName: String,
-        internalName: String,
-        defaultValue: Boolean,
-        preferences: SharedPreferences,
-        dao: OptionDao
-    ) {
-        if (preferences.contains(internalName)) {
-            updateOptionsValue(
-                externalName,
-                java.lang.Boolean.toString(preferences.getBoolean(internalName, defaultValue)),
-                dao
-            )
-        } else {
-            removeOptionsValue(externalName, dao)
-        }
-    }
-
-    private fun updateOptionsValue(name: String, value: Boolean, dao: OptionDao) {
-        updateOptionsValue(name, java.lang.Boolean.toString(value), dao)
-    }
-
-    private fun updateOptionsValue(name: String, value: String?, dao: OptionDao) {
-        var option = dao.find(name)
-        if (option == null) {
-            option = Option(name, value)
-            dao.add(option)
-        } else {
-            option.value = value
-            dao.update(option)
-        }
-    }
-
-    private fun removeOptionsValue(name: String, dao: OptionDao) {
-        val entity = dao.find(name)
-        if (entity != null) {
-            dao.remove(entity)
-        }
     }
 
     private fun backupStandardReportSettings(context: Context, dao: OptionDao) {

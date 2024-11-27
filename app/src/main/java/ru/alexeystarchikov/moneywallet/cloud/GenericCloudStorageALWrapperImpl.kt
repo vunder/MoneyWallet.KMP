@@ -2,9 +2,14 @@ package ru.alexeystarchikov.moneywallet.cloud
 
 import android.app.Activity
 import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
@@ -19,24 +24,38 @@ class GenericCloudStorageALWrapperImpl(
     private val msalWrapper: AuthLayerWrapper,
     private val yalWrapper: AuthLayerWrapper
 ) : AuthLayerWrapper {
+    private lateinit var _wrapper: AuthLayerWrapper
     override val state: Flow<AuthState> =
-        preferenceAccessor.autoBackupAuthProviderFlow.flatMapLatest { getWrapper().state }
+        preferenceAccessor.autoBackupAuthProviderFlow.flatMapLatest { _wrapper.state }
     override val currentState: AuthState
-        get() = getWrapper().currentState
+        get() = _wrapper.currentState
     override val authHeader: String
-        get() = getWrapper().authHeader
+        get() = _wrapper.authHeader
     override val userId: String
-        get() = getWrapper().userId
+        get() = _wrapper.userId
 
     override fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean =
-        getWrapper().initialize(activity, canUseInteractiveFlow)
+        _wrapper.initialize(activity, canUseInteractiveFlow)
 
-    override fun initialize(context: Context): Boolean = getWrapper().initialize(context)
+    override fun initialize(context: Context): Boolean = _wrapper.initialize(context)
 
-    override fun signOut(): Flow<Boolean> = getWrapper().signOut()
+    override fun signOut(): Flow<Boolean> = _wrapper.signOut()
 
-    private fun getWrapper() = if (preferenceAccessor.autoBackupAuthProvider == AuthProvider.Microsoft)
-        msalWrapper
-    else
-        yalWrapper
+    init {
+        runBlocking {
+            _wrapper =
+                if (preferenceAccessor.autoBackupAuthProviderFlow.first() == AuthProvider.Microsoft)
+                    msalWrapper
+                else
+                    yalWrapper
+        }
+        CoroutineScope(Dispatchers.IO).launch {
+            preferenceAccessor.autoBackupAuthProviderFlow.collect {
+                _wrapper = if (it == AuthProvider.Microsoft)
+                    msalWrapper
+                else
+                    yalWrapper
+            }
+        }
+    }
 }

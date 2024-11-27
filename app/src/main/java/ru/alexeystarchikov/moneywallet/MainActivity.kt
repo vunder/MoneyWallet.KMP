@@ -219,8 +219,10 @@ class MainActivity : ComposableActivityBase() {
         )
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
 
-        if (databasePreferenceAccessor.autoRunDatabaseCheck)
-            DatabaseMaintenanceWorker.runPeriodically(this)
+        CoroutineScope(Dispatchers.IO).launch {
+            if (databasePreferenceAccessor.autoRunDatabaseCheckFlow.first())
+                DatabaseMaintenanceWorker.runPeriodically(this@MainActivity)
+        }
         ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)
 

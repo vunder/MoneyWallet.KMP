@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.cloud
 
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.OneDriveApiWrapper
 import ru.alexeystarchikov.moneywallet.cloud.yandex.YandexDiskApiWrapper
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
@@ -8,8 +9,8 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 class CloudStorageFactoryImpl(
     private val preferenceAccessor: DatabasePreferenceAccessor
 ) : CloudStorageFactory {
-    override fun getStorage(authToken: String): CloudStorageUploader =
-        if (preferenceAccessor.autoBackupAuthProvider == AuthProvider.Microsoft)
+    override suspend fun getStorage(authToken: String): CloudStorageUploader =
+        if (preferenceAccessor.autoBackupAuthProviderFlow.first() == AuthProvider.Microsoft)
             OneDriveApiWrapper(authToken)
         else
             YandexDiskApiWrapper(authToken)

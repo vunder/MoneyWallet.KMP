@@ -232,7 +232,9 @@ val cloudBackupModule = module {
         )
     }
     singleOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()
-    singleOf(::DatabasePreferenceAccessorImpl).bind<DatabasePreferenceAccessor>()
+    singleOf(::DatabasePreferenceAccessorImpl)
+        .bind<DatabasePreferenceAccessor>()
+        .bind<PreferenceBackupRestore>()
     worker {
         BackupWorker(
             get(),

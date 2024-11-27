@@ -1,17 +1,18 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.preferences.database.application.DaysEnum
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
-interface DatabasePreferenceAccessor {
-    var autoBackup: Boolean
+interface DatabasePreferenceAccessor : PreferenceBackupRestore {
+    suspend fun setAutoBackup(value: Boolean)
     val autoBackupFlow: Flow<Boolean>
-    var autoBackupPeriod: String
-    val autoBackupPeriodFlow: Flow<String>
-    var autoBackupAuthProvider: AuthProvider
+    suspend fun setAutoBackupPeriod(value: DaysEnum)
+    val autoBackupPeriodFlow: Flow<DaysEnum>
+    suspend fun setAutoBackupAuthProvider(value: AuthProvider)
     val autoBackupAuthProviderFlow: Flow<AuthProvider>
-    var autoRunDatabaseCheck: Boolean
+    suspend fun setAutoRunDatabaseCheck(value: Boolean)
     val autoRunDatabaseCheckFlow: Flow<Boolean>
-    var resetDatabaseSettings: String?
+    suspend fun setResetDatabaseSettings(value: String?)
     val resetDatabaseSettingsFlow: Flow<String?>
 }

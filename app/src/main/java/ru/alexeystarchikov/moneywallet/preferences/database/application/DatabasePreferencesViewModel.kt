@@ -70,44 +70,30 @@ class DatabasePreferencesViewModel(
 
     val hasAccounts = database.accountDao.hasItems()
 
-    val autoBackup = dbPreferenceAccessor.autoBackupFlow.stateIn(
-        viewModelScope,
-        SharingStarted.Lazily,
-        dbPreferenceAccessor.autoBackup
-    )
+    val autoBackup = dbPreferenceAccessor.autoBackupFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    fun setAutoBackup(value: Boolean) {
-        dbPreferenceAccessor.autoBackup = value
+    fun setAutoBackup(value: Boolean) = viewModelScope.launch {
+        dbPreferenceAccessor.setAutoBackup(value)
     }
 
-    val authProvider
-        get() = dbPreferenceAccessor.autoBackupAuthProviderFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                dbPreferenceAccessor.autoBackupAuthProvider
-            )
+    val authProvider = dbPreferenceAccessor.autoBackupAuthProviderFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, AuthProvider.Microsoft)
     val signedIn = authenticator.state
         .onEach {
             Log.d("", "sign-in state=$it")
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
-    fun setAuthProvider(value: AuthProvider) {
-        dbPreferenceAccessor.autoBackupAuthProvider = value
+    fun setAuthProvider(value: AuthProvider) = viewModelScope.launch {
+        dbPreferenceAccessor.setAutoBackupAuthProvider(value)
     }
 
-    val autoBackupPeriod
-        get() = dbPreferenceAccessor.autoBackupPeriodFlow
-            .map { DaysEnum.valueOf(it) }
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                DaysEnum.valueOf(dbPreferenceAccessor.autoBackupPeriod)
-            )
+    val autoBackupPeriod = dbPreferenceAccessor.autoBackupPeriodFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, DaysEnum.`3days`)
 
-    fun setAutoBackupPeriod(value: DaysEnum) {
-        dbPreferenceAccessor.autoBackupPeriod = value.name
+    fun setAutoBackupPeriod(value: DaysEnum) = viewModelScope.launch {
+        dbPreferenceAccessor.setAutoBackupPeriod(value)
     }
 
     val lastFinishedWorkFlow = workDb.workDao.lastTaskWork(BackupWorker::class.java.name)
@@ -139,15 +125,11 @@ class DatabasePreferencesViewModel(
         BackupWorker.launchOnce(context, authenticator.authHeader)
     }
 
-    val autoRunDatabaseCheck
-        get() = dbPreferenceAccessor.autoRunDatabaseCheckFlow.stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            dbPreferenceAccessor.autoRunDatabaseCheck
-        )
+    val autoRunDatabaseCheck = dbPreferenceAccessor.autoRunDatabaseCheckFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setAutoRunDatabaseCheck(value: Boolean) {
-        dbPreferenceAccessor.autoRunDatabaseCheck = value
+    fun setAutoRunDatabaseCheck(value: Boolean) = viewModelScope.launch {
+        dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
     fun restoreDatabase(context: Context, path: String): Boolean {
@@ -207,11 +189,11 @@ class DatabasePreferencesViewModel(
 
     fun shrinkDatabase() = database.openHelper.writableDatabase.execSQL("VACUUM;")
 
-    var resetSettings
-        get() = dbPreferenceAccessor.resetDatabaseSettings
-        set(value) {
-            dbPreferenceAccessor.resetDatabaseSettings = value
-        }
+    fun setResetSettings(value: String?) = viewModelScope.launch {
+        dbPreferenceAccessor.setResetDatabaseSettings(value)
+    }
+
+    val resetSettings = dbPreferenceAccessor.resetDatabaseSettingsFlow
 
     fun resetDatabase(helper: DatabaseResetHelper, context: Context) = viewModelScope.launch {
         syncPreferenceAccessor.setSyncEnabled(false)
