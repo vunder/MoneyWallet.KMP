@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PaymentLogger
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -50,7 +50,7 @@ import java.util.Locale
 class LicenseServiceImpl(
     private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: SynchronizationPreferenceAccessor
 ) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = PREFS_NAME,
@@ -162,7 +162,7 @@ class LicenseServiceImpl(
         calendar.add(Calendar.DATE, -7)
         val tenDaysAgo = calendar.timeInMillis
 
-        if ((preferenceAccessor.syncEnabled || forceCheck) && loadLicense(context)?.isValid != true) {
+        if ((preferenceAccessor.syncEnabledFlow.first() || forceCheck) && loadLicense(context)?.isValid != true) {
             val lastPositiveCheck = preferences[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]
             if (lastPositiveCheck == null) {
                 context.dataStore.edit {
@@ -172,14 +172,14 @@ class LicenseServiceImpl(
             } else {
                 if (lastPositiveCheck < tenDaysAgo && (lastCheck != null && lastCheck > threeDaysAgo)) {
                     // If more than 10 days license is invalid and last time checked it recently - disabling sync
-                    preferenceAccessor.syncEnabled = false
+                    preferenceAccessor.setSyncEnabled(false)
                 }
             }
         }
 
         var license = loadLicense(context)
         // Re-checking when force or have license that is Valid but date expired
-        if (forceCheck || (preferenceAccessor.syncEnabled && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && Calendar.getInstance(
+        if (forceCheck || (preferenceAccessor.syncEnabledFlow.first() && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && Calendar.getInstance(
                 Locale.getDefault()
             ).timeInMillis > license.expiresOn.time)))
         ) {
