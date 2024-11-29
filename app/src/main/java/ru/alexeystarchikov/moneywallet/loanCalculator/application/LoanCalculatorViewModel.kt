@@ -9,7 +9,7 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -22,7 +22,7 @@ import kotlin.math.pow
 
 class LoanCalculatorViewModel(
     database: MoneyWalletDatabase,
-    private val transactionPreferenceAccessor: TransactionPreferenceAccessor
+    transactionPreferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private var amount = 0.0
     private var percent = 0.0
@@ -32,8 +32,13 @@ class LoanCalculatorViewModel(
     private val _priceFlow = MutableStateFlow<BigDecimal?>(null)
     private val _chartFlow = MutableStateFlow<ImmutableList<LoanData>>(persistentListOf())
 
-    val mainCurrency = database.currencyRepo.mainCurrency
-        .onEach { it.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimals) }
+    val mainCurrency = combine(
+        database.currencyRepo.mainCurrency,
+        transactionPreferenceAccessor.preserveDecimalsFlow
+    ) { currency, preserveDecimals ->
+        currency.setPreserveDecimals(preserveDecimals)
+        currency
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), Currency.UNKNOWN)
     val payment = _paymentFlow.asStateFlow()
     val price = _priceFlow.asStateFlow()

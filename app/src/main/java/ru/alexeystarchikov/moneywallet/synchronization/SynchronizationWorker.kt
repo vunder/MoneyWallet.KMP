@@ -51,6 +51,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.daysUntil
 import kotlinx.serialization.encodeToString
@@ -65,7 +66,7 @@ import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -102,7 +103,7 @@ class SynchronizationWorker(
     @Named("GenericSync") private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
     wdb: WorkDatabase,
-    private val preferenceAccessor: PreferenceAccessor,
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private lateinit var notificationManager: NotificationManagerCompat
@@ -114,16 +115,16 @@ class SynchronizationWorker(
         get() = super.resultDataBuilder
             .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
 
-    override fun canDoWork(lastWork: Work?): Boolean {
+    override suspend fun canDoWork(lastWork: Work?): Boolean {
         // Do not process in case sync disabled
-        if (!preferenceAccessor.syncEnabled) {
+        if (!syncPreferenceAccessor.syncEnabledFlow.first()) {
             Log.d("sync", "Can not run sync, it is disabled")
             return false
         }
 
         // Do not process in case auto-sync disabled and this is periodic task
         if (inputData.getString(JOB_TYPE) == "periodic"
-            && !preferenceAccessor.autoSyncEnabled
+            && !syncPreferenceAccessor.autoSyncEnabledFlow.first()
         ) {
             Log.d("sync", "Can not run periodic sync, autosync it is disabled")
             return false
@@ -141,7 +142,7 @@ class SynchronizationWorker(
             return true
 
         if (lastWork != null) {
-            val period = preferenceAccessor.autoSyncPeriod.value
+            val period = syncPreferenceAccessor.autoSyncPeriodFlow.first().value
             val daysPeriod = 2.0.pow(period) / 24
 
             // Do process if difference between last run and current time is less than 75% of sync period
@@ -173,8 +174,8 @@ class SynchronizationWorker(
         //Creating notification
         createNotificationChannel()
 
-        showSyncResults = preferenceAccessor.syncShowResults
-        showWithResultsOnly = preferenceAccessor.autoSyncWifiOnly
+        showSyncResults = syncPreferenceAccessor.syncShowResultsFlow.first()
+        showWithResultsOnly = syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
 
         val dontShowNotifications =
             this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) || !showSyncResults

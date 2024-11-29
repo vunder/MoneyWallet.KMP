@@ -1,18 +1,19 @@
 package ru.alexeystarchikov.moneywallet.main_screen.application
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 
 class PinAskViewModel(
     private val preferences: SecurityPreferenceAccessor
-):ViewModel() {
+) : ViewModel() {
     val useBiometrics = preferences.useBiometricFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferences.useBiometric)
 
-    fun lockInBackground() = preferences.passwordProtection && preferences.lockInBackground
+    fun lockInBackground() = combine(
+        preferences.passwordProtectionFlow,
+        preferences.lockInBackgroundFlow
+    ) { p1, p2 -> p1 && p2 }
 
-    fun isCorrectPin(value: String) = preferences.passwordPin == value
+    suspend fun isCorrectPin(value: String): Boolean = preferences.passwordPinFlow.first() == value
 }

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.EventsReceiver
@@ -102,9 +103,10 @@ class TransactionsWatcherService(
             }
             cursor.close()
         }
+        val month = preferenceAccessor.yearlyDashboardValuesMonthFlow.first()
         dashboardStorage.updateIfNeeded { accessor ->
             val positiveAmount = amount!! > BigDecimal.ZERO
-            val reviewHelper = DashboardHelper(preferenceAccessor.yearlyDashboardValuesMonth)
+            val reviewHelper = DashboardHelper(month)
             if (!isTransfer) {
                 //Day
                 if (transaction.Date!! > reviewHelper.dayStart!!
@@ -235,8 +237,9 @@ class TransactionsWatcherService(
         if (receivers.isNotEmpty() && !receivers.contains(transaction.Receiver)) {
             return
         }
-        if (tags.isNotEmpty() && transaction.Tags != null && tags.intersect(transaction.Tags!!)
-                .isNotEmpty()
+        if (tags.isNotEmpty()
+            && transaction.Tags != null
+            && tags.intersect(transaction.Tags!!.toSet()).isNotEmpty()
         ) {
             return
         }
@@ -262,15 +265,15 @@ class TransactionsWatcherService(
                 )
         } else {
             for (split in transaction.Splits!!) {
-                if (split.category == null || !categories.contains(split.category!!)) {
+                if (split.category == null || !categories.contains(split.category)) {
                     continue
                 }
                 if (projects.isNotEmpty() && !projects.contains(split.project)) {
                     continue
                 }
                 balance =
-                    if (negative) balance!!.subtract(split.amount!!.multiply(rate)) else balance!!.add(
-                        split.amount!!.multiply(rate)
+                    if (negative) balance!!.subtract(split.amount.multiply(rate)) else balance!!.add(
+                        split.amount.multiply(rate)
                     )
             }
         }

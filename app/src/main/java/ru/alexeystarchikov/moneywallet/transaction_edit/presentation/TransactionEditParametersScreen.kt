@@ -28,6 +28,7 @@ import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -77,11 +78,13 @@ fun TransactionEditParametersScreen(
         onPermissionsResult = { viewModel.setCanTrackLocation(it.values.contains(true)) }
     )
     LaunchedEffect(Unit) {
-        if (viewModel.useLocationByDefault) {
-            if (locationPermission.permissions.all { !it.status.isGranted } && locationPermission.shouldShowRationale) {
-                showLocationRationalDialog = true
-            } else if (locationPermission.permissions.any { it.status.isGranted })
-                viewModel.setCanTrackLocation(true)
+        viewModel.useLocationByDefault.collect { useLocationByDefault ->
+            if (useLocationByDefault) {
+                if (locationPermission.permissions.all { !it.status.isGranted } && locationPermission.shouldShowRationale) {
+                    showLocationRationalDialog = true
+                } else if (locationPermission.permissions.any { it.status.isGranted })
+                    viewModel.setCanTrackLocation(true)
+            }
         }
     }
     if (showLocationRationalDialog) {
@@ -102,7 +105,7 @@ fun TransactionEditParametersScreen(
         viewModel.setCanReadContacts(contactsPermission.status.isGranted)
     }
     LaunchedEffect(key1 = askedForContacts) {
-        if (viewModel.useContacts && askedForContacts && !contactsPermission.status.isGranted && contactsPermission.status.shouldShowRationale)
+        if (viewModel.useContacts.first() && askedForContacts && !contactsPermission.status.isGranted && contactsPermission.status.shouldShowRationale)
             showContactsRationalDialog = true
     }
     if (showContactsRationalDialog) {
@@ -118,16 +121,20 @@ fun TransactionEditParametersScreen(
 
     var requestDate by remember { mutableStateOf(false) }
     if (requestDate) {
-        val dateState = rememberDatePickerState(initialSelectedDateMillis = date.value.value.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds())
+        val dateState = rememberDatePickerState(
+            initialSelectedDateMillis = date.value.value.toInstant(TimeZone.currentSystemDefault())
+                .toEpochMilliseconds()
+        )
         DatePickerDialog(
             onDismissRequest = { requestDate = false },
             confirmButton = {
                 TextButton(
                     onClick = {
                         requestDate = false
-                        viewModel.setDate(Instant.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
-                            .date
+                        viewModel.setDate(
+                            Instant.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
+                                .toLocalDateTime(TimeZone.currentSystemDefault())
+                                .date
                         )
                     },
                     enabled = dateState.selectedDateMillis != null

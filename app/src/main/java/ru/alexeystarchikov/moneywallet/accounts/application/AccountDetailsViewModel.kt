@@ -25,7 +25,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -37,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
@@ -66,7 +66,7 @@ class AccountDetailsViewModel(
     private val database: MoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
-    private val applicationPrefsAccessor: ApplicationPreferenceAccessor,
+    applicationPrefsAccessor: ApplicationPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory,
     private val useCasesFactory: TransactionsUseCasesFactory,
     private val dashboardStorage: DashboardTotalsStorage,
@@ -86,8 +86,9 @@ class AccountDetailsViewModel(
         .combine(database.currencyRepo.observeAll) { account, currencies ->
             account to (currencies.firstOrNull { it.id == account.currencyId } ?: Currency.UNKNOWN)
         }
-        .onEach {
-            it.second.setPreserveDecimals(applicationPrefsAccessor.preserveDecimals)
+        .combine(transactionPrefsAccessor.preserveDecimalsFlow) { data, preserveDecimals ->
+            data.second.setPreserveDecimals(preserveDecimals)
+            data
         }
 
     val accountRaw = _accountFlow
@@ -131,12 +132,14 @@ class AccountDetailsViewModel(
         }
         .map { (pagingData, hasNoFilter) ->
             val dateFormat =
-                LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+                transactionPrefsAccessor.dateFormatFlow.first().let { fmt ->
+                    LocalDateTime.Format { byUnicodePattern(fmt) }
+                }
             val timeFormat =
                 LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
             val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
             val timeProvider: ((LocalDateTime) -> String) =
-                if (transactionPrefsAccessor.showTime)
+                if (transactionPrefsAccessor.showTimeFlow.first())
                     { date -> date.format(timeFormat) }
                 else
                     { _ -> "" }
@@ -149,7 +152,7 @@ class AccountDetailsViewModel(
                     null
             }
 
-            val fields = transactionPrefsAccessor.transactionTemplateFields
+            val fields = transactionPrefsAccessor.transactionTemplateFieldsFlow.first()
             val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
             val hasProjectField = fields.contains(TransactionTemplateFields.Project)
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
@@ -157,8 +160,9 @@ class AccountDetailsViewModel(
 
             val accountData = _accountFlow.first()
             var balance = accountData.first.balance ?: BigDecimal.ZERO
+            val groupTransactions = transactionPrefsAccessor.groupTransactionsFlow.first()
 
-            return@map if (transactionPrefsAccessor.groupTransactions)
+            return@map if (groupTransactions)
                 pagingData.map {
                     val model = AccountTransactionUiModel.DataUiModel.from(
                         it,
@@ -272,13 +276,8 @@ class AccountDetailsViewModel(
         get() = filter.value.isNotNone
     val hasFilterFlow = filter.map { it.isNotNone }
 
-    val transactionOperations
-        get() = applicationPrefsAccessor.transactionOperationsFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                applicationPrefsAccessor.transactionOperations
-            )
+    val transactionOperations = applicationPrefsAccessor.transactionOperationsFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, TransactionOperations.DefaultSet)
 
     fun maskSelectedAsConfirmed() {
         useCasesFactory.getConfirmTransactionsUseCase()(selectedIds.value)

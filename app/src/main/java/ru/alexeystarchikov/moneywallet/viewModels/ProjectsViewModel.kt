@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
@@ -23,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 class ProjectsViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
-    private val transactionPreferenceAccessor: TransactionPreferenceAccessor
+    transactionPreferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
@@ -81,11 +82,11 @@ class ProjectsViewModel(
         }
     }
 
-    fun setLastUsedProjectId(value: Uuid) {
-        preferenceAccessor.lastUsedProjectId = value
+    fun setLastUsedProjectId(value: Uuid) = viewModelScope.launch {
+        preferenceAccessor.setLastUsedProjectId(value)
     }
 
-    val lastUsedProjectId get() = preferenceAccessor.lastUsedProjectId
+    val lastUsedProjectId = preferenceAccessor.lastUsedProjectIdFlow
 
     private fun updateFullNameOnDelete(project: Project, parentProject: Project?) {
         for (subProject in database.projectDao.getSubProjects(project.id)) {
@@ -119,6 +120,6 @@ class ProjectsViewModel(
         return result.distinctBy { it.id }.sortedBy { it.fullName }
     }
 
-    val activateProjectSearch
-        get() = transactionPreferenceAccessor.activateProjectSearch
+    val activateProjectSearch = transactionPreferenceAccessor.activateProjectSearchFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 }

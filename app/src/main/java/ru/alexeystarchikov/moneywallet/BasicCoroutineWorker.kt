@@ -69,7 +69,7 @@ abstract class BasicCoroutineWorker(
 
     protected abstract fun getLaunchType(): LaunchType
 
-    protected open fun canDoWork(lastWork: Work?): Boolean = true
+    protected open suspend fun canDoWork(lastWork: Work?): Boolean = true
 
     protected abstract suspend fun processWork(wdb: WorkDatabase, work: Work): Result
 

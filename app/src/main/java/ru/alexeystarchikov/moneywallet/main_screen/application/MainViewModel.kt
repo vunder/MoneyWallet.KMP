@@ -7,32 +7,28 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import javax.inject.Named
 
 @Stable
 class MainViewModel(
-    private val preferenceAccessor: PreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     @Named("GenericSync")
     private val authWrapper: AuthLayerWrapper,
     private val tracer: AppTracer,
     private val screenLogger: ScreenLogger
 ) : ViewModel() {
 
-    val syncEnabled = preferenceAccessor.syncEnabledFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, preferenceAccessor.syncEnabled)
-    val authState get() = authWrapper.state
-    val authUserId get() = authWrapper.userId
-    val authHeader get() = authWrapper.authHeader
+    val syncEnabled = syncPreferenceAccessor.syncEnabledFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val authState  = authWrapper.state
+    val authUserId = authWrapper.userId
+    val authHeader = authWrapper.authHeader
 
-    val proVersionStatus
-        get() = preferenceAccessor.proVersionStatusFlow.stateIn(
-            viewModelScope,
-            SharingStarted.Lazily,
-            preferenceAccessor.proVersionStatus
-        )
-    val isRussian get() = preferenceAccessor.isRussian
+    val isRussian get() = appPreferenceAccessor.isRussian
 
     fun traceScreen(screenName: String) {
         screenLogger.pageStart(screenName, screenName)

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.datetime.atTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -89,8 +90,7 @@ class BudgetsViewModel(
         }
     }
         .filter { list -> list.all { it.id.isNotEmpty() } }
-        .combine(preferenceAccessor.budgetsOrderFlow) { list, _ ->
-            val order = preferenceAccessor.budgetsOrder
+        .combine(preferenceAccessor.budgetsOrderFlow) { list, order ->
             if (order.isEmpty())
                 return@combine list
 
@@ -108,7 +108,7 @@ class BudgetsViewModel(
                 }
             }
             if (mutableOrder.toSet() != order.toSet())
-                preferenceAccessor.budgetsOrder = mutableOrder
+                preferenceAccessor.setBudgetsOrder(mutableOrder)
             mutableList
         }
 
@@ -123,8 +123,8 @@ class BudgetsViewModel(
         }
     }
 
-    fun applyOrder(order: List<Uuid>) {
-        preferenceAccessor.budgetsOrder = order
+    fun applyOrder(order: List<Uuid>) = viewModelScope.launch {
+        preferenceAccessor.setBudgetsOrder(order)
     }
 
     private fun updateBalance(budget: Budget): Boolean {

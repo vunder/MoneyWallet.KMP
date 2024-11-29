@@ -13,7 +13,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -72,12 +72,18 @@ fun MainNavigation(
     tabChangeCallBack: () -> Unit
 ) {
     val pinAskViewModel = koinViewModel<PinAskViewModel>()
+    val lockInBackground = remember { mutableStateOf(false) }
     OnLifecycleEvent { _, e ->
         if (e == Lifecycle.Event.ON_RESUME
-            && pinAskViewModel.lockInBackground()
+            && lockInBackground.value
             && navController.currentDestination?.route != "enter-pin"
         ) {
             navController.navigate("auth-graph")
+        }
+    }
+    LaunchedEffect(Unit) {
+        pinAskViewModel.lockInBackground().collect {
+            lockInBackground.value = it
         }
     }
 
@@ -94,7 +100,7 @@ fun MainNavigation(
                 route = "enter-pin"
             ) {
                 val viewModel = koinViewModel<PinAskViewModel>()
-                val useBiometrics = viewModel.useBiometrics.collectAsState()
+                val useBiometrics = viewModel.useBiometrics.collectAsState(false)
 
                 val activity = LocalContext.current as? Activity
                 BackHandler {
@@ -201,12 +207,9 @@ fun MainNavigation(
                 val billingHelper = LocalBillingHelper.current
                 val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
                 val mainViewModel = koinViewModel<MainViewModel>(viewModelStoreOwner = rootEntry)
-                val proVersionStatus by mainViewModel.proVersionStatus.collectAsState()
 
                 AppAboutContent(
-                    purchaseStatus = proVersionStatus,
                     isRussian = mainViewModel.isRussian,
-                    onRequestPurchase = { billingHelper.purchaseProVersion() },
                     onRestorePurchase = { billingHelper.checkPurchase() },
                     onGoBack = onGoBack
                 )

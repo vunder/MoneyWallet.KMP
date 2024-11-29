@@ -68,7 +68,7 @@ class AccountGroupListViewModelUnitTest {
         val databaseMock = MoneyWalletDatabase(dbMock)
 
         preferenceAccessor = mockk<TransactionPreferenceAccessor> {
-            every { preserveDecimals } returns false
+            every { preserveDecimalsFlow } returns flowOf(false)
         }
 
         accountUiModelFactory = mockk<AccountUiModelFactory> {

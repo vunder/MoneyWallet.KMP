@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui.theme
 
 import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -16,7 +17,6 @@ import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.glance.GlanceTheme
 import androidx.glance.material3.ColorProviders
-import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 
 
 private val LightColors = lightColorScheme(
@@ -114,16 +114,17 @@ var customColors = customLightColors
 
 @Composable
 fun AppTheme(
-    useDarkTheme: Boolean = AppThemeHelper.isDarkTheme(),// isSystemInDarkTheme(),
-    useDynamicColor: Boolean = AppThemeHelper.useDynamicColor(),
+    useDarkTheme: Boolean? = null,// isSystemInDarkTheme(),
+    useDynamicColor: Boolean? = null,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    val dynamicColor = useDynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val isDark = useDarkTheme ?: isSystemInDarkTheme()
+    val dynamicColor = (useDynamicColor ?: true) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val colors = when {
-        dynamicColor && useDarkTheme -> dynamicDarkColorScheme(context)
-        dynamicColor && !useDarkTheme -> dynamicLightColorScheme(context)
-        useDarkTheme -> DarkColors
+        dynamicColor && isDark -> dynamicDarkColorScheme(context)
+        dynamicColor && !isDark -> dynamicLightColorScheme(context)
+        isDark -> DarkColors
         else -> LightColors
     }
 
@@ -135,13 +136,13 @@ fun AppTheme(
                     window.statusBarColor = colors.primary.toArgb()
                     WindowCompat
                         .getInsetsController(window, view)
-                        .isAppearanceLightStatusBars = useDarkTheme
+                        .isAppearanceLightStatusBars = isDark
                 }
             }
         }
     }
 
-    customColors = if (!useDarkTheme) {
+    customColors = if (!isDark) {
         customLightColors
     } else {
         customDarkColors

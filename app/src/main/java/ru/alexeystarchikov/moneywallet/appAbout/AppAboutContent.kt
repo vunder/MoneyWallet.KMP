@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.domain.PurchaseStatus
 import ru.alexeystarchikov.moneywallet.helpers.AppAboutHelpers
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
@@ -50,9 +49,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 @Composable
 fun AppAboutContent(
     modifier: Modifier = Modifier,
-    purchaseStatus: PurchaseStatus,
     isRussian: Boolean,
-    onRequestPurchase: () -> Unit,
     onRestorePurchase: () -> Unit,
     onGoBack: (() -> Unit)? = null
 ) {
@@ -150,13 +147,6 @@ fun AppAboutContent(
                     }
                 }
 
-                // Purchase status
-                PurchaseStatusComponent(
-                    modifier = Modifier.padding(top = 8.dp, start = 8.dp),
-                    status = purchaseStatus,
-                    onClick = onRequestPurchase
-                )
-
                 // Icons
                 Row(
                     modifier = Modifier.padding(top = 8.dp, start = 8.dp)
@@ -213,12 +203,22 @@ fun AppAboutContent(
 
 @PreviewLightDark
 @Composable
-private fun PreviewAppAbout() {
+private fun PreviewAppAboutEng() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AppAboutContent(
-            purchaseStatus = PurchaseStatus.Purchased,
             isRussian = false,
-            onRequestPurchase = {},
+            onRestorePurchase = {},
+            onGoBack = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewAppAboutRus() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        AppAboutContent(
+            isRussian = true,
             onRestorePurchase = {},
             onGoBack = {}
         )

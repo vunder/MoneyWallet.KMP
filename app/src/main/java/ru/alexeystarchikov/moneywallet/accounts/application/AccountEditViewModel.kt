@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -64,7 +63,12 @@ class AccountEditViewModel(
             else
                 database.currencyRepo.observeAll.map { l -> l.first { it.id == id } }
         }
-        .onEach { it.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
+        .flatMapLatest { currency ->
+            preferenceAccessor.preserveDecimalsFlow.map {
+                currency.setPreserveDecimals(it)
+                currency
+            }
+        }
     private val _additionalInfo = savedStateHandle.getStateFlow<String?>("additional_info", null)
 
     fun setId(value: Uuid) = _accountIdFlow.update { value }

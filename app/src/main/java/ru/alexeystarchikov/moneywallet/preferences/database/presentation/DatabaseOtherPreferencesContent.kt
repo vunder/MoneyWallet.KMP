@@ -27,7 +27,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -101,14 +103,14 @@ fun DatabaseOtherPreferencesContent() {
         var showResetProgress by remember { mutableStateOf(false) }
         if (showDatabaseResetDialog) {
             val helper = DatabaseResetHelper().apply {
-                value = viewModel.resetSettings
+                value = runBlocking { viewModel.resetSettings.first() }
             }
             DatabaseResetDialog(
                 helper = helper,
                 onConfirm = {
                     showDatabaseResetDialog = false
                     showResetProgress = true
-                    viewModel.resetSettings = helper.value
+                    viewModel.setResetSettings(helper.value)
                     viewModel.resetDatabase(helper, localContext)
                     showResetProgress = false
                 },
@@ -133,7 +135,8 @@ fun DatabaseOtherPreferencesContent() {
 
             SettingsClickable(
                 name = stringResource(id = R.string.prefs_database_balance_reset),
-                description = stringResource(id = R.string.prefs_database_balance_reset_description)) {
+                description = stringResource(id = R.string.prefs_database_balance_reset_description)
+            ) {
                 viewModel.resetAccountsBalance()
                 snackBar.currentSnackbarData?.dismiss()
                 coroutineScope.launch {

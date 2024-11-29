@@ -5,7 +5,7 @@ import android.content.Context
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -15,12 +15,12 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GenericALWrapperImpl(
-    private val preferenceAccessor: PreferenceAccessor,
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val msalWrapper: AuthLayerWrapper,
     private val yalWrapper: AuthLayerWrapper
 ) : AuthLayerWrapper {
     override val state: Flow<AuthState> =
-        preferenceAccessor.authProviderFlow.flatMapLatest { getWrapper().state }
+        syncPreferenceAccessor.authProviderFlow.flatMapLatest { getWrapper().state }
     override val currentState: AuthState
         get() = getWrapper().currentState
     override val authHeader: String
@@ -35,7 +35,7 @@ class GenericALWrapperImpl(
 
     override fun signOut(): Flow<Boolean> = getWrapper().signOut()
 
-    private fun getWrapper() = if (preferenceAccessor.authProvider == AuthProvider.Microsoft)
+    private fun getWrapper() = if (syncPreferenceAccessor.authProvider == AuthProvider.Microsoft)
         msalWrapper
     else
         yalWrapper

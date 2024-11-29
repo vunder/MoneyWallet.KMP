@@ -8,9 +8,11 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import org.junit.jupiter.api.Assertions
@@ -42,6 +44,9 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     private lateinit var locationsFlow: MutableSharedFlow<Location>
     private lateinit var receiptInfoServiceMock: ReceiptInfoService
     private lateinit var memoProcessorMock: MemoProcessor
+    private val fillSplitsFromReceipt = MutableStateFlow(false)
+    private val fnsLogin = MutableStateFlow("")
+    private val fnsPassword = MutableStateFlow("")
 
     private val sut: TransactionEditViewModel get() = _sut as TransactionEditViewModel
 
@@ -60,6 +65,16 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         }
 
         memoProcessorMock = mockk()
+
+        runBlocking {
+            fillSplitsFromReceipt.emit(false)
+            fnsLogin.emit("")
+            fnsPassword.emit("")
+        }
+
+        every { transactionPreferenceAccessorMock.fillSplitsFromReceiptFlow } returns fillSplitsFromReceipt
+        every { transactionPreferenceAccessorMock.fnsLoginFlow } returns fnsLogin
+        every { transactionPreferenceAccessorMock.fnsPasswordFlow } returns fnsPassword
 
         _sut = TransactionEditViewModel(
             savedStateHandle,
@@ -355,7 +370,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `handleReceiptInfo should set date and amount`() = runTest {
-            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns false
+            fillSplitsFromReceipt.emit(false)
 
             val date = LocalDateTime(2024, 1, 4, 17, 44)
             sut.handleReceiptInfo(ReceiptInfo.Success(date = date, amount = 75.3))
@@ -369,9 +384,9 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `handleReceiptInfo should error for empty login`() = runTest {
-            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
-            every { transactionPreferenceAccessorMock.fnsLogin } returns ""
-            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            fillSplitsFromReceipt.emit(true)
+            fnsLogin.emit("")
+            fnsPassword.emit("1")
 
             sut.handleReceiptInfo(ReceiptInfo.Success())
 
@@ -380,9 +395,9 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `handleReceiptInfo should error for empty password`() = runTest {
-            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
-            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
-            every { transactionPreferenceAccessorMock.fnsPassword } returns ""
+            fillSplitsFromReceipt.emit(true)
+            fnsLogin.emit("1")
+            fnsPassword.emit("")
 
             sut.handleReceiptInfo(ReceiptInfo.Success())
 
@@ -391,9 +406,9 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `handleReceiptInfo should error for empty login and password`() = runTest {
-            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
-            every { transactionPreferenceAccessorMock.fnsLogin } returns ""
-            every { transactionPreferenceAccessorMock.fnsPassword } returns ""
+            fillSplitsFromReceipt.emit(true)
+            fnsLogin.emit("")
+            fnsPassword.emit("")
 
             sut.handleReceiptInfo(ReceiptInfo.Success())
 
@@ -402,9 +417,9 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `handleReceiptInfo should raise SignIn error`() = runTest {
-            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
-            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
-            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            fillSplitsFromReceipt.emit(true)
+            fnsLogin.emit("1")
+            fnsPassword.emit("1")
             coEvery { receiptInfoServiceMock.login("1", "1") } returns NetworkResult.Error()
 
             sut.handleReceiptInfo(ReceiptInfo.Success())
@@ -414,9 +429,9 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `handleReceiptInfo should raise GettingTicketError error`() = runTest {
-            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
-            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
-            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            fillSplitsFromReceipt.emit(true)
+            fnsLogin.emit("1")
+            fnsPassword.emit("1")
             coEvery {
                 receiptInfoServiceMock.login(
                     any<String>(),
@@ -437,9 +452,9 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `handleReceiptInfo should raise ReceiptNotFoundError error`() = runTest {
-            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
-            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
-            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            fillSplitsFromReceipt.emit(true)
+            fnsLogin.emit("1")
+            fnsPassword.emit("1")
             coEvery {
                 receiptInfoServiceMock.login(
                     any<String>(),
@@ -460,9 +475,9 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         @Test
         fun `handleReceiptInfo should raise GettingReceiptError error`() = runTest {
-            every { transactionPreferenceAccessorMock.fillSplitsFromReceipt } returns true
-            every { transactionPreferenceAccessorMock.fnsLogin } returns "1"
-            every { transactionPreferenceAccessorMock.fnsPassword } returns "1"
+            fillSplitsFromReceipt.emit(true)
+            fnsLogin.emit("1")
+            fnsPassword.emit("1")
             coEvery {
                 receiptInfoServiceMock.login(
                     any<String>(),

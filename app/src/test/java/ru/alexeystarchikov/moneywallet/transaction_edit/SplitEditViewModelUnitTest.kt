@@ -6,7 +6,9 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
@@ -24,6 +26,7 @@ import java.math.BigDecimal
 class SplitEditViewModelUnitTest {
     private lateinit var savedStateHandle: SavedStateHandle
     private lateinit var categoryDaoMock: CategoryDao
+    private val autoCorrectAmount = MutableStateFlow(false)
     private lateinit var transactionPreferenceAccessorMock: TransactionPreferenceAccessor
     private lateinit var sut: SplitEditViewModel
 
@@ -44,7 +47,7 @@ class SplitEditViewModelUnitTest {
         val databaseMock = MoneyWalletDatabase(dbMock)
 
         transactionPreferenceAccessorMock = mockk<TransactionPreferenceAccessor> {
-            every { autoCorrectAmount } returns true
+            every { autoCorrectAmountFlow } returns autoCorrectAmount
         }
 
         sut = SplitEditViewModel(
@@ -56,9 +59,23 @@ class SplitEditViewModelUnitTest {
 
     @ParameterizedTest
     @ValueSource(doubles = [10.0, -10.0])
-    fun `checkAmount should not change amount when autoCorrect is true and categoryId is null`(value: Double) {
-        every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+    fun `checkAmount should not change amount when autoCorrect is true and categoryId is null`(value: Double) =
+        runTest {
+            autoCorrectAmount.emit(true)
 
+            savedStateHandle["a"] = BigDecimal(value)
+
+            sut.checkAmount()
+
+            Assertions.assertEquals(BigDecimal(value), sut.amount.value)
+        }
+
+    @ParameterizedTest
+    @ValueSource(doubles = [10.0, -10.0])
+    fun `checkAmount should not change amount when autoCorrect is false and categoryId is null`(
+        value: Double
+    ) = runTest {
+        autoCorrectAmount.emit(false)
         savedStateHandle["a"] = BigDecimal(value)
 
         sut.checkAmount()
@@ -68,19 +85,10 @@ class SplitEditViewModelUnitTest {
 
     @ParameterizedTest
     @ValueSource(doubles = [10.0, -10.0])
-    fun `checkAmount should not change amount when autoCorrect is false and categoryId is null`(value: Double) {
-        every { transactionPreferenceAccessorMock.autoCorrectAmount } returns false
-        savedStateHandle["a"] = BigDecimal(value)
-
-        sut.checkAmount()
-
-        Assertions.assertEquals(BigDecimal(value), sut.amount.value)
-    }
-
-    @ParameterizedTest
-    @ValueSource(doubles = [10.0, -10.0])
-    fun `checkAmount should change amount to negative when autoCorrect is true and category expense`(value: Double) {
-        every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+    fun `checkAmount should change amount to negative when autoCorrect is true and category expense`(
+        value: Double
+    ) = runTest {
+        autoCorrectAmount.emit(true)
         every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = false)
 
         savedStateHandle["a"] = BigDecimal(value)
@@ -93,8 +101,10 @@ class SplitEditViewModelUnitTest {
 
     @ParameterizedTest
     @ValueSource(doubles = [10.0, -10.0])
-    fun `checkAmount should change amount to positive when autoCorrect is true and category income`(value: Double) {
-        every { transactionPreferenceAccessorMock.autoCorrectAmount } returns true
+    fun `checkAmount should change amount to positive when autoCorrect is true and category income`(
+        value: Double
+    ) = runTest {
+        autoCorrectAmount.emit(true)
         every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = true)
 
         savedStateHandle["a"] = BigDecimal(value)

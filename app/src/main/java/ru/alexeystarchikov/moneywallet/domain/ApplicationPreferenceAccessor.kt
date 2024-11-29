@@ -4,43 +4,43 @@ import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Theme
 
-interface ApplicationPreferenceAccessor {
+interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     val isRussian: Boolean
 
-    var theme: Theme
+    suspend fun setTheme(value: Theme)
     val themeFlow: Flow<Theme>
-    var useDynamicColor: Boolean
+    suspend fun setUseDynamicColor(value: Boolean)
     val useDynamicColorFlow: Flow<Boolean>
-    var language: String
+    suspend fun setLanguage(value: String)
     val languageFlow: Flow<String>
-    var yearlyDashboardValues: Boolean
+    suspend fun setYearlyDashboardValues(value: Boolean)
     val yearlyDashboardValuesFlow: Flow<Boolean>
-    var yearlyDashboardValuesMonth: Int
+    suspend fun setYearlyDashboardValuesMonth(value: Int)
     val yearlyDashboardValuesMonthFlow: Flow<Int>
-    var extendedPreferences: Boolean
+    suspend fun setExtendedPreferences(value: Boolean)
     val extendedPreferencesFlow: Flow<Boolean>
-    var transactionOperations: TransactionOperations
+    suspend fun setTransactionOperations(value: TransactionOperations)
     val transactionOperationsFlow: Flow<TransactionOperations>
 
     // Runtime
-    var lastUsedCategoryId: Uuid
-    fun resetLastUsedCategory()
-    var lastUsedTransferAccountId: Uuid
-    fun resetLastUsedTransferAccount()
-    var lastUsedAccountId: Uuid
-    fun resetLastUsedAccount()
-    var lastUsedProjectId: Uuid
-    var accountsOrder: List<Uuid>
+    suspend fun setLastUsedCategoryId(value: Uuid?)
+    val lastUsedCategoryIdFlow: Flow<Uuid?>
+    suspend fun setLastUsedTransferAccountId(value: Uuid?)
+    val lastUsedTransferAccountIdFlow: Flow<Uuid?>
+    suspend fun setLastUsedAccountId(value: Uuid?)
+    val lastUsedAccountIdFlow: Flow<Uuid?>
+    suspend fun setLastUsedProjectId(value: Uuid?)
+    val lastUsedProjectIdFlow: Flow<Uuid?>
+
+    suspend fun setAccountsOrder(value: List<Uuid>)
     val accountsOrderFlow: Flow<List<Uuid>>
-    var budgetsOrder: List<Uuid>
+    suspend fun setBudgetsOrder(value: List<Uuid>)
     val budgetsOrderFlow: Flow<List<Uuid>>
-    var showClosedAccounts: Boolean
+    suspend fun setShowClosedAccounts(value: Boolean)
     val showClosedAccountsFlow: Flow<Boolean>
-    var showAccountGroups: Boolean
+    suspend fun setShowAccountGroups(value: Boolean)
     val showAccountGroupsFlow: Flow<Boolean>
-    // Runtime - Transactions
-    var preserveDecimals: Boolean
-    val preserveDecimalsFlow: Flow<Boolean>
-    var showQrScanIcon: Boolean
+
+    suspend fun setShowQrScanIcon(value: Boolean)
     val showQrScanIconFlow: Flow<Boolean>
 }

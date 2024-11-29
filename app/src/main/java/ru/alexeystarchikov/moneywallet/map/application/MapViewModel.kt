@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalCoroutinesApi::class)
+
 package ru.alexeystarchikov.moneywallet.map.application
 
 import android.util.Log
@@ -8,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.sqlite.db.SimpleSQLiteQuery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -46,8 +49,9 @@ class MapViewModel(
         savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _requireLocation = savedStateHandle.getStateFlow("require-location", true)
-    private val _dateFormat =
-        LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
+    private val _dateFormatFlow = preferenceAccessor.dateFormatFlow.map { fmt ->
+        LocalDateTime.Format { byUnicodePattern(fmt) }
+    }
 
     val location = _locationData
         .mapNotNull { it as? LocationData.Value }
@@ -107,14 +111,15 @@ class MapViewModel(
                     )
                 ),
             database.accountRepo.all,
-            database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }
-        ) { transactions, accounts, currencies ->
+            database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
+            _dateFormatFlow
+        ) { transactions, accounts, currencies, dateFormat ->
             val accountCurrencyMap = accounts.associate { it.id to currencies[it.currencyId] }
             Log.d("", "points for map ${transactions.size}")
             transactions.map {
                 TransactionInfo(
                     it.transaction.id,
-                    _dateFormat.format(it.transaction.date),
+                    dateFormat.format(it.transaction.date),
                     (accountCurrencyMap[it.transaction.accountId] ?: Currency.UNKNOWN).amountToText(
                         it.transaction.amount
                     ),

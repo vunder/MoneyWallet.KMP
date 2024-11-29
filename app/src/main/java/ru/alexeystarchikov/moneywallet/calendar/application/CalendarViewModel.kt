@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -41,28 +42,28 @@ class CalendarViewModel(
         get() = _currentMonthFlow
             .flatMapLatest { useCases.getMonthlyEventUseCase(it) }
 
-    val listOfTransactionsCollections
-        get() = _currentDateFlow
-            .flatMapLatest { day ->
-                val dateFormat =
-                    LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
-                val timeFormat =
-                    LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
-                val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
-                val timeProvider: ((LocalDateTime) -> String) =
-                    if (preferenceAccessor.showTime) { d ->
-                        timeFormat.format(d)
-                    } else { _ -> "" }
-                val currentYear = currentLocalDateTime().year
-                val yearProvider: ((LocalDateTime) -> Int?) = {
-                    val yearValue = it.year
-                    if (yearValue != currentYear)
-                        yearValue
-                    else
-                        null
-                }
-                val preserveDecimals = preferenceAccessor.preserveDecimals
+    val listOfTransactionsCollections = _currentDateFlow
+        .flatMapLatest { day ->
+            val dateFormat =preferenceAccessor.dateFormatFlow.first().let { fmt ->
+                LocalDateTime.Format { byUnicodePattern(fmt) }
+            }
+            val timeFormat =
+                LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
+            val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+            val timeProvider: ((LocalDateTime) -> String) =
+                if (preferenceAccessor.showTimeFlow.first()) { d ->
+                    timeFormat.format(d)
+                } else { _ -> "" }
+            val currentYear = currentLocalDateTime().year
+            val yearProvider: ((LocalDateTime) -> Int?) = {
+                val yearValue = it.year
+                if (yearValue != currentYear)
+                    yearValue
+                else
+                    null
+            }
 
+            preferenceAccessor.preserveDecimalsFlow.flatMapLatest { preserveDecimals ->
                 combine(
                     database.scheduledTransactionDao
                         .getScheduleOnDate(day.atTime(0, 0))
@@ -85,10 +86,11 @@ class CalendarViewModel(
                     database.transactionDao
                         .getTransactionsDetails(day.atTime(0, 0))
                         .map { list ->
-                            val fields = preferenceAccessor.transactionTemplateFields
+                            val fields = preferenceAccessor.transactionTemplateFieldsFlow.first()
                             val hasReceiverField =
                                 fields.contains(TransactionTemplateFields.Receiver)
-                            val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+                            val hasProjectField =
+                                fields.contains(TransactionTemplateFields.Project)
                             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
                             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
@@ -108,6 +110,7 @@ class CalendarViewModel(
                         }
                 ) { a, b -> TransactionsCollection(a, b) }
             }
+        }
 
     fun onEvent(event: CalendarEvent) {
         Log.d("CalendarViewModel", "CalendarViewModel.onEvent $event")

@@ -4,44 +4,30 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 
 class AnalyticsPreferencesViewModel(
-    private val preferenceAccessor: PreferenceAccessor
+    private val preferenceAccessor: AnalyticsPreferenceAccessor
 ) : ViewModel() {
-    val crashReports
-        get() = preferenceAccessor.crashReportsFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                preferenceAccessor.crashReports
-            )
+    val crashReports = preferenceAccessor.crashReportsFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setCrashReports(value: Boolean) {
-        preferenceAccessor.crashReports = value
+    fun setCrashReports(value: Boolean) = viewModelScope.launch {
+        preferenceAccessor.setCrashReports(value)
     }
 
-    val autoSendCrashReports
-        get() = preferenceAccessor.autoSendCrashReportsFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                preferenceAccessor.autoSendCrashReports
-            )
+    val autoSendCrashReports = preferenceAccessor.autoSendCrashReportsFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    fun setAutoSendCrashReports(value: Boolean) {
-        preferenceAccessor.autoSendCrashReports = value
+    fun setAutoSendCrashReports(value: Boolean) = viewModelScope.launch {
+        preferenceAccessor.setAutoSendCrashReports(value)
     }
 
-    val sendAnalytics
-        get() = preferenceAccessor.sendAnalyticsFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                preferenceAccessor.sendAnalytics
-            )
+    val sendAnalytics = preferenceAccessor.sendAnalyticsFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setSendAnalytics(value: Boolean) {
-        preferenceAccessor.sendAnalytics = value
+    fun setSendAnalytics(value: Boolean) = viewModelScope.launch {
+        preferenceAccessor.setSendAnalytics(value)
     }
 }

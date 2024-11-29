@@ -2,46 +2,47 @@ package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
 
-interface TransactionPreferenceAccessor {
+interface TransactionPreferenceAccessor : PreferenceBackupRestore {
     val isRussian: Boolean
 
-    var preserveDecimals: Boolean
+    suspend fun setPreserveDecimals(value: Boolean)
     val preserveDecimalsFlow: Flow<Boolean>
-    var showTime: Boolean
+
+    suspend fun setShowTime(value: Boolean)
     val showTimeFlow: Flow<Boolean>
-    var dateFormat: String
+    suspend fun setDateFormat(value: String)
     val dateFormatFlow: Flow<String>
     val timeFormat: String
-    var transactionAutoFill: Boolean
+    suspend fun setTransactionAutoFill(value: Boolean)
     val transactionAutoFillFlow: Flow<Boolean>
-    var autoFillingFields: String?
+    suspend fun setAutoFillingFields(value: String?)
     val autoFillingFieldsFlow: Flow<String?>
-    var autoCorrectAmount: Boolean
+    suspend fun setAutoCorrectAmount(value: Boolean)
     val autoCorrectAmountFlow: Flow<Boolean>
-    var useLocationByDefault: Boolean
+    suspend fun setUseLocationByDefault(value: Boolean)
     val useLocationByDefaultFlow: Flow<Boolean>
-    var activateReceiverSearch: Boolean
+    suspend fun setActivateReceiverSearch(value: Boolean)
     val activateReceiverSearchFlow: Flow<Boolean>
-    var activateCategorySearch: Boolean
+    suspend fun setActivateCategorySearch(value: Boolean)
     val activateCategorySearchFlow: Flow<Boolean>
-    var activateProjectSearch: Boolean
+    suspend fun setActivateProjectSearch(value: Boolean)
     val activateProjectSearchFlow: Flow<Boolean>
-    var useContacts: Boolean
+    suspend fun setUseContacts(value: Boolean)
     val useContactsFlow: Flow<Boolean>
-    var generateTransactionNumber: Boolean
+    suspend fun setGenerateTransactionNumber(value: Boolean)
     val generateTransactionNumberFlow: Flow<Boolean>
-    var groupTransactions: Boolean
+    suspend fun setGroupTransactions(value: Boolean)
     val groupTransactionsFlow: Flow<Boolean>
-    var transactionTemplateFields: TransactionTemplateFields
+    suspend fun setTransactionTemplateFields(value: TransactionTemplateFields)
     val transactionTemplateFieldsFlow: Flow<TransactionTemplateFields>
-    var fieldsOrder: List<String>
+    suspend fun setFieldsOrder(value: List<String>)
     val fieldsOrderFlow: Flow<List<String>>
 
     // QR
-    var fillSplitsFromReceipt: Boolean
+    suspend fun setFillSplitsFromReceipt(value: Boolean)
     val fillSplitsFromReceiptFlow: Flow<Boolean>
-    var fnsLogin: String?
+    suspend fun setFnsLogin(value: String?)
     val fnsLoginFlow: Flow<String?>
-    var fnsPassword: String?
+    suspend fun setFnsPassword(value: String?)
     val fnsPasswordFlow: Flow<String?>
 }

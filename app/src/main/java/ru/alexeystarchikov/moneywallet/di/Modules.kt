@@ -19,21 +19,24 @@ import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionVie
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
+import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracer
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracerImpl
 import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
+import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfiguratorImpl
-import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.application.ScreenLoggerImpl
 import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.SystemContactsProviderImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
@@ -50,15 +53,19 @@ import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
@@ -134,9 +141,22 @@ val internalInfrastructureModule = module {
     singleOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::TimeServiceImpl).bind<TimeService>()
     singleOf(::ScreenLoggerImpl).bind<ScreenLogger>()
-    singleOf(::PreferenceAccessorImpl).bind<PreferenceAccessor>()
-    singleOf(::ApplicationPreferenceAccessorImpl).bind<ApplicationPreferenceAccessor>()
-    singleOf(::TransactionPreferenceAccessorImpl).bind<TransactionPreferenceAccessor>()
+    singleOf(::AnalyticsPreferenceAccessorImpl)
+        .bind<AnalyticsPreferenceAccessor>()
+        .bind<PreferenceBackupRestore>()
+    singleOf(::ConfirmationsPreferenceAccessorImpl)
+        .bind<ConfirmationsPreferenceAccessor>()
+        .bind<PreferenceBackupRestore>()
+    singleOf(::DataExportPreferenceAccessorImpl)
+        .bind<DataExportPreferenceAccessor>()
+        .bind<PreferenceBackupRestore>()
+    singleOf(::ApplicationPreferenceAccessorImpl)
+        .bind<ApplicationPreferenceAccessor>()
+        .bind<PreferenceBackupRestore>()
+    singleOf(::SynchronizationPreferenceAccessorImpl).bind<SynchronizationPreferenceAccessor>()
+    singleOf(::TransactionPreferenceAccessorImpl)
+        .bind<TransactionPreferenceAccessor>()
+        .bind<PreferenceBackupRestore>()
     singleOf(::SecurityPreferenceAccessorImpl).bind<SecurityPreferenceAccessor>()
     singleOf(::AppTracerImpl).bind<AppTracer>()
     singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
@@ -212,7 +232,9 @@ val cloudBackupModule = module {
         )
     }
     singleOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()
-    singleOf(::DatabasePreferenceAccessorImpl).bind<DatabasePreferenceAccessor>()
+    singleOf(::DatabasePreferenceAccessorImpl)
+        .bind<DatabasePreferenceAccessor>()
+        .bind<PreferenceBackupRestore>()
     worker {
         BackupWorker(
             get(),
@@ -220,6 +242,7 @@ val cloudBackupModule = module {
             get(named("GenericCloudStorageAuthenticator")),
             get(),
             get(),
+            getAll(),
             get()
         )
     }
@@ -238,7 +261,7 @@ val viewModelScopedModule = module {
 }
 
 val viewModelsModule = module {
-    viewModel { MainViewModel(get(), get(named("GenericSync")), get(), get()) }
+    viewModel { MainViewModel(get(), get(), get(named("GenericSync")), get(), get()) }
     viewModelOf(::ScanQrCodeViewModel)
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)
@@ -299,6 +322,7 @@ val viewModelsModule = module {
     viewModelOf(::TransactionsPreferencesViewModel)
     viewModel {
         DatabasePreferencesViewModel(
+            get(),
             get(),
             get(),
             get(named("GenericCloudStorageAuthenticator")),

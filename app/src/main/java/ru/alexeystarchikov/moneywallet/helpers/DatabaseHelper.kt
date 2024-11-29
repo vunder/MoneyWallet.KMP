@@ -12,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import java.io.File
 import java.io.FileInputStream
 import java.io.InputStream
@@ -155,14 +156,14 @@ object DatabaseHelper {
 
     fun prepareDatabaseBackup(
         database: MoneyWalletDatabase,
+        preferencesToBack: List<PreferenceBackupRestore>,
         context: Context,
         outputFile: File,
         performVacuum: Boolean = true
     ): Boolean {
         // Preparing database file
         Log.d("db helper", "prepare: start")
-        PreferencesHelper.check(context, database)
-        PreferencesHelper.backupValues(context, database.optionDao)
+        PreferencesHelper.backupValues(context, preferencesToBack, database.optionDao)
         if (performVacuum) {
             Log.d("db helper", "prepare: vacuum")
             database.openHelper.writableDatabase.execSQL("VACUUM;")

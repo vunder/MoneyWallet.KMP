@@ -1,0 +1,22 @@
+package ru.alexeystarchikov.moneywallet.domain
+
+import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+
+interface SynchronizationPreferenceAccessor {
+    var authProvider: AuthProvider
+    val authProviderFlow: Flow<AuthProvider>
+    suspend fun setSyncEnabled(value: Boolean)
+    val syncEnabledFlow: Flow<Boolean>
+    suspend fun setAutoSyncEnabled(value: Boolean)
+    val autoSyncEnabledFlow: Flow<Boolean>
+    suspend fun setAutoSyncPeriod(value: SyncPeriod)
+    val autoSyncPeriodFlow: Flow<SyncPeriod>
+    suspend fun setAutoSyncWifiOnly(value: Boolean)
+    val autoSyncWifiOnlyFlow: Flow<Boolean>
+    suspend fun setSyncShowResults(value: Boolean)
+    val syncShowResultsFlow: Flow<Boolean>
+    suspend fun setShowSyncNotificationsWithResultsOnly(value: Boolean)
+    val showSyncNotificationsWithResultsOnlyFlow: Flow<Boolean>
+}

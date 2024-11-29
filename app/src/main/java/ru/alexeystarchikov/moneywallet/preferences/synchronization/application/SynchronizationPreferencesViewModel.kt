@@ -20,7 +20,7 @@ import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.purchaseProVersion
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
@@ -41,8 +41,8 @@ import kotlin.math.pow
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SynchronizationPreferencesViewModel(
-    private val preferenceAccessor: PreferenceAccessor,
-    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    appPreferenceAccessor: ApplicationPreferenceAccessor,
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val workDb: WorkDatabase,
     @Named("GenericSync")
     private val authWrapper: AuthLayerWrapper,
@@ -79,97 +79,86 @@ class SynchronizationPreferencesViewModel(
             )
         }
 
-    val authProvider
-        get() = preferenceAccessor.authProviderFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.Lazily,
-                preferenceAccessor.authProvider
-            )
+    val authProvider = syncPreferenceAccessor.authProviderFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            syncPreferenceAccessor.authProvider
+        )
 
     fun setAuthProvider(value: AuthProvider) {
-        preferenceAccessor.authProvider = value
+        syncPreferenceAccessor.authProvider = value
     }
 
-    val syncEnabled
-        get() = preferenceAccessor.syncEnabledFlow
+    val syncEnabled = syncPreferenceAccessor.syncEnabledFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            false
+        )
+
+    fun setSyncEnabled(value: Boolean) = viewModelScope.launch {
+        syncPreferenceAccessor.setSyncEnabled(value)
+    }
+
+    val autoSyncEnabled = syncPreferenceAccessor.autoSyncEnabledFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            false
+        )
+
+    fun setAutoSyncEnabled(value: Boolean) = viewModelScope.launch {
+        syncPreferenceAccessor.setAutoSyncEnabled(value)
+    }
+
+    val autoSyncPeriod = syncPreferenceAccessor.autoSyncPeriodFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            SyncPeriod.Hour
+        )
+
+    fun setAutoSyncPeriod(value: SyncPeriod) = viewModelScope.launch {
+        syncPreferenceAccessor.setAutoSyncPeriod(value)
+    }
+
+    val autoSyncWifiOnly = syncPreferenceAccessor.autoSyncWifiOnlyFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            false
+        )
+
+    fun setAutoSyncWifiOnly(value: Boolean) = viewModelScope.launch {
+        syncPreferenceAccessor.setAutoSyncWifiOnly(value)
+    }
+
+    val showResults = syncPreferenceAccessor.syncShowResultsFlow
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000),
+            true
+        )
+
+    fun setShowResults(value: Boolean) = viewModelScope.launch {
+        syncPreferenceAccessor.setSyncShowResults(value)
+    }
+
+    val showSyncNotificationsWithResultsOnly =
+        syncPreferenceAccessor.showSyncNotificationsWithResultsOnlyFlow
             .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(5000),
-                preferenceAccessor.syncEnabled
+                false
             )
 
-    fun setSyncEnabled(value: Boolean) {
-        preferenceAccessor.syncEnabled = value
+    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) = viewModelScope.launch {
+        syncPreferenceAccessor.setShowSyncNotificationsWithResultsOnly(value)
     }
 
-    val autoSyncEnabled
-        get() = preferenceAccessor.autoSyncEnabledFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                preferenceAccessor.autoSyncEnabled
-            )
-
-    fun setAutoSyncEnabled(value: Boolean) {
-        preferenceAccessor.autoSyncEnabled = value
-    }
-
-    val autoSyncPeriod
-        get() = preferenceAccessor.autoSyncPeriodFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                preferenceAccessor.autoSyncPeriod
-            )
-
-    fun setAutoSyncPeriod(value: SyncPeriod) {
-        preferenceAccessor.autoSyncPeriod = value
-    }
-
-    val autoSyncWifiOnly
-        get() = preferenceAccessor.autoSyncWifiOnlyFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                preferenceAccessor.autoSyncWifiOnly
-            )
-
-    fun setAutoSyncWifiOnly(value: Boolean) {
-        preferenceAccessor.autoSyncWifiOnly = value
-    }
-
-    val showResults
-        get() = preferenceAccessor.syncShowResultsFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                preferenceAccessor.syncShowResults
-            )
-
-    fun setShowResults(value: Boolean) {
-        preferenceAccessor.syncShowResults = value
-    }
-
-    val showSyncNotificationsWithResultsOnly
-        get() = preferenceAccessor.showSyncNotificationsWithResultsOnlyFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                preferenceAccessor.showSyncNotificationsWithResultsOnly
-            )
-
-    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) {
-        preferenceAccessor.showSyncNotificationsWithResultsOnly = value
-    }
-
-    val extendedPreferences
-        get() = appPreferenceAccessor.extendedPreferencesFlow
-            .stateIn(
-                viewModelScope,
-                SharingStarted.WhileSubscribed(5000),
-                appPreferenceAccessor.extendedPreferences
-            )
+    val extendedPreferences = appPreferenceAccessor.extendedPreferencesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val authHeader get() = authWrapper.authHeader
     val userId get() = authWrapper.userId
@@ -247,8 +236,6 @@ class SynchronizationPreferencesViewModel(
 
     suspend fun resetLicense(context: Context) = licenseService.resetSavedLicense(context)
 
-    val isProVersion get() = preferenceAccessor.isProVersion
-
     fun getLicenseViaProVersion(context: Context) {
         viewModelScope.launch {
             purchaseProVersion(
@@ -265,10 +252,10 @@ class SynchronizationPreferencesViewModel(
     init {
         viewModelScope.launch {
             combine(
-                preferenceAccessor.syncEnabledFlow,
-                preferenceAccessor.autoSyncEnabledFlow,
-                preferenceAccessor.autoSyncPeriodFlow,
-                preferenceAccessor.autoSyncWifiOnlyFlow
+                syncPreferenceAccessor.syncEnabledFlow,
+                syncPreferenceAccessor.autoSyncEnabledFlow,
+                syncPreferenceAccessor.autoSyncPeriodFlow,
+                syncPreferenceAccessor.autoSyncWifiOnlyFlow
             ) { enabled, autoSync, period, wifiOnly ->
                 if (enabled && autoSync) {
                     syncWorkerConfigurator.runPeriodically(2.0.pow(period.value), wifiOnly)

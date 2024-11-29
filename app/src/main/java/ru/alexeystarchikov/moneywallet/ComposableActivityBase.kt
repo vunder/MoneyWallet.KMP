@@ -10,18 +10,33 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentActivity
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.koin.android.ext.android.inject
 import org.koin.compose.KoinContext
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
+import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
+import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 abstract class ComposableActivityBase : FragmentActivity() {
+    private val appPrefs : ApplicationPreferenceAccessor by inject()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         onSettingContent(savedInstanceState)
 
+        val theme: Theme
+        val useDynamicColors: Boolean
+        runBlocking {
+            theme = appPrefs.themeFlow.first()
+            useDynamicColors = appPrefs.useDynamicColorFlow.first()
+        }
+
         setContent {
-            AppTheme {
+            AppTheme(AppThemeHelper.isDarkTheme(theme), useDynamicColors) {
                 KoinContext {
                     ScreenContent()
                 }

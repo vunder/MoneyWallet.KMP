@@ -9,6 +9,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -26,8 +27,8 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
@@ -51,21 +52,30 @@ import java.util.Locale
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScheduledTransactionsViewModel(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor,
+    confirmationsPreferenceAccessor: ConfirmationsPreferenceAccessor,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
     private val overdueCalculator: ScheduleOverdueCalculator
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<Int>(0)
     private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
+    private var _needAskScheduleExecution = true
 
     val schedules = combine(
-        _triggerFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
+        _triggerFlow
+            .flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() }
+            .flatMapLatest { list ->
+                transactionPrefsAccessor.preserveDecimalsFlow.map { preserveDecimals ->
+                    list.forEach { it.currency.setPreserveDecimals(preserveDecimals) }
+                    list
+                }
+            },
         database.currencyRateDao.latestRates().map { it.associateBy { i -> i.parentCurrencyId } },
-        transactionPrefsAccessor.transactionTemplateFieldsFlow
-    ) { data, rates, fields ->
+        transactionPrefsAccessor.transactionTemplateFieldsFlow,
+        transactionPrefsAccessor.dateFormatFlow
+    ) { data, rates, fields, dateFormat ->
         val dateFormat =
-            LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+            LocalDateTime.Format { byUnicodePattern(dateFormat) }
         val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
         val currentYear = currentLocalDateTime().year
         val yearProvider: ((LocalDateTime) -> Int?) = {
@@ -85,7 +95,6 @@ class ScheduledTransactionsViewModel(
         val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
         data.map {
-            it.currency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
             val rate = rates[it.currency.id]?.rate ?: 1.0
 
             ScheduleUiModel.from(
@@ -105,9 +114,15 @@ class ScheduledTransactionsViewModel(
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    val scheduleGroups = combine(schedules, database.currencyRepo.mainCurrency)
-    { scheduledTransactions, mainCurrency ->
-        mainCurrency.setPreserveDecimals(transactionPrefsAccessor.preserveDecimals)
+    val scheduleGroups = combine(
+        schedules,
+        database.currencyRepo.mainCurrency.flatMapLatest { currency ->
+            transactionPrefsAccessor.preserveDecimalsFlow.map { preserveDecimals ->
+                currency.setPreserveDecimals(preserveDecimals)
+                currency
+            }
+        }
+    ) { scheduledTransactions, mainCurrency ->
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.resetTime()
         val now = Instant.fromEpochMilliseconds(calendar.timeInMillis)
@@ -155,7 +170,7 @@ class ScheduledTransactionsViewModel(
 
     fun hasNoAccounts() = !database.accountDao.hasItems()
 
-    fun needAskScheduleExecution() = preferenceAccessor.scheduledTransactionExecution
+    fun needAskScheduleExecution() = _needAskScheduleExecution
 
     fun execute(transactionId: Uuid) {
         viewModelScope.launch {
@@ -291,5 +306,10 @@ class ScheduledTransactionsViewModel(
                 if (it.tableName == "ScheduledTransaction")
                     _notificationsFlow.emit(1)
             }
+        viewModelScope.launch {
+            confirmationsPreferenceAccessor.scheduledTransactionExecutionFlow.collect {
+                _needAskScheduleExecution = it
+            }
+        }
     }
 }

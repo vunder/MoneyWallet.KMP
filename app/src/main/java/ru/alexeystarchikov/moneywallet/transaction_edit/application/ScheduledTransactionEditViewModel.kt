@@ -190,7 +190,7 @@ class ScheduledTransactionEditViewModel(
             emptyGuid()
 
         database.runInTransaction {
-            if (transactionPreferenceAccessor.autoCorrectAmount) {
+            if (_autoCorrectAmount) {
                 checkAutoCorrectAmount()
             }
 
@@ -410,17 +410,16 @@ class ScheduledTransactionEditViewModel(
         }
     }
 
-    private fun fillFieldsFromScheduledTransaction(
+    private suspend fun fillFieldsFromScheduledTransaction(
         transaction: ScheduledTransaction?,
         duplicate: Boolean
     ) {
         if (accountId.isEmpty()) {
             savedStateHandle["account"] = transaction?.accountId
-                ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
-                    database.accountDao.firstOpenId()
-                        ?: database.accountDao.first()?.id
-                        ?: emptyGuid()
+                ?: appPreferenceAccessor.lastUsedAccountIdFlow.first()?.ifEmpty {
+                    database.accountDao.firstOpenId() ?: database.accountDao.first()?.id
                 }
+                        ?: emptyGuid()
         }
         savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
         savedStateHandle["category"] = transaction?.categoryId
@@ -443,7 +442,7 @@ class ScheduledTransactionEditViewModel(
             val splits = database.scheduledTransactionDao.getSplits(transaction.id)
             val currency = database.currencyDao.getForAccount(transaction.accountId)
                 ?: Currency.UNKNOWN
-            currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
             _splits.update {
                 splits.map {
                     splitDataModelFactory.from(

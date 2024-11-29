@@ -14,10 +14,13 @@ import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.xml.sax.InputSource
+import ru.alexeystarchikov.moneywallet.App
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
@@ -36,77 +39,13 @@ object PreferencesHelper {
     private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
-    const val PRO_VERSION_AVAILABILITY = "has_pro_version"
-    const val PRO_VERSION_LAST_CHECK = "pro_version_last_check"
-    const val APP_THEME = "app_theme"
-    const val USE_DYNAMIC_COLOR = "use_dynamic_color"
-    const val APP_LANGUAGE = "app_language"
-    const val VIEW_GROUPS_OF_ACCOUNTS = "view_groups_of_accounts"
-    const val LAST_USED_ACCOUNT_ID = "last_used_account_id"
-    const val LAST_USED_CATEGORY_ID = "last_used_category_id"
-    const val LAST_USED_TRANSFER_ACCOUNT_ID = "last_used_transfer_account_id"
-    const val LAST_USED_PROJECT_ID = "last_used_project_id"
-    const val FILL_SPLIT_FROM_RECEIPT = "scan_fill_split"
-    const val ACCOUNTS_ORDER = "accounts_order"
-    const val SHOW_CLOSED_ACCOUNTS = "show_closed_accounts"
-    const val USE_LOCATION_BY_DEFAULT = "default_location_usage"
-    const val SHOW_TRANSACTION_TIME = "show_transaction_time"
-    const val RESET_DATABASE_SETTINGS = "clear_database"
-    const val AUTO_FILLING_FIELDS = "auto_filling_fields"
-    const val PRESERVE_DECIMALS = "preserve_decimals"
-    const val APP_EXIT_CONFIRMATION = "app_exit_confirmation"
-    const val SCHEDULE_EXECUTION_CONFIRMATION = "schedule_execution_confirmation"
-    const val TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION =
-        "transaction_changes_cancellation_confirmation"
-    const val DATABASE_AUTO_BACKUP = "auto_backup"
-    const val DATABASE_AUTO_BACKUP_PERIOD = "auto_backup_period"
-    const val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = "auto_backup_auth_provider"
-    const val PASSWORD_PIN_VALUE = "password_pin_value"
-    const val PASSWORD_PROTECTION = "password_protection"
-    const val BIOMETRICS_PROTECTION = "security_biometrics"
-    const val PROTECT_QUICK_INPUT = "protect_quick_input"
-    const val LOCK_IN_BACKGROUND = "lock_in_background"
-    const val EXPORT_DECIMAL_SEPARATOR = "export_decimal_separator"
-    const val EXPORT_GROUP_SEPARATOR = "export_group_separator"
-    const val EXPORT_DATE_FORMAT = "export_date_format"
-    const val EXPORT_FIELDS_ORDER = "export_fields_order"
-    const val TRANSACTION_DATE_FORMAT = "transaction_date_format"
-    const val FNS_LK_LOGIN = "fns_lk_login"
-    const val FNS_LK_PASSWORD = "fns_lk_password"
-    const val TRANSACTION_AUTO_FILL = "transaction_auto_fill"
-    const val TRANSACTION_AUTO_CORRECT_AMOUNT = "auto_correct_amount"
-    const val AUTH_PROVIDER = "auth_provider"
-    const val SYNC_ENABLED = "sync_enabled"
-    const val AUTO_SYNC = "auto_sync"
-    const val AUTO_SYNC_PERIOD = "auto_sync_period"
-    const val AUTO_SYNC_WIFI_ONLY = "auto_sync_wifi_only"
-    const val SYNC_SHOW_RESULTS = "sync_show_results"
-    const val SYNC_SHOW_WITH_RESULTS_ONLY = "sync_show_notifications_with_results_only"
     private const val NEED_RELOAD_KEY = BuildConfig.APPLICATION_ID + "_needReload"
-    const val AUTO_GENERATE_TRANSACTION_NUMBER = "auto_generate_transaction_number"
-    const val AUTORUN_DATABASE_CHECK = "autorun_database_check"
-    const val SHOW_YEARLY_VALUES_ON_DASHBOARD = "yearly_values_on_dashboard"
-    const val YEARLY_VALUES_ON_DASHBOARD_MONTH = "yearly_values_on_dashboard_month"
-    const val BUDGETS_ORDER = "budgets_order"
-    const val APP_EXTENDED_PREFERENCES = "application_extended_preferences"
-    const val ACTIVATE_RECEIVER_SEARCH = "activate_receiver_search"
-    const val ACTIVATE_CATEGORY_SEARCH = "activate_category_search"
-    const val ACTIVATE_PROJECT_SEARCH = "activate_project_search"
-    const val USE_CONTACTS = "use_contacts"
-    const val QRCODE_SCAN_ICON_VISIBLE = "qrcode_scan_icon_visible"
-    const val CRASH_REPORTS_ENABLED = "crash_reports_enabled"
-    const val CRASH_REPORTS_AUTO_SEND = "crash_reports_auto_send"
-    const val ANALYTICS_ENABLED = "analytics_enabled"
-    const val TRANSACTION_OPERATIONS = "transaction_operations"
-    const val TRANSACTION_TEMPLATE_FIELDS = "transaction_template_fields"
-    const val GROUP_TRANSACTIONS = "group_transactions"
 
     // Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
-    const val TRANSACTION_FIELDS_ORDER_CONTAINER = "TransactionFieldsOrder"
 
     @SuppressLint("HardwareIds")
-    fun fillDefaultValues(context: Context, database: MoneyWalletDatabase) {
+    fun fillDefaultValues(context: App, database: MoneyWalletDatabase) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
         if (sharedPreferences.getString("shared_data_device_name", null).isNullOrBlank()) {
             sharedPreferences.edit {
@@ -407,19 +346,19 @@ object PreferencesHelper {
             }
         }
         if (version < 17) {
-            if (sharedPreferences.contains(AUTO_SYNC_PERIOD)) {
-                val value = sharedPreferences.getString(AUTO_SYNC_PERIOD, "0")?.toIntOrNull() ?: 0
+            if (sharedPreferences.contains("auto_sync_period")) {
+                val value = sharedPreferences.getString("auto_sync_period", "0")?.toIntOrNull() ?: 0
                 sharedPreferences.edit {
-                    putInt(AUTO_SYNC_PERIOD, value)
+                    putInt("auto_sync_period", value)
                 }
             }
         }
         if (version < 18) {
             try {
-                sharedPreferences.getBoolean(AUTORUN_DATABASE_CHECK, false)
+                sharedPreferences.getBoolean("autorun_database_check", false)
             } catch (ignore: Throwable) {
                 sharedPreferences.edit {
-                    remove(AUTORUN_DATABASE_CHECK)
+                    remove("autorun_database_check")
                 }
             }
         }
@@ -509,6 +448,7 @@ object PreferencesHelper {
         activity: Activity,
         options: List<Option>,
         database: SupportSQLiteDatabase,
+        preferencesToRestore: List<PreferenceBackupRestore>,
         dashboardStorage: DashboardTotalsStorage
     ) {
         //Removing custom reports
@@ -533,139 +473,12 @@ object PreferencesHelper {
         }
         activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
             .edit { clear() }
-        activity.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
-            .edit { clear() }
         val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
         val editor = preferences.edit()
 //        editor.clear()
         for ((_, name, value) in options) {
             when (name.lowercase(Locale.getDefault())) {
-                APPLICATION_PREFIX + "theme" -> editor.putString(APP_THEME, value)
-                APPLICATION_PREFIX + "usedynamiccolor" -> editor.putBoolean(
-                    USE_DYNAMIC_COLOR,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "currentlanguage" -> if (value != "System") {
-                    editor.putString(APP_LANGUAGE, value)
-                } else {
-                    editor.remove(APP_LANGUAGE)
-                }
-
-                APPLICATION_PREFIX + "lastusedaccountid" -> editor.putUUID(
-                    LAST_USED_ACCOUNT_ID,
-                    value!!.toUUID()
-                )
-
-                APPLICATION_PREFIX + "lastusedcategoryid" -> editor.putUUID(
-                    LAST_USED_CATEGORY_ID,
-                    value!!.toUUID()
-                )
-
-                APPLICATION_PREFIX + "lastusedtransferaccountid" -> editor.putUUID(
-                    "last_used_transfer_account_id",
-                    value!!.toUUID()
-                )
-
-                APPLICATION_PREFIX + "lastusedprojectid" -> editor.putUUID(
-                    LAST_USED_PROJECT_ID,
-                    value!!.toUUID()
-                )
-
-                APPLICATION_PREFIX + "accountsorder" -> {
-                    editor.putString(ACCOUNTS_ORDER, value?.uppercase())
-                }
-
-                APPLICATION_PREFIX + "budgetsorder" -> {
-                    editor.putString(BUDGETS_ORDER, value?.uppercase())
-                }
-
-                APPLICATION_PREFIX + "viewclosedaccount" -> editor.putBoolean(
-                    SHOW_CLOSED_ACCOUNTS,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "activatereceiversearch" -> editor.putBoolean(
-                    ACTIVATE_RECEIVER_SEARCH,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "activatecategorysearch" -> editor.putBoolean(
-                    ACTIVATE_CATEGORY_SEARCH,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "activateprojectsearch" -> editor.putBoolean(
-                    ACTIVATE_PROJECT_SEARCH,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "usecontacts" -> editor.putBoolean(
-                    USE_CONTACTS,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "qrcodescanvisible" -> editor.putBoolean(
-                    QRCODE_SCAN_ICON_VISIBLE,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "defaultlocationusage" -> editor.putBoolean(
-                    USE_LOCATION_BY_DEFAULT,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
                 "customreports" -> restoreCustomReports(activity, value!!, options, database)
-                APPLICATION_PREFIX + "viewgroupsofaccounts" -> editor.putBoolean(
-                    VIEW_GROUPS_OF_ACCOUNTS,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "fillsplitfromreceipt" -> editor.putBoolean(
-                    FILL_SPLIT_FROM_RECEIPT,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "fnslklogin" -> editor.putString(FNS_LK_LOGIN, value)
-                APPLICATION_PREFIX + "fnslkpassword" -> editor.putString(FNS_LK_PASSWORD, value)
-                APPLICATION_PREFIX + "crashesenabled" -> editor.putBoolean(
-                    CRASH_REPORTS_ENABLED,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "crashesautosend" -> editor.putBoolean(
-                    CRASH_REPORTS_AUTO_SEND,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "analyticsenabled" -> editor.putBoolean(
-                    ANALYTICS_ENABLED,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "showtransactiontime" -> editor.putBoolean(
-                    SHOW_TRANSACTION_TIME,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                "container_transactiobeditfieldsorder" -> restoreTransactionFieldsOrder(
-                    activity,
-                    value!!
-                )
-
-                APPLICATION_PREFIX + "resetdatabasesettings" -> editor.putString(
-                    RESET_DATABASE_SETTINGS,
-                    value
-                )
-
-                APPLICATION_PREFIX + "autofillingfields" -> if (!value.isNullOrBlank()) {
-                    val ids = value
-                        .split("&".toRegex())
-                        .map { it.split("=".toRegex()) }
-                        .filter { it.size > 1 && it.last() == "True" }
-                        .map { it.first() }
-                    editor.putString(AUTO_FILLING_FIELDS, ids.joinToString(","))
-                }
 
                 APPLICATION_PREFIX + "containers" -> restoreDefaultReports(
                     activity,
@@ -674,102 +487,15 @@ object PreferencesHelper {
                     database
                 )
 
-                APPLICATION_PREFIX + "preservedecimals" -> editor.putBoolean(
-                    PRESERVE_DECIMALS,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "appexitconfirmation" -> editor.putBoolean(
-                    APP_EXIT_CONFIRMATION,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "scheduleexecuteconfirmation" -> editor.putBoolean(
-                    SCHEDULE_EXECUTION_CONFIRMATION,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "transactionchangescancellationconfirmation" -> editor.putBoolean(
-                    TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "transactiondateformat" -> editor.putString(
-                    TRANSACTION_DATE_FORMAT,
-                    value
-                )
-
-                APPLICATION_PREFIX + "passwordprotection" -> editor.putBoolean(
-                    PASSWORD_PROTECTION,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "protectquickinput" -> editor.putBoolean(
-                    PROTECT_QUICK_INPUT,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "lockinbackground" -> editor.putBoolean(
-                    LOCK_IN_BACKGROUND,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "biometricsprotection" -> editor.putBoolean(
-                    BIOMETRICS_PROTECTION,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "exportdecimalseparator" -> editor.putString(
-                    EXPORT_DECIMAL_SEPARATOR,
-                    value
-                )
-
-                APPLICATION_PREFIX + "exportgroupseparator" -> editor.putString(
-                    EXPORT_GROUP_SEPARATOR,
-                    value
-                )
-
-                APPLICATION_PREFIX + "exportdateformat" -> editor.putString(
-                    EXPORT_DATE_FORMAT,
-                    value
-                )
-
-                APPLICATION_PREFIX + "fieldsorder" -> editor.putString(EXPORT_FIELDS_ORDER, value)
                 PREFS_VERSION -> editor.putInt(PREFS_VERSION, value!!.toInt())
-                APPLICATION_PREFIX + "autogeneratetransactionnumber" -> editor.putBoolean(
-                    AUTO_GENERATE_TRANSACTION_NUMBER,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "autorundatabasecheck" -> editor.putBoolean(
-                    AUTORUN_DATABASE_CHECK,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "yearlyvaluesondashboard" -> editor.putBoolean(
-                    SHOW_YEARLY_VALUES_ON_DASHBOARD,
-                    java.lang.Boolean.parseBoolean(value)
-                )
-
-                APPLICATION_PREFIX + "transaction_operations" -> editor.putInt(
-                    TRANSACTION_OPERATIONS,
-                    value!!.toInt()
-                )
-
-                APPLICATION_PREFIX + "transaction_template_fields" -> editor.putInt(
-                    TRANSACTION_TEMPLATE_FIELDS,
-                    value!!.toInt()
-                )
-
-                APPLICATION_PREFIX + "group_transactions" -> editor.putBoolean(
-                    GROUP_TRANSACTIONS,
-                    java.lang.Boolean.parseBoolean(value)
-                )
             }
         }
         editor.apply()
-        //Removing review data
         CoroutineScope(Dispatchers.IO).launch {
+            for (p in preferencesToRestore) {
+                p.restore(options)
+            }
+            // Removing review data
             dashboardStorage.reset()
         }
     }
@@ -1006,63 +732,6 @@ object PreferencesHelper {
         editor.apply()
     }
 
-    private fun restoreTransactionFieldsOrder(activity: Activity, xmlString: String) {
-        val factory = DocumentBuilderFactory.newInstance()
-        try {
-            val builder = factory.newDocumentBuilder()
-            val dom = builder.parse(InputSource(StringReader(xmlString)))
-            val root = dom.documentElement
-            val valueNodes = root.getElementsByTagName("ContainerValue")
-            val prefs = activity.getSharedPreferences(
-                TRANSACTION_FIELDS_ORDER_CONTAINER,
-                Context.MODE_PRIVATE
-            )
-            val prefsEditor = prefs.edit()
-            prefsEditor.clear()
-            for (i in 0 until valueNodes.length) {
-                val valueNode = valueNodes.item(i)
-                val subNodes = valueNode.childNodes
-                var fieldName: String? = ""
-                var fieldPosition = -1
-                for (j in 0 until subNodes.length) {
-                    val childNode = subNodes.item(j)
-                    val value = childNode.textContent
-                    when (childNode.nodeName) {
-                        "Name" -> fieldName = value
-                        "Value" -> fieldPosition = extractIntFromXml(value)
-                    }
-                }
-                if (!fieldName.isNullOrBlank() && fieldPosition >= 0) {
-                    prefsEditor.putInt(fieldName, fieldPosition)
-                }
-            }
-            prefsEditor.apply()
-        } catch (e: Exception) {
-            val properties = hashMapOf(
-                "Source" to "PreferencesHelper.restoreTransactionFieldsOrder",
-                "xmlString" to xmlString
-            )
-            CrashesHelper.logError(e, properties, null)
-        }
-    }
-
-    private fun extractIntFromXml(xmlString: String): Int {
-        val factory = DocumentBuilderFactory.newInstance()
-        return try {
-            val builder = factory.newDocumentBuilder()
-            val dom = builder.parse(InputSource(StringReader(xmlString)))
-            val root = dom.documentElement
-            root.textContent.toInt()
-        } catch (e: Exception) {
-            val properties = hashMapOf(
-                "Source" to "PreferencesHelper.extractIntFromXml",
-                "xmlString" to xmlString
-            )
-            CrashesHelper.logError(e, properties, null)
-            -1
-        }
-    }
-
     private fun restoreDefaultReports(
         activity: Activity,
         containers: String?,
@@ -1122,108 +791,19 @@ object PreferencesHelper {
         }
     }
 
-    private fun getTransactionDateFormat(preferences: SharedPreferences): String {
-        return preferences.getString(TRANSACTION_DATE_FORMAT, "dd/MM")!!.replace("/", ".")
-    }
-
-    private fun setUUID(preferences: SharedPreferences, option: String, uuid: Uuid?) {
-        preferences.edit {
-            if (uuid == null || uuid.isEmpty())
-                remove(option)
-            else
-                putUUID(option, uuid)
+    fun backupValues(
+        context: Context,
+        preferencesToBackup: List<PreferenceBackupRestore>,
+        dao: OptionDao
+    ) {
+        runBlocking {
+            dao.clean()
+            for (p in preferencesToBackup) {
+                p.backup().forEach { dao.add(it) }
+            }
         }
-    }
 
-    fun check(context: Context, database: MoneyWalletDatabase) {
         val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        if (preferences.contains(LAST_USED_ACCOUNT_ID) && preferences.all[LAST_USED_ACCOUNT_ID] !is String) {
-            val uuid =
-                database.idReferenceDao.get("Account", preferences.getInt(LAST_USED_ACCOUNT_ID, -1))
-            setUUID(preferences, LAST_USED_ACCOUNT_ID, uuid)
-        }
-        if (preferences.contains(LAST_USED_CATEGORY_ID) && preferences.all["last_used_category_id"] !is String) {
-            val uuid = database.idReferenceDao.get(
-                "Category",
-                preferences.getInt(LAST_USED_CATEGORY_ID, -1)
-            )
-            setUUID(preferences, LAST_USED_CATEGORY_ID, uuid)
-        }
-        if (preferences.contains("last_used_transfer_account_id") && preferences.all["last_used_transfer_account_id"] !is String) {
-            val uuid = database.idReferenceDao.get(
-                "Account",
-                preferences.getInt("last_used_transfer_account_id", -1)
-            )
-            setUUID(preferences, "last_used_transfer_account_id", uuid)
-        }
-        if (preferences.contains(LAST_USED_PROJECT_ID) && preferences.all[LAST_USED_PROJECT_ID] !is String) {
-            val uuid = database.idReferenceDao.get(
-                "Project",
-                preferences.getInt(LAST_USED_PROJECT_ID, -1)
-            )
-            setUUID(preferences, LAST_USED_PROJECT_ID, uuid)
-        }
-    }
-
-    fun backupValues(context: Context, dao: OptionDao) {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        updateOrRemoveOptionsValue(PREFS_VERSION, PREFS_VERSION, 0, preferences, dao)
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "viewgroupsofaccounts",
-            VIEW_GROUPS_OF_ACCOUNTS,
-            false,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "theme",
-            APP_THEME,
-            "System",
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "usedynamiccolor",
-            USE_DYNAMIC_COLOR,
-            false,
-            preferences,
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "transactionautofill",
-            preferences.getBoolean(TRANSACTION_AUTO_FILL, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "autocorrectamount",
-            preferences.getBoolean(TRANSACTION_AUTO_CORRECT_AMOUNT, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "preservedecimals",
-            preferences.getBoolean(PRESERVE_DECIMALS, false),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "appexitconfirmation",
-            preferences.getBoolean(APP_EXIT_CONFIRMATION, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "scheduleexecuteconfirmation",
-            preferences.getBoolean(SCHEDULE_EXECUTION_CONFIRMATION, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "transactionchangescancellationconfirmation",
-            preferences.getBoolean(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "transactiondateformat",
-            getTransactionDateFormat(preferences),
-            dao
-        )
         //        updateOptionsValue(APPLICATION_PREFIX + "automaticallybackupdatabase", preferences.getBoolean(DATABASE_AUTO_BACKUP, false), dao);
 //        if (preferences.contains(DATABASE_AUTO_BACKUP_PERIOD)) {
 //            String value = preferences.getString(DATABASE_AUTO_BACKUP_PERIOD, "");
@@ -1246,335 +826,12 @@ object PreferencesHelper {
 //        } else {
 //            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
 //        }
-        updateOptionsValue(
-            APPLICATION_PREFIX + "passwordprotection",
-            preferences.getBoolean(PASSWORD_PROTECTION, false),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "biometricsprotection",
-            preferences.getBoolean(BIOMETRICS_PROTECTION, false),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "protectquickinput",
-            preferences.getBoolean(PROTECT_QUICK_INPUT, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "lockinbackground",
-            preferences.getBoolean(LOCK_IN_BACKGROUND, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "viewclosedaccount",
-            preferences.getBoolean(SHOW_CLOSED_ACCOUNTS, false),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "activatereceiversearch",
-            preferences.getBoolean(ACTIVATE_RECEIVER_SEARCH, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "activatecategorysearch",
-            preferences.getBoolean(ACTIVATE_CATEGORY_SEARCH, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "activateprojectsearch",
-            preferences.getBoolean(ACTIVATE_PROJECT_SEARCH, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "usecontacts",
-            preferences.getBoolean(USE_CONTACTS, true),
-            dao
-        )
-        updateOptionsValue(
-            APPLICATION_PREFIX + "qrcodescanvisible",
-            preferences.getBoolean(QRCODE_SCAN_ICON_VISIBLE, true),
-            dao
-        )
-        updateOrRemoveUUIDOptionsValue(
-            APPLICATION_PREFIX + "lastusedaccountid",
-            LAST_USED_ACCOUNT_ID,
-            preferences,
-            dao
-        )
-        updateOrRemoveUUIDOptionsValue(
-            APPLICATION_PREFIX + "lastusedcategoryid",
-            LAST_USED_CATEGORY_ID,
-            preferences,
-            dao
-        )
-        updateOrRemoveUUIDOptionsValue(
-            APPLICATION_PREFIX + "lastusedtransferaccountid",
-            "last_used_transfer_account_id",
-            preferences,
-            dao
-        )
-        updateOrRemoveUUIDOptionsValue(
-            APPLICATION_PREFIX + "lastusedprojectid",
-            LAST_USED_PROJECT_ID,
-            preferences,
-            dao
-        )
 
-        //Export options
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "exportdecimalseparator",
-            EXPORT_DECIMAL_SEPARATOR,
-            null,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "exportgroupseparator",
-            EXPORT_GROUP_SEPARATOR,
-            null,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "exportdateformat",
-            EXPORT_DATE_FORMAT,
-            null,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "fieldsorder",
-            EXPORT_FIELDS_ORDER,
-            null,
-            preferences,
-            dao
-        )
-
-        //AppCenter
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "crashesenabled",
-            CRASH_REPORTS_ENABLED,
-            true,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "crashesautosend",
-            CRASH_REPORTS_AUTO_SEND,
-            false,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "analyticsenabled",
-            ANALYTICS_ENABLED,
-            true,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "fillsplitfromreceipt",
-            FILL_SPLIT_FROM_RECEIPT,
-            false,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "fnslklogin",
-            FNS_LK_LOGIN,
-            "",
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "fnslkpassword",
-            FNS_LK_PASSWORD,
-            "",
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "showtransactiontime",
-            SHOW_TRANSACTION_TIME,
-            false,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "resetdatabasesettings",
-            RESET_DATABASE_SETTINGS,
-            "",
-            preferences,
-            dao
-        )
-        if (preferences.contains(AUTO_FILLING_FIELDS)) {
-            updateOptionsValue(
-                APPLICATION_PREFIX + "autofillingfields",
-                preferences.getString(AUTO_FILLING_FIELDS, "")!!.split(",".toRegex())
-                    .joinToString("&") { "$it=True" },
-                dao
-            )
-        } else
-            removeOptionsValue(APPLICATION_PREFIX + "autofillingfields", dao)
-        val language = preferences.getString(APP_LANGUAGE, null)
-        if (!language.isNullOrBlank() && language != "System") {
-            updateOptionsValue(APPLICATION_PREFIX + "currentlanguage", language, dao)
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "currentlanguage", dao)
-        }
-        //Accounts order
-        val order = preferences.getString(ACCOUNTS_ORDER, "")
-        if (!order.isNullOrBlank()) {
-            updateOptionsValue(APPLICATION_PREFIX + "accountsorder", order, dao)
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "accountsorder", dao)
-        }
-        //Budgets order
-        val budgetsOrder = preferences.getString(BUDGETS_ORDER, "")
-        if (!budgetsOrder.isNullOrBlank()) {
-            updateOptionsValue(APPLICATION_PREFIX + "budgetsorder", budgetsOrder, dao)
-        } else {
-            removeOptionsValue(APPLICATION_PREFIX + "budgetsorder", dao)
-        }
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "autogeneratetransactionnumber",
-            AUTO_GENERATE_TRANSACTION_NUMBER,
-            false,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "autorundatabasecheck",
-            AUTORUN_DATABASE_CHECK,
-            true,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "yearlyvaluesondashboard",
-            SHOW_YEARLY_VALUES_ON_DASHBOARD,
-            true,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "transaction_operations",
-            TRANSACTION_OPERATIONS,
-            0,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "transaction_template_fields",
-            TRANSACTION_TEMPLATE_FIELDS,
-            0,
-            preferences,
-            dao
-        )
-        updateOrRemoveOptionsValue(
-            APPLICATION_PREFIX + "group_transactions",
-            GROUP_TRANSACTIONS,
-            false,
-            preferences,
-            dao
-        )
         //Reports
         backupStandardReportSettings(context, dao)
         backupCustomReportSettings(context, dao)
-        //Transaction fields order
-        backupTransactionFieldsOrder(context, dao)
         //Containers
         backupContainers(context, dao)
-    }
-
-    private fun updateOrRemoveOptionsValue(
-        externalName: String,
-        internalName: String,
-        defaultValue: String?,
-        preferences: SharedPreferences,
-        dao: OptionDao
-    ) {
-        if (preferences.contains(internalName)) {
-            updateOptionsValue(externalName, preferences.getString(internalName, defaultValue), dao)
-        } else {
-            removeOptionsValue(externalName, dao)
-        }
-    }
-
-    private fun updateOrRemoveUUIDOptionsValue(
-        externalName: String,
-        internalName: String,
-        preferences: SharedPreferences,
-        dao: OptionDao
-    ) {
-        if (preferences.contains(internalName)) {
-            updateOptionsValue(
-                externalName,
-                preferences.getUUID(internalName).asString(),
-                dao
-            )
-        } else {
-            removeOptionsValue(externalName, dao)
-        }
-    }
-
-    private fun updateOrRemoveOptionsValue(
-        externalName: String,
-        internalName: String,
-        defaultValue: Int,
-        preferences: SharedPreferences,
-        dao: OptionDao
-    ) {
-        if (preferences.contains(internalName)) {
-            updateOptionsValue(
-                externalName,
-                preferences.getInt(internalName, defaultValue).toString(),
-                dao
-            )
-        } else {
-            removeOptionsValue(externalName, dao)
-        }
-    }
-
-    private fun updateOrRemoveOptionsValue(
-        externalName: String,
-        internalName: String,
-        defaultValue: Boolean,
-        preferences: SharedPreferences,
-        dao: OptionDao
-    ) {
-        if (preferences.contains(internalName)) {
-            updateOptionsValue(
-                externalName,
-                java.lang.Boolean.toString(preferences.getBoolean(internalName, defaultValue)),
-                dao
-            )
-        } else {
-            removeOptionsValue(externalName, dao)
-        }
-    }
-
-    private fun updateOptionsValue(name: String, value: Boolean, dao: OptionDao) {
-        updateOptionsValue(name, java.lang.Boolean.toString(value), dao)
-    }
-
-    private fun updateOptionsValue(name: String, value: String?, dao: OptionDao) {
-        var option = dao.find(name)
-        if (option == null) {
-            option = Option(name, value)
-            dao.add(option)
-        } else {
-            option.value = value
-            dao.update(option)
-        }
-    }
-
-    private fun removeOptionsValue(name: String, dao: OptionDao) {
-        val entity = dao.find(name)
-        if (entity != null) {
-            dao.remove(entity)
-        }
     }
 
     private fun backupStandardReportSettings(context: Context, dao: OptionDao) {
@@ -1899,45 +1156,7 @@ object PreferencesHelper {
         }
     }
 
-    private fun backupTransactionFieldsOrder(context: Context, dao: OptionDao) {
-        val preferences =
-            context.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
-        var fieldsOrder = dao.find("container_transactiobeditfieldsorder")
-        val all = preferences.all
-        val count = all.size
-        if (count > 0) {
-            if (fieldsOrder == null) {
-                fieldsOrder = Option()
-                fieldsOrder.name = "container_transactiobeditfieldsorder"
-            }
-            //
-            val builder = StringBuilder(
-                "<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
-                        "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">"
-            )
-            for (fieldName in all.keys) {
-                fillContainer(
-                    builder,
-                    fieldName,
-                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                            "&lt;int&gt;" + preferences.getInt(fieldName, 0) + "&lt;/int&gt;",
-                    "System.Int32"
-                )
-            }
-            builder.append("</ArrayOfContainerValue>")
-            //
-            fieldsOrder.value = builder.toString()
-            if (fieldsOrder.id.isEmpty()) {
-                dao.add(fieldsOrder)
-            } else {
-                dao.update(fieldsOrder)
-            }
-        } else if (fieldsOrder != null) {
-            dao.remove(fieldsOrder)
-        }
-    }
-
-    private fun fillContainer(builder: StringBuilder, name: String, value: String, type: String) {
+    fun fillContainer(builder: StringBuilder, name: String, value: String, type: String) {
         builder.appendLine("<ContainerValue>")
             .appendLine(tagValue("Name", name))
             .appendLine(tagValue("Value", value))
@@ -1965,9 +1184,7 @@ object PreferencesHelper {
         var option = dao.find("containers")
 
         //Transaction fields order
-        val fieldsOrderPrefs =
-            context.getSharedPreferences(TRANSACTION_FIELDS_ORDER_CONTAINER, Context.MODE_PRIVATE)
-        if (fieldsOrderPrefs.all.isNotEmpty()) {
+        if (dao.find("container_transactiobeditfieldsorder") != null) {
             containers.add("TransactiobEditFieldsOrder")
         }
         //Standard reports

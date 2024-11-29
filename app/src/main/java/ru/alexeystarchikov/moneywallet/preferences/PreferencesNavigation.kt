@@ -58,7 +58,8 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
     navigation(route = PrefsScreen.Root.route, startDestination = PrefsScreen.ListScreen.route) {
         composable(route = PrefsScreen.ListScreen.route) { backStackEntry ->
-            val viewModel = koinViewModel<PreferencesViewModel>(viewModelStoreOwner = backStackEntry)
+            val viewModel =
+                koinViewModel<PreferencesViewModel>(viewModelStoreOwner = backStackEntry)
             val syncViewModel = koinViewModel<SynchronizationPreferencesViewModel>()
 
             PreferenceScaffold(
@@ -124,13 +125,17 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     }
                 }
             val securityPreferencesViewModel =
-                koinViewModel<SecurityPreferencesViewModel>(viewModelStoreOwner = securityScreenEntry ?: backStackEntry)
+                koinViewModel<SecurityPreferencesViewModel>(
+                    viewModelStoreOwner = securityScreenEntry ?: backStackEntry
+                )
 
             val mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: "")
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_security),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
+                val useBiometric = securityPreferencesViewModel.useBiometric.collectAsState(false)
+
                 PinEnterScreen(
                     modifier = Modifier.padding(innerPaddings),
                     mode = mode,
@@ -156,7 +161,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                         }
                         navController.popBackStack()
                     },
-                    useBiometrics = securityPreferencesViewModel.useBiometricValue
+                    useBiometrics = useBiometric.value
                 )
             }
         }
@@ -195,7 +200,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         }
 
         composable(route = PrefsScreen.ShortcutsScreen.route) { backStackEntry ->
-            val shortcutsViewmodel = koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = backStackEntry)
+            val shortcutsViewmodel =
+                koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = backStackEntry)
             PreferenceScaffold(
                 title = stringResource(id = R.string.prefs_shortcuts),
                 onGoBack = { navController.navigateUp() }
@@ -222,7 +228,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             })
         ) { backStackEntry ->
             val shortcutId = backStackEntry.arguments?.getString("shortcutId")
-            val shortcutEditViewModel: ShortcutEditViewModel = koinViewModel(viewModelStoreOwner = backStackEntry)
+            val shortcutEditViewModel: ShortcutEditViewModel =
+                koinViewModel(viewModelStoreOwner = backStackEntry)
             shortcutEditViewModel.setShortcutId(shortcutId)
             val shortcutsViewmodel =
                 koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
@@ -326,6 +333,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val selectedId =
                 remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
             val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
+            val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
+
             ReceiverSelectDialogContent(
                 receivers = receivers.toImmutableList(),
                 scrollToItem = selectedId,
@@ -334,7 +343,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     shortcutEditViewModel.setReceiverId(receiver.id)
                     navController.popBackStack()
                 },
-                isSearchActive = receiversViewModel.activateReceiverSearch
+                isSearchActive = activateReceiverSearch
             )
         }
 
@@ -375,6 +384,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val selectedId =
                 remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
             val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
+            val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
+
             ProjectSelectDialogContent(
                 projects = projects.toImmutableList(),
                 scrollToItem = selectedId,
@@ -383,7 +394,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     shortcutEditViewModel.setProjectId(project.id)
                     navController.popBackStack()
                 },
-                isSearchActive = projectsViewModel.activateProjectSearch
+                isSearchActive = activateProjectSearch
             )
         }
 

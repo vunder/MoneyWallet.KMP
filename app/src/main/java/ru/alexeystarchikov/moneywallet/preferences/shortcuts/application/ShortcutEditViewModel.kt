@@ -12,11 +12,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -39,7 +41,12 @@ class ShortcutEditViewModel(
 ) : ViewModel() {
     //    private val categoryId = savedStateHandle.getStateFlow<Uuid?>("categoryId", null)
     private val accountId = savedStateHandle.getStateFlow<Uuid?>("accountId", null)
-        .map { it ?: preferenceAccessor.lastUsedAccountId }
+        .flatMapLatest {
+            if (it != null)
+                flowOf(it)
+            else
+                preferenceAccessor.lastUsedAccountIdFlow
+        }
     private val categoryIdOrAccountId =
         savedStateHandle.getStateFlow("categoryOrAccount", "category")
     private val _tags = savedStateHandle.getStateFlow<List<String>>("tags", emptyList())
@@ -74,19 +81,19 @@ class ShortcutEditViewModel(
         }
     val account = accountId
         .flatMapLatest { id ->
-            database.accountDao.getLive(id)
-                .map {
-                    it?.let {
-                        if (savedStateHandle.get<Uuid>("accountId")?.isNotEmpty() != true)
-                            savedStateHandle["accountId"] = it.id
-                        it
-                    } ?: database.accountDao.first()?.let { item ->
-                        savedStateHandle["accountId"] = item.id
-                        item
-                    }
+            if (id != null)
+                database.accountDao.getLive(id).onEach {
+                    if (savedStateHandle.get<Uuid>("accountId")?.isNotEmpty() != true && it != null)
+                        savedStateHandle["accountId"] = it.id
                 }
+            else
+                flowOf(database.accountDao.first()?.let {
+                    savedStateHandle["accountId"] = it.id
+                    it
+                })
         }
         .filterNotNull()
+        .distinctUntilChangedBy { it.id }
         .flatMapLatest { account ->
             database.currencyRepo.byId(account.currencyId).filterNotNull().map { account to it }
         }
@@ -199,5 +206,5 @@ class ShortcutEditViewModel(
 
     fun setCanReadContacts(value: Boolean) = savedStateHandle.set("can-read-contacts", value)
 
-    val useContacts = transactionPreferenceAccessor.useContacts
+    val useContacts = transactionPreferenceAccessor.useContactsFlow
 }

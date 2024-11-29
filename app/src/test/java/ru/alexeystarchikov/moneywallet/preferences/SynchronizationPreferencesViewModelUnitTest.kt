@@ -10,7 +10,7 @@ import org.junit.Rule
 import org.junit.jupiter.api.BeforeEach
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SynchronizationWorkerConfigurator
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -19,13 +19,13 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SynchronizationPreferencesViewModelUnitTest {
-    lateinit var prefsAccessor: PreferenceAccessor
-    lateinit var appPrefsAccessor: ApplicationPreferenceAccessor
-    lateinit var wdb: WorkDatabase
-    lateinit var authWrapper: AuthLayerWrapper
-    lateinit var licenseService: LicenseService
-    lateinit var purchaseService: PurchaseService
-    lateinit var sut: SynchronizationPreferencesViewModel
+    private lateinit var appPrefsAccessor: ApplicationPreferenceAccessor
+    private lateinit var syncPrefsAccessor: SynchronizationPreferenceAccessor
+    private lateinit var wdb: WorkDatabase
+    private lateinit var authWrapper: AuthLayerWrapper
+    private lateinit var licenseService: LicenseService
+    private lateinit var purchaseService: PurchaseService
+    private lateinit var sut: SynchronizationPreferencesViewModel
 
     @get:Rule
     var rule = InstantTaskExecutorRule()
@@ -39,16 +39,16 @@ class SynchronizationPreferencesViewModelUnitTest {
 
     @BeforeEach
     fun setup() {
-        prefsAccessor = mockk<PreferenceAccessor>()
         appPrefsAccessor = mockk<ApplicationPreferenceAccessor>()
+        syncPrefsAccessor = mockk<SynchronizationPreferenceAccessor>()
         wdb = mockk<WorkDatabase>()
         authWrapper = mockk<AuthLayerWrapper>()
         licenseService = mockk<LicenseService>()
         purchaseService = mockk<PurchaseService>()
 
         sut = SynchronizationPreferencesViewModel(
-            prefsAccessor,
             appPrefsAccessor,
+            syncPrefsAccessor,
             wdb,
             authWrapper,
             licenseService,

@@ -51,7 +51,9 @@ class LoanCalculatorViewModelUnitTest {
         }
         val databaseMock = MoneyWalletDatabase(internalMock)
 
-        preferenceAccessor = mockk<TransactionPreferenceAccessor>()
+        preferenceAccessor = mockk<TransactionPreferenceAccessor> {
+            every { preserveDecimalsFlow } returns flowOf(false)
+        }
 
         viewModel = LoanCalculatorViewModel(databaseMock, preferenceAccessor)
     }

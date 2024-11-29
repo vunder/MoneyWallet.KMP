@@ -13,12 +13,15 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -30,7 +33,8 @@ import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapHelper
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
@@ -47,11 +51,12 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-@OptIn(SavedStateHandleSaveableApi::class)
+@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
 class ExportToDataViewModel(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: PreferenceAccessor,
-    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    private val exportPreferenceAccessor: DataExportPreferenceAccessor,
+    appPreferenceAccessor: ApplicationPreferenceAccessor,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     savedStateHandle: SavedStateHandle,
     private val accountModelFactory: AccountUiModelFactory
 ) : ViewModel() {
@@ -66,15 +71,21 @@ class ExportToDataViewModel(
 
     val accounts = combine(
         database.accountRepo.allWithBalance,
-        database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }
-    ) { accounts, currencies ->
-        val showClosedAccounts = appPreferenceAccessor.showClosedAccounts
-        val preserveDecimals = appPreferenceAccessor.preserveDecimals
+        transactionPreferenceAccessor.preserveDecimalsFlow
+            .flatMapLatest { preserveDecimals ->
+                database.currencyRepo.observeAll
+                    .map { list ->
+                        list
+                            .onEach { it.setPreserveDecimals(preserveDecimals) }
+                            .associateBy { it.id }
+                    }
+            },
+        appPreferenceAccessor.showClosedAccountsFlow
+    ) { accounts, currencies, showClosedAccounts ->
         accounts
             .filter { showClosedAccounts || it.isOpen }
             .map {
                 val currency = currencies[it.currencyId] ?: Currency.UNKNOWN
-                currency.setPreserveDecimals(preserveDecimals)
                 accountModelFactory.create(it, currency)
             }
             .toImmutableList()
@@ -112,34 +123,35 @@ class ExportToDataViewModel(
         mutableStateOf(initial)
     }
 
-    var dateFormat: String
-        get() = preferenceAccessor.exportDateFormat
-        set(value) {
-            if (value != preferenceAccessor.exportDateFormat)
-                preferenceAccessor.exportDateFormat = value
+    val dateFormat = exportPreferenceAccessor.exportDateFormatFlow
 
-        }
-    var decimalSeparator: String
-        get() = preferenceAccessor.exportDecimalSeparator
-        set(value) {
-            if (value != preferenceAccessor.exportDecimalSeparator)
-                preferenceAccessor.exportDecimalSeparator = value
-        }
-    var groupSeparator: String
-        get() = preferenceAccessor.exportGroupSeparator
-        set(value) {
-            if (value != preferenceAccessor.exportGroupSeparator)
-                preferenceAccessor.exportGroupSeparator = value
-        }
+    fun setDateFormat(value: String) = viewModelScope.launch {
+        exportPreferenceAccessor.setExportDateFormat(value)
+    }
 
-    var fieldsOrder: List<Pair<ExportField, Boolean>>
-        get() {
-            val order = preferenceAccessor.exportFieldsOrder
-            return if (!order.isNullOrBlank()) {
+    val decimalSeparator = exportPreferenceAccessor.exportDecimalSeparatorFlow
+
+    fun setDecimalSeparator(value: String) = viewModelScope.launch {
+        exportPreferenceAccessor.setExportDecimalSeparator(value)
+    }
+
+    val groupSeparator = exportPreferenceAccessor.exportGroupSeparatorFlow
+
+    fun setGroupSeparator(value: String) = viewModelScope.launch {
+        exportPreferenceAccessor.setExportGroupSeparator(value)
+    }
+
+    val fieldsOrder = exportPreferenceAccessor.exportFieldsOrderFlow
+        .map { order ->
+            if (!order.isNullOrBlank()) {
                 val stringMap = MapHelper.unpack(order)
                 val list = mutableListOf<Pair<ExportField, Boolean>>()
                 for (key in stringMap.keys) {
-                    list.add(ExportField.valueOf(key) to java.lang.Boolean.parseBoolean(stringMap[key]))
+                    list.add(
+                        ExportField.valueOf(key) to java.lang.Boolean.parseBoolean(
+                            stringMap[key]
+                        )
+                    )
                 }
                 for (f in ExportField.entries) {
                     if (!list.any { it.first == f })
@@ -150,10 +162,10 @@ class ExportToDataViewModel(
                 ExportField.entries.map { it to true }
             }
         }
-        set(value) {
-            preferenceAccessor.exportFieldsOrder =
-                value.joinToString("&") { it.first.toString() + "=" + it.second.toString() }
-        }
+
+    fun setFieldsOrder(value: List<Pair<ExportField, Boolean>>) = viewModelScope.launch {
+        exportPreferenceAccessor.setExportFieldsOrder(value.joinToString("&") { it.first.toString() + "=" + it.second.toString() })
+    }
 
     val dataExportState = _dataExportStateFlow.asStateFlow()
 
@@ -201,12 +213,12 @@ class ExportToDataViewModel(
 
             try {
                 val map = LinkedHashMap<ExportField, Boolean>()
-                fieldsOrder.forEach { map[it.first] = it.second }
+                fieldsOrder.first().forEach { map[it.first] = it.second }
                 val exporter = CsvDataExporter(
                     map,
-                    preferenceAccessor.exportDateFormat,
-                    preferenceAccessor.exportDecimalSeparator,
-                    preferenceAccessor.exportGroupSeparator,
+                    exportPreferenceAccessor.exportDateFormatFlow.first(),
+                    exportPreferenceAccessor.exportDecimalSeparatorFlow.first(),
+                    exportPreferenceAccessor.exportGroupSeparatorFlow.first(),
                     database
                 )
                 FileOutputStream(File(exportFolder, filename)).use { outputStream ->
@@ -249,10 +261,7 @@ class ExportToDataViewModel(
                     "AllAccounts" to java.lang.Boolean.toString(allAccounts),
                     "startDate" to startDate.toString(),
                     "endDate" to endDate.toString(),
-                    "Filename" to filename,
-                    "ExportDateFormat" to preferenceAccessor.exportDateFormat,
-                    "ExportDecimalSeparator" to preferenceAccessor.exportDecimalSeparator,
-                    "ExportGroupSeparator" to preferenceAccessor.exportGroupSeparator
+                    "Filename" to filename
                 )
                 CrashesHelper.logError(e, properties)
 
@@ -310,7 +319,7 @@ class ExportToDataViewModel(
 
             try {
                 val map = LinkedHashMap<ExportField, Boolean>()
-                fieldsOrder.forEach { map[it.first] = it.second }
+                fieldsOrder.first().forEach { map[it.first] = it.second }
                 val exporter = ExcelDataExporter(
                     map,
                     database

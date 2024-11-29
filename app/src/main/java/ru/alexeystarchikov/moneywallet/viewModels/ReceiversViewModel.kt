@@ -29,7 +29,7 @@ import kotlin.math.sqrt
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReceiversViewModel(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor,
+    preferenceAccessor: TransactionPreferenceAccessor,
     private val locationObserver: LocationObserver
 ) : ViewModel() {
     private val query = MutableStateFlow("")
@@ -115,8 +115,8 @@ class ReceiversViewModel(
         GlobalBus.post(DataChangeNotification("Receiver", receiver))
     }
 
-    val activateReceiverSearch
-        get() = preferenceAccessor.activateReceiverSearch
+    val activateReceiverSearch = preferenceAccessor.activateReceiverSearchFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     fun setUseLocation(value: Boolean) = _useLocation.update { value }
 

@@ -27,7 +27,7 @@ class NetWorthReportCalculator(
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.Year
 
-    override fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
+    override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
             return ReportCalculationResult()
 

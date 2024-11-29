@@ -117,7 +117,7 @@ open class TransactionEditViewModel(
     /**
      * Location
      */
-    val useLocationByDefault get() = transactionPreferenceAccessor.useLocationByDefault
+    val useLocationByDefault = transactionPreferenceAccessor.useLocationByDefaultFlow
     val useLocation = _useLocation
     val canChangeUseLocation =
         combine(editMode, _canTrackLocation) { edit, track -> !edit && track }
@@ -242,7 +242,7 @@ open class TransactionEditViewModel(
             else
                 null
             val oldTransactionNotification = ModelFactory.toNotification(database, oldTransaction)
-            if (transactionPreferenceAccessor.autoCorrectAmount) {
+            if (_autoCorrectAmount) {
                 checkAutoCorrectAmount()
             }
             val transactionId = saveTransaction(id)
@@ -593,8 +593,8 @@ open class TransactionEditViewModel(
         return image
     }
 
-    fun setFieldsOrder(value: List<String>) {
-        transactionPreferenceAccessor.fieldsOrder = value
+    fun setFieldsOrder(value: List<String>) = viewModelScope.launch {
+        transactionPreferenceAccessor.setFieldsOrder(value)
     }
 
     /**
@@ -618,10 +618,10 @@ open class TransactionEditViewModel(
     }
 
     private suspend fun scanSplits(receiptInfo: ReceiptInfo) {
-        if (!transactionPreferenceAccessor.fillSplitsFromReceipt)
+        if (!transactionPreferenceAccessor.fillSplitsFromReceiptFlow.first())
             return
-        val login = transactionPreferenceAccessor.fnsLogin
-        val password = transactionPreferenceAccessor.fnsPassword
+        val login = transactionPreferenceAccessor.fnsLoginFlow.first()
+        val password = transactionPreferenceAccessor.fnsPasswordFlow.first()
 
         if (login.isNullOrEmpty() || password.isNullOrEmpty()) {
             _receiptScanState.emit(ReceiptScanStatus.LoginDataError)
@@ -680,14 +680,14 @@ ${item.name}"""
         eventsReceiver.unsubscribe()
     }
 
-    protected fun fillFieldsFromTransaction(transaction: Transaction?, duplicate: Boolean) {
+    protected suspend fun fillFieldsFromTransaction(transaction: Transaction?, duplicate: Boolean) {
         if (accountId.isEmpty()) {
             savedStateHandle["account"] = transaction?.accountId
-                ?: appPreferenceAccessor.lastUsedAccountId.ifEmpty {
+                ?: appPreferenceAccessor.lastUsedAccountIdFlow.first()?.ifEmpty {
                     database.accountDao.firstOpenId()
                         ?: database.accountDao.first()?.id
-                        ?: emptyGuid()
                 }
+                        ?: emptyGuid()
         }
         savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
         if (transaction?.otherTransactionId != null) {
@@ -702,12 +702,12 @@ ${item.name}"""
         savedStateHandle["receiver"] = transaction?.receiverId
         savedStateHandle["project"] = transaction?.projectId
         savedStateHandle["use-location"] =
-            transactionPreferenceAccessor.useLocationByDefault
+            transactionPreferenceAccessor.useLocationByDefaultFlow.first()
         savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
         savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
         savedStateHandle["number"] = if (!duplicate && transaction != null)
             transaction.number ?: ""
-        else if (transactionPreferenceAccessor.generateTransactionNumber)
+        else if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
             getNextNumber(accountId)
         else
             ""
@@ -717,7 +717,7 @@ ${item.name}"""
             val splits = database.transactionDao.getSplits(transaction.id)
             val currency = database.currencyDao.getForAccount(transaction.accountId)
                 ?: Currency.UNKNOWN
-            currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
             _splits.update {
                 splits.map {
                     splitDataModelFactory.from(
@@ -758,12 +758,12 @@ ${item.name}"""
                     if (id.isNotEmpty()) database.transactionDao.getFlow(id).first() else null
 
 //                discardChanges()
-                savedStateHandle["date"]=(
-                    if (!duplicate)
-                        transaction?.date ?: currentLocalDateTime()
-                    else
-                        currentLocalDateTime()
-                ).toString()
+                savedStateHandle["date"] = (
+                        if (!duplicate)
+                            transaction?.date ?: currentLocalDateTime()
+                        else
+                            currentLocalDateTime()
+                        ).toString()
 
                 fillFieldsFromTransaction(transaction, duplicate)
             }
@@ -776,7 +776,7 @@ ${item.name}"""
                     val transaction = database.scheduledTransactionDao.getItem(id)!!
 
 //                    discardChanges()
-                    savedStateHandle["date"]=currentLocalDateTime().toString()
+                    savedStateHandle["date"] = currentLocalDateTime().toString()
 
                     fillFieldsFromTransaction(
                         Transaction(
@@ -809,7 +809,7 @@ ${item.name}"""
                     val splits = database.scheduledTransactionDao.getSplits(id)
                     val currency = database.currencyDao.getForAccount(transaction.accountId)
                         ?: Currency.UNKNOWN
-                    currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                    currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
                     _splits.update {
                         splits.map {
                             splitDataModelFactory.from(
@@ -875,7 +875,5 @@ ${item.name}"""
             Log.d("", "Receipt info within TransactionEditViewModel1 $it")
             handleReceiptInfo(it)
         }
-
-        Log.d("", "TransactionEditViewModel1 init")
     }
 }

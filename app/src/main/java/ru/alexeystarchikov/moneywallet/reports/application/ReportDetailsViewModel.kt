@@ -153,11 +153,14 @@ class ReportDetailsViewModel(
             .flatMapLatest { list ->
                 flow {
                     val result = CoroutineScope(Dispatchers.IO).async {
-                        val dateFormat = LocalDateTime.Format { byUnicodePattern(preferenceAccessor.dateFormat) }
-                        val timeFormat = LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
+                        val dateFormat = preferenceAccessor.dateFormatFlow.first().let { fmt ->
+                            LocalDateTime.Format { byUnicodePattern(fmt) }
+                        }
+                        val timeFormat =
+                            LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
                         val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
                         val timeProvider: ((LocalDateTime) -> String) =
-                            if (preferenceAccessor.showTime) { date ->
+                            if (preferenceAccessor.showTimeFlow.first()) { date ->
                                 timeFormat.format(date)
                             } else { _ -> "" }
                         val currentYear = currentLocalDateTime().year
@@ -169,11 +172,13 @@ class ReportDetailsViewModel(
                                 null
                         }
 
-                        val fields = preferenceAccessor.transactionTemplateFields
+                        val fields = preferenceAccessor.transactionTemplateFieldsFlow.first()
                         val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
                         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
                         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
                         val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+
+                        val groupTransactions = preferenceAccessor.groupTransactionsFlow.first()
 
                         list.map {
                             TransactionUiModel.DataUiModel.from(
@@ -188,7 +193,7 @@ class ReportDetailsViewModel(
                             )
                         }
                             .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
-                                if (preferenceAccessor.groupTransactions
+                                if (groupTransactions
                                     && after != null
                                     && before?.date?.value?.dayOfMonth != after.date.value.dayOfMonth
                                 )
@@ -203,7 +208,11 @@ class ReportDetailsViewModel(
             .cachedIn(viewModelScope)
 
     fun saveNewReport(presenter: ReportPresenter) {
-        configLoader.save(presenter.reportType, presenter.configName, _configuration.replayCache.last())
+        configLoader.save(
+            presenter.reportType,
+            presenter.configName,
+            _configuration.replayCache.last()
+        )
         savedStateHandle["reportType"] = ReportClassType.None
         savedStateHandle["reportType"] = presenter.reportType
         savedStateHandle["configName"] = presenter.configName

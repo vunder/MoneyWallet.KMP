@@ -24,21 +24,29 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
+import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -83,11 +91,13 @@ class MainActivity : ComposableActivityBase() {
 
     private val appStoreCheck: AppStoreCheck by inject()
 
-    private val preferenceAccessor: PreferenceAccessor by inject()
-
+    private val confirmationsPreferenceAccessor: ConfirmationsPreferenceAccessor by inject()
+    private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
-
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
+    private var passwordProtection = false
+    private var lockInBackground = false
 
     private val dashboardStorage: DashboardTotalsStorage by inject()
 
@@ -106,7 +116,6 @@ class MainActivity : ComposableActivityBase() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val crashReportsEventsReceiver = EventsReceiver()
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
-
     private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
 
     @Deprecated("")
@@ -121,7 +130,7 @@ class MainActivity : ComposableActivityBase() {
     }
 
     override fun onSettingContent(savedInstanceState: Bundle?) {
-        PreferencesHelper.fillDefaultValues(applicationContext, database)
+        PreferencesHelper.fillDefaultValues(applicationContext as App, database)
 
         if (!appStoreCheck.checkCurrentStore(this)) {
             AlertDialog.Builder(this)
@@ -164,10 +173,12 @@ class MainActivity : ComposableActivityBase() {
         if (PreferencesHelper.isReadyToRestore(this)) {
             database.recreate(this.application)
             try {
+                val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
                 PreferencesHelper.restoreValues(
                     this,
                     database.optionDao.all,
                     database.openHelper.writableDatabase,
+                    preferencesToRestore,
                     dashboardStorage
                 )
             } catch (exception: java.lang.IllegalStateException) {
@@ -185,11 +196,7 @@ class MainActivity : ComposableActivityBase() {
             PreferencesHelper.restoreDone(this)
         }
 
-        billingHelper = BillingHelper(this).apply {
-            setOnPurchaseListener {
-                preferenceAccessor.fulfillProVersion(it)
-            }
-        }
+        billingHelper = BillingHelper(this)
         subscriptionHelper = SubscriptionHelper(
             purchaseService = purchaseService,
             licenseService = licenseService,
@@ -201,8 +208,10 @@ class MainActivity : ComposableActivityBase() {
             subscriptionHelper.onNewIntent(intent)
         }
 
-        if (preferenceAccessor.syncEnabled) {
-            authWrapper.initialize(this, false)
+        CoroutineScope(Dispatchers.IO).launch {
+            if (syncPreferenceAccessor.syncEnabledFlow.first()) {
+                authWrapper.initialize(this@MainActivity, false)
+            }
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
@@ -210,8 +219,10 @@ class MainActivity : ComposableActivityBase() {
         )
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
 
-        if (databasePreferenceAccessor.autoRunDatabaseCheck)
-            DatabaseMaintenanceWorker.runPeriodically(this)
+        CoroutineScope(Dispatchers.IO).launch {
+            if (databasePreferenceAccessor.autoRunDatabaseCheckFlow.first())
+                DatabaseMaintenanceWorker.runPeriodically(this@MainActivity)
+        }
         ScheduledTransactionsWorker.runPeriodically(this)
         checkForUpdate(this)
 
@@ -228,16 +239,20 @@ class MainActivity : ComposableActivityBase() {
                     .setTitle(R.string.prefs_app_analytics)
                     .setMessage(R.string.prefs_app_analytics_collect_warning)
                     .setPositiveButton(R.string.prefs_app_analytics_collect) { _, _ ->
-                        preferenceAccessor.sendAnalytics = true
-                        preferenceAccessor.crashReports = true
-                        preferenceAccessor.autoSendCrashReports = false
-                        prefs.edit().putLong("ever_asked", Date().time).apply()
+                        CoroutineScope(Dispatchers.IO).launch {
+                            analyticsPreferenceAccessor.setSendAnalytics(true)
+                            analyticsPreferenceAccessor.setCrashReports(true)
+                            analyticsPreferenceAccessor.setAutoSendCrashReports(false)
+                            prefs.edit().putLong("ever_asked", Date().time).apply()
+                        }
                     }
                     .setNegativeButton(R.string.prefs_app_analytics_ignore) { _, _ ->
-                        preferenceAccessor.sendAnalytics = false
-                        preferenceAccessor.crashReports = false
-                        preferenceAccessor.autoSendCrashReports = false
-                        prefs.edit().putLong("ever_asked", Date().time).apply()
+                        CoroutineScope(Dispatchers.IO).launch {
+                            analyticsPreferenceAccessor.setSendAnalytics(false)
+                            analyticsPreferenceAccessor.setCrashReports(false)
+                            analyticsPreferenceAccessor.setAutoSendCrashReports(false)
+                            prefs.edit().putLong("ever_asked", Date().time).apply()
+                        }
                     }
                     .show()
             }
@@ -246,6 +261,11 @@ class MainActivity : ComposableActivityBase() {
         addOnNewIntentListener { intent ->
             billingHelper.onNewIntent(intent)
             subscriptionHelper.onNewIntent(intent)
+        }
+
+        runBlocking {
+            passwordProtection = securityPreferenceAccessor.passwordProtectionFlow.first()
+            lockInBackground = securityPreferenceAccessor.lockInBackgroundFlow.first()
         }
     }
 
@@ -264,6 +284,16 @@ class MainActivity : ComposableActivityBase() {
                     cancelExitConfirmation()
                     Log.d("", "main-navigation=${it.destination.route}")
                     screenLogger.pageStart(it.destination.route ?: "", it.destination.route ?: "")
+                }
+            }
+            launch {
+                securityPreferenceAccessor.passwordProtectionFlow.collect {
+                    passwordProtection = it
+                }
+            }
+            launch {
+                securityPreferenceAccessor.lockInBackgroundFlow.collect {
+                    lockInBackground = it
                 }
             }
         }
@@ -330,15 +360,14 @@ class MainActivity : ComposableActivityBase() {
 
             if (isRoot) {
                 val state =
-                    preferenceAccessor.exitConfirmationFlow.collectAsState(initial = preferenceAccessor.exitConfirmation)
+                    confirmationsPreferenceAccessor.exitConfirmationFlow.collectAsState(true)
                 MainScreenBackHandler(state, exitConfirmationCancellationFlow)
             }
 
             if (isRoot || !intent.dataString.isNullOrBlank()) {
                 MainNavigation(
                     navController = navController,
-                    usePinProtection = securityPreferenceAccessor.passwordProtection
-                            && (isRoot || securityPreferenceAccessor.lockInBackground),
+                    usePinProtection = passwordProtection && (isRoot || lockInBackground),
                     onGoBack = {
                         if (!navController.navigateUp())
                             onBackPressedDispatcher.onBackPressed()
@@ -358,17 +387,23 @@ class MainActivity : ComposableActivityBase() {
             SendingCrashReportsDialog(
                 onDismiss = { state.value = false },
                 onSendClick = {
-                    preferenceAccessor.autoSendCrashReports = false
-                    preferenceAccessor.crashReports = true
-                    state.value = false
+                    CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setAutoSendCrashReports(false)
+                        analyticsPreferenceAccessor.setCrashReports(true)
+                        state.value = false
+                    }
                 },
                 onDoNotSendClick = {
-                    preferenceAccessor.crashReports = false
-                    state.value = false
+                    CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setCrashReports(false)
+                        state.value = false
+                    }
                 },
                 onAlwaysSendClick = {
-                    preferenceAccessor.autoSendCrashReports = true
-                    state.value = false
+                    CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setAutoSendCrashReports(true)
+                        state.value = false
+                    }
                 },
             )
         }

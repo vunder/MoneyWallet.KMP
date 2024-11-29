@@ -30,7 +30,6 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
-import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -50,7 +49,6 @@ import java.util.Locale
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class AccountProjectionViewModel(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: ApplicationPreferenceAccessor,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {
@@ -63,13 +61,12 @@ class AccountProjectionViewModel(
             .filter { it.isNotEmpty() }
             .flatMapLatest { database.scheduledTransactionDao.getProjectionFlow(it) },
         _monthsCountFlow.debounce(500)
-            .map { if (it < 12) it + 1 else (it - 10) * 12 }
+//            .map { if (it < 12) it + 1 else (it - 10) * 12 }
             .distinctUntilChanged()
     ) { schedules, months ->
-
         val today = currentLocalDateTime().date
         val maxDate =
-            kotlinx.datetime.LocalDate(today.year, today.month, 1).plus(1, DateTimeUnit.MONTH)
+            kotlinx.datetime.LocalDate(today.year, today.month, 1).plus(months, DateTimeUnit.MONTH)
                 .atTime(0, 0, 0)
         val list = mutableListOf<ScheduleDetails>()
         for (schedule in schedules) {
@@ -113,8 +110,13 @@ class AccountProjectionViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val projection =
-        combine(_schedules, _accountBalance, _currency) { list, accountBalance, currency ->
-            list.forEach { x -> x.currency.setPreserveDecimals(preferenceAccessor.preserveDecimals) }
+        combine(
+            _schedules,
+            _accountBalance,
+            _currency,
+            transactionPreferenceAccessor.preserveDecimalsFlow
+        ) { list, accountBalance, currency, preserveDecimals ->
+            list.forEach { x -> x.currency.setPreserveDecimals(preserveDecimals) }
             val data = list.map {
                 ProjectionModel.ProjectionData(
                     it.transaction.date,
@@ -133,13 +135,14 @@ class AccountProjectionViewModel(
             }
             var balance = accountBalance
 
-            val dateFormat =
-                LocalDateTime.Format { byUnicodePattern(transactionPreferenceAccessor.dateFormat) }
+            val dateFormat = transactionPreferenceAccessor.dateFormatFlow.first().let { fmt ->
+                LocalDateTime.Format { byUnicodePattern(fmt) }
+            }
             val timeFormat =
                 LocalDateTime.Format { byUnicodePattern(transactionPreferenceAccessor.timeFormat) }
             val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
             val timeProvider: ((LocalDateTime) -> String) =
-                if (transactionPreferenceAccessor.showTime) { date ->
+                if (transactionPreferenceAccessor.showTimeFlow.first()) { date ->
                     timeFormat.format(date)
                 } else { _ -> "" }
             val currentYear = YearMonth.now().year
@@ -151,7 +154,7 @@ class AccountProjectionViewModel(
                     null
             }
             val dateFormatter = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
-            val fields = transactionPreferenceAccessor.transactionTemplateFields
+            val fields = transactionPreferenceAccessor.transactionTemplateFieldsFlow.first()
             val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
             val hasProjectField = fields.contains(TransactionTemplateFields.Project)
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
@@ -189,7 +192,7 @@ class AccountProjectionViewModel(
                             categoryName = item.category,
                             projectName = if (hasProjectField) item.project else null,
                             otherAccountName = item.otherAccount,
-//                            tags = if (hasTags) details.tags?.split('|') else null
+//                            tags = if (hasTagsField) item..tags?.split('|') else null
                         )
                     }
                     .toImmutableList()

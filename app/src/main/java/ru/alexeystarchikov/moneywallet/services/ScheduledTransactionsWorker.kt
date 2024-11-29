@@ -72,7 +72,7 @@ class ScheduledTransactionsWorker(
 
     private val minDateTime = LocalDateTime(1900, 1, 1, 0, 0)
 
-    override fun canDoWork(lastWork: Work?): Boolean {
+    override suspend fun canDoWork(lastWork: Work?): Boolean {
         val hour = currentLocalDateTime().hour
         return hour in 8..22
     }

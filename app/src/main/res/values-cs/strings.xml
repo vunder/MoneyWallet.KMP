@@ -378,9 +378,6 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_app_transaction_operation">Operations over transactions in lists</string>
     <string name="prefs_about">About</string>
     <string name="prefs_about_version">Current version</string>
-    <string name="prefs_about_purchase_caption">Pro version</string>
-    <string name="prefs_about_purchase_status_true">Purchased</string>
-    <string name="prefs_about_purchase_status_false">Not purchased</string>
     <string name="prefs_about_restore_purchases">Restore purchases</string>
     <string name="about_author">Aleksei Starchikov</string>
     <string name="about_icons_by">Icons by</string>

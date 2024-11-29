@@ -31,5 +31,14 @@ data class TransactionOperations(val value: Int) {
         val ClearTags = TransactionOperations(1 shl 10)
         val ChangeTags = TransactionOperations(1 shl 11)
         val ClearLocation = TransactionOperations(1 shl 12)
+
+        val DefaultSet = (Confirm
+                + Delete
+                + Duplicate
+                + Schedule
+                + ChangeReceiver
+                + ChangeCategory
+                + ChangeProject
+                + ClearLocation)
     }
 }

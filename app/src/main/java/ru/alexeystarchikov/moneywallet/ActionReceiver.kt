@@ -6,13 +6,17 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import ru.alexeystarchikov.moneywallet.domain.PreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 
 class ActionReceiver : BroadcastReceiver(), KoinComponent {
-    private val preferenceAccessor: PreferenceAccessor by inject()
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
 
     override fun onReceive(context: Context?, intent: Intent?) {
         if (intent?.extras?.containsKey(SignInHandlerActivity.NOTIFICATION_ID) == true) {
@@ -69,18 +73,20 @@ class ActionReceiver : BroadcastReceiver(), KoinComponent {
         }
 
         if (!intent?.extras?.getString(SignInHandlerActivity.SCHEDULE_SYNC, "").isNullOrBlank()) {
-            SynchronizationWorker.launchOnce(
-                context!!,
-                scheduleSyncState = intent?.extras?.getString(SignInHandlerActivity.SCHEDULE_SYNC)
-                    ?: "",
-                hideEmptyNotification = intent?.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
-                    ?: false,
-                forceHideNotification = intent?.extras?.getBoolean(SynchronizationWorker.FORCE_HIDE_NOTIFICATION)
-                    ?: false,
-                forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) ?: "",
-                wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
-                        && preferenceAccessor.autoSyncWifiOnly
-            )
+            CoroutineScope(Dispatchers.IO).launch {
+                SynchronizationWorker.launchOnce(
+                    context!!,
+                    scheduleSyncState = intent?.extras?.getString(SignInHandlerActivity.SCHEDULE_SYNC)
+                        ?: "",
+                    hideEmptyNotification = intent?.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
+                        ?: false,
+                    forceHideNotification = intent?.extras?.getBoolean(SynchronizationWorker.FORCE_HIDE_NOTIFICATION)
+                        ?: false,
+                    forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) ?: "",
+                    wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
+                            && syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
+                )
+            }
             intent?.removeExtra(SignInHandlerActivity.SCHEDULE_SYNC)
         }
     }

@@ -25,6 +25,7 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -109,7 +110,7 @@ fun ShortcutEditPreferencesScreen(
             viewModel.setCanReadContacts(contactsPermission.status.isGranted)
         }
         LaunchedEffect(askedForContacts) {
-            if (viewModel.useContacts && askedForContacts && !contactsPermission.status.isGranted && contactsPermission.status.shouldShowRationale)
+            if (viewModel.useContacts.first() && askedForContacts && !contactsPermission.status.isGranted && contactsPermission.status.shouldShowRationale)
                 showContactsRationalDialog = true
         }
         if (showContactsRationalDialog) {

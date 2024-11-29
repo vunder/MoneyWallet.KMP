@@ -41,13 +41,14 @@ class TransactionsWidgetUpdateWorker(
             )
         ).first()
 
-        val dateFormat =
-            LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.dateFormat) }
+        val dateFormat = transactionPrefsAccessor.dateFormatFlow.first().let { fmt ->
+            LocalDateTime.Format { byUnicodePattern(fmt) }
+        }
         val timeFormat =
             LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
         val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
         val timeProvider: ((LocalDateTime) -> String) =
-            if (transactionPrefsAccessor.showTime) { date ->
+            if (transactionPrefsAccessor.showTimeFlow.first()) { date ->
                 timeFormat.format(date)
             } else { _ -> "" }
         val currentYear = currentLocalDateTime().year
@@ -59,12 +60,12 @@ class TransactionsWidgetUpdateWorker(
                 null
         }
 
-        val fields = transactionPrefsAccessor.transactionTemplateFields
+        val fields = transactionPrefsAccessor.transactionTemplateFieldsFlow.first()
         val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
         val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
-        val preserveDecimals = transactionPrefsAccessor.preserveDecimals
+        val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
 
         val models = transactions.map {
             it.currency.setPreserveDecimals(preserveDecimals)

@@ -1,99 +1,110 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import android.content.SharedPreferences
-import androidx.core.content.edit
+import androidx.datastore.preferences.SharedPreferencesMigration
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.models.Option
+import ru.alexeystarchikov.moneywallet.preferences.database.application.DaysEnum
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
-class DatabasePreferenceAccessorImpl(context: Context) : DatabasePreferenceAccessor,
-    SharedPreferences.OnSharedPreferenceChangeListener {
-    private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
+class DatabasePreferenceAccessorImpl(context: Context) : DatabasePreferenceAccessor {
+    private val _preferences = PreferenceDataStoreFactory.create(
+        migrations = listOf(
+            SharedPreferencesMigration(
+                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
+                keysToMigrate = setOf(
+                    AUTORUN_DATABASE_CHECK.name,
+                    DATABASE_AUTO_BACKUP.name,
+                    DATABASE_AUTO_BACKUP_PERIOD.name,
+                    DATABASE_AUTO_BACKUP_AUTH_PROVIDER.name,
+                    RESET_DATABASE_SETTINGS.name
+                )
+            )
+        ),
+        produceFile = { context.preferencesDataStoreFile(DATABASE_PREFS_NAME) }
+    )
 
-    private val _autoBackupFlow = MutableStateFlow(0)
-    private val _autoBackupPeriodFlow = MutableStateFlow(0)
-    private val _autoBackupAuthProviderFlow = MutableStateFlow(0)
-    private val _autoRunDatabaseCheckFlow = MutableStateFlow(0)
-    private val _resetDatabaseSettingsFlow = MutableStateFlow(0)
-
-    override var autoBackup: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, false)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.DATABASE_AUTO_BACKUP, value)
-            }
-        }
-    override val autoBackupFlow: Flow<Boolean>
-        get() = _autoBackupFlow.map { autoBackup }
-
-    override var autoBackupPeriod: String
-        get() = _preferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, "3days")
-            ?: "3days"
-        set(value) {
-            _preferences.edit {
-                putString(PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD, value)
-            }
-        }
-    override val autoBackupPeriodFlow: Flow<String>
-        get() = _autoBackupPeriodFlow.map { autoBackupPeriod }
-
-    override var autoBackupAuthProvider: AuthProvider
-        get() = AuthProvider.valueOf(
-            _preferences.getString(PreferencesHelper.DATABASE_AUTO_BACKUP_AUTH_PROVIDER, null)
-                ?: AuthProvider.Microsoft.name
+    override suspend fun backup(): List<Option> {
+        val data = _preferences.data.first()
+        return listOfNotNull(
+            data[AUTORUN_DATABASE_CHECK]?.let {
+                Option("application.autorundatabasecheck", java.lang.Boolean.toString(it))
+            },
+            data[RESET_DATABASE_SETTINGS]?.let {
+                Option("application.resetdatabasesettings", it)
+            },
         )
-        set(value) {
-            _preferences.edit {
-                putString(PreferencesHelper.DATABASE_AUTO_BACKUP_AUTH_PROVIDER, value.name)
-            }
-        }
-
-    override val autoBackupAuthProviderFlow: Flow<AuthProvider>
-        get() = _autoBackupAuthProviderFlow.map { autoBackupAuthProvider }
-
-    override var autoRunDatabaseCheck: Boolean
-        get() = _preferences.getBoolean(PreferencesHelper.AUTORUN_DATABASE_CHECK, true)
-        set(value) {
-            _preferences.edit {
-                putBoolean(PreferencesHelper.AUTORUN_DATABASE_CHECK, value)
-            }
-        }
-    override val autoRunDatabaseCheckFlow: Flow<Boolean>
-        get() = _autoRunDatabaseCheckFlow.map { autoRunDatabaseCheck }
-
-    override var resetDatabaseSettings: String?
-        get() = _preferences.getString(PreferencesHelper.RESET_DATABASE_SETTINGS, null)
-        set(value) {
-            _preferences.edit {
-                if (value.isNullOrBlank())
-                    remove(PreferencesHelper.RESET_DATABASE_SETTINGS)
-                else
-                    putString(PreferencesHelper.RESET_DATABASE_SETTINGS, value)
-            }
-        }
-    override val resetDatabaseSettingsFlow: Flow<String?>
-        get() = _resetDatabaseSettingsFlow.map { resetDatabaseSettings }
-
-    init {
-        _preferences.registerOnSharedPreferenceChangeListener(this)
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
-        if (sharedPreferences == null || key == null)
-            return
-
-        when (key) {
-            PreferencesHelper.DATABASE_AUTO_BACKUP -> _autoBackupFlow.update { it + 1 }
-            PreferencesHelper.DATABASE_AUTO_BACKUP_PERIOD -> _autoBackupPeriodFlow.update { it + 1 }
-            PreferencesHelper.DATABASE_AUTO_BACKUP_AUTH_PROVIDER -> _autoBackupAuthProviderFlow.update { it + 1 }
-            PreferencesHelper.AUTORUN_DATABASE_CHECK -> _autoRunDatabaseCheckFlow.update { it + 1 }
-            PreferencesHelper.RESET_DATABASE_SETTINGS -> _resetDatabaseSettingsFlow.update { it + 1 }
+    override suspend fun restore(options: List<Option>) {
+        _preferences.edit { data ->
+            options.firstOrNull { it.name == "application.autorundatabasecheck" && !it.value.isNullOrBlank() }
+                ?.let { data[AUTORUN_DATABASE_CHECK] = java.lang.Boolean.parseBoolean(it.value) }
+                ?: run { data.remove(AUTORUN_DATABASE_CHECK) }
+            options.firstOrNull { it.name == "application.resetdatabasesettings" && !it.value.isNullOrBlank() }
+                ?.let { data[RESET_DATABASE_SETTINGS] = it.value!! }
+                ?: run { data.remove(RESET_DATABASE_SETTINGS) }
         }
+    }
+
+    override suspend fun setAutoBackup(value: Boolean) {
+        _preferences.edit { it[DATABASE_AUTO_BACKUP] = value }
+    }
+
+    override val autoBackupFlow: Flow<Boolean> = _preferences.data
+        .map { it[DATABASE_AUTO_BACKUP] ?: false }
+
+    override suspend fun setAutoBackupPeriod(value: DaysEnum) {
+        _preferences.edit { it[DATABASE_AUTO_BACKUP_PERIOD] = value.name }
+    }
+
+    override val autoBackupPeriodFlow: Flow<DaysEnum> = _preferences.data
+        .map { it[DATABASE_AUTO_BACKUP_PERIOD] ?: DaysEnum.`3days`.name }
+        .map { DaysEnum.valueOf(it) }
+
+    override suspend fun setAutoBackupAuthProvider(value: AuthProvider) {
+        _preferences.edit { it[DATABASE_AUTO_BACKUP_AUTH_PROVIDER] = value.name }
+    }
+
+    override val autoBackupAuthProviderFlow: Flow<AuthProvider> = _preferences.data
+        .map { it[DATABASE_AUTO_BACKUP_AUTH_PROVIDER] ?: AuthProvider.Microsoft.name }
+        .map { AuthProvider.valueOf(it) }
+
+    override suspend fun setAutoRunDatabaseCheck(value: Boolean) {
+        _preferences.edit { it[AUTORUN_DATABASE_CHECK] = value }
+    }
+
+    override val autoRunDatabaseCheckFlow: Flow<Boolean> = _preferences.data
+        .map { it[AUTORUN_DATABASE_CHECK] ?: true }
+
+    override suspend fun setResetDatabaseSettings(value: String?) {
+        _preferences.edit {
+            if (value.isNullOrBlank())
+                it.remove(RESET_DATABASE_SETTINGS)
+            else
+                it[RESET_DATABASE_SETTINGS] = value
+        }
+    }
+
+    override val resetDatabaseSettingsFlow: Flow<String?> = _preferences.data
+        .map { it[RESET_DATABASE_SETTINGS] }
+
+    private companion object {
+        val AUTORUN_DATABASE_CHECK = booleanPreferencesKey("autorun_database_check")
+        val DATABASE_AUTO_BACKUP = booleanPreferencesKey("auto_backup")
+        val DATABASE_AUTO_BACKUP_PERIOD = stringPreferencesKey("auto_backup_period")
+        val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = stringPreferencesKey("auto_backup_auth_provider")
+        val RESET_DATABASE_SETTINGS = stringPreferencesKey("clear_database")
+
+        const val DATABASE_PREFS_NAME = "DatabasePreferences"
     }
 }

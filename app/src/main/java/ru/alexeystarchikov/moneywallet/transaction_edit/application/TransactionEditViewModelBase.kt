@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -38,7 +37,7 @@ import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -82,6 +81,7 @@ abstract class TransactionEditViewModelBase(
     private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     protected val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
     protected val _otherAmount = savedStateHandle.getStateFlow("other-amount", BigDecimal.ZERO)
+    protected var _autoCorrectAmount = false
     private val _accountId = savedStateHandle.getStateFlow<Uuid?>("account", null)
     private val _accountChanged = savedStateHandle.getStateFlow("account-changed", false)
 
@@ -100,7 +100,12 @@ abstract class TransactionEditViewModelBase(
     }
         .flatMapLatest { account ->
             database.currencyRepo.byId(account.currencyId)
-                .onEach { it?.setPreserveDecimals(appPreferenceAccessor.preserveDecimals) }
+                .flatMapLatest { currency ->
+                    transactionPreferenceAccessor.preserveDecimalsFlow.map { preserveDecimals ->
+                        currency?.setPreserveDecimals(preserveDecimals)
+                        currency
+                    }
+                }
                 .map { account to (it ?: Currency.UNKNOWN) }
         }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
@@ -113,7 +118,7 @@ abstract class TransactionEditViewModelBase(
     private val _number = savedStateHandle.getStateFlow("number", "")
     private val _autoGenerateNumber = savedStateHandle.getStateFlow(
         "auto-generate-number",
-        transactionPreferenceAccessor.generateTransactionNumber
+        false
     )
     private val _canReadContacts = savedStateHandle.getStateFlow("can-read-contacts", false)
     private val _contact = savedStateHandle.getStateFlow("contact", "")
@@ -176,7 +181,7 @@ abstract class TransactionEditViewModelBase(
                 .first { it.id == accountId }
             val currency = database.currencyRepo.observeAll.first()
                 .first { it.id == otherAccount.currencyId }
-            currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
             CategoryData.Transfer(
                 AccountUiModel.GenericAccountUiModel(
                     id = otherAccount.id,
@@ -281,31 +286,34 @@ abstract class TransactionEditViewModelBase(
             savedStateHandle["category"] = value
             savedStateHandle["other-account"] = null
             savedStateHandle["other-amount"] = BigDecimal.ZERO
-            if (transactionPreferenceAccessor.autoCorrectAmount) {
+            if (_autoCorrectAmount) {
                 checkAutoCorrectAmount()
             }
             clearSplits()
             changed()
         }
 
-    val preferredCategoryId
-        get() = if (categoryId == null && otherAccountId == null) {
-            appPreferenceAccessor.lastUsedCategoryId.let {
-                if (it.isEmpty())
-                    null
-                else
-                    it
-            }
-        } else categoryId
-    val preferredAccountId
-        get() = if (categoryId == null && otherAccountId == null) {
-            appPreferenceAccessor.lastUsedTransferAccountId.let {
-                if (it.isEmpty())
-                    null
-                else
-                    it
-            }
-        } else otherAccountId
+    val preferredCategoryId = combine(
+        _categoryId,
+        _otherAccountId,
+        appPreferenceAccessor.lastUsedCategoryIdFlow
+    ) { category, otherAccount, lastUsedCategory ->
+        if (category == null && otherAccount == null)
+            lastUsedCategory?.ifEmpty { null }
+        else
+            category
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val preferredAccountId = combine(
+        _categoryId,
+        _otherAccountId,
+        appPreferenceAccessor.lastUsedTransferAccountIdFlow
+    ) { category, otherAccount, lastUsedTransferAccount ->
+        if (category == null && otherAccount == null)
+            lastUsedTransferAccount?.ifEmpty { null }
+        else
+            otherAccount
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     var otherAccountId: Uuid?
         get() = savedStateHandle.get<Uuid>("other-account")
@@ -330,7 +338,7 @@ abstract class TransactionEditViewModelBase(
             viewModelScope.launch {
                 if (value != null
                     && _receiverId.value == null
-                    && transactionPreferenceAccessor.transactionAutoFill
+                    && transactionPreferenceAccessor.transactionAutoFillFlow.first()
                     && !editMode.first()
                     && _id.first() !is Id.ScheduledTransactionId
                 ) {
@@ -341,10 +349,11 @@ abstract class TransactionEditViewModelBase(
             changed()
         }
 
-    private fun fillReceiverData(receiverId: Uuid) {
+    private suspend fun fillReceiverData(receiverId: Uuid) {
         val transaction = database.transactionDao.getLatestTransactionForReceiver(receiverId)
         if (transaction != null) {
-            val helper = AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFields)
+            val helper =
+                AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFieldsFlow.first())
             //Account
             if (!_accountChanged.value && (helper.allFields() || helper.account())) {
                 if (_accountId.value != transaction.accountId) {
@@ -366,7 +375,7 @@ abstract class TransactionEditViewModelBase(
                     if (helper.allFields() || helper.category()) {
                         if (transaction.categoryId != null && _categoryId.value == null) {
                             this.categoryId = transaction.categoryId
-                            if (transactionPreferenceAccessor.autoCorrectAmount) {
+                            if (transactionPreferenceAccessor.autoCorrectAmountFlow.first()) {
                                 checkAutoCorrectAmount()
                             }
                         } else if (transaction.otherTransactionId != null && _otherAccountId.value == null) {
@@ -384,7 +393,7 @@ abstract class TransactionEditViewModelBase(
                         val splits = database.transactionDao.getSplits(transaction.id)
                         val currency = database.currencyDao.getForAccount(transaction.accountId)
                             ?: Currency.UNKNOWN
-                        currency.setPreserveDecimals(appPreferenceAccessor.preserveDecimals)
+                        currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
                         if (splits.isNotEmpty()) {
                             clearSplits()
                             _splits.update {
@@ -422,13 +431,12 @@ abstract class TransactionEditViewModelBase(
             changed()
         }
 
-    val preferredProjectId
-        get() = projectId ?: appPreferenceAccessor.lastUsedProjectId.let {
-            if (it.isEmpty())
-                null
-            else
-                it
-        }
+    val preferredProjectId = combine(
+        _projectId,
+        appPreferenceAccessor.lastUsedProjectIdFlow
+    ) { project, lastUsedProject ->
+        project ?: lastUsedProject?.ifEmpty { null }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setConfirmed(value: Boolean) {
         savedStateHandle["confirmed"] = value
@@ -477,7 +485,7 @@ abstract class TransactionEditViewModelBase(
         return "1"
     }
 
-    val useContacts get() = transactionPreferenceAccessor.useContacts
+    val useContacts = transactionPreferenceAccessor.useContactsFlow
 
     /**
      * Splits
@@ -603,11 +611,7 @@ abstract class TransactionEditViewModelBase(
     }
 
     val fieldsOrder = transactionPreferenceAccessor.fieldsOrderFlow
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(1000),
-            transactionPreferenceAccessor.fieldsOrder
-        )
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), emptyList())
 
     val splitsHasRemain = combine(splits, _amount) { splits, amount ->
         val sum = splits.sumOf { it.amount.value }
@@ -701,6 +705,11 @@ abstract class TransactionEditViewModelBase(
 
     init {
         viewModelScope.launch {
+            savedStateHandle["auto-generate-number"] =
+                transactionPreferenceAccessor.generateTransactionNumberFlow.first()
+        }
+
+        viewModelScope.launch {
             combine(_accountFlow, _otherAccountId) { account, otherId ->
                 if (otherId == null) {
                     false
@@ -722,6 +731,12 @@ abstract class TransactionEditViewModelBase(
                 else
                     amount < BigDecimal.ZERO
             }.collect { isNegative = it }
+        }
+
+        viewModelScope.launch {
+            transactionPreferenceAccessor.autoCorrectAmountFlow.collect {
+                _autoCorrectAmount = it
+            }
         }
     }
 }
