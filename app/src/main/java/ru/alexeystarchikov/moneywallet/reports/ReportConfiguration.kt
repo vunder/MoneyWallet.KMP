@@ -4,10 +4,7 @@ import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import androidx.core.content.edit
 import com.benasher44.uuid.Uuid
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
@@ -118,13 +115,10 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
             return currentLocalDateTime()
         }
         val shortPattern = "yyyy-MM-dd'T'HH:mm:ss"
-        return if (dateValue.length + 2 == shortPattern.length) {
-            Instant.fromEpochMilliseconds(
-                SimpleDateFormat(shortPattern, Locale.getDefault()).parse(dateValue)!!.time
-            ).toLocalDateTime(TimeZone.currentSystemDefault())
-        } else Instant.fromEpochMilliseconds(
-            SimpleDateFormat(fullPattern, Locale.getDefault()).parse(dateValue)!!.time
-        ).toLocalDateTime(TimeZone.currentSystemDefault())
+        return if (dateValue.length + 2 == shortPattern.length)
+            SimpleDateFormat(shortPattern, Locale.getDefault()).parse(dateValue)!!.toLocalDateTime()
+        else
+            SimpleDateFormat(fullPattern, Locale.getDefault()).parse(dateValue)!!.toLocalDateTime()
     }
 
     fun setDateRange(value: ReportDateRange, defaultValue: ReportDateRange) {
@@ -145,11 +139,11 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
             preferences.edit()
                 .putString(
                     DateRangeStartName,
-                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0])
+                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0].toDate())
                 )
                 .putString(
                     DateRangeEndName,
-                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[1])
+                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[1].toDate())
                 )
                 .apply()
         }
