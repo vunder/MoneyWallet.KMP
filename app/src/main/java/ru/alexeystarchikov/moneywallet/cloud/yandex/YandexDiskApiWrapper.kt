@@ -5,6 +5,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.url
+import io.ktor.http.HttpHeaders
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -127,7 +128,7 @@ class YandexDiskApiWrapper(
 
     override suspend fun getQuota(): QuotaInfo {
         val disk = client.get(HttpRoutes.DISK) {
-            headers.append("Authorization", authHeader)
+            headers.append(HttpHeaders.Authorization, authHeader)
         }.body<DiskInfo>()
         return QuotaInfo(disk.totalSpace, disk.usedSpace)
     }
