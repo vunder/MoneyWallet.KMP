@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.cloud.onedrive
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -26,68 +29,19 @@ import ru.alexeystarchikov.moneywallet.cloud.models.UploadUrl
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Drive
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.UploadProgress
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.UploadSession
+import ru.alexeystarchikov.moneywallet.cloud.yandex.models.DiskInfo
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 /**
  * Wraps retrofit and REST calls into user methods
  */
 class OneDriveApiWrapper(
-    var authHeader: String = ""
-): CloudStorageUploader {
+    private val authHeader: String = "",
+    private val client: HttpClient
+) : CloudStorageUploader {
     private interface OneDriveRestApi {
         @GET("drive")
         suspend fun getDrive(@Header("AuthHeader") authHeader: String): Drive
-
-//        @GET("me/drive/root:{item-path}")
-//        suspend fun getItemByPath(
-//            @Header("AuthHeader") authHeader: String,
-//            @Path("item-path") path: String
-//        ): Item?
-//
-//        @POST("me/drive/items/{parent-item-id}/children")
-//        suspend fun createFolder(
-//            @Header("AuthHeader") authHeader: String,
-//            @Path("parent-item-id") parentId: String,
-//            @Body item: Item
-//        ): Item
-//
-//        @POST("me/drive/children")
-//        suspend fun createRootFolder(
-//            @Header("AuthHeader") authHeader: String,
-//            @Body item: Item
-//        ): Item
-//
-//        @GET("drive/items/{item-id}/children")
-//        suspend fun listChildren(
-//            @Header("AuthHeader") authHeader: String,
-//            @Path("item-id") parentId: String
-//        ): ItemsWrapper
-//
-//        @GET
-//        suspend fun listChildrenNext(
-//            @Header("AuthHeader") authHeader: String,
-//            @Url nextList: String
-//        ): ItemsWrapper
-//
-//        @DELETE("me/drive/items/{item-id}")
-//        suspend fun deleteItem(
-//            @Header("AuthHeader") authHeader: String,
-//            @Path("item-id") itemId: String
-//        ): retrofit2.Response<ResponseBody>
-//
-//        @PUT("me/drive/items/{parent-id}:/{filename}:/content")
-//        suspend fun upload(
-//            @Header("AuthHeader") authHeader: String,
-//            @Path("parent-id") parentId: String,
-//            @Path("filename") filename: String,
-//            @Body content: RequestBody
-//        ): Item?
-//
-//        @GET("me/drive/items/{item-id}/content")
-//        suspend fun getContent(
-//            @Header("AuthHeader") authHeader: String,
-//            @Path("item-id") itemId: String
-//        ): retrofit2.Response<ResponseBody>
 
         @POST("me/drive/root:/{item-path}:/createUploadSession")
         suspend fun createUploadSession(
@@ -161,7 +115,9 @@ class OneDriveApiWrapper(
     private val service: OneDriveRestApi
 
     override suspend fun getQuota(): QuotaInfo {
-        val drive = service.getDrive(authHeader)
+        val drive = client.get(HttpRoutes.DRIVE) {
+            headers.append("Authorization", authHeader)
+        }.body<Drive>()
         return QuotaInfo(drive.quota.total, drive.quota.used)
     }
 

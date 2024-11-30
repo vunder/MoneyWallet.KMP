@@ -1,6 +1,10 @@
 package ru.alexeystarchikov.moneywallet.cloud.yandex
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.url
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -30,7 +34,8 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
  * Wraps retrofit and REST calls into user methods
  */
 class YandexDiskApiWrapper(
-    val authHeader: String = ""
+    private val authHeader: String = "",
+    private val client: HttpClient
 ) : CloudStorageUploader {
     private interface YandexDiskRestApi {
         @GET("disk/")
@@ -121,7 +126,9 @@ class YandexDiskApiWrapper(
     private val service: YandexDiskRestApi
 
     override suspend fun getQuota(): QuotaInfo {
-        val disk = service.getDisk(authHeader)
+        val disk = client.get(HttpRoutes.DISK) {
+            headers.append("Authorization", authHeader)
+        }.body<DiskInfo>()
         return QuotaInfo(disk.totalSpace, disk.usedSpace)
     }
 

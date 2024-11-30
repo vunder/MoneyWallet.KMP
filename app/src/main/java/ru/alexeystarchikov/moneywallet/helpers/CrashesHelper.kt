@@ -95,7 +95,7 @@ object CrashesHelper {
             logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
         }
 
-        Log.e("CrashesHelper", "Logging error", throwable)
+        Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
     }
 
