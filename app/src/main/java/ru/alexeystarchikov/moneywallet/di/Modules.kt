@@ -201,7 +201,9 @@ val synchronizationModule = module {
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
                 ),
                 jwtResult = true,
-                appContext = get()
+                appContext = get(),
+                client = get(),
+                json = get()
             )
         )
     }
@@ -237,7 +239,7 @@ val cloudBackupModule = module {
         GenericCloudStorageALWrapperImpl(
             get(),
             MSALWrapperImpl("OneDriveStorageALWrapper", arrayOf("files.readwrite")),
-            YALWrapperImpl(emptyArray(), false, get())
+            YALWrapperImpl(emptyArray(), false, get(), get(), get())
         )
     }
     singleOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()

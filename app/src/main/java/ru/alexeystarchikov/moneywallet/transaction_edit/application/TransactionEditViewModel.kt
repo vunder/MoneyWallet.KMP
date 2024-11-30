@@ -8,6 +8,7 @@ import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -608,6 +609,7 @@ open class TransactionEditViewModel(
             _receiptScanState.emit(ReceiptScanStatus.ReceiptError(receipt))
         } else {
             // Transaction
+            delay(300) // need delay otherwise "default" amount can overwrite this value
             val sign = if (receipt.type == 1) -1 else 1
             val amount = BigDecimal.valueOf(receipt.amount * sign)
             savedStateHandle["date"] = receipt.date.toString()
