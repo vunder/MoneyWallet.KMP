@@ -11,6 +11,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.ByteReadChannel
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
+import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadResult
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadUrl
@@ -83,6 +84,8 @@ class YandexDiskApiWrapper(
 
         if (!response.status.isSuccess()) {
             CrashesHelper.logError(response, "YandexDisk.uploadBytesToSession")
+            if (response.status.value == 401)
+                throw UnauthorizedException(response.bodyAsText())
             throw Throwable(response.status.description + "\n" + response.bodyAsText())
         }
 

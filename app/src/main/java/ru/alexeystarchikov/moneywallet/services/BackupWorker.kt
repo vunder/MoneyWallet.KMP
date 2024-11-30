@@ -32,11 +32,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
+import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -257,7 +257,8 @@ class BackupWorker(
             return Result.success(resultData)
         } catch (exception: Throwable) {
             file?.delete()
-            if (exception is HttpException && exception.code() == 401) {
+
+            if (exception is UnauthorizedException) {
                 authenticator.signOut().first()
                 signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
                 finishWithError(wdb, work, "unauthorized", "Need to sign-in")
