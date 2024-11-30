@@ -2,7 +2,7 @@
 accompanist-permissions = "0.36.0"
 activity-ktx = "1.9.3"
 agconnect-apms = "1.6.2.300"
-agconnect-crash = "1.9.1.303"
+agconnect-crash = "1.9.1.304"
 agp = "8.7.2"
 android-billing-ktx = "7.1.1"
 android-maps-utils = "3.9.0"
