@@ -116,7 +116,7 @@ class OneDriveApiWrapper(
                 ?: ""
             val request = chain.request().newBuilder()
                 .removeHeader("AuthHeader")
-                .header("Authorization", authHeader + "123")
+                .header("Authorization", authHeader)
                 .build()
 
             val response = chain.proceed(request)
