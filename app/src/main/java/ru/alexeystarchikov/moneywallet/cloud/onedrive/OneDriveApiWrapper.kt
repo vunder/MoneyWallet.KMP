@@ -6,10 +6,10 @@ import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.appendPathSegments
+import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -94,12 +94,14 @@ class OneDriveApiWrapper(
             }
             headers.append(HttpHeaders.Authorization, authHeader)
             contentType(ContentType.Application.Json)
-            setBody("""{
+            setBody(
+                """{
   "item": {
     "@microsoft.graph.conflictBehavior": "rename",
     "name": "$filename"
   }
-}""")
+}"""
+            )
         }.body<UploadSession>()
         return UploadUrl(session.uploadUrl)
     }
@@ -111,12 +113,20 @@ class OneDriveApiWrapper(
         byteCount: Int,
         totalCount: Int
     ): UploadResult {
-        val progress = client.post(sessionUrl) {
+        val r = client.post(sessionUrl) {
             headers.append(HttpHeaders.Authorization, authHeader)
             headers.append(HttpHeaders.ContentLength, byteCount.toString())
-            headers.append(HttpHeaders.ContentRange, "bytes $offset-${offset + byteCount - 1}/$totalCount")
-            setBody(content)
-        }.body<UploadProgress>()
+            headers.append(
+                HttpHeaders.ContentRange,
+                "bytes $offset-${offset + byteCount - 1}/$totalCount"
+            )
+            setBody(object : OutgoingContent.ByteArrayContent() {
+                override val contentType = ContentType.Application.OctetStream
+                override val contentLength = byteCount.toLong()
+                override fun bytes() = content
+            })
+        }
+        val progress = r.body<UploadProgress>()
 
         return UploadResult(progress.nextExpectedRanges)
     }
