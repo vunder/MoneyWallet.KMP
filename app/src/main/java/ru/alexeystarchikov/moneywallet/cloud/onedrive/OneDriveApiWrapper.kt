@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.UploadSession
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 /**
- * Wraps retrofit and REST calls into user methods
+ * Wraps Ktor and REST calls into user methods
  */
 class OneDriveApiWrapper(
     private val authHeader: String = "",

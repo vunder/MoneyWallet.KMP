@@ -6,6 +6,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.ByteReadChannel
@@ -18,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.cloud.yandex.models.FileUploadResponse
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 /**
- * Wraps retrofit and REST calls into user methods
+ * Wraps Ktor and REST calls into user methods
  */
 class YandexDiskApiWrapper(
     private val authHeader: String = "",
@@ -82,7 +83,7 @@ class YandexDiskApiWrapper(
 
         if (!response.status.isSuccess()) {
             CrashesHelper.logError(response, "YandexDisk.uploadBytesToSession")
-            throw Throwable(response.status.description)
+            throw Throwable(response.status.description + "\n" + response.bodyAsText())
         }
 
         return UploadResult(emptyArray())
