@@ -483,12 +483,7 @@ dependencies {
     implementation(platform(libs.google.firebase.bom))
     implementation(libs.google.firebase.analytics.ktx)
     implementation(libs.google.firebase.firestore.ktx)
-
-//    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
+    // Ktor
+    implementation(libs.bundles.ktor)
+    implementation(libs.ktor.client.okhttp)
 }
-
-//kotlin {
-//    compilerOptions {
-//        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
-//    }
-//}
