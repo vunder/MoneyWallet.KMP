@@ -5,12 +5,13 @@ import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.appendPathSegments
-import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
+import io.ktor.utils.io.ByteReadChannel
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
@@ -51,20 +52,6 @@ class OneDriveApiWrapper(
                     .message(response.message)
                     .body("{ eTag: \"<not exists>\", name: \"\"}".toResponseBody())
                     .build()
-
-                416 -> {
-                    // Part upload error
-                    // The uploaded fragment has already been received
-                    // Sending request to get session information
-                    response.close()
-                    val sessionInfoRequest = chain.request().newBuilder()
-                        .removeHeader("AuthHeader")
-                        .header("Authorization", authHeader)
-                        .get()
-                        .build()
-
-                    return@addInterceptor chain.proceed(sessionInfoRequest)
-                }
 
                 else -> if (!response.isSuccessful)
                     CrashesHelper.logError(response, "OneDriveClientWrapper.request")
@@ -113,22 +100,42 @@ class OneDriveApiWrapper(
         byteCount: Int,
         totalCount: Int
     ): UploadResult {
-        val r = client.post(sessionUrl) {
+        val response = client.put(sessionUrl) {
             headers.append(HttpHeaders.Authorization, authHeader)
             headers.append(HttpHeaders.ContentLength, byteCount.toString())
             headers.append(
                 HttpHeaders.ContentRange,
                 "bytes $offset-${offset + byteCount - 1}/$totalCount"
             )
-            setBody(object : OutgoingContent.ByteArrayContent() {
-                override val contentType = ContentType.Application.OctetStream
-                override val contentLength = byteCount.toLong()
-                override fun bytes() = content
-            })
+            setBody(ByteReadChannel(content, 0, byteCount))
         }
-        val progress = r.body<UploadProgress>()
 
-        return UploadResult(progress.nextExpectedRanges)
+        when (response.status.value) {
+            416 -> {
+                // Part upload error
+                // The uploaded fragment has already been received
+                // Sending request to get session information
+                val currentProgress = client.get(sessionUrl) {
+                    headers.append(HttpHeaders.Authorization, authHeader)
+                }.body<UploadProgress>()
+                return UploadResult(currentProgress.nextExpectedRanges)
+            }
+            202 -> {
+                // Upload progress
+                val progress = response.body<UploadProgress>()
+                    return UploadResult(progress.nextExpectedRanges)
+            }
+            201 -> {
+                // Upload finished
+                return UploadResult(emptyArray())
+            }
+            else -> {
+                CrashesHelper.logError(response, "OneDrive.uploadBytesToSession")
+
+                val result = response.body<UploadProgress>()
+                throw Throwable(result.error?.message ?: "upload error")
+            }
+        }
     }
 
     override suspend fun cancelUploadSession(sessionUrl: String): Boolean {
