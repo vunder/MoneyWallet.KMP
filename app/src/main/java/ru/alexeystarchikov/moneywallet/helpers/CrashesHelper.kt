@@ -3,6 +3,9 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.util.Log
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.request
 import okhttp3.Response
 import retrofit2.HttpException
 
@@ -15,6 +18,10 @@ object CrashesHelper {
             .toTypedArray()
         logError(exception, source, (props ?: emptyMap()).toMutableMap())
     }
+
+    @JvmStatic
+    suspend fun logError(response: HttpResponse, source: String) =
+        logError(response, source, null as Map<String, String>?, null as ErrorAttachmentLog?)
 
     @JvmStatic
     fun logError(response: Response, source: String) =
@@ -31,6 +38,33 @@ object CrashesHelper {
     @JvmStatic
     fun logError(
         response: Response,
+        source: String,
+        additionalProperties: Map<String, String>?,
+        vararg attachments: ErrorAttachmentLog?
+    ) {
+        val properties = hashMapOf("Source" to source).apply {
+            fillDeviceProperties()
+            additionalProperties?.let { putAll(it) }
+        }
+        val content = logResponse(response, properties)
+
+        val throwable: Throwable = Exception("Request error")
+        throwable.stackTrace = Thread.currentThread().stackTrace
+            .drop(2)
+            .dropWhile { it.className == CrashesHelper::class.java.name }
+            .toTypedArray()
+        val logs = if (content != null)
+            attachments.filterNotNull().union(content)
+        else
+            attachments.filterNotNull()
+
+        Log.e("CrashesHelper", "Logging response", throwable)
+        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
+    }
+
+    @JvmStatic
+    suspend fun logError(
+        response: HttpResponse,
         source: String,
         additionalProperties: Map<String, String>?,
         vararg attachments: ErrorAttachmentLog?
@@ -132,6 +166,39 @@ object CrashesHelper {
             null
     }
 
+    private suspend fun logResponse(
+        response: HttpResponse,
+        properties: MutableMap<String, String>
+    ): List<ErrorAttachmentLog>? {
+        response.logParams(properties)
+
+        var responseBody = ""
+        try {
+            responseBody = response.bodyAsText()
+            properties["Response body"] = responseBody
+        } catch (e: Exception) {
+            properties["Response body"] = "<Cannot read body>: $e"
+        }
+        var requestBody = ""
+//        if (response.request.content != null) {
+//            requestBody = response.request.content. r eadBodyString()
+//            properties["Request body"] = requestBody
+//        }
+        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
+            listOfNotNull(
+                if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
+                    requestBody,
+                    "request.txt"
+                ) else null,
+                if (responseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
+                    responseBody,
+                    "response.txt"
+                ) else null
+            )
+        else
+            null
+    }
+
     private fun <T> logResponse(
         response: retrofit2.Response<T>,
         properties: MutableMap<String, String>
@@ -189,5 +256,15 @@ object CrashesHelper {
         }
         properties["Response code"] = this.code.toString()
         properties["Request method"] = this.request.method
+    }
+
+    private fun HttpResponse.logParams(properties: MutableMap<String, String>) {
+        properties["Url"] = this.request.url.toString()
+        for (headerName in this.request.headers.names().filter { it != "Authorization" }) {
+            properties["Header \"$headerName\""] = this.request.headers[headerName] ?: ""
+        }
+        properties["Response code"] = this.status.value.toString()
+        properties["Response description"] = this.status.description
+        properties["Request method"] = this.request.method.value
     }
 }
