@@ -101,7 +101,7 @@ class OneDriveApiWrapper(
   }
 }""")
         }.body<UploadSession>()
-        return UploadUrl(session.uploadUrl!!)
+        return UploadUrl(session.uploadUrl)
     }
 
     override suspend fun uploadBytesToSession(
