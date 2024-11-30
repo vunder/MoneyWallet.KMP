@@ -7,12 +7,14 @@ import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.appendPathSegments
 import io.ktor.http.contentType
 import io.ktor.utils.io.ByteReadChannel
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
+import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadResult
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadUrl
@@ -78,6 +80,7 @@ class OneDriveApiWrapper(
         }
 
         when (response.status.value) {
+            401 -> throw UnauthorizedException(response.bodyAsText())
             416 -> {
                 // Part upload error
                 // The uploaded fragment has already been received
