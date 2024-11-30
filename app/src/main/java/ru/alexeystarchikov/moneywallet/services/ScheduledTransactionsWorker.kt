@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.services
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -383,6 +384,10 @@ class ScheduledTransactionsWorker(
                 .setContentText(summary)
                 .setSubText(info.joinToString(", "))
                 .setContentIntent(resultPendingIntent)
+                .setStyle(
+                    Notification.BigTextStyle()
+                        .bigText(summary)
+                )
             NotificationManagerCompat.from(applicationContext)
                 .notify(notificationId, builder.build())
             return true
