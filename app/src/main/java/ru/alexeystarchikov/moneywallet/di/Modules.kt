@@ -1,6 +1,10 @@
 package ru.alexeystarchikov.moneywallet.di
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
 import org.koin.androidx.workmanager.dsl.worker
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.factoryOf
@@ -348,5 +352,24 @@ val viewModelsModule = module {
     workerOf(::TransactionsWidgetUpdateWorker)
 }
 
-val workersModule = module {
+val networkModule = module {
+    single<Json> {
+        Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            allowStructuredMapKeys = true
+            coerceInputValues = true
+            useArrayPolymorphism = true
+            prettyPrint = true
+            encodeDefaults = true
+        }
+    }
+
+    single<HttpClient> {
+        HttpClient(OkHttp.create()) {
+            install(ContentNegotiation) {
+                get<Json>()
+            }
+        }
+    }
 }

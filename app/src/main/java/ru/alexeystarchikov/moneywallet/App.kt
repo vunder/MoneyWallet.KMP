@@ -49,11 +49,11 @@ import ru.alexeystarchikov.moneywallet.di.cloudBackupModule
 import ru.alexeystarchikov.moneywallet.di.databaseModule
 import ru.alexeystarchikov.moneywallet.di.internalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
+import ru.alexeystarchikov.moneywallet.di.networkModule
 import ru.alexeystarchikov.moneywallet.di.synchronizationModule
 import ru.alexeystarchikov.moneywallet.di.transactionProcessingModule
 import ru.alexeystarchikov.moneywallet.di.viewModelScopedModule
 import ru.alexeystarchikov.moneywallet.di.viewModelsModule
-import ru.alexeystarchikov.moneywallet.di.workersModule
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -142,7 +142,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 transactionsModule,
                 reportsModule,
                 transactionEditModule,
-                workersModule
+                networkModule
             )
         }
 
