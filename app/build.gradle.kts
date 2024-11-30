@@ -468,14 +468,6 @@ dependencies {
 
     implementation(libs.dotmimsync)
 
-    // Retrofit
-    implementation(libs.retrofit)
-    implementation(libs.retrofit2.kotlinx.serialization.converter)
-    implementation(libs.okhttp)
-    implementation(libs.okhttp.urlconnection)
-//    implementation("com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2")
-    implementation(libs.kotlin.coroutines.okhttp)
-
     //AppCenter
     implementation(libs.appcenter.analytics)
     implementation(libs.appcenter.crashes)
