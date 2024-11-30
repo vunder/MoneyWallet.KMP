@@ -468,6 +468,12 @@ dependencies {
 
     implementation(libs.dotmimsync)
 
+    // Retrofit
+    implementation(libs.retrofit)
+    implementation(libs.retrofit2.kotlinx.serialization.converter)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.urlconnection)
+
     //AppCenter
     implementation(libs.appcenter.analytics)
     implementation(libs.appcenter.crashes)
