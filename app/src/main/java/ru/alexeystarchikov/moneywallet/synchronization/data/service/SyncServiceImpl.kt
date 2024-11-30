@@ -1,70 +1,41 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import com.benasher44.uuid.Uuid
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import kotlinx.serialization.json.Json
-import okhttp3.Interceptor
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import retrofit2.Retrofit
-import retrofit2.http.Body
-import retrofit2.http.Header
-import retrofit2.http.POST
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.appendPathSegments
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataRequest
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
-import java.util.concurrent.TimeUnit
 
-class SyncServiceImpl : SyncService {
-    private interface SyncServiceInternal {
-        @POST("sync/user-data")
-        suspend fun getUserData(
-            @Header("AuthHeader")
-            authHeader: String,
-
-            @Body
-            model: UserDataRequest
-        ): UserDataInformation
-    }
-
-    private val okHttpClient: OkHttpClient
-    private val json = Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-    }
-
+class SyncServiceImpl(private val client: HttpClient) : SyncService {
     private val serviceAddress: String = "https://money-wallet.net/sync-api/"
-//    privtae val serviceAddress: String = "http://192.168.0.206:6000/"
+//    private val serviceAddress: String = "http://192.168.0.206:6000/"
 
-    private var service: SyncServiceInternal
+    override suspend fun getUserData(authHeader: String, scopeId: Uuid?): UserDataInformation {
+        //401 or 403 -> UnauthorizedException
+        val response = client.post(serviceAddress) {
+            url { appendPathSegments("sync", "user-data") }
+            headers.append(HttpHeaders.Authorization, authHeader)
+            contentType(ContentType.Application.Json)
+            setBody(UserDataRequest(scopeId))
+        }
 
-    override suspend fun getUserData(authHeader: String, scopeId: Uuid?): UserDataInformation =
-        service.getUserData(authHeader, UserDataRequest(scopeId))
+        if (!response.status.isSuccess())
+            CrashesHelper.logError(response, "SyncServiceImpl.getUserData")
 
-    init {
-        okHttpClient = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(300, TimeUnit.SECONDS)
-            .addInterceptor { chain: Interceptor.Chain ->
-                val authHeader = chain.request().header("AuthHeader") ?: ""
-                val request = chain.request().newBuilder()
-                    .removeHeader("AuthHeader")
-                    .addHeader("Authorization", authHeader)
-                    .build()
+        if (response.status.value == 401 || response.status.value == 403)
+            throw UnauthorizedException(response.bodyAsText())
 
-                val response = chain.proceed(request)
-                if (!response.isSuccessful)
-                    CrashesHelper.logError(response, "SyncServiceImpl.request")
-
-                return@addInterceptor response
-            }
-            .build()
-        val retrofit = Retrofit.Builder()
-            .baseUrl(serviceAddress)
-            .client(okHttpClient)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-        service = retrofit.create(SyncServiceInternal::class.java)
+        return response.body<UserDataInformation>()
     }
 }
