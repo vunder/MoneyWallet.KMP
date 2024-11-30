@@ -48,7 +48,7 @@ class DatabasePreferenceAccessorImpl(context: Context) : DatabasePreferenceAcces
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.autorundatabasecheck" && !it.value.isNullOrBlank() }
-                ?.let { data[AUTORUN_DATABASE_CHECK] = java.lang.Boolean.parseBoolean(it.value) }
+                ?.let { data[AUTORUN_DATABASE_CHECK] = java.lang.Boolean.parseBoolean(it.value ?: java.lang.Boolean.toString(true)) }
                 ?: run { data.remove(AUTORUN_DATABASE_CHECK) }
             options.firstOrNull { it.name == "application.resetdatabasesettings" && !it.value.isNullOrBlank() }
                 ?.let { data[RESET_DATABASE_SETTINGS] = it.value!! }
