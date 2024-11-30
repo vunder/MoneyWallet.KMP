@@ -232,7 +232,6 @@ class BackupWorker(
                         }
                     }
                     val uploadPercentage = min((position * 100.0 / fileLength).toInt(), 100)
-                    Log.d("backup", "Upload progress $position/$fileLength, $uploadPercentage%")
                     if (uploadProgress.x.isEmpty()) {
                         position += SESSION_PART_SIZE
                     } else {
@@ -241,6 +240,7 @@ class BackupWorker(
                         }
                         position = chunks[0]
                     }
+                    Log.d("backup", "Upload progress $position/$fileLength, $uploadPercentage%")
                     progressNotification(position, fileLength)
                     setProgress(
                         resultDataBuilder
@@ -261,33 +261,37 @@ class BackupWorker(
                 authenticator.signOut().first()
                 signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
                 finishWithError(wdb, work, "unauthorized", "Need to sign-in")
-            } else when (exception) {
-                is CancellationException -> {
-                    notificationManager?.cancel(notificationId)
-                    if (uploadUrl.isNotBlank())
-                        wrapper.cancelUploadSession(uploadUrl)
-                    finishWithError(wdb, work, "task", "Task was cancelled")
-                }
-
-                !is CancellationException -> {
-                    finishWithError(wdb, work, "backup", exception)
-                    if (exception !is SocketTimeoutException && exception !is ConnectException)
-                        CrashesHelper.logError(exception, "BackupWorker.exception")
-
-                    if (ActivityCompat.checkSelfPermission(
-                            applicationContext,
-                            Manifest.permission.POST_NOTIFICATIONS
-                        ) == PackageManager.PERMISSION_GRANTED
-                    ) {
-                        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-                            .setContentTitle(getString(R.string.notifications_backup_title))
-                            .setContentText("Unknown error: ${exception.message}")
-                            .setOngoing(false)
-                            .setOnlyAlertOnce(false)
-                            .setAutoCancel(true)
-                        notificationManager?.notify(notificationId, builder.build())
-                    } else {
+            } else {
+                if (uploadUrl.isNotBlank())
+                    wrapper.cancelUploadSession(uploadUrl)
+                when (exception) {
+                    is CancellationException -> {
                         notificationManager?.cancel(notificationId)
+                        if (uploadUrl.isNotBlank())
+                            wrapper.cancelUploadSession(uploadUrl)
+                        finishWithError(wdb, work, "task", "Task was cancelled")
+                    }
+
+                    !is CancellationException -> {
+                        finishWithError(wdb, work, "backup", exception)
+                        if (exception !is SocketTimeoutException && exception !is ConnectException)
+                            CrashesHelper.logError(exception, "BackupWorker.exception")
+
+                        if (ActivityCompat.checkSelfPermission(
+                                applicationContext,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) {
+                            val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+                                .setContentTitle(getString(R.string.notifications_backup_title))
+                                .setContentText("Unknown error: ${exception.message}")
+                                .setOngoing(false)
+                                .setOnlyAlertOnce(false)
+                                .setAutoCancel(true)
+                            notificationManager?.notify(notificationId, builder.build())
+                        } else {
+                            notificationManager?.cancel(notificationId)
+                        }
                     }
                 }
             }
