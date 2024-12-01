@@ -434,6 +434,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         val selectedAccountId = backStackEntry.arguments?.getString("account")?.toUUID()
 
         val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
+        val lastUsedCategoryId by categoriesViewModel.lastUsedCategoryId.collectAsState(null)
+        val lastUsedTransferAccountId by categoriesViewModel.lastUsedTransferAccountId.collectAsState(null)
 
         CategoryAndAccountSelectDialogContent(
             topCategories = topCategories,
@@ -451,8 +453,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigateUp()
             },
             searchActive = activateCategorySearch,
-            selectedCategory = selectedCategoryId,
-            selectedAccount = selectedAccountId,
+            selectedCategory = selectedCategoryId ?: lastUsedCategoryId,
+            selectedAccount = selectedAccountId ?: lastUsedTransferAccountId,
             onAddCategory = { navController.navigate(TransactionEditScreen.AddCategoryScreen.route) }
         )
     }

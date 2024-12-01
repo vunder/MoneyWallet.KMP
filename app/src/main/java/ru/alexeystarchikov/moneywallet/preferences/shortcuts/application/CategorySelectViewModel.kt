@@ -88,6 +88,7 @@ class CategorySelectViewModel(
     }
 
     val lastUsedCategoryId = preferenceAccessor.lastUsedCategoryIdFlow
+    val lastUsedTransferAccountId = preferenceAccessor.lastUsedTransferAccountIdFlow
 
     fun setLastUsedTransferAccountId(value: Uuid) = viewModelScope.launch {
         preferenceAccessor.setLastUsedCategoryId(null)
