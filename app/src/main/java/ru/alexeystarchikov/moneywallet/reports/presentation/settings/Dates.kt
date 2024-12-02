@@ -39,6 +39,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import java.text.DateFormat
@@ -58,8 +59,8 @@ fun getReportDatesSettingsValue(viewModel: ReportSettingsViewModel): String {
             val dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT)
             String.format(
                 "%s - %s",
-                dateFormat.format(dates[0]),
-                dateFormat.format(dates[1])
+                dateFormat.format(dates[0].toDate()),
+                dateFormat.format(dates[1].toDate())
             )
         }
     }
