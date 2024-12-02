@@ -44,7 +44,6 @@ huawei-publish = "1.4.2"
 junit-jupiter = "5.11.3"
 junit-platform-launcher = "1.11.3"
 kotlin = "2.0.20"
-kotlin-coroutines-okhttp = "1.0"
 kotlin-csv-jvm = "1.10.0"
 kotlin-ksp = "2.0.20-1.0.25"
 kotlinx-collections-immutable = "0.3.8"
@@ -139,7 +138,6 @@ junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.re
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit-jupiter" }
 junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform-launcher" }
-kotlin-coroutines-okhttp = { module = "ru.gildor.coroutines:kotlin-coroutines-okhttp", version.ref = "kotlin-coroutines-okhttp" }
 kotlin-csv-jvm = { module = "com.github.doyaaaaaken:kotlin-csv-jvm", version.ref = "kotlin-csv-jvm" }
 kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
@@ -229,7 +227,7 @@ compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "
 ktor = [
     "ktor-client-core",
     "ktor-client-content-negotiation",
-    "ktor-client-auth",
+#    "ktor-client-auth",
     "ktor-client-logging",
     "ktor-serialization-kotlinx-json",
 ]
