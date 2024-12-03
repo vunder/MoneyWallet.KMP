@@ -493,7 +493,11 @@ object PreferencesHelper {
         editor.apply()
         CoroutineScope(Dispatchers.IO).launch {
             for (p in preferencesToRestore) {
-                p.restore(options)
+                try {
+                    p.restore(options)
+                } catch (ex: Throwable) {
+                    CrashesHelper.logError(ex, "PreferenceHelper.restoreValues.restore-preferences")
+                }
             }
             // Removing review data
             dashboardStorage.reset()
@@ -802,30 +806,6 @@ object PreferencesHelper {
                 p.backup().forEach { dao.add(it) }
             }
         }
-
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        //        updateOptionsValue(APPLICATION_PREFIX + "automaticallybackupdatabase", preferences.getBoolean(DATABASE_AUTO_BACKUP, false), dao);
-//        if (preferences.contains(DATABASE_AUTO_BACKUP_PERIOD)) {
-//            String value = preferences.getString(DATABASE_AUTO_BACKUP_PERIOD, "");
-//            switch (value) {
-//                case "1day":
-//                    value = "48";
-//                    break;
-//                case "3days":
-//                    value = "144";
-//                    break;
-//                case "7days":
-//                    value = "336";
-//                    break;
-//                default:
-//                    value = "";
-//                    break;
-//            }
-//            if (!value.isEmpty())
-//                updateOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", value, dao);
-//        } else {
-//            removeOptionsValue(APPLICATION_PREFIX + "halfhourscountautomaticalbackupperiod", dao);
-//        }
 
         //Reports
         backupStandardReportSettings(context, dao)
