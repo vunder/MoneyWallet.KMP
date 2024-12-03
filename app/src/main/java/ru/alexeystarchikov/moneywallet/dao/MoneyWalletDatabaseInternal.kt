@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.room.Database
@@ -57,8 +56,8 @@ import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
-import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTag
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.IdReference
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -155,10 +154,13 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     MoneyWalletDatabaseInternal::class.java,
                     databaseName
                 )
-                    .setQueryCallback(
-                        { sql, _ -> Log.d("SQLITE", sql) },
-                        context.mainExecutor
-                    )
+//                    .setQueryCallback(
+//                        { sql, args ->
+//                            Log.d("SQLITE", sql)
+//                            Log.d("SQLITE", args.joinToString(", "))
+//                        },
+//                        context.mainExecutor
+//                    )
                     .addMigrations(*ALL_MIGRATIONS)
                     //                .fallbackToDestructiveMigrationOnDowngrade()
                     .addCallback(object : Callback() {
