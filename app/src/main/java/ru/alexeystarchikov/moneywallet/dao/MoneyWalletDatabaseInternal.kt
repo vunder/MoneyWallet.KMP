@@ -156,10 +156,12 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                 )
 //                    .setQueryCallback(
 //                        { sql, args ->
-//                            Log.d("SQLITE", sql)
-//                            Log.d("SQLITE", args.joinToString(", "))
+//                            android.util.Log.d(
+//                                "SQLITE",
+//                                "SQL:\n$sql\nArguments:\n${args.joinToString(", ")}"
+//                            )
 //                        },
-//                        context.mainExecutor
+//                        androidx.core.content.ContextCompat.getMainExecutor(context)
 //                    )
                     .addMigrations(*ALL_MIGRATIONS)
                     //                .fallbackToDestructiveMigrationOnDowngrade()
