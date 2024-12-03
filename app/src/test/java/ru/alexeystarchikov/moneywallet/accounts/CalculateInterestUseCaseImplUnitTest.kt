@@ -5,7 +5,7 @@ import com.benasher44.uuid.Uuid
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalDate
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -44,8 +44,8 @@ class CalculateInterestUseCaseImplUnitTest {
         val result = sut.invoke(
             Uuid.randomUUID(),
             100.0,
-            LocalDateTime(2024, 1, 1, 0, 0),
-            LocalDateTime(2024, 1, 11, 0, 0)
+            LocalDate(2024, 1, 1),
+            LocalDate(2024, 1, 11)
         )
 
         coVerify(exactly = 1 + 10) { transactionsDaoMock.sumTransactions(any<SimpleSQLiteQuery>()) }
@@ -65,14 +65,14 @@ class CalculateInterestUseCaseImplUnitTest {
         val result = sut.invoke(
             Uuid.randomUUID(),
             100.0,
-            LocalDateTime(2024, 1, 1, 0, 0),
-            LocalDateTime(2024, 1, 4, 0, 0)
+            LocalDate(2024, 1, 1),
+            LocalDate(2024, 1, 4)
         )
 
         val expected =
             x * (10 + 0) + // 1 day
-            x * (10 + 1) + // 2 day
-            x * (10 + 10) // 3 day
+                    x * (10 + 1) + // 2 day
+                    x * (10 + 10) // 3 day
         Assertions.assertEquals(expected, result.toDouble(), 1e-6)
     }
 }

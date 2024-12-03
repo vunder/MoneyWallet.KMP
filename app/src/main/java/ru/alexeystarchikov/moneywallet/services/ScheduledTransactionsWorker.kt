@@ -166,16 +166,12 @@ class ScheduledTransactionsWorker(
             val account = database.accountDao[scheduledTransaction.accountId] ?: Account.UNKNOWN
             val interestRate =
                 AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, .0)
-            val prevDate = scheduledTransaction.nextPayDate.let {
-                it.date
-                    .minus(1, DateTimeUnit.MONTH)
-                    .atTime(it.time)
-            }
+            val prevDate = scheduledTransaction.nextPayDate.date.minus(1, DateTimeUnit.MONTH)
             val interest = calculateInterestUseCase(
                 scheduledTransaction.accountId,
                 interestRate,
                 prevDate,
-                scheduledTransaction.nextPayDate
+                scheduledTransaction.nextPayDate.date.plus(1, DateTimeUnit.DAY)
             )
             val scheduleToExecute = scheduledTransaction.copy(
                 amount = interest,

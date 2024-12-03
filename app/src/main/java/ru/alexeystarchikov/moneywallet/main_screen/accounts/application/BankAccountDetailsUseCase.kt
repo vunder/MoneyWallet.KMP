@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
@@ -37,19 +36,23 @@ class BankAccountDetailsUseCase(
             result.add("interest_rate" to "$interestRate%")
 
             val interestPayDay = getAccountInterestInfoUseCase(account.id).first
-            val startDate = currentLocalDateTime().date.let {
-                val ld = LocalDate(it.year, it.month, interestPayDay ?: 1)
-                if (ld > it)
-                    ld.minus(1, DateTimeUnit.MONTH)
-                ld
+            val startDate = currentLocalDateTime().date.let { currentDate ->
+                LocalDate(currentDate.year, currentDate.month, interestPayDay ?: 1).let {
+                    if (it > currentDate)
+                        it.minus(1, DateTimeUnit.MONTH)
+                    else
+                        it
+                }
             }
-            val endDate = startDate.plus(1, DateTimeUnit.MONTH)
+            val endDate = startDate
+                .plus(1, DateTimeUnit.MONTH)
+                .plus(1, DateTimeUnit.DAY)
 
             val interest = calculateInterestUseCase(
                 account.id,
                 interestRate,
-                startDate.atTime(0, 0),
-                endDate.atTime(0, 0)
+                startDate,
+                endDate
             )
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2))
                 result.add("bank_account_interest" to currency.amountToText(interest))

@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
 import com.benasher44.uuid.Uuid
-import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalDate
 import java.math.BigDecimal
 
 /**
@@ -14,5 +14,5 @@ interface CalculateInterestUseCase {
      * @param fromDate - Time frame begin
      * @param toDate - Time frame end
      */
-    operator fun invoke(accountId: Uuid, rate: Double, fromDate: LocalDateTime, toDate: LocalDateTime): BigDecimal
+    operator fun invoke(accountId: Uuid, rate: Double, fromDate: LocalDate, toDate: LocalDate): BigDecimal
 }
