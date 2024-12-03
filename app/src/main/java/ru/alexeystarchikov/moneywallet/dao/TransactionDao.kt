@@ -133,7 +133,7 @@ abstract class TransactionDao {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
         val sqlQuery =
-            "SELECT COUNT(TransactionID) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
+            "SELECT COUNT(1) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
         return countTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
     }
 
@@ -269,10 +269,10 @@ abstract class TransactionDao {
     @Query("SELECT * FROM `Transaction` WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
     abstract fun getLatestTransactionForReceiver(receiverId: Uuid): Transaction?
 
-    @Query("SELECT count() > 0 FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
+    @Query("SELECT count(1) > 0 FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
     abstract fun hasLocation(transactionId: Uuid): Boolean
 
-    @Query("SELECT count() > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
+    @Query("SELECT count(1) > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     abstract fun hasImages(transactionId: Uuid): Boolean
 
     fun getReviewTransactions(
