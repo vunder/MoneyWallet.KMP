@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.room.Database
@@ -33,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration20
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration21
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration22
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration23
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration24
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
@@ -78,7 +80,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.random.Random
 
-const val DB_VERSION = 23
+const val DB_VERSION = 24
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -102,6 +104,7 @@ val ALL_MIGRATIONS = arrayOf(
     Migration21.MIGRATION,
     Migration22.MIGRATION,
     Migration23.MIGRATION,
+    Migration24.MIGRATION,
 )
 
 @Database(
@@ -152,6 +155,10 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                     MoneyWalletDatabaseInternal::class.java,
                     databaseName
                 )
+                    .setQueryCallback(
+                        { sql, _ -> Log.d("SQLITE", sql) },
+                        context.mainExecutor
+                    )
                     .addMigrations(*ALL_MIGRATIONS)
                     //                .fallbackToDestructiveMigrationOnDowngrade()
                     .addCallback(object : Callback() {

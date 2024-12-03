@@ -224,7 +224,7 @@ abstract class TransactionDao {
                 parameters.add(amount.toDouble() * 0.95)
                 parameters.add(amount.toDouble() * 1.05)
             }
-            conditionsBuilder.append(" OR ((SELECT COUNT(*) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)")
+            conditionsBuilder.append(" OR ((SELECT COUNT(1) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)")
             parameters.add("%$filterValue%")
             conditionsBuilder.append(")")
         }
@@ -347,7 +347,7 @@ abstract class TransactionDao {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters, startMonth)
         val sqlQuery =
-            "SELECT COUNT(TransactionID) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
+            "SELECT COUNT(1) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
         return countTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
     }
 
@@ -472,7 +472,7 @@ abstract class TransactionDao {
                 parameters.add(amount.toDouble() * 0.95)
                 parameters.add(amount.toDouble() * 1.05)
             }
-            conditionsBuilder.append(" OR ((SELECT COUNT(*) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)")
+            conditionsBuilder.append(" OR ((SELECT COUNT(1) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)")
             parameters.add("%$filterValue%")
             conditionsBuilder.append(")")
         }
@@ -481,7 +481,7 @@ abstract class TransactionDao {
         return "$queryBuilder $conditionsBuilder"
     }
 
-    @Query("SELECT count(*) <= 0 FROM `Transaction`")
+    @Query("SELECT count(1) <= 0 FROM `Transaction`")
     abstract fun noTransactions(): Boolean
 
     @TypeConverters(DateTypeConverter::class)
