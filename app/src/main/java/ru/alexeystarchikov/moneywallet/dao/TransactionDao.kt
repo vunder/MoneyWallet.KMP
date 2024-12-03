@@ -110,7 +110,12 @@ abstract class TransactionDao {
     ): DataSource.Factory<Int, TransactionDetails> {
         val parameters: MutableList<Any> = ArrayList()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
-        return getTransactionsDetails(createTransactionsDetailsQuery("SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody", parameters))
+        return getTransactionsDetails(
+            createTransactionsDetailsQuery(
+                "SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody",
+                parameters
+            )
+        )
     }
 
     fun getSumForAccount(
@@ -282,15 +287,21 @@ abstract class TransactionDao {
         startMonth: Int
     ): DataSource.Factory<Int, TransactionDetails> {
         val parameters: MutableList<Any> = ArrayList()
-        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters, startMonth)
-        return getTransactionsDetails(createTransactionsDetailsQuery("SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody", parameters))
+        val sqlBody =
+            getReviewBasicQuery(reviewType, false, filter, filterMode, parameters, startMonth)
+        return getTransactionsDetails(
+            createTransactionsDetailsQuery(
+                "SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody",
+                parameters
+            )
+        )
     }
 
     fun createTransactionsDetailsQuery(
         sqlBody: String,
         parameters: List<Any>
     ): SimpleSQLiteQuery = SimpleSQLiteQuery(
-            """
+        """
     WITH
         TrdIds AS (SELECT DISTINCT TransactionID FROM ($sqlBody)),
         TrnTags AS (SELECT tt.TransactionId, t.Name FROM TagTransaction tt JOIN Tags t ON t.Id=tt.TagId WHERE tt.TransactionID IN TrdIds)
@@ -320,8 +331,8 @@ abstract class TransactionDao {
     LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
     ORDER BY t.Date DESC
             """,
-            parameters.toTypedArray()
-        )
+        parameters.toTypedArray()
+    )
 
     fun getReviewSum(
         reviewType: ReviewType,
@@ -330,7 +341,8 @@ abstract class TransactionDao {
         startMonth: Int
     ): Flow<BigDecimal> {
         val parameters: MutableList<Any> = ArrayList()
-        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters, startMonth)
+        val sqlBody =
+            getReviewBasicQuery(reviewType, true, filter, filterMode, parameters, startMonth)
         val sqlQuery =
             "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount * (" + getCurrencyRateStatementForCurrency(
                 "Account.CurrencyCurrencyID"
@@ -345,7 +357,8 @@ abstract class TransactionDao {
         startMonth: Int
     ): Flow<Int> {
         val parameters: MutableList<Any> = ArrayList()
-        val sqlBody = getReviewBasicQuery(reviewType, filter, filterMode, parameters, startMonth)
+        val sqlBody =
+            getReviewBasicQuery(reviewType, false, filter, filterMode, parameters, startMonth)
         val sqlQuery =
             "SELECT COUNT(1) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
         return countTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
@@ -353,6 +366,7 @@ abstract class TransactionDao {
 
     private fun getReviewBasicQuery(
         reviewType: ReviewType,
+        needAccount: Boolean,
         filter: String,
         filterMode: TransactionFilterModeEnum,
         parameters: MutableList<Any>,
@@ -418,7 +432,8 @@ abstract class TransactionDao {
                 " AND (`Transaction`.Amount>0)"
             )
         }
-        queryBuilder.append(" LEFT JOIN Account ON `Transaction`.AccountAccountID=Account.AccountID")
+        if (needAccount || filterValue.isNotBlank())
+            queryBuilder.append(" LEFT JOIN Account ON `Transaction`.AccountAccountID=Account.AccountID")
         if (filterValue.isNotBlank()) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID")
             queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID")
@@ -520,7 +535,10 @@ abstract class TransactionDao {
 
     fun getTransactionsDetails(date: LocalDateTime): Flow<List<TransactionDetails>> {
         return getTransactionsDetailsList(
-            createTransactionsDetailsQuery("SELECT TransactionID FROM `Transaction` t WHERE date(t.Date)=date(?)", listOf(DateTypeConverter.toString(date)))
+            createTransactionsDetailsQuery(
+                "SELECT TransactionID FROM `Transaction` t WHERE date(t.Date)=date(?)",
+                listOf(DateTypeConverter.toString(date))
+            )
         )
     }
 
