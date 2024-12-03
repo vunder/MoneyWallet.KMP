@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DaysEnum
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
@@ -49,10 +50,10 @@ class DatabasePreferenceAccessorImpl(context: Context) : DatabasePreferenceAcces
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.autorundatabasecheck" && !it.value.isNullOrBlank() }
                 ?.let { data[AUTORUN_DATABASE_CHECK] = java.lang.Boolean.parseBoolean(it.value ?: java.lang.Boolean.toString(true)) }
-                ?: run { data.remove(AUTORUN_DATABASE_CHECK) }
+                ?: run { data.safeDelete(AUTORUN_DATABASE_CHECK) }
             options.firstOrNull { it.name == "application.resetdatabasesettings" && !it.value.isNullOrBlank() }
                 ?.let { data[RESET_DATABASE_SETTINGS] = it.value!! }
-                ?: run { data.remove(RESET_DATABASE_SETTINGS) }
+                ?: run { data.safeDelete(RESET_DATABASE_SETTINGS) }
         }
     }
 
@@ -89,7 +90,7 @@ class DatabasePreferenceAccessorImpl(context: Context) : DatabasePreferenceAcces
     override suspend fun setResetDatabaseSettings(value: String?) {
         _preferences.edit {
             if (value.isNullOrBlank())
-                it.remove(RESET_DATABASE_SETTINGS)
+                it.safeDelete(RESET_DATABASE_SETTINGS)
             else
                 it[RESET_DATABASE_SETTINGS] = value
         }

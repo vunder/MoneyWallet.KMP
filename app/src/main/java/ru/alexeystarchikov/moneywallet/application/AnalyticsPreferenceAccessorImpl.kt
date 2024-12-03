@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 
 class AnalyticsPreferenceAccessorImpl(
@@ -50,13 +51,13 @@ class AnalyticsPreferenceAccessorImpl(
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.crashesenabled" }
                 ?.let { data[CRASH_REPORTS_ENABLED] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(CRASH_REPORTS_ENABLED) }
+                ?: run { data.safeDelete(CRASH_REPORTS_ENABLED) }
             options.firstOrNull { it.name == "application.crashesautosend" }
                 ?.let { data[CRASH_REPORTS_AUTO_SEND] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(CRASH_REPORTS_AUTO_SEND) }
+                ?: run { data.safeDelete(CRASH_REPORTS_AUTO_SEND) }
             options.firstOrNull { it.name == "application.analyticsenabled" }
                 ?.let { data[ANALYTICS_ENABLED] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(ANALYTICS_ENABLED) }
+                ?: run { data.safeDelete(ANALYTICS_ENABLED) }
         }
     }
 

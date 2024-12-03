@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
@@ -55,16 +56,16 @@ class DataExportPreferenceAccessorImpl(
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.exportdecimalseparator" && !it.value.isNullOrBlank() }
                 ?.let { data[EXPORT_DECIMAL_SEPARATOR] = it.value!! }
-                ?: run { data.remove(EXPORT_DECIMAL_SEPARATOR) }
+                ?: run { data.safeDelete(EXPORT_DECIMAL_SEPARATOR) }
             options.firstOrNull { it.name == "application.exportgroupseparator" && !it.value.isNullOrBlank() }
                 ?.let { data[EXPORT_GROUP_SEPARATOR] = it.value!! }
-                ?: run { data.remove(EXPORT_GROUP_SEPARATOR) }
+                ?: run { data.safeDelete(EXPORT_GROUP_SEPARATOR) }
             options.firstOrNull { it.name == "application.exportdateformat" && !it.value.isNullOrBlank() }
                 ?.let { data[EXPORT_DATE_FORMAT] = it.value!! }
-                ?: run { data.remove(EXPORT_DATE_FORMAT) }
+                ?: run { data.safeDelete(EXPORT_DATE_FORMAT) }
             options.firstOrNull { it.name == "application.fieldsorder" && !it.value.isNullOrBlank() }
                 ?.let { data[EXPORT_FIELDS_ORDER] = it.value!! }
-                ?: run { data.remove(EXPORT_FIELDS_ORDER) }
+                ?: run { data.safeDelete(EXPORT_FIELDS_ORDER) }
         }
     }
 
@@ -73,7 +74,7 @@ class DataExportPreferenceAccessorImpl(
             if (value.isNotBlank())
                 it[EXPORT_DECIMAL_SEPARATOR] = value
             else
-                it.remove(EXPORT_DECIMAL_SEPARATOR)
+                it.safeDelete(EXPORT_DECIMAL_SEPARATOR)
         }
     }
 
@@ -88,7 +89,7 @@ class DataExportPreferenceAccessorImpl(
             if (value.isNotBlank())
                 it[EXPORT_GROUP_SEPARATOR] = value
             else
-                it.remove(EXPORT_GROUP_SEPARATOR)
+                it.safeDelete(EXPORT_GROUP_SEPARATOR)
         }
     }
 
@@ -103,7 +104,7 @@ class DataExportPreferenceAccessorImpl(
             if (value.isNotBlank())
                 it[EXPORT_DATE_FORMAT] = value
             else
-                it.remove(EXPORT_DATE_FORMAT)
+                it.safeDelete(EXPORT_DATE_FORMAT)
         }
     }
 
@@ -115,7 +116,7 @@ class DataExportPreferenceAccessorImpl(
             if (!value.isNullOrBlank())
                 it[EXPORT_FIELDS_ORDER] = value
             else
-                it.remove(EXPORT_FIELDS_ORDER)
+                it.safeDelete(EXPORT_FIELDS_ORDER)
         }
     }
 

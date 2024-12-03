@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.encrypt
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper.fillContainer
+import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 import java.io.StringReader
 import java.util.Locale
@@ -154,16 +155,16 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.preservedecimals" && !it.value.isNullOrBlank() }
                 ?.let { data[PRESERVE_DECIMALS] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(PRESERVE_DECIMALS) }
+                ?: run { data.safeDelete(PRESERVE_DECIMALS) }
             options.firstOrNull { it.name == "application.showtransactiontime" && !it.value.isNullOrBlank() }
                 ?.let { data[SHOW_TRANSACTION_TIME] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(SHOW_TRANSACTION_TIME) }
+                ?: run { data.safeDelete(SHOW_TRANSACTION_TIME) }
             options.firstOrNull { it.name == "application.transactiondateformat" && !it.value.isNullOrBlank() }
                 ?.let { data[TRANSACTION_DATE_FORMAT] = it.value!! }
-                ?: run { data.remove(TRANSACTION_DATE_FORMAT) }
+                ?: run { data.safeDelete(TRANSACTION_DATE_FORMAT) }
             options.firstOrNull { it.name == "application.transactionautofill" && !it.value.isNullOrBlank() }
                 ?.let { data[TRANSACTION_AUTO_FILL] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(TRANSACTION_AUTO_FILL) }
+                ?: run { data.safeDelete(TRANSACTION_AUTO_FILL) }
             options.firstOrNull { it.name == "application.autofillingfields" && !it.value.isNullOrBlank() }
                 ?.let { o ->
                     data[AUTO_FILLING_FIELDS] = o.value!!
@@ -172,55 +173,55 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                         .filter { it.size > 1 && it.last() == "True" }
                         .joinToString(",") { it.first() }
                 }
-                ?: run { data.remove(AUTO_FILLING_FIELDS) }
+                ?: run { data.safeDelete(AUTO_FILLING_FIELDS) }
             options.firstOrNull { it.name == "application.TRANSACTION_AUTO_CORRECT_AMOUNT" && !it.value.isNullOrBlank() }
                 ?.let {
                     data[TRANSACTION_AUTO_CORRECT_AMOUNT] = java.lang.Boolean.parseBoolean(it.value)
                 }
-                ?: run { data.remove(TRANSACTION_AUTO_CORRECT_AMOUNT) }
+                ?: run { data.safeDelete(TRANSACTION_AUTO_CORRECT_AMOUNT) }
             options.firstOrNull { it.name == "application.defaultlocationusage" && !it.value.isNullOrBlank() }
                 ?.let { data[USE_LOCATION_BY_DEFAULT] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(USE_LOCATION_BY_DEFAULT) }
+                ?: run { data.safeDelete(USE_LOCATION_BY_DEFAULT) }
             options.firstOrNull { it.name == "application.activatereceiversearch" && !it.value.isNullOrBlank() }
                 ?.let { data[ACTIVATE_RECEIVER_SEARCH] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(ACTIVATE_RECEIVER_SEARCH) }
+                ?: run { data.safeDelete(ACTIVATE_RECEIVER_SEARCH) }
             options.firstOrNull { it.name == "application.activatecategorysearch" && !it.value.isNullOrBlank() }
                 ?.let { data[ACTIVATE_CATEGORY_SEARCH] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(ACTIVATE_CATEGORY_SEARCH) }
+                ?: run { data.safeDelete(ACTIVATE_CATEGORY_SEARCH) }
             options.firstOrNull { it.name == "application.activateprojectsearch" && !it.value.isNullOrBlank() }
                 ?.let { data[ACTIVATE_PROJECT_SEARCH] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(ACTIVATE_PROJECT_SEARCH) }
+                ?: run { data.safeDelete(ACTIVATE_PROJECT_SEARCH) }
             options.firstOrNull { it.name == "application.usecontacts" && !it.value.isNullOrBlank() }
                 ?.let { data[USE_CONTACTS] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(USE_CONTACTS) }
+                ?: run { data.safeDelete(USE_CONTACTS) }
             options.firstOrNull { it.name == "application.autogeneratetransactionnumber" && !it.value.isNullOrBlank() }
                 ?.let {
                     data[AUTO_GENERATE_TRANSACTION_NUMBER] =
                         java.lang.Boolean.parseBoolean(it.value)
                 }
-                ?: run { data.remove(AUTO_GENERATE_TRANSACTION_NUMBER) }
+                ?: run { data.safeDelete(AUTO_GENERATE_TRANSACTION_NUMBER) }
             options.firstOrNull { it.name == "application.grouptransactions" && !it.value.isNullOrBlank() }
                 ?.let { data[GROUP_TRANSACTIONS] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(GROUP_TRANSACTIONS) }
+                ?: run { data.safeDelete(GROUP_TRANSACTIONS) }
             options.firstOrNull { it.name == "application.transactiontemplatefields" && !it.value.isNullOrBlank() }
                 ?.let {
                     try {
                         data[TRANSACTION_TEMPLATE_FIELDS] = Integer.parseInt(it.value!!)
                     } catch (ex: Throwable) {
-                        data.remove(TRANSACTION_TEMPLATE_FIELDS)
+                        data.safeDelete(TRANSACTION_TEMPLATE_FIELDS)
                     }
                 }
-                ?: run { data.remove(TRANSACTION_TEMPLATE_FIELDS) }
+                ?: run { data.safeDelete(TRANSACTION_TEMPLATE_FIELDS) }
 
             options.firstOrNull { it.name == "application.fillsplitfromreceipt" && !it.value.isNullOrBlank() }
                 ?.let { data[FILL_SPLIT_FROM_RECEIPT] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(FILL_SPLIT_FROM_RECEIPT) }
+                ?: run { data.safeDelete(FILL_SPLIT_FROM_RECEIPT) }
             options.firstOrNull { it.name == "application.fnslklogin" && !it.value.isNullOrBlank() }
                 ?.let { data[FNS_LK_LOGIN] = it.value!! }
-                ?: run { data.remove(FNS_LK_LOGIN) }
+                ?: run { data.safeDelete(FNS_LK_LOGIN) }
             options.firstOrNull { it.name == "application.fnslkpassword" && !it.value.isNullOrBlank() }
                 ?.let { data[FNS_LK_PASSWORD] = it.value!! }
-                ?: run { data.remove(FNS_LK_PASSWORD) }
+                ?: run { data.safeDelete(FNS_LK_PASSWORD) }
 
             options.firstOrNull { it.name == "container_transactiobeditfieldsorder" && !it.value.isNullOrBlank()}
                 ?.let { restoreTransactionFieldsOrder(it.value!!) }
@@ -348,7 +349,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
             if (!value.isNullOrBlank())
                 it[AUTO_FILLING_FIELDS] = value
             else
-                it.remove(AUTO_FILLING_FIELDS)
+                it.safeDelete(AUTO_FILLING_FIELDS)
         }
     }
 
@@ -407,7 +408,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override suspend fun setTransactionTemplateFields(value: TransactionTemplateFields) {
         _preferences.edit {
             if (value.value == TransactionTemplateFields.all.value)
-                it.remove(TRANSACTION_TEMPLATE_FIELDS)
+                it.safeDelete(TRANSACTION_TEMPLATE_FIELDS)
             else
                 it[TRANSACTION_TEMPLATE_FIELDS] = value.value
         }
@@ -454,7 +455,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override suspend fun setFnsLogin(value: String?) {
         _preferences.edit {
             if (value.isNullOrBlank())
-                it.remove(FNS_LK_LOGIN)
+                it.safeDelete(FNS_LK_LOGIN)
             else
                 it[FNS_LK_LOGIN] = value.encrypt()
         }
@@ -466,7 +467,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
     override suspend fun setFnsPassword(value: String?) {
         _preferences.edit {
             if (value.isNullOrBlank())
-                it.remove(FNS_LK_PASSWORD)
+                it.safeDelete(FNS_LK_PASSWORD)
             else
                 it[FNS_LK_PASSWORD] = value.encrypt()
         }
