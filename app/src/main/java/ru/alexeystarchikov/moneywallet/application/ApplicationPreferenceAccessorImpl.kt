@@ -104,9 +104,6 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
             data[VIEW_GROUPS_OF_ACCOUNTS]?.let {
                 Option("application.viewgroupsofaccounts", java.lang.Boolean.toString(it))
             },
-            data[QRCODE_SCAN_ICON_VISIBLE]?.let {
-                Option("application.qrcodescanvisible", java.lang.Boolean.toString(it))
-            },
         )
     }
 
@@ -158,10 +155,6 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
             options.firstOrNull { it.name == "application.viewgroupsofaccounts" && !it.value.isNullOrBlank() }
                 ?.let { data[VIEW_GROUPS_OF_ACCOUNTS] = java.lang.Boolean.parseBoolean(it.value) }
                 ?: run { data.safeDelete(VIEW_GROUPS_OF_ACCOUNTS) }
-
-            options.firstOrNull { it.name == "application.qrcodescanvisible" && !it.value.isNullOrBlank() }
-                ?.let { data[QRCODE_SCAN_ICON_VISIBLE] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.safeDelete(QRCODE_SCAN_ICON_VISIBLE) }
         }
     }
 
