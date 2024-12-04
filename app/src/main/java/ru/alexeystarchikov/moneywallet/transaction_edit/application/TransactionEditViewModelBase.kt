@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -100,9 +101,13 @@ abstract class TransactionEditViewModelBase(
     ) { id, editMode, allAccounts ->
         val account = allAccounts.firstOrNull { it.id == id }
         if (account == null) {
-            if (editMode)
-                changed()
-            return@combine Account.UNKNOWN
+            if (id.isNotEmpty()) {
+                if (editMode)
+                    changed()
+                return@combine Account.UNKNOWN
+            } else {
+                return@combine allAccounts.firstOrNull() ?: Account.UNKNOWN
+            }
         }
         return@combine account
     }

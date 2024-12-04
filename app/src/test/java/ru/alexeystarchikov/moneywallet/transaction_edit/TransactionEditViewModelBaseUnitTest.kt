@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -54,7 +55,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var categoryDaoMock: CategoryDao
     protected lateinit var categoryUiModelFactoryMock: CategoryUiModelFactory
     protected lateinit var accountDaoMock: AccountDao
-    protected val allAccountsFlow = MutableSharedFlow<List<Account>>(1)
+    protected lateinit var allAccountsFlow: MutableStateFlow<List<Account>>
     protected lateinit var tagDaoMock: TagDao
     protected lateinit var transactionDaoMock: TransactionDao
     protected lateinit var scheduledTransactionDaoMock: ScheduledTransactionDao
@@ -62,13 +63,13 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var currencyDaoMock: CurrencyDao
     protected lateinit var splitDataModelFactoryMock: SplitDataModelFactory
     protected lateinit var databaseMock: MoneyWalletDatabase
-    protected val lastUsedAccountFlow = MutableStateFlow<Uuid?>(null)
-    protected val lastUsedProjectFlow = MutableStateFlow<Uuid?>(null)
-    protected val lastUsedCategoryFlow = MutableStateFlow<Uuid?>(null)
-    protected val lastUsedTransferAccountFlow = MutableStateFlow<Uuid?>(null)
-    protected val transactionAutoFillFlow = MutableStateFlow(false)
-    protected val autoCorrectAmount = MutableStateFlow(true)
-    protected val useLocationByDefault = MutableStateFlow(true)
+    protected lateinit var lastUsedAccountFlow: MutableStateFlow<Uuid?>
+    protected lateinit var lastUsedProjectFlow: MutableStateFlow<Uuid?>
+    protected lateinit var lastUsedCategoryFlow: MutableStateFlow<Uuid?>
+    protected lateinit var lastUsedTransferAccountFlow: MutableStateFlow<Uuid?>
+    protected lateinit var transactionAutoFillFlow: MutableStateFlow<Boolean>
+    protected lateinit var autoCorrectAmount: MutableStateFlow<Boolean>
+    protected lateinit var useLocationByDefault: MutableStateFlow<Boolean>
 
     protected lateinit var _sut: TransactionEditViewModelBase
 
@@ -80,6 +81,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         savedStateHandle = SavedStateHandle()
 
+        transactionAutoFillFlow = MutableStateFlow(false)
+        autoCorrectAmount = MutableStateFlow(true)
+        useLocationByDefault = MutableStateFlow(true)
         transactionPreferenceAccessorMock = mockk<TransactionPreferenceAccessor> {
             every { autoCorrectAmountFlow } returns autoCorrectAmount
             every { useContactsFlow } returns flowOf(true)
@@ -89,6 +93,10 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { preserveDecimalsFlow } returns flowOf(true)
             every { transactionAutoFillFlow } returns this@TransactionEditViewModelBaseUnitTest.transactionAutoFillFlow
         }
+        lastUsedAccountFlow = MutableStateFlow(null)
+        lastUsedProjectFlow = MutableStateFlow(null)
+        lastUsedCategoryFlow = MutableStateFlow(null)
+        lastUsedTransferAccountFlow = MutableStateFlow(null)
         appPreferenceAccessorMock = mockk<ApplicationPreferenceAccessor> {
             every { lastUsedAccountIdFlow } returns lastUsedAccountFlow
             every { lastUsedTransferAccountIdFlow } returns lastUsedTransferAccountFlow
@@ -119,9 +127,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
         tagDaoMock = mockk<TagDao> {
             every { allTagsFlow } returns flowOf(emptyList())
         }
-        runBlocking {
-//            allAccountsFlow.emit(listOf(Account(balance = BigDecimal.ZERO)))
-        }
+
+        allAccountsFlow = MutableStateFlow(listOf(Account(balance = BigDecimal.ZERO)))
         accountDaoMock = mockk<AccountDao> {
             every { firstOpenId() } returns Uuid.randomUUID()
             every { all } returns allAccountsFlow
@@ -595,4 +602,78 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
     }
 
+    @Test
+    fun `should use lastUsedAccountIdFlow for default account`() = runTest {
+        val id1 = Uuid.randomUUID()
+        val id2 = Uuid.randomUUID()
+        allAccountsFlow.emit(
+            listOf(
+                Account(
+                    id = id1,
+                    balance = BigDecimal.ZERO
+                ),
+                Account(
+                    id = id2,
+                    balance = BigDecimal.ZERO
+                )
+            )
+        )
+        lastUsedAccountFlow.emit(id2)
+        kotlinx.coroutines.delay(2000)
+
+        Assertions.assertEquals(id2, _sut.account.first().id)
+    }
+
+    @Test
+    fun `should use first account when account is empty`() = runTest {
+        val id1 = Uuid.randomUUID()
+        val id2 = Uuid.randomUUID()
+        allAccountsFlow.emit(
+            listOf(
+                Account(
+                    id = id1,
+                    balance = BigDecimal.ZERO
+                ),
+                Account(
+                    id = id2,
+                    balance = BigDecimal.ZERO
+                )
+            )
+        )
+        lastUsedAccountFlow.emit(emptyGuid())
+        kotlinx.coroutines.delay(1000)
+
+        Assertions.assertEquals(id1, _sut.account.first().id)
+    }
+
+    @Test
+    fun `should use unknown account when using not existing account`() = runTest {
+        val id1 = Uuid.randomUUID()
+        val id2 = Uuid.randomUUID()
+        allAccountsFlow.emit(
+            listOf(
+                Account(
+                    id = id1,
+                    balance = BigDecimal.ZERO
+                ),
+                Account(
+                    id = id2,
+                    balance = BigDecimal.ZERO
+                )
+            )
+        )
+        savedStateHandle["account"] = Uuid.randomUUID()
+        kotlinx.coroutines.delay(1000)
+
+        Assertions.assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
+    }
+
+    @Test
+    fun `should use unknown account when no accounts`() = runTest {
+        allAccountsFlow.emit(emptyList())
+        savedStateHandle["account"] = Uuid.randomUUID()
+        kotlinx.coroutines.delay(1000)
+
+        Assertions.assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
+    }
 }

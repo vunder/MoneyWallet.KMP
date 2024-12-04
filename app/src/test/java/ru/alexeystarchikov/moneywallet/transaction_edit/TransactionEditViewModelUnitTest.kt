@@ -640,24 +640,4 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             Assertions.assertFalse(_sut.hasChanges.first())
         }
     }
-    @Test
-    fun `should use lastUsedAccountIdFlow for default account`() = runTest{
-        val id1 = Uuid.randomUUID()
-        val id2 = Uuid.randomUUID()
-        allAccountsFlow.emit(
-            listOf(
-                Account(
-                    id = id1,
-                    balance = BigDecimal.ZERO
-                ),
-                Account(
-                    id = id2,
-                    balance = BigDecimal.ZERO
-                )
-            )
-        )
-        lastUsedProjectFlow.emit(id2)
-
-        Assertions.assertEquals(id2, _sut.account.first().id)
-    }
 }
