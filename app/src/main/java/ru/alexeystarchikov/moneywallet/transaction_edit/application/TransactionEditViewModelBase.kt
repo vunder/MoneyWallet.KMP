@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -86,7 +87,14 @@ abstract class TransactionEditViewModelBase(
     private val _accountChanged = savedStateHandle.getStateFlow("account-changed", false)
 
     private val _accountFlow = combine(
-        _accountId.filterNotNull(),
+        _accountId
+            .flatMapLatest {
+                if (it != null)
+                    flowOf(it)
+                else
+                    appPreferenceAccessor.lastUsedAccountIdFlow
+            }
+            .filterNotNull(),
         editMode,
         database.accountRepo.allWithBalance
     ) { id, editMode, allAccounts ->

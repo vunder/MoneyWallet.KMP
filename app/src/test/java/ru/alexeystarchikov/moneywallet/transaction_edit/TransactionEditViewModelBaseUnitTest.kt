@@ -62,6 +62,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var currencyDaoMock: CurrencyDao
     protected lateinit var splitDataModelFactoryMock: SplitDataModelFactory
     protected lateinit var databaseMock: MoneyWalletDatabase
+    protected val lastUsedAccountFlow = MutableStateFlow<Uuid?>(null)
     protected val lastUsedProjectFlow = MutableStateFlow<Uuid?>(null)
     protected val lastUsedCategoryFlow = MutableStateFlow<Uuid?>(null)
     protected val lastUsedTransferAccountFlow = MutableStateFlow<Uuid?>(null)
@@ -89,7 +90,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { transactionAutoFillFlow } returns this@TransactionEditViewModelBaseUnitTest.transactionAutoFillFlow
         }
         appPreferenceAccessorMock = mockk<ApplicationPreferenceAccessor> {
-            every { lastUsedAccountIdFlow } returns flowOf(null)
+            every { lastUsedAccountIdFlow } returns lastUsedAccountFlow
             every { lastUsedTransferAccountIdFlow } returns lastUsedTransferAccountFlow
             every { lastUsedCategoryIdFlow } returns lastUsedCategoryFlow
             every { lastUsedProjectIdFlow } returns lastUsedProjectFlow
@@ -119,7 +120,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { allTagsFlow } returns flowOf(emptyList())
         }
         runBlocking {
-            allAccountsFlow.emit(listOf(Account(balance = BigDecimal.ZERO)))
+//            allAccountsFlow.emit(listOf(Account(balance = BigDecimal.ZERO)))
         }
         accountDaoMock = mockk<AccountDao> {
             every { firstOpenId() } returns Uuid.randomUUID()
@@ -593,4 +594,5 @@ abstract class TransactionEditViewModelBaseUnitTest {
             Assertions.assertTrue(_sut.accountId.isEmpty())
         }
     }
+
 }
