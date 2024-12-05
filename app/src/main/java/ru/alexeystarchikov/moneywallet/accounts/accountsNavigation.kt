@@ -95,6 +95,10 @@ fun NavGraphBuilder.accountsNavigation(
                 amountDialogValue = BigDecimal(viewModel.getInterestRateValue())
                 amountSetCallback = { x -> viewModel.setInterestRateValue(x.toDouble()) }
             },
+            onIncomeTaxClick = {
+                amountDialogValue = BigDecimal(viewModel.getIncomeTaxValue())
+                amountSetCallback = { x -> viewModel.setIncomeTaxValue(x.toDouble()) }
+            },
             onCreditLimitClick = {
                 amountDialogValue = viewModel.getCreditLimitValue()
                 amountSetCallback = viewModel::setCreditLimitValue

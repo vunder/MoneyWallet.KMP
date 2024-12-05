@@ -48,6 +48,7 @@ fun AccountEditScreen(
     viewModel: AccountEditViewModel,
     onAmountClick: () -> Unit,
     onInterestClick: () -> Unit,
+    onIncomeTaxClick: () -> Unit,
     onCreditLimitClick: () -> Unit,
     onOverdraftClick: () -> Unit,
     onGoBack: () -> Unit
@@ -133,6 +134,7 @@ fun AccountEditScreen(
         val balanceText by viewModel.balanceText.collectAsState()
         val currency by viewModel.currency.collectAsState()
         val interestRate by viewModel.interestRate.collectAsState()
+        val incomeTax by viewModel.interestRate.collectAsState()
         val creditLimit by viewModel.creditLimit.collectAsState()
         val gracePeriod by viewModel.gracePeriod.collectAsState()
         val gracePeriodDay by viewModel.gracePeriodDay.collectAsState()
@@ -164,6 +166,8 @@ fun AccountEditScreen(
 
             interestRate = interestRate,
             onInterestRateClick = onInterestClick,
+            incomeTax = incomeTax,
+            onIncomeTaxClick = onIncomeTaxClick,
 
             creditLimit = creditLimit,
             onCreditLimitClick = onCreditLimitClick,

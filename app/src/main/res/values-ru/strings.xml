@@ -610,6 +610,7 @@
     <string name="account_details_interest_setup">Начисление процентов</string>
     <string name="account_details_interest_after">Доход через</string>
     <string name="account_details_interest_rate">Процентная ставка</string>
+    <string name="account_details_interest_rate_tax">Подоходный налог</string>
     <string name="account_details_interest_pay_day">День выплаты</string>
     <string name="account_details_deposit_end_date">Дата завершения вклада</string>
     <string name="account_details_description">Описание</string>
@@ -951,6 +952,7 @@
     <string name="notifications_schedule_execution_title">Плановый платеж исполнен</string>
     <string name="notifications_schedule_execution_message">Выполнен платеж с суммой %1$s</string>
     <string name="notifications_schedule_interest_memo">Проценты на остаток\n%1$.2f%%</string>
+    <string name="notifications_schedule_interest_tax_memo">Подоходный налог\n%1$.2f%%</string>
     <string name="notifications_schedule_interest_title">Проценты на остаток</string>
     <string name="notifications_schedule_interest_message">Добавлен платеж с процентами на остаток по счету, сумма %1$s</string>
     <string name="notifications_schedule_reminder_title">Напоминание о запланированных платежах</string>

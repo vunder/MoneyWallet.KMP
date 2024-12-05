@@ -1,3 +1,4 @@
+In addition to Interest Rate in Bank Account added Income Tax parameter
 Improved performance of transactions list
 Minor UI improvements in Calendar view
 Fixed backup to OneDrive

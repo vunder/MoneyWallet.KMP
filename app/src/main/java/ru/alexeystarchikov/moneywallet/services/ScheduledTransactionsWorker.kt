@@ -22,6 +22,7 @@ import androidx.work.WorkerParameters
 import com.benasher44.uuid.Uuid
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
@@ -46,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import java.math.BigDecimal
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.ExecutionException
@@ -165,6 +167,7 @@ class ScheduledTransactionsWorker(
         val schedules = database.scheduledTransactionDao.accountInterestSchedule
         for (scheduledTransaction in schedules) {
             val account = database.accountDao[scheduledTransaction.accountId] ?: Account.UNKNOWN
+            // Interest payment
             val interestRate =
                 AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, .0)
             val prevDate = scheduledTransaction.nextPayDate.date.minus(1, DateTimeUnit.MONTH)
@@ -192,6 +195,31 @@ class ScheduledTransactionsWorker(
             val transactionNotification =
                 ModelFactory.toNotification(database, database.transactionDao[id])!!
             GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
+            // Tax payment
+            val incomeTax =
+                AccountHelper.getValue(account.additionalInfo, Account.INCOME_TAX, .0)
+            if (abs(incomeTax) > 1e-6) {
+                val taxesTransaction = TransactionFactory
+                    .fromScheduledTransaction(scheduledTransaction, database, memoProcessor)
+                    .copy(
+                        date = scheduledTransaction.date.date
+                            .atTime(
+                                LocalTime.fromSecondOfDay(
+                                    scheduledTransaction.date.time.toSecondOfDay() + 1
+                                )
+                            ),
+                        amount = interest.multiply(BigDecimal(incomeTax)).roundBy(currency.digits),
+                        memo = applicationContext.getString(
+                            R.string.notifications_schedule_interest_tax_memo,
+                            incomeTax
+                        )
+                    )
+                database.transactionDao.add(taxesTransaction)
+                val taxesTransactionNotification =
+                    ModelFactory.toNotification(database, taxesTransaction)!!
+                GlobalBus.post(TransactionNotificationPair(null, taxesTransactionNotification))
+            }
+
             notifyAutoExecutedInterestTransaction(id, database)
         }
     }
