@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.execute
+import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
@@ -173,8 +174,10 @@ class ScheduledTransactionsWorker(
                 prevDate,
                 scheduledTransaction.nextPayDate.date.plus(1, DateTimeUnit.DAY)
             )
+            val currency = database.currencyDao.getForAccount(scheduledTransaction.accountId)
+                ?: Currency.UNKNOWN
             val scheduleToExecute = scheduledTransaction.copy(
-                amount = interest,
+                amount = interest.roundBy(currency.digits),
                 memo = applicationContext.getString(
                     R.string.notifications_schedule_interest_memo,
                     interestRate

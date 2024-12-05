@@ -31,13 +31,12 @@ class CalculateInterestUseCaseImpl(
         )
 
         var calendarTo = fromDate.plus(1, DateTimeUnit.DAY)
-        val endDate = toDate.plus(1, DateTimeUnit.DAY)
 
         var interest = BigDecimal.ZERO
         val sql =
             "SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date>=? AND Date<?"
         val dailyRate = BigDecimal.valueOf(rate / 100.0 / 365.0)
-        while (calendarTo < endDate) {
+        while (calendarTo <= toDate) {
             val dayChanges = database.transactionDao.sumTransactions(
                 SimpleSQLiteQuery(
                     sql,

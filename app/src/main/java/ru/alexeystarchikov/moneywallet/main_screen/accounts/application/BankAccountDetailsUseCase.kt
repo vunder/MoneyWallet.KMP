@@ -42,11 +42,9 @@ class BankAccountDetailsUseCase(
                         it.minus(1, DateTimeUnit.MONTH)
                     else
                         it
-                }
+                }.plus(1, DateTimeUnit.DAY)
             }
-            val endDate = startDate
-                .plus(1, DateTimeUnit.MONTH)
-                .plus(1, DateTimeUnit.DAY)
+            val endDate = startDate.plus(1, DateTimeUnit.MONTH)
 
             val interest = calculateInterestUseCase(
                 account.id,
