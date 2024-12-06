@@ -249,7 +249,7 @@ fun NavGraphBuilder.transactionsNavigation(
                     selectedCategory = category
                     confirmationDialog = true
                 },
-                searchActive = activateCategorySearch
+                isSearchActive = activateCategorySearch
             )
         }
     }

@@ -123,7 +123,7 @@ class CategorySelectViewModel(
     val activateCategorySearchFlow = transactionPreferenceAccessor.activateCategorySearchFlow
         .distinctUntilChanged()
     val activateCategorySearch = transactionPreferenceAccessor.activateCategorySearchFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, true)
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun add(
         name: String,

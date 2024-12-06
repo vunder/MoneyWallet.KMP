@@ -121,5 +121,5 @@ class ProjectsViewModel(
     }
 
     val activateProjectSearch = transactionPreferenceAccessor.activateProjectSearchFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, true)
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 }

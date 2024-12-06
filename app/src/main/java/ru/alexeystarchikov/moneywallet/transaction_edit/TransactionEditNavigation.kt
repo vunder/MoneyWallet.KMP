@@ -470,7 +470,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
                 navController.navigateUp()
             },
-            searchActive = result.activateCategorySearch,
+            isSearchActive = result.activateCategorySearch,
             selectedCategory = selectedCategoryId ?: result.lastUsedCategoryId,
             selectedAccount = selectedAccountId ?: result.lastUsedTransferAccountId,
             onAddCategory = { navController.navigate(TransactionEditScreen.AddCategoryScreen.route) }
@@ -819,7 +819,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
                 navController.navigateUp()
             },
-            searchActive = result.activateCategorySearch,
+            isSearchActive = result.activateCategorySearch,
             selectedCategory = categoryId ?: result.lastUsedCategoryId,
         )
     }
