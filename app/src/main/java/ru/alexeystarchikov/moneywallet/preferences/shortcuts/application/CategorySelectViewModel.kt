@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.benasher44.uuid.Uuid
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -83,15 +85,17 @@ class CategorySelectViewModel(
     fun setFilter(value: String) = _filterFlow.update { value }
 
     fun setLastUsedCategoryId(value: Uuid) = viewModelScope.launch {
-        preferenceAccessor.setLastUsedTransferAccountId(null)
+//        preferenceAccessor.setLastUsedTransferAccountId(null)
         preferenceAccessor.setLastUsedCategoryId(value)
     }
 
-    val lastUsedCategoryId = preferenceAccessor.lastUsedCategoryIdFlow
-    val lastUsedTransferAccountId = preferenceAccessor.lastUsedTransferAccountIdFlow
+    val lastUsedCategoryId = preferenceAccessor.lastUsedCategoryIdFlow.distinctUntilChanged()
+        .onEach { Log.d("", "lastUsedCategoryIdFlow=$it") }
+    val lastUsedTransferAccountId = preferenceAccessor.lastUsedTransferAccountIdFlow.distinctUntilChanged()
+        .onEach { Log.d("", "lastUsedTransferAccountIdFlow=$it") }
 
     fun setLastUsedTransferAccountId(value: Uuid) = viewModelScope.launch {
-        preferenceAccessor.setLastUsedCategoryId(null)
+//        preferenceAccessor.setLastUsedCategoryId(null)
         preferenceAccessor.setLastUsedTransferAccountId(value)
     }
 
@@ -116,6 +120,8 @@ class CategorySelectViewModel(
         return result.distinctBy { it.id }.sortedBy { "${if (it.isIncome) 0 else 1}${it.fullName}" }
     }
 
+    val activateCategorySearchFlow = transactionPreferenceAccessor.activateCategorySearchFlow
+        .distinctUntilChanged()
     val activateCategorySearch = transactionPreferenceAccessor.activateCategorySearchFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 

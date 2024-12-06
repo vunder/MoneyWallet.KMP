@@ -104,7 +104,7 @@ fun CategoryAndAccountSelectDialogContent(
         Spacer(modifier = Modifier.size(16.dp))
 
         val lazyListState = rememberLazyListState()
-        if (selectedCategory != null && selectedCategory.isNotEmpty()) {
+        if (selectedAccount == null && selectedCategory != null && selectedCategory.isNotEmpty()) {
             LaunchedEffect(categories) {
                 if (categories.isNotEmpty() && topCategories.indexOfFirst { i -> i.id == selectedCategory } < 0) {
                     val index = categories.indexOfFirst { i -> i.id == selectedCategory }

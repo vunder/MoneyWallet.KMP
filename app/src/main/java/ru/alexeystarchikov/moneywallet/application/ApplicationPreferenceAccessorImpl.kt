@@ -214,6 +214,8 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
 
     override suspend fun setLastUsedCategoryId(value: Uuid?) {
         _preferences.edit {
+            if (it.contains(LAST_USED_TRANSFER_ACCOUNT_ID))
+                it -= LAST_USED_TRANSFER_ACCOUNT_ID
             if (value != null && value.isNotEmpty())
                 it[LAST_USED_CATEGORY_ID] = value.asString()
             else
@@ -227,6 +229,8 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
 
     override suspend fun setLastUsedTransferAccountId(value: Uuid?) {
         _preferences.edit {
+            if (it.contains(LAST_USED_CATEGORY_ID))
+                it -= LAST_USED_CATEGORY_ID
             if (value != null && value.isNotEmpty())
                 it[LAST_USED_TRANSFER_ACCOUNT_ID] = value.asString()
             else

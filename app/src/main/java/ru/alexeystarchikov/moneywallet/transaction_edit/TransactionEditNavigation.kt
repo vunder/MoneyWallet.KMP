@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
@@ -440,43 +441,47 @@ fun NavGraphBuilder.transactionEditNavigation(
 //            null
 //        )
 
-        val fullResult by combine(
-            categoriesViewModel.categories,
-            categoriesViewModel.topFrequentCategories,
+        val result by combine(
+            categoriesViewModel.categories.zip(categoriesViewModel.topFrequentCategories)
+            { p1, p2 -> p1 to p2 },
             accountListViewModel.accounts,
-            categoriesViewModel.activateCategorySearch,
-            combine(
-                categoriesViewModel.lastUsedCategoryId,
-                categoriesViewModel.lastUsedTransferAccountId
-            )
+            categoriesViewModel.activateCategorySearchFlow,
+            categoriesViewModel.lastUsedCategoryId.zip(categoriesViewModel.lastUsedTransferAccountId)
             { p1, p2 -> p1 to p2 }
-        ) { p1, p2, p3, p4, (p5, p6) -> CategoryAndAccountSelectorModel(p1, p2, p3, p4, p5, p6) }.collectAsState(null)
-
-        fullResult?.let { result ->
-            CategoryAndAccountSelectDialogContent(
-                topCategories = result.topFrequentCategories,
-                categories = result.categories,
-                onFilterChange = categoriesViewModel::setFilter,
-                accounts = result.accounts,
-                onCategorySelect = {
-                    categoriesViewModel.setLastUsedCategoryId(it.id)
-                    navController.previousBackStackEntry?.savedStateHandle?.set("category", it.id)
-                    navController.navigateUp()
-                },
-                onAccountSelect = {
-                    categoriesViewModel.setLastUsedTransferAccountId(it.id)
-                    navController.previousBackStackEntry?.savedStateHandle?.set(
-                        "other-account",
-                        it.id
-                    )
-                    navController.navigateUp()
-                },
-                searchActive = result.activateCategorySearch,
-                selectedCategory = selectedCategoryId ?: result.lastUsedCategoryId,
-                selectedAccount = selectedAccountId ?: result.lastUsedTransferAccountId,
-                onAddCategory = { navController.navigate(TransactionEditScreen.AddCategoryScreen.route) }
+        ) { (p1, p2), p3, p4, (p5, p6) ->
+            CategoryAndAccountSelectorModel(
+                p1,
+                p2,
+                p3,
+                p4,
+                p5,
+                p6
             )
-        }
+        }.collectAsState(EmptyCategoryAndAccountSelectorModel)
+
+        CategoryAndAccountSelectDialogContent(
+            topCategories = result.topFrequentCategories,
+            categories = result.categories,
+            onFilterChange = categoriesViewModel::setFilter,
+            accounts = result.accounts,
+            onCategorySelect = {
+                categoriesViewModel.setLastUsedCategoryId(it.id)
+                navController.previousBackStackEntry?.savedStateHandle?.set("category", it.id)
+                navController.navigateUp()
+            },
+            onAccountSelect = {
+                categoriesViewModel.setLastUsedTransferAccountId(it.id)
+                navController.previousBackStackEntry?.savedStateHandle?.set(
+                    "other-account",
+                    it.id
+                )
+                navController.navigateUp()
+            },
+            searchActive = result.activateCategorySearch,
+            selectedCategory = selectedCategoryId ?: result.lastUsedCategoryId,
+            selectedAccount = selectedAccountId ?: result.lastUsedTransferAccountId,
+            onAddCategory = { navController.navigate(TransactionEditScreen.AddCategoryScreen.route) }
+        )
     }
 
     dialog(route = TransactionEditScreen.AddCategoryScreen.route) { backStackEntry ->
@@ -799,34 +804,38 @@ fun NavGraphBuilder.transactionEditNavigation(
 //        val lastUsedCategoryId by categoriesViewModel.lastUsedCategoryId.collectAsState(null)
 //        val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
 
-        val fullResult by combine(
-            categoriesViewModel.categories,
-            categoriesViewModel.topFrequentCategories,
+        val result by combine(
+            categoriesViewModel.categories.zip(categoriesViewModel.topFrequentCategories)
+            { p1, p2 -> p1 to p2 },
             categoriesViewModel.activateCategorySearch,
-            combine(
-                categoriesViewModel.lastUsedCategoryId,
-                categoriesViewModel.lastUsedTransferAccountId
-            )
+            categoriesViewModel.lastUsedCategoryId.zip(categoriesViewModel.lastUsedTransferAccountId)
             { p1, p2 -> p1 to p2 }
-        ) { p1, p2, p4, (p5, p6) -> CategoryAndAccountSelectorModel(p1, p2, persistentListOf(), p4, p5, p6) }.collectAsState(null)
-
-        fullResult?.let { result ->
-            CategoryAndAccountSelectDialogContent(
-                topCategories = result.topFrequentCategories,
-                categories = result.categories,
-                onFilterChange = categoriesViewModel::setFilter,
-                onCategorySelect = {
-                    categoriesViewModel.setLastUsedCategoryId(it.id)
-                    splitEditViewModel.setCategoryId(
-                        it.id,
-                        it is CategoryUiModel.IncomeCategoryUiModel
-                    )
-                    navController.navigateUp()
-                },
-                searchActive = result.activateCategorySearch,
-                selectedCategory = categoryId ?: result.lastUsedCategoryId,
+        ) { (p1, p2), p4, (p5, p6) ->
+            CategoryAndAccountSelectorModel(
+                p1,
+                p2,
+                persistentListOf(),
+                p4,
+                p5,
+                p6
             )
-        }
+        }.collectAsState(EmptyCategoryAndAccountSelectorModel)
+
+        CategoryAndAccountSelectDialogContent(
+            topCategories = result.topFrequentCategories,
+            categories = result.categories,
+            onFilterChange = categoriesViewModel::setFilter,
+            onCategorySelect = {
+                categoriesViewModel.setLastUsedCategoryId(it.id)
+                splitEditViewModel.setCategoryId(
+                    it.id,
+                    it is CategoryUiModel.IncomeCategoryUiModel
+                )
+                navController.navigateUp()
+            },
+            searchActive = result.activateCategorySearch,
+            selectedCategory = categoryId ?: result.lastUsedCategoryId,
+        )
     }
 
     dialog(
