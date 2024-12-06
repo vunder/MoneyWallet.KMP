@@ -449,14 +449,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             categoriesViewModel.lastUsedCategoryId.zip(categoriesViewModel.lastUsedTransferAccountId)
             { p1, p2 -> p1 to p2 }
         ) { (p1, p2), p3, p4, (p5, p6) ->
-            CategoryAndAccountSelectorModel(
-                p1,
-                p2,
-                p3,
-                p4,
-                p5,
-                p6
-            )
+            CategoryAndAccountSelectorModel(p1, p2, p3, p4, p5, p6)
         }.collectAsState(EmptyCategoryAndAccountSelectorModel)
 
         CategoryAndAccountSelectDialogContent(
@@ -811,14 +804,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             categoriesViewModel.lastUsedCategoryId.zip(categoriesViewModel.lastUsedTransferAccountId)
             { p1, p2 -> p1 to p2 }
         ) { (p1, p2), p4, (p5, p6) ->
-            CategoryAndAccountSelectorModel(
-                p1,
-                p2,
-                persistentListOf(),
-                p4,
-                p5,
-                p6
-            )
+            CategoryAndAccountSelectorModel(p1, p2, persistentListOf(), p4, p5, p6)
         }.collectAsState(EmptyCategoryAndAccountSelectorModel)
 
         CategoryAndAccountSelectDialogContent(
