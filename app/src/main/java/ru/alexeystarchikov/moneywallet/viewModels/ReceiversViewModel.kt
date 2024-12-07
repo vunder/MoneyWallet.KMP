@@ -116,7 +116,7 @@ class ReceiversViewModel(
     }
 
     val activateReceiverSearch = preferenceAccessor.activateReceiverSearchFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, true)
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun setUseLocation(value: Boolean) = _useLocation.update { value }
 

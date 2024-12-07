@@ -301,7 +301,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     selectedCategory = category
                     confirmationDialog = true
                 },
-                searchActive = activateCategorySearch
+                isSearchActive = activateCategorySearch
             )
         }
     }

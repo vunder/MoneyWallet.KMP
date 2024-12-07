@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.models.Theme
@@ -103,9 +104,6 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
             data[VIEW_GROUPS_OF_ACCOUNTS]?.let {
                 Option("application.viewgroupsofaccounts", java.lang.Boolean.toString(it))
             },
-            data[QRCODE_SCAN_ICON_VISIBLE]?.let {
-                Option("application.qrcodescanvisible", java.lang.Boolean.toString(it))
-            },
         )
     }
 
@@ -113,54 +111,50 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.theme" && !it.value.isNullOrBlank() }
                 ?.let { data[APP_THEME] = it.value!! }
-                ?: run { data.remove(APP_THEME) }
+                ?: run { data.safeDelete(APP_THEME) }
             options.firstOrNull { it.name == "application.usedynamiccolor" && !it.value.isNullOrBlank() }
                 ?.let { data[USE_DYNAMIC_COLOR] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(USE_DYNAMIC_COLOR) }
+                ?: run { data.safeDelete(USE_DYNAMIC_COLOR) }
             options.firstOrNull { it.name == "application.currentlanguage" && !it.value.isNullOrBlank() && it.value != "System" }
                 ?.let { data[APP_LANGUAGE] = it.value!! }
-                ?: run { data.remove(APP_LANGUAGE) }
+                ?: run { data.safeDelete(APP_LANGUAGE) }
             options.firstOrNull { it.name == "application.yearlyvaluesondashboard" && !it.value.isNullOrBlank() }
                 ?.let {
                     data[SHOW_YEARLY_VALUES_ON_DASHBOARD] = java.lang.Boolean.parseBoolean(it.value)
                 }
-                ?: run { data.remove(SHOW_YEARLY_VALUES_ON_DASHBOARD) }
+                ?: run { data.safeDelete(SHOW_YEARLY_VALUES_ON_DASHBOARD) }
             options.firstOrNull { it.name == "application.yearlyvaluesondashboardmonth" && !it.value.isNullOrBlank() }
                 ?.let { data[YEARLY_VALUES_ON_DASHBOARD_MONTH] = it.value!!.toInt() }
-                ?: run { data.remove(YEARLY_VALUES_ON_DASHBOARD_MONTH) }
+                ?: run { data.safeDelete(YEARLY_VALUES_ON_DASHBOARD_MONTH) }
             options.firstOrNull { it.name == "application.transactionoperations" && !it.value.isNullOrBlank() }
                 ?.let { data[TRANSACTION_OPERATIONS] = it.value!!.toInt() }
-                ?: run { data.remove(TRANSACTION_OPERATIONS) }
+                ?: run { data.safeDelete(TRANSACTION_OPERATIONS) }
 
             options.firstOrNull { it.name == "application.lastusedcategoryid" && !it.value.isNullOrBlank() }
                 ?.let { data[LAST_USED_CATEGORY_ID] = it.value!! }
-                ?: run { data.remove(LAST_USED_CATEGORY_ID) }
+                ?: run { data.safeDelete(LAST_USED_CATEGORY_ID) }
             options.firstOrNull { it.name == "application.lastusedprojectid" && !it.value.isNullOrBlank() }
                 ?.let { data[LAST_USED_PROJECT_ID] = it.value!! }
-                ?: run { data.remove(LAST_USED_PROJECT_ID) }
+                ?: run { data.safeDelete(LAST_USED_PROJECT_ID) }
             options.firstOrNull { it.name == "application.lastusedaccountid" && !it.value.isNullOrBlank() }
                 ?.let { data[LAST_USED_ACCOUNT_ID] = it.value!! }
-                ?: run { data.remove(LAST_USED_ACCOUNT_ID) }
+                ?: run { data.safeDelete(LAST_USED_ACCOUNT_ID) }
             options.firstOrNull { it.name == "application.lastusedtransferaccountid" && !it.value.isNullOrBlank() }
                 ?.let { data[LAST_USED_TRANSFER_ACCOUNT_ID] = it.value!! }
-                ?: run { data.remove(LAST_USED_TRANSFER_ACCOUNT_ID) }
+                ?: run { data.safeDelete(LAST_USED_TRANSFER_ACCOUNT_ID) }
 
             options.firstOrNull { it.name == "application.accountsorder" && !it.value.isNullOrBlank() }
                 ?.let { data[ACCOUNTS_ORDER] = it.value!!.uppercase() }
-                ?: run { data.remove(ACCOUNTS_ORDER) }
+                ?: run { data.safeDelete(ACCOUNTS_ORDER) }
             options.firstOrNull { it.name == "application.budgetsorder" && !it.value.isNullOrBlank() }
                 ?.let { data[BUDGETS_ORDER] = it.value!!.uppercase() }
-                ?: run { data.remove(BUDGETS_ORDER) }
+                ?: run { data.safeDelete(BUDGETS_ORDER) }
             options.firstOrNull { it.name == "application.viewclosedaccount" && !it.value.isNullOrBlank() }
                 ?.let { data[SHOW_CLOSED_ACCOUNTS] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(SHOW_CLOSED_ACCOUNTS) }
+                ?: run { data.safeDelete(SHOW_CLOSED_ACCOUNTS) }
             options.firstOrNull { it.name == "application.viewgroupsofaccounts" && !it.value.isNullOrBlank() }
                 ?.let { data[VIEW_GROUPS_OF_ACCOUNTS] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(VIEW_GROUPS_OF_ACCOUNTS) }
-
-            options.firstOrNull { it.name == "application.qrcodescanvisible" && !it.value.isNullOrBlank() }
-                ?.let { data[QRCODE_SCAN_ICON_VISIBLE] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.remove(QRCODE_SCAN_ICON_VISIBLE) }
+                ?: run { data.safeDelete(VIEW_GROUPS_OF_ACCOUNTS) }
         }
     }
 
@@ -220,10 +214,12 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
 
     override suspend fun setLastUsedCategoryId(value: Uuid?) {
         _preferences.edit {
+            if (it.contains(LAST_USED_TRANSFER_ACCOUNT_ID))
+                it -= LAST_USED_TRANSFER_ACCOUNT_ID
             if (value != null && value.isNotEmpty())
                 it[LAST_USED_CATEGORY_ID] = value.asString()
             else
-                it.remove(LAST_USED_CATEGORY_ID)
+                it.safeDelete(LAST_USED_CATEGORY_ID)
         }
     }
 
@@ -233,10 +229,12 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
 
     override suspend fun setLastUsedTransferAccountId(value: Uuid?) {
         _preferences.edit {
+            if (it.contains(LAST_USED_CATEGORY_ID))
+                it -= LAST_USED_CATEGORY_ID
             if (value != null && value.isNotEmpty())
                 it[LAST_USED_TRANSFER_ACCOUNT_ID] = value.asString()
             else
-                it.remove(LAST_USED_TRANSFER_ACCOUNT_ID)
+                it.safeDelete(LAST_USED_TRANSFER_ACCOUNT_ID)
         }
     }
 
@@ -249,7 +247,7 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
             if (value != null && value.isNotEmpty())
                 it[LAST_USED_ACCOUNT_ID] = value.asString()
             else
-                it.remove(LAST_USED_ACCOUNT_ID)
+                it.safeDelete(LAST_USED_ACCOUNT_ID)
         }
     }
 
@@ -262,7 +260,7 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
             if (value != null && value.isNotEmpty())
                 it[LAST_USED_PROJECT_ID] = value.asString()
             else
-                it.remove(LAST_USED_PROJECT_ID)
+                it.safeDelete(LAST_USED_PROJECT_ID)
         }
     }
 
@@ -275,7 +273,7 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
             if (value.isNotEmpty())
                 it[ACCOUNTS_ORDER] = value.joinToString(",") { x -> x.asString() }
             else
-                it.remove(ACCOUNTS_ORDER)
+                it.safeDelete(ACCOUNTS_ORDER)
         }
     }
 
@@ -293,7 +291,7 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
             if (value.isNotEmpty())
                 it[BUDGETS_ORDER] = value.joinToString(",") { x -> x.asString() }
             else
-                it.remove(BUDGETS_ORDER)
+                it.safeDelete(BUDGETS_ORDER)
         }
     }
 

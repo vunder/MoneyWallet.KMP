@@ -91,6 +91,8 @@ fun AccountEditContent(
 
     interestRate: String,
     onInterestRateClick: () -> Unit,
+    incomeTax: String,
+    onIncomeTaxClick: () -> Unit,
     gracePeriod: Int,
     onGracePeriodChange: (Int) -> Unit,
     gracePeriodDay: Int,
@@ -240,6 +242,17 @@ fun AccountEditContent(
                 ElevatedButton(onClick = onInterestRateClick) {
                     Text(
                         text = interestRate,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                Text(
+                    text = stringResource(id = R.string.account_details_interest_rate_tax),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                ElevatedButton(onClick = onIncomeTaxClick) {
+                    Text(
+                        text = incomeTax,
                         textAlign = TextAlign.Start,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -490,7 +503,7 @@ fun AccountEditContent(
 
 @PreviewLightDark
 @Composable
-private fun PreviewAccountEditContent() {
+private fun PreviewDebitCardEditContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountEditContent(
             type = AccountType.DebitCard,
@@ -513,6 +526,57 @@ private fun PreviewAccountEditContent() {
 
             interestRate = "",
             onInterestRateClick = {},
+            incomeTax = "15%",
+            onIncomeTaxClick = {},
+
+            creditLimit = "",
+            onCreditLimitClick = {},
+            gracePeriod = 1,
+            onGracePeriodChange = {},
+            gracePeriodDay = 1,
+            onGracePeriodDayChange = {},
+
+            overdraft = "",
+            onOverdraftClick = {},
+
+            startDate = FormattedDate(currentLocalDateTime(), ""),
+            onStartDateChange = {},
+            endDate = FormattedDate(currentLocalDateTime(), ""),
+            onEndDateChange = {},
+
+            description = "",
+            onDescriptionChange = {}
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PreviewBankAccountEditContent() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        AccountEditContent(
+            type = AccountType.BankAccount,
+            isNew = true,
+            image = ByteArrayWrapper(null),
+            onImageClick = {},
+            onClearImage = {},
+            onTypeChange = {},
+            name = "My account",
+            onNameChange = {},
+            currency = CurrencyUiModel(Uuid.randomUUID(), "US Dollar", "USD", "$", 2),
+            currencies = persistentListOf(),
+            onCurrencyChange = {},
+            balance = "$123 456.789",
+            onBalanceClick = {},
+            isOpen = true,
+            onOpenChange = {},
+            consider = true,
+            onConsiderChange = {},
+
+            interestRate = "4.2%",
+            onInterestRateClick = {},
+            incomeTax = "15%",
+            onIncomeTaxClick = {},
 
             creditLimit = "",
             onCreditLimitClick = {},

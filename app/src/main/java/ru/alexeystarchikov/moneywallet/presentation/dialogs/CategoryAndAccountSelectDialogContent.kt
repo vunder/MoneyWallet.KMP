@@ -59,7 +59,7 @@ fun CategoryAndAccountSelectDialogContent(
     onCategorySelect: (CategoryUiModel) -> Unit,
     accounts: ImmutableList<AccountUiModel> = persistentListOf(),
     onAccountSelect: (AccountUiModel) -> Unit = {},
-    searchActive: Boolean = false,
+    isSearchActive: Boolean = false,
     selectedCategory: Uuid? = null,
     selectedAccount: Uuid? = null,
     onAddCategory: (() -> Unit)? = null
@@ -72,11 +72,11 @@ fun CategoryAndAccountSelectDialogContent(
     ) {
         var searchQuery by rememberSaveable { mutableStateOf("") }
         val focusRequester = remember { FocusRequester() }
-        var requireFocus by rememberSaveable { mutableStateOf(searchActive) }
-        LaunchedEffect(Unit) {
-            if (requireFocus) {
+        LaunchedEffect(isSearchActive) {
+            if (isSearchActive) {
                 focusRequester.requestFocus()
-                requireFocus = false
+            } else {
+                focusRequester.freeFocus()
             }
         }
 
@@ -104,7 +104,7 @@ fun CategoryAndAccountSelectDialogContent(
         Spacer(modifier = Modifier.size(16.dp))
 
         val lazyListState = rememberLazyListState()
-        if (selectedCategory != null && selectedCategory.isNotEmpty()) {
+        if (selectedAccount == null && selectedCategory != null && selectedCategory.isNotEmpty()) {
             LaunchedEffect(categories) {
                 if (categories.isNotEmpty() && topCategories.indexOfFirst { i -> i.id == selectedCategory } < 0) {
                     val index = categories.indexOfFirst { i -> i.id == selectedCategory }
@@ -227,7 +227,7 @@ private fun PreviewCategoryAndAccountSelectDialogContent() {
             ),
             onCategorySelect = {},
             onAccountSelect = {},
-            searchActive = false,
+            isSearchActive = false,
             selectedCategory = null,
             selectedAccount = null
         )

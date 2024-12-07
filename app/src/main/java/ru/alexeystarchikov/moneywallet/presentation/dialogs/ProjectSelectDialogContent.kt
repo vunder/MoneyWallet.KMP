@@ -57,11 +57,11 @@ fun ProjectSelectDialogContent(
     ) {
         var searchQuery by remember { mutableStateOf("") }
         val focusRequester = remember { FocusRequester() }
-        var requireFocus by remember { mutableStateOf(isSearchActive) }
-        LaunchedEffect(Unit) {
-            if (requireFocus) {
+        LaunchedEffect(isSearchActive) {
+            if (isSearchActive) {
                 focusRequester.requestFocus()
-                requireFocus = false
+            } else {
+                focusRequester.freeFocus()
             }
         }
 

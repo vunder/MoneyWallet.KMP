@@ -621,6 +621,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_interest_setup">Setup interest</string>
     <string name="account_details_interest_after">Interest after</string>
     <string name="account_details_interest_rate">Interest rate</string>
+    <string name="account_details_interest_rate_tax">Income tax</string>
     <string name="account_details_interest_pay_day">Pay day</string>
     <string name="account_details_deposit_end_date">Due date of the deposit</string>
     <string name="account_details_description">Description</string>
@@ -963,6 +964,7 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_schedule_execution_title">Executed scheduled transaction</string>
     <string name="notifications_schedule_execution_message">Executed transaction with amount %1$s</string>
     <string name="notifications_schedule_interest_memo">Interest on the balance\n%1$.2f%%</string>
+    <string name="notifications_schedule_interest_tax_memo">Income tax\n%1$.2f%%</string>
     <string name="notifications_schedule_interest_title">Interest on balance</string>
     <string name="notifications_schedule_interest_message">Executed transaction with interest on account\'s balance with amount %1$s</string>
     <string name="notifications_schedule_reminder_title">Scheduled payments reminder</string>

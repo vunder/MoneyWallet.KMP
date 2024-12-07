@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts.application
 import androidx.sqlite.db.SimpleSQLiteQuery
 import com.benasher44.uuid.Uuid
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
@@ -18,10 +18,10 @@ class CalculateInterestUseCaseImpl(
     override fun invoke(
         accountId: Uuid,
         rate: Double,
-        fromDate: LocalDateTime,
-        toDate: LocalDateTime
+        fromDate: LocalDate,
+        toDate: LocalDate
     ): BigDecimal {
-        val startDateString = DateTypeConverter.toString(fromDate)
+        val startDateString = DateTypeConverter.toString(fromDate.atTime(0, 0))
 
         val startBalance = database.transactionDao.sumTransactions(
             SimpleSQLiteQuery(
@@ -30,14 +30,13 @@ class CalculateInterestUseCaseImpl(
             )
         )
 
-        var calendarTo = fromDate.date.plus(1, DateTimeUnit.DAY)
-        val endDate = toDate.date.plus(1, DateTimeUnit.DAY)
+        var calendarTo = fromDate.plus(1, DateTimeUnit.DAY)
 
         var interest = BigDecimal.ZERO
         val sql =
             "SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date>=? AND Date<?"
         val dailyRate = BigDecimal.valueOf(rate / 100.0 / 365.0)
-        while (calendarTo < endDate) {
+        while (calendarTo <= toDate) {
             val dayChanges = database.transactionDao.sumTransactions(
                 SimpleSQLiteQuery(
                     sql,

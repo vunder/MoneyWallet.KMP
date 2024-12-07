@@ -19,7 +19,8 @@ import java.math.BigDecimal
         Index(name = "TransactionCategoryIndex", value = ["CategoryCategoryID"]),
         Index(name = "TransactionProjectIndex", value = ["ProjectProjectID"]),
         Index(name = "TransactionOtherTransactionIndex", value = ["OtherTransactionTransactionID"]),
-        Index(name = "TransactionIdIndex", value = ["TransactionID"])
+        Index(name = "TransactionIdIndex", value = ["TransactionID"]),
+        Index(name = "TransactionDateIndex", value = ["Date"])
     ]
 )
 @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)

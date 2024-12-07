@@ -21,5 +21,8 @@ enum class PurchaseStore {
     Gift,
 
     @SerialName("RuStore")
-    RuStore
+    RuStore,
+
+    @SerialName("DirectPayment")
+    DirectPayment
 }

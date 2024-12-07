@@ -196,8 +196,23 @@ class AccountEditViewModel(
         )
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
+    fun getIncomeTaxValue(): Double = this.getAdditionalValue(Account.INCOME_TAX, 0.0)
+    val incomeTax = combine(
+        _currency,
+        _additionalInfo
+    ) { currency, _ ->
+        String.format(
+            Locale.getDefault(),
+            "%.${currency.digits}f%%",
+            getIncomeTaxValue()
+        )
+    }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+
     fun setInterestRateValue(value: Double) =
         this.setAdditionalValue(Account.INTEREST_RATE_INFO, value)
+
+    fun setIncomeTaxValue(value: Double) =
+        this.setAdditionalValue(Account.INCOME_TAX, value)
 
     // Credit card
     fun getCreditLimitValue(): BigDecimal =

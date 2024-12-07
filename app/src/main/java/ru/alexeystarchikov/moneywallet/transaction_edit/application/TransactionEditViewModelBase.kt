@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -38,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -86,15 +88,26 @@ abstract class TransactionEditViewModelBase(
     private val _accountChanged = savedStateHandle.getStateFlow("account-changed", false)
 
     private val _accountFlow = combine(
-        _accountId.filterNotNull(),
+        _accountId
+            .flatMapLatest {
+                if (it != null)
+                    flowOf(it)
+                else
+                    appPreferenceAccessor.lastUsedAccountIdFlow
+            }
+            .filterNotNull(),
         editMode,
         database.accountRepo.allWithBalance
     ) { id, editMode, allAccounts ->
         val account = allAccounts.firstOrNull { it.id == id }
         if (account == null) {
-            if (editMode)
-                changed()
-            return@combine Account.UNKNOWN
+            if (id.isNotEmpty()) {
+                if (editMode)
+                    changed()
+                return@combine Account.UNKNOWN
+            } else {
+                return@combine allAccounts.firstOrNull() ?: Account.UNKNOWN
+            }
         }
         return@combine account
     }
