@@ -59,9 +59,13 @@ class PurchaseServiceImpl(private val client: HttpClient) : PurchaseService {
     }
 
     override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =
-        client.get(LICENSE_STATUS) {
-            headers.append(HttpHeaders.Authorization, authHeader)
-        }.body<DataResponse<LicenseStatusResponse>>()
+        try {
+            client.get(LICENSE_STATUS) {
+                headers.append(HttpHeaders.Authorization, authHeader)
+            }.body<DataResponse<LicenseStatusResponse>>()
+        } catch (ex: Throwable) {
+            DataResponse(false, "500", ex.message ?: "error", null)
+        }
 
     companion object {
         private val TAG = PurchaseServiceImpl::class.java.simpleName
