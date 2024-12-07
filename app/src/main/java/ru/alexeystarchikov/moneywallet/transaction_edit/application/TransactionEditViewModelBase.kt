@@ -89,25 +89,28 @@ abstract class TransactionEditViewModelBase(
 
     private val _accountFlow = combine(
         _accountId
-            .flatMapLatest {
-                if (it != null)
-                    flowOf(it)
-                else
-                    appPreferenceAccessor.lastUsedAccountIdFlow
-            }
+//            .flatMapLatest {
+//                if (it != null)
+//                    flowOf(it)
+//                else
+//                    appPreferenceAccessor.lastUsedAccountIdFlow
+//            }
             .filterNotNull(),
         editMode,
         database.accountRepo.allWithBalance
     ) { id, editMode, allAccounts ->
         val account = allAccounts.firstOrNull { it.id == id }
         if (account == null) {
-            if (id.isNotEmpty()) {
-                if (editMode)
-                    changed()
-                return@combine Account.UNKNOWN
-            } else {
-                return@combine allAccounts.firstOrNull() ?: Account.UNKNOWN
-            }
+            if (editMode)
+                changed()
+            return@combine Account.UNKNOWN
+//            if (id.isNotEmpty()) {
+//                if (editMode)
+//                    changed()
+//                return@combine Account.UNKNOWN
+//            } else {
+//                return@combine allAccounts.firstOrNull() ?: Account.UNKNOWN
+//            }
         }
         return@combine account
     }
