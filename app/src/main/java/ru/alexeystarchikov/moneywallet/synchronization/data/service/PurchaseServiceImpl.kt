@@ -78,7 +78,11 @@ class PurchaseServiceImpl : PurchaseService {
     }
 
     override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> =
-        service.licenseStatus(authHeader)
+        try {
+            service.licenseStatus(authHeader)
+        } catch (ex: Throwable) {
+            DataResponse(false, "500", ex.message ?: "error", null)
+        }
 
     init {
         val json = Json {
