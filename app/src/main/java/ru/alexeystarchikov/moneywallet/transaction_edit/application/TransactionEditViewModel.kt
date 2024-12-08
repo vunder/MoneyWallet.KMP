@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
@@ -593,7 +594,7 @@ open class TransactionEditViewModel(
         return image
     }
 
-    fun setFieldsOrder(value: List<String>) = viewModelScope.launch {
+    fun setFieldsOrder(value: List<String>) = runBlocking {
         transactionPreferenceAccessor.setFieldsOrder(value)
     }
 
@@ -689,6 +690,10 @@ ${item.name}"""
                 }
                         ?: emptyGuid()
         }
+
+        savedStateHandle["use-location"] =
+            transactionPreferenceAccessor.useLocationByDefaultFlow.first()
+
         if (transaction != null) {
             savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
             if (transaction?.otherTransactionId != null) {
@@ -702,8 +707,6 @@ ${item.name}"""
             }
             savedStateHandle["receiver"] = transaction?.receiverId
             savedStateHandle["project"] = transaction?.projectId
-            savedStateHandle["use-location"] =
-                transactionPreferenceAccessor.useLocationByDefaultFlow.first()
             savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
             savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
             savedStateHandle["number"] = if (!duplicate && transaction != null)

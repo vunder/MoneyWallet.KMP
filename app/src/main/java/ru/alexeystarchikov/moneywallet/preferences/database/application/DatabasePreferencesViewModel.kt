@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
@@ -73,7 +74,7 @@ class DatabasePreferencesViewModel(
     val autoBackup = dbPreferenceAccessor.autoBackupFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    fun setAutoBackup(value: Boolean) = viewModelScope.launch {
+    fun setAutoBackup(value: Boolean) = runBlocking {
         dbPreferenceAccessor.setAutoBackup(value)
     }
 
@@ -85,14 +86,14 @@ class DatabasePreferencesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
-    fun setAuthProvider(value: AuthProvider) = viewModelScope.launch {
+    fun setAuthProvider(value: AuthProvider) = runBlocking {
         dbPreferenceAccessor.setAutoBackupAuthProvider(value)
     }
 
     val autoBackupPeriod = dbPreferenceAccessor.autoBackupPeriodFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, DaysEnum.`3days`)
 
-    fun setAutoBackupPeriod(value: DaysEnum) = viewModelScope.launch {
+    fun setAutoBackupPeriod(value: DaysEnum) = runBlocking {
         dbPreferenceAccessor.setAutoBackupPeriod(value)
     }
 
@@ -128,7 +129,7 @@ class DatabasePreferencesViewModel(
     val autoRunDatabaseCheck = dbPreferenceAccessor.autoRunDatabaseCheckFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setAutoRunDatabaseCheck(value: Boolean) = viewModelScope.launch {
+    fun setAutoRunDatabaseCheck(value: Boolean) = runBlocking {
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
@@ -141,7 +142,7 @@ class DatabasePreferencesViewModel(
     }
 
     private fun doDatabaseRestore(context: Context, path: String) {
-        viewModelScope.launch {
+        runBlocking {
             syncPreferenceAccessor.setAutoSyncEnabled(false)
             syncPreferenceAccessor.setSyncEnabled(false)
         }
@@ -189,13 +190,13 @@ class DatabasePreferencesViewModel(
 
     fun shrinkDatabase() = database.openHelper.writableDatabase.execSQL("VACUUM;")
 
-    fun setResetSettings(value: String?) = viewModelScope.launch {
+    fun setResetSettings(value: String?) = runBlocking {
         dbPreferenceAccessor.setResetDatabaseSettings(value)
     }
 
     val resetSettings = dbPreferenceAccessor.resetDatabaseSettingsFlow
 
-    fun resetDatabase(helper: DatabaseResetHelper, context: Context) = viewModelScope.launch {
+    fun resetDatabase(helper: DatabaseResetHelper, context: Context) = runBlocking {
         syncPreferenceAccessor.setSyncEnabled(false)
         syncPreferenceAccessor.setSyncEnabled(false)
 

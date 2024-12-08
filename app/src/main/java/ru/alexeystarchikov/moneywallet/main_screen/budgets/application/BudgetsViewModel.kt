@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.atTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -123,7 +124,7 @@ class BudgetsViewModel(
         }
     }
 
-    fun applyOrder(order: List<Uuid>) = viewModelScope.launch {
+    fun applyOrder(order: List<Uuid>) = runBlocking {
         preferenceAccessor.setBudgetsOrder(order)
     }
 
