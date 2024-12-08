@@ -21,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 abstract class ComposableActivityBase : FragmentActivity() {
-    private val appPrefs : ApplicationPreferenceAccessor by inject()
+    private val appPrefs: ApplicationPreferenceAccessor by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,10 +53,12 @@ abstract class ComposableActivityBase : FragmentActivity() {
     }
 
     override fun attachBaseContext(newBase: Context?) {
+        val language = runBlocking { appPrefs.languageFlow.first() }
         super.attachBaseContext(
             AppLanguageHelper.changeLanguage(
-                newBase ?: this.applicationContext
-            )
+                newBase ?: this.applicationContext,
+                language
+            ) { runBlocking { appPrefs.setLanguage(it) } }
         )
     }
 
