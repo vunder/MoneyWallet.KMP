@@ -10,6 +10,9 @@ import java.util.Date
 class DashboardTotalsAccessorImpl(
     private val preferences: MutablePreferences
 ) : DashboardTotalsAccessor {
+    private var _changed = false
+    val hasChanges get() = _changed
+
     override var lastUpdateDate: Long
         get() = preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] ?: 0
         set(value) {
@@ -58,6 +61,8 @@ class DashboardTotalsAccessorImpl(
         else
             Json.decodeFromString(BigDecimalSerializer, json)
         val newValue = transform(value)
+        if (value != newValue)
+            _changed = true
         preferences[key] = Json.encodeToString(BigDecimalSerializer, newValue)
         preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] = Date().time
     }
