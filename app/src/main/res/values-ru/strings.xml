@@ -378,7 +378,7 @@
     <string name="prefs_app_yearly_values_on_dashboard_month_description">Задать начальный месяц финансового года: %1$s</string>
     <string name="prefs_app_transaction_operation">Операции над платежами в списках</string>
     <string name="prefs_app_dashboard_reset">Сбросить значения Обзора</string>
-    <string name="prefs_app_dashboard_reset_description">Используйте для перерасчета значений Обхора и бюджетов</string>
+    <string name="prefs_app_dashboard_reset_description">Используйте для перерасчета значений Обзора и бюджетов</string>
     <string name="prefs_app_dashboard_reset_completed">Операция завершена</string>
     <string name="prefs_app_balance_reset">Сбросить баланс счетов</string>
     <string name="prefs_app_balance_reset_description">Используйте для перерасчета баланса всех счетов</string>
