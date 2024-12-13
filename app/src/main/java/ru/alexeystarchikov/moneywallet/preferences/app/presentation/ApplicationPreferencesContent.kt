@@ -9,6 +9,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AppSettingsAlt
 import androidx.compose.material.icons.filled.ColorLens
@@ -55,6 +57,7 @@ import java.util.Locale
 
 @Composable
 fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
+    val scrollState = rememberScrollState()
     val localContext = LocalContext.current
     val viewModel = koinViewModel<ApplicationPreferencesViewModel>()
     val theme = viewModel.theme.collectAsState()
@@ -66,7 +69,7 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
     val transactionOperations by viewModel.transactionOperations.collectAsState()
     val extendedPreferences = viewModel.extendedPreferences.collectAsState()
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize().verticalScroll(scrollState)) {
         ThemeComponent(
             value = theme,
             onChange = {
