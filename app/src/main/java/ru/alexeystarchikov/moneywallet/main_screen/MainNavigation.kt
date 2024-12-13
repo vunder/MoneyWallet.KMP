@@ -100,7 +100,6 @@ fun MainNavigation(
                 route = "enter-pin"
             ) {
                 val viewModel = koinViewModel<PinAskViewModel>()
-                val useBiometrics = viewModel.useBiometrics.collectAsState(false)
 
                 val activity = LocalContext.current as? Activity
                 BackHandler {
@@ -110,6 +109,8 @@ fun MainNavigation(
                 Scaffold(
                     snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
                 ) { innerPaddings ->
+                    val useBiometrics = viewModel.useBiometrics.collectAsState(false)
+
                     PinEnterScreen(
                         modifier = Modifier
                             .padding(innerPaddings)
