@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -43,10 +42,8 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
-import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
-import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -329,14 +326,6 @@ class DatabasePreferencesViewModel(
             R.string.prefs_database_reset_complete,
             Toast.LENGTH_LONG
         ).show()
-    }
-
-    val extendedPreferences = appPreferenceAccessor.extendedPreferencesFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    fun resetAccountsBalance() {
-        database.openHelper.writableDatabase.execSQL("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID)")
-        GlobalBus.post(DataChangeNotification("Account", Account()))
     }
 
     private fun clearTable(db: SupportSQLiteDatabase, tableName: String) {

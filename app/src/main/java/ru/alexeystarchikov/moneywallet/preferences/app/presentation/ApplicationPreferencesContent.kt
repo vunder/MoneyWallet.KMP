@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
@@ -30,8 +31,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.core.app.TaskStackBuilder
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toPersistentMap
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -132,7 +135,8 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
             visibility = extendedPreferences,
             onClick = {
                 val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                    val subject = String.format("#MoneyWallet %s log info", BuildConfig.VERSION_NAME)
+                    val subject =
+                        String.format("#MoneyWallet %s log info", BuildConfig.VERSION_NAME)
                     val body = buildString(500) {
                         append("App ").appendLine(BuildConfig.VERSION_NAME)
                         append("Android ").append(Build.VERSION.RELEASE).append(" SDK")
@@ -165,7 +169,7 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
                             var currentLine: String?
                             while ((reader.readLine().also { currentLine = it }) != null) {
 //                                if (currentLine!!.contains(pid.toString())) {
-                                    appendLine(currentLine)
+                                appendLine(currentLine)
 //                                }
                             }
 
@@ -189,6 +193,34 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
                     putExtra(Intent.EXTRA_TEXT, body)
                 }
                 localContext.startActivity(Intent.createChooser(emailIntent, "Send email..."))
+            }
+        )
+        val coroutineScope = rememberCoroutineScope()
+        val snackBar = LocalSnackbarHostState.current
+        ResetDashboardValuesComponent(
+            visibility = extendedPreferences,
+            onClick = {
+                viewModel.resetDashboard()
+                snackBar.currentSnackbarData?.dismiss()
+                coroutineScope.launch {
+                    snackBar.showSnackbar(
+                        message = localContext.getString(R.string.prefs_app_dashboard_reset_completed),
+                        withDismissAction = true
+                    )
+                }
+            }
+        )
+        ResetAccountsBalanceComponent(
+            visibility = extendedPreferences,
+            onClick = {
+                viewModel.resetAccountsBalance()
+                snackBar.currentSnackbarData?.dismiss()
+                coroutineScope.launch {
+                    snackBar.showSnackbar(
+                        message = localContext.getString(R.string.prefs_app_balance_reset_completed),
+                        withDismissAction = true
+                    )
+                }
             }
         )
     }
