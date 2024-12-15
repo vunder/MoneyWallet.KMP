@@ -24,7 +24,6 @@ datastore-preferences = "1.1.1"
 dotmimsync = "1.0.10"
 exifinterface = "1.3.7"
 firebase-bom = "33.7.0"
-flow-bus = "1.1"
 fragment-ktx = "1.8.5"
 glance = "1.1.1"
 google-app-update-ktx = "2.1.0"
@@ -119,7 +118,6 @@ core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore-preferences" }
 dotmimsync = { module = "com.github.vunder:dotmimsync", version.ref = "dotmimsync" }
 exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
-flowbus = { module = "com.github.Kosert.FlowBus:FlowBus", version.ref = "flow-bus" }
 fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment-ktx" }
 google-firebase-analytics-ktx = { group = "com.google.firebase", name = "firebase-analytics-ktx" }
 google-firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }

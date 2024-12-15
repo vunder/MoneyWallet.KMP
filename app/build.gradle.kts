@@ -461,8 +461,6 @@ dependencies {
     implementation(libs.compose.calendar)
     implementation(libs.composabletimelineview)
     implementation(libs.kotlinx.collections.immutable)
-    // FlowBus
-    implementation(libs.flowbus)
     // Compose reorder
     implementation(libs.reorderable)
 
