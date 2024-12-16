@@ -67,7 +67,8 @@ open class FlowBus {
     fun <T> dropEvent(clazz: Class<T>) {
         if (!flows.contains(clazz)) return
         val channel = flows[clazz] as MutableSharedFlow<T?>
-        channel.tryEmit(null)
+//        channel.tryEmit(null)
+        channel.resetReplayCache()
     }
 
     /**
