@@ -42,6 +42,9 @@ object AppLanguageHelper {
                 return context
             }
 
+            if (language.isBlank())
+                return context
+
             try {
                 Log.d("AppLanguageHelper", "Set locale from $language")
                 //truncating language to first two chart to get language only, without region information
