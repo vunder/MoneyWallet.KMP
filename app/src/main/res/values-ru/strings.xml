@@ -385,7 +385,6 @@
     <string name="prefs_app_balance_reset_completed">Операция завершена</string>
     <string name="prefs_about">О программе</string>
     <string name="prefs_about_version">Текущая версия</string>
-    <string name="prefs_about_restore_purchases">Восстановить покупки</string>
     <string name="about_author">Алексей Старчиков</string>
     <string name="about_icons_by">Иконки</string>
     <string name="about_icons_author">Артем Баранов</string>

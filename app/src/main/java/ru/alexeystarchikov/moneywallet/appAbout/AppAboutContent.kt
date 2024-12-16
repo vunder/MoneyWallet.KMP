@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -50,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 fun AppAboutContent(
     modifier: Modifier = Modifier,
     isRussian: Boolean,
-    onRestorePurchase: () -> Unit,
     onGoBack: (() -> Unit)? = null
 ) {
     val localContext = LocalContext.current
@@ -188,15 +186,6 @@ fun AppAboutContent(
                         )
                 }
             }
-
-            Button(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 16.dp, bottom = 16.dp),
-                onClick = onRestorePurchase
-            ) {
-                Text(stringResource(R.string.prefs_about_restore_purchases))
-            }
         }
     }
 }
@@ -207,7 +196,6 @@ private fun PreviewAppAboutEng() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AppAboutContent(
             isRussian = false,
-            onRestorePurchase = {},
             onGoBack = {}
         )
     }
@@ -219,7 +207,6 @@ private fun PreviewAppAboutRus() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AppAboutContent(
             isRussian = true,
-            onRestorePurchase = {},
             onGoBack = {}
         )
     }
