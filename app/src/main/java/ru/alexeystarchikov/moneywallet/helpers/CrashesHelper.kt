@@ -184,7 +184,7 @@ object CrashesHelper {
 
     private fun Response.logParams(properties: MutableMap<String, String>) {
         properties["Url"] = this.request.url.toString()
-        for (headerName in this.request.headers.names().filter { it != "Authorization" }) {
+        for (headerName in this.request.headers.names()) {
             val headerValue = this.request.headers[headerName] ?: ""
             val value = if (headerName == "Authorization")
                 if (headerValue.length > 3)
