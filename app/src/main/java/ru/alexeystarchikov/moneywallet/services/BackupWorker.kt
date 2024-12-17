@@ -218,7 +218,12 @@ class BackupWorker(
                     } catch (e: Throwable) {
                         ++sendErrorCount
                         return if (sendErrorCount >= 4) {
-                            errorNotification(R.string.notifications_backup_error_send_part_request_error)
+                            if (e is HttpException && e.code() == 401) {
+                                authenticator.signOut().first()
+                                signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
+                            } else {
+                                errorNotification(R.string.notifications_backup_error_send_part_request_error)
+                            }
                             wrapper.cancelUploadSession(uploadSession.url)
                             if (e !is UnknownHostException && e !is ConnectException) {
                                 val properties = hashMapOf("Source" to "Send part io exception")
@@ -285,6 +290,8 @@ class BackupWorker(
                             .setOngoing(false)
                             .setOnlyAlertOnce(false)
                             .setAutoCancel(true)
+                            .setGroup("auto_backup")
+
                         notificationManager?.notify(notificationId, builder.build())
                     } else {
                         notificationManager?.cancel(notificationId)
@@ -324,6 +331,7 @@ class BackupWorker(
             .setProgress(0, 0, true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setGroup("auto_backup")
             .addAction(createNotificationAction(0, R.string.dialog_cancel, createCancelIndent()))
         notificationManager!!.notify(notificationId, builder.build())
     }
@@ -347,6 +355,7 @@ class BackupWorker(
             .setProgress(max, progress, false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .setGroup("auto_backup")
             .addAction(
                 createNotificationAction(
                     0,
@@ -380,6 +389,7 @@ class BackupWorker(
             .setOngoing(false)
             .setOnlyAlertOnce(false)
             .setAutoCancel(true)
+            .setGroup("auto_backup")
         notificationManager!!.notify(notificationId, builder.build())
     }
 
@@ -399,6 +409,7 @@ class BackupWorker(
             .setOngoing(false)
             .setOnlyAlertOnce(false)
             .setAutoCancel(true)
+            .setGroup("auto_backup")
         notificationManager!!.notify(notificationId, builder.build())
     }
 
