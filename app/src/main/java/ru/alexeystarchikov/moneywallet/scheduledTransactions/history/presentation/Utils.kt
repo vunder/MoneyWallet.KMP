@@ -68,10 +68,13 @@ fun buildChangelog(
                 .append("->")
                 .append(item.contact).appendLine()
         if (item.otherAccountName != prevItem?.otherAccountName)
-            append(stringResource(R.string.category_transfer)).append("Other: ")
-                .append(prevItem?.otherAccountName)
-                .append("->")
-                .append(item.otherAccountName).appendLine()
+            append(
+                stringResource(
+                    R.string.category_transfer,
+                    "${prevItem?.otherAccountName}->${item.otherAccountName}"
+                )
+            )
+                .appendLine()
         if (item.type != prevItem?.type)
             append(stringResource(R.string.recurring_template)).append(": ")
                 .append(prevItem?.type)
