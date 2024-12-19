@@ -41,8 +41,10 @@ open class FlowBus {
     fun <T : Any> post(event: T, retain: Boolean = true) {
         val flow = forEvent(event.javaClass)
         flow.tryEmit(event).also {
-            if (!it)
-                throw IllegalStateException("SharedFlow cannot take element, this should never happen")
+            if (!it) {
+                runBlocking { flow.emit(event) }
+//                throw IllegalStateException("SharedFlow cannot take element, this should never happen")
+            }
         }
         if (!retain) {
             // without starting a coroutine here, the event is dropped immediately
