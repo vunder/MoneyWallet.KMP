@@ -3,5 +3,4 @@ Improved performance of transactions list
 Minor UI improvements in Calendar view
 Fixed backup to OneDrive
 Fixed scheduled transaction tags while "Edit and Execute" operation
-Fixed values on the "Dashboard" screen
 Improved app stability in some cases
