@@ -1,5 +1,6 @@
 package me.kosert.flowbus
 
+import android.util.Log
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
@@ -15,7 +16,7 @@ open class FlowBus {
      * Gets a MutableSharedFlow for events of the given type. Creates new if one doesn't exist.
      * @return MutableSharedFlow for events that are instances of clazz
      */
-    internal fun <T : Any> forEvent(clazz: Class<T>, replay: Int = 100): MutableSharedFlow<T?> {
+    internal fun <T : Any> forEvent(clazz: Class<T>, replay: Int = 10): MutableSharedFlow<T?> {
         return flows.getOrPut(clazz) { MutableSharedFlow<T?>(replay = replay) } as MutableSharedFlow<T?>
     }
 
@@ -42,6 +43,7 @@ open class FlowBus {
         val flow = forEvent(event.javaClass)
         flow.tryEmit(event).also {
             if (!it) {
+                Log.d("", "Cannot push item, pushing it in blocking mode")
                 runBlocking { flow.emit(event) }
 //                throw IllegalStateException("SharedFlow cannot take element, this should never happen")
             }
