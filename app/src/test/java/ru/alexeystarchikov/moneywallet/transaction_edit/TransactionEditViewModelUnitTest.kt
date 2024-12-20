@@ -723,4 +723,27 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         Assertions.assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }
+
+    @Nested
+    inner class TransactionCreation {
+        @Test
+        fun `should generate number when creating new transaction and generateTransactionNumberFlow=true`() = runTest {
+            generateTransactionNumber.emit(true)
+            every { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "foo"
+
+            sut.setId(Uuid.randomUUID())
+
+            Assertions.assertEquals("foo", sut.numberText.first())
+        }
+
+        @Test
+        fun `should not have number when creating new transaction and generateTransactionNumberFlow=false`() = runTest {
+            generateTransactionNumber.emit(false)
+            every { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "foo"
+
+            sut.setId(Uuid.randomUUID())
+
+            Assertions.assertEquals("", sut.numberText.first())
+        }
+    }
 }

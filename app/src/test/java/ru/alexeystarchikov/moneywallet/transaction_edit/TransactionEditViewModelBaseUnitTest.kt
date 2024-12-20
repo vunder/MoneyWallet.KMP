@@ -66,7 +66,8 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var lastUsedTransferAccountFlow: MutableStateFlow<Uuid?>
     protected lateinit var transactionAutoFillFlow: MutableStateFlow<Boolean>
     protected lateinit var autoCorrectAmount: MutableStateFlow<Boolean>
-    protected lateinit var useLocationByDefault: MutableStateFlow<Boolean>
+    private lateinit var useLocationByDefault: MutableStateFlow<Boolean>
+    protected lateinit var generateTransactionNumber: MutableStateFlow<Boolean>
 
     protected lateinit var _sut: TransactionEditViewModelBase
 
@@ -81,11 +82,12 @@ abstract class TransactionEditViewModelBaseUnitTest {
         transactionAutoFillFlow = MutableStateFlow(false)
         autoCorrectAmount = MutableStateFlow(true)
         useLocationByDefault = MutableStateFlow(true)
+        generateTransactionNumber = MutableStateFlow(false)
         transactionPreferenceAccessorMock = mockk<TransactionPreferenceAccessor> {
             every { autoCorrectAmountFlow } returns autoCorrectAmount
             every { useContactsFlow } returns flowOf(true)
             every { useLocationByDefaultFlow } returns useLocationByDefault
-            every { generateTransactionNumberFlow } returns flowOf(false)
+            every { generateTransactionNumberFlow } returns generateTransactionNumber
             every { fieldsOrderFlow } returns flowOf(emptyList())
             every { preserveDecimalsFlow } returns flowOf(true)
             every { transactionAutoFillFlow } returns this@TransactionEditViewModelBaseUnitTest.transactionAutoFillFlow

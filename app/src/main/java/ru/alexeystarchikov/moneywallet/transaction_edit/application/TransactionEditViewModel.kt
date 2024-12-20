@@ -748,6 +748,9 @@ ${item.name}"""
                 savedStateHandle["tags"] = emptyList<String>()
                 savedStateHandle["images"] = emptyList<TransactionImageData>()
             }
+        } else {
+            if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
+                savedStateHandle["number"] = getNextNumber(accountId)
         }
     }
 
