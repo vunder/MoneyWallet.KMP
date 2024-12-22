@@ -6,6 +6,7 @@ import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
+import io.ktor.http.content.OutgoingContent
 
 object CrashesHelper {
     fun d(source: String, message: String, props: Map<String, String>? = null) {
@@ -99,6 +100,10 @@ object CrashesHelper {
             properties["Response body"] = "<Cannot read body>: $e"
         }
         var requestBody = ""
+        if (response.request.content is OutgoingContent.ByteArrayContent) {
+            requestBody = (response.request.content as OutgoingContent.ByteArrayContent).bytes().toString(Charsets.UTF_8)
+            properties["Request body"] = requestBody
+        }
 //        if (response.request.content != null) {
 //            requestBody = response.request.content. r eadBodyString()
 //            properties["Request body"] = requestBody

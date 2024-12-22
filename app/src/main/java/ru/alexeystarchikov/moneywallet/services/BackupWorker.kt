@@ -278,22 +278,23 @@ class BackupWorker(
                         if (exception !is SocketTimeoutException && exception !is ConnectException)
                             CrashesHelper.logError(exception, "BackupWorker.exception")
 
-                    if (ActivityCompat.checkSelfPermission(
-                            applicationContext,
-                            Manifest.permission.POST_NOTIFICATIONS
-                        ) == PackageManager.PERMISSION_GRANTED
-                    ) {
-                        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-                            .setContentTitle(getString(R.string.notifications_backup_title))
-                            .setContentText("Unknown error: ${exception.message}")
-                            .setOngoing(false)
-                            .setOnlyAlertOnce(false)
-                            .setAutoCancel(true)
-                            .setGroup("auto_backup")
+                        if (ActivityCompat.checkSelfPermission(
+                                applicationContext,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) {
+                            val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+                                .setContentTitle(getString(R.string.notifications_backup_title))
+                                .setContentText("Unknown error: ${exception.message}")
+                                .setOngoing(false)
+                                .setOnlyAlertOnce(false)
+                                .setAutoCancel(true)
+                                .setGroup("auto_backup")
 
-                        notificationManager?.notify(notificationId, builder.build())
-                    } else {
-                        notificationManager?.cancel(notificationId)
+                            notificationManager?.notify(notificationId, builder.build())
+                        } else {
+                            notificationManager?.cancel(notificationId)
+                        }
                     }
                 }
             }
@@ -330,7 +331,13 @@ class BackupWorker(
             .setProgress(0, 0, true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .addAction(createNotificationAction(0, R.string.dialog_cancel, createCancelIndent()))
+            .addAction(
+                createNotificationAction(
+                    0,
+                    R.string.dialog_cancel,
+                    createCancelIndent()
+                )
+            )
         notificationManager!!.notify(notificationId, builder.build())
     }
 
