@@ -1,6 +1,15 @@
 package ru.alexeystarchikov.moneywallet.di
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.ANDROID
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
 import org.koin.androidx.workmanager.dsl.worker
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.factoryOf
@@ -192,7 +201,9 @@ val synchronizationModule = module {
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
                 ),
                 jwtResult = true,
-                appContext = get()
+                appContext = get(),
+                client = get(),
+                json = get()
             )
         )
     }
@@ -228,7 +239,7 @@ val cloudBackupModule = module {
         GenericCloudStorageALWrapperImpl(
             get(),
             MSALWrapperImpl("OneDriveStorageALWrapper", arrayOf("files.readwrite")),
-            YALWrapperImpl(emptyArray(), false, get())
+            YALWrapperImpl(emptyArray(), false, get(), get(), get())
         )
     }
     singleOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()
@@ -348,5 +359,28 @@ val viewModelsModule = module {
     workerOf(::TransactionsWidgetUpdateWorker)
 }
 
-val workersModule = module {
+val networkModule = module {
+    single<Json> {
+        Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            allowStructuredMapKeys = true
+            coerceInputValues = true
+            useArrayPolymorphism = true
+            prettyPrint = true
+            encodeDefaults = true
+        }
+    }
+
+    single<HttpClient> {
+        HttpClient(OkHttp.create()) {
+            install(ContentNegotiation) {
+                json(get<Json>())
+            }
+            install(Logging) {
+                logger = Logger.ANDROID
+                level = LogLevel.ALL
+            }
+        }
+    }
 }

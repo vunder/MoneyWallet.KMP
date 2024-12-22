@@ -39,11 +39,10 @@ hms-location = "6.11.0.301"
 hms-maps = "6.11.2.301"
 hms-push = "6.12.0.300"
 hms-scanplus = "2.12.0.301"
-huawei-publish = "1.5.0"
+huawei-publish = "1.4.2"
 junit-jupiter = "5.11.3"
 junit-platform-launcher = "1.11.3"
 kotlin = "2.1.0"
-kotlin-coroutines-okhttp = "1.0"
 kotlin-csv-jvm = "1.10.0"
 kotlin-ksp = "2.1.0-1.0.29"
 kotlinx-collections-immutable = "0.3.8"
@@ -82,6 +81,7 @@ material3-adaptive = "1.0.0"
 kotlinx-datetime = "0.6.1"
 benasher44-uuid = "0.8.4"
 koin-bom = "4.0.0"
+ktor = "2.3.12"
 
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist-permissions" }
@@ -136,7 +136,6 @@ junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api", version.re
 junit-jupiter-engine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junit-jupiter" }
 junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params", version.ref = "junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform-launcher" }
-kotlin-coroutines-okhttp = { module = "ru.gildor.coroutines:kotlin-coroutines-okhttp", version.ref = "kotlin-coroutines-okhttp" }
 kotlin-csv-jvm = { module = "com.github.doyaaaaaken:kotlin-csv-jvm", version.ref = "kotlin-csv-jvm" }
 kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
 kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "kotlinx-collections-immutable" }
@@ -194,14 +193,20 @@ koin-core = { group = "io.insert-koin", name = "koin-core" }
 koin-android = { group = "io.insert-koin", name = "koin-android" }
 koin-workmanager = { group = "io.insert-koin", name = "koin-androidx-workmanager" }
 koin-navigation = { group = "io.insert-koin", name = "koin-androidx-navigation" }
-koin-startup = { group = "io.insert-koin", name = "koin-androidx-startup" }
+#koin-startup = { group = "io.insert-koin", name = "koin-androidx-startup" }
 koin-compose = { group = "io.insert-koin", name = "koin-compose" }
 koin-compose-viewmodel = { group = "io.insert-koin", name = "koin-compose-viewmodel" }
 koin-compose-viewmodel-navigation = { group = "io.insert-koin", name = "koin-compose-viewmodel-navigation" }
-koin-ktor = { group = "io.insert-koin", name = "koin-ktor" }
-koin-logger-slf4j = { group = "io.insert-koin", name = "koin-logger-slf4j" }
 koin-test = { group = "io.insert-koin", name = "koin-test" }
 koin-test-junit5 = { group = "io.insert-koin", name = "koin-test-junit5" }
+
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+#ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktor" }
+ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+#ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktor" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
@@ -215,3 +220,12 @@ jetbrainsKotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", versi
 jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+
+[bundles]
+ktor = [
+    "ktor-client-core",
+    "ktor-client-content-negotiation",
+#    "ktor-client-auth",
+    "ktor-client-logging",
+    "ktor-serialization-kotlinx-json",
+]

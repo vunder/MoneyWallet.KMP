@@ -46,11 +46,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.ktor.client.HttpClient
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
@@ -231,6 +233,7 @@ fun TransactionsPreferencesContent(
                 Spacer(modifier = Modifier.then(Modifier.onGloballyPositioned {
                     fnsLoginItemPosition = it.positionInRoot().y
                 }))
+                val httpClient = koinInject<HttpClient>()
                 SignInToFnsComponent(
                     signedIn = fnsSignedIn,
                     enabled = fillSplitsFromReceipt,
@@ -238,7 +241,7 @@ fun TransactionsPreferencesContent(
                     password = fnsPassword,
                     onSave = { l, p ->
                         coroutineScope.launch {
-                            val loginResult = ReceiptInfoServiceImpl().login(l ?: "", p ?: "")
+                            val loginResult = ReceiptInfoServiceImpl(httpClient).login(l ?: "", p ?: "")
                             withContext(Dispatchers.Main) {
                                 if (loginResult is NetworkResult.Error) {
                                     val messageBuilder = StringBuilder(100)

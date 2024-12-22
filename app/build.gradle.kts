@@ -471,8 +471,6 @@ dependencies {
     implementation(libs.retrofit2.kotlinx.serialization.converter)
     implementation(libs.okhttp)
     implementation(libs.okhttp.urlconnection)
-//    implementation("com.squareup.okhttp3:logging-interceptor:5.0.0-alpha.2")
-    implementation(libs.kotlin.coroutines.okhttp)
 
     //AppCenter
     implementation(libs.appcenter.analytics)
@@ -481,12 +479,7 @@ dependencies {
     implementation(platform(libs.google.firebase.bom))
     implementation(libs.google.firebase.analytics.ktx)
     implementation(libs.google.firebase.firestore.ktx)
-
-//    debugimplementation("com.squareup.leakcanary:leakcanary-android:2.5")
+    // Ktor
+    implementation(libs.bundles.ktor)
+    implementation(libs.ktor.client.okhttp)
 }
-
-//kotlin {
-//    compilerOptions {
-//        apiVersion.set(org.jetbrains.kotlin.gradle.dsl.KotlinVersion.KOTLIN_2_0)
-//    }
-//}

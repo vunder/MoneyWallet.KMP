@@ -1,22 +1,18 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import android.util.Log
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
-import kotlinx.serialization.json.Json
-import okhttp3.Interceptor
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import retrofit2.Retrofit
-import retrofit2.http.Body
-import retrofit2.http.GET
-import retrofit2.http.Header
-import retrofit2.http.Headers
-import retrofit2.http.POST
-import retrofit2.http.Path
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.appendPathSegments
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
-import ru.alexeystarchikov.moneywallet.helpers.readString
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.receipt.LoginData
@@ -31,39 +27,26 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.receipt.SessionIn
 // https://github.com/valiotti/get-receipts
 // Описание данных: https://ofd.ru/razrabotchikam/cheki-i-kkt
 // https://github.com/valiotti/get-receipts
-class ReceiptInfoServiceImpl: ReceiptInfoService {
-
-    interface FNSApi {
-        @POST("/v2/mobile/users/lkfl/auth")
-        @Headers("device-id: Android", "device-os: Android")
-        suspend fun login(@Body data: LoginData): SessionInfo
-
-        @POST("/v2/ticket")
-        @Headers("device-id: Android", "device-os: Android")
-        suspend fun getTicket(
-            @Header("sessionId") sessionId: String,
-            @Body qr: QRInfo
-        ): ReceiptInfo
-
-        @GET("/v2/tickets/{ticket}")
-        @Headers("device-id: Android", "device-os: Android")
-        suspend fun getReceipt(
-            @Header("sessionId") sessionId: String,
-            @Path("ticket") ticket: String
-        ): RootObject
-    }
-
-    private val json = Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-    }
-    private val mApi: FNSApi
+class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoService {
+    private val BASE_URL = "https://irkkt-mobile.nalog.ru:8888/"
+    private val AUTH = "${BASE_URL}v2/mobile/users/lkfl/auth"
+    private val RECEIPT = "${BASE_URL}v2/ticket"
+    private val TICKET = "${BASE_URL}v2/tickets/"
 
     override suspend fun login(login: String, password: String): NetworkResult<String> =
         try {
             Log.d(TAG, "Logging into service")
             val data = LoginData(login, password, BuildConfig.FnsClientSecret)
-            val session = mApi.login(data)
+            val response = client.post(AUTH) {
+                headers.append("device-id", "Android")
+                headers.append("device-os", "Android")
+                contentType(ContentType.Application.Json)
+                setBody(data)
+            }
+            if (!response.status.isSuccess()) {
+                logError(response, "ReceiptInfoService.login")
+            }
+            val session = response.body<SessionInfo>()
             Log.d(TAG, "Logged into service: ${session.sessionId?.substring(0, 5)} ...")
             if (session.sessionId.isNullOrBlank())
                 NetworkResult.Error()
@@ -76,7 +59,18 @@ class ReceiptInfoServiceImpl: ReceiptInfoService {
     override suspend fun getTicket(sessionId: String, qr: String): NetworkResult<String> =
         try {
             Log.d(TAG, "Getting ticket qr=$qr")
-            val receiptInfo = mApi.getTicket(sessionId, QRInfo(qr))
+            val response = client.post(RECEIPT) {
+                headers.append("device-id", "Android")
+                headers.append("device-os", "Android")
+                headers.append("sessionId", sessionId)
+                contentType(ContentType.Application.Json)
+                setBody(QRInfo(qr))
+            }
+            if (!response.status.isSuccess()) {
+                logError(response, "ReceiptInfoService.login")
+            }
+            val receiptInfo = response.body<ReceiptInfo>()
+
             Log.d(
                 TAG,
                 "Got ticket: id=${
@@ -94,7 +88,19 @@ class ReceiptInfoServiceImpl: ReceiptInfoService {
     override suspend fun getReceipt(sessionId: String, ticket: String): NetworkResult<Receipt> =
         try {
             Log.d(TAG, "Getting receipt")
-            val root = mApi.getReceipt(sessionId, ticket)
+            val response = client.get(TICKET) {
+                url {
+                    appendPathSegments(ticket)
+                }
+                headers.append("device-id", "Android")
+                headers.append("device-os", "Android")
+                headers.append("sessionId", sessionId)
+            }
+            if (!response.status.isSuccess()) {
+                logError(response, "ReceiptInfoService.login")
+            }
+            val root = response.body<RootObject>()
+
             Log.d(TAG, "Got root: status=${root.status}")
             val receipt = root.ticket?.document?.receipt
             if (receipt != null) {
@@ -117,31 +123,7 @@ class ReceiptInfoServiceImpl: ReceiptInfoService {
             NetworkResult.Error(error)
         }
 
-    init {
-        val okHttpClient = OkHttpClient.Builder()
-            .addInterceptor { chain: Interceptor.Chain ->
-                val request = chain.request()
-                val response = chain.proceed(request)
-
-                Log.d("responseJson", response.body?.readString() ?: "")
-                if (!response.isSuccessful) {
-                    logError(response, "ReceiptInfoService -> Interceptor")
-                }
-                response
-            }
-            .build()
-        val retrofit = Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .client(okHttpClient)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-        mApi = retrofit.create(FNSApi::class.java)
-    }
-
     companion object {
-        private const val BASE_URL = "https://irkkt-mobile.nalog.ru:8888/"
-
-        //        private const val DATE_FORMAT = "yyyy-MM-dd'T'HH:mm"
         const val TAG: String = "ReceiptInfoService"
     }
 }

@@ -32,11 +32,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
+import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -218,12 +218,7 @@ class BackupWorker(
                     } catch (e: Throwable) {
                         ++sendErrorCount
                         return if (sendErrorCount >= 4) {
-                            if (e is HttpException && e.code() == 401) {
-                                authenticator.signOut().first()
-                                signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
-                            } else {
-                                errorNotification(R.string.notifications_backup_error_send_part_request_error)
-                            }
+                            errorNotification(R.string.notifications_backup_error_send_part_request_error)
                             wrapper.cancelUploadSession(uploadSession.url)
                             if (e !is UnknownHostException && e !is ConnectException) {
                                 val properties = hashMapOf("Source" to "Send part io exception")
@@ -237,7 +232,6 @@ class BackupWorker(
                         }
                     }
                     val uploadPercentage = min((position * 100.0 / fileLength).toInt(), 100)
-                    Log.d("backup", "Upload progress $position/$fileLength, $uploadPercentage%")
                     if (uploadProgress.x.isEmpty()) {
                         position += SESSION_PART_SIZE
                     } else {
@@ -246,6 +240,7 @@ class BackupWorker(
                         }
                         position = chunks[0]
                     }
+                    Log.d("backup", "Upload progress $position/$fileLength, $uploadPercentage%")
                     progressNotification(position, fileLength)
                     setProgress(
                         resultDataBuilder
@@ -262,39 +257,44 @@ class BackupWorker(
             return Result.success(resultData)
         } catch (exception: Throwable) {
             file?.delete()
-            if (exception is HttpException && exception.code() == 401) {
+
+            if (exception is UnauthorizedException) {
                 authenticator.signOut().first()
                 signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
                 finishWithError(wdb, work, "unauthorized", "Need to sign-in")
-            } else when (exception) {
-                is CancellationException -> {
-                    notificationManager?.cancel(notificationId)
-                    if (uploadUrl.isNotBlank())
-                        wrapper.cancelUploadSession(uploadUrl)
-                    finishWithError(wdb, work, "task", "Task was cancelled")
-                }
-
-                !is CancellationException -> {
-                    finishWithError(wdb, work, "backup", exception)
-                    if (exception !is SocketTimeoutException && exception !is ConnectException)
-                        CrashesHelper.logError(exception, "BackupWorker.exception")
-
-                    if (ActivityCompat.checkSelfPermission(
-                            applicationContext,
-                            Manifest.permission.POST_NOTIFICATIONS
-                        ) == PackageManager.PERMISSION_GRANTED
-                    ) {
-                        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-                            .setContentTitle(getString(R.string.notifications_backup_title))
-                            .setContentText("Unknown error: ${exception.message}")
-                            .setOngoing(false)
-                            .setOnlyAlertOnce(false)
-                            .setAutoCancel(true)
-                            .setGroup("auto_backup")
-
-                        notificationManager?.notify(notificationId, builder.build())
-                    } else {
+            } else {
+                if (uploadUrl.isNotBlank())
+                    wrapper.cancelUploadSession(uploadUrl)
+                when (exception) {
+                    is CancellationException -> {
                         notificationManager?.cancel(notificationId)
+                        if (uploadUrl.isNotBlank())
+                            wrapper.cancelUploadSession(uploadUrl)
+                        finishWithError(wdb, work, "task", "Task was cancelled")
+                    }
+
+                    !is CancellationException -> {
+                        finishWithError(wdb, work, "backup", exception)
+                        if (exception !is SocketTimeoutException && exception !is ConnectException)
+                            CrashesHelper.logError(exception, "BackupWorker.exception")
+
+                        if (ActivityCompat.checkSelfPermission(
+                                applicationContext,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) {
+                            val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+                                .setContentTitle(getString(R.string.notifications_backup_title))
+                                .setContentText("Unknown error: ${exception.message}")
+                                .setOngoing(false)
+                                .setOnlyAlertOnce(false)
+                                .setAutoCancel(true)
+                                .setGroup("auto_backup")
+
+                            notificationManager?.notify(notificationId, builder.build())
+                        } else {
+                            notificationManager?.cancel(notificationId)
+                        }
                     }
                 }
             }
@@ -331,8 +331,13 @@ class BackupWorker(
             .setProgress(0, 0, true)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setGroup("auto_backup")
-            .addAction(createNotificationAction(0, R.string.dialog_cancel, createCancelIndent()))
+            .addAction(
+                createNotificationAction(
+                    0,
+                    R.string.dialog_cancel,
+                    createCancelIndent()
+                )
+            )
         notificationManager!!.notify(notificationId, builder.build())
     }
 
@@ -355,7 +360,6 @@ class BackupWorker(
             .setProgress(max, progress, false)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setGroup("auto_backup")
             .addAction(
                 createNotificationAction(
                     0,
@@ -389,7 +393,6 @@ class BackupWorker(
             .setOngoing(false)
             .setOnlyAlertOnce(false)
             .setAutoCancel(true)
-            .setGroup("auto_backup")
         notificationManager!!.notify(notificationId, builder.build())
     }
 
@@ -409,7 +412,6 @@ class BackupWorker(
             .setOngoing(false)
             .setOnlyAlertOnce(false)
             .setAutoCancel(true)
-            .setGroup("auto_backup")
         notificationManager!!.notify(notificationId, builder.build())
     }
 

@@ -2,16 +2,20 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.app.Activity
 import android.content.Context
-import android.util.Log
 import androidx.core.content.edit
 import androidx.fragment.app.FragmentActivity
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import com.yandex.authsdk.YandexAuthLoginOptions
 import com.yandex.authsdk.YandexAuthOptions
 import com.yandex.authsdk.YandexAuthResult
 import com.yandex.authsdk.YandexAuthSdk
 import com.yandex.authsdk.YandexAuthToken
 import com.yandex.authsdk.internal.strategy.LoginType
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpHeaders
+import io.ktor.http.isSuccess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -22,13 +26,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import okhttp3.Interceptor
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import retrofit2.Retrofit
-import retrofit2.http.GET
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.readString
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.util.Calendar
 import java.util.Date
@@ -37,12 +35,15 @@ import java.util.Locale
 class YALWrapperImpl(
     scopes: Array<String>,
     private val jwtResult: Boolean = true,
-    appContext: Context
+    appContext: Context,
+    private val client: HttpClient,
+    private val json: Json
 ) : AuthLayerBase("SyncYALWrapper", scopes) {
     private var jwt: String? = null
     private var userInfo: YandexUserInfo? = null
     private var oauthToken: YandexAuthToken? = null
-    private val _preferences = appContext.getSharedPreferences(getStorageName(), Context.MODE_PRIVATE)
+    private val _preferences =
+        appContext.getSharedPreferences(getStorageName(), Context.MODE_PRIVATE)
 
     override val authHeader: String
         get() =
@@ -63,19 +64,6 @@ class YALWrapperImpl(
         val uid: String? = null,
         val psuid: String
     )
-
-    private interface YandexApi {
-        @GET("info")
-        suspend fun getInfo(): YandexUserInfo
-    }
-
-    private val json = Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-        allowStructuredMapKeys = true
-        coerceInputValues = true
-        useArrayPolymorphism = true
-    }
 
     override fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
         updateState(AuthState.SigningIn)
@@ -220,28 +208,17 @@ class YALWrapperImpl(
             return true
 
         try {
-            val okHttpClient = OkHttpClient.Builder()
-                .addInterceptor { chain: Interceptor.Chain ->
-                    val request = chain.request().newBuilder()
-                        .header("Authorization", "OAuth ${oauthToken?.value}")
-                        .header("format", "json")
-                        .build()
-                    val response = chain.proceed(request)
+            val response = client.get("https://login.yandex.ru/info") {
+                headers.append(HttpHeaders.Authorization, "OAuth ${oauthToken?.value}")
+            }
 
-                    Log.d("responseJson", response.body?.readString() ?: "")
-                    if (!response.isSuccessful) {
-                        CrashesHelper.logError(response, "ReceiptInfoService -> Interceptor")
-                    }
-                    response
-                }
-                .build()
-            val retrofit = Retrofit.Builder()
-                .baseUrl("https://login.yandex.ru")
-                .client(okHttpClient)
-                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-                .build()
-            val service = retrofit.create(YandexApi::class.java)
-            userInfo = service.getInfo()
+            if (response.status.isSuccess()) {
+                userInfo = response.body()
+            } else {
+                CrashesHelper.logError(response, "YALWrapper.doSigninInternal")
+                throw Throwable(response.bodyAsText())
+            }
+
             jwt = sdk.getJwt(oauthToken!!).trimEnd('\n')
 
             return true

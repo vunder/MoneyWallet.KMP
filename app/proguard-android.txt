@@ -69,3 +69,11 @@
 
 #RuStore
 -keep public class com.vk.push.** extends android.os.Parcelable
+
+# Ktor
+-keep class io.ktor.** { *; }
+-keep class kotlinx.coroutines.** { *; }
+-dontwarn kotlinx.atomicfu.**
+-dontwarn io.netty.**
+-dontwarn com.typesafe.**
+-dontwarn org.slf4j.**

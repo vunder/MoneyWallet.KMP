@@ -57,12 +57,12 @@ import kotlinx.datetime.daysUntil
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
-import retrofit2.HttpException
 import ru.alexeystarchikov.moneywallet.ActionReceiver
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
+import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
@@ -285,7 +285,9 @@ class SynchronizationWorker(
 
                 is CancellationException -> notificationManager.cancel(notificationId)
                 else -> {
-                    if (exception is HttpException && exception.code() == 401)
+                    if (exception.javaClass.name == "HttpException"
+                        && exception.message?.contains("unauth", true) == true
+                    )
                         authErrorNotification()
                     else if (exception !is UnknownHostException) {
                         CrashesHelper.logError(exception, "SynchronizationWorker.license")
@@ -373,7 +375,7 @@ class SynchronizationWorker(
                     is SocketTimeoutException -> networkErrorNotification(exception)
                     is CancellationException -> notificationManager.cancel(notificationId)
                     else -> {
-                        if (exception is HttpException && (exception.code() == 401 || exception.code() == 403))
+                        if (exception is UnauthorizedException)
                             authErrorNotification()
                         else if (exception !is SocketException) {
                             CrashesHelper.logError(
@@ -738,7 +740,9 @@ class SynchronizationWorker(
                     is SocketTimeoutException -> networkErrorNotification(exception)
                     is CancellationException -> notificationManager.cancel(notificationId)
                     else -> {
-                        if (exception is HttpException && (exception.code() == 401 || exception.code() == 403)) {
+                        if (exception.javaClass.name == "HttpException"
+                            && exception.message?.contains("unauth", true) == true
+                        ) {
                             authErrorNotification()
                         } else {
                             if (exception !is UnknownHostException) {

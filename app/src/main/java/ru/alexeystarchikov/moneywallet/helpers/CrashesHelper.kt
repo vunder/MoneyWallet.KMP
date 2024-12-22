@@ -3,8 +3,10 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.util.Log
 import com.microsoft.appcenter.crashes.Crashes
 import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
-import okhttp3.Response
-import retrofit2.HttpException
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.request
+import io.ktor.http.content.OutgoingContent
 
 object CrashesHelper {
     fun d(source: String, message: String, props: Map<String, String>? = null) {
@@ -17,20 +19,12 @@ object CrashesHelper {
     }
 
     @JvmStatic
-    fun logError(response: Response, source: String) =
+    suspend fun logError(response: HttpResponse, source: String) =
         logError(response, source, null as Map<String, String>?, null as ErrorAttachmentLog?)
 
     @JvmStatic
-    fun logError(response: Response, source: String, properties: Map<String, String>) =
-        logError(response, source, properties, null as ErrorAttachmentLog?)
-
-    @JvmStatic
-    fun logError(response: Response, source: String, vararg attachments: ErrorAttachmentLog?) =
-        logError(response, source, null as Map<String, String>?, *attachments)
-
-    @JvmStatic
-    fun logError(
-        response: Response,
+    suspend fun logError(
+        response: HttpResponse,
         source: String,
         additionalProperties: Map<String, String>?,
         vararg attachments: ErrorAttachmentLog?
@@ -83,40 +77,37 @@ object CrashesHelper {
         properties["cause"] = throwable.cause?.toString() ?: ""
 
         val logs = attachments.filterNotNull().toMutableList()
-        val content =
-            if (throwable is HttpException)
-                logResponse(throwable.response()!!, properties)
-            else
-                null
-        if (content != null)
-            logs.addAll(content)
 
         properties.filter { it.value.length > 126 }.forEach {
             logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
         }
 
-        Log.e("CrashesHelper", "Logging error", throwable)
+        Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
     }
 
-    private fun logResponse(
-        response: Response,
+    private suspend fun logResponse(
+        response: HttpResponse,
         properties: MutableMap<String, String>
     ): List<ErrorAttachmentLog>? {
         response.logParams(properties)
 
         var responseBody = ""
         try {
-            responseBody = response.body?.readString() ?: ""
+            responseBody = response.bodyAsText()
             properties["Response body"] = responseBody
         } catch (e: Exception) {
             properties["Response body"] = "<Cannot read body>: $e"
         }
         var requestBody = ""
-        if (response.request.body != null) {
-            requestBody = response.request.readBodyString()
+        if (response.request.content is OutgoingContent.ByteArrayContent) {
+            requestBody = (response.request.content as OutgoingContent.ByteArrayContent).bytes().toString(Charsets.UTF_8)
             properties["Request body"] = requestBody
         }
+//        if (response.request.content != null) {
+//            requestBody = response.request.content. r eadBodyString()
+//            properties["Request body"] = requestBody
+//        }
         return if (responseBody.isNotBlank() || requestBody.isNotBlank())
             listOfNotNull(
                 if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
@@ -132,59 +123,9 @@ object CrashesHelper {
             null
     }
 
-    private fun <T> logResponse(
-        response: retrofit2.Response<T>,
-        properties: MutableMap<String, String>
-    ): List<ErrorAttachmentLog>? {
-        response.raw().logParams(properties)
-
-        var responseBody = ""
-        if (response.body() != null) {
-            try {
-                responseBody = response.errorBody()!!.readString()
-                properties["Response body"] = responseBody
-            } catch (e: Exception) {
-                properties["Response body"] = "<Cannot read body>: $e"
-            }
-        }
-        var errorResponseBody = ""
-        if (response.errorBody() != null) {
-            try {
-                errorResponseBody = response.errorBody()!!.readString()
-                properties["Error Response body"] = errorResponseBody
-            } catch (e: Exception) {
-                properties["Error Response body"] = "<Cannot read errorbody>: $e"
-            }
-        }
-        var requestBody = ""
-        if (response.raw().request.body != null) {
-            properties["Request body size"] =
-                response.raw().request.body?.contentLength()?.toString() ?: ""
-            requestBody = response.raw().request.readBodyString()
-            properties["Request body"] = requestBody
-        }
-        return if (responseBody.isNotBlank() || errorResponseBody.isNotBlank() || requestBody.isNotBlank())
-            listOfNotNull(
-                if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
-                    requestBody,
-                    "request.txt"
-                ) else null,
-                if (responseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
-                    responseBody,
-                    "response.txt"
-                ) else null,
-                if (errorResponseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
-                    errorResponseBody,
-                    "response_error.txt"
-                ) else null
-            )
-        else
-            null
-    }
-
-    private fun Response.logParams(properties: MutableMap<String, String>) {
+    private fun HttpResponse.logParams(properties: MutableMap<String, String>) {
         properties["Url"] = this.request.url.toString()
-        for (headerName in this.request.headers.names()) {
+        for (headerName in this.request.headers.names().filter { it != "Authorization" }) {
             val headerValue = this.request.headers[headerName] ?: ""
             val value = if (headerName == "Authorization")
                 if (headerValue.length > 3)
@@ -195,7 +136,8 @@ object CrashesHelper {
                 headerValue
             properties["Header \"$headerName\""] = value
         }
-        properties["Response code"] = this.code.toString()
-        properties["Request method"] = this.request.method
+        properties["Response code"] = this.status.value.toString()
+        properties["Response description"] = this.status.description
+        properties["Request method"] = this.request.method.value
     }
 }
