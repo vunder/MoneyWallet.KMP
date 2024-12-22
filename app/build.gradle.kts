@@ -8,6 +8,8 @@ plugins {
     alias(libs.plugins.compose.compiler)
     id("androidx.navigation.safeargs")
 
+    alias(libs.plugins.sh.measure.android.gradle)
+
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.googlePublish)
     alias(libs.plugins.huaweiPublish)
@@ -475,6 +477,8 @@ dependencies {
     //AppCenter
     implementation(libs.appcenter.analytics)
     implementation(libs.appcenter.crashes)
+    // Measure
+    implementation(libs.sh.measure.android)
     //GoogleAnalytics
     implementation(platform(libs.google.firebase.bom))
     implementation(libs.google.firebase.analytics.ktx)

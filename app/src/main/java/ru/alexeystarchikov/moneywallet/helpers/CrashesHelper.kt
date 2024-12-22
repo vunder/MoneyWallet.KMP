@@ -7,6 +7,7 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
 import io.ktor.http.content.OutgoingContent
+import sh.measure.android.Measure
 
 object CrashesHelper {
     fun d(source: String, message: String, props: Map<String, String>? = null) {
@@ -47,6 +48,7 @@ object CrashesHelper {
 
         Log.e("CrashesHelper", "Logging response", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
+        Measure.trackHandledException(throwable)
     }
 
     @JvmStatic

@@ -5,6 +5,7 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.analytics.logEvent
 import com.google.firebase.ktx.Firebase
+import sh.measure.android.Measure
 
 class ScreenLoggerImpl(context: Context) : ScreenLogger {
     private val firebaseAnalytics by lazy {
@@ -16,6 +17,7 @@ class ScreenLoggerImpl(context: Context) : ScreenLogger {
             param("PageName", pageName)
             param("PageClass", pageClass)
         }
+        Measure.trackScreenView(pageName)
     }
 
     override fun pageEnd(pageName: String) {

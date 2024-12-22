@@ -83,6 +83,9 @@ import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.transaction_edit.di.transactionEditModule
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
+import sh.measure.android.Measure
+import sh.measure.android.config.MeasureConfig
+import sh.measure.android.config.ScreenshotMaskLevel
 import java.lang.ref.WeakReference
 import java.util.Date
 import kotlin.time.Duration.Companion.seconds
@@ -156,6 +159,22 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
             Analytics::class.java,
             Crashes::class.java
         )
+        Measure.init(this, MeasureConfig(
+            enableLogging = true,
+            trackScreenshotOnCrash = true,
+            screenshotMaskLevel = if (BuildConfig.DEBUG) {
+                ScreenshotMaskLevel.SensitiveFieldsOnly
+            } else {
+                ScreenshotMaskLevel.AllTextAndMedia
+            },
+            trackHttpHeaders = true,
+            trackHttpBody = true,
+            trackActivityIntentData = true,
+//            httpUrlBlocklist = listOf("http://localhost:8080"),
+//            httpUrlAllowlist = listOf("http://example.com"),
+//            httpHeadersBlocklist = listOf("X-USER-EMAIL"),
+//            sessionSamplingRate = 0.5f,
+        ))
         // Configuring crashes and analytics
         val prefs = getSharedPreferences("analytics_data", Context.MODE_PRIVATE)
         if (prefs.getLong("ever_asked", 0L) != 0L) {
