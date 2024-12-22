@@ -121,7 +121,15 @@ object CrashesHelper {
     private fun HttpResponse.logParams(properties: MutableMap<String, String>) {
         properties["Url"] = this.request.url.toString()
         for (headerName in this.request.headers.names().filter { it != "Authorization" }) {
-            properties["Header \"$headerName\""] = this.request.headers[headerName] ?: ""
+            val headerValue = this.request.headers[headerName] ?: ""
+            val value = if (headerName == "Authorization")
+                if (headerValue.length > 3)
+                    headerValue.substring(0, 3) + "*"
+                else
+                    headerValue
+            else
+                headerValue
+            properties["Header \"$headerName\""] = value
         }
         properties["Response code"] = this.status.value.toString()
         properties["Response description"] = this.status.description
