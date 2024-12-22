@@ -160,7 +160,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
             Crashes::class.java
         )
         Measure.init(this, MeasureConfig(
-            enableLogging = true,
+            enableLogging = false,
             trackScreenshotOnCrash = true,
             screenshotMaskLevel = if (BuildConfig.DEBUG) {
                 ScreenshotMaskLevel.SensitiveFieldsOnly
