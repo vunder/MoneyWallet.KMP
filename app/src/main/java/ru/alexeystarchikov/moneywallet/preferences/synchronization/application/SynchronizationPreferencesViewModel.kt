@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -97,7 +98,7 @@ class SynchronizationPreferencesViewModel(
             false
         )
 
-    fun setSyncEnabled(value: Boolean) = viewModelScope.launch {
+    fun setSyncEnabled(value: Boolean) = runBlocking {
         syncPreferenceAccessor.setSyncEnabled(value)
     }
 
@@ -108,7 +109,7 @@ class SynchronizationPreferencesViewModel(
             false
         )
 
-    fun setAutoSyncEnabled(value: Boolean) = viewModelScope.launch {
+    fun setAutoSyncEnabled(value: Boolean) = runBlocking {
         syncPreferenceAccessor.setAutoSyncEnabled(value)
     }
 
@@ -119,7 +120,7 @@ class SynchronizationPreferencesViewModel(
             SyncPeriod.Hour
         )
 
-    fun setAutoSyncPeriod(value: SyncPeriod) = viewModelScope.launch {
+    fun setAutoSyncPeriod(value: SyncPeriod) = runBlocking {
         syncPreferenceAccessor.setAutoSyncPeriod(value)
     }
 
@@ -130,7 +131,7 @@ class SynchronizationPreferencesViewModel(
             false
         )
 
-    fun setAutoSyncWifiOnly(value: Boolean) = viewModelScope.launch {
+    fun setAutoSyncWifiOnly(value: Boolean) = runBlocking {
         syncPreferenceAccessor.setAutoSyncWifiOnly(value)
     }
 
@@ -141,7 +142,7 @@ class SynchronizationPreferencesViewModel(
             true
         )
 
-    fun setShowResults(value: Boolean) = viewModelScope.launch {
+    fun setShowResults(value: Boolean) = runBlocking {
         syncPreferenceAccessor.setSyncShowResults(value)
     }
 
@@ -153,7 +154,7 @@ class SynchronizationPreferencesViewModel(
                 false
             )
 
-    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) = viewModelScope.launch {
+    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) = runBlocking {
         syncPreferenceAccessor.setShowSyncNotificationsWithResultsOnly(value)
     }
 

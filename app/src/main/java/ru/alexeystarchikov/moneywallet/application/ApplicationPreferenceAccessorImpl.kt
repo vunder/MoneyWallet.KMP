@@ -114,10 +114,14 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
                 ?: run { data.safeDelete(APP_THEME) }
             options.firstOrNull { it.name == "application.usedynamiccolor" && !it.value.isNullOrBlank() }
                 ?.let { data[USE_DYNAMIC_COLOR] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.safeDelete(USE_DYNAMIC_COLOR) }
+                ?: run { data -= USE_DYNAMIC_COLOR }
             options.firstOrNull { it.name == "application.currentlanguage" && !it.value.isNullOrBlank() && it.value != "System" }
-                ?.let { data[APP_LANGUAGE] = it.value!! }
-                ?: run { data.safeDelete(APP_LANGUAGE) }
+                ?.let {
+                    data[APP_LANGUAGE] = it.value!!
+                }
+                ?: run {
+                    data -= APP_LANGUAGE
+                }
             options.firstOrNull { it.name == "application.yearlyvaluesondashboard" && !it.value.isNullOrBlank() }
                 ?.let {
                     data[SHOW_YEARLY_VALUES_ON_DASHBOARD] = java.lang.Boolean.parseBoolean(it.value)
@@ -176,8 +180,13 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
     override val useDynamicColorFlow: Flow<Boolean> = _preferences.data
         .map { it[USE_DYNAMIC_COLOR] ?: true }
 
-    override suspend fun setLanguage(value: String) {
-        _preferences.edit { it[APP_LANGUAGE] = value }
+    override suspend fun setLanguage(value: String?) {
+        _preferences.edit {
+            if (value.isNullOrBlank())
+                it -= APP_LANGUAGE
+            else
+                it[APP_LANGUAGE] = value
+        }
     }
 
     override val languageFlow: Flow<String> = _preferences.data

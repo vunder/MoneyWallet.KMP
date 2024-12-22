@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
@@ -38,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
+import java.util.UUID
 
 class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
     private lateinit var locationObserverMock: LocationObserver
@@ -638,6 +640,110 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             sut.setId(Uuid.randomUUID())
 
             Assertions.assertFalse(_sut.hasChanges.first())
+        }
+    }
+
+    @Test
+    fun `should use lastUsedAccountIdFlow for default account`() = runTest {
+        val id1 = Uuid.randomUUID()
+        val id2 = Uuid.randomUUID()
+        allAccountsFlow.emit(
+            listOf(
+                Account(
+                    id = id1,
+                    balance = BigDecimal.ZERO
+                ),
+                Account(
+                    id = id2,
+                    balance = BigDecimal.ZERO
+                )
+            )
+        )
+        lastUsedAccountFlow.emit(id2)
+        sut.setId(UUID.randomUUID())
+//        kotlinx.coroutines.delay(2000)
+
+        Assertions.assertEquals(id2, _sut.account.first().id)
+    }
+
+    @Test
+    fun `should use first account when account is empty`() = runTest {
+        val id1 = Uuid.randomUUID()
+        every { accountDaoMock.firstOpenId() } returns id1
+
+        val id2 = Uuid.randomUUID()
+        allAccountsFlow.emit(
+            listOf(
+                Account(
+                    id = id1,
+                    balance = BigDecimal.ZERO
+                ),
+                Account(
+                    id = id2,
+                    balance = BigDecimal.ZERO
+                )
+            )
+        )
+        lastUsedAccountFlow.emit(emptyGuid())
+        sut.setId(UUID.randomUUID())
+        kotlinx.coroutines.delay(1000)
+
+        Assertions.assertEquals(id1, _sut.account.first().id)
+    }
+
+    @Test
+    fun `should use unknown account when using not existing account`() = runTest {
+        val id1 = Uuid.randomUUID()
+        val id2 = Uuid.randomUUID()
+        allAccountsFlow.emit(
+            listOf(
+                Account(
+                    id = id1,
+                    balance = BigDecimal.ZERO
+                ),
+                Account(
+                    id = id2,
+                    balance = BigDecimal.ZERO
+                )
+            )
+        )
+        savedStateHandle["account"] = Uuid.randomUUID()
+        sut.setId(Uuid.randomUUID())
+//        kotlinx.coroutines.delay(1000)
+
+        Assertions.assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
+    }
+
+    @Test
+    fun `should use unknown account when no accounts`() = runTest {
+        allAccountsFlow.emit(emptyList())
+        savedStateHandle["account"] = Uuid.randomUUID()
+        sut.setId(Uuid.randomUUID())
+//        kotlinx.coroutines.delay(1000)
+
+        Assertions.assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
+    }
+
+    @Nested
+    inner class TransactionCreation {
+        @Test
+        fun `should generate number when creating new transaction and generateTransactionNumberFlow=true`() = runTest {
+            generateTransactionNumber.emit(true)
+            every { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "foo"
+
+            sut.setId(Uuid.randomUUID())
+
+            Assertions.assertEquals("foo", sut.numberText.first())
+        }
+
+        @Test
+        fun `should not have number when creating new transaction and generateTransactionNumberFlow=false`() = runTest {
+            generateTransactionNumber.emit(false)
+            every { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "foo"
+
+            sut.setId(Uuid.randomUUID())
+
+            Assertions.assertEquals("", sut.numberText.first())
         }
     }
 }

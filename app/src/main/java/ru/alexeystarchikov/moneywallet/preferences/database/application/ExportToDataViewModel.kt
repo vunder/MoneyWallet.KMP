@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -125,19 +126,19 @@ class ExportToDataViewModel(
 
     val dateFormat = exportPreferenceAccessor.exportDateFormatFlow
 
-    fun setDateFormat(value: String) = viewModelScope.launch {
+    fun setDateFormat(value: String) = runBlocking {
         exportPreferenceAccessor.setExportDateFormat(value)
     }
 
     val decimalSeparator = exportPreferenceAccessor.exportDecimalSeparatorFlow
 
-    fun setDecimalSeparator(value: String) = viewModelScope.launch {
+    fun setDecimalSeparator(value: String) = runBlocking {
         exportPreferenceAccessor.setExportDecimalSeparator(value)
     }
 
     val groupSeparator = exportPreferenceAccessor.exportGroupSeparatorFlow
 
-    fun setGroupSeparator(value: String) = viewModelScope.launch {
+    fun setGroupSeparator(value: String) = runBlocking {
         exportPreferenceAccessor.setExportGroupSeparator(value)
     }
 
@@ -163,7 +164,7 @@ class ExportToDataViewModel(
             }
         }
 
-    fun setFieldsOrder(value: List<Pair<ExportField, Boolean>>) = viewModelScope.launch {
+    fun setFieldsOrder(value: List<Pair<ExportField, Boolean>>) = runBlocking{
         exportPreferenceAccessor.setExportFieldsOrder(value.joinToString("&") { it.first.toString() + "=" + it.second.toString() })
     }
 

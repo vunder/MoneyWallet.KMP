@@ -35,7 +35,7 @@ fun PinEnterScreen(
     val localContext = LocalContext.current as FragmentActivity
     val biometricManager = remember { BiometricManager.from(localContext) }
     val biometricsAccessible =
-        remember { useBiometrics && biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS }
+        remember(useBiometrics) { useBiometrics && biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS }
 
     val biometricPrompt = remember {
         BiometricPrompt(
@@ -121,7 +121,7 @@ fun PinEnterScreen(
                         biometricPrompt.authenticate(promptInfo)
                 }
             )
-            LaunchedEffect(true) {
+            LaunchedEffect(useBiometrics) {
                 if (biometricsAccessible)
                     biometricPrompt.authenticate(promptInfo)
             }
@@ -197,7 +197,7 @@ fun PinEnterScreen(
                         biometricPrompt.authenticate(promptInfo)
                 }
             )
-            LaunchedEffect(true) {
+            LaunchedEffect(useBiometrics) {
                 if (biometricsAccessible)
                     biometricPrompt.authenticate(promptInfo)
             }

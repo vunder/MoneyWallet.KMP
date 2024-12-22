@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.GlobalBus
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -42,10 +42,8 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
-import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
-import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -73,7 +71,7 @@ class DatabasePreferencesViewModel(
     val autoBackup = dbPreferenceAccessor.autoBackupFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    fun setAutoBackup(value: Boolean) = viewModelScope.launch {
+    fun setAutoBackup(value: Boolean) = runBlocking {
         dbPreferenceAccessor.setAutoBackup(value)
     }
 
@@ -85,14 +83,14 @@ class DatabasePreferencesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
-    fun setAuthProvider(value: AuthProvider) = viewModelScope.launch {
+    fun setAuthProvider(value: AuthProvider) = runBlocking {
         dbPreferenceAccessor.setAutoBackupAuthProvider(value)
     }
 
     val autoBackupPeriod = dbPreferenceAccessor.autoBackupPeriodFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, DaysEnum.`3days`)
 
-    fun setAutoBackupPeriod(value: DaysEnum) = viewModelScope.launch {
+    fun setAutoBackupPeriod(value: DaysEnum) = runBlocking {
         dbPreferenceAccessor.setAutoBackupPeriod(value)
     }
 
@@ -128,7 +126,7 @@ class DatabasePreferencesViewModel(
     val autoRunDatabaseCheck = dbPreferenceAccessor.autoRunDatabaseCheckFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setAutoRunDatabaseCheck(value: Boolean) = viewModelScope.launch {
+    fun setAutoRunDatabaseCheck(value: Boolean) = runBlocking {
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
@@ -141,7 +139,7 @@ class DatabasePreferencesViewModel(
     }
 
     private fun doDatabaseRestore(context: Context, path: String) {
-        viewModelScope.launch {
+        runBlocking {
             syncPreferenceAccessor.setAutoSyncEnabled(false)
             syncPreferenceAccessor.setSyncEnabled(false)
         }
@@ -189,13 +187,13 @@ class DatabasePreferencesViewModel(
 
     fun shrinkDatabase() = database.openHelper.writableDatabase.execSQL("VACUUM;")
 
-    fun setResetSettings(value: String?) = viewModelScope.launch {
+    fun setResetSettings(value: String?) = runBlocking {
         dbPreferenceAccessor.setResetDatabaseSettings(value)
     }
 
     val resetSettings = dbPreferenceAccessor.resetDatabaseSettingsFlow
 
-    fun resetDatabase(helper: DatabaseResetHelper, context: Context) = viewModelScope.launch {
+    fun resetDatabase(helper: DatabaseResetHelper, context: Context) = runBlocking {
         syncPreferenceAccessor.setSyncEnabled(false)
         syncPreferenceAccessor.setSyncEnabled(false)
 
@@ -328,14 +326,6 @@ class DatabasePreferencesViewModel(
             R.string.prefs_database_reset_complete,
             Toast.LENGTH_LONG
         ).show()
-    }
-
-    val extendedPreferences = appPreferenceAccessor.extendedPreferencesFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
-
-    fun resetAccountsBalance() {
-        database.openHelper.writableDatabase.execSQL("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID)")
-        GlobalBus.post(DataChangeNotification("Account", Account()))
     }
 
     private fun clearTable(db: SupportSQLiteDatabase, tableName: String) {

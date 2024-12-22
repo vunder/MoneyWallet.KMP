@@ -7,7 +7,7 @@ import java.math.BigDecimal
 import java.util.Date
 
 interface DashboardTotalsAccessor {
-    var lastUpdateDate: Long
+    val lastUpdateDate: Long
     fun updateDailyIncome(transform: (BigDecimal) -> BigDecimal)
     fun updateDailyExpense(transform: (BigDecimal) -> BigDecimal)
     fun updateWeeklyIncome(transform: (BigDecimal) -> BigDecimal)

@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
@@ -82,7 +83,7 @@ class ProjectsViewModel(
         }
     }
 
-    fun setLastUsedProjectId(value: Uuid) = viewModelScope.launch {
+    fun setLastUsedProjectId(value: Uuid) = runBlocking {
         preferenceAccessor.setLastUsedProjectId(value)
     }
 

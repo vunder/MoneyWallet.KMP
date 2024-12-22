@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -79,19 +80,19 @@ class AccountListViewModel(
         .map { !it }
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setAccountId(value: Uuid) = viewModelScope.launch {
+    fun setAccountId(value: Uuid) = runBlocking {
         appPreferenceAccessor.setLastUsedAccountId(value)
     }
 
-    fun setViewGroups(value: Boolean) = viewModelScope.launch {
+    fun setViewGroups(value: Boolean) = runBlocking {
         appPreferenceAccessor.setShowAccountGroups(value)
     }
 
-    fun setAccountsOrder(value: List<Uuid>) = viewModelScope.launch {
+    fun setAccountsOrder(value: List<Uuid>) = runBlocking {
         appPreferenceAccessor.setAccountsOrder(value)
     }
 
-    fun setShowClosedAccounts(value: Boolean) = viewModelScope.launch {
+    fun setShowClosedAccounts(value: Boolean) = runBlocking {
         appPreferenceAccessor.setShowClosedAccounts(value)
     }
 

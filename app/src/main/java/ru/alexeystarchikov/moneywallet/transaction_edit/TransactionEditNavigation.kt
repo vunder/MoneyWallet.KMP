@@ -31,11 +31,9 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
@@ -429,34 +427,23 @@ fun NavGraphBuilder.transactionEditNavigation(
             koinViewModel<CategorySelectViewModel>(viewModelStoreOwner = backStackEntry)
         val accountListViewModel =
             koinViewModel<AccountListViewModel>(viewModelStoreOwner = backStackEntry)
-//        val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
-//        val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
-//        val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
+        val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
+        val topFrequentCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
+        val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
         val selectedCategoryId = backStackEntry.arguments?.getString("category")?.toUUID()
         val selectedAccountId = backStackEntry.arguments?.getString("account")?.toUUID()
 
-//        val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
-//        val lastUsedCategoryId by categoriesViewModel.lastUsedCategoryId.collectAsState(null)
-//        val lastUsedTransferAccountId by categoriesViewModel.lastUsedTransferAccountId.collectAsState(
-//            null
-//        )
-
-        val result by combine(
-            categoriesViewModel.categories.zip(categoriesViewModel.topFrequentCategories)
-            { p1, p2 -> p1 to p2 },
-            accountListViewModel.accounts,
-            categoriesViewModel.activateCategorySearchFlow,
-            categoriesViewModel.lastUsedCategoryId.zip(categoriesViewModel.lastUsedTransferAccountId)
-            { p1, p2 -> p1 to p2 }
-        ) { (p1, p2), p3, p4, (p5, p6) ->
-            CategoryAndAccountSelectorModel(p1, p2, p3, p4, p5, p6)
-        }.collectAsState(EmptyCategoryAndAccountSelectorModel)
+        val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
+        val lastUsedCategoryId by categoriesViewModel.lastUsedCategoryId.collectAsState(null)
+        val lastUsedTransferAccountId by categoriesViewModel.lastUsedTransferAccountId.collectAsState(
+            null
+        )
 
         CategoryAndAccountSelectDialogContent(
-            topCategories = result.topFrequentCategories,
-            categories = result.categories,
+            topCategories = topFrequentCategories,
+            categories = categories,
             onFilterChange = categoriesViewModel::setFilter,
-            accounts = result.accounts,
+            accounts = accounts,
             onCategorySelect = {
                 categoriesViewModel.setLastUsedCategoryId(it.id)
                 navController.previousBackStackEntry?.savedStateHandle?.set("category", it.id)
@@ -470,9 +457,9 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
                 navController.navigateUp()
             },
-            isSearchActive = result.activateCategorySearch,
-            selectedCategory = selectedCategoryId ?: result.lastUsedCategoryId,
-            selectedAccount = selectedAccountId ?: result.lastUsedTransferAccountId,
+            isSearchActive = activateCategorySearch,
+            selectedCategory = selectedCategoryId ?: lastUsedCategoryId,
+            selectedAccount = selectedAccountId ?: lastUsedTransferAccountId,
             onAddCategory = { navController.navigate(TransactionEditScreen.AddCategoryScreen.route) }
         )
     }
@@ -792,24 +779,14 @@ fun NavGraphBuilder.transactionEditNavigation(
             koinViewModel<SplitEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
         val categoriesViewModel = koinViewModel<CategorySelectViewModel>()
-//        val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
-//        val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
-//        val lastUsedCategoryId by categoriesViewModel.lastUsedCategoryId.collectAsState(null)
-//        val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
-
-        val result by combine(
-            categoriesViewModel.categories.zip(categoriesViewModel.topFrequentCategories)
-            { p1, p2 -> p1 to p2 },
-            categoriesViewModel.activateCategorySearch,
-            categoriesViewModel.lastUsedCategoryId.zip(categoriesViewModel.lastUsedTransferAccountId)
-            { p1, p2 -> p1 to p2 }
-        ) { (p1, p2), p4, (p5, p6) ->
-            CategoryAndAccountSelectorModel(p1, p2, persistentListOf(), p4, p5, p6)
-        }.collectAsState(EmptyCategoryAndAccountSelectorModel)
+        val topFrequentCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
+        val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
+        val lastUsedCategoryId by categoriesViewModel.lastUsedCategoryId.collectAsState(null)
+        val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
 
         CategoryAndAccountSelectDialogContent(
-            topCategories = result.topFrequentCategories,
-            categories = result.categories,
+            topCategories = topFrequentCategories,
+            categories = categories,
             onFilterChange = categoriesViewModel::setFilter,
             onCategorySelect = {
                 categoriesViewModel.setLastUsedCategoryId(it.id)
@@ -819,8 +796,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
                 navController.navigateUp()
             },
-            isSearchActive = result.activateCategorySearch,
-            selectedCategory = categoryId ?: result.lastUsedCategoryId,
+            isSearchActive = activateCategorySearch,
+            selectedCategory = categoryId ?: lastUsedCategoryId,
         )
     }
 

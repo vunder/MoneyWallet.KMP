@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
@@ -84,7 +85,7 @@ class CategorySelectViewModel(
 
     fun setFilter(value: String) = _filterFlow.update { value }
 
-    fun setLastUsedCategoryId(value: Uuid) = viewModelScope.launch {
+    fun setLastUsedCategoryId(value: Uuid) = runBlocking {
 //        preferenceAccessor.setLastUsedTransferAccountId(null)
         preferenceAccessor.setLastUsedCategoryId(value)
     }
@@ -94,7 +95,7 @@ class CategorySelectViewModel(
     val lastUsedTransferAccountId = preferenceAccessor.lastUsedTransferAccountIdFlow.distinctUntilChanged()
         .onEach { Log.d("", "lastUsedTransferAccountIdFlow=$it") }
 
-    fun setLastUsedTransferAccountId(value: Uuid) = viewModelScope.launch {
+    fun setLastUsedTransferAccountId(value: Uuid) = runBlocking {
 //        preferenceAccessor.setLastUsedCategoryId(null)
         preferenceAccessor.setLastUsedTransferAccountId(value)
     }

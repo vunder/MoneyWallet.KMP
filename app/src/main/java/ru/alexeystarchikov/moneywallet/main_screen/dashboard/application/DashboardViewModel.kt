@@ -127,7 +127,7 @@ class DashboardViewModel(
                         )
                     }
                 )
-                .onEach { _valuesState.update { it } }
+                .onEach { x -> _valuesState.update { x } }
         }
         .stateIn(
             viewModelScope,

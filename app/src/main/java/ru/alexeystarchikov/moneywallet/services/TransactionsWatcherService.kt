@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.EventsReceiver
@@ -32,9 +35,12 @@ class TransactionsWatcherService(
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage
 ) {
+    private val _job = Job()
     private var _eventsReceiver = EventsReceiver()
+    private var _yearMonth = 0
 
     fun destroy() {
+        _job.cancel()
         _eventsReceiver.unsubscribe()
     }
 
@@ -103,10 +109,9 @@ class TransactionsWatcherService(
             }
             cursor.close()
         }
-        val month = preferenceAccessor.yearlyDashboardValuesMonthFlow.first()
         dashboardStorage.updateIfNeeded { accessor ->
             val positiveAmount = amount!! > BigDecimal.ZERO
-            val reviewHelper = DashboardHelper(month)
+            val reviewHelper = DashboardHelper(_yearMonth)
             if (!isTransfer) {
                 //Day
                 if (transaction.Date!! > reviewHelper.dayStart!!
@@ -286,5 +291,9 @@ class TransactionsWatcherService(
 
     init {
         _eventsReceiver.subscribe<TransactionNotificationPair> { onTransactionNotification(it) }
+        CoroutineScope(_job+Dispatchers.IO).launch {
+            preferenceAccessor.yearlyDashboardValuesMonthFlow
+                .collect { _yearMonth = it }
+        }
     }
 }

@@ -31,7 +31,6 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.LocalBillingHelper
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
@@ -100,7 +99,6 @@ fun MainNavigation(
                 route = "enter-pin"
             ) {
                 val viewModel = koinViewModel<PinAskViewModel>()
-                val useBiometrics = viewModel.useBiometrics.collectAsState(false)
 
                 val activity = LocalContext.current as? Activity
                 BackHandler {
@@ -110,6 +108,8 @@ fun MainNavigation(
                 Scaffold(
                     snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
                 ) { innerPaddings ->
+                    val useBiometrics = viewModel.useBiometrics.collectAsState(false)
+
                     PinEnterScreen(
                         modifier = Modifier
                             .padding(innerPaddings)
@@ -204,13 +204,11 @@ fun MainNavigation(
             budgetsNavigation(navController = navController)
 
             composable(route = "about") { backStackEntry ->
-                val billingHelper = LocalBillingHelper.current
                 val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
                 val mainViewModel = koinViewModel<MainViewModel>(viewModelStoreOwner = rootEntry)
 
                 AppAboutContent(
                     isRussian = mainViewModel.isRussian,
-                    onRestorePurchase = { billingHelper.checkPurchase() },
                     onGoBack = onGoBack
                 )
             }

@@ -16,7 +16,9 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
@@ -39,8 +41,15 @@ class ReportUpdateWorker(
     workerParams: WorkerParameters,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
+        val language = appPreferenceAccessor.languageFlow.first()
+        AppLanguageHelper.changeLanguage(
+            applicationContext,
+            language
+        ) { runBlocking { appPreferenceAccessor.setLanguage(it) } }
+
         val widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
         Log.d("", "ReportUpdateWorker.doWork with widgetId=$widgetId")
         val manager = GlanceAppWidgetManager(applicationContext)
@@ -162,9 +171,5 @@ class ReportUpdateWorker(
 
     companion object {
         const val JOB_UNIQUE_NAME = "reportUpdate"
-    }
-
-    init {
-        AppLanguageHelper.changeLanguage(context)
     }
 }

@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import java.math.BigDecimal
+import java.util.UUID
 import kotlin.random.Random
 
 class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
@@ -390,5 +391,89 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
             Assertions.assertFalse(_sut.hasChanges.first())
         }
+    }
+
+    @Test
+    fun `should use lastUsedAccountIdFlow for default account`() = runTest {
+        val id1 = Uuid.randomUUID()
+        val id2 = Uuid.randomUUID()
+        allAccountsFlow.emit(
+            listOf(
+                Account(
+                    id = id1,
+                    balance = BigDecimal.ZERO
+                ),
+                Account(
+                    id = id2,
+                    balance = BigDecimal.ZERO
+                )
+            )
+        )
+        lastUsedAccountFlow.emit(id2)
+        coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns null
+        sut.setId(UUID.randomUUID())
+//        kotlinx.coroutines.delay(2000)
+
+        Assertions.assertEquals(id2, _sut.account.first().id)
+    }
+
+    @Test
+    fun `should use first account when account is empty`() = runTest {
+        val id1 = Uuid.randomUUID()
+        every { accountDaoMock.firstOpenId() } returns id1
+        coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns null
+        val id2 = Uuid.randomUUID()
+        allAccountsFlow.emit(
+            listOf(
+                Account(
+                    id = id1,
+                    balance = BigDecimal.ZERO
+                ),
+                Account(
+                    id = id2,
+                    balance = BigDecimal.ZERO
+                )
+            )
+        )
+        lastUsedAccountFlow.emit(emptyGuid())
+        sut.setId(UUID.randomUUID())
+//        kotlinx.coroutines.delay(1000)
+
+        Assertions.assertEquals(id1, _sut.account.first().id)
+    }
+
+    @Test
+    fun `should use unknown account when using not existing account`() = runTest {
+        val id1 = Uuid.randomUUID()
+        val id2 = Uuid.randomUUID()
+        coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns null
+        allAccountsFlow.emit(
+            listOf(
+                Account(
+                    id = id1,
+                    balance = BigDecimal.ZERO
+                ),
+                Account(
+                    id = id2,
+                    balance = BigDecimal.ZERO
+                )
+            )
+        )
+        savedStateHandle["account"] = Uuid.randomUUID()
+        sut.setId(UUID.randomUUID())
+//        kotlinx.coroutines.delay(1000)
+
+        Assertions.assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
+    }
+
+    @Test
+    fun `should use unknown account when no accounts`() = runTest {
+        allAccountsFlow.emit(emptyList())
+        coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns null
+        savedStateHandle["account"] = Uuid.randomUUID()
+        sut.setId(UUID.randomUUID())
+//        kotlinx.coroutines.delay(1000)
+
+        Assertions.assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }
 }

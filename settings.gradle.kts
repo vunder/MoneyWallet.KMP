@@ -11,6 +11,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        gradlePluginPortal()
 
         maven(url = "https://jcenter.bintray.com")
         maven(url = "https://jitpack.io")

@@ -278,21 +278,22 @@ class BackupWorker(
                         if (exception !is SocketTimeoutException && exception !is ConnectException)
                             CrashesHelper.logError(exception, "BackupWorker.exception")
 
-                        if (ActivityCompat.checkSelfPermission(
-                                applicationContext,
-                                Manifest.permission.POST_NOTIFICATIONS
-                            ) == PackageManager.PERMISSION_GRANTED
-                        ) {
-                            val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-                                .setContentTitle(getString(R.string.notifications_backup_title))
-                                .setContentText("Unknown error: ${exception.message}")
-                                .setOngoing(false)
-                                .setOnlyAlertOnce(false)
-                                .setAutoCancel(true)
-                            notificationManager?.notify(notificationId, builder.build())
-                        } else {
-                            notificationManager?.cancel(notificationId)
-                        }
+                    if (ActivityCompat.checkSelfPermission(
+                            applicationContext,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        ) == PackageManager.PERMISSION_GRANTED
+                    ) {
+                        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
+                            .setContentTitle(getString(R.string.notifications_backup_title))
+                            .setContentText("Unknown error: ${exception.message}")
+                            .setOngoing(false)
+                            .setOnlyAlertOnce(false)
+                            .setAutoCancel(true)
+                            .setGroup("auto_backup")
+
+                        notificationManager?.notify(notificationId, builder.build())
+                    } else {
+                        notificationManager?.cancel(notificationId)
                     }
                 }
             }

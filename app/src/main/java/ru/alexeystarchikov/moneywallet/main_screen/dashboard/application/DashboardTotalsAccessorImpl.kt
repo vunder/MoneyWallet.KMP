@@ -10,11 +10,14 @@ import java.util.Date
 class DashboardTotalsAccessorImpl(
     private val preferences: MutablePreferences
 ) : DashboardTotalsAccessor {
-    override var lastUpdateDate: Long
+    private var _changed = false
+    val hasChanges get() = _changed
+
+    override val lastUpdateDate: Long
         get() = preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] ?: 0
-        set(value) {
-            preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] = value
-        }
+//        set(value) {
+//            preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] = value
+//        }
 
     override fun updateDailyIncome(transform: (BigDecimal) -> BigDecimal) =
         updateWithTransformation(preferences, DashboardTotalsAccessor.DAILY_INCOME_KEY, transform)
@@ -52,13 +55,16 @@ class DashboardTotalsAccessorImpl(
         key: Preferences.Key<String>,
         transform: (BigDecimal) -> BigDecimal
     ) {
-        val json = preferences[key]
-        val value = if (json.isNullOrEmpty())
+        val oldJson = preferences[key]
+        val oldValue = if (oldJson.isNullOrEmpty())
             BigDecimal.ZERO
         else
-            Json.decodeFromString(BigDecimalSerializer, json)
-        val newValue = transform(value)
-        preferences[key] = Json.encodeToString(BigDecimalSerializer, newValue)
-        preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] = Date().time
+            Json.decodeFromString(BigDecimalSerializer, oldJson)
+        val newValue = transform(oldValue)
+        if (oldValue != newValue) {
+            _changed = true
+            preferences[key] = Json.encodeToString(BigDecimalSerializer, newValue)
+            preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] = Date().time
+        }
     }
 }

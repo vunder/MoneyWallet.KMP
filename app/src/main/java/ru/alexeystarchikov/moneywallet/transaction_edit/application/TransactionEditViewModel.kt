@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
@@ -594,7 +595,7 @@ open class TransactionEditViewModel(
         return image
     }
 
-    fun setFieldsOrder(value: List<String>) = viewModelScope.launch {
+    fun setFieldsOrder(value: List<String>) = runBlocking {
         transactionPreferenceAccessor.setFieldsOrder(value)
     }
 
@@ -691,60 +692,67 @@ ${item.name}"""
                 }
                         ?: emptyGuid()
         }
-        savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
-        if (transaction?.otherTransactionId != null) {
-            database.transactionDao[transaction.otherTransactionId!!]?.let {
-                savedStateHandle["other-amount"] = it.amount
-            }
-        }
-        savedStateHandle["category"] = transaction?.categoryId
-        savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
-            database.transactionDao[it]?.accountId
-        }
-        savedStateHandle["receiver"] = transaction?.receiverId
-        savedStateHandle["project"] = transaction?.projectId
+
         savedStateHandle["use-location"] =
             transactionPreferenceAccessor.useLocationByDefaultFlow.first()
-        savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
-        savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
-        savedStateHandle["number"] = if (!duplicate && transaction != null)
-            transaction.number ?: ""
-        else if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
-            getNextNumber(accountId)
-        else
-            ""
-        savedStateHandle["contact"] = transaction?.contact ?: ""
 
-        if (transaction != null && transaction.id.isNotEmpty()) {
-            val splits = database.transactionDao.getSplits(transaction.id)
-            val currency = database.currencyDao.getForAccount(transaction.accountId)
-                ?: Currency.UNKNOWN
-            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
-            _splits.update {
-                splits.map {
-                    splitDataModelFactory.from(
-                        it,
-                        currency,
-                        if (duplicate) SplitState.Add else SplitState.NoChanges
-                    )
+        if (transaction != null) {
+            savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
+            if (transaction?.otherTransactionId != null) {
+                database.transactionDao[transaction.otherTransactionId!!]?.let {
+                    savedStateHandle["other-amount"] = it.amount
                 }
             }
-            if (splits.isNotEmpty()) {
-                savedStateHandle["project"] = null
-                savedStateHandle["category"] = null
+            savedStateHandle["category"] = transaction?.categoryId
+            savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
+                database.transactionDao[it]?.accountId
             }
-            savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
-            if (!duplicate) {
-                savedStateHandle["location-data"] =
-                    database.transactionDao.getLocation(transaction.id)
-                        ?.let { LocationData.from(it) }
-                        ?: LocationData.NoLocation
+            savedStateHandle["receiver"] = transaction?.receiverId
+            savedStateHandle["project"] = transaction?.projectId
+            savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
+            savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
+            savedStateHandle["number"] = if (!duplicate && transaction != null)
+                transaction.number ?: ""
+            else if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
+                getNextNumber(accountId)
+            else
+                ""
+            savedStateHandle["contact"] = transaction?.contact ?: ""
 
-                savedStateHandle["images"] = readImages(transaction.id)
+            if (transaction != null && transaction.id.isNotEmpty()) {
+                val splits = database.transactionDao.getSplits(transaction.id)
+                val currency = database.currencyDao.getForAccount(transaction.accountId)
+                    ?: Currency.UNKNOWN
+                currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
+                _splits.update {
+                    splits.map {
+                        splitDataModelFactory.from(
+                            it,
+                            currency,
+                            if (duplicate) SplitState.Add else SplitState.NoChanges
+                        )
+                    }
+                }
+                if (splits.isNotEmpty()) {
+                    savedStateHandle["project"] = null
+                    savedStateHandle["category"] = null
+                }
+                savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
+                if (!duplicate) {
+                    savedStateHandle["location-data"] =
+                        database.transactionDao.getLocation(transaction.id)
+                            ?.let { LocationData.from(it) }
+                            ?: LocationData.NoLocation
+
+                    savedStateHandle["images"] = readImages(transaction.id)
+                }
+            } else {
+                savedStateHandle["tags"] = emptyList<String>()
+                savedStateHandle["images"] = emptyList<TransactionImageData>()
             }
         } else {
-            savedStateHandle["tags"] = emptyList<String>()
-            savedStateHandle["images"] = emptyList<TransactionImageData>()
+            if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
+                savedStateHandle["number"] = getNextNumber(accountId)
         }
     }
 
