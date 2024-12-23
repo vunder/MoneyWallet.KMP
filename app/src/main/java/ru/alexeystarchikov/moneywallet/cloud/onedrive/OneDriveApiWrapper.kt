@@ -11,8 +11,8 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.appendPathSegments
+import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
-import io.ktor.utils.io.ByteReadChannel
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
@@ -76,7 +76,16 @@ class OneDriveApiWrapper(
                 HttpHeaders.ContentRange,
                 "bytes $offset-${offset + byteCount - 1}/$totalCount"
             )
-            setBody(ByteReadChannel(content, 0, byteCount))
+//            setBody(ByteReadChannel(content, 0, byteCount))
+            setBody(object : OutgoingContent.ByteArrayContent() {
+                override val contentType = ContentType.Application.OctetStream
+                override val contentLength = byteCount.toLong()
+                override fun bytes() =
+                    if (content.size == byteCount)
+                        content
+                    else
+                        content.copyOfRange(0, byteCount)
+            })
         }
 
         when (response.status.value) {
@@ -90,15 +99,18 @@ class OneDriveApiWrapper(
                 }.body<UploadProgress>()
                 return UploadResult(currentProgress.nextExpectedRanges)
             }
+
             202 -> {
                 // Upload progress
                 val progress = response.body<UploadProgress>()
-                    return UploadResult(progress.nextExpectedRanges)
+                return UploadResult(progress.nextExpectedRanges)
             }
+
             201 -> {
                 // Upload finished
                 return UploadResult(emptyArray())
             }
+
             else -> {
                 CrashesHelper.logError(response, "OneDrive.uploadBytesToSession")
 
