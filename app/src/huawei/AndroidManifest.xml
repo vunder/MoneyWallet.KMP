@@ -26,11 +26,7 @@
             android:name="push_kit_auto_init_enabled"
             android:value="true" />
 
-        <service android:name=".notifications.HuaweiMessageService" android:exported="false">
-            <intent-filter>
-                <action android:name="com.huawei.push.action.MESSAGING_EVENT"/>
-            </intent-filter>
-        </service>
+        <meta-data android:name="sh.measure.android.API_KEY" android:value="msrsh_d86506af25943ac15280350bfc2a2ad0ca66be549ca2ec65b81ecaa25ae10426_b9857ed8" />
     </application>
 
     <queries>

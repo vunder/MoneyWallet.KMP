@@ -9,25 +9,6 @@
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
             android:value="barcode_ui"/>
-
-<!--        <service-->
-<!--            android:name=".notifications.MessagingService"-->
-<!--            android:exported="true"-->
-<!--            tools:ignore="ExportedService">-->
-<!--            <intent-filter>-->
-<!--                <action android:name="ru.rustore.sdk.pushclient.MESSAGING_EVENT" />-->
-<!--            </intent-filter>-->
-<!--        </service>-->
-        <!--    Вы можете добавить следующие метаданные для переопределения канала уведомлений:-->
-        <!--    <meta-data-->
-        <!--        android:name="ru.rustore.sdk.pushclient.default_notification_channel_id"-->
-        <!--        android:resource="@string/pushes_notification_channel_id" />-->
-        <!--    Вы можете добавить следующие метаданные, если вы хотите изменить иконку или цвет стандартной нотификации:-->
-        <!--    <meta-data-->
-        <!--        android:name="ru.rustore.sdk.pushclient.default_notification_icon"-->
-        <!--        android:resource="@drawable/ic_baseline_android_24" />-->
-        <!--    <meta-data-->
-        <!--        android:name="ru.rustore.sdk.pushclient.default_notification_color"-->
-        <!--        android:resource="@color/your_favorite_color" />-->
+        <meta-data android:name="sh.measure.android.API_KEY" android:value="msrsh_3182a4f6200ea5fcca26a8f8f7f0e50c61cdb52180239c9d2914124b7a43df7c_41a23d44" />
     </application>
 </manifest>
