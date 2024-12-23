@@ -155,7 +155,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                         //            httpUrlBlocklist = listOf("http://localhost:8080"),
                         //            httpUrlAllowlist = listOf("http://example.com"),
                         //            httpHeadersBlocklist = listOf("X-USER-EMAIL"),
-                        //            sessionSamplingRate = 0.5f,
+                        sessionSamplingRate = 1f,
                     )
                 )
             }
