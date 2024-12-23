@@ -7,7 +7,6 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -81,14 +80,14 @@ object DatabaseHelper {
                         "databaseName" to databaseName,
                         "database-path" to (database.path ?: "")
                     ),
-                    if (File(databaseName).exists())
-                        ErrorAttachmentLog.attachmentWithBinary(
-                            File(databaseName).readBytes(),
-                            databaseName,
-                            "application/octet-stream"
-                        )
-                    else
-                        null
+//                    if (File(databaseName).exists())
+//                        ErrorAttachmentLog.attachmentWithBinary(
+//                            File(databaseName).readBytes(),
+//                            databaseName,
+//                            "application/octet-stream"
+//                        )
+//                    else
+//                        null
                 )
             }
         }

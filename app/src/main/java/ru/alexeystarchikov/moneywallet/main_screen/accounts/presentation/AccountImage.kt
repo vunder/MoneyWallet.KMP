@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResourceNullable
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -24,7 +23,11 @@ fun AccountImage(item: AccountUiModel, dbSize: Int = 64) {
         val bitmap = try {
             decodeSampledBitmapFromResourceNullable(item.image!!, 100, 100)?.asImageBitmap()
         } catch (ex: Throwable) {
-            CrashesHelper.logError(ex, mutableMapOf("source" to "AccountImage decode"), ErrorAttachmentLog.attachmentWithBinary(item.image, "account.img", "application/octet-stream"))
+            CrashesHelper.logError(
+                ex,
+                mutableMapOf("source" to "AccountImage decode"),
+//                ErrorAttachmentLog.attachmentWithBinary(item.image, "account.img", "application/octet-stream")
+            )
             null
         }
         if (bitmap != null)

@@ -164,9 +164,6 @@ fun MainNavigation(
                 LaunchedEffect(Unit) {
                     val e = EventsReceiver()
                     navController.currentBackStackEntryFlow.collect {
-                        val entryName = it.destination.route ?: it.id
-                        mainViewModel.traceScreen(entryName)
-
                         if (it.destination.route == "main") {
                             Log.d("main-navigation", "subscribe")
                             e.subscribe<ReceiptInfo.Success> { r ->

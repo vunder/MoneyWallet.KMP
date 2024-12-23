@@ -65,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
 import com.benasher44.uuid.Uuid
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -329,18 +328,18 @@ private fun viewImage(transactionImage: TransactionImageData, context: Context) 
             "filename" to filename,
             "imagesFolder" to imagesFolder.path
         )
-        val bytes = if (transactionImage is TransactionImageData.Image)
-            transactionImage.data
-        else
-            (transactionImage as TransactionImageData.Add).data
+//        val bytes = if (transactionImage is TransactionImageData.Image)
+//            transactionImage.data
+//        else
+//            (transactionImage as TransactionImageData.Add).data
         CrashesHelper.logError(
             e,
             properties,
-            ErrorAttachmentLog.attachmentWithBinary(
-                bytes,
-                "image.img",
-                "image/png"
-            )
+//            ErrorAttachmentLog.attachmentWithBinary(
+//                bytes,
+//                "image.img",
+//                "image/png"
+//            )
         )
         return
     }

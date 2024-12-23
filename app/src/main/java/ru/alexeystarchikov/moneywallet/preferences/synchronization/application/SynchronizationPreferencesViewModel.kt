@@ -37,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseSer
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.util.Calendar
 import java.util.Locale
-import javax.inject.Named
 import kotlin.math.pow
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -45,7 +44,6 @@ class SynchronizationPreferencesViewModel(
     appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val workDb: WorkDatabase,
-    @Named("GenericSync")
     private val authWrapper: AuthLayerWrapper,
     private val licenseService: LicenseService,
     private val purchaseService: PurchaseService,

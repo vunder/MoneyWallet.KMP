@@ -12,9 +12,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
@@ -37,7 +37,6 @@ import me.kosert.flowbus.subscribe
 import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
-import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
@@ -46,9 +45,9 @@ import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
-import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -63,20 +62,14 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
-import ru.alexeystarchikov.moneywallet.presentation.SendingCrashReportsDialog
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportProcessingRequest
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendFailureNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendingNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSentNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import sh.measure.android.Measure
 import java.util.Date
 
-val LocalBillingHelper =
-    staticCompositionLocalOf<BillingHelper> { error("No BillingHelper provided") }
 val LocalSubscriptionHelper =
     staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
 val LocalSnackbarHostState =
@@ -106,23 +99,20 @@ class MainActivity : ComposableActivityBase() {
     private val appReviewLauncher: AppReviewLauncher by inject()
     private val appRateStorage: AppRateStorage by inject()
     private val appRate: AppRate by inject()
-    private val screenLogger: ScreenLogger by inject()
 
     private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
 
-    private lateinit var billingHelper: BillingHelper
     private lateinit var subscriptionHelper: SubscriptionHelper
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    private val crashReportsEventsReceiver = EventsReceiver()
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
     private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
+    private val eventReceiver = EventsReceiver()
 
     @Deprecated("")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        billingHelper.onActivityResult(requestCode, data)
         subscriptionHelper.onActivityResult(requestCode, data)
 
         // HMS Scan Kit result for QR-code scan
@@ -196,7 +186,6 @@ class MainActivity : ComposableActivityBase() {
             PreferencesHelper.restoreDone(this)
         }
 
-        billingHelper = BillingHelper(this)
         subscriptionHelper = SubscriptionHelper(
             purchaseService = purchaseService,
             licenseService = licenseService,
@@ -204,7 +193,6 @@ class MainActivity : ComposableActivityBase() {
             scope = lifecycleScope
         )
         if (savedInstanceState == null) {
-            billingHelper.onNewIntent(intent)
             subscriptionHelper.onNewIntent(intent)
         }
 
@@ -242,7 +230,6 @@ class MainActivity : ComposableActivityBase() {
                         CoroutineScope(Dispatchers.IO).launch {
                             analyticsPreferenceAccessor.setSendAnalytics(true)
                             analyticsPreferenceAccessor.setCrashReports(true)
-                            analyticsPreferenceAccessor.setAutoSendCrashReports(false)
                             prefs.edit().putLong("ever_asked", Date().time).apply()
                         }
                     }
@@ -250,7 +237,6 @@ class MainActivity : ComposableActivityBase() {
                         CoroutineScope(Dispatchers.IO).launch {
                             analyticsPreferenceAccessor.setSendAnalytics(false)
                             analyticsPreferenceAccessor.setCrashReports(false)
-                            analyticsPreferenceAccessor.setAutoSendCrashReports(false)
                             prefs.edit().putLong("ever_asked", Date().time).apply()
                         }
                     }
@@ -259,7 +245,6 @@ class MainActivity : ComposableActivityBase() {
         }
 
         addOnNewIntentListener { intent ->
-            billingHelper.onNewIntent(intent)
             subscriptionHelper.onNewIntent(intent)
         }
 
@@ -273,17 +258,27 @@ class MainActivity : ComposableActivityBase() {
     override fun ScreenContent() {
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
-        val showCrashReportsDialog = remember { mutableStateOf(false) }
+
+        LaunchedEffect(Unit) {
+            eventReceiver.subscribe<ShowSnackbarMessageEvent> {
+                val result = snackbarHostState.showSnackbar(
+                    message = it.message,
+                    actionLabel = it.action,
+                    duration = SnackbarDuration.Long)
+                if (result == SnackbarResult.ActionPerformed)
+                    it.onAction.invoke()
+            }
+        }
 
         LaunchedEffect(Unit) {
             lifecycleScope.launch {
                 navController.currentBackStackEntryFlow.collect {
-                    navController.previousBackStackEntry?.let { prev ->
-                        screenLogger.pageEnd(prev.destination.route ?: "")
-                    }
+//                    navController.previousBackStackEntry?.let { prev ->
+//                        screenLogger.pageEnd(prev.destination.route ?: "")
+//                    }
                     cancelExitConfirmation()
                     Log.d("", "main-navigation=${it.destination.route}")
-                    screenLogger.pageStart(it.destination.route ?: "", it.destination.route ?: "")
+                    Measure.trackScreenView(it.destination.route ?: "")
                 }
             }
             launch {
@@ -295,39 +290,6 @@ class MainActivity : ComposableActivityBase() {
                 securityPreferenceAccessor.lockInBackgroundFlow.collect {
                     lockInBackground = it
                 }
-            }
-        }
-
-        CrashDialogWrapper(state = showCrashReportsDialog)
-
-        DisposableEffect(Unit) {
-            crashReportsEventsReceiver.unsubscribe()
-            crashReportsEventsReceiver.subscribe<CrashReportProcessingRequest> {
-                showCrashReportsDialog.value = true
-            }
-            crashReportsEventsReceiver.subscribe<CrashReportSendingNotification> {
-                snackbarHostState.showSnackbar(
-                    message = this@MainActivity.getString(R.string.crash_before_sending),
-                    duration = SnackbarDuration.Short,
-                    withDismissAction = true
-                )
-            }
-            crashReportsEventsReceiver.subscribe<CrashReportSentNotification> {
-                snackbarHostState.showSnackbar(
-                    message = this@MainActivity.getString(R.string.crash_sent_succeeded, it.id),
-                    duration = SnackbarDuration.Short,
-                    withDismissAction = true
-                )
-            }
-            crashReportsEventsReceiver.subscribe<CrashReportSendFailureNotification> {
-                snackbarHostState.showSnackbar(
-                    message = this@MainActivity.getString(R.string.crash_sent_failed),
-                    duration = SnackbarDuration.Short,
-                    withDismissAction = true
-                )
-            }
-            onDispose {
-                crashReportsEventsReceiver.unsubscribe()
             }
         }
 
@@ -351,7 +313,6 @@ class MainActivity : ComposableActivityBase() {
         }
 
         CompositionLocalProvider(
-            LocalBillingHelper provides billingHelper,
             LocalSubscriptionHelper provides subscriptionHelper,
             LocalSnackbarHostState provides snackbarHostState
         ) {
@@ -378,34 +339,6 @@ class MainActivity : ComposableActivityBase() {
                 // Going "back" when opening from the main icon and the app is already in the background
                 LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher?.onBackPressed()
             }
-        }
-    }
-
-    @Composable
-    private fun CrashDialogWrapper(state: MutableState<Boolean>) {
-        if (state.value) {
-            SendingCrashReportsDialog(
-                onDismiss = { state.value = false },
-                onSendClick = {
-                    CoroutineScope(Dispatchers.IO).launch {
-                        analyticsPreferenceAccessor.setAutoSendCrashReports(false)
-                        analyticsPreferenceAccessor.setCrashReports(true)
-                        state.value = false
-                    }
-                },
-                onDoNotSendClick = {
-                    CoroutineScope(Dispatchers.IO).launch {
-                        analyticsPreferenceAccessor.setCrashReports(false)
-                        state.value = false
-                    }
-                },
-                onAlwaysSendClick = {
-                    CoroutineScope(Dispatchers.IO).launch {
-                        analyticsPreferenceAccessor.setAutoSendCrashReports(true)
-                        state.value = false
-                    }
-                },
-            )
         }
     }
 

@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PaymentLogger
@@ -277,7 +279,7 @@ class LicenseServiceImpl(
 
     private fun error(message: String) {
         Log.e(TAG, message)
-        //Snackbar.make(requireView(), message, Snackbar.LENGTH_LONG).show()
+        GlobalBus.post(ShowSnackbarMessageEvent(message))
     }
 
     private fun isNetworkEnabled(context: Context): Boolean {

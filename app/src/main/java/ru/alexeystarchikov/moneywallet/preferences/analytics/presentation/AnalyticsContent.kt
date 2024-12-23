@@ -26,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 fun AnalyticsContent(modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<AnalyticsPreferencesViewModel>()
     val crashReports = viewModel.crashReports.collectAsState()
-    val autoSendCrashReports = viewModel.autoSendCrashReports.collectAsState()
     val sendAnalytics = viewModel.sendAnalytics.collectAsState()
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -38,12 +37,6 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
             CrashReportsComponent(
                 value = crashReports,
                 onChange = viewModel::setCrashReports
-            )
-
-            AutoSendCrashReportsComponent(
-                value = autoSendCrashReports,
-                enabled = crashReports,
-                onChange = viewModel::setAutoSendCrashReports
             )
         }
 
@@ -75,21 +68,6 @@ fun CrashReportsComponent(
 }
 
 @Composable
-fun AutoSendCrashReportsComponent(
-    value: State<Boolean>,
-    enabled: State<Boolean>,
-    onChange: (Boolean) -> Unit
-) {
-    SettingsSwitch(
-        reserveIconSpace = true,
-        name = stringResource(id = R.string.prefs_app_analytics_crashes_auto_send),
-        state = value,
-        enabled = enabled.value,
-        onClick = { onChange(!value.value) }
-    )
-}
-
-@Composable
 fun SendAnalyticsComponent(
     value: State<Boolean>,
     onChange: (Boolean) -> Unit
@@ -108,18 +86,6 @@ private fun PreviewCrashReportsComponent() {
     AppTheme {
         CrashReportsComponent(
             value = remember { mutableStateOf(true) },
-            onChange = {}
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun PreviewAutoSendCrashReportsComponent() {
-    AppTheme {
-        AutoSendCrashReportsComponent(
-            value = remember { mutableStateOf(true) },
-            enabled = remember { mutableStateOf(true) },
             onChange = {}
         )
     }

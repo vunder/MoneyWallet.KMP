@@ -92,7 +92,6 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.EnumSet
 import java.util.concurrent.TimeUnit
-import javax.inject.Named
 import kotlin.math.pow
 import kotlin.random.Random
 
@@ -100,7 +99,7 @@ class SynchronizationWorker(
     context: Context,
     workerParams: WorkerParameters,
     private val syncService: SyncService,
-    @Named("GenericSync") private val authWrapper: AuthLayerWrapper,
+    private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
     wdb: WorkDatabase,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,

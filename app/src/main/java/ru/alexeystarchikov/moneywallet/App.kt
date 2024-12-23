@@ -8,12 +8,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.preference.PreferenceManager
 import com.benasher44.uuid.Uuid
-import com.google.android.material.color.DynamicColors
-import com.microsoft.appcenter.AppCenter
-import com.microsoft.appcenter.analytics.Analytics
-import com.microsoft.appcenter.crashes.AbstractCrashesListener
-import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.model.ErrorReport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,8 +23,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -66,16 +60,11 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.notifications.initNotifications
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.di.shortcutsPreferencesModule
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.di.syncDiModule
 import ru.alexeystarchikov.moneywallet.preferences.transactions.di.transactionsModule
 import ru.alexeystarchikov.moneywallet.reports.di.reportsModule
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportProcessingRequest
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendFailureNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendingNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSentNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
@@ -83,6 +72,9 @@ import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.transaction_edit.di.transactionEditModule
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
+import sh.measure.android.Measure
+import sh.measure.android.config.MeasureConfig
+import sh.measure.android.config.ScreenshotMaskLevel
 import java.lang.ref.WeakReference
 import java.util.Date
 import kotlin.time.Duration.Companion.seconds
@@ -146,21 +138,26 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
             )
         }
 
-        DynamicColors.applyToActivitiesIfAvailable(this)
-
-        // AppCenter
-        Crashes.setListener(createCrashesListener())
-        AppCenter.start(
-            this,
-            BuildConfig.AppCenterSecret,
-            Analytics::class.java,
-            Crashes::class.java
-        )
-        // Configuring crashes and analytics
-        val prefs = getSharedPreferences("analytics_data", Context.MODE_PRIVATE)
-        if (prefs.getLong("ever_asked", 0L) != 0L) {
-            CoroutineScope(Dispatchers.IO).launch {
-                analyticsPreferenceAccessor.configureService()
+        runBlocking {
+            if (analyticsPreferenceAccessor.crashReportsFlow.first()) {
+                Measure.init(
+                    this@App, MeasureConfig(
+                        enableLogging = false,
+                        trackScreenshotOnCrash = true,
+                        screenshotMaskLevel = if (BuildConfig.DEBUG) {
+                            ScreenshotMaskLevel.SensitiveFieldsOnly
+                        } else {
+                            ScreenshotMaskLevel.AllTextAndMedia
+                        },
+                        trackHttpHeaders = true,
+                        trackHttpBody = true,
+                        trackActivityIntentData = true,
+                        //            httpUrlBlocklist = listOf("http://localhost:8080"),
+                        //            httpUrlAllowlist = listOf("http://example.com"),
+                        //            httpHeadersBlocklist = listOf("X-USER-EMAIL"),
+                        //            sessionSamplingRate = 0.5f,
+                    )
+                )
             }
         }
 
@@ -171,9 +168,6 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
         CoroutineScope(Dispatchers.IO).launch {
             getKoin().get<LicenseService>().init(this@App)
         }
-
-        // Initializing notifications
-        initNotifications()
 
         subscribe()
 
@@ -253,42 +247,6 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
     override fun onActivityDestroyed(activity: Activity) {
     }
 
-    //            @Override
-    //            public Iterable<ErrorAttachmentLog> getErrorAttachments(ErrorReport report) {
-    //
-    ////                /* Attach some text. */
-    //                ErrorAttachmentLog textLog = ErrorAttachmentLog.attachmentWithText("This is a text attachment.", "text.txt");
-    ////
-    ////                /* Attach app icon to test binary. */
-    //                Bitmap bitmap = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
-    //                ByteArrayOutputStream stream = new ByteArrayOutputStream();
-    //                bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream);
-    //                byte[] bitMapData = stream.toByteArray();
-    //                ErrorAttachmentLog binaryLog = ErrorAttachmentLog.attachmentWithBinary(bitMapData, "icon.jpeg", "image/jpeg");
-    //
-    //                /* Return attachments as list. */
-    //                return Arrays.asList(textLog, binaryLog);
-    //            }
-
-    private fun createCrashesListener(): AbstractCrashesListener =
-        object : AbstractCrashesListener() {
-            override fun shouldAwaitUserConfirmation(): Boolean {
-                GlobalBus.post(CrashReportProcessingRequest(), false)
-                return true
-            }
-
-            override fun onBeforeSending(report: ErrorReport) {
-                GlobalBus.post(CrashReportSendingNotification(), false)
-            }
-
-            override fun onSendingFailed(report: ErrorReport, e: Exception) {
-                GlobalBus.post(CrashReportSendFailureNotification(), false)
-            }
-
-            override fun onSendingSucceeded(report: ErrorReport) {
-                GlobalBus.post(CrashReportSentNotification(report.id), false)
-            }
-        }
 
     private fun createRateAppReminder() {
         getKoin().inject<AppRate>().value.monitor()

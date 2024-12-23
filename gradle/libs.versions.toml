@@ -1,12 +1,9 @@
 [versions]
 accompanist-permissions = "0.37.0"
 activity-ktx = "1.9.3"
-agconnect-apms = "1.6.2.300"
-agconnect-crash = "1.9.1.304"
 agp = "8.7.2"
 android-billing-ktx = "7.1.1"
 android-maps-utils = "3.9.0"
-appcenter = "5.0.5"
 biometric = "1.1.0"
 com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.3.0"
@@ -14,16 +11,13 @@ composable-timeline-view = "0.6"
 compose-bom = "2024.12.01"
 compose-calendar = "2.6.1"
 compose-investigator = "1.5.11-0.2.1"
-constraintlayout = "2.2.0"
 constraintlayout-compose = "1.1.0"
-constraintlayout-solver = "2.0.4"
 core-ktx = "1.15.0"
 core-testing = "2.2.0"
-coroutines = "1.9.0"
+coroutines = "1.10.1"
 datastore-preferences = "1.1.1"
 dotmimsync = "1.0.10"
 exifinterface = "1.3.7"
-firebase-bom = "33.7.0"
 fragment-ktx = "1.8.5"
 glance = "1.1.1"
 google-app-update-ktx = "2.1.0"
@@ -33,34 +27,29 @@ google-review-ktx = "2.0.2"
 google-services = "4.4.2"
 gradle-versions = "0.51.0"
 hms-appservice = "6.14.0.300"
-hms-hianalytics = "6.12.0.301"
 hms-iap = "6.16.6.300"
 hms-location = "6.11.0.301"
 hms-maps = "6.11.2.301"
-hms-push = "6.12.0.300"
 hms-scanplus = "2.12.0.301"
 huawei-publish = "1.4.2"
-junit-jupiter = "5.11.3"
-junit-platform-launcher = "1.11.3"
+junit-jupiter = "5.11.4"
+junit-platform-launcher = "1.11.4"
 kotlin = "2.1.0"
 kotlin-csv-jvm = "1.10.0"
 kotlin-ksp = "2.1.0-1.0.29"
 kotlinx-collections-immutable = "0.3.8"
 lifecycle = "2.8.7"
 maps-compose = "6.4.0"
-mockk = "1.13.13"
+mockk = "1.13.14"
 mp-android-chart = "3.1.0"
 msal = "5.8.2"
 navigation-compose = "2.8.5"
-notification-hubs-android-sdk-fcm = "2.0.0"
 okhttp = "5.0.0-alpha.2"
 paging-compose = "3.3.5"
 paging-runtime-ktx = "3.3.5"
 play-services-base = "18.5.0"
 play-services-maps = "19.0.0"
 preference-ktx = "1.2.1"
-recyclerview = "1.3.2"
-recyclerview-selection = "1.1.0"
 reorderable = "0.9.6"
 retrofit = "2.11.0"
 retrofit2-kotlinx-serialization-converter = "1.0.0"
@@ -68,11 +57,9 @@ room = "2.6.1"
 runner = "1.6.2"
 rustore-appupdate = "7.0.0"
 rustore-billingclient = "7.0.0"
-rustore-pushclient = "6.5.1"
 rustore-review = "7.0.0"
 serialization = "1.7.3"
 startup-runtime = "1.2.0"
-stickyheaders = "0.6.2"
 work-runtime-ktx = "2.10.0"
 yandex-authsdk = "3.1.3"
 material3-adaptive-navigation-suite-android = "1.3.1"
@@ -81,13 +68,13 @@ material3-adaptive = "1.0.0"
 kotlinx-datetime = "0.6.1"
 benasher44-uuid = "0.8.4"
 koin-bom = "4.0.0"
-ktor = "2.3.12"
+ktor = "3.0.3"
+measure-android-gradle = "0.6.1"
+measure-android-sdk = "0.8.2"
 
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist-permissions" }
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
-agconnect-apms = { module = "com.huawei.agconnect:agconnect-apms", version.ref = "agconnect-apms" }
-agconnect-crash = { module = "com.huawei.agconnect:agconnect-crash", version.ref = "agconnect-crash" }
 android-maps-utils = { module = "com.google.maps.android:android-maps-utils", version.ref = "android-maps-utils" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
 androidx-compose-animation-graphics = { group = "androidx.compose.animation", name = "animation-graphics" }
@@ -106,28 +93,19 @@ androidx-glance-material3 = { module = "androidx.glance:glance-material3", versi
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation-compose" }
 androidx-navigation-safeargs = { module = "androidx.navigation:navigation-safe-args-gradle-plugin", version.ref = "navigation-compose" }
 androidx-runner = { module = "androidx.test:runner", version.ref = "runner" }
-appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }
-appcenter-crashes = { module = "com.microsoft.appcenter:appcenter-crashes", version.ref = "appcenter" }
 billingclient-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "android-billing-ktx" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
-composabletimelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }
+compose-timelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }
 compose-calendar = { module = "com.kizitonwose.calendar:compose", version.ref = "compose-calendar" }
-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayout" }
-constraintlayout-solver = { module = "androidx.constraintlayout:constraintlayout-solver", version.ref = "constraintlayout-solver" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore-preferences" }
 dotmimsync = { module = "com.github.vunder:dotmimsync", version.ref = "dotmimsync" }
 exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
 fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragment-ktx" }
-google-firebase-analytics-ktx = { group = "com.google.firebase", name = "firebase-analytics-ktx" }
-google-firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
-google-firebase-firestore-ktx = { group = "com.google.firebase", name = "firebase-firestore-ktx" }
 hms-appservice = { module = "com.huawei.hms:appservice", version.ref = "hms-appservice" }
-hms-hianalytics = { module = "com.huawei.hms:hianalytics", version.ref = "hms-hianalytics" }
 hms-iap = { module = "com.huawei.hms:iap", version.ref = "hms-iap" }
 hms-location = { module = "com.huawei.hms:location", version.ref = "hms-location" }
 hms-maps = { module = "com.huawei.hms:maps", version.ref = "hms-maps" }
-hms-push = { module = "com.huawei.hms:push", version.ref = "hms-push" }
 hms-scanplus = { module = "com.huawei.hms:scanplus", version.ref = "hms-scanplus" }
 jetbrains-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 jetbrains-serialization-core-jvm = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm", version.ref = "serialization" }
@@ -153,7 +131,6 @@ maps-compose-util = { module = "com.google.maps.android:maps-compose-utils", ver
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp-android-chart" }
 msal = { module = "com.microsoft.identity.client:msal", version.ref = "msal" }
-notification-hubs-android-sdk-fcm = { module = "com.microsoft.azure:notification-hubs-android-sdk-fcm", version.ref = "notification-hubs-android-sdk-fcm" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 okhttp-urlconnection = { module = "com.squareup.okhttp3:okhttp-urlconnection", version.ref = "okhttp" }
 paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging-compose" }
@@ -166,8 +143,6 @@ play-services-code-scanner = { module = "com.google.android.gms:play-services-co
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "com-google-android-gms-play-services-location" }
 play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "play-services-maps" }
 preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preference-ktx" }
-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
-recyclerview-selection = { module = "androidx.recyclerview:recyclerview-selection", version.ref = "recyclerview-selection" }
 reorderable = { module = "org.burnoutcrew.composereorderable:reorderable", version.ref = "reorderable" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 retrofit2-kotlinx-serialization-converter = { module = "com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter", version.ref = "retrofit2-kotlinx-serialization-converter" }
@@ -177,10 +152,8 @@ room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 rustore-appupdate = { module = "ru.rustore.sdk:appupdate", version.ref = "rustore-appupdate" }
 rustore-billingclient = { module = "ru.rustore.sdk:billingclient", version.ref = "rustore-billingclient" }
-rustore-pushclient = { module = "ru.rustore.sdk:pushclient", version.ref = "rustore-pushclient" }
 rustore-review = { module = "ru.rustore.sdk:review", version.ref = "rustore-review" }
 startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startup-runtime" }
-stickyheaders = { module = "com.brandongogetap:stickyheaders", version.ref = "stickyheaders" }
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work-runtime-ktx" }
 yandex-authsdk = { module = "com.yandex.android:authsdk", version.ref = "yandex-authsdk" }
 androidx-material3-adaptive-navigation-suite-android = { group = "androidx.compose.material3", name = "material3-adaptive-navigation-suite-android", version.ref = "material3-adaptive-navigation-suite-android" }
@@ -208,6 +181,8 @@ ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "k
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 #ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktor" }
 
+sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
+
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 composeInvestigator = { id = "land.sungbin.composeinvestigator", version.ref = "compose-investigator" }
@@ -220,6 +195,7 @@ jetbrainsKotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", versi
 jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+sh-measure-android-gradle = { id = "sh.measure.android.gradle", version.ref = "measure-android-gradle" }
 
 [bundles]
 ktor = [

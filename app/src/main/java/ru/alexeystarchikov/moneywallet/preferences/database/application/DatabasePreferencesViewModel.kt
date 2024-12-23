@@ -49,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.File
 import java.text.SimpleDateFormat
-import javax.inject.Named
 
 enum class DaysEnum(val days: Int) {
     `1day`(1), `3days`(3), `7days`(7)
@@ -59,7 +58,7 @@ class DatabasePreferencesViewModel(
     private val dbPreferenceAccessor: DatabasePreferenceAccessor,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    @Named("GenericCloudStorageAuthenticator") private val authenticator: AuthLayerWrapper,
+    private val authenticator: AuthLayerWrapper,
     val database: MoneyWalletDatabase,
     workDb: WorkDatabase,
     private val dashboardStorage: DashboardTotalsStorage

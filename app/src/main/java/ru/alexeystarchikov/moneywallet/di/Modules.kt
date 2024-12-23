@@ -7,6 +7,9 @@ import io.ktor.client.plugins.logging.ANDROID
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.content.OutgoingContent
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
@@ -29,21 +32,13 @@ import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupVie
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
 import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
-import ru.alexeystarchikov.moneywallet.application.AppTracer
-import ru.alexeystarchikov.moneywallet.application.AppTracerConfigurator
-import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
-import ru.alexeystarchikov.moneywallet.application.AppTracerImpl
 import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
-import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfigurator
-import ru.alexeystarchikov.moneywallet.application.PlatformAppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
-import ru.alexeystarchikov.moneywallet.application.ScreenLogger
-import ru.alexeystarchikov.moneywallet.application.ScreenLoggerImpl
 import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.SystemContactsProviderImpl
@@ -149,7 +144,6 @@ val internalInfrastructureModule = module {
     singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
     singleOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::TimeServiceImpl).bind<TimeService>()
-    singleOf(::ScreenLoggerImpl).bind<ScreenLogger>()
     singleOf(::AnalyticsPreferenceAccessorImpl)
         .bind<AnalyticsPreferenceAccessor>()
         .bind<PreferenceBackupRestore>()
@@ -167,9 +161,6 @@ val internalInfrastructureModule = module {
         .bind<TransactionPreferenceAccessor>()
         .bind<PreferenceBackupRestore>()
     singleOf(::SecurityPreferenceAccessorImpl).bind<SecurityPreferenceAccessor>()
-    singleOf(::AppTracerImpl).bind<AppTracer>()
-    singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
-    singleOf(::PlatformAppTracerConfiguratorImpl).bind<PlatformAppTracerConfigurator>()
     singleOf(::DashboardTotalsStorageImpl).bind<DashboardTotalsStorage>()
 }
 
@@ -272,7 +263,7 @@ val viewModelScopedModule = module {
 }
 
 val viewModelsModule = module {
-    viewModel { MainViewModel(get(), get(), get(named("GenericSync")), get(), get()) }
+    viewModel { MainViewModel(get(), get(), get(named("GenericSync"))) }
     viewModelOf(::ScanQrCodeViewModel)
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)
@@ -380,6 +371,10 @@ val networkModule = module {
             install(Logging) {
                 logger = Logger.ANDROID
                 level = LogLevel.ALL
+                filter {
+                    it.headers[HttpHeaders.ContentType] != ContentType.Application.OctetStream.toString() &&
+                            (it.body as? OutgoingContent.ByteArrayContent)?.contentType != ContentType.Application.OctetStream
+                }
             }
         }
     }

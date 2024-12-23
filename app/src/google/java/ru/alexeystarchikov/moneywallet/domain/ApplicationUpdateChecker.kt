@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import android.app.Activity
-import com.google.android.material.snackbar.Snackbar
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.appupdate.AppUpdateOptions
 import com.google.android.play.core.install.InstallException
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallErrorCode
 import com.google.android.play.core.install.model.UpdateAvailability
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class ApplicationUpdateChecker : AppUpdateCheck {
@@ -51,11 +51,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
             if (it is InstallException
                 && (it.errorCode == InstallErrorCode.ERROR_APP_NOT_OWNED || it.errorCode == InstallErrorCode.ERROR_PLAY_STORE_NOT_FOUND)
             ) {
-                Snackbar.make(
-                    activity.findViewById(android.R.id.content),
-                    "Application was not installed not from the Google Play store\nIt may affect some features",
-                    Snackbar.LENGTH_SHORT
-                ).show()
+                GlobalBus.post(ShowSnackbarMessageEvent("Application was not installed not from the Google Play store\nIt may affect some features"))
             } else if (it.message != "Failed to bind to the service." && (it as? InstallException)?.errorCode != InstallErrorCode.ERROR_INSTALL_NOT_ALLOWED
             /** -6 **/
             )
@@ -77,7 +73,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
 //                }
 //            }
 
-    companion object {
-        const val MY_REQUEST_CODE = 12345
-    }
+//    companion object {
+//        const val MY_REQUEST_CODE = 12345
+//    }
 }

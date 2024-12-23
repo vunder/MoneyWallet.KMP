@@ -8,6 +8,8 @@ plugins {
     alias(libs.plugins.compose.compiler)
     id("androidx.navigation.safeargs")
 
+    alias(libs.plugins.sh.measure.android.gradle)
+
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.googlePublish)
     alias(libs.plugins.huaweiPublish)
@@ -19,13 +21,6 @@ val taskName = gradle.startParameter.taskNames.toString()
 if (taskName.contains("google", true) || taskName.contains("rustore", true)) {
 //    apply<com.google.gms.googleservices.GoogleServicesPlugin>()
     apply(plugin = "com.google.gms.google-services")
-}
-if (taskName.contains("huawei", true)) {
-//    apply<com.huawei.agconnect.agcp.AGCPlugin>()
-    apply(plugin = "com.huawei.agconnect")
-//    agcp {
-//        enableAPMS true
-//    }
 }
 
 fun String.runCommand(workingDir: File = file("./")): String {
@@ -144,15 +139,13 @@ android {
     }
     buildTypes {
         all {
-            val appCenterSecret = project.properties["APP_CENTER_SECRET"] as String
             val fnsClientSecret = project.properties["FnsClientSecret"] as String
 
             buildConfigField("String", "ShortVersion", getVersionTag())
-            buildConfigField("String", "AppCenterSecret", appCenterSecret)
             buildConfigField("String", "FnsClientSecret", fnsClientSecret)
             resValue("string", "full_version", getFullVersion())
             resValue("string", "short_version", getVersionTag())
-            resValue("string", "app_copyright", "Copyright © 2018-2024")
+            resValue("string", "app_copyright", "Copyright © 2018-2025")
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android.txt"),
@@ -318,11 +311,7 @@ dependencies {
 
     //AndroidX
     implementation(libs.core.ktx)
-    implementation(libs.constraintlayout)
-    implementation(libs.constraintlayout.solver)
     implementation(libs.datastore.preferences)
-    implementation(libs.recyclerview)
-    implementation(libs.recyclerview.selection)
     implementation(libs.preference.ktx)
     implementation(libs.exifinterface)
     implementation(libs.work.runtime.ktx)
@@ -415,13 +404,7 @@ dependencies {
     huaweiImplementation(libs.hms.iap)
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation(libs.hms.appservice)
-    huaweiImplementation(libs.hms.push)
-    huaweiImplementation(libs.hms.hianalytics)
     huaweiImplementation(libs.hms.scanplus)
-    //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-crash-sdkchangenotes-0000001054941952
-    huaweiImplementation(libs.agconnect.crash)
-    //https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-apm-android-releasenotes-0000001052887266
-    huaweiImplementation(libs.agconnect.apms)
     //Google
     googleImplementation(libs.play.services.base)
     googleImplementation(libs.play.services.maps)
@@ -432,12 +415,10 @@ dependencies {
     googleImplementation(libs.play.services.code.scanner)
     googleImplementation(libs.play.app.update.ktx)
     googleImplementation(libs.play.review.ktx)
-    googleImplementation(libs.notification.hubs.android.sdk.fcm)
     googleImplementation(libs.maps.compose)
     googleImplementation(libs.maps.compose.util)
     //RuStore
     rustoreImplementation(libs.rustore.billingclient)
-    rustoreImplementation(libs.rustore.pushclient)
     rustoreImplementation(libs.rustore.review)
     rustoreImplementation(libs.play.services.code.scanner)
     rustoreImplementation(libs.play.services.maps)
@@ -455,11 +436,10 @@ dependencies {
 
     //Third-party
     implementation(libs.accompanist.permissions)
-    implementation(libs.stickyheaders)
     implementation(libs.mpandroidchart)
     implementation(libs.kotlin.csv.jvm)
     implementation(libs.compose.calendar)
-    implementation(libs.composabletimelineview)
+    implementation(libs.compose.timelineview)
     implementation(libs.kotlinx.collections.immutable)
     // Compose reorder
     implementation(libs.reorderable)
@@ -472,13 +452,8 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.urlconnection)
 
-    //AppCenter
-    implementation(libs.appcenter.analytics)
-    implementation(libs.appcenter.crashes)
-    //GoogleAnalytics
-    implementation(platform(libs.google.firebase.bom))
-    implementation(libs.google.firebase.analytics.ktx)
-    implementation(libs.google.firebase.firestore.ktx)
+    // Measure
+    implementation(libs.sh.measure.android)
     // Ktor
     implementation(libs.bundles.ktor)
     implementation(libs.ktor.client.okhttp)

@@ -12,7 +12,6 @@ import com.google.android.gms.common.moduleinstall.ModuleInstall
 import com.google.android.gms.common.moduleinstall.ModuleInstallRequest
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
-import com.google.android.material.snackbar.Snackbar
 import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
@@ -21,6 +20,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 
 fun startScanQrCode(activity: FragmentActivity) {
     val options = GmsBarcodeScannerOptions.Builder()
@@ -92,11 +92,7 @@ class GmsCodeScannerWrapper(
                 .addOnFailureListener {
                     // Handle failure…
                     CrashesHelper.logError(e, "GmsCodeScannerWrapper.GoogleScan.InstallModule")
-                    Snackbar.make(
-                        activity.findViewById(android.R.id.content),
-                        "Error while installing QR-code scan module (${e.message}). Please contact support",
-                        Snackbar.LENGTH_LONG
-                    ).show()
+                    GlobalBus.post(ShowSnackbarMessageEvent("Error while installing QR-code scan module (${e.message}). Please contact support"))
                 }
 
             return
@@ -107,11 +103,7 @@ class GmsCodeScannerWrapper(
                 props["errorCode"] = e.errorCode.toString()
             }
             CrashesHelper.logError(e, "GmsCodeScannerWrapper.GoogleScan", props)
-            Snackbar.make(
-                activity.findViewById(android.R.id.content),
-                "Error while starting QR-code scan (${e.message}). Please contact support",
-                Snackbar.LENGTH_LONG
-            ).show()
+            GlobalBus.post(ShowSnackbarMessageEvent("Error while starting QR-code scan (${e.message}). Please contact support"))
         } else {
             activity.lifecycleScope.launch {
                 delay(300)
