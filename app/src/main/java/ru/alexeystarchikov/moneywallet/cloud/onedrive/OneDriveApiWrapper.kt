@@ -70,7 +70,8 @@ class OneDriveApiWrapper(
         totalCount: Int
     ): UploadResult {
         val response = client.put(sessionUrl) {
-            headers.append(HttpHeaders.Authorization, authHeader)
+            // These PUT requests do not require authorization
+//            headers.append(HttpHeaders.Authorization, authHeader)
             headers.append(HttpHeaders.ContentLength, byteCount.toString())
             headers.append(
                 HttpHeaders.ContentRange,
