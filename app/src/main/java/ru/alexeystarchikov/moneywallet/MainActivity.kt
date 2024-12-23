@@ -260,6 +260,7 @@ class MainActivity : ComposableActivityBase() {
         val snackbarHostState = remember { SnackbarHostState() }
 
         LaunchedEffect(Unit) {
+            eventReceiver.unsubscribe()
             eventReceiver.subscribe<ShowSnackbarMessageEvent> {
                 val result = snackbarHostState.showSnackbar(
                     message = it.message,
