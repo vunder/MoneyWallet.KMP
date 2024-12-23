@@ -48,7 +48,6 @@ import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
-import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -72,8 +71,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 import sh.measure.android.Measure
 import java.util.Date
 
-val LocalBillingHelper =
-    staticCompositionLocalOf<BillingHelper> { error("No BillingHelper provided") }
 val LocalSubscriptionHelper =
     staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
 val LocalSnackbarHostState =
@@ -106,7 +103,6 @@ class MainActivity : ComposableActivityBase() {
 
     private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
 
-    private lateinit var billingHelper: BillingHelper
     private lateinit var subscriptionHelper: SubscriptionHelper
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -118,7 +114,6 @@ class MainActivity : ComposableActivityBase() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
 
-        billingHelper.onActivityResult(requestCode, data)
         subscriptionHelper.onActivityResult(requestCode, data)
 
         // HMS Scan Kit result for QR-code scan
@@ -192,7 +187,6 @@ class MainActivity : ComposableActivityBase() {
             PreferencesHelper.restoreDone(this)
         }
 
-        billingHelper = BillingHelper(this)
         subscriptionHelper = SubscriptionHelper(
             purchaseService = purchaseService,
             licenseService = licenseService,
@@ -200,7 +194,6 @@ class MainActivity : ComposableActivityBase() {
             scope = lifecycleScope
         )
         if (savedInstanceState == null) {
-            billingHelper.onNewIntent(intent)
             subscriptionHelper.onNewIntent(intent)
         }
 
@@ -255,7 +248,6 @@ class MainActivity : ComposableActivityBase() {
         }
 
         addOnNewIntentListener { intent ->
-            billingHelper.onNewIntent(intent)
             subscriptionHelper.onNewIntent(intent)
         }
 
@@ -327,7 +319,6 @@ class MainActivity : ComposableActivityBase() {
         }
 
         CompositionLocalProvider(
-            LocalBillingHelper provides billingHelper,
             LocalSubscriptionHelper provides subscriptionHelper,
             LocalSnackbarHostState provides snackbarHostState
         ) {
