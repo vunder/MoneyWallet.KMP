@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import org.koin.android.ext.koin.androidContext
@@ -137,27 +138,26 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
             )
         }
 
-        Measure.init(this, MeasureConfig(
-            enableLogging = false,
-            trackScreenshotOnCrash = true,
-            screenshotMaskLevel = if (BuildConfig.DEBUG) {
-                ScreenshotMaskLevel.SensitiveFieldsOnly
-            } else {
-                ScreenshotMaskLevel.AllTextAndMedia
-            },
-            trackHttpHeaders = true,
-            trackHttpBody = true,
-            trackActivityIntentData = true,
-//            httpUrlBlocklist = listOf("http://localhost:8080"),
-//            httpUrlAllowlist = listOf("http://example.com"),
-//            httpHeadersBlocklist = listOf("X-USER-EMAIL"),
-//            sessionSamplingRate = 0.5f,
-        ))
-        // Configuring crashes and analytics
-        val prefs = getSharedPreferences("analytics_data", Context.MODE_PRIVATE)
-        if (prefs.getLong("ever_asked", 0L) != 0L) {
-            CoroutineScope(Dispatchers.IO).launch {
-                analyticsPreferenceAccessor.configureService()
+        runBlocking {
+            if (analyticsPreferenceAccessor.crashReportsFlow.first()) {
+                Measure.init(
+                    this@App, MeasureConfig(
+                        enableLogging = false,
+                        trackScreenshotOnCrash = true,
+                        screenshotMaskLevel = if (BuildConfig.DEBUG) {
+                            ScreenshotMaskLevel.SensitiveFieldsOnly
+                        } else {
+                            ScreenshotMaskLevel.AllTextAndMedia
+                        },
+                        trackHttpHeaders = true,
+                        trackHttpBody = true,
+                        trackActivityIntentData = true,
+                        //            httpUrlBlocklist = listOf("http://localhost:8080"),
+                        //            httpUrlAllowlist = listOf("http://example.com"),
+                        //            httpHeadersBlocklist = listOf("X-USER-EMAIL"),
+                        //            sessionSamplingRate = 0.5f,
+                    )
+                )
             }
         }
 

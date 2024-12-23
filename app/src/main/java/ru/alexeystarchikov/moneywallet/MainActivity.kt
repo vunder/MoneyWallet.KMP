@@ -62,7 +62,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
-import ru.alexeystarchikov.moneywallet.presentation.SendingCrashReportsDialog
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -231,7 +230,6 @@ class MainActivity : ComposableActivityBase() {
                         CoroutineScope(Dispatchers.IO).launch {
                             analyticsPreferenceAccessor.setSendAnalytics(true)
                             analyticsPreferenceAccessor.setCrashReports(true)
-                            analyticsPreferenceAccessor.setAutoSendCrashReports(false)
                             prefs.edit().putLong("ever_asked", Date().time).apply()
                         }
                     }
@@ -239,7 +237,6 @@ class MainActivity : ComposableActivityBase() {
                         CoroutineScope(Dispatchers.IO).launch {
                             analyticsPreferenceAccessor.setSendAnalytics(false)
                             analyticsPreferenceAccessor.setCrashReports(false)
-                            analyticsPreferenceAccessor.setAutoSendCrashReports(false)
                             prefs.edit().putLong("ever_asked", Date().time).apply()
                         }
                     }
@@ -261,7 +258,6 @@ class MainActivity : ComposableActivityBase() {
     override fun ScreenContent() {
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
-        val showCrashReportsDialog = remember { mutableStateOf(false) }
 
         LaunchedEffect(Unit) {
             eventReceiver.subscribe<ShowSnackbarMessageEvent> {
@@ -296,8 +292,6 @@ class MainActivity : ComposableActivityBase() {
                 }
             }
         }
-
-        CrashDialogWrapper(state = showCrashReportsDialog)
 
 //        DisposableEffect(Unit) {
 //            val listener = Consumer<Intent> {
@@ -345,34 +339,6 @@ class MainActivity : ComposableActivityBase() {
                 // Going "back" when opening from the main icon and the app is already in the background
                 LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher?.onBackPressed()
             }
-        }
-    }
-
-    @Composable
-    private fun CrashDialogWrapper(state: MutableState<Boolean>) {
-        if (state.value) {
-            SendingCrashReportsDialog(
-                onDismiss = { state.value = false },
-                onSendClick = {
-                    CoroutineScope(Dispatchers.IO).launch {
-                        analyticsPreferenceAccessor.setAutoSendCrashReports(false)
-                        analyticsPreferenceAccessor.setCrashReports(true)
-                        state.value = false
-                    }
-                },
-                onDoNotSendClick = {
-                    CoroutineScope(Dispatchers.IO).launch {
-                        analyticsPreferenceAccessor.setCrashReports(false)
-                        state.value = false
-                    }
-                },
-                onAlwaysSendClick = {
-                    CoroutineScope(Dispatchers.IO).launch {
-                        analyticsPreferenceAccessor.setAutoSendCrashReports(true)
-                        state.value = false
-                    }
-                },
-            )
         }
     }
 

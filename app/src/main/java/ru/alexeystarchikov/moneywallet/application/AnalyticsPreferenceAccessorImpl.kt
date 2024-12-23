@@ -23,7 +23,6 @@ class AnalyticsPreferenceAccessorImpl(
                 produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
                 keysToMigrate = setOf(
                     CRASH_REPORTS_ENABLED.name,
-                    CRASH_REPORTS_AUTO_SEND.name,
                     ANALYTICS_ENABLED.name
                 )
             )
@@ -37,9 +36,6 @@ class AnalyticsPreferenceAccessorImpl(
             data[CRASH_REPORTS_ENABLED]?.let {
                 Option("application.crashesenabled", java.lang.Boolean.toString(it))
             },
-            data[CRASH_REPORTS_AUTO_SEND]?.let {
-                Option("application.crashesautosend", java.lang.Boolean.toString(it))
-            },
             data[ANALYTICS_ENABLED]?.let {
                 Option("application.analyticsenabled", java.lang.Boolean.toString(it))
             }
@@ -51,20 +47,10 @@ class AnalyticsPreferenceAccessorImpl(
             options.firstOrNull { it.name == "application.crashesenabled" }
                 ?.let { data[CRASH_REPORTS_ENABLED] = java.lang.Boolean.parseBoolean(it.value) }
                 ?: run { data.safeDelete(CRASH_REPORTS_ENABLED) }
-            options.firstOrNull { it.name == "application.crashesautosend" }
-                ?.let { data[CRASH_REPORTS_AUTO_SEND] = java.lang.Boolean.parseBoolean(it.value) }
-                ?: run { data.safeDelete(CRASH_REPORTS_AUTO_SEND) }
             options.firstOrNull { it.name == "application.analyticsenabled" }
                 ?.let { data[ANALYTICS_ENABLED] = java.lang.Boolean.parseBoolean(it.value) }
                 ?: run { data.safeDelete(ANALYTICS_ENABLED) }
         }
-    }
-
-    override suspend fun configureService() {
-//        val data = _preferences.data.first()
-//        appTracerConfigurator.setCrashReportEnabled(data[CRASH_REPORTS_ENABLED] ?: true)
-//        appTracerConfigurator.autoSendCrashReports(data[CRASH_REPORTS_AUTO_SEND] ?: false)
-//        appTracerConfigurator.setAnalyticsEnabled(data[ANALYTICS_ENABLED] ?: true)
     }
 
     override suspend fun setCrashReports(value: Boolean) {
@@ -76,16 +62,6 @@ class AnalyticsPreferenceAccessorImpl(
 
     override val crashReportsFlow: Flow<Boolean> = _preferences.data
         .map { it[CRASH_REPORTS_ENABLED] ?: true }
-
-    override suspend fun setAutoSendCrashReports(value: Boolean) {
-        _preferences.edit {
-            it[CRASH_REPORTS_AUTO_SEND] = value
-//            appTracerConfigurator.autoSendCrashReports(value)
-        }
-    }
-
-    override val autoSendCrashReportsFlow: Flow<Boolean> = _preferences.data
-        .map { it[CRASH_REPORTS_AUTO_SEND] ?: false }
 
     override suspend fun setSendAnalytics(value: Boolean) {
         _preferences.edit {
@@ -99,7 +75,6 @@ class AnalyticsPreferenceAccessorImpl(
 
     private companion object {
         val CRASH_REPORTS_ENABLED = booleanPreferencesKey("crash_reports_enabled")
-        val CRASH_REPORTS_AUTO_SEND = booleanPreferencesKey("crash_reports_auto_send")
         val ANALYTICS_ENABLED = booleanPreferencesKey("analytics_enabled")
 
         const val PREFS_NAME = "AnalyticsPreferences"
