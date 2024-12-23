@@ -321,7 +321,6 @@ dependencies {
     implementation(libs.paging.runtime.ktx)
     implementation(libs.paging.compose)
     implementation(libs.startup.runtime)
-    implementation(libs.google.material) // For Dynamic colors and Snackbar
 
     //Lifecycle
     implementation(libs.lifecycle.runtime.ktx)

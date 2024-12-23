@@ -9,13 +9,13 @@ import android.text.TextUtils
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.FragmentActivity
-import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.hmsscankit.ScanUtil
 import com.huawei.hms.ml.scan.HmsScan
 import com.huawei.hms.ml.scan.HmsScanAnalyzerOptions
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 
 private const val HMS_REQUEST_CODE_SCAN = 54321
 
@@ -43,11 +43,7 @@ fun startScanQrCode(activity: FragmentActivity) {
                         options
                     )
                 } else {
-                    Snackbar.make(
-                        activity.findViewById(android.R.id.content),
-                        "Cannot scan QR-code without CAMERA/READ permissions",
-                        Snackbar.LENGTH_LONG
-                    ).show()
+                    GlobalBus.post(ShowSnackbarMessageEvent("Cannot scan QR-code without CAMERA/READ permissions"))
                 }
                 observer?.unregister()
             }
@@ -60,11 +56,7 @@ fun startScanQrCode(activity: FragmentActivity) {
         }
 
         ScanUtil.CAMERA_INIT_ERROR -> {
-            Snackbar.make(
-                activity.findViewById(android.R.id.content),
-                "Error while starting QR-code scan. Please contact support",
-                Snackbar.LENGTH_LONG
-            ).show()
+            GlobalBus.post(ShowSnackbarMessageEvent("Error while starting QR-code scan. Please contact support"))
         }
     }
 }
@@ -83,12 +75,10 @@ fun onScanActivityResult(
                     GlobalBus.post(obj.getOriginalValue().parseReceipt(), retain = false)
                 }
             } else {
-                Snackbar.make(
-                    activity.findViewById(android.R.id.content),
-                    "Error while scanning QR-code. Please contact support",
-                    Snackbar.LENGTH_LONG
-                )
-                    .setAction(R.string.dialog_contact_support) {
+                GlobalBus.post(ShowSnackbarMessageEvent(
+                    message = "Error while scanning QR-code. Please contact support",
+                    action = activity.getString(R.string.dialog_contact_support),
+                    onAction = {
                         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                             this.data = Uri.parse("mailto:")
                             putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
@@ -106,7 +96,7 @@ fun onScanActivityResult(
                         }
                         activity.startActivity(Intent.createChooser(emailIntent, "Send email..."))
                     }
-                    .show()
+                ))
             }
         }
     }

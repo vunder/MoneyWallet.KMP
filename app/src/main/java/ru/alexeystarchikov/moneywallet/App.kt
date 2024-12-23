@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.util.Log
 import androidx.preference.PreferenceManager
 import com.benasher44.uuid.Uuid
-import com.google.android.material.color.DynamicColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -137,8 +136,6 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 networkModule
             )
         }
-
-        DynamicColors.applyToActivitiesIfAvailable(this)
 
         Measure.init(this, MeasureConfig(
             enableLogging = false,

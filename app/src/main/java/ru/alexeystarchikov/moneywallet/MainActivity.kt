@@ -10,7 +10,9 @@ import android.util.Log
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +32,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
 import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
@@ -41,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.BillingHelper
@@ -107,6 +112,7 @@ class MainActivity : ComposableActivityBase() {
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
     private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
+    private val eventReceiver = EventsReceiver()
 
     @Deprecated("")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -264,6 +270,17 @@ class MainActivity : ComposableActivityBase() {
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
         val showCrashReportsDialog = remember { mutableStateOf(false) }
+
+        LaunchedEffect(Unit) {
+            eventReceiver.subscribe<ShowSnackbarMessageEvent> {
+                val result = snackbarHostState.showSnackbar(
+                    message = it.message,
+                    actionLabel = it.action,
+                    duration = SnackbarDuration.Long)
+                if (result == SnackbarResult.ActionPerformed)
+                    it.onAction.invoke()
+            }
+        }
 
         LaunchedEffect(Unit) {
             lifecycleScope.launch {

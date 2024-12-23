@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
-import android.view.View
 import android.widget.Toast
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -16,8 +15,9 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
-import com.google.android.material.snackbar.Snackbar
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 
 class BillingHelper(
     private val activity: Activity
@@ -80,7 +80,9 @@ class BillingHelper(
         destroyGoogleBillingClient()
         googleBillingClient = BillingClient.newBuilder(activity)
             .setListener(this)
-            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .enablePendingPurchases(
+                PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
+            )
             .build()
         googleBillingClient?.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
@@ -114,12 +116,10 @@ class BillingHelper(
                         }
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                    Snackbar.make(
-                        activity.findViewById<View>(android.R.id.content).rootView,
-                        R.string.prefs_purchase_google_error,
-                        Snackbar.LENGTH_LONG
-                    )
-                        .setAction(R.string.prefs_purchase_google_sign_in) {
+                    GlobalBus.post(ShowSnackbarMessageEvent(
+                        message = activity.getString(R.string.prefs_purchase_google_error),
+                        action = activity.getString(R.string.prefs_purchase_google_sign_in),
+                        onAction = {
                             val appPackageName: String =
                                 activity.packageName // getPackageName() from Context or Activity object
                             try {
@@ -138,7 +138,7 @@ class BillingHelper(
                                 )
                             }
                         }
-                        .show()
+                    ))
                     raiseListener(false)
                     destroyGoogleBillingClient()
                     /**
@@ -213,11 +213,7 @@ class BillingHelper(
     private fun error(message: String) {
         showErrorHandler?.let {
             it(message)
-        } ?: Snackbar.make(
-            activity.findViewById<View>(android.R.id.content).rootView,
-            message,
-            Snackbar.LENGTH_LONG
-        ).show()
+        } ?: GlobalBus.post(ShowSnackbarMessageEvent(message))
         raiseListener(false)
         destroyGoogleBillingClient()
     }

@@ -2,9 +2,9 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import android.app.Activity
 import android.content.Intent
-import android.view.View
 import com.benasher44.uuid.Uuid
-import com.google.android.material.snackbar.Snackbar
+import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.rustore.sdk.billingclient.RuStoreBillingClient
 import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
@@ -174,11 +174,7 @@ class BillingHelper(
         showErrorHandler?.let {
             it(message)
         } ?: run {
-            Snackbar.make(
-                activity.findViewById<View>(android.R.id.content).rootView,
-                message,
-                Snackbar.LENGTH_LONG
-            ).show()
+            GlobalBus.post(ShowSnackbarMessageEvent(message))
         }
         raiseListener(false)
     }

@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.app.Activity
 import android.content.Intent
 import android.content.IntentSender.SendIntentException
-import android.view.View
-import com.google.android.material.snackbar.Snackbar
 import com.huawei.hms.common.ResolvableApiException
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
@@ -15,6 +13,8 @@ import com.huawei.hms.iap.entity.OwnedPurchasesReq
 import com.huawei.hms.iap.entity.OwnedPurchasesResult
 import com.huawei.hms.iap.entity.PurchaseIntentReq
 import com.huawei.hms.iap.entity.PurchaseIntentResult
+import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 
 class BillingHelper(
     private val activity: Activity
@@ -184,11 +184,7 @@ class BillingHelper(
     private fun error(message: String) {
         showErrorHandler?.let {
             it(message)
-        } ?: Snackbar.make(
-            activity.findViewById<View>(android.R.id.content).rootView,
-            message,
-            Snackbar.LENGTH_LONG
-        ).show()
+        } ?: GlobalBus.post(ShowSnackbarMessageEvent(message))
         raiseListener(false)
     }
 
