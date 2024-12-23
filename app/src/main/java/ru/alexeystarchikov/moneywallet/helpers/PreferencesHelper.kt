@@ -10,7 +10,6 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.benasher44.uuid.Uuid
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -239,14 +238,14 @@ object PreferencesHelper {
                         try {
                             PreferenceMigration9.migrate(database, reportPrefs, context)
                         } catch (ex: Exception) {
-                            val file = File(prefsDir, "$prefsFileName.xml")
+//                            val file = File(prefsDir, "$prefsFileName.xml")
                             CrashesHelper.logError(
                                 ex,
                                 mutableMapOf("source" to "Prefs migration 9: prefsFileName"),
-                                ErrorAttachmentLog.attachmentWithText(
-                                    file.readText(),
-                                    "$prefsFileName.xml"
-                                )
+//                                ErrorAttachmentLog.attachmentWithText(
+//                                    file.readText(),
+//                                    "$prefsFileName.xml"
+//                                )
                             )
                         }
                     }

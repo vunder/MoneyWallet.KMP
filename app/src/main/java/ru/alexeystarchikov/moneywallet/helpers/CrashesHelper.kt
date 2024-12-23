@@ -1,12 +1,8 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.util.Log
-import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
-import io.ktor.http.content.OutgoingContent
 import sh.measure.android.Measure
 
 object CrashesHelper {
@@ -21,33 +17,32 @@ object CrashesHelper {
 
     @JvmStatic
     suspend fun logError(response: HttpResponse, source: String) =
-        logError(response, source, null as Map<String, String>?, null as ErrorAttachmentLog?)
+        logError(response, source, null as Map<String, String>?)
 
     @JvmStatic
     suspend fun logError(
         response: HttpResponse,
         source: String,
-        additionalProperties: Map<String, String>?,
-        vararg attachments: ErrorAttachmentLog?
+        additionalProperties: Map<String, String>?
     ) {
         val properties = hashMapOf("Source" to source).apply {
             fillDeviceProperties()
             additionalProperties?.let { putAll(it) }
         }
-        val content = logResponse(response, properties)
-
+//        val content = logResponse(response, properties)
+//
         val throwable: Throwable = Exception("Request error")
-        throwable.stackTrace = Thread.currentThread().stackTrace
-            .drop(2)
-            .dropWhile { it.className == CrashesHelper::class.java.name }
-            .toTypedArray()
-        val logs = if (content != null)
-            attachments.filterNotNull().union(content)
-        else
-            attachments.filterNotNull()
+//        throwable.stackTrace = Thread.currentThread().stackTrace
+//            .drop(2)
+//            .dropWhile { it.className == CrashesHelper::class.java.name }
+//            .toTypedArray()
+//        val logs = if (content != null)
+//            attachments.filterNotNull().union(content)
+//        else
+//            attachments.filterNotNull()
 
         Log.e("CrashesHelper", "Logging response", throwable)
-        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
+//        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
         Measure.trackHandledException(throwable)
     }
 
@@ -60,34 +55,35 @@ object CrashesHelper {
     @JvmStatic
     fun logError(throwable: Throwable, source: String, properties: MutableMap<String, String>) {
         properties["Source"] = source
-        logError(throwable, properties, null)
+        logError(throwable, properties)
     }
 
-    @JvmStatic
-    fun logError(throwable: Throwable, properties: MutableMap<String, String>) =
-        logError(throwable, properties, null)
+//    @JvmStatic
+//    fun logError(throwable: Throwable, properties: MutableMap<String, String>) =
+//        logError(throwable, properties, null)
 
     @JvmStatic
     fun logError(
         throwable: Throwable,
-        properties: MutableMap<String, String>,
-        vararg attachments: ErrorAttachmentLog?
+        properties: MutableMap<String, String>
     ) {
         properties.fillDeviceProperties()
         properties["localizedMessage"] = throwable.localizedMessage ?: ""
         properties["message"] = throwable.message ?: ""
         properties["cause"] = throwable.cause?.toString() ?: ""
 
-        val logs = attachments.filterNotNull().toMutableList()
+//        val logs = attachments.filterNotNull().toMutableList()
 
-        properties.filter { it.value.length > 126 }.forEach {
-            logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
-        }
+//        properties.filter { it.value.length > 126 }.forEach {
+//            logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
+//        }
 
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
-        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
+//        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
+        Measure.trackHandledException(throwable)
     }
 
+    /*
     private suspend fun logResponse(
         response: HttpResponse,
         properties: MutableMap<String, String>
@@ -124,6 +120,7 @@ object CrashesHelper {
         else
             null
     }
+     */
 
     private fun HttpResponse.logParams(properties: MutableMap<String, String>) {
         properties["Url"] = this.request.url.toString()

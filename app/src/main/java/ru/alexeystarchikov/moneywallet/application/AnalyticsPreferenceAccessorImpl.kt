@@ -15,8 +15,7 @@ import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 
 class AnalyticsPreferenceAccessorImpl(
-    context: Context,
-    private val appTracerConfigurator: AppTracerConfigurator
+    context: Context
 ) : AnalyticsPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
         migrations = listOf(
@@ -62,16 +61,16 @@ class AnalyticsPreferenceAccessorImpl(
     }
 
     override suspend fun configureService() {
-        val data = _preferences.data.first()
-        appTracerConfigurator.setCrashReportEnabled(data[CRASH_REPORTS_ENABLED] ?: true)
-        appTracerConfigurator.autoSendCrashReports(data[CRASH_REPORTS_AUTO_SEND] ?: false)
-        appTracerConfigurator.setAnalyticsEnabled(data[ANALYTICS_ENABLED] ?: true)
+//        val data = _preferences.data.first()
+//        appTracerConfigurator.setCrashReportEnabled(data[CRASH_REPORTS_ENABLED] ?: true)
+//        appTracerConfigurator.autoSendCrashReports(data[CRASH_REPORTS_AUTO_SEND] ?: false)
+//        appTracerConfigurator.setAnalyticsEnabled(data[ANALYTICS_ENABLED] ?: true)
     }
 
     override suspend fun setCrashReports(value: Boolean) {
         _preferences.edit {
             it[CRASH_REPORTS_ENABLED] = value
-            appTracerConfigurator.setCrashReportEnabled(value)
+//            appTracerConfigurator.setCrashReportEnabled(value)
         }
     }
 
@@ -81,7 +80,7 @@ class AnalyticsPreferenceAccessorImpl(
     override suspend fun setAutoSendCrashReports(value: Boolean) {
         _preferences.edit {
             it[CRASH_REPORTS_AUTO_SEND] = value
-            appTracerConfigurator.autoSendCrashReports(value)
+//            appTracerConfigurator.autoSendCrashReports(value)
         }
     }
 
@@ -91,7 +90,7 @@ class AnalyticsPreferenceAccessorImpl(
     override suspend fun setSendAnalytics(value: Boolean) {
         _preferences.edit {
             it[ANALYTICS_ENABLED] = value
-            appTracerConfigurator.setAnalyticsEnabled(value)
+//            appTracerConfigurator.setAnalyticsEnabled(value)
         }
     }
 

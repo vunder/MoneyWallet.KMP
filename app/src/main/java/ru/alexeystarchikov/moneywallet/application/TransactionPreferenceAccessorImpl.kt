@@ -288,7 +288,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                     "Source" to "TransactionPreferenceAccessorImpl.restoreTransactionFieldsOrder",
                     "xmlString" to xmlString
                 )
-                CrashesHelper.logError(e, properties, null)
+                CrashesHelper.logError(e, properties)
             }
         }
     }
@@ -305,7 +305,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 "Source" to "TransactionPreferenceAccessorImpl.extractIntFromXml",
                 "xmlString" to xmlString
             )
-            CrashesHelper.logError(e, properties, null)
+            CrashesHelper.logError(e, properties)
             -1
         }
     }

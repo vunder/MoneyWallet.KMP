@@ -216,6 +216,7 @@ class BackupWorker(
                             continue
                         }
                     } catch (e: Throwable) {
+                        inputStream.skip(-length.toLong())
                         ++sendErrorCount
                         return if (sendErrorCount >= 4) {
                             errorNotification(R.string.notifications_backup_error_send_part_request_error)

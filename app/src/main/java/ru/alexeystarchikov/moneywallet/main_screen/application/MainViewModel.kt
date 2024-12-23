@@ -5,21 +5,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
-import ru.alexeystarchikov.moneywallet.application.AppTracer
-import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import javax.inject.Named
 
 @Stable
 class MainViewModel(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     syncPreferenceAccessor: SynchronizationPreferenceAccessor,
-    @Named("GenericSync")
-    private val authWrapper: AuthLayerWrapper,
-    private val tracer: AppTracer,
-    private val screenLogger: ScreenLogger
+    authWrapper: AuthLayerWrapper
 ) : ViewModel() {
 
     val syncEnabled = syncPreferenceAccessor.syncEnabledFlow
@@ -29,9 +23,4 @@ class MainViewModel(
     val authHeader = authWrapper.authHeader
 
     val isRussian get() = appPreferenceAccessor.isRussian
-
-    fun traceScreen(screenName: String) {
-        screenLogger.pageStart(screenName, screenName)
-        tracer.event("Navigation", mapOf("screen" to screenName))
-    }
 }

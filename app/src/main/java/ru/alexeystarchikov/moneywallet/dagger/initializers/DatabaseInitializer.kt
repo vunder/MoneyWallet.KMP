@@ -9,7 +9,6 @@ import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 //import ru.alexeystarchikov.moneywallet.dagger.InitializerEntryPoint
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import javax.inject.Inject
 
 //class DatabaseInitializer : Initializer<MoneyWalletDatabase> {
 //    override fun create(context: Context): MoneyWalletDatabase {

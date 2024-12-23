@@ -10,11 +10,9 @@ import android.util.Log
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
@@ -32,12 +30,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.subscribe
 import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
-import ru.alexeystarchikov.moneywallet.application.ScreenLogger
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
@@ -66,13 +61,10 @@ import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHa
 import ru.alexeystarchikov.moneywallet.presentation.SendingCrashReportsDialog
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportProcessingRequest
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendFailureNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSendingNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.CrashReportSentNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import sh.measure.android.Measure
 import java.util.Date
 
 val LocalBillingHelper =
@@ -106,7 +98,6 @@ class MainActivity : ComposableActivityBase() {
     private val appReviewLauncher: AppReviewLauncher by inject()
     private val appRateStorage: AppRateStorage by inject()
     private val appRate: AppRate by inject()
-    private val screenLogger: ScreenLogger by inject()
 
     private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
 
@@ -114,7 +105,6 @@ class MainActivity : ComposableActivityBase() {
     private lateinit var subscriptionHelper: SubscriptionHelper
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    private val crashReportsEventsReceiver = EventsReceiver()
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
     private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
 
@@ -278,12 +268,12 @@ class MainActivity : ComposableActivityBase() {
         LaunchedEffect(Unit) {
             lifecycleScope.launch {
                 navController.currentBackStackEntryFlow.collect {
-                    navController.previousBackStackEntry?.let { prev ->
-                        screenLogger.pageEnd(prev.destination.route ?: "")
-                    }
+//                    navController.previousBackStackEntry?.let { prev ->
+//                        screenLogger.pageEnd(prev.destination.route ?: "")
+//                    }
                     cancelExitConfirmation()
                     Log.d("", "main-navigation=${it.destination.route}")
-                    screenLogger.pageStart(it.destination.route ?: "", it.destination.route ?: "")
+                    Measure.trackScreenView(it.destination.route ?: "")
                 }
             }
             launch {
@@ -299,37 +289,6 @@ class MainActivity : ComposableActivityBase() {
         }
 
         CrashDialogWrapper(state = showCrashReportsDialog)
-
-        DisposableEffect(Unit) {
-            crashReportsEventsReceiver.unsubscribe()
-            crashReportsEventsReceiver.subscribe<CrashReportProcessingRequest> {
-                showCrashReportsDialog.value = true
-            }
-            crashReportsEventsReceiver.subscribe<CrashReportSendingNotification> {
-                snackbarHostState.showSnackbar(
-                    message = this@MainActivity.getString(R.string.crash_before_sending),
-                    duration = SnackbarDuration.Short,
-                    withDismissAction = true
-                )
-            }
-            crashReportsEventsReceiver.subscribe<CrashReportSentNotification> {
-                snackbarHostState.showSnackbar(
-                    message = this@MainActivity.getString(R.string.crash_sent_succeeded, it.id),
-                    duration = SnackbarDuration.Short,
-                    withDismissAction = true
-                )
-            }
-            crashReportsEventsReceiver.subscribe<CrashReportSendFailureNotification> {
-                snackbarHostState.showSnackbar(
-                    message = this@MainActivity.getString(R.string.crash_sent_failed),
-                    duration = SnackbarDuration.Short,
-                    withDismissAction = true
-                )
-            }
-            onDispose {
-                crashReportsEventsReceiver.unsubscribe()
-            }
-        }
 
 //        DisposableEffect(Unit) {
 //            val listener = Consumer<Intent> {
