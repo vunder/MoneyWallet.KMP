@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStoreFile
@@ -25,7 +27,21 @@ class AnalyticsPreferenceAccessorImpl(
                     CRASH_REPORTS_ENABLED.name,
                     ANALYTICS_ENABLED.name
                 )
-            )
+            ),
+            object : DataMigration<Preferences> {
+                private val key = booleanPreferencesKey("crash_reports_auto_send")
+
+                override suspend fun cleanUp() {}
+
+                override suspend fun migrate(currentData: Preferences): Preferences {
+                    val mutablePreferences = currentData.toMutablePreferences()
+                    mutablePreferences -= key
+                    return mutablePreferences.toPreferences()
+                }
+
+                override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+                    currentData.contains(key)
+            }
         ),
         produceFile = { context.preferencesDataStoreFile(PREFS_NAME) }
     )
