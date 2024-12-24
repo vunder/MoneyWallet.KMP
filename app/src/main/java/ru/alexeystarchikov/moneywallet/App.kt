@@ -139,7 +139,9 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
         }
 
         runBlocking {
-            if (analyticsPreferenceAccessor.crashReportsFlow.first()) {
+            val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
+            val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
+            if (crashReports) {
                 Measure.init(
                     this@App, MeasureConfig(
                         enableLogging = false,
@@ -155,7 +157,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                         //            httpUrlBlocklist = listOf("http://localhost:8080"),
                         //            httpUrlAllowlist = listOf("http://example.com"),
                         //            httpHeadersBlocklist = listOf("X-USER-EMAIL"),
-                        sessionSamplingRate = 1f,
+                        sessionSamplingRate = if (analyticReports) 1f else 0f,
                     )
                 )
             }

@@ -91,6 +91,7 @@ class MainActivity : ComposableActivityBase() {
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
     private var passwordProtection = false
     private var lockInBackground = false
+    private var sendAnalyticsData = false
 
     private val dashboardStorage: DashboardTotalsStorage by inject()
 
@@ -196,9 +197,25 @@ class MainActivity : ComposableActivityBase() {
             subscriptionHelper.onNewIntent(intent)
         }
 
-        CoroutineScope(Dispatchers.IO).launch {
+        val coroutineScope = CoroutineScope(Dispatchers.IO)
+        coroutineScope.launch {
             if (syncPreferenceAccessor.syncEnabledFlow.first()) {
                 authWrapper.initialize(this@MainActivity, false)
+            }
+        }
+        coroutineScope.launch {
+            securityPreferenceAccessor.passwordProtectionFlow.collect {
+                passwordProtection = it
+            }
+        }
+        coroutineScope.launch {
+            securityPreferenceAccessor.lockInBackgroundFlow.collect {
+                lockInBackground = it
+            }
+        }
+        coroutineScope.launch {
+            analyticsPreferenceAccessor.sendAnalyticsFlow.collect {
+                sendAnalyticsData = it
             }
         }
 
@@ -265,7 +282,8 @@ class MainActivity : ComposableActivityBase() {
                 val result = snackbarHostState.showSnackbar(
                     message = it.message,
                     actionLabel = it.action,
-                    duration = SnackbarDuration.Long)
+                    duration = SnackbarDuration.Long
+                )
                 if (result == SnackbarResult.ActionPerformed)
                     it.onAction.invoke()
             }
@@ -279,17 +297,8 @@ class MainActivity : ComposableActivityBase() {
 //                    }
                     cancelExitConfirmation()
                     Log.d("", "main-navigation=${it.destination.route}")
-                    Measure.trackScreenView(it.destination.route ?: "")
-                }
-            }
-            launch {
-                securityPreferenceAccessor.passwordProtectionFlow.collect {
-                    passwordProtection = it
-                }
-            }
-            launch {
-                securityPreferenceAccessor.lockInBackgroundFlow.collect {
-                    lockInBackground = it
+                    if (sendAnalyticsData)
+                        Measure.trackScreenView(it.destination.route ?: "")
                 }
             }
         }
