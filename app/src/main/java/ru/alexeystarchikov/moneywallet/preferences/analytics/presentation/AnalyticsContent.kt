@@ -48,6 +48,7 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
         ) {
             SendAnalyticsComponent(
                 value = sendAnalytics,
+                enabled = crashReports,
                 onChange = viewModel::setSendAnalytics
             )
         }
@@ -70,12 +71,14 @@ fun CrashReportsComponent(
 @Composable
 fun SendAnalyticsComponent(
     value: State<Boolean>,
+    enabled: State<Boolean>,
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
         reserveIconSpace = true,
         name = stringResource(id = R.string.prefs_app_analytics_analytics_enabled),
         state = value,
+        enabled = enabled.value,
         onClick = { onChange(!value.value) }
     )
 }
@@ -97,6 +100,7 @@ private fun PreviewSendAnalyticsComponent() {
     AppTheme {
         SendAnalyticsComponent(
             value = remember { mutableStateOf(true) },
+            enabled = remember { mutableStateOf(true) },
             onChange = {}
         )
     }
