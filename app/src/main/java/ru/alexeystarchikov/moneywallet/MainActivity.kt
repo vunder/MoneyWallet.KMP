@@ -298,7 +298,7 @@ class MainActivity : ComposableActivityBase() {
                     cancelExitConfirmation()
                     Log.d("", "main-navigation=${it.destination.route}")
                     if (sendAnalyticsData)
-                        Measure.trackScreenView(it.destination.route ?: "")
+                        Measure.trackScreenView(it.destination.route?.replace(BuildConfig.APPLICATION_ID, "")?.trim('.') ?: "")
                 }
             }
         }
