@@ -29,7 +29,7 @@ class DataExportPreferenceAccessorImpl(
                     EXPORT_DATE_FORMAT.name,
                     EXPORT_FIELDS_ORDER.name
                 )
-            )
+            ),
         ),
         produceFile = { context.preferencesDataStoreFile(PREFS_NAME) }
     )
@@ -110,6 +110,12 @@ class DataExportPreferenceAccessorImpl(
 
     override val exportDateFormatFlow: Flow<String> = _preferences.data
         .map { it[EXPORT_DATE_FORMAT] ?: SimpleDateFormat.getDateInstance().toString() }
+        .map {
+            if (it.contains("SimpleDateFormat"))
+                SimpleDateFormat.getDateInstance().toString()
+            else
+                it
+        }
 
     override suspend fun setExportFieldsOrder(value: String?) {
         _preferences.edit {
