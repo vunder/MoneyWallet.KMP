@@ -88,8 +88,7 @@ fun MainNavigation(
 
     NavHost(
         navController = navController,
-        startDestination = if (usePinProtection) "auth-graph" else "main-graph",
-        modifier = Modifier.windowInsetsPadding(WindowInsets.navigationBars)
+        startDestination = if (usePinProtection) "auth-graph" else "main-graph"
     ) {
         navigation(
             route = "auth-graph",

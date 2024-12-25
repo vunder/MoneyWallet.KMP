@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -38,7 +39,6 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -57,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.Schedule
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.ScheduleScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
@@ -240,7 +241,7 @@ fun MainScreen(
         ) { innerPaddings ->
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.padding(innerPaddings)
+                modifier = Modifier.padding(innerPaddings).consumeWindowInsets(innerPaddings)
             ) { page ->
                 when (page) {
                     0 -> DashboardScreen(

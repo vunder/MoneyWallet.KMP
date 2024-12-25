@@ -31,6 +31,7 @@ fun AccountsListScreen(
     val lazyListState = rememberLazyListState()
 
     Scaffold(
+        modifier = Modifier.padding(vertical = 16.dp),
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) {
                 Icon(Icons.Default.Add, null)
