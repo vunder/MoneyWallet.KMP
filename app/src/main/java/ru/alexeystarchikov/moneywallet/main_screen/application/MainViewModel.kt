@@ -5,16 +5,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import sh.measure.android.Measure
 
 @Stable
 class MainViewModel(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    analyticsPreferenceAccessor: AnalyticsPreferenceAccessor,
     syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     authWrapper: AuthLayerWrapper
 ) : ViewModel() {
+    private var sendAnalytics = false
 
     val syncEnabled = syncPreferenceAccessor.syncEnabledFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
@@ -23,4 +28,18 @@ class MainViewModel(
     val authHeader = authWrapper.authHeader
 
     val isRussian get() = appPreferenceAccessor.isRussian
+
+    fun trackScreen(screen: String) {
+        if (sendAnalytics && screen.isNotBlank()) {
+            Measure.trackScreenView(screen)
+        }
+    }
+
+    init {
+        viewModelScope.launch {
+            analyticsPreferenceAccessor.sendAnalyticsFlow.collect {
+                sendAnalytics = it
+            }
+        }
+    }
 }

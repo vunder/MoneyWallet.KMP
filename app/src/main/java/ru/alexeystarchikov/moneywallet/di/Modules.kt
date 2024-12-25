@@ -263,7 +263,7 @@ val viewModelScopedModule = module {
 }
 
 val viewModelsModule = module {
-    viewModel { MainViewModel(get(), get(), get(named("GenericSync"))) }
+    viewModel { MainViewModel(get(), get(), get(), get(named("GenericSync"))) }
     viewModelOf(::ScanQrCodeViewModel)
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)

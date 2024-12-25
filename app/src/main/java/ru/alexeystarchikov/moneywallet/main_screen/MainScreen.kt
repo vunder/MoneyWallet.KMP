@@ -77,7 +77,16 @@ fun MainScreen(
     tabChangeCallBack: () -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { 4 })
-    LaunchedEffect(pagerState.currentPage) {
+    LaunchedEffect(pagerState.settledPage) {
+        viewModel.trackScreen(
+            when (pagerState.settledPage) {
+                0 -> "main-dashboard"
+                1 -> "main-accounts-or-groups"
+                2 -> "main-schedule"
+                3 -> "main-budgets"
+                else -> ""
+            }
+        )
         tabChangeCallBack()
     }
     LaunchedEffect(activeTab) {
@@ -241,7 +250,9 @@ fun MainScreen(
         ) { innerPaddings ->
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.padding(innerPaddings).consumeWindowInsets(innerPaddings)
+                modifier = Modifier
+                    .padding(innerPaddings)
+                    .consumeWindowInsets(innerPaddings)
             ) { page ->
                 when (page) {
                     0 -> DashboardScreen(
