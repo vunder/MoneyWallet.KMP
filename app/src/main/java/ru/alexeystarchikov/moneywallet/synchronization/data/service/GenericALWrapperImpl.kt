@@ -4,7 +4,9 @@ import android.app.Activity
 import android.content.Context
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
@@ -35,8 +37,10 @@ class GenericALWrapperImpl(
 
     override fun signOut(): Flow<Boolean> = getWrapper().signOut()
 
-    private fun getWrapper() = if (syncPreferenceAccessor.authProvider == AuthProvider.Microsoft)
-        msalWrapper
-    else
-        yalWrapper
+    private fun getWrapper() = runBlocking {
+        if (syncPreferenceAccessor.authProviderFlow.first() == AuthProvider.Microsoft)
+            msalWrapper
+        else
+            yalWrapper
+    }
 }

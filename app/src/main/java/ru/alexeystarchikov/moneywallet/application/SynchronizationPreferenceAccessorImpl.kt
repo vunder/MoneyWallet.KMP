@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import androidx.core.content.edit
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -25,7 +24,7 @@ class SynchronizationPreferenceAccessorImpl(
                 produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
                 keysToMigrate = setOf(
                     SYNC_ENABLED.name,
-//                        AUTH_PROVIDER.name,
+                    AUTH_PROVIDER.name,
                     AUTO_SYNC.name,
                     AUTO_SYNC_PERIOD.name,
                     AUTO_SYNC_WIFI_ONLY.name,
@@ -37,18 +36,9 @@ class SynchronizationPreferenceAccessorImpl(
         produceFile = { context.preferencesDataStoreFile(SYNC_PREFS_NAME) }
     )
 
-    private val _preferences = PreferenceManager.getDefaultSharedPreferences(context)
-
-    override var authProvider: AuthProvider
-        get() = AuthProvider.valueOf(
-            _preferences.getString(AUTH_PROVIDER.name, null)
-                ?: AuthProvider.Microsoft.name
-        )
-        set(value) {
-            _preferences.edit {
-                putString(AUTH_PROVIDER.name, value.name)
-            }
-        }
+    override suspend fun setAuthProvider(value: AuthProvider) {
+        preferences.edit { it[AUTH_PROVIDER] = value.name }
+    }
 
     override val authProviderFlow: Flow<AuthProvider> = preferences.data
         .map {

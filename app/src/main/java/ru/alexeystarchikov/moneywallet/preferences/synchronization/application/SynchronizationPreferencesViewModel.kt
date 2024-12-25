@@ -82,11 +82,11 @@ class SynchronizationPreferencesViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            syncPreferenceAccessor.authProvider
+            AuthProvider.Microsoft
         )
 
-    fun setAuthProvider(value: AuthProvider) {
-        syncPreferenceAccessor.authProvider = value
+    fun setAuthProvider(value: AuthProvider) = runBlocking {
+        syncPreferenceAccessor.setAuthProvider(value)
     }
 
     val syncEnabled = syncPreferenceAccessor.syncEnabledFlow
