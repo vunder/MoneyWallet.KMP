@@ -66,11 +66,11 @@ import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
@@ -103,6 +103,7 @@ class SynchronizationWorker(
     private val purchaseService: PurchaseService,
     wdb: WorkDatabase,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private lateinit var notificationManager: NotificationManagerCompat
@@ -798,7 +799,7 @@ class SynchronizationWorker(
             if (budgetsUpdated)
                 GlobalBus.post(SyncNotification("Budget"))
             if (clearCurrentData) {
-                PreferencesHelper.readyToRestore(applicationContext)
+                appPreferenceAccessor.readyToRestore()
                 AppHelper.triggerRebirth(applicationContext, MainActivity::class.java)
             }
         }

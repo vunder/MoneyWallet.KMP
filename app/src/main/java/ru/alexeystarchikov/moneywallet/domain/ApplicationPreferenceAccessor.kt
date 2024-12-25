@@ -23,6 +23,12 @@ interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     val transactionOperationsFlow: Flow<TransactionOperations>
 
     // Runtime
+    val version: Flow<String>
+    suspend fun setVersion(value: String)
+    suspend fun readyToRestore()
+    suspend fun isReadyToRestore(): Boolean
+    suspend fun restoreDone()
+
     suspend fun setLastUsedCategoryId(value: Uuid?)
     val lastUsedCategoryIdFlow: Flow<Uuid?>
     suspend fun setLastUsedTransferAccountId(value: Uuid?)

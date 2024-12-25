@@ -38,7 +38,6 @@ import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
@@ -146,7 +145,7 @@ class DatabasePreferencesViewModel(
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("moneywallet.sqlite"))
         context.getDatabasePath(path)
             .renameTo(context.getDatabasePath("moneywallet.sqlite"))
-        PreferencesHelper.readyToRestore(context)
+        runBlocking { appPreferenceAccessor.readyToRestore() }
         Toast.makeText(
             context,
             R.string.prefs_restore_restore_success,
@@ -318,7 +317,7 @@ class DatabasePreferencesViewModel(
             db.endTransaction()
             db.execSQL("VACUUM;")
         }
-        PreferencesHelper.readyToRestore(context)
+        runBlocking { appPreferenceAccessor.readyToRestore() }
         AppHelper.triggerRebirth(context, MainActivity::class.java)
         Toast.makeText(
             context,

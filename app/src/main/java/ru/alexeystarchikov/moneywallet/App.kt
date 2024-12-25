@@ -3,10 +3,8 @@ package ru.alexeystarchikov.moneywallet
 import android.app.Activity
 import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
-import android.content.Context
 import android.os.Bundle
 import android.util.Log
-import androidx.preference.PreferenceManager
 import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -173,7 +171,14 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
         subscribe()
 
-        triggerWidgetsOnAppUpdate(this)
+        CoroutineScope(Dispatchers.IO).launch {
+            appPreferenceAccessor.version.collect { latestVersion ->
+                if (latestVersion != BuildConfig.VERSION_NAME) {
+                    WidgetHelper.updateAllWidgets(this@App, true)
+                    appPreferenceAccessor.setVersion(BuildConfig.VERSION_NAME)
+                }
+            }
+        }
 
         MapsHelper.initialize(applicationContext)
     }
@@ -378,17 +383,5 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
         }
         //AccountBalance widgets
         AccountsListUpdateWorker.launchOnce(this)
-    }
-
-    private fun triggerWidgetsOnAppUpdate(context: Context) {
-        val preferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val key = "APP_VERSION_TO_CHECK"
-        val latestVersion = preferences.getString(key, "")
-        if (latestVersion != BuildConfig.VERSION_NAME) {
-            WidgetHelper.updateAllWidgets(context, true)
-            preferences.edit()
-                .putString(key, BuildConfig.VERSION_NAME)
-                .apply()
-        }
     }
 }

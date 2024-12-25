@@ -1,18 +1,17 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
-import androidx.preference.PreferenceManager
 import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -25,32 +24,6 @@ import java.util.Locale
 
 class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
-        migrations = listOf(
-            SharedPreferencesMigration(
-                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
-                keysToMigrate = setOf(
-                    APP_THEME.name,
-                    USE_DYNAMIC_COLOR.name,
-                    APP_LANGUAGE.name,
-                    SHOW_YEARLY_VALUES_ON_DASHBOARD.name,
-                    YEARLY_VALUES_ON_DASHBOARD_MONTH.name,
-                    APP_EXTENDED_PREFERENCES.name,
-                    TRANSACTION_OPERATIONS.name,
-
-                    LAST_USED_PROJECT_ID.name,
-                    LAST_USED_CATEGORY_ID.name,
-                    LAST_USED_ACCOUNT_ID.name,
-                    LAST_USED_TRANSFER_ACCOUNT_ID.name,
-
-                    ACCOUNTS_ORDER.name,
-                    BUDGETS_ORDER.name,
-                    SHOW_CLOSED_ACCOUNTS.name,
-                    VIEW_GROUPS_OF_ACCOUNTS.name,
-
-                    QRCODE_SCAN_ICON_VISIBLE.name
-                )
-            )
-        ),
         produceFile = { context.preferencesDataStoreFile(APP_PREFS_NAME) }
     )
 
@@ -221,6 +194,24 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         .map { it[TRANSACTION_OPERATIONS] ?: TransactionOperations.DefaultSet.value }
         .map { TransactionOperations(it) }
 
+    override val version: Flow<String> = _preferences.data
+        .map { it[APP_VERSION_TO_CHECK] ?: "" }
+
+    override suspend fun setVersion(value: String) {
+        _preferences.edit { it[APP_VERSION_TO_CHECK] = value }
+    }
+
+    override suspend fun readyToRestore() {
+        _preferences.edit { it[NEED_RELOAD_KEY] = true }
+    }
+
+    override suspend fun isReadyToRestore(): Boolean =
+        _preferences.data.first()[NEED_RELOAD_KEY] ?: false
+
+    override suspend fun restoreDone() {
+        _preferences.edit { it -= NEED_RELOAD_KEY }
+    }
+
     override suspend fun setLastUsedCategoryId(value: Uuid?) {
         _preferences.edit {
             if (it.contains(LAST_USED_TRANSFER_ACCOUNT_ID))
@@ -357,6 +348,9 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         val VIEW_GROUPS_OF_ACCOUNTS = booleanPreferencesKey("view_groups_of_accounts")
 
         val QRCODE_SCAN_ICON_VISIBLE = booleanPreferencesKey("qrcode_scan_icon_visible")
+
+        val APP_VERSION_TO_CHECK = stringPreferencesKey("APP_VERSION_TO_CHECK")
+        val NEED_RELOAD_KEY = booleanPreferencesKey(BuildConfig.APPLICATION_ID + "_needReload")
 
         const val APP_PREFS_NAME = "ApplicationPreferences"
     }

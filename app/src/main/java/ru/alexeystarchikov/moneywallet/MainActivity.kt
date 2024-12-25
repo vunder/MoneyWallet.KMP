@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -84,6 +85,7 @@ class MainActivity : ComposableActivityBase() {
 
     private val appStoreCheck: AppStoreCheck by inject()
 
+    private val applicationPreferenceAccessor: ApplicationPreferenceAccessor by inject()
     private val confirmationsPreferenceAccessor: ConfirmationsPreferenceAccessor by inject()
     private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
@@ -121,8 +123,6 @@ class MainActivity : ComposableActivityBase() {
     }
 
     override fun onSettingContent(savedInstanceState: Bundle?) {
-        PreferencesHelper.fillDefaultValues(applicationContext as App, database)
-
         if (!appStoreCheck.checkCurrentStore(this)) {
             AlertDialog.Builder(this)
                 .setTitle("App store is invalid")
@@ -161,7 +161,8 @@ class MainActivity : ComposableActivityBase() {
                 .show()
         }
 
-        if (PreferencesHelper.isReadyToRestore(this)) {
+        val readyToRestore = runBlocking { applicationPreferenceAccessor.isReadyToRestore() }
+        if (readyToRestore) {
             database.recreate(this.application)
             try {
                 val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
@@ -184,7 +185,7 @@ class MainActivity : ComposableActivityBase() {
                 return
             }
             WidgetHelper.updateAllWidgets(this, true)
-            PreferencesHelper.restoreDone(this)
+            runBlocking { applicationPreferenceAccessor.restoreDone() }
         }
 
         subscriptionHelper = SubscriptionHelper(
@@ -298,7 +299,12 @@ class MainActivity : ComposableActivityBase() {
                     cancelExitConfirmation()
                     Log.d("", "main-navigation=${it.destination.route}")
                     if (sendAnalyticsData)
-                        Measure.trackScreenView(it.destination.route?.replace(BuildConfig.APPLICATION_ID, "")?.trim('.') ?: "")
+                        Measure.trackScreenView(
+                            it.destination.route?.replace(
+                                BuildConfig.APPLICATION_ID,
+                                ""
+                            )?.trim('.') ?: ""
+                        )
                 }
             }
         }
