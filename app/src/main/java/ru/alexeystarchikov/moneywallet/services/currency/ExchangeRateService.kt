@@ -54,7 +54,7 @@ class ExchangeRateService(private val client: HttpClient) {
 
     suspend fun get(source: String, dest: String): CurrencyRateInfo? {
         val apiResult = try {
-            val response = client.get("https://money-wallet.net/currencies-api/currency/") {
+            val response = client.get("https://currency-api.money-wallet.net/currency/") {
                 url { appendPathSegments(dest, source) }
             }
             if (!response.status.isSuccess() && response.status.value != 503) {

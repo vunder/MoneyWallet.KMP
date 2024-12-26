@@ -18,7 +18,7 @@ class ExchangeCurrencyListService(
     }
 
     override suspend fun get(key: String): List<CurrencyInfo> {
-        val response = client.get("https://money-wallet.net/currencies-api/currency")
+        val response = client.get("https://currency-api.money-wallet.net/currency")
         if (!response.status.isSuccess() && response.status.value != 503) {
             CrashesHelper.logError(response, "ExchangeCurrencyListService.get")
         }
