@@ -643,7 +643,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                                 onClick = { day.intValue = 0 }
                             )
                         }
-                        items(count = 31, key = { it }) { index ->
+                        items(count = 31) { index ->
                             InputChip(
                                 selected = day.intValue == index + 1,
                                 label = { Text((index + 1).toString()) },

@@ -74,7 +74,7 @@ fun AccountSettingsStageScreen(
 
         item { Spacer(modifier = Modifier.size(16.dp)) }
 
-        items(items = accountToImport, key = { it.sourceName }) { item ->
+        items(items = accountToImport) { item ->
             ImportAccountListItem(
                 sourceName = item.sourceName,
                 currencies = currencies,
