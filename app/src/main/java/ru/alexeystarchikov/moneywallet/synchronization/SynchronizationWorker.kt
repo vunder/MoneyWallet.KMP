@@ -608,7 +608,7 @@ class SynchronizationWorker(
             var budgetsUpdated = false
 
             val serverOrchestrator = WebClientOrchestrator(
-                "https://money-wallet.net/sync-api/",
+                "https://sync-api.money-wallet.net/",
                 authHeader,
                 object : Converter {
                     override val key: String

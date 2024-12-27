@@ -69,7 +69,7 @@ class PurchaseServiceImpl(private val client: HttpClient) : PurchaseService {
 
     companion object {
         private val TAG = PurchaseServiceImpl::class.java.simpleName
-        private const val BASE_URL = "https://money-wallet.net/purchase-api/"
+        private const val BASE_URL = "https://purchase-api.money-wallet.net/"
         //        private const val BASE_URL = "http://192.168.0.206:7000/"
         private const val HUAWEI = "${BASE_URL}purchase/huawei"
         private const val GOOGLE = "${BASE_URL}purchase/google"

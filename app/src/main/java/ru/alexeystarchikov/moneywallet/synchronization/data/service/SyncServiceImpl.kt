@@ -18,7 +18,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataReq
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 
 class SyncServiceImpl(private val client: HttpClient) : SyncService {
-    private val serviceAddress: String = "https://money-wallet.net/sync-api/"
+    private val serviceAddress: String = "https://sync-api.money-wallet.net/"
 //    private val serviceAddress: String = "http://192.168.0.206:6000/"
 
     override suspend fun getUserData(authHeader: String, scopeId: Uuid?): UserDataInformation {
