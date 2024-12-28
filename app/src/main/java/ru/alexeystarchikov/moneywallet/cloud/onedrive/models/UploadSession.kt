@@ -6,8 +6,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class UploadSession(
     @SerialName("uploadUrl")
-    val uploadUrl: String,
+    val uploadUrl: String = "",
 
     @SerialName("expirationDateTime")
-    val expirationDateTime: String
+    val expirationDateTime: String = ""
 )
