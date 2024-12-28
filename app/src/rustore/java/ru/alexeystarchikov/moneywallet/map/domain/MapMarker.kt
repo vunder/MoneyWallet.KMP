@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.map.domain
 
-import com.benasher44.uuid.Uuid
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.clustering.ClusterItem
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 data class MapMarker(
     val id: Uuid,
     val titleText: String,

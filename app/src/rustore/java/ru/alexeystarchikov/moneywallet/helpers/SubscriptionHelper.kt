@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -26,7 +25,10 @@ import java.io.Closeable
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class SubscriptionHelper(
     private val purchaseService: PurchaseService,
     private val licenseService: LicenseService,
