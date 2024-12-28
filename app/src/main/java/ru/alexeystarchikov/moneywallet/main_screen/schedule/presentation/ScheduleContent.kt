@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -36,7 +38,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDateTime
@@ -51,6 +52,8 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable

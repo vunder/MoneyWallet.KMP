@@ -15,12 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalUuidApi::class)
 @Composable
 fun ScheduledTransactionsHistoryScreen(
     viewModel: ScheduledTransactionHistoryViewModel,

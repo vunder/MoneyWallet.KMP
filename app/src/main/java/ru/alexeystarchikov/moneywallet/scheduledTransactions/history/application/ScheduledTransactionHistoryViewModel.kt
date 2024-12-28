@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.map
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.flatMapLatest
@@ -20,8 +19,10 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils.toUiModel
 import java.text.DateFormat
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class ScheduledTransactionHistoryViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,

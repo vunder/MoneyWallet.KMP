@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -24,7 +23,10 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupU
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun AccountsAndGroupsScreen(
     viewModel: AccountListViewModel,

@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
 import androidx.compose.foundation.clickable
@@ -20,7 +22,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.atTime
@@ -36,6 +37,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.text.DateFormat
 import kotlin.math.abs
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Composable
 fun SynchronizationLogScreen(modifier: Modifier = Modifier) {
@@ -70,7 +73,7 @@ fun SynchronizationLogContent(
         val format = DateFormat.getDateTimeInstance()
         items(
             count = logItems.itemCount,
-            key = { logItems[it]?.id ?: Uuid.randomUUID() }
+            key = { logItems[it]?.id ?: Uuid.random() }
         ) { index ->
             logItems[index]?.let { logItem ->
                 LogItem(
@@ -133,11 +136,11 @@ private fun PreviewSynchronizationLogContent() {
             logItems = flowOf(
                 PagingData.from(
                     listOf(
-                        Work(Uuid.randomUUID(), type = LaunchType.Periodical),
-                        Work(Uuid.randomUUID(), type = LaunchType.Manual),
-                        Work(Uuid.randomUUID(), type = LaunchType.Auto),
-                        Work(Uuid.randomUUID(), status = Status.Failure),
-                        Work(Uuid.randomUUID(), status = Status.Success)
+                        Work(Uuid.random(), type = LaunchType.Periodical),
+                        Work(Uuid.random(), type = LaunchType.Manual),
+                        Work(Uuid.random(), type = LaunchType.Auto),
+                        Work(Uuid.random(), status = Status.Failure),
+                        Work(Uuid.random(), status = Status.Success)
                     )
                 )
             ).collectAsLazyPagingItems()

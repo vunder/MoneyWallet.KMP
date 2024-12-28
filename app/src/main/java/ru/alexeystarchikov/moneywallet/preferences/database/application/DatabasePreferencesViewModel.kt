@@ -48,11 +48,13 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.File
 import java.text.SimpleDateFormat
+import kotlin.uuid.ExperimentalUuidApi
 
 enum class DaysEnum(val days: Int) {
     `1day`(1), `3days`(3), `7days`(7)
 }
 
+@OptIn(ExperimentalUuidApi::class)
 class DatabasePreferencesViewModel(
     private val dbPreferenceAccessor: DatabasePreferenceAccessor,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,

@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,8 +27,10 @@ import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class AccountListViewModel(
     private val database: MoneyWalletDatabase,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,

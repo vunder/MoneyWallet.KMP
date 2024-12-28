@@ -30,8 +30,11 @@ import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImp
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class,
+    ExperimentalUuidApi::class
+)
 @Composable
 fun AccountSettingsStageScreen(
     viewModel: CsvImportViewModel,

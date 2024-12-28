@@ -10,7 +10,6 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
@@ -23,6 +22,8 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 class TransactionsWidgetUpdateWorker(
     context: Context,
@@ -100,6 +101,7 @@ class TransactionsWidgetUpdateWorker(
         }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     companion object {
         private const val JOB_UNIQUE_NAME = "transactions_widget_update_task"
 
@@ -109,7 +111,7 @@ class TransactionsWidgetUpdateWorker(
                 .build()
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
-                    JOB_UNIQUE_NAME + Uuid.randomUUID().toString(),
+                    JOB_UNIQUE_NAME + Uuid.random().toString(),
                     ExistingWorkPolicy.APPEND_OR_REPLACE,
                     request
                 )

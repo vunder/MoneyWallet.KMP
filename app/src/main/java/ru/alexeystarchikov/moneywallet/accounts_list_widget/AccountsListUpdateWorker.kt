@@ -10,7 +10,6 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -20,7 +19,10 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class AccountsListUpdateWorker(
     context: Context,
     workerParams: WorkerParameters,
@@ -80,7 +82,7 @@ class AccountsListUpdateWorker(
                 .build()
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
-                    JOB_UNIQUE_NAME + Uuid.randomUUID().toString(),
+                    JOB_UNIQUE_NAME + Uuid.random().toString(),
                     ExistingWorkPolicy.APPEND_OR_REPLACE,
                     request
                 )

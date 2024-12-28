@@ -13,7 +13,9 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 class ShortcutsViewModel(
     private val provider: ShortcutsProvider,
     private val database: MoneyWalletDatabase,

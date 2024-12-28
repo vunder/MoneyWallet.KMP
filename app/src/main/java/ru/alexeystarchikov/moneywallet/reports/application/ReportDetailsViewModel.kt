@@ -46,8 +46,9 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
+import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class ReportDetailsViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val configLoader: ReportConfigLoader,

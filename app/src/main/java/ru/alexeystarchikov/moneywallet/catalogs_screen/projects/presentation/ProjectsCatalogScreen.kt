@@ -10,7 +10,9 @@ import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditProjectDialog
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun ProjectsCatalogScreen(viewModel: ProjectsViewModel) {
     val projects by viewModel.projectsTree.collectAsState()

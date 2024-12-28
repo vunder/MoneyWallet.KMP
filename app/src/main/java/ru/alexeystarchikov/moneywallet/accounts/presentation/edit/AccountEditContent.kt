@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
 import androidx.compose.animation.AnimatedVisibility
@@ -49,7 +51,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.Instant
@@ -66,6 +67,8 @@ import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResourceNu
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -514,7 +517,7 @@ private fun PreviewDebitCardEditContent() {
             onTypeChange = {},
             name = "My account",
             onNameChange = {},
-            currency = CurrencyUiModel(Uuid.randomUUID(), "US Dollar", "USD", "$", 2),
+            currency = CurrencyUiModel(Uuid.random(), "US Dollar", "USD", "$", 2),
             currencies = persistentListOf(),
             onCurrencyChange = {},
             balance = "$123 456.789",
@@ -563,7 +566,7 @@ private fun PreviewBankAccountEditContent() {
             onTypeChange = {},
             name = "My account",
             onNameChange = {},
-            currency = CurrencyUiModel(Uuid.randomUUID(), "US Dollar", "USD", "$", 2),
+            currency = CurrencyUiModel(Uuid.random(), "US Dollar", "USD", "$", 2),
             currencies = persistentListOf(),
             onCurrencyChange = {},
             balance = "$123 456.789",

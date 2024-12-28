@@ -5,16 +5,18 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.models.Option
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class OptionDao {
     @get:Query("SELECT * FROM Option")
     abstract val all: List<Option>
 
     fun add(option: Option) {
-        option.id = Uuid.randomUUID()
+        option.id = Uuid.random()
         addOption(option)
     }
 

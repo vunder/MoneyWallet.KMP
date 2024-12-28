@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -22,17 +21,19 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.DefaultA
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class DefaultAccountDetailsUseCaseUnitTest {
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var currencyRateDaoMock: CurrencyRateDao
     private lateinit var sut: DefaultAccountDetailsUseCase
     private val account = Account(balance = BigDecimal.ZERO)
     private val currency =
-        Currency(id = Uuid.randomUUID(), suffix = "!", isPrefix = true, isMain = false).apply { setPreserveDecimals(false) }
+        Currency(id = Uuid.random(), suffix = "!", isPrefix = true, isMain = false).apply { setPreserveDecimals(false) }
     private val mainCurrency =
-        Currency(id = Uuid.randomUUID(), suffix = "X", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
+        Currency(id = Uuid.random(), suffix = "X", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
 
     @get:Rule
     var rule = InstantTaskExecutorRule()

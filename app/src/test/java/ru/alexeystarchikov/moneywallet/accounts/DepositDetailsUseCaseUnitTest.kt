@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import com.benasher44.uuid.Uuid
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -25,8 +24,10 @@ import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Calendar
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class DepositDetailsUseCaseUnitTest {
     private lateinit var daoMock: AccountDao
     private lateinit var timeServiceMock: TimeService

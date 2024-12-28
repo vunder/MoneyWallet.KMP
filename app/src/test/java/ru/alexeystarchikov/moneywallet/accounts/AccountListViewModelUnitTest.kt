@@ -34,7 +34,9 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 @ExperimentalCoroutinesApi
 class AccountListViewModelUnitTest {
     private lateinit var accountDaoMock: AccountDao

@@ -1,13 +1,15 @@
 package ru.alexeystarchikov.moneywallet.preferences.transactions.application
 
-import com.benasher44.uuid.Uuid
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class ChangeTagsUseCase(
     private var database: MoneyWalletDatabase
 ) {

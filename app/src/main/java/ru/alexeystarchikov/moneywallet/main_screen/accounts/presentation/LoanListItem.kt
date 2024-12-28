@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -17,13 +19,14 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -94,7 +97,7 @@ private fun PreviewLoanListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
-                id = Uuid.randomUUID(),
+                id = Uuid.random(),
                 name = "Some account",
                 balance = AccountBalance.ZERO
             ),
@@ -110,7 +113,7 @@ private fun PreviewLoanYouOweListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
-                id = Uuid.randomUUID(),
+                id = Uuid.random(),
                 name = "Some account",
                 balance = AccountBalance(BigDecimal(10), "$10"),
                 owe = false
@@ -127,7 +130,7 @@ private fun PreviewLoanOwesYouListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
-                id = Uuid.randomUUID(),
+                id = Uuid.random(),
                 name = "Some account",
                 balance = AccountBalance(BigDecimal(10), "$10"),
                 owe = true
@@ -144,7 +147,7 @@ private fun PreviewClosedLoanListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
-                id = Uuid.randomUUID(),
+                id = Uuid.random(),
                 name = "Some account",
                 balance = AccountBalance.ZERO,
                 isOpen = false

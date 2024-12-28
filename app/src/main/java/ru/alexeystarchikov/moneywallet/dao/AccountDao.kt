@@ -7,7 +7,6 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Update
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
@@ -18,21 +17,24 @@ import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class AccountDao {
     fun add(account: Account) {
-        account.id = Uuid.randomUUID()
+        account.id = Uuid.random()
         addAccount(account)
     }
 
     fun add(group: AccountsGroup) {
-        group.id = Uuid.randomUUID()
+        group.id = Uuid.random()
         addGroup(group)
     }
 
     fun add(pair: AccountGroupPair) {
-        pair.id = Uuid.randomUUID()
+        pair.id = Uuid.random()
         addPair(pair)
     }
 

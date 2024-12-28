@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -16,7 +15,10 @@ import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.Locale
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 internal class DatabasePopulator {
     fun populate(context: Context, db: SupportSQLiteDatabase) {
         populateCurrencies(db)
@@ -24,7 +26,7 @@ internal class DatabasePopulator {
         populateAccounts(context, db)
     }
 
-    private fun newUUID() = UUIDTypeConverter.fromUUID(Uuid.randomUUID())
+    private fun newUUID() = UUIDTypeConverter.fromUUID(Uuid.random())
 
     private fun populateCurrencies(db: SupportSQLiteDatabase) {
         val noCurrency = db.query("SELECT COUNT(*) FROM Currency").use { cursor ->
@@ -685,7 +687,7 @@ internal class DatabasePopulator {
     }
 
     private fun insertCategory(db: SupportSQLiteDatabase, name: String, income: Boolean): Uuid {
-        val id = Uuid.randomUUID()
+        val id = Uuid.random()
         db.execSQL(
             "INSERT INTO Category (CategoryID, Name, FullName, IsIncome) VALUES (?,?,?,?)",
             arrayOf(id.asString(), name, name, income)

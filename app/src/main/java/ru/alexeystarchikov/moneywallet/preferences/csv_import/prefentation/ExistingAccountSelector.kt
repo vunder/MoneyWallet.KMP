@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
 import androidx.compose.foundation.clickable
@@ -22,6 +24,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import kotlin.uuid.ExperimentalUuidApi
 
 @Composable
 fun ExistingAccountSelector(

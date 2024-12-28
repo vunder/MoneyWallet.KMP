@@ -12,7 +12,9 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.SetAccountInterestInfoUseCase
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 val accountsModule = module {
     singleOf(::DateFormatUseCaseImpl).bind<DateFormatUseCase>()
     factoryOf(::GetAccountInterestInfoUseCaseImpl).bind<GetAccountInterestInfoUseCase>()

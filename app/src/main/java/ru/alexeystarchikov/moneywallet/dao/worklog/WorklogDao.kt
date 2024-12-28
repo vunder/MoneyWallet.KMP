@@ -5,10 +5,12 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Dao
 interface WorklogDao {
     @Insert

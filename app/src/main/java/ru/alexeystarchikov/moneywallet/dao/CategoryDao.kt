@@ -8,7 +8,6 @@ import androidx.room.RawQuery
 import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
@@ -17,11 +16,14 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class CategoryDao {
     fun add(category: Category) {
-        category.id = Uuid.randomUUID()
+        category.id = Uuid.random()
         addCategory(category)
     }
 

@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
 import androidx.compose.runtime.Immutable
-import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -10,7 +9,10 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Immutable
 sealed interface AccountTransactionUiModel {
     @Immutable

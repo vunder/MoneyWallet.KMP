@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,7 +16,10 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class TagsViewModel(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {

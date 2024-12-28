@@ -37,7 +37,9 @@ import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 @Stable
 class MapViewModel(
     private val database: MoneyWalletDatabase,

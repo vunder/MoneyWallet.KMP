@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
 import androidx.compose.foundation.clickable
@@ -18,7 +20,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -26,6 +27,8 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Composable
 fun ReportListView(
@@ -167,7 +170,7 @@ fun PreviewChartItemRowTwoValues() {
         Surface {
             ChartItemRow(
                 item = ProjectChartItem(
-                    Uuid.randomUUID(),
+                    Uuid.random(),
                     "Some title",
                     BigDecimal.valueOf(12335.22)
                 ).apply {

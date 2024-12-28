@@ -15,7 +15,9 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
     operator fun invoke(month: LocalDate): Flow<Map<java.time.LocalDate, ImmutableList<Int>>> {
         val startDate = LocalDate(month.year, month.month, 1).minus(6, DateTimeUnit.DAY)
@@ -54,7 +56,7 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
                 } ?: emptyList()
                 info[it] = (sl + tl)
                     .sortedBy { x -> x.first }
-                    .map { it.second }
+                    .map { x -> x.second }
                     .toPersistentList()
             }
 

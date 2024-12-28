@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.cloud.onedrive.models
 
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.models.*
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
-import java.util.*
+import kotlin.uuid.ExperimentalUuidApi
 
 data class TransactionModel(
     var ID: String? = null,
@@ -24,6 +24,7 @@ data class TransactionModel(
     var OtherTransaction: TransactionModel? = null
 )  {
 
+    @OptIn(ExperimentalUuidApi::class)
     companion object {
         fun toTransactionModel(transactionNotification: TransactionNotification): TransactionModel {
             val model = processTransactionModel(transactionNotification.Transaction)

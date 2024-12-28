@@ -1,11 +1,13 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.service
 
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 /**
  * Synchronization data information service
  */
+@OptIn(ExperimentalUuidApi::class)
 interface SyncService {
     /**
      * Gets information what data user has

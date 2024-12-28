@@ -9,7 +9,9 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.ScheduledTransactionsHistoryScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 fun NavGraphBuilder.scheduledTransactionsHistoryNavigation(navController: NavController) {
     composable(
         route = "schedule-history/{scheduleId}",

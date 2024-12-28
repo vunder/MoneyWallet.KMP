@@ -54,7 +54,9 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogC
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
     navigation(route = PrefsScreen.Root.route, startDestination = PrefsScreen.ListScreen.route) {
         composable(route = PrefsScreen.ListScreen.route) { backStackEntry ->

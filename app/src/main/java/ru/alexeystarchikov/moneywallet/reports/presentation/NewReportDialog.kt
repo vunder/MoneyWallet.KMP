@@ -16,11 +16,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun NewReportDialog(
     reportType: ReportClassType,
@@ -75,7 +77,7 @@ fun NewReportDialog(
                         reportType = reportType,
                         name = reportName,
                         description = reportDescription,
-                        configName = Uuid.randomUUID().toString()
+                        configName = Uuid.random().toString()
                     )
                     onConfirm(newPresenter)
                 },

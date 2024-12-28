@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.dataExport
 
 import androidx.collection.mutableObjectListOf
 import androidx.core.database.getStringOrNull
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.Job
 import kotlinx.datetime.LocalDateTime
 import org.apache.poi.hssf.usermodel.HSSFWorkbook
@@ -16,7 +15,10 @@ import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.io.OutputStream
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class ExcelDataExporter(
     private val fieldsOrder: Map<ExportField, Boolean>,
     private val database: MoneyWalletDatabase

@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.core.database.getStringOrNull
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -72,8 +71,10 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageD
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import java.math.BigDecimal
 import kotlin.math.min
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 open class TransactionEditViewModel(
     savedStateHandle: SavedStateHandle,
     database: MoneyWalletDatabase,
@@ -667,7 +668,7 @@ open class TransactionEditViewModel(
         clearSplits()
         for (item in receiptResult.data.items) {
             editSplit(
-                splitId = Uuid.randomUUID(),
+                splitId = Uuid.random(),
                 categoryId = null,
                 projectId = null,
                 amount = BigDecimal(item.sum),

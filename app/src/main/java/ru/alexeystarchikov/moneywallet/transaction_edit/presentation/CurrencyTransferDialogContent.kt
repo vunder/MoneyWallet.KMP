@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import androidx.compose.foundation.layout.Arrangement
@@ -24,12 +26,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Composable
 fun CurrencyTransferDialogContent(
@@ -181,7 +184,7 @@ private fun PreviewCurrencyTransferDialogContent() {
             sourceCurrency = remember {
                 mutableStateOf(
                     CurrencyUiModel(
-                        Uuid.randomUUID(),
+                        Uuid.random(),
                         "Euro",
                         "EUR",
                         "e",
@@ -192,7 +195,7 @@ private fun PreviewCurrencyTransferDialogContent() {
             destCurrency = remember {
                 mutableStateOf(
                     CurrencyUiModel(
-                        Uuid.randomUUID(),
+                        Uuid.random(),
                         "US Dollar",
                         "USD",
                         "s",

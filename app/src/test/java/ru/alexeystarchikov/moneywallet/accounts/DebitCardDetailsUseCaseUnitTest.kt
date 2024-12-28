@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import com.benasher44.uuid.Uuid
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -24,8 +23,10 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.DebitCar
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class DebitCardDetailsUseCaseUnitTest {
     private lateinit var daoMock: AccountDao
     private lateinit var sut: DebitCardDetailsUseCase

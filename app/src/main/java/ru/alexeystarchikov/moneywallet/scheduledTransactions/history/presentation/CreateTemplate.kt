@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
-import com.benasher44.uuid.Uuid
 import com.yeocak.timelineview.TimelineView
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -32,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import java.math.BigDecimal
+import kotlin.random.Random
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -199,7 +199,7 @@ fun CreateTemplatePreview() {
             repeatCount = null,
             nextPayDateText = "23.11.2023",
             payedCount = 0,
-            tags = listOf("Goo", "Boo", Uuid.randomUUID().toString())
+            tags = listOf("Goo", "Boo", Random.nextInt().toString())
         )
     )
 }

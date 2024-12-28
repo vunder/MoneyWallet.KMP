@@ -23,8 +23,10 @@ import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.models.Currency
+import kotlin.uuid.ExperimentalUuidApi
 
 @ExperimentalCoroutinesApi
+@ExperimentalUuidApi
 class LoanCalculatorViewModelUnitTest {
     private lateinit var viewModel: LoanCalculatorViewModel
     private lateinit var preferenceAccessor: TransactionPreferenceAccessor

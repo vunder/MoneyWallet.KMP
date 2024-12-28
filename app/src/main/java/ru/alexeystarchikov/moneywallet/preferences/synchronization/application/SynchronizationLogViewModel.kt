@@ -3,14 +3,16 @@ package ru.alexeystarchikov.moneywallet.preferences.synchronization.application
 import androidx.lifecycle.ViewModel
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
-import com.benasher44.uuid.Uuid
 import com.mimetis.dotmim.sync.SyncResult
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class SynchronizationLogViewModel(
     private val database: WorkDatabase
 ) : ViewModel() {

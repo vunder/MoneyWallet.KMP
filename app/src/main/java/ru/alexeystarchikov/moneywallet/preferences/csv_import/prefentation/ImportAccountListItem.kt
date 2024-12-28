@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
 import androidx.compose.animation.animateContentSize
@@ -33,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import kotlin.uuid.ExperimentalUuidApi
 
 @Composable
 fun ImportAccountListItem(

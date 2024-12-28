@@ -34,7 +34,6 @@ import androidx.glance.layout.size
 import androidx.glance.layout.wrapContentWidth
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import com.benasher44.uuid.Uuid
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
@@ -49,8 +48,11 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.GlanceWidgetTheme
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 
+@OptIn(ExperimentalUuidApi::class)
 class AccountWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode
         get() = SizeMode.Exact

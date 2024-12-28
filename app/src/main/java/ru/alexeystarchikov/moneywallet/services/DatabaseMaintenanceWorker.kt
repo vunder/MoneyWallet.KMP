@@ -22,7 +22,6 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
@@ -58,7 +57,10 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.random.Random
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class DatabaseMaintenanceWorker(
     context: Context,
     workerParams: WorkerParameters,
@@ -148,7 +150,7 @@ class DatabaseMaintenanceWorker(
         if (checkResult.lowercase() != "ok") {
             wdb.worklogDao.add(
                 Worklog(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     parentId = work.id,
                     name = "db-maintenance.integrity.check-result",
                     value = checkResult

@@ -10,7 +10,6 @@ import androidx.room.TypeConverters
 import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
@@ -32,26 +31,29 @@ import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.ParseException
 import java.util.Locale
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class TransactionDao {
     fun add(transaction: Transaction) {
-        transaction.id = Uuid.randomUUID()
+        transaction.id = Uuid.random()
         addTransaction(transaction)
     }
 
     fun add(transactionLocation: TransactionLocation) {
-        transactionLocation.id = Uuid.randomUUID()
+        transactionLocation.id = Uuid.random()
         addTransactionLocation(transactionLocation)
     }
 
     fun add(split: Split) {
-        split.id = Uuid.randomUUID()
+        split.id = Uuid.random()
         addSplit(split)
     }
 
     fun add(image: TransactionImage) {
-        image.id = Uuid.randomUUID()
+        image.id = Uuid.random()
         addImage(image)
     }
 

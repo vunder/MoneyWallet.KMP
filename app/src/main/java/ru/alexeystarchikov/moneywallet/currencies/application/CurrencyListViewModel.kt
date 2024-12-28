@@ -4,7 +4,6 @@ import android.util.Log
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CancellationException
@@ -40,7 +39,10 @@ import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import java.text.SimpleDateFormat
 import kotlin.math.max
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Stable
 class CurrencyListViewModel(
     private val database: MoneyWalletDatabase,

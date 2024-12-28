@@ -3,7 +3,9 @@ package ru.alexeystarchikov.moneywallet.helpers
 import org.junit.jupiter.api.*
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 class ScheduledTransactionHelperUnitTest {
     @Test
     fun isNothingToExecute_false() {

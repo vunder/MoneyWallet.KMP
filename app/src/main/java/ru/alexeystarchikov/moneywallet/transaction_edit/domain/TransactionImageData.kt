@@ -2,9 +2,11 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import android.os.Parcelable
 import androidx.compose.runtime.Immutable
-import com.benasher44.uuid.Uuid
 import kotlinx.parcelize.Parcelize
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Immutable
 @Parcelize
 sealed interface TransactionImageData : Parcelable {
@@ -18,7 +20,7 @@ sealed interface TransactionImageData : Parcelable {
     data class Add(
         val data: ByteArray,
         val note: String,
-        override val id: Uuid = Uuid.randomUUID()
+        override val id: Uuid = Uuid.random()
     ) : TransactionImageData
 
     @Parcelize

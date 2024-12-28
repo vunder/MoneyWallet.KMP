@@ -40,7 +40,9 @@ import ru.alexeystarchikov.moneywallet.transactions.presentation.dialogs.MarkSel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 fun NavGraphBuilder.transactionsNavigation(
     navController: NavHostController
 ) {

@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
-import com.benasher44.uuid.Uuid
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 
+@OptIn(ExperimentalUuidApi::class)
 interface GetAccountInterestInfoUseCase {
     operator fun invoke(accountId: Uuid): Triple<Int?, Int?, Int?>
 }

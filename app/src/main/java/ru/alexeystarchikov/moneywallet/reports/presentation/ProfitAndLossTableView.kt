@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
 import androidx.compose.foundation.clickable
@@ -34,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import java.math.BigDecimal
 import kotlin.math.max
+import kotlin.uuid.ExperimentalUuidApi
 
 @Composable
 fun ProfitAndLossTableView(
@@ -52,6 +55,7 @@ fun ProfitAndLossTableView(
     )
 }
 
+@OptIn(ExperimentalUuidApi::class)
 @Composable
 private fun ReportTable(
     chartItems: ImmutableList<ProfitAndLossChartItem>,

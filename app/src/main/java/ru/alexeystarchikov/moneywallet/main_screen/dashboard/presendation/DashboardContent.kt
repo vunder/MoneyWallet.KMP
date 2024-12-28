@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -37,7 +39,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.datetime.LocalDateTime
@@ -51,6 +52,8 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -282,19 +285,19 @@ private fun PreviewDashboardScreen() {
         DashboardContent(
             valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
             schedules = persistentListOf(
-                ScheduleUiModel(id = Uuid.randomUUID()),
-                ScheduleUiModel(id = Uuid.randomUUID()),
-                ScheduleUiModel(id = Uuid.randomUUID())
+                ScheduleUiModel(id = Uuid.random()),
+                ScheduleUiModel(id = Uuid.random()),
+                ScheduleUiModel(id = Uuid.random())
             ),
             budgets = persistentListOf(
                 BudgetUiModel.Empty.copy(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     name = "Launch",
                     percent = .7f,
                     balanceText = "$-142.55"
                 ),
                 BudgetUiModel.Empty.copy(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     name = "Fun",
                     percent = .12f,
                     balanceText = "$-10.55"

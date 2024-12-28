@@ -7,7 +7,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,8 +44,12 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import java.math.BigDecimal
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
+@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class,
+    ExperimentalUuidApi::class
+)
 class AccountEditViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
@@ -106,7 +109,7 @@ class AccountEditViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            CurrencyUiModel(Uuid.randomUUID(), "", "", "", 2)
+            CurrencyUiModel(Uuid.random(), "", "", "", 2)
         )
 
     fun setCurrency(value: CurrencyUiModel) {

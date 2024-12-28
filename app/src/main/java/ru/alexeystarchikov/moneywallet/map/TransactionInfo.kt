@@ -1,11 +1,9 @@
 package ru.alexeystarchikov.moneywallet.map
 
-import com.benasher44.uuid.Uuid
-import ru.alexeystarchikov.moneywallet.domain.Amount
-import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.models.TransactionLocation
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 data class TransactionInfo(
     val id: Uuid,
     val date:String,

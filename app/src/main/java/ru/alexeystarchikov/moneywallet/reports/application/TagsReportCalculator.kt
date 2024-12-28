@@ -12,7 +12,9 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 class TagsReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,

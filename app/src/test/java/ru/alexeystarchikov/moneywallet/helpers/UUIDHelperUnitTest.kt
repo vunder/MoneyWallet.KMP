@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import com.benasher44.uuid.Uuid
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class UUIDHelperUnitTest {
     @Test
     fun `isEmpty should be true for empty guid`() {
@@ -12,6 +14,6 @@ class UUIDHelperUnitTest {
 
     @Test
     fun `isEmpty should be false for guid`() {
-        Assertions.assertFalse(Uuid.randomUUID().isEmpty())
+        Assertions.assertFalse(Uuid.random().isEmpty())
     }
 }

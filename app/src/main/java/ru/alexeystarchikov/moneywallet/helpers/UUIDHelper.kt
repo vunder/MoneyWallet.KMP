@@ -1,11 +1,14 @@
+@file:OptIn(ExperimentalUuidApi::class, ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Intent
 import android.content.SharedPreferences
 import android.database.Cursor
 import android.os.BaseBundle
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 fun Uuid.isEmpty(): Boolean = this == emptyGuid()
 
@@ -18,7 +21,7 @@ fun Uuid.asString() = UUIDTypeConverter.fromUUID(this)!!
 
 fun String.toUUID() = UUIDTypeConverter.toUUID(this)!!
 
-fun emptyGuid(): Uuid = Uuid.fromString("00000000-0000-0000-0000-000000000000")
+fun emptyGuid(): Uuid = Uuid.NIL
 
 fun Cursor.getUUID(columnIndex: Int): Uuid? {
     if (this.isNull(columnIndex))

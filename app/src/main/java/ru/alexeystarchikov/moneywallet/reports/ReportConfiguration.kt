@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.reports
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import androidx.core.content.edit
-import com.benasher44.uuid.Uuid
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
@@ -12,7 +11,10 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferenceChangeListener {
     private var changed = false
     private val changeListeners = mutableListOf<() -> Unit>()

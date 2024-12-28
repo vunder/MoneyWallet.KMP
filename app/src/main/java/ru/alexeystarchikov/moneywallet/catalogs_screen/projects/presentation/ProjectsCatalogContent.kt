@@ -18,10 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.collections.immutable.ImmutableList
-import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
 import ru.alexeystarchikov.moneywallet.models.Project
+import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalUuidApi::class)
 @Composable
 fun ProjectsCatalogContent(
     modifier: Modifier = Modifier,

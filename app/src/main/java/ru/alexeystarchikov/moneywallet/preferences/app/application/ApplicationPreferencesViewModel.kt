@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.preferences.app.application
 
 import androidx.lifecycle.ViewModel
@@ -16,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import kotlin.uuid.ExperimentalUuidApi
 
 class ApplicationPreferencesViewModel(
     private val preferenceAccessor: ApplicationPreferenceAccessor,

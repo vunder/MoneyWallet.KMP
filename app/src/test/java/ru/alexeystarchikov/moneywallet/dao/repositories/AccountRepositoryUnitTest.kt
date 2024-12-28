@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
-import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -22,8 +21,10 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class AccountRepositoryUnitTest {
     private lateinit var accountDaoMock: AccountDao
     private lateinit var sut: AccountRepository

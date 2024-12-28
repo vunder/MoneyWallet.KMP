@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
@@ -33,12 +35,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Composable
 fun ProjectSelectDialogContent(
@@ -141,9 +144,9 @@ private fun PreviewSelectProjectDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ProjectSelectDialogContent(
             projects = listOf(
-                Project(Uuid.randomUUID(), "Name 1"),
-                Project(Uuid.randomUUID(), "Name 2"),
-                Project(Uuid.randomUUID(), "Name 3")
+                Project(Uuid.random(), "Name 1"),
+                Project(Uuid.random(), "Name 2"),
+                Project(Uuid.random(), "Name 3")
             ).toImmutableList(),
             onQueryChange = {},
             onSelected = {}

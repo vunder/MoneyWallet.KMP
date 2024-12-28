@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import com.benasher44.uuid.Uuid
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
@@ -14,7 +13,10 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import kotlin.math.min
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class SetAccountInterestInfoUseCaseImpl(
     private val database: MoneyWalletDatabase
 ) : SetAccountInterestInfoUseCase {

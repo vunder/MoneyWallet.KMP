@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.clickable
@@ -30,7 +32,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -40,6 +41,8 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Composable
 fun AccountSelectDialogContent(
@@ -132,19 +135,19 @@ private fun PreviewAccountSelectDialogContent() {
         AccountSelectDialogContent(
             accounts = listOf(
                 AccountUiModel.GenericAccountUiModel(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     name = "Bank account",
                     type = AccountType.BankAccount,
                     balance = AccountBalance(BigDecimal(144.2), "$144.2")
                 ),
                 AccountUiModel.GenericAccountUiModel(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     name = "Cash",
                     type = AccountType.Cash,
                     balance = AccountBalance(BigDecimal.ZERO, "0p.")
                 ),
                 AccountUiModel.GenericAccountUiModel(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     name = "Credit Card",
                     type = AccountType.CreditCard,
                     balance = AccountBalance(BigDecimal(-29654.34), "-$29654.34")

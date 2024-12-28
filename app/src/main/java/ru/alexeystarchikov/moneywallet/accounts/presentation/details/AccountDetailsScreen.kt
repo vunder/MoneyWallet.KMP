@@ -54,7 +54,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
@@ -70,6 +69,8 @@ import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedMoreMenu
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedToolbarIcons
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Composable
 fun ListBackHandler(
@@ -93,7 +94,7 @@ fun ListBackHandler(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
+@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class, ExperimentalUuidApi::class)
 @Composable
 fun AccountDetailsScreen(
     modifier: Modifier = Modifier,

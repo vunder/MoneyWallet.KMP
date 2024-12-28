@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
-import com.benasher44.uuid.Uuid
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.Job
 import kotlinx.datetime.Instant
@@ -21,7 +20,10 @@ import java.io.InputStream
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class CsvDataImporter {
     private val defFormatterLongYear = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
     private val defFormatterShortYear = SimpleDateFormat("dd.MM.yy HH:mm:ss", Locale.getDefault())

@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 object UUIDTypeConverter {
     @JvmStatic
     @TypeConverter
@@ -14,7 +16,7 @@ object UUIDTypeConverter {
     @TypeConverter
     fun toUUID(value: String?): Uuid? = if (value.isNullOrBlank()) null else {
         try {
-            Uuid.fromString(value)
+            Uuid.parse(value)
         } catch (e: Exception) {
             CrashesHelper.logError(
                 e,

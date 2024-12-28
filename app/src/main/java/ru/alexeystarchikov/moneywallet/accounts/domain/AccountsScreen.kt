@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 sealed class AccountsScreen(val route: String) {
     data object AccountEdit : AccountsScreen("account-edit") {
         fun edit(accountId: Uuid) = buildString {

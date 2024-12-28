@@ -14,7 +14,9 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.abs
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 class AccountUiModelFactoryImpl(
     private val database: MoneyWalletDatabase,
     private val accountDetailsFactory: AccountDetailsUseCaseFactory

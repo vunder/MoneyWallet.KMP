@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class GetAccountInterestInfoUseCaseImpl(
     private val database: MoneyWalletDatabase
 ) : GetAccountInterestInfoUseCase {

@@ -15,7 +15,9 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsPro
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import java.util.Calendar
 import java.util.Locale
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 class ShortcutsProviderImpl(
     private val context: Context
 ) : ShortcutsProvider {

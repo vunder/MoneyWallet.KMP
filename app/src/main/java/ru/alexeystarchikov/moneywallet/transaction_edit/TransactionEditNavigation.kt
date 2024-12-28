@@ -26,7 +26,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
@@ -79,6 +78,8 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Composable
 private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit) {
@@ -94,6 +95,7 @@ private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit
     }
 }
 
+@OptIn(ExperimentalUuidApi::class)
 @SuppressLint("RestrictedApi")
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
@@ -678,7 +680,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         dialogProperties = DialogProperties(dismissOnClickOutside = false)
     ) { backStackEntry ->
         val edit = backStackEntry.arguments?.getBoolean("edit") ?: false
-        val splitId = backStackEntry.arguments?.getString("split")?.toUUID() ?: Uuid.randomUUID()
+        val splitId = backStackEntry.arguments?.getString("split")?.toUUID() ?: Uuid.random()
         val categoryId = backStackEntry.arguments?.getString("category")?.toUUID()
         val projectId = backStackEntry.arguments?.getString("project")?.toUUID()
         val currencyId = backStackEntry.arguments?.getString("currency")?.toUUID()

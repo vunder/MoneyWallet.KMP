@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.benasher44.uuid.Uuid
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
@@ -24,7 +23,10 @@ import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.LocalDateSaver
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun CalendarScreen(
     viewModel: CalendarViewModel,

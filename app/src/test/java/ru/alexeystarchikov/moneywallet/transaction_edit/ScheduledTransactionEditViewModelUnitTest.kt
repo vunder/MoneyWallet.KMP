@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import android.location.Location
-import com.benasher44.uuid.Uuid
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -27,9 +26,11 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import java.math.BigDecimal
-import java.util.UUID
 import kotlin.random.Random
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
     private lateinit var locationObserverMock: LocationObserver
     private lateinit var locationsFlow: MutableSharedFlow<Location>
@@ -276,7 +277,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns ScheduledTransaction(
                 type = ScheduleType.EveryWeek
             )
-            sut.setId(Uuid.randomUUID())
+            sut.setId(Uuid.random())
 
             Assertions.assertEquals(ScheduleType.EveryWeek, sut.scheduleType.first())
         }
@@ -294,7 +295,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns ScheduledTransaction(
                 type = ScheduleType.EveryWeek
             )
-            sut.setId(Uuid.randomUUID())
+            sut.setId(Uuid.random())
 
             Assertions.assertEquals(ScheduleType.Once, sut.scheduleType.first())
         }
@@ -308,7 +309,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             every { scheduledTransactionDaoMock.getOther(any<Uuid>()) } returns null
             every { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
 
-            sut.setId(Uuid.randomUUID())
+            sut.setId(Uuid.random())
             sut.save()
 
             verify(exactly = 1) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
@@ -318,7 +319,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
     @Nested
     inner class SavingSchedule {
-        private val id = Uuid.randomUUID()
+        private val id = Uuid.random()
 
         @BeforeEach
         fun setup() {
@@ -356,7 +357,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
     inner class AccountIdInSchedule {
         @Test
         fun `sourceAccount should be UNKNOWN when setting invalid account`() = runTest {
-            sut.accountId = Uuid.randomUUID()
+            sut.accountId = Uuid.random()
 
             Assertions.assertEquals(Account.UNKNOWN, _sut.sourceAccount.first().first)
         }
@@ -364,9 +365,9 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         @Test
         fun `sourceAccount should be UNKNOWN when setting transaction with invalid account`() =
             runTest {
-                coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns ScheduledTransaction(accountId = Uuid.randomUUID())
+                coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns ScheduledTransaction(accountId = Uuid.random())
 
-                sut.setId(Uuid.randomUUID())
+                sut.setId(Uuid.random())
 
                 Assertions.assertEquals(Account.UNKNOWN, _sut.sourceAccount.first().first)
             }
@@ -374,20 +375,20 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         @Test
         fun `should mark changed when setting transaction with invalid account`() = runTest {
             allAccountsFlow.emit(emptyList())
-            coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns ScheduledTransaction(accountId = Uuid.randomUUID())
+            coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns ScheduledTransaction(accountId = Uuid.random())
 
-            sut.setId(Uuid.randomUUID())
+            sut.setId(Uuid.random())
 
             Assertions.assertTrue(_sut.hasChanges.first())
         }
 
         @Test
         fun `should not mark changed when setting transaction with valid account`() = runTest {
-            val account = Account(id = Uuid.randomUUID(), name = "Test account", balance = BigDecimal.ONE)
+            val account = Account(id = Uuid.random(), name = "Test account", balance = BigDecimal.ONE)
             allAccountsFlow.emit(listOf(account))
             coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns ScheduledTransaction(accountId = account.id)
 
-            sut.setId(Uuid.randomUUID())
+            sut.setId(Uuid.random())
 
             Assertions.assertFalse(_sut.hasChanges.first())
         }
@@ -395,8 +396,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
     @Test
     fun `should use lastUsedAccountIdFlow for default account`() = runTest {
-        val id1 = Uuid.randomUUID()
-        val id2 = Uuid.randomUUID()
+        val id1 = Uuid.random()
+        val id2 = Uuid.random()
         allAccountsFlow.emit(
             listOf(
                 Account(
@@ -411,7 +412,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         )
         lastUsedAccountFlow.emit(id2)
         coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns null
-        sut.setId(UUID.randomUUID())
+        sut.setId(Uuid.random())
 //        kotlinx.coroutines.delay(2000)
 
         Assertions.assertEquals(id2, _sut.account.first().id)
@@ -419,10 +420,10 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
     @Test
     fun `should use first account when account is empty`() = runTest {
-        val id1 = Uuid.randomUUID()
+        val id1 = Uuid.random()
         every { accountDaoMock.firstOpenId() } returns id1
         coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns null
-        val id2 = Uuid.randomUUID()
+        val id2 = Uuid.random()
         allAccountsFlow.emit(
             listOf(
                 Account(
@@ -436,7 +437,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             )
         )
         lastUsedAccountFlow.emit(emptyGuid())
-        sut.setId(UUID.randomUUID())
+        sut.setId(Uuid.random())
 //        kotlinx.coroutines.delay(1000)
 
         Assertions.assertEquals(id1, _sut.account.first().id)
@@ -444,8 +445,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
     @Test
     fun `should use unknown account when using not existing account`() = runTest {
-        val id1 = Uuid.randomUUID()
-        val id2 = Uuid.randomUUID()
+        val id1 = Uuid.random()
+        val id2 = Uuid.random()
         coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns null
         allAccountsFlow.emit(
             listOf(
@@ -459,8 +460,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
                 )
             )
         )
-        savedStateHandle["account"] = Uuid.randomUUID()
-        sut.setId(UUID.randomUUID())
+        savedStateHandle["account"] = Uuid.random()
+        sut.setId(Uuid.random())
 //        kotlinx.coroutines.delay(1000)
 
         Assertions.assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
@@ -470,8 +471,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
     fun `should use unknown account when no accounts`() = runTest {
         allAccountsFlow.emit(emptyList())
         coEvery { scheduledTransactionDaoMock.getItem(any<Uuid>()) } returns null
-        savedStateHandle["account"] = Uuid.randomUUID()
-        sut.setId(UUID.randomUUID())
+        savedStateHandle["account"] = Uuid.random()
+        sut.setId(Uuid.random())
 //        kotlinx.coroutines.delay(1000)
 
         Assertions.assertEquals(Account.UNKNOWN.name, _sut.account.first().name)

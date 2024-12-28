@@ -24,7 +24,9 @@ import ru.alexeystarchikov.moneywallet.models.Option
 import java.io.StringReader
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
         migrations = listOf(
@@ -223,13 +225,13 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                 ?.let { data[FNS_LK_PASSWORD] = it.value!! }
                 ?: run { data.safeDelete(FNS_LK_PASSWORD) }
 
-            options.firstOrNull { it.name == "container_transactiobeditfieldsorder" && !it.value.isNullOrBlank()}
+            options.firstOrNull { it.name == "container_transactiobeditfieldsorder" && !it.value.isNullOrBlank() }
                 ?.let { restoreTransactionFieldsOrder(it.value!!) }
                 ?: run { _fieldsOrderPreferences.edit { it.clear() } }
         }
     }
 
-    private suspend fun backupTransactionFieldsOrder():Option? {
+    private suspend fun backupTransactionFieldsOrder(): Option? {
         val data = _fieldsOrderPreferences.data.first()
         val fieldsOrder = Option(name = "container_transactiobeditfieldsorder")
         val all = data.asMap()

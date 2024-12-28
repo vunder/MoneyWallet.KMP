@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.cloud.onedrive.models
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
+import kotlin.uuid.ExperimentalUuidApi
 
 class LocationModel(
     var ID: String? = null,
@@ -14,6 +15,7 @@ class LocationModel(
     var Source: String? = null
 ) {
 
+    @OptIn(ExperimentalUuidApi::class)
     companion object {
         fun toLocationModel(location: TransactionLocation?): LocationModel? {
             if (location == null) return null

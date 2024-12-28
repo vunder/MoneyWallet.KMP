@@ -72,8 +72,9 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
+import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalUuidApi::class)
 fun NavGraphBuilder.accountDetailsNavigation(
     navController: NavHostController
 ) {

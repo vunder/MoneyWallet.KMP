@@ -39,7 +39,9 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditSc
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 @SuppressLint("RestrictedApi")
 fun NavGraphBuilder.budgetsNavigation(
     navController: NavHostController

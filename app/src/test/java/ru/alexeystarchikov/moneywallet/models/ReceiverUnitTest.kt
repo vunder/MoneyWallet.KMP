@@ -1,9 +1,12 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import com.benasher44.uuid.Uuid
-import org.junit.jupiter.api.*
-import java.util.*
+import org.junit.jupiter.api.Assertions
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class ReceiverUnitTest {
     @Test
     fun equals_with_null_false() {
@@ -14,21 +17,21 @@ class ReceiverUnitTest {
     @Test
     fun equals_false() {
         val receiver1 = Receiver()
-        receiver1.id = Uuid.randomUUID()
+        receiver1.id = Uuid.random()
         val receiver2 = Receiver()
-        receiver2.id = Uuid.randomUUID()
+        receiver2.id = Uuid.random()
         Assertions.assertNotEquals(receiver1, receiver2)
         Assertions.assertNotEquals(receiver2, receiver1)
     }
 
     @Test
     fun equals_true() {
-        val id = Uuid.randomUUID()
+        val id = Uuid.random()
 
         val receiver1 = Receiver()
-        receiver1.id = Uuid.fromString(id.toString())
+        receiver1.id = id
         val receiver2 = Receiver()
-        receiver2.id = Uuid.fromString(id.toString())
+        receiver2.id = id
         Assertions.assertEquals(receiver1, receiver2)
         Assertions.assertEquals(receiver2, receiver1)
     }
@@ -36,7 +39,7 @@ class ReceiverUnitTest {
     @Test
     fun equals_with_self_true() {
         val receiver = Receiver()
-        receiver.id = Uuid.randomUUID()
+        receiver.id = Uuid.random()
         Assertions.assertEquals(receiver, receiver)
     }
 
@@ -47,13 +50,13 @@ class ReceiverUnitTest {
     fun setup() {
         mReceivers.clear()
         var receiver = Receiver("Receiver 1")
-        receiver.id = Uuid.randomUUID()
+        receiver.id = Uuid.random()
         mReceivers.add(receiver)
         receiver = Receiver("Receiver 2")
-        receiver.id = Uuid.randomUUID()
+        receiver.id = Uuid.random()
         mReceivers.add(receiver)
         receiver = Receiver("Receiver 3")
-        receiver.id = Uuid.randomUUID()
+        receiver.id = Uuid.random()
         mReceivers.add(receiver)
         mReceiversWithNull.clear()
         mReceiversWithNull.add(null)
@@ -73,7 +76,7 @@ class ReceiverUnitTest {
     @Test
     fun list_contains_true() {
         val receiver = Receiver()
-        receiver.id = Uuid.fromString(mReceivers[1]!!.id.toString())
+        receiver.id = mReceivers[1]!!.id
         Assertions.assertTrue(mReceivers.contains(receiver))
     }
 
@@ -85,7 +88,7 @@ class ReceiverUnitTest {
     @Test
     fun list_with_null_contains_true() {
         val receiver = Receiver()
-        receiver.id = Uuid.fromString(mReceivers[0]!!.id.toString())
+        receiver.id = Uuid.parse(mReceivers[0]!!.id.toString())
         Assertions.assertTrue(mReceiversWithNull.contains(receiver))
     }
 

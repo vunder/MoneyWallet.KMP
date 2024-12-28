@@ -8,22 +8,24 @@ import androidx.room.RawQuery
 import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class HistoryScheduledTransactionDao {
     fun add(transaction: HistoryScheduledTransaction) {
-        transaction.id = Uuid.randomUUID()
+        transaction.id = Uuid.random()
         addTransaction(transaction)
     }
 
     fun add(split: HistoryScheduledSplit) {
-        split.id = Uuid.randomUUID()
+        split.id = Uuid.random()
         addSplit(split)
     }
 

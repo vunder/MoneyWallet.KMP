@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -32,8 +31,10 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class AccountProjectionViewModelUnitTest {
     private lateinit var scheduleDaoMock: ScheduledTransactionDao
     private lateinit var accountDaoMock: AccountDao
@@ -104,13 +105,13 @@ class AccountProjectionViewModelUnitTest {
                         type = ScheduleType.EveryDay,
                         nextPayDate = currentLocalDateTime()
                     ),
-                    currencyID = Uuid.randomUUID(),
+                    currencyID = Uuid.random(),
                     currency = Currency.UNKNOWN,
                     tags = emptyList()
                 )
             )
         )
-        sut.setAccountId(Uuid.randomUUID())
+        sut.setAccountId(Uuid.random())
         sut.setFactor(factor)
 
         val result = sut.projection.drop(1).first()

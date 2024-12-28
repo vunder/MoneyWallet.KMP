@@ -23,7 +23,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
@@ -34,8 +33,10 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalUuidApi::class)
 @Composable
 fun TransactionEditSplitContent(
     modifier: Modifier = Modifier,
@@ -105,6 +106,7 @@ fun TransactionEditSplitContent(
     }
 }
 
+@OptIn(ExperimentalUuidApi::class)
 @PreviewLightDark
 @Composable
 private fun PreviewTransactionEditSplitContent() {
@@ -114,10 +116,10 @@ private fun PreviewTransactionEditSplitContent() {
             sumAmount = remember { mutableStateOf(SplitSumAmount.Normal("")) },
             splits = persistentListOf(
                 SplitUiModel(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     amount = Amount.ExpenseAmount("$-12.3", BigDecimal.ZERO),
                     category = CategoryUiModel.ExpenseCategoryUiModel(
-                        Uuid.randomUUID(),
+                        Uuid.random(),
                         "",
                         "",
                         "Cafe"
@@ -125,28 +127,28 @@ private fun PreviewTransactionEditSplitContent() {
                     memo = "Coffee"
                 ),
                 SplitUiModel(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     amount = Amount.ExpenseAmount("$-12.3", BigDecimal.ZERO),
                     category = CategoryUiModel.ExpenseCategoryUiModel(
-                        Uuid.randomUUID(),
+                        Uuid.random(),
                         "",
                         "",
                         "Cafe"
                     ),
-                    project = ProjectUiModel(Uuid.randomUUID(), "Wife"),
+                    project = ProjectUiModel(Uuid.random(), "Wife"),
                     memo = "Coffee"
                 ),
                 SplitUiModel(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     amount = Amount.ExpenseAmount("$-12.3", BigDecimal.ZERO),
                     category = CategoryUiModel.ExpenseCategoryUiModel(
-                        Uuid.randomUUID(),
+                        Uuid.random(),
                         "",
                         "",
                         "Cafe"
                     ),
                     project = ProjectUiModel(
-                        Uuid.randomUUID(),
+                        Uuid.random(),
                         "Kids:1234567890:qwerty:SomeLongText"
                     ),
                     memo = "Sweets"

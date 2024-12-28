@@ -1,12 +1,14 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 
 import androidx.compose.runtime.Immutable
-import com.benasher44.uuid.Uuid
 import com.mimetis.dotmim.sync.DateSerializer
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import java.util.Date
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Serializable
 @Immutable
 class LicenseStatusResponse(

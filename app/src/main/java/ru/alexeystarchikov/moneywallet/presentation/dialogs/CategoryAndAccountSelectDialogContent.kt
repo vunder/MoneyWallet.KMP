@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
@@ -37,7 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -50,6 +51,8 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Composable
 fun CategoryAndAccountSelectDialogContent(
@@ -199,26 +202,26 @@ private fun PreviewCategoryAndAccountSelectDialogContent() {
     AppTheme {
         CategoryAndAccountSelectDialogContent(
             topCategories = persistentListOf(
-                CategoryUiModel.ExpenseCategoryUiModel(Uuid.randomUUID(), "Food", "", ""),
-                CategoryUiModel.ExpenseCategoryUiModel(Uuid.randomUUID(), "    Gas", "", ""),
-                CategoryUiModel.IncomeCategoryUiModel(Uuid.randomUUID(), "Salary", "", "")
+                CategoryUiModel.ExpenseCategoryUiModel(Uuid.random(), "Food", "", ""),
+                CategoryUiModel.ExpenseCategoryUiModel(Uuid.random(), "    Gas", "", ""),
+                CategoryUiModel.IncomeCategoryUiModel(Uuid.random(), "Salary", "", "")
             ),
             categories = persistentListOf(
-                CategoryUiModel.ExpenseCategoryUiModel(Uuid.randomUUID(), "Food", "", ""),
-                CategoryUiModel.ExpenseCategoryUiModel(Uuid.randomUUID(), "    Gas", "", ""),
-                CategoryUiModel.IncomeCategoryUiModel(Uuid.randomUUID(), "Salary", "", "")
+                CategoryUiModel.ExpenseCategoryUiModel(Uuid.random(), "Food", "", ""),
+                CategoryUiModel.ExpenseCategoryUiModel(Uuid.random(), "    Gas", "", ""),
+                CategoryUiModel.IncomeCategoryUiModel(Uuid.random(), "Salary", "", "")
             ),
             onFilterChange = {},
             accounts = persistentListOf(
                 AccountUiModel.GenericAccountUiModel(
-                    Uuid.randomUUID(),
+                    Uuid.random(),
                     "Some account",
                     AccountType.BankAccount,
                     null,
                     AccountBalance.ZERO
                 ),
                 AccountUiModel.GenericAccountUiModel(
-                    Uuid.randomUUID(),
+                    Uuid.random(),
                     "My cash",
                     AccountType.Cash,
                     null,

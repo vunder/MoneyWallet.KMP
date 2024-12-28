@@ -39,8 +39,11 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRa
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
+import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class,
+    ExperimentalUuidApi::class
+)
 @Composable
 fun TransactionEditParametersScreen(
     modifier: Modifier = Modifier,

@@ -1,11 +1,13 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.lifecycle.ViewModel
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.accounts.domain.SetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class InterestRateSetupViewModel(
     private val setAccountInterestInfoUseCase: SetAccountInterestInfoUseCase,
     private val database: MoneyWalletDatabase

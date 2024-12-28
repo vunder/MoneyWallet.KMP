@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 sealed class Screen(val route: String) {
     data object BudgetsList : Screen("budgets-list")
     data object BudgetDetails : Screen("budget-details") {

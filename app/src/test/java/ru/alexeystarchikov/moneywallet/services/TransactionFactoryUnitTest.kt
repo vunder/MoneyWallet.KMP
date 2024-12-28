@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.datetime.LocalDateTime
@@ -13,7 +12,10 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduledTransaction
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class TransactionFactoryUnitTest {
     private lateinit var memoProcessor: MemoProcessor
     private val sdf = LocalDateTime.Format {
@@ -40,8 +42,8 @@ class TransactionFactoryUnitTest {
 
     @Test
     fun fromScheduledTransaction() {
-        val aid = Uuid.randomUUID()
-        val rid = Uuid.randomUUID()
+        val aid = Uuid.random()
+        val rid = Uuid.random()
 
         val scheduledTransaction = ScheduledTransaction().apply {
             accountId = aid

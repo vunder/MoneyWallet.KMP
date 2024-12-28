@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import android.content.Context
@@ -64,7 +66,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -80,8 +81,10 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalUuidApi::class)
 @Composable
 fun TransactionImagesScreen(
     modifier: Modifier = Modifier,
@@ -268,7 +271,7 @@ fun TransactionImagesScreen(
         ) {
             items(
                 items = images,
-                key = { if (it.id.isNotEmpty()) it.id else Uuid.randomUUID() }
+                key = { if (it.id.isNotEmpty()) it.id else Uuid.random() }
             ) { image ->
                 ImageItem(
                     image,

@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -10,9 +12,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 @Composable
 fun DeleteAccountDialog(
@@ -44,7 +47,7 @@ fun DeleteAccountDialog(
 private fun PreviewDeleteAccountDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DeleteAccountDialog(
-            item = remember { mutableStateOf(Uuid.randomUUID() to "Some account") },
+            item = remember { mutableStateOf(Uuid.random() to "Some account") },
             onDismiss = {},
             onConfirm = {}
         )

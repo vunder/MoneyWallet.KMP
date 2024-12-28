@@ -9,7 +9,6 @@ import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Update
 import androidx.sqlite.db.SupportSQLiteQuery
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
@@ -17,16 +16,19 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class ScheduledTransactionDao {
     fun add(scheduledTransaction: ScheduledTransaction) {
-        scheduledTransaction.id = Uuid.randomUUID()
+        scheduledTransaction.id = Uuid.random()
         addTransaction(scheduledTransaction)
     }
 
     fun add(scheduledSplit: ScheduledSplit) {
-        scheduledSplit.id = Uuid.randomUUID()
+        scheduledSplit.id = Uuid.random()
         addSplit(scheduledSplit)
     }
 

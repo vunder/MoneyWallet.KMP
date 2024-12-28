@@ -7,7 +7,6 @@ import android.util.Log
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -26,7 +25,10 @@ import java.io.File
 import java.io.StringReader
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 object PreferencesHelper {
     private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
@@ -278,7 +280,7 @@ object PreferencesHelper {
                             while (k < nodeList.length) {
                                 val content = nodeList.item(k).textContent
                                 try {
-                                    Uuid.fromString(content)
+                                    Uuid.parse(content)
                                     set.add(content)
                                 } catch (ignored: IllegalArgumentException) {
                                 }

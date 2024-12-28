@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalUuidApi::class)
+
 package ru.alexeystarchikov.moneywallet.accounts.presentation
 
 import androidx.compose.foundation.background
@@ -31,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

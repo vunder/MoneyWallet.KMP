@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.domain
 
 import androidx.compose.runtime.Immutable
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.ImmutableList
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Immutable
 data class AccountGroupUiModel(
     val id: Uuid,

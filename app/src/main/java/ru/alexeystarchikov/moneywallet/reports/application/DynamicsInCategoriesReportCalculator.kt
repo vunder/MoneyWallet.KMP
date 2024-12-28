@@ -20,7 +20,9 @@ import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 class DynamicsInCategoriesReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,

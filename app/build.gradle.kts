@@ -390,9 +390,6 @@ dependencies {
     // Tracing
 //    debugImplementation("androidx.compose.runtime:runtime-tracing:1.0.0-alpha04")
 
-    //KMP
-    implementation(libs.kotlinx.uuid)
-
     //Glance
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)

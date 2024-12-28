@@ -38,8 +38,9 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.pow
+import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class SynchronizationPreferencesViewModel(
     appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,

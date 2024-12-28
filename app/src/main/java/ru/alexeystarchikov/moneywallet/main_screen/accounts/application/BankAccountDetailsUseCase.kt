@@ -14,7 +14,9 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.uuid.ExperimentalUuidApi
 
+@OptIn(ExperimentalUuidApi::class)
 class BankAccountDetailsUseCase(
     database: MoneyWalletDatabase,
     private val getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase,

@@ -5,8 +5,10 @@ import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.benasher44.uuid.Uuid
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Entity(
     tableName = "TagScheduledTransaction",
     indices = [
@@ -26,5 +28,5 @@ data class TagScheduledTransaction(
     val transactionId: Uuid
 ) : SyncModel() {
     @Ignore
-    constructor(tagId: Uuid, parentId: Uuid) : this(Uuid.randomUUID(), tagId, parentId)
+    constructor(tagId: Uuid, parentId: Uuid) : this(Uuid.random(), tagId, parentId)
 }

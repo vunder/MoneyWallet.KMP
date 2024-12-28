@@ -1,11 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.sqlite.db.SupportSQLiteQuery
-import com.benasher44.uuid.Uuid
-import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
-import ru.alexeystarchikov.moneywallet.reports.models.CategoryChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -13,10 +8,17 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateSta
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.models.CategoryChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import java.math.BigDecimal
 import java.util.Arrays
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 abstract class CategoriesReportCalculatorBase(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,

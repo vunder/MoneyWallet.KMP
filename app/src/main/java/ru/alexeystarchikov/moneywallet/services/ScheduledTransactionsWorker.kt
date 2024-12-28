@@ -19,7 +19,6 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.benasher44.uuid.Uuid
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -55,7 +54,10 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class ScheduledTransactionsWorker(
     context: Context,
     workerParams: WorkerParameters,
@@ -97,7 +99,7 @@ class ScheduledTransactionsWorker(
         if (notificationShowed)
             wdb.worklogDao.add(
                 Worklog(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     parentId = work.id,
                     name = "notifiedLast",
                     value = lastRun.toString()

@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.preferences.domain
 
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 sealed class PrefsScreen(val route: String) {
     data object Root : PrefsScreen("prefs-root")
     data object ListScreen : PrefsScreen("prefs-list")

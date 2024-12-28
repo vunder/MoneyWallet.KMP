@@ -8,7 +8,6 @@ import android.os.Build
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -19,7 +18,10 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import java.util.Calendar
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 abstract class BasicCoroutineWorker(
     context: Context,
     workerParams: WorkerParameters,
@@ -89,7 +91,7 @@ abstract class BasicCoroutineWorker(
             wdb.workDao.update(work)
             wdb.worklogDao.add(
                 Worklog(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     parentId = work.id,
                     name = "${source}.exception.message",
                     value = exception.message
@@ -97,7 +99,7 @@ abstract class BasicCoroutineWorker(
             )
             wdb.worklogDao.add(
                 Worklog(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     parentId = work.id,
                     name = "${source}.exception.type",
                     value = exception.javaClass.name
@@ -127,7 +129,7 @@ abstract class BasicCoroutineWorker(
         wdb.workDao.update(work)
         wdb.worklogDao.add(
             Worklog(
-                id = Uuid.randomUUID(),
+                id = Uuid.random(),
                 parentId = work.id,
                 name = "$source.reason",
                 value = explanation
@@ -148,7 +150,7 @@ abstract class BasicCoroutineWorker(
         wdb.workDao.update(work)
         wdb.worklogDao.add(
             Worklog(
-                id = Uuid.randomUUID(),
+                id = Uuid.random(),
                 parentId = work.id,
                 name = "$source.finish",
                 value = explanation
@@ -167,7 +169,7 @@ abstract class BasicCoroutineWorker(
             return Result.success()
 
         val work = Work(
-            id = Uuid.randomUUID(),
+            id = Uuid.random(),
             name = this.javaClass.name,
             startDate = startDate,
             type = getLaunchType()
@@ -176,7 +178,7 @@ abstract class BasicCoroutineWorker(
         for (kv in inputData.keyValueMap) {
             wdb.worklogDao.add(
                 Worklog(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     parentId = work.id,
                     name = kv.key,
                     value = kv.value.toString(),
@@ -187,7 +189,7 @@ abstract class BasicCoroutineWorker(
         if (tags.isNotEmpty())
             wdb.worklogDao.add(
                 Worklog(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     parentId = work.id,
                     name = "tags",
                     value = tags.joinToString(","),
@@ -207,7 +209,7 @@ abstract class BasicCoroutineWorker(
             wdb.workDao.update(work)
             wdb.worklogDao.add(
                 Worklog(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     parentId = work.id,
                     name = "doWork.exception.message",
                     value = e.message
@@ -215,7 +217,7 @@ abstract class BasicCoroutineWorker(
             )
             wdb.worklogDao.add(
                 Worklog(
-                    id = Uuid.randomUUID(),
+                    id = Uuid.random(),
                     parentId = work.id,
                     name = "doWork.exception.stackTrace",
                     value = e.stackTraceToString()
@@ -224,7 +226,7 @@ abstract class BasicCoroutineWorker(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 wdb.worklogDao.add(
                     Worklog(
-                        id = Uuid.randomUUID(),
+                        id = Uuid.random(),
                         parentId = work.id,
                         name = "doWork.exception.stopReason",
                         value = stopReason.toString()

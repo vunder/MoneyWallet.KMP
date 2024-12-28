@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts_list_widget.application
 
 import androidx.lifecycle.ViewModel
-import com.benasher44.uuid.Uuid
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
@@ -12,7 +12,11 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@ExperimentalCoroutinesApi
+@OptIn(ExperimentalUuidApi::class)
 class AccountsListWidgetViewModel(
     database: MoneyWalletDatabase,
     applicationPreferenceAccessor: ApplicationPreferenceAccessor,

@@ -7,12 +7,14 @@ import android.os.Build
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import java.io.File
 import java.util.Date
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 object PreferenceMigration9 {
     fun migrate(database: MoneyWalletDatabase, preferences: SharedPreferences, context: Context) {
         mapId(database, preferences, "last_used_account_id", "Account")

@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import androidx.lifecycle.SavedStateHandle
-import com.benasher44.uuid.Uuid
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -21,8 +20,10 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class SplitEditViewModelUnitTest {
     private lateinit var savedStateHandle: SavedStateHandle
     private lateinit var categoryDaoMock: CategoryDao
@@ -92,7 +93,7 @@ class SplitEditViewModelUnitTest {
         every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = false)
 
         savedStateHandle["a"] = BigDecimal(value)
-        savedStateHandle["cid"] = Uuid.randomUUID()
+        savedStateHandle["cid"] = Uuid.random()
 
         sut.checkAmount()
 
@@ -108,7 +109,7 @@ class SplitEditViewModelUnitTest {
         every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = true)
 
         savedStateHandle["a"] = BigDecimal(value)
-        savedStateHandle["cid"] = Uuid.randomUUID()
+        savedStateHandle["cid"] = Uuid.random()
 
         sut.checkAmount()
 

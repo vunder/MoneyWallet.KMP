@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.GlanceWidgetTheme
+import kotlin.uuid.ExperimentalUuidApi
 
 class TransactionsWidget : GlanceAppWidget() {
     override val sizeMode: SizeMode
@@ -57,6 +58,7 @@ class TransactionsWidget : GlanceAppWidget() {
         }
     }
 
+    @OptIn(ExperimentalUuidApi::class)
     @Composable
     private fun WidgetContent(transactions: List<TransactionUiModel.DataUiModel>?) {
         val localContext = LocalContext.current

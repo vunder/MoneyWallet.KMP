@@ -7,13 +7,14 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.Option
-import java.util.*
-import kotlin.collections.ArrayList
+import java.util.Date
+import kotlin.uuid.ExperimentalUuidApi
 
 /**
  * Change integer ids to uuid
  * Need to remove "primary id" column and replace it with "SyncId"
  */
+@OptIn(ExperimentalUuidApi::class)
 object Migration12 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(11, 12) {
@@ -592,7 +593,7 @@ object Migration12 {
 //                database.query("SELECT `${it.secondaryColumn}` FROM `$secondaryTableName` WHERE ${it.secondaryColumn}_ForeignId IS NULL GROUP BY `${it.secondaryColumn}`").use { cursor ->
 //                    while (cursor.moveToNext()) {
 //                        val id = cursor.getInt(0)
-//                        database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='${Uuid.randomUUID().asString()}' WHERE `${it.secondaryColumn}`=$id")
+//                        database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='${Uuid.random().asString()}' WHERE `${it.secondaryColumn}`=$id")
 //                    }
 //                }
 //                database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE `${it.secondaryColumn}` IN (SELECT `${it.secondaryColumn}` FROM `$secondaryTableName` WHERE ${it.secondaryColumn}_ForeignId IS NULL GROUP BY `${it.secondaryColumn}`)")

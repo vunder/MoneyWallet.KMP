@@ -3,10 +3,12 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 import android.os.Build
 import android.os.Bundle
 import androidx.navigation.NavType
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class UUIDNavType : NavType<Uuid?>(true) {
     override val name: String
         get() = "uuid"

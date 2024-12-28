@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.Dao
 import androidx.room.Query
-import com.benasher44.uuid.Uuid
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Dao
 interface IdReferenceDao {
     @Query("SELECT SyncId FROM IdReference WHERE TableName=:tableName AND Id=:id")

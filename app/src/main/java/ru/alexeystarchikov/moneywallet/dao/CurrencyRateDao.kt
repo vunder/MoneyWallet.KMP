@@ -5,14 +5,16 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class CurrencyRateDao {
     fun add(rate: CurrencyRate) {
-        rate.id = Uuid.randomUUID()
+        rate.id = Uuid.random()
         addRate(rate)
     }
 

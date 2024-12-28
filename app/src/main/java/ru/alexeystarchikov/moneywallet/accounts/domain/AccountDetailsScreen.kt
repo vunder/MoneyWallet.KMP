@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
-import com.benasher44.uuid.Uuid
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import java.math.BigDecimal
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 sealed class AccountDetailsScreen(val route: String) {
     data object Details : AccountDetailsScreen("account-details") {
         fun details(accountId: Uuid) = buildString {

@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.benasher44.uuid.Uuid
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -45,8 +44,10 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.text.SimpleDateFormat
 import java.time.YearMonth
 import java.util.Locale
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class, ExperimentalUuidApi::class)
 class AccountProjectionViewModel(
     private val database: MoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
@@ -171,7 +172,7 @@ class AccountProjectionViewModel(
                 ) to it.value
                     .map { item ->
                         TransactionUiModel.DataUiModel(
-                            id = Uuid.randomUUID(),
+                            id = Uuid.random(),
                             date = TransactionDate(
                                 year = yearProvider(item.date),
                                 dateText = dateProvider(item.date),

@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
 import android.util.Log
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -11,7 +10,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.models.Currency
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class CurrencyRepository(private val mDao: CurrencyDao) {
 //    fun addCurrency(currency: Currency) =
 //        mDao.add(currency)

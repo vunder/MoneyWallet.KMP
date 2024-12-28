@@ -5,7 +5,6 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import com.benasher44.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Budget
@@ -17,36 +16,39 @@ import ru.alexeystarchikov.moneywallet.models.BudgetTag
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class BudgetDao {
     fun add(budget: Budget) {
-        budget.id = Uuid.randomUUID()
+        budget.id = Uuid.random()
         addBudget(budget)
     }
 
     fun add(budgetCategory: BudgetCategory) {
-        budgetCategory.id = Uuid.randomUUID()
+        budgetCategory.id = Uuid.random()
         addBudgetCategory(budgetCategory)
     }
 
     fun add(budgetAccount: BudgetAccount) {
-        budgetAccount.id = Uuid.randomUUID()
+        budgetAccount.id = Uuid.random()
         addBudgetAccount(budgetAccount)
     }
 
     fun add(budgetProject: BudgetProject) {
-        budgetProject.id = Uuid.randomUUID()
+        budgetProject.id = Uuid.random()
         addBudgetProject(budgetProject)
     }
 
     fun add(budgetReceiver: BudgetReceiver) {
-        budgetReceiver.id = Uuid.randomUUID()
+        budgetReceiver.id = Uuid.random()
         addBudgetReceiver(budgetReceiver)
     }
 
     fun addTag(budgetId: Uuid, tag: String) =
-        addTagInternal(Uuid.randomUUID(), budgetId, tag)
+        addTagInternal(Uuid.random(), budgetId, tag)
 
     @Query("DELETE FROM BudgetTag WHERE ParentBudgetId=:budgetId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
     abstract fun removeTag(budgetId: Uuid, tag: String)

@@ -23,7 +23,6 @@ import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.benasher44.uuid.Uuid
 import com.mimetis.dotmim.sync.Progress
 import com.mimetis.dotmim.sync.SyncAgent
 import com.mimetis.dotmim.sync.SyncOptions
@@ -94,7 +93,10 @@ import java.util.EnumSet
 import java.util.concurrent.TimeUnit
 import kotlin.math.pow
 import kotlin.random.Random
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalUuidApi::class)
 class SynchronizationWorker(
     context: Context,
     workerParams: WorkerParameters,
@@ -341,7 +343,7 @@ class SynchronizationWorker(
                         )
                             .use { cursor ->
                                 if (cursor.moveToNext())
-                                    Uuid.fromString(cursor.getString(0))
+                                    Uuid.parse(cursor.getString(0))
                                 else
                                     null
                             }
@@ -720,7 +722,7 @@ class SynchronizationWorker(
                 if (scope.isNewScope && !clearCurrentData) {
                     wdb.worklogDao.add(
                         Worklog(
-                            id = Uuid.randomUUID(),
+                            id = Uuid.random(),
                             parentId = work.id,
                             name = "initial_sync_result",
                             value = Json.encodeToString(s1)
