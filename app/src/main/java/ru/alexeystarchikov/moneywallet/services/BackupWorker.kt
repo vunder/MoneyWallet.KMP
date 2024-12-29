@@ -202,7 +202,10 @@ class BackupWorker(
                     } catch (e: SocketTimeoutException) {
                         ++sendErrorCount
                         return if (sendErrorCount >= 4) {
-                            errorNotification(R.string.notifications_backup_error_send_part_request_error)
+                            errorNotification(
+                                R.string.notifications_backup_error_send_part_request_error,
+                                e.message ?: e.toString()
+                            )
 //                            val properties = mutableMapOf(
 //                                "Source" to "Send part timeout exception",
 //                                "bytesTransferred" to e.bytesTransferred.toString()
@@ -219,7 +222,10 @@ class BackupWorker(
                         inputStream.skip(-length.toLong())
                         ++sendErrorCount
                         return if (sendErrorCount >= 4) {
-                            errorNotification(R.string.notifications_backup_error_send_part_request_error)
+                            errorNotification(
+                                R.string.notifications_backup_error_send_part_request_error,
+                                e.message ?: e.toString()
+                            )
                             wrapper.cancelUploadSession(uploadSession.url)
                             if (e !is UnknownHostException && e !is ConnectException) {
                                 val properties = hashMapOf("Source" to "Send part io exception")
