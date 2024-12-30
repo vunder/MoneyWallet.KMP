@@ -10,6 +10,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import kotlinx.serialization.ExperimentalSerializationApi
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseResponse
@@ -64,6 +65,7 @@ class PurchaseServiceImpl(private val client: HttpClient) : PurchaseService {
                 headers.append(HttpHeaders.Authorization, authHeader)
             }.body<DataResponse<LicenseStatusResponse>>()
         } catch (ex: Throwable) {
+            CrashesHelper.logError(ex, "PurchaseServiceImpl.licenseStatus")
             DataResponse(false, "500", ex.message ?: "error", null)
         }
 
