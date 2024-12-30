@@ -136,11 +136,11 @@ fun ScheduleItem(
             Row(modifier = Modifier.fillMaxHeight()) {
                 val once = item.type === ScheduleType.Once
                 Icon(if (once) Icons.Default.Today else Icons.Default.Repeat, null)
-                Column {
+                Column(horizontalAlignment = Alignment.End) {
                     //Year
                     item.date.year?.let {
                         Text(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.padding(end = 2.dp),
                             text = it.toString(),
                             textAlign = TextAlign.End,
                             style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
