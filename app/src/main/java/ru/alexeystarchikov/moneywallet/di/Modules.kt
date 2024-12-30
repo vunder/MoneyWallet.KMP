@@ -11,6 +11,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import org.koin.androidx.workmanager.dsl.worker
@@ -263,6 +264,7 @@ val viewModelScopedModule = module {
     singleOf(::ScheduleOverdueCalculatorImpl).bind<ScheduleOverdueCalculator>()
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 val viewModelsModule = module {
     viewModel { MainViewModel(get(), get(), get(), get(named("GenericSync"))) }
     viewModelOf(::ScanQrCodeViewModel)
