@@ -403,7 +403,7 @@ class BackupWorker(
         notificationManager!!.notify(notificationId, builder.build())
     }
 
-    private fun errorNotification(messageId: Int, vararg formatArgs: Any) {
+    private fun errorNotification(messageId: Int, additionalText: String = "") {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -415,7 +415,8 @@ class BackupWorker(
 
         val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
             .setContentTitle(getString(R.string.notifications_backup_title))
-            .setContentText(getString(messageId, *formatArgs))
+            .setContentText(getString(messageId))
+            .apply { if (additionalText.isNotBlank()) setSubText(additionalText) }
             .setOngoing(false)
             .setOnlyAlertOnce(false)
             .setAutoCancel(true)
