@@ -43,11 +43,7 @@ class OneDriveApiWrapper(
     }
 
     override suspend fun createUploadSession(path: String, filename: String): UploadUrl {
-        val session = client.post(HttpRoutes.ME_DRIVE_ROOT) {
-            url {
-                appendPathSegments("${path.trimStart('/')}/$filename", encodeSlash = false)
-                appendPathSegments(":/createUploadSession")
-            }
+        val session = client.post(HttpRoutes.ME_DRIVE_ROOT + "${path.trimStart('/')}/$filename" + ":/createUploadSession") {
             headers.append(HttpHeaders.Authorization, authHeader)
             contentType(ContentType.Application.Json)
             setBody(
@@ -123,7 +119,7 @@ class OneDriveApiWrapper(
 
     override suspend fun cancelUploadSession(sessionUrl: String): Boolean {
         val response = client.delete(sessionUrl) {
-            headers.append(HttpHeaders.Authorization, authHeader)
+//            headers.append(HttpHeaders.Authorization, authHeader)
         }
         return response.status.value == 204
     }
