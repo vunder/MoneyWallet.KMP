@@ -15,12 +15,15 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 object LocalDateTimeSerializer : KSerializer<LocalDateTime> {
+    private val shortDateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSZ"
     private val dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSZZZZZ"
 
     private val gmtTimeZone = TimeZone.getTimeZone("GMT")
 
     @SuppressLint("SimpleDateFormat")
     private val simpleDateFormat = SimpleDateFormat(dateFormat).apply { timeZone = gmtTimeZone }
+    @SuppressLint("SimpleDateFormat")
+    private val shortSimpleDateFormat = SimpleDateFormat(dateFormat).apply { timeZone = gmtTimeZone }
 
     override val descriptor = PrimitiveSerialDescriptor(
         "kotlinx.datetime.LocalDateTime-ru.alexeystarchikov.moneywallet.helpers",
@@ -28,7 +31,12 @@ object LocalDateTimeSerializer : KSerializer<LocalDateTime> {
     )
 
     override fun deserialize(decoder: Decoder): LocalDateTime {
-        return simpleDateFormat.parse(decoder.decodeString())!!.toLocalDateTime()
+        val value = decoder.decodeString()
+
+        if (value.length == shortDateFormat.length)
+            return shortSimpleDateFormat.parse(value)!!.toLocalDateTime()
+
+        return simpleDateFormat.parse(value)!!.toLocalDateTime()
     }
 
     override fun serialize(encoder: Encoder, value: LocalDateTime) {

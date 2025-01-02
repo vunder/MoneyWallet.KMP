@@ -23,6 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -72,7 +75,10 @@ fun SynchronizationPreferencesContent(
         }
         val signedIn by viewModel.signedInFlow.collectAsState(initial = false)
         LaunchedEffect(signedIn) {
-            viewModel.refreshLicenseStatus(localContext)
+            if (!signedIn)
+                CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+                    viewModel.refreshLicenseStatus(localContext)
+                }
         }
 
         SyncLicenseComponent(viewModel)
