@@ -5,6 +5,10 @@ import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.os.Bundle
 import android.util.Log
+import com.microsoft.appcenter.AppCenter
+import com.microsoft.appcenter.analytics.Analytics
+import com.microsoft.appcenter.crashes.AbstractCrashesListener
+import com.microsoft.appcenter.crashes.Crashes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -137,6 +141,16 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 networkModule
             )
         }
+
+        // AppCenter
+        Crashes.setListener(object : AbstractCrashesListener() {
+        })
+        AppCenter.start(
+            this,
+            BuildConfig.AppCenterSecret,
+            Analytics::class.java,
+            Crashes::class.java
+        )
 
         runBlocking {
             val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()

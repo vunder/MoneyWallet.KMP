@@ -139,8 +139,10 @@ android {
     }
     buildTypes {
         all {
+            val appCenterSecret = project.properties["APP_CENTER_SECRET"] as String
             val fnsClientSecret = project.properties["FnsClientSecret"] as String
 
+            buildConfigField("String", "AppCenterSecret", appCenterSecret)
             buildConfigField("String", "ShortVersion", getVersionTag())
             buildConfigField("String", "FnsClientSecret", fnsClientSecret)
             resValue("string", "full_version", getFullVersion())
@@ -302,6 +304,7 @@ dependencies {
 
     //Kotlin
     implementation(libs.kotlin.stdlib.jdk8)
+//    implementation("com.google.guava:guava:32.0.1-jre") // to avoid error: Duplicate class com.google.common.util.concurrent.ListenableFuture found in modules guava-18.0.jar -> guava-18.0 (com.google.guava:guava:18.0) and listenablefuture-1.0.jar -> listenablefuture-1.0 (com.google.guava:listenablefuture:1.0)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.jetbrains.serialization.core)
@@ -443,11 +446,14 @@ dependencies {
 
     implementation(libs.dotmimsync)
 
-    // Retrofit
+    // retrofit and ok-http for sync
     implementation(libs.retrofit)
     implementation(libs.retrofit2.kotlinx.serialization.converter)
     implementation(libs.okhttp)
     implementation(libs.okhttp.urlconnection)
+    //AppCenter
+    implementation(libs.appcenter.analytics)
+    implementation(libs.appcenter.crashes)
 
     // Measure
     implementation(libs.sh.measure.android)

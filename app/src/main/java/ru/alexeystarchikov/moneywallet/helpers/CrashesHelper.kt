@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.util.Log
+import com.microsoft.appcenter.crashes.Crashes
+import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
+import io.ktor.http.content.OutgoingContent
 import sh.measure.android.Measure
 
 object CrashesHelper {
@@ -29,20 +33,20 @@ object CrashesHelper {
             fillDeviceProperties()
             additionalProperties?.let { putAll(it) }
         }
-//        val content = logResponse(response, properties)
-//
+        val content = logResponse(response, properties)
+
         val throwable: Throwable = Exception("Request error")
-//        throwable.stackTrace = Thread.currentThread().stackTrace
-//            .drop(2)
-//            .dropWhile { it.className == CrashesHelper::class.java.name }
-//            .toTypedArray()
-//        val logs = if (content != null)
-//            attachments.filterNotNull().union(content)
-//        else
-//            attachments.filterNotNull()
+        throwable.stackTrace = Thread.currentThread().stackTrace
+            .drop(2)
+            .dropWhile { it.className == CrashesHelper::class.java.name }
+            .toTypedArray()
+        val logs = if (content != null)
+            content //attachments.filterNotNull().union(content)
+        else
+            emptyList() //attachments.filterNotNull()
 
         Log.e("CrashesHelper", "Logging response", throwable)
-//        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
+        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
         Measure.trackHandledException(throwable)
     }
 
@@ -72,20 +76,19 @@ object CrashesHelper {
         properties["message"] = throwable.message ?: ""
         properties["cause"] = throwable.cause?.toString() ?: ""
 
-//        val logs = attachments.filterNotNull().toMutableList()
+        val logs = ArrayList<ErrorAttachmentLog>()// attachments.filterNotNull().toMutableList()
 
-//        properties.filter { it.value.length > 126 }.forEach {
-//            logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
-//        }
+        properties.filter { it.value.length > 126 }.forEach {
+            logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
+        }
 
         Log.e("CrashesHelper", "Logging error")
         Log.e("CrashesHelper", properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
-//        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
+        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
         Measure.trackHandledException(throwable)
     }
 
-    /*
     private suspend fun logResponse(
         response: HttpResponse,
         properties: MutableMap<String, String>
@@ -122,7 +125,6 @@ object CrashesHelper {
         else
             null
     }
-     */
 
     private fun HttpResponse.logParams(properties: MutableMap<String, String>) {
         properties["Url"] = this.request.url.toString()

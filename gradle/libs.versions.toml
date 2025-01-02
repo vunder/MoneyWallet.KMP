@@ -70,6 +70,7 @@ koin-bom = "4.0.1"
 ktor = "3.0.3"
 measure-android-gradle = "0.6.1"
 measure-android-sdk = "0.8.2"
+appcenter = "5.0.5"
 
 [libraries]
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist-permissions" }
@@ -180,6 +181,8 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 #ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktor" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
+appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }
+appcenter-crashes = { module = "com.microsoft.appcenter:appcenter-crashes", version.ref = "appcenter" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
