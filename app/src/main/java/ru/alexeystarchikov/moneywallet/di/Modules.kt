@@ -209,6 +209,7 @@ val synchronizationModule = module {
             get(),
             get(),
             get(),
+            get(),
             get()
         )
     }

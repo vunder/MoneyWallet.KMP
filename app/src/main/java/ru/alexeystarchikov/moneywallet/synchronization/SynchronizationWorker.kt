@@ -40,6 +40,7 @@ import com.mimetis.dotmim.sync.setup.SyncSetup
 import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.utcNow
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -103,6 +104,7 @@ class SynchronizationWorker(
     private val syncService: SyncService,
     private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
+    private val httpClient: HttpClient,
     wdb: WorkDatabase,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
@@ -611,6 +613,7 @@ class SynchronizationWorker(
 
             val serverOrchestrator = WebClientOrchestrator(
                 "https://sync-api.money-wallet.net/",
+//                httpClient,
                 authHeader,
                 object : Converter {
                     override val key: String

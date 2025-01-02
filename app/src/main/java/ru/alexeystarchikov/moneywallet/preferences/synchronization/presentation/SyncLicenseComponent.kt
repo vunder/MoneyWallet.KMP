@@ -24,12 +24,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.text.DateFormat
-import java.util.Date
 
 @Composable
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
@@ -103,13 +104,13 @@ fun LicenseStatusComponent(status: SyncLicenseStatus, enabled: Boolean, onClick:
             SyncLicenseStatus.NoData -> stringResource(id = R.string.prefs_sync_license_no_data)
             is SyncLicenseStatus.FreeSubscription -> {
                 val dateString =
-                    DateFormat.getDateInstance(DateFormat.LONG).format(status.expirationDate)
+                    DateFormat.getDateInstance(DateFormat.LONG).format(status.expirationDate.toDate())
                 stringResource(id = R.string.prefs_sync_license_free_license, dateString)
             }
 
             is SyncLicenseStatus.Subscription -> {
                 val dateString =
-                    DateFormat.getDateInstance(DateFormat.LONG).format(status.expirationDate)
+                    DateFormat.getDateInstance(DateFormat.LONG).format(status.expirationDate.toDate())
                 stringResource(id = R.string.prefs_sync_license_purchased_license, dateString)
             }
 
@@ -171,7 +172,7 @@ private fun PreviewLicenseStatusComponent_NoData_Disabled() {
 @Composable
 private fun PreviewLicenseStatusComponent_FreeSubscription() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.FreeSubscription(Date(), "Goo"), true) {}
+        LicenseStatusComponent(SyncLicenseStatus.FreeSubscription(currentLocalDateTime(), "Goo"), true) {}
     }
 }
 
@@ -179,7 +180,7 @@ private fun PreviewLicenseStatusComponent_FreeSubscription() {
 @Composable
 private fun PreviewLicenseStatusComponent_Subscription() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.Subscription(Date(), "Foo"), true) {}
+        LicenseStatusComponent(SyncLicenseStatus.Subscription(currentLocalDateTime(), "Foo"), true) {}
     }
 }
 

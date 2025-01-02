@@ -34,6 +34,7 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
@@ -137,10 +138,11 @@ class LicenseServiceImpl(
 
         var license = loadLicense(context)
         // Re-checking when force or have license that is Valid but date expired
-        if (forceCheck || (isSyncEnabled && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && Calendar.getInstance(
-                Locale.getDefault()
-            ).timeInMillis > license.expiresOn.time)))
-        ) {
+        if (forceCheck
+            || (isSyncEnabled
+                    && (lastCheck == null
+                    || lastCheck < threeDaysAgo
+                    || (license != null && license.isValid && currentLocalDateTime() > license.expiresOn)))) {
             setCurrentStatus(LicenseCheckState.SigningIn)
             val state: AuthState = if (!authWrapper.initialize(context)) {
                 val stateChannel = Channel<AuthState>()

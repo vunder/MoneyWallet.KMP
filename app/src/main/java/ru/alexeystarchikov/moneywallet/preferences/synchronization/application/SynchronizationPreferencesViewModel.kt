@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.preferences.purchaseProVersion
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
@@ -35,8 +36,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
-import java.util.Calendar
-import java.util.Locale
 import kotlin.math.pow
 import kotlin.uuid.ExperimentalUuidApi
 
@@ -193,7 +192,7 @@ class SynchronizationPreferencesViewModel(
                 )
 
                 it.validity == Validity.NotChecked -> SyncLicenseStatus.InvalidNotApproved
-                Calendar.getInstance(Locale.getDefault()).timeInMillis > it.expiresOn.time -> SyncLicenseStatus.InvalidExpired
+                currentLocalDateTime() > it.expiresOn -> SyncLicenseStatus.InvalidExpired
                 !it.isActive -> SyncLicenseStatus.InvalidInactive
                 else -> SyncLicenseStatus.Invalid
             }
