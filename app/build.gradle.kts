@@ -23,6 +23,14 @@ if (taskName.contains("google", true) || taskName.contains("rustore", true)) {
     apply(plugin = "com.google.gms.google-services")
 }
 
+if (taskName.contains("huawei", true)) {
+//    apply<com.huawei.agconnect.agcp.AGCPlugin>()
+    apply(plugin = "com.huawei.agconnect")
+//    agcp {
+//        enableAPMS true
+//    }
+}
+
 fun String.runCommand(workingDir: File = file("./")): String {
     val parts = this.split("\\s".toRegex())
     val process = ProcessBuilder(*parts.toTypedArray())
