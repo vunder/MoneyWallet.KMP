@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import kotlinx.datetime.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.R
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
@@ -36,8 +34,7 @@ fun String.parseReceipt(): ReceiptInfo {
                     val pattern = "yyyyMMdd'T'HHmm"
                     SimpleDateFormat(pattern, Locale.getDefault()).parse(value, ParsePosition(0))
                         ?.let {
-                            result.date = Instant.fromEpochMilliseconds(it.time)
-                                .toLocalDateTime(TimeZone.currentSystemDefault())
+                            result.date = LocalDateTime.fromEpochMilliseconds(it.time)
                         } ?: run {
                         return ReceiptInfo.Error(R.string.qrcode_error_no_date, this)
                     }

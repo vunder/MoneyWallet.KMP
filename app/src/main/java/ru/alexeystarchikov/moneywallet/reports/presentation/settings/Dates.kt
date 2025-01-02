@@ -32,14 +32,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.toDate
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import java.text.DateFormat
@@ -164,10 +164,7 @@ fun DatesSelectDialog(
                     if (requestStartDate) {
                         val dateState =
                             rememberDatePickerState(
-                                initialSelectedDateMillis = startDateState
-                                    .atTime(0, 0)
-                                    .toInstant(TimeZone.currentSystemDefault())
-                                    .toEpochMilliseconds()
+                                initialSelectedDateMillis = startDateState.toEpochMilliseconds()
                             )
                         DatePickerDialog(
                             onDismissRequest = { requestStartDate = false },
@@ -175,11 +172,9 @@ fun DatesSelectDialog(
                                 TextButton(
                                     onClick = {
                                         requestStartDate = false
-                                        startDateState = Instant.fromEpochMilliseconds(
+                                        startDateState = LocalDate.fromEpochMilliseconds(
                                             dateState.selectedDateMillis ?: 0
                                         )
-                                            .toLocalDateTime(TimeZone.currentSystemDefault())
-                                            .date
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {
@@ -209,11 +204,9 @@ fun DatesSelectDialog(
                                 TextButton(
                                     onClick = {
                                         requestEndDate = false
-                                        endDateState = Instant.fromEpochMilliseconds(
+                                        endDateState = LocalDate.fromEpochMilliseconds(
                                             dateState.selectedDateMillis ?: 0
                                         )
-                                            .toLocalDateTime(TimeZone.currentSystemDefault())
-                                            .date
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {

@@ -29,12 +29,12 @@ import com.google.accompanist.permissions.rememberPermissionState
 import com.google.accompanist.permissions.shouldShowRationale
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
@@ -135,9 +135,7 @@ fun TransactionEditParametersScreen(
                     onClick = {
                         requestDate = false
                         viewModel.setDate(
-                            Instant.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
-                                .toLocalDateTime(TimeZone.currentSystemDefault())
-                                .date
+                            LocalDate.fromEpochMilliseconds(dateState.selectedDateMillis ?: 0)
                         )
                     },
                     enabled = dateState.selectedDateMillis != null

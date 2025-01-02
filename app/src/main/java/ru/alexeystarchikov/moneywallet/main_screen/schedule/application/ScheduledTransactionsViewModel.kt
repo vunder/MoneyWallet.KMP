@@ -14,13 +14,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.format.byUnicodePattern
-import kotlinx.datetime.toLocalDateTime
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
@@ -35,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.delete
 import ru.alexeystarchikov.moneywallet.helpers.execute
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.skip
@@ -125,8 +123,7 @@ class ScheduledTransactionsViewModel(
     ) { scheduledTransactions, mainCurrency ->
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.resetTime()
-        val now = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        val now = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
         val dayOfWeek = calendar[Calendar.DAY_OF_WEEK]
         val firstDayOfWeek = calendar.getActualMinimum(Calendar.DAY_OF_WEEK)
         var shift = 7 + (firstDayOfWeek - dayOfWeek)
@@ -135,8 +132,7 @@ class ScheduledTransactionsViewModel(
             shift -= 7
         }
         calendar.add(Calendar.DATE, shift)
-        val week = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        val week = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
         calendar.add(Calendar.DATE, -shift)
         calendar.add(Calendar.MONTH, 1)
         val monthCalendar = Calendar.getInstance(java.util.TimeZone.getDefault())
@@ -144,8 +140,7 @@ class ScheduledTransactionsViewModel(
         monthCalendar[Calendar.YEAR] = calendar[Calendar.YEAR]
         monthCalendar[Calendar.MONTH] = calendar[Calendar.MONTH]
         monthCalendar[Calendar.DAY_OF_MONTH] = 1
-        val month = Instant.fromEpochMilliseconds(monthCalendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        val month = LocalDateTime.fromEpochMilliseconds(monthCalendar.timeInMillis)
 
         scheduledTransactions
             .groupBy {

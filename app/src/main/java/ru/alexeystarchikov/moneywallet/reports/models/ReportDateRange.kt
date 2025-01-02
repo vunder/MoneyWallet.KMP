@@ -1,10 +1,9 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import java.util.Calendar
 import java.util.Locale
@@ -32,37 +31,31 @@ enum class ReportDateRange {
         when {
             this == Months1 -> {
                 calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                dates[1] = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                dates[1] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
             }
             this == PrevMonth -> {
                 calendar.add(Calendar.MONTH, -1)
                 calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                dates[1] = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                dates[1] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
             }
             this == Months3 -> {
                 calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                dates[1] = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                dates[1] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
                 calendar.add(Calendar.MONTH, -2)
             }
             this == HalfYear -> {
                 calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                dates[1] = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                dates[1] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
                 calendar.add(Calendar.MONTH, -5)
             }
             this == Year -> {
                 calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                dates[1] = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                dates[1] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
                 calendar.add(Calendar.MONTH, -11)
             }
         }
         calendar[Calendar.DAY_OF_MONTH] = 1
         calendar.resetTime()
-        dates[0] = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        dates[0] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
     }
 }

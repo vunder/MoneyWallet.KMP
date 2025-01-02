@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -46,3 +47,16 @@ fun LocalDate.toDate() = this.atTime(0,0).toDate()
 
 fun java.util.Date.toLocalDateTime() = kotlinx.datetime.Instant.fromEpochMilliseconds(this.time)
     .toLocalDateTime(TimeZone.currentSystemDefault())
+
+fun LocalDate.toEpochMilliseconds() =
+    this.atTime(0, 0)
+        .toInstant(UtcOffset.ZERO)
+        .toEpochMilliseconds()
+
+fun LocalDateTime.Companion.fromEpochMilliseconds(milliseconds: Long) =
+    kotlinx.datetime.Instant.fromEpochMilliseconds(milliseconds)
+        .toLocalDateTime(TimeZone.currentSystemDefault())
+
+fun LocalDate.Companion.fromEpochMilliseconds(milliseconds: Long) =
+    LocalDateTime.fromEpochMilliseconds(milliseconds)
+        .date

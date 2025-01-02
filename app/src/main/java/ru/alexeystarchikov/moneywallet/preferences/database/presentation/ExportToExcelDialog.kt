@@ -29,12 +29,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.CheckboxRow
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountFieldComponent
@@ -151,11 +151,9 @@ fun ExportToExcelDialog(
                                     onClick = {
                                         requestStartDate = false
                                         viewModel.startDate =
-                                            Instant.fromEpochMilliseconds(
+                                            LocalDate.fromEpochMilliseconds(
                                                 dateState.selectedDateMillis ?: 0
                                             )
-                                                .toLocalDateTime(TimeZone.currentSystemDefault())
-                                                .date
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {
@@ -186,11 +184,9 @@ fun ExportToExcelDialog(
                                     onClick = {
                                         requestEndDate = false
                                         viewModel.endDate =
-                                            Instant.fromEpochMilliseconds(
+                                            LocalDate.fromEpochMilliseconds(
                                                 dateState.selectedDateMillis ?: 0
                                             )
-                                                .toLocalDateTime(TimeZone.currentSystemDefault())
-                                                .date
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {

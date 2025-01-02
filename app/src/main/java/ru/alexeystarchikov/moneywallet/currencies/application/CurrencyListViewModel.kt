@@ -23,15 +23,14 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.LocalDateTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
@@ -121,8 +120,7 @@ class CurrencyListViewModel(
                     if (rateInfo == null || rateInfo.code.isBlank()) {
                         _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
                     } else {
-                        val currentCalendar = Instant.fromEpochMilliseconds(rateInfo.updateTime)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                        val currentCalendar = LocalDateTime.fromEpochMilliseconds(rateInfo.updateTime)
 
                         val lastUpdateDate =
                             latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
@@ -231,8 +229,7 @@ class CurrencyListViewModel(
                             latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
                         if (lastUpdateDate != null && lastUpdateDate < currentLocalDateTime()) {
                             ++updated
-                            val calendar = Instant.fromEpochMilliseconds(rateInfo.updateTime)
-                                .toLocalDateTime(TimeZone.currentSystemDefault())
+                            val calendar = LocalDateTime.fromEpochMilliseconds(rateInfo.updateTime)
                             val rate = CurrencyRate(
                                 calendar,
                                 rateInfo.rate,

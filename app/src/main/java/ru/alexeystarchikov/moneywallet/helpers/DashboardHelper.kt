@@ -1,11 +1,10 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 
 class DashboardHelper(locale: Locale, date: LocalDateTime, startMonth: Int) {
     var dayStart: LocalDateTime? = null
@@ -33,11 +32,9 @@ class DashboardHelper(locale: Locale, date: LocalDateTime, startMonth: Int) {
             resetTime()
         }
         val currentMonth = calendar[Calendar.MONTH]
-        dayStart = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        dayStart = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
         calendar.add(Calendar.DATE, 1)
-        dayEnd = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        dayEnd = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
         calendar = Calendar.getInstance(locale).apply {
             timeInMillis = date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
             resetTime()
@@ -51,22 +48,18 @@ class DashboardHelper(locale: Locale, date: LocalDateTime, startMonth: Int) {
         } else {
             calendar.add(Calendar.DATE, -dow + fdow)
         }
-        weekStart = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        weekStart = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
         calendar.add(Calendar.DATE, 7)
-        weekEnd = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        weekEnd = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
         calendar = Calendar.getInstance(locale).apply {
             timeInMillis = date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
             resetTime()
             this[Calendar.DAY_OF_MONTH] = 1
         }
-        monthStart = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        monthStart = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
         calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
         calendar.add(Calendar.DATE, 1)
-        monthEnd = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        monthEnd = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
 
         //year
         calendar.timeInMillis = date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
@@ -78,11 +71,9 @@ class DashboardHelper(locale: Locale, date: LocalDateTime, startMonth: Int) {
             if (currentMonth < startMonth)
                 calendar.add(Calendar.YEAR, -1)
         }
-        yearStart = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        yearStart = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
         calendar.add(Calendar.YEAR, 1)
-        yearEnd = Instant.fromEpochMilliseconds(calendar.timeInMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+        yearEnd = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
     }
 
     init {

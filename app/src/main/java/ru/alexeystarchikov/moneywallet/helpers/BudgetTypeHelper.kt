@@ -1,13 +1,11 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import java.util.Calendar
 import java.util.Date
@@ -186,10 +184,10 @@ class BudgetTypeHelper {
         get() = dateEnd.date.minus(1, DateTimeUnit.DAY).atTime(dateEnd.time)
 
     private fun setDateStart(value: Date) {
-        dateStart = Instant.fromEpochMilliseconds(value.time).toLocalDateTime(TimeZone.currentSystemDefault())
+        dateStart = LocalDateTime.fromEpochMilliseconds(value.time)
     }
 
     private fun setDateEnd(value: Date) {
-        dateEnd = Instant.fromEpochMilliseconds(value.time).toLocalDateTime(TimeZone.currentSystemDefault())
+        dateEnd = LocalDateTime.fromEpochMilliseconds(value.time)
     }
 }

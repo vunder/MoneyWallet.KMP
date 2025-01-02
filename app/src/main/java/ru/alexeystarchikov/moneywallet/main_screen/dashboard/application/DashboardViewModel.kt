@@ -17,14 +17,13 @@ import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Instant
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
@@ -142,8 +141,7 @@ class DashboardViewModel(
     private suspend fun updateValues(forceUpdate: Boolean) {
         val month = appPreferenceAccessor.yearlyDashboardValuesMonthFlow.first()
         dashboardStorage.update { accessor ->
-            val calendar = Instant.fromEpochMilliseconds(accessor.lastUpdateDate)
-                .toLocalDateTime(TimeZone.currentSystemDefault())
+            val calendar = LocalDateTime.fromEpochMilliseconds(accessor.lastUpdateDate)
             val reviewHelper = DashboardHelper(month)
             if (forceUpdate
                 || calendar < reviewHelper.dayStart!!

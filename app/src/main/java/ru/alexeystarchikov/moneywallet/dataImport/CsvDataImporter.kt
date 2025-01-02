@@ -2,12 +2,10 @@ package ru.alexeystarchikov.moneywallet.dataImport
 
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.Job
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -336,7 +334,7 @@ class CsvDataImporter {
                         defFormatterLongYear
                 }
                 val parsedDate = dateFormat.parse(value)
-                Instant.fromEpochMilliseconds(parsedDate.time).toLocalDateTime(TimeZone.currentSystemDefault())
+                LocalDateTime.fromEpochMilliseconds(parsedDate.time)
             } catch (ex: IllegalArgumentException) {
                 null
             }

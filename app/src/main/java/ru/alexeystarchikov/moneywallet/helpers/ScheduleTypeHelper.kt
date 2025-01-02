@@ -1,10 +1,8 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import java.util.Calendar
 import java.util.Locale
@@ -169,8 +167,7 @@ fun ScheduleType.getNextPayDate(
         nextPayDate.time = date.time
     }
 
-    return Instant.fromEpochMilliseconds(nextPayDate.timeInMillis)
-        .toLocalDateTime(TimeZone.currentSystemDefault())
+    return LocalDateTime.fromEpochMilliseconds(nextPayDate.timeInMillis)
 }
 
 fun ScheduleType.getNextPayDate(
