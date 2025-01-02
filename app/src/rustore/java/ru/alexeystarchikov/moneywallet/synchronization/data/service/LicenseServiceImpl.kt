@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PaymentLogger
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
@@ -181,9 +182,7 @@ class LicenseServiceImpl(
 
         var license = loadLicense(context)
         // Re-checking when force or have license that is Valid but date expired
-        if (forceCheck || (preferenceAccessor.syncEnabledFlow.first() && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && Calendar.getInstance(
-                Locale.getDefault()
-            ).timeInMillis > license.expiresOn.time)))
+        if (forceCheck || (preferenceAccessor.syncEnabledFlow.first() && (lastCheck == null || lastCheck < threeDaysAgo || (license != null && license.isValid && currentLocalDateTime() > license.expiresOn)))
         ) {
             setCurrentStatus(LicenseCheckState.SigningIn)
             val state: AuthState = if (!authWrapper.initialize(context)) {
