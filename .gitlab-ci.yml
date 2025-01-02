@@ -53,6 +53,7 @@ before_script:
 
   # Not necessary, but just for surity
   - chmod +x ./gradlew
+  - echo 'APP_CENTER_SECRET="$APP_CENTER_SECRET"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
 
 # Basic android and gradle stuff
 # Check linting
