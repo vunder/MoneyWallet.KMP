@@ -233,7 +233,7 @@ class LicenseServiceImpl(
             try {
                 json.decodeFromString<LicenseStatusResponse?>(string)
             } catch (exception: Throwable) {
-                CrashesHelper.logError(exception, "loadLicense.decode")
+                CrashesHelper.logError(exception, "loadLicense.decode", mutableMapOf("string" to string))
                 null
             }
         else
