@@ -106,6 +106,7 @@ hms-appservice = { module = "com.huawei.hms:appservice", version.ref = "hms-apps
 hms-iap = { module = "com.huawei.hms:iap", version.ref = "hms-iap" }
 hms-location = { module = "com.huawei.hms:location", version.ref = "hms-location" }
 hms-maps = { module = "com.huawei.hms:maps", version.ref = "hms-maps" }
+hms-maps-basic = { module = "com.huawei.hms:maps-basic", version.ref = "hms-maps" }
 hms-scanplus = { module = "com.huawei.hms:scanplus", version.ref = "hms-scanplus" }
 jetbrains-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 jetbrains-serialization-core-jvm = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm", version.ref = "serialization" }

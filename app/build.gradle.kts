@@ -409,6 +409,7 @@ dependencies {
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
     huaweiImplementation(libs.hms.location)
     huaweiImplementation(libs.hms.maps)
+    huaweiImplementation(libs.hms.maps.basic)
     huaweiImplementation(libs.hms.iap)
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation(libs.hms.appservice)
