@@ -55,6 +55,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+import kotlin.math.absoluteValue
 import kotlin.math.min
 import kotlin.random.Random
 
@@ -219,7 +220,23 @@ class BackupWorker(
                             continue
                         }
                     } catch (e: Throwable) {
-                        inputStream.skip(-length.toLong())
+                        // Trying to get back to previous position in the stream
+                        val skipped = inputStream.skip(-length.toLong())
+                        val absSkipped = skipped.absoluteValue.toInt()
+                        val properties = hashMapOf(
+                            "Source" to "Send part exception",
+                            "position" to position.toString(),
+                            "length" to length.toString(),
+                            "fileLength" to fileLength.toString(),
+                            "skipped" to skipped.toString(),
+                            "absSkipped" to absSkipped.toString(),
+                            "sendErrorCount" to sendErrorCount.toString()
+                        )
+                        CrashesHelper.logError(e, properties)
+
+                        if (absSkipped != length && absSkipped > 0) {
+                            position += length - absSkipped
+                        }
                         ++sendErrorCount
                         return if (sendErrorCount >= 4) {
                             errorNotification(
@@ -227,10 +244,6 @@ class BackupWorker(
                                 e.message ?: e.toString()
                             )
                             wrapper.cancelUploadSession(uploadSession.url)
-                            if (e !is UnknownHostException && e !is ConnectException) {
-                                val properties = hashMapOf("Source" to "Send part io exception")
-                                CrashesHelper.logError(e, properties)
-                            }
                             file.delete()
                             finishWithError(wdb, work, "file-request", e)
                             Result.retry()
