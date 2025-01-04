@@ -134,7 +134,7 @@ fun AccountEditScreen(
         val balanceText by viewModel.balanceText.collectAsState()
         val currency by viewModel.currency.collectAsState()
         val interestRate by viewModel.interestRate.collectAsState()
-        val incomeTax by viewModel.interestRate.collectAsState()
+        val incomeTax by viewModel.incomeTax.collectAsState()
         val creditLimit by viewModel.creditLimit.collectAsState()
         val gracePeriod by viewModel.gracePeriod.collectAsState()
         val gracePeriodDay by viewModel.gracePeriodDay.collectAsState()

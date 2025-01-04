@@ -12,7 +12,9 @@ import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import java.math.BigDecimal
 import kotlin.math.abs
+import kotlin.math.absoluteValue
 import kotlin.math.pow
 import kotlin.uuid.ExperimentalUuidApi
 
@@ -56,6 +58,15 @@ class BankAccountDetailsUseCase(
             )
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2))
                 result.add("bank_account_interest" to currency.amountToText(interest))
+
+            val incomeTax = AccountHelper.getValue(account.additionalInfo, Account.INCOME_TAX, 0.0)
+            if (incomeTax.absoluteValue > 1e-6) {
+                result.add("interest_rate_tax" to "$incomeTax%")
+
+                val tax = interest * BigDecimal(incomeTax / 100.0)
+                if (tax.abs().toDouble() > 1e-6)
+                    result.add("bank_account_interest_tax" to currency.amountToText(tax))
+            }
 
             if (interestPayDay != null) {
                 result.add("interest_pay_day" to interestPayDay.toString())

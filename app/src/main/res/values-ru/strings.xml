@@ -618,6 +618,7 @@
     <string name="account_details_debit_card_overdraft">Овердрафт</string>
     <string name="account_details_debit_card_available_balance">Доступный баланс</string>
     <string name="account_details_bank_account_interest">Возможный процент на остаток</string>
+    <string name="account_details_bank_account_interest_tax">Налог</string>
     <string name="account_details_projection">Прогноз</string>
     <string name="account_details_projection_months">месяцев: %d</string>
     <string name="account_details_projection_years">лет: %d</string>
