@@ -6,6 +6,7 @@ import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mimetis.dotmim.sync.SyncResult
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -15,7 +16,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -85,7 +85,7 @@ class SynchronizationPreferencesViewModel(
             AuthProvider.Microsoft
         )
 
-    fun setAuthProvider(value: AuthProvider) = runBlocking {
+    fun setAuthProvider(value: AuthProvider) = viewModelScope.launch(Dispatchers.IO) {
         syncPreferenceAccessor.setAuthProvider(value)
     }
 
@@ -96,7 +96,7 @@ class SynchronizationPreferencesViewModel(
             false
         )
 
-    fun setSyncEnabled(value: Boolean) = runBlocking {
+    fun setSyncEnabled(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         syncPreferenceAccessor.setSyncEnabled(value)
     }
 
@@ -107,7 +107,7 @@ class SynchronizationPreferencesViewModel(
             false
         )
 
-    fun setAutoSyncEnabled(value: Boolean) = runBlocking {
+    fun setAutoSyncEnabled(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         syncPreferenceAccessor.setAutoSyncEnabled(value)
     }
 
@@ -118,7 +118,7 @@ class SynchronizationPreferencesViewModel(
             SyncPeriod.Hour
         )
 
-    fun setAutoSyncPeriod(value: SyncPeriod) = runBlocking {
+    fun setAutoSyncPeriod(value: SyncPeriod) = viewModelScope.launch(Dispatchers.IO) {
         syncPreferenceAccessor.setAutoSyncPeriod(value)
     }
 
@@ -129,7 +129,7 @@ class SynchronizationPreferencesViewModel(
             false
         )
 
-    fun setAutoSyncWifiOnly(value: Boolean) = runBlocking {
+    fun setAutoSyncWifiOnly(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         syncPreferenceAccessor.setAutoSyncWifiOnly(value)
     }
 
@@ -140,7 +140,7 @@ class SynchronizationPreferencesViewModel(
             true
         )
 
-    fun setShowResults(value: Boolean) = runBlocking {
+    fun setShowResults(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         syncPreferenceAccessor.setSyncShowResults(value)
     }
 
@@ -152,7 +152,7 @@ class SynchronizationPreferencesViewModel(
                 false
             )
 
-    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) = runBlocking {
+    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         syncPreferenceAccessor.setShowSyncNotificationsWithResultsOnly(value)
     }
 

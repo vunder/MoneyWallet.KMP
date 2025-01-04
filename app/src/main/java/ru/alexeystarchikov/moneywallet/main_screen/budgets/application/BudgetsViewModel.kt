@@ -4,12 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import kotlinx.datetime.atTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -125,7 +126,7 @@ class BudgetsViewModel(
         }
     }
 
-    fun applyOrder(order: List<Uuid>) = runBlocking {
+    fun applyOrder(order: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setBudgetsOrder(order)
     }
 

@@ -129,19 +129,19 @@ class ExportToDataViewModel(
 
     val dateFormat = exportPreferenceAccessor.exportDateFormatFlow
 
-    fun setDateFormat(value: String) = runBlocking {
+    fun setDateFormat(value: String) = viewModelScope.launch(Dispatchers.IO) {
         exportPreferenceAccessor.setExportDateFormat(value)
     }
 
     val decimalSeparator = exportPreferenceAccessor.exportDecimalSeparatorFlow
 
-    fun setDecimalSeparator(value: String) = runBlocking {
+    fun setDecimalSeparator(value: String) = viewModelScope.launch(Dispatchers.IO) {
         exportPreferenceAccessor.setExportDecimalSeparator(value)
     }
 
     val groupSeparator = exportPreferenceAccessor.exportGroupSeparatorFlow
 
-    fun setGroupSeparator(value: String) = runBlocking {
+    fun setGroupSeparator(value: String) = viewModelScope.launch(Dispatchers.IO) {
         exportPreferenceAccessor.setExportGroupSeparator(value)
     }
 

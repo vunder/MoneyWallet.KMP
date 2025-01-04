@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,7 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
@@ -85,7 +86,7 @@ class CategorySelectViewModel(
 
     fun setFilter(value: String) = _filterFlow.update { value }
 
-    fun setLastUsedCategoryId(value: Uuid) = runBlocking {
+    fun setLastUsedCategoryId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
 //        preferenceAccessor.setLastUsedTransferAccountId(null)
         preferenceAccessor.setLastUsedCategoryId(value)
     }
@@ -95,7 +96,7 @@ class CategorySelectViewModel(
     val lastUsedTransferAccountId = preferenceAccessor.lastUsedTransferAccountIdFlow.distinctUntilChanged()
         .onEach { Log.d("", "lastUsedTransferAccountIdFlow=$it") }
 
-    fun setLastUsedTransferAccountId(value: Uuid) = runBlocking {
+    fun setLastUsedTransferAccountId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
 //        preferenceAccessor.setLastUsedCategoryId(null)
         preferenceAccessor.setLastUsedTransferAccountId(value)
     }

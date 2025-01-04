@@ -9,7 +9,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -28,21 +27,21 @@ class ApplicationPreferencesViewModel(
     val theme = preferenceAccessor.themeFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, Theme.System)
 
-    fun setTheme(value: Theme) = runBlocking {
+    fun setTheme(value: Theme) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setTheme(value)
     }
 
     val useDynamicColor = preferenceAccessor.useDynamicColorFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setUseDynamicColor(value: Boolean) = runBlocking {
+    fun setUseDynamicColor(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setUseDynamicColor(value)
     }
 
     val language = preferenceAccessor.languageFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, "System")
 
-    fun setLanguage(value: String) = runBlocking {
+    fun setLanguage(value: String) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setLanguage(value)
     }
 
@@ -52,25 +51,25 @@ class ApplicationPreferencesViewModel(
     val yearlyValuesMonth = preferenceAccessor.yearlyDashboardValuesMonthFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, 0)
 
-    fun setYearlyValues(value: Boolean) = runBlocking {
+    fun setYearlyValues(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setYearlyDashboardValues(value)
     }
 
     val transactionOperations = preferenceAccessor.transactionOperationsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, TransactionOperations.DefaultSet)
 
-    fun setTransactionOperations(value: TransactionOperations) = runBlocking {
+    fun setTransactionOperations(value: TransactionOperations) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setTransactionOperations(value)
     }
 
-    fun setYearlyValuesMonth(value: Int) = runBlocking {
+    fun setYearlyValuesMonth(value: Int) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setYearlyDashboardValuesMonth(value)
     }
 
     val extendedPreferences = preferenceAccessor.extendedPreferencesFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    fun setExtendedPreferences(value: Boolean) = runBlocking {
+    fun setExtendedPreferences(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setExtendedPreferences(value)
     }
 

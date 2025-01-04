@@ -71,7 +71,7 @@ class DatabasePreferencesViewModel(
     val autoBackup = dbPreferenceAccessor.autoBackupFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    fun setAutoBackup(value: Boolean) = runBlocking {
+    fun setAutoBackup(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setAutoBackup(value)
     }
 
@@ -83,14 +83,14 @@ class DatabasePreferencesViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
-    fun setAuthProvider(value: AuthProvider) = runBlocking {
+    fun setAuthProvider(value: AuthProvider) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setAutoBackupAuthProvider(value)
     }
 
     val autoBackupPeriod = dbPreferenceAccessor.autoBackupPeriodFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, DaysEnum.`3days`)
 
-    fun setAutoBackupPeriod(value: DaysEnum) = runBlocking {
+    fun setAutoBackupPeriod(value: DaysEnum) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setAutoBackupPeriod(value)
     }
 
@@ -126,7 +126,7 @@ class DatabasePreferencesViewModel(
     val autoRunDatabaseCheck = dbPreferenceAccessor.autoRunDatabaseCheckFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setAutoRunDatabaseCheck(value: Boolean) = runBlocking {
+    fun setAutoRunDatabaseCheck(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
@@ -187,13 +187,13 @@ class DatabasePreferencesViewModel(
 
     fun shrinkDatabase() = database.openHelper.writableDatabase.execSQL("VACUUM;")
 
-    fun setResetSettings(value: String?) = runBlocking {
+    fun setResetSettings(value: String?) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setResetDatabaseSettings(value)
     }
 
     val resetSettings = dbPreferenceAccessor.resetDatabaseSettingsFlow
 
-    fun resetDatabase(helper: DatabaseResetHelper, context: Context) = runBlocking {
+    fun resetDatabase(helper: DatabaseResetHelper, context: Context) = viewModelScope.launch(Dispatchers.IO) {
         syncPreferenceAccessor.setSyncEnabled(false)
         syncPreferenceAccessor.setSyncEnabled(false)
 

@@ -2,9 +2,10 @@ package ru.alexeystarchikov.moneywallet.preferences.analytics.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 
 class AnalyticsPreferencesViewModel(
@@ -13,14 +14,14 @@ class AnalyticsPreferencesViewModel(
     val crashReports = preferenceAccessor.crashReportsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setCrashReports(value: Boolean) = runBlocking {
+    fun setCrashReports(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setCrashReports(value)
     }
 
     val sendAnalytics = preferenceAccessor.sendAnalyticsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setSendAnalytics(value: Boolean) = runBlocking {
+    fun setSendAnalytics(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setSendAnalytics(value)
     }
 }

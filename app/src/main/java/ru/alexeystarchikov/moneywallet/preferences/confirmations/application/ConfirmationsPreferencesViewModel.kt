@@ -2,10 +2,10 @@ package ru.alexeystarchikov.moneywallet.preferences.confirmations.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 
 class ConfirmationsPreferencesViewModel(
@@ -18,7 +18,7 @@ class ConfirmationsPreferencesViewModel(
             true
         )
 
-    fun setExitConfirmation(value: Boolean) = runBlocking {
+    fun setExitConfirmation(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setExitConfirmation(value)
     }
 
@@ -29,7 +29,7 @@ class ConfirmationsPreferencesViewModel(
             true
         )
 
-    fun setScheduledTransactionExecution(value: Boolean) = runBlocking {
+    fun setScheduledTransactionExecution(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setScheduledTransactionExecution(value)
     }
 
@@ -40,7 +40,7 @@ class ConfirmationsPreferencesViewModel(
             true
         )
 
-    fun setConfirmChangesCancellation(value: Boolean) = runBlocking {
+    fun setConfirmChangesCancellation(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setConfirmChangesCancellation(value)
     }
 }

@@ -2,11 +2,11 @@ package ru.alexeystarchikov.moneywallet.preferences.security.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 
 class SecurityPreferencesViewModel(
@@ -16,7 +16,7 @@ class SecurityPreferencesViewModel(
         get() = preferenceAccessor.passwordProtectionFlow
             .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    fun setPasswordProtection(value: Boolean) = runBlocking {
+    fun setPasswordProtection(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setPasswordProtection(value)
     }
 
@@ -24,7 +24,7 @@ class SecurityPreferencesViewModel(
         get() = preferenceAccessor.useBiometricFlow
             .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    fun setUseBiometric(value: Boolean) = runBlocking {
+    fun setUseBiometric(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setUseBiometric(value)
     }
 
@@ -32,11 +32,11 @@ class SecurityPreferencesViewModel(
         get() = preferenceAccessor.lockInBackgroundFlow
             .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setLockInBackground(value: Boolean) = runBlocking {
+    fun setLockInBackground(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setLockInBackground(value)
     }
 
-    fun setPin(value: String) = runBlocking {
+    fun setPin(value: String) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setPasswordPin(value)
     }
 

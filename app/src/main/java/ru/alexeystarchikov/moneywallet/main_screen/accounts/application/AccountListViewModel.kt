@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -14,7 +15,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -81,19 +81,19 @@ class AccountListViewModel(
         .map { !it }
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    fun setAccountId(value: Uuid) = runBlocking {
+    fun setAccountId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
         appPreferenceAccessor.setLastUsedAccountId(value)
     }
 
-    fun setViewGroups(value: Boolean) = runBlocking {
+    fun setViewGroups(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         appPreferenceAccessor.setShowAccountGroups(value)
     }
 
-    fun setAccountsOrder(value: List<Uuid>) = runBlocking {
+    fun setAccountsOrder(value: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {
         appPreferenceAccessor.setAccountsOrder(value)
     }
 
-    fun setShowClosedAccounts(value: Boolean) = runBlocking {
+    fun setShowClosedAccounts(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         appPreferenceAccessor.setShowClosedAccounts(value)
     }
 
