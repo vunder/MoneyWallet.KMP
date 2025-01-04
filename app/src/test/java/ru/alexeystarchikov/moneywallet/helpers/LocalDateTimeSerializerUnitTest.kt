@@ -2,19 +2,21 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 
 class LocalDateTimeSerializerUnitTest {
 
-    @Test
-    fun `should parse legacy value`() {
+    @ParameterizedTest
+    @ValueSource(strings = ["2023-06-18T19:30:52.0000000Z", "2024-02-12T21:38:22.7980000Z"])
+    fun `should parse value`(dateString: String) {
         Assertions.assertDoesNotThrow {
             Json.decodeFromString<LicenseStatusResponse?>(
                 """
 {
   "id": "0febaee1-b2a6-4f21-8f19-4ee155d1dc34",
-  "expiresOn": "2024-02-12T21:38:22.7980000Z",
+  "expiresOn": "$dateString",
   "userId": "user1",
   "isActive": true,
   "purchaseStore": "Developer",

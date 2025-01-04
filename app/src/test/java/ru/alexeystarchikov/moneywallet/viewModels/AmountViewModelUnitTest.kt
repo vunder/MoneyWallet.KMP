@@ -37,7 +37,7 @@ class AmountViewModelUnitTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @BeforeEach
-    fun setup() = runBlocking {
+    fun setup() {
         Dispatchers.setMain(testDispatcher)
 
         currency = Currency(digits = 2)
