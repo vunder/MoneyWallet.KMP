@@ -196,9 +196,9 @@ class ReportDetailsViewModel(
                             .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
                                 if (groupTransactions
                                     && after != null
-                                    && before?.date?.value?.dayOfMonth != after.date.value.dayOfMonth
+                                    && before?.date?.value?.date != after.date.value.date
                                 )
-                                    TransactionUiModel.SeparatorUiModel(after.date.value.dayOfMonth.toString())
+                                    TransactionUiModel.SeparatorUiModel(after.date.value.date.toString())
                                 else
                                     null
                             }
