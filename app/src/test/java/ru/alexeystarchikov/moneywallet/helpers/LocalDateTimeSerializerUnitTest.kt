@@ -7,9 +7,8 @@ import org.junit.jupiter.params.provider.ValueSource
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 
 class LocalDateTimeSerializerUnitTest {
-
     @ParameterizedTest
-    @ValueSource(strings = ["2023-06-18T19:30:52.0000000Z", "2024-02-12T21:38:22.7980000Z"])
+    @ValueSource(strings = ["2023-06-18T19:30:52.0000000Z", "2024-02-12T21:38:22.7980000Z", "2025-12-31T23:00:00.0000000+00:00"])
     fun `should parse value`(dateString: String) {
         Assertions.assertDoesNotThrow {
             Json.decodeFromString<LicenseStatusResponse?>(

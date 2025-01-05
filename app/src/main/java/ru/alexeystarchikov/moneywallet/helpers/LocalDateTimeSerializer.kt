@@ -11,15 +11,15 @@ import java.text.SimpleDateFormat
 import java.util.TimeZone
 
 object LocalDateTimeSerializer : KSerializer<LocalDateTime> {
-    private val oldDateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSZZZZZ"
+//    private val oldDateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSZZZZZ"
     private val dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSX"
 
     private val gmtTimeZone = TimeZone.getTimeZone("GMT")
 
     @SuppressLint("SimpleDateFormat")
     private val simpleDateFormat = SimpleDateFormat(dateFormat).apply { timeZone = gmtTimeZone }
-    @SuppressLint("SimpleDateFormat")
-    private val oldSimpleDateFormat = SimpleDateFormat(oldDateFormat).apply { timeZone = gmtTimeZone }
+//    @SuppressLint("SimpleDateFormat")
+//    private val oldSimpleDateFormat = SimpleDateFormat(oldDateFormat).apply { timeZone = gmtTimeZone }
 
     override val descriptor = PrimitiveSerialDescriptor(
         "kotlinx.datetime.LocalDateTime-ru.alexeystarchikov.moneywallet.helpers",
@@ -28,12 +28,8 @@ object LocalDateTimeSerializer : KSerializer<LocalDateTime> {
 
     override fun deserialize(decoder: Decoder): LocalDateTime {
         val value = decoder.decodeString()
-        val zIndex = value.indexOf('Z')
 
-        if (zIndex == value.length - 1)
-            return simpleDateFormat.parse(value)!!.toLocalDateTime()
-
-        return oldSimpleDateFormat.parse(value)!!.toLocalDateTime()
+        return simpleDateFormat.parse(value)!!.toLocalDateTime()
     }
 
     override fun serialize(encoder: Encoder, value: LocalDateTime) {
