@@ -2,13 +2,11 @@ package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
 import androidx.datastore.core.DataMigration
-import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStoreFile
-import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -23,13 +21,6 @@ class AnalyticsPreferenceAccessorImpl(
 ) : AnalyticsPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
         migrations = listOf(
-            SharedPreferencesMigration(
-                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
-                keysToMigrate = setOf(
-                    CRASH_REPORTS_ENABLED.name,
-                    ANALYTICS_ENABLED.name
-                )
-            ),
             object : DataMigration<Preferences> {
                 private val key = booleanPreferencesKey("crash_reports_auto_send")
 

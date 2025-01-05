@@ -8,7 +8,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
-import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -29,31 +28,6 @@ import kotlin.uuid.ExperimentalUuidApi
 @OptIn(ExperimentalUuidApi::class)
 class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
-        migrations = listOf(
-            SharedPreferencesMigration(
-                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
-                keysToMigrate = setOf(
-                    PRESERVE_DECIMALS.name,
-                    SHOW_TRANSACTION_TIME.name,
-                    TRANSACTION_DATE_FORMAT.name,
-                    TRANSACTION_AUTO_FILL.name,
-                    AUTO_FILLING_FIELDS.name,
-                    TRANSACTION_AUTO_CORRECT_AMOUNT.name,
-                    USE_LOCATION_BY_DEFAULT.name,
-                    ACTIVATE_RECEIVER_SEARCH.name,
-                    ACTIVATE_CATEGORY_SEARCH.name,
-                    ACTIVATE_PROJECT_SEARCH.name,
-                    USE_CONTACTS.name,
-                    AUTO_GENERATE_TRANSACTION_NUMBER.name,
-                    GROUP_TRANSACTIONS.name,
-                    TRANSACTION_TEMPLATE_FIELDS.name,
-
-                    FILL_SPLIT_FROM_RECEIPT.name,
-                    FNS_LK_LOGIN.name,
-                    FNS_LK_PASSWORD.name
-                )
-            )
-        ),
         produceFile = { context.preferencesDataStoreFile(TRANSACTION_PREFS_NAME) }
     )
 

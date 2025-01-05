@@ -1,12 +1,10 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
-import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -20,17 +18,6 @@ class DataExportPreferenceAccessorImpl(
     context: Context
 ) : DataExportPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
-        migrations = listOf(
-            SharedPreferencesMigration(
-                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
-                keysToMigrate = setOf(
-                    EXPORT_DECIMAL_SEPARATOR.name,
-                    EXPORT_GROUP_SEPARATOR.name,
-                    EXPORT_DATE_FORMAT.name,
-                    EXPORT_FIELDS_ORDER.name
-                )
-            ),
-        ),
         produceFile = { context.preferencesDataStoreFile(PREFS_NAME) }
     )
 

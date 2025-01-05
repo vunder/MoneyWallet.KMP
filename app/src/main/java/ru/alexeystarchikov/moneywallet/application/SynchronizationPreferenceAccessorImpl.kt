@@ -1,14 +1,12 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
-import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -19,20 +17,6 @@ class SynchronizationPreferenceAccessorImpl(
     context: Context
 ) : SynchronizationPreferenceAccessor {
     private val preferences = PreferenceDataStoreFactory.create(
-        migrations = listOf(
-            SharedPreferencesMigration(
-                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
-                keysToMigrate = setOf(
-                    SYNC_ENABLED.name,
-                    AUTH_PROVIDER.name,
-                    AUTO_SYNC.name,
-                    AUTO_SYNC_PERIOD.name,
-                    AUTO_SYNC_WIFI_ONLY.name,
-                    SYNC_SHOW_RESULTS.name,
-                    SYNC_SHOW_WITH_RESULTS_ONLY.name
-                )
-            )
-        ),
         produceFile = { context.preferencesDataStoreFile(SYNC_PREFS_NAME) }
     )
 
