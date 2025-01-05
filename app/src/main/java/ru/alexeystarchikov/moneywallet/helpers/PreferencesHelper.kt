@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.core.content.edit
-import androidx.preference.PreferenceManager
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +29,6 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 object PreferencesHelper {
-    private const val PREFS_VERSION = "prefs_version"
     const val PRO_VERSION = "pro_version"
     const val PRO_VERSION_HMS = "pro_version_hms"
 
@@ -69,9 +67,6 @@ object PreferencesHelper {
         }
         activity.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
             .edit { clear() }
-        val preferences = PreferenceManager.getDefaultSharedPreferences(activity)
-        val editor = preferences.edit()
-//        editor.clear()
         for ((_, name, value) in options) {
             when (name.lowercase(Locale.getDefault())) {
                 "customreports" -> restoreCustomReports(activity, value!!, options, database)
@@ -82,11 +77,8 @@ object PreferencesHelper {
                     options,
                     database
                 )
-
-                PREFS_VERSION -> editor.putInt(PREFS_VERSION, value!!.toInt())
             }
         }
-        editor.apply()
         CoroutineScope(Dispatchers.IO).launch {
             for (p in preferencesToRestore) {
                 try {

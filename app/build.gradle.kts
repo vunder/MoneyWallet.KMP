@@ -323,7 +323,6 @@ dependencies {
     //AndroidX
     implementation(libs.core.ktx)
     implementation(libs.datastore.preferences)
-    implementation(libs.preference.ktx)
     implementation(libs.exifinterface)
     implementation(libs.work.runtime.ktx)
     implementation(libs.biometric)
