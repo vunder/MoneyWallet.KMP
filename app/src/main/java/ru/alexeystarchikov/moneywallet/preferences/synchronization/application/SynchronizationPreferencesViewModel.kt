@@ -152,9 +152,10 @@ class SynchronizationPreferencesViewModel(
                 false
             )
 
-    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
-        syncPreferenceAccessor.setShowSyncNotificationsWithResultsOnly(value)
-    }
+    fun setShowSyncNotificationsWithResultsOnly(value: Boolean) =
+        viewModelScope.launch(Dispatchers.IO) {
+            syncPreferenceAccessor.setShowSyncNotificationsWithResultsOnly(value)
+        }
 
     val extendedPreferences = appPreferenceAccessor.extendedPreferencesFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
@@ -246,6 +247,13 @@ class SynchronizationPreferencesViewModel(
             // Update license
             refreshLicenseStatus(context)
         }
+    }
+
+    suspend fun showShowDataProcessingDialog(): Boolean =
+        syncPreferenceAccessor.everShowedDataProcessing.first()
+
+    fun triggerEverShowerDataProcessing() = viewModelScope.launch(Dispatchers.IO) {
+        syncPreferenceAccessor.setEverShowedDataProcessing(true)
     }
 
     init {

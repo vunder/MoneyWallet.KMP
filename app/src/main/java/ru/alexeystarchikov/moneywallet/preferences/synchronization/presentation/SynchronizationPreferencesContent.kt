@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
 import android.app.Activity
-import android.content.Context
-import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,14 +31,12 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
-import java.util.Date
 
 @Composable
 fun SynchronizationPreferencesContent(
     modifier: Modifier = Modifier,
     viewModel: SynchronizationPreferencesViewModel,
-    onLogScreen: () -> Unit,
-    onGoBack: () -> Unit
+    onLogScreen: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     val localContext = LocalContext.current
@@ -52,27 +47,6 @@ fun SynchronizationPreferencesContent(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            AlertDialog(
-                properties = DialogProperties(dismissOnClickOutside = false),
-                onDismissRequest = onGoBack,
-                title = { Text(text = stringResource(id = R.string.prefs_sync_min_sdk_title)) },
-                text = {
-                    Text(
-                        text = stringResource(
-                            id = R.string.prefs_sync_min_sdk_message,
-                            Build.VERSION.RELEASE
-                        )
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = onGoBack) {
-                        Text(text = stringResource(id = R.string.dialog_ok))
-                    }
-                }
-            )
-            return
-        }
         val signedIn by viewModel.signedInFlow.collectAsState(initial = false)
         LaunchedEffect(signedIn) {
             if (!signedIn)
@@ -162,9 +136,9 @@ fun SynchronizationPreferencesContent(
                 val newValue = !viewModel.syncEnabled.value
                 viewModel.setSyncEnabled(newValue)
                 if (newValue) {
-                    val prefs = localContext.getSharedPreferences("sync_data", Context.MODE_PRIVATE)
-                    if (prefs.getLong("ever_asked", 0L) == 0L) {
-                        showDataUsage = true
+                    CoroutineScope(Dispatchers.IO).launch {
+                        if (viewModel.showShowDataProcessingDialog())
+                            showDataUsage = true
                     }
                 }
             }
@@ -178,11 +152,8 @@ fun SynchronizationPreferencesContent(
                         }
                     },
                     onDismissRequest = {
-                        localContext.getSharedPreferences("sync_data", Context.MODE_PRIVATE)
-                            .edit()
-                            .putLong("ever_asked", Date().time)
-                            .apply()
                         showDataUsage = false
+                        viewModel.triggerEverShowerDataProcessing()
                     }
                 )
             }

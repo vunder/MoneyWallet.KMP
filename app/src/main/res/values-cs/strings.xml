@@ -351,8 +351,6 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_sync_button">Synchronize</string>
     <string name="prefs_sync_button_description">Run database sync right now</string>
     <string name="prefs_sync_button_progress">Sync is in progress…</string>
-    <string name="prefs_sync_min_sdk_title">Incompatible Android version</string>
-    <string name="prefs_sync_min_sdk_message">Database Synchronization feature requires Android 7.0 or newer.\nYour device has Android %1$s</string>
     <string name="prefs_sync_notifications_settings">Synchronization notifications</string>
     <string name="prefs_sync_notifications_show_results">Show synchronization results</string>
     <string name="prefs_sync_notifications_show_results_summary">Show synchronization results within the notification</string>

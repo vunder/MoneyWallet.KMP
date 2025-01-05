@@ -20,6 +20,15 @@ class SynchronizationPreferenceAccessorImpl(
         produceFile = { context.preferencesDataStoreFile(SYNC_PREFS_NAME) }
     )
 
+    override suspend fun setEverShowedDataProcessing(value: Boolean) {
+        preferences.edit { it[EVER_SHOWED] = value }
+    }
+
+    override val everShowedDataProcessing: Flow<Boolean> = preferences.data
+        .map {
+            it[EVER_SHOWED] ?: false
+        }
+
     override suspend fun setAuthProvider(value: AuthProvider) {
         preferences.edit { it[AUTH_PROVIDER] = value.name }
     }
@@ -84,6 +93,7 @@ class SynchronizationPreferenceAccessorImpl(
         .map { it[SYNC_SHOW_WITH_RESULTS_ONLY] ?: false }
 
     private companion object {
+        val EVER_SHOWED = booleanPreferencesKey("ever_showed")
         val AUTH_PROVIDER = stringPreferencesKey("auth_provider")
         val SYNC_ENABLED = booleanPreferencesKey("sync_enabled")
         val AUTO_SYNC = booleanPreferencesKey("auto_sync")
