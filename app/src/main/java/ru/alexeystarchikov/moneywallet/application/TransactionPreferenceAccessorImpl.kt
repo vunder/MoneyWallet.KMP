@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -45,17 +44,6 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         "TagsEdit"
     )
     private val _fieldsOrderPreferences = PreferenceDataStoreFactory.create(
-        migrations = listOf(
-            SharedPreferencesMigration(
-                produceSharedPreferences = {
-                    context.getSharedPreferences(
-                        "TransactionFieldsOrder",
-                        Context.MODE_PRIVATE
-                    )
-                },
-                keysToMigrate = allFields.toSet()
-            )
-        ),
         produceFile = { context.preferencesDataStoreFile(FIELDS_ORDER_PREFS_NAME) }
     )
 
