@@ -62,6 +62,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
+import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppAnalyticsDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
@@ -70,7 +71,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import sh.measure.android.Measure
-import java.util.Date
 
 val LocalSubscriptionHelper =
     staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
@@ -240,34 +240,6 @@ class MainActivity : ComposableActivityBase() {
 //        })
         if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
             startScanQrCode(this)
-        } else {
-            val prefs = getSharedPreferences("analytics_data", MODE_PRIVATE)
-            if (prefs.getLong("ever_asked", 0L) == 0L) {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.prefs_app_analytics)
-                    .setMessage(R.string.prefs_app_analytics_collect_warning)
-                    .setPositiveButton(R.string.prefs_app_analytics_collect) { _, _ ->
-                        CoroutineScope(Dispatchers.IO).launch {
-                            analyticsPreferenceAccessor.setSendAnalytics(true)
-                            analyticsPreferenceAccessor.setCrashReports(true)
-                            appTracerConfigurator.init(
-                                context = this@MainActivity,
-                                analyticReports = true,
-                                crashReports = true
-                            )
-                            prefs.edit().putLong("ever_asked", Date().time).apply()
-                        }
-                    }
-                    .setNegativeButton(R.string.prefs_app_analytics_ignore) { _, _ ->
-                        CoroutineScope(Dispatchers.IO).launch {
-                            analyticsPreferenceAccessor.setSendAnalytics(false)
-                            analyticsPreferenceAccessor.setCrashReports(false)
-                            appTracerConfigurator.stop()
-                            prefs.edit().putLong("ever_asked", Date().time).apply()
-                        }
-                    }
-                    .show()
-            }
         }
 
         addOnNewIntentListener { intent ->
@@ -327,6 +299,16 @@ class MainActivity : ComposableActivityBase() {
 //            }
 //        }
 
+        val showAnalyticsDialog = remember { mutableStateOf(false) }
+        AppAnalyticsDialogWrapper(showAnalyticsDialog)
+        LaunchedEffect(Unit) {
+            analyticsPreferenceAccessor.everAskedForTracking
+                .collect {
+                    if (!it && !showAnalyticsDialog.value)
+                        showAnalyticsDialog.value = true
+                }
+        }
+
         val showAppRateDialog = remember { mutableStateOf(false) }
         AppRateDialogWrapper(showAppRateDialog)
         LaunchedEffect(Unit) {
@@ -363,6 +345,36 @@ class MainActivity : ComposableActivityBase() {
                 // Going "back" when opening from the main icon and the app is already in the background
                 LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher?.onBackPressed()
             }
+        }
+    }
+
+    @Composable
+    private fun AppAnalyticsDialogWrapper(state: MutableState<Boolean>) {
+        if (state.value) {
+            AppAnalyticsDialog(
+                onAgree = {
+                    state.value = false
+                    CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setSendAnalytics(true)
+                        analyticsPreferenceAccessor.setCrashReports(true)
+                        analyticsPreferenceAccessor.setEverAskedForTracking(true)
+                        appTracerConfigurator.init(
+                            context = this@MainActivity,
+                            analyticReports = true,
+                            crashReports = true
+                        )
+                    }
+                },
+                onDisagree = {
+                    state.value = false
+                    CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setSendAnalytics(false)
+                        analyticsPreferenceAccessor.setCrashReports(false)
+                        analyticsPreferenceAccessor.setEverAskedForTracking(true)
+                        appTracerConfigurator.stop()
+                    }
+                }
+            )
         }
     }
 

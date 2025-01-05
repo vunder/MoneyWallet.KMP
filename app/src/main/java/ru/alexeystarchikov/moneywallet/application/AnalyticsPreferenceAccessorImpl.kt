@@ -62,6 +62,15 @@ class AnalyticsPreferenceAccessorImpl(
         }
     }
 
+    override suspend fun setEverAskedForTracking(value: Boolean) {
+        _preferences.edit {
+            it[EVER_ASKED] = value
+        }
+    }
+
+    override val everAskedForTracking: Flow<Boolean> = _preferences.data
+        .map { it[EVER_ASKED] ?: false }
+
     override suspend fun setCrashReports(value: Boolean) {
         _preferences.edit {
             it[CRASH_REPORTS_ENABLED] = value
@@ -83,6 +92,7 @@ class AnalyticsPreferenceAccessorImpl(
         .map { it[ANALYTICS_ENABLED] ?: true }
 
     private companion object {
+        val EVER_ASKED = booleanPreferencesKey("ever_asked")
         val CRASH_REPORTS_ENABLED = booleanPreferencesKey("crash_reports_enabled")
         val ANALYTICS_ENABLED = booleanPreferencesKey("analytics_enabled")
 
