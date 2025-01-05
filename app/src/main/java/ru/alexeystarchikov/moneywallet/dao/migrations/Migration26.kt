@@ -1,13 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
 import androidx.sqlite.db.SupportSQLiteDatabase
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.format
-import kotlinx.datetime.format.char
-import kotlinx.datetime.toLocalDateTime
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 /**
  * Update Account.AdditionalInfo date values so they can parsed without errors
@@ -53,7 +46,7 @@ object Migration26 {
         }
 
         override fun doUpdateVersion(database: SupportSQLiteDatabase) {
-            database.updateDb(3, 13, 25)
+            database.updateDb(3, 14, 26)
         }
     }
 }
