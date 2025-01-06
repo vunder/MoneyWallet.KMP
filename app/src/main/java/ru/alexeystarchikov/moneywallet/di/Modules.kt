@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupVie
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
 import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
@@ -59,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImp
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
@@ -145,6 +147,7 @@ val internalInfrastructureModule = module {
     singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
     singleOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::TimeServiceImpl).bind<TimeService>()
+    singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
     singleOf(::AnalyticsPreferenceAccessorImpl)
         .bind<AnalyticsPreferenceAccessor>()
         .bind<PreferenceBackupRestore>()
