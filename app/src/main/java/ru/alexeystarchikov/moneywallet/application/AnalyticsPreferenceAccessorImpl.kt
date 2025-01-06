@@ -13,11 +13,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 
 class AnalyticsPreferenceAccessorImpl(
-    context: Context
+    private val context: Context,
+    private val appTracerConfigurator: AppTracerConfigurator
 ) : AnalyticsPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
         migrations = listOf(
@@ -72,7 +74,7 @@ class AnalyticsPreferenceAccessorImpl(
     override suspend fun setCrashReports(value: Boolean) {
         _preferences.edit {
             it[CRASH_REPORTS_ENABLED] = value
-//            appTracerConfigurator.setCrashReportEnabled(value)
+            appTracerConfigurator.setCrashReportEnabled(value)
         }
     }
 
@@ -82,7 +84,7 @@ class AnalyticsPreferenceAccessorImpl(
     override suspend fun setSendAnalytics(value: Boolean) {
         _preferences.edit {
             it[ANALYTICS_ENABLED] = value
-//            appTracerConfigurator.setAnalyticsEnabled(value)
+            appTracerConfigurator.setAnalyticsEnabled(value, context)
         }
     }
 

@@ -35,23 +35,6 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
     val sendAnalytics = viewModel.sendAnalytics.collectAsState()
 
     Column(modifier = modifier.fillMaxSize()) {
-        val snackbarHostState = LocalSnackbarHostState.current
-        val coroutineScope = rememberCoroutineScope()
-        val context = LocalContext.current
-        val activity = LocalContext.current as? Activity
-
-        val prefsChangedAction = {
-            coroutineScope.launch {
-                snackbarHostState.currentSnackbarData?.dismiss()
-                val result = snackbarHostState.showSnackbar(
-                    message = context.getString(R.string.prefs_app_analytics_restart_app_message),
-                    actionLabel = context.getString(R.string.prefs_app_analytics_close_app)
-                )
-                if (result == SnackbarResult.ActionPerformed)
-                    activity?.finish()
-            }
-        }
-
         SettingsGroup(
             name = stringResource(id = R.string.prefs_app_analytics_crashes),
             icon = { Icon(Icons.Default.BugReport, null) }
@@ -60,7 +43,6 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
                 value = crashReports,
                 onChange = {
                     viewModel.setCrashReports(it)
-                    prefsChangedAction.invoke()
                 }
             )
         }
@@ -76,7 +58,6 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
                 enabled = crashReports,
                 onChange = {
                     viewModel.setSendAnalytics(it)
-                    prefsChangedAction.invoke()
                 }
             )
         }
