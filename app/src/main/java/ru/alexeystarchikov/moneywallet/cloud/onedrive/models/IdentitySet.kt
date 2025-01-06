@@ -6,17 +6,17 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class IdentitySet(
     @SerialName("application")
-    var application: Identity? = null,
+    val application: Identity? = null,
 
     /**
      * The Device.
      */
     @SerialName("device")
-    var device: Identity? = null,
+    val device: Identity? = null,
 
     /**
      * The User.
      */
     @SerialName("user")
-    var user: Identity
+    val user: Identity? = null
 )

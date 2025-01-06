@@ -10,7 +10,6 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
-import io.ktor.http.appendPathSegments
 import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
@@ -34,7 +33,7 @@ class OneDriveApiWrapper(
         val drive = client.get(HttpRoutes.DRIVE) {
             headers.append(HttpHeaders.Authorization, authHeader)
         }.body<Drive>()
-        return QuotaInfo(drive.quota.total, drive.quota.used)
+        return QuotaInfo(drive.quota?.total ?: 0, drive.quota?.used ?: 0)
     }
 
     override suspend fun createFolder(path: String) {
