@@ -40,6 +40,7 @@ import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
@@ -91,6 +92,7 @@ class MainActivity : ComposableActivityBase() {
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
+    private val appTracerConfigurator: AppTracerConfigurator by inject()
     private var passwordProtection = false
     private var lockInBackground = false
     private var sendAnalyticsData = false
@@ -248,6 +250,11 @@ class MainActivity : ComposableActivityBase() {
                         CoroutineScope(Dispatchers.IO).launch {
                             analyticsPreferenceAccessor.setSendAnalytics(true)
                             analyticsPreferenceAccessor.setCrashReports(true)
+                            appTracerConfigurator.init(
+                                context = this@MainActivity,
+                                analyticReports = true,
+                                crashReports = true
+                            )
                             prefs.edit().putLong("ever_asked", Date().time).apply()
                         }
                     }
@@ -255,6 +262,7 @@ class MainActivity : ComposableActivityBase() {
                         CoroutineScope(Dispatchers.IO).launch {
                             analyticsPreferenceAccessor.setSendAnalytics(false)
                             analyticsPreferenceAccessor.setCrashReports(false)
+                            appTracerConfigurator.stop()
                             prefs.edit().putLong("ever_asked", Date().time).apply()
                         }
                     }

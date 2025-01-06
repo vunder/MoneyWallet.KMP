@@ -50,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.di.transactionProcessingModule
 import ru.alexeystarchikov.moneywallet.di.viewModelScopedModule
 import ru.alexeystarchikov.moneywallet.di.viewModelsModule
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -103,6 +104,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
 
     private val dashboardTotalsStorage: DashboardTotalsStorage by inject()
+    private val appTracerConfigurator: AppTracerConfigurator by inject()
 
     private var autoSyncWifiOnly = false
 
@@ -155,26 +157,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
         runBlocking {
             val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
             val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
-            if (crashReports) {
-                Measure.init(
-                    this@App, MeasureConfig(
-                        enableLogging = false,
-                        trackScreenshotOnCrash = true,
-                        screenshotMaskLevel = if (BuildConfig.DEBUG) {
-                            ScreenshotMaskLevel.SensitiveFieldsOnly
-                        } else {
-                            ScreenshotMaskLevel.AllTextAndMedia
-                        },
-                        trackHttpHeaders = true,
-                        trackHttpBody = true,
-                        trackActivityIntentData = true,
-                        //            httpUrlBlocklist = listOf("http://localhost:8080"),
-                        //            httpUrlAllowlist = listOf("http://example.com"),
-                        //            httpHeadersBlocklist = listOf("X-USER-EMAIL"),
-                        sessionSamplingRate = if (analyticReports) 1f else 0f,
-                    )
-                )
-            }
+            appTracerConfigurator.init(this@App, crashReports, analyticReports)
         }
 
         StoreHelper.configure(this)

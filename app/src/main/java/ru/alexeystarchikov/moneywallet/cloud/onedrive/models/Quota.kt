@@ -6,29 +6,29 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Quota(
     @SerialName("deleted")
-    var deleted: Long,
+    val deleted: Long,
 
     /**
      * The Remaining.
      */
     @SerialName("remaining")
-    var remaining: Long,
+    val remaining: Long,
 
     /**
      * The State.
      */
     @SerialName("state")
-    var state: String,
+    val state: String,
 
     /**
      * The Total.
      */
     @SerialName("total")
-    var total: Long,
+    val total: Long,
 
     /**
      * The Used.
      */
     @SerialName("used")
-    var used: Long
+    val used: Long
 )

@@ -8,6 +8,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
 import io.ktor.http.content.OutgoingContent
 import sh.measure.android.Measure
+import sh.measure.android.attributes.StringAttr
 
 object CrashesHelper {
     fun d(source: String, message: String, props: Map<String, String>? = null) {
@@ -48,6 +49,10 @@ object CrashesHelper {
         Log.e("CrashesHelper", "Logging response", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
         Measure.trackHandledException(throwable)
+        Measure.trackEvent(
+            "exception_details",
+            properties.filter { it.value.isNotBlank() }.mapValues { StringAttr(it.value) }
+        )
     }
 
     @JvmStatic
@@ -87,6 +92,10 @@ object CrashesHelper {
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
         Measure.trackHandledException(throwable)
+        Measure.trackEvent(
+            "exception_details",
+            properties.filter { it.value.isNotBlank() }.mapValues { StringAttr(it.value) }
+        )
     }
 
     private suspend fun logResponse(
