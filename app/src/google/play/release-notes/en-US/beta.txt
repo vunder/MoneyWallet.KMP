@@ -1,4 +1,1 @@
-Fixed backup to OneDrive
-Fixed system paddings on Android 15 and higher
-Updated crash report engine
 Improved app stability in some cases
