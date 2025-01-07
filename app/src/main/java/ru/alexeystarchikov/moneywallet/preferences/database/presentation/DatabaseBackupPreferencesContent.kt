@@ -106,18 +106,25 @@ fun DatabaseBackupPreferencesContent() {
         val signedIn = viewModel.signedIn.collectAsState()
         val activity = LocalContext.current as Activity
 
+        LaunchedEffect(Unit) {
+            coroutineScope.launch {
+                if (!viewModel.initCloudStorage(activity, false))
+                    viewModel.initCloudStorage(activity, true)
+            }
+        }
+
         BackupProviderComponent(
             value = authProvider,
-            onChange = viewModel::setAuthProvider,
+            onChange = {
+                viewModel.setAuthProvider(it)
+                coroutineScope.launch {
+                    viewModel.initCloudStorage(activity, true)
+                }
+            },
             signInState = signedIn,
             onSignOut = {
                 CoroutineScope(Dispatchers.IO).launch {
                     viewModel.cloudSignOut()
-                }
-            },
-            onNeedToSignIn = {
-                coroutineScope.launch {
-                    viewModel.initCloudStorage(activity, false)
                 }
             }
         )
@@ -250,8 +257,7 @@ fun BackupProviderComponent(
     value: State<AuthProvider>,
     onChange: (AuthProvider) -> Unit,
     signInState: State<AuthState?>,
-    onSignOut: () -> Unit,
-    onNeedToSignIn: () -> Unit
+    onSignOut: () -> Unit
 ) {
     val providerValues = AuthProvider.entries.associateWith { it.name }.toPersistentMap()
     Box {
@@ -259,10 +265,11 @@ fun BackupProviderComponent(
             name = stringResource(id = R.string.prefs_sync_provider),
             state = value,
             items = providerValues,
-            onSave = onChange
+            onSave = onChange,
+            enabled = signInState.value != AuthState.SigningIn
+                    && signInState.value != AuthState.SigningOut
         )
 
-        var calledSignIn by remember { mutableStateOf(false) }
         if (signInState.value == AuthState.SignedIn) {
             TextButton(
                 modifier = Modifier
@@ -273,11 +280,6 @@ fun BackupProviderComponent(
                 Icon(Icons.AutoMirrored.Filled.ExitToApp, null)
                 Spacer(Modifier.size(4.dp))
                 Text(text = stringResource(id = R.string.prefs_sync_sign_out))
-            }
-        } else if (signInState.value == AuthState.None && !calledSignIn) {
-            LaunchedEffect(Unit) {
-                calledSignIn = true
-                onNeedToSignIn()
             }
         }
     }
@@ -340,7 +342,13 @@ private fun backupToOtherApp(
     ).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite"
     val outfile = File(backupFolder, filename)
     try {
-        val prepared = DatabaseHelper.prepareDatabaseBackup(database, preferencesToBackup, activity, outfile, true)
+        val prepared = DatabaseHelper.prepareDatabaseBackup(
+            database,
+            preferencesToBackup,
+            activity,
+            outfile,
+            performVacuum = true
+        )
         if (!prepared) {
             Toast.makeText(
                 activity,
@@ -420,8 +428,7 @@ private fun PreviewBackupProviderComponent_Microsoft() {
             value = remember { mutableStateOf(AuthProvider.Microsoft) },
             onChange = {},
             signInState = remember { mutableStateOf(AuthState.SignedIn) },
-            onSignOut = {},
-            onNeedToSignIn = {}
+            onSignOut = {}
         )
     }
 }
@@ -434,8 +441,7 @@ private fun PreviewBackupProviderComponent_Yandex() {
             value = remember { mutableStateOf(AuthProvider.Yandex) },
             onChange = {},
             signInState = remember { mutableStateOf(AuthState.SignedIn) },
-            onSignOut = {},
-            onNeedToSignIn = {}
+            onSignOut = {}
         )
     }
 }
