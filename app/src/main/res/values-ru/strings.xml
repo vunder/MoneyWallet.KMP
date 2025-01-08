@@ -272,6 +272,7 @@
     <string name="schedule_group_expired">Просрочены</string>
     <string name="schedule_group_week">Эта неделя</string>
     <string name="schedule_group_month">Этот месяц</string>
+    <string name="schedule_group_next_month">Следующий месяц</string>
     <string name="schedule_group_later">Позже</string>
     <string name="schedule_transfer_source">из [%1$s]</string>
     <string name="schedule_transfer_dest">в [%1$s]</string>

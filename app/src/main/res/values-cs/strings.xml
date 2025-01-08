@@ -132,6 +132,7 @@
     <string name="schedule_group_expired">Prošlé</string>
     <string name="schedule_group_week">Tento týden</string>
     <string name="schedule_group_month">Tento měsíc</string>
+    <string name="schedule_group_next_month">Příští měsíc</string>
     <string name="schedule_group_later">Později</string>
     <string name="schedule_transfer_source">from [%1$s]</string>
     <string name="schedule_transfer_dest">to [%1$s]</string>

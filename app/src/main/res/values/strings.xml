@@ -130,6 +130,7 @@
     <string name="schedule_group_expired">Expired</string>
     <string name="schedule_group_week">This week</string>
     <string name="schedule_group_month">This month</string>
+    <string name="schedule_group_next_month">Next month</string>
     <string name="schedule_group_later">Later</string>
     <string name="schedule_transfer_source">from [%1$s]</string>
     <string name="schedule_transfer_dest">to [%1$s]</string>

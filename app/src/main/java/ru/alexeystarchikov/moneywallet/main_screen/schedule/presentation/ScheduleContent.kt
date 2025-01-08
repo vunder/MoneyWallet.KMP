@@ -274,6 +274,7 @@ fun ScheduleContent(
                         is ScheduleGroup.ExpiredGroup -> stringResource(id = R.string.schedule_group_expired)
                         is ScheduleGroup.ThisWeekGroup -> stringResource(id = R.string.schedule_group_week)
                         is ScheduleGroup.ThisMonthGroup -> stringResource(id = R.string.schedule_group_month)
+                        is ScheduleGroup.NextMonthGroup -> stringResource(id = R.string.schedule_group_next_month)
                         is ScheduleGroup.LaterGroup -> stringResource(id = R.string.schedule_group_later)
                     }
                     ScheduleHeaderItem(name, group.balance)

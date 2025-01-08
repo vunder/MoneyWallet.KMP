@@ -25,6 +25,12 @@ sealed interface ScheduleGroup {
     ) :
         ScheduleGroup
 
+    data class NextMonthGroup(
+        override val balance: String,
+        override val items: ImmutableList<ScheduleUiModel>
+    ) :
+        ScheduleGroup
+
     data class LaterGroup(
         override val balance: String,
         override val items: ImmutableList<ScheduleUiModel>
