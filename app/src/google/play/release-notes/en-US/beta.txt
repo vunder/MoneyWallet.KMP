@@ -1,1 +1,2 @@
+"Schedule" tab got new grouping option "next month"
 Improved app stability in some cases
