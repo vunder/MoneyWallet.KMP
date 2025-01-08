@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.application
 
 import android.content.Context
+import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -19,6 +20,12 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 @OptIn(FlowPreview::class)
 class AppRateStorageImpl(context: Context) : AppRateStorage {
     private val _preferences = PreferenceDataStoreFactory.create(
+        migrations = listOf(
+            SharedPreferencesMigration(
+                context,
+                "android_rate_pref_file"
+            )
+        ),
         produceFile = { context.preferencesDataStoreFile(PREFS_NAME) }
     )
 
