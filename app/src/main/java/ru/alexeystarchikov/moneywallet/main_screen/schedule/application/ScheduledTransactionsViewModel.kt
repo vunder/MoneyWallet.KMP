@@ -14,10 +14,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
@@ -72,9 +75,8 @@ class ScheduledTransactionsViewModel(
         transactionPrefsAccessor.transactionTemplateFieldsFlow,
         transactionPrefsAccessor.dateFormatFlow
     ) { data, rates, fields, dateFormat ->
-        val dateFormat =
-            LocalDateTime.Format { byUnicodePattern(dateFormat) }
-        val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+        val localDateFormat = LocalDateTime.Format { byUnicodePattern(dateFormat) }
+        val dateProvider: ((LocalDateTime) -> String) = { it.format(localDateFormat) }
         val currentYear = currentLocalDateTime().year
         val yearProvider: ((LocalDateTime) -> Int?) = {
             val yearValue = it.year
@@ -123,7 +125,7 @@ class ScheduledTransactionsViewModel(
     ) { scheduledTransactions, mainCurrency ->
         val calendar = Calendar.getInstance(Locale.getDefault())
         calendar.resetTime()
-        val now = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
+        val now = currentLocalDateTime().date
         val dayOfWeek = calendar[Calendar.DAY_OF_WEEK]
         val firstDayOfWeek = calendar.getActualMinimum(Calendar.DAY_OF_WEEK)
         var shift = 7 + (firstDayOfWeek - dayOfWeek)
@@ -140,14 +142,20 @@ class ScheduledTransactionsViewModel(
         monthCalendar[Calendar.YEAR] = calendar[Calendar.YEAR]
         monthCalendar[Calendar.MONTH] = calendar[Calendar.MONTH]
         monthCalendar[Calendar.DAY_OF_MONTH] = 1
-        val month = LocalDateTime.fromEpochMilliseconds(monthCalendar.timeInMillis)
+//        currentLocalDateTime().date
+        val month = now
+            .minus(now.dayOfMonth - 1, DateTimeUnit.DAY)
+            .plus(1, DateTimeUnit.MONTH)
+
+        val nextMonth = month.plus(1, DateTimeUnit.MONTH)
 
         scheduledTransactions
             .groupBy {
-                if (it.date.value < now) 1
+                if (it.date.value.date < now) 1
                 else if (it.date.value < week) 2
-                else if (it.date.value < month) 3
-                else 4
+                else if (it.date.value.date < month) 3
+                else if (it.date.value.date < nextMonth) 4
+                else 5
             }
             .map {
                 val balanceValue = it.value.sumOf { i -> i.amount.value }
@@ -156,6 +164,7 @@ class ScheduledTransactionsViewModel(
                     1 -> ScheduleGroup.ExpiredGroup(balanceText, it.value.toImmutableList())
                     2 -> ScheduleGroup.ThisWeekGroup(balanceText, it.value.toImmutableList())
                     3 -> ScheduleGroup.ThisMonthGroup(balanceText, it.value.toImmutableList())
+                    4 -> ScheduleGroup.NextMonthGroup(balanceText, it.value.toImmutableList())
                     else -> ScheduleGroup.LaterGroup(balanceText, it.value.toImmutableList())
                 }
             }
