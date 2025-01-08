@@ -4,15 +4,15 @@ import kotlinx.coroutines.flow.Flow
 import java.util.Date
 
 interface AppRateStorage {
-    fun isFirstLaunch(): Boolean
-    fun getInstallDate(): Long
-    fun setInstallDate()
-    fun getLaunchTimes(): Int
-    fun setLaunchTimes(value: Int)
-    fun getIsAgreeShowDialog(): Boolean
-    fun setAgreeShowDialog(value: Boolean)
-    fun getRemindInterval(): Long
-    fun setRemindInterval()
+    suspend fun isFirstLaunch(): Boolean
+    suspend fun getInstallDate(): Long
+    suspend fun setInstallDate()
+    suspend fun getLaunchTimes(): Int
+    suspend fun increaseLaunchTimes()
+    suspend fun getIsAgreeShowDialog(): Boolean
+    suspend fun setAgreeShowDialog(value: Boolean)
+    suspend fun getRemindInterval(): Long
+    suspend fun setRemindInterval()
 
     val changesFlow: Flow<Unit>
 }

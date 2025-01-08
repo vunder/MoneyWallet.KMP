@@ -389,11 +389,15 @@ class MainActivity : ComposableActivityBase() {
                 },
                 onDeclineReview = {
                     state.value = false
-                    appRateStorage.setAgreeShowDialog(false)
+                    CoroutineScope(Dispatchers.IO).launch {
+                        appRateStorage.setAgreeShowDialog(false)
+                    }
                 },
                 onReviewLater = {
                     state.value = false
-                    appRateStorage.setRemindInterval()
+                    CoroutineScope(Dispatchers.IO).launch {
+                        appRateStorage.setRemindInterval()
+                    }
                 }
             )
         }
