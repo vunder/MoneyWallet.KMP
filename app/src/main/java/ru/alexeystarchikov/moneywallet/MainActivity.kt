@@ -168,13 +168,15 @@ class MainActivity : ComposableActivityBase() {
             database.recreate(this.application)
             try {
                 val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
-                PreferencesHelper.restoreValues(
-                    this,
-                    database.optionDao.all,
-                    database.openHelper.writableDatabase,
-                    preferencesToRestore,
-                    dashboardStorage
-                )
+                runBlocking {
+                    PreferencesHelper.restoreValues(
+                        this@MainActivity,
+                        database.optionDao.all,
+                        database.openHelper.writableDatabase,
+                        preferencesToRestore,
+                        dashboardStorage
+                    )
+                }
             } catch (exception: java.lang.IllegalStateException) {
                 CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
                 val helper = DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, DB_VERSION)
