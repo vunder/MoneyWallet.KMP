@@ -84,12 +84,12 @@ class ReportDetailsViewModel(
     val calculator = _calculator
 
     val reportTitle = _presenter
-        .map { (reportType, configName) -> reportEnumerator.getTitle(reportType, configName) }
+        .flatMapLatest { (reportType, configName) -> reportEnumerator.getTitle(reportType, configName) }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val reportDescription = _presenter
         .filterNotNull()
-        .map { (reportType, configName) -> reportEnumerator.getDescription(reportType, configName) }
+        .flatMapLatest { (reportType, configName) -> reportEnumerator.getDescription(reportType, configName) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
 
     val reportType = _reportType

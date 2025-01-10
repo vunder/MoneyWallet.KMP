@@ -5,7 +5,6 @@ import ru.alexeystarchikov.moneywallet.reports.InMemorySharedPreferences
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportConfigLoader
-import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 
 class ReportConfigLoaderImpl(
     private val context: Context
