@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import okhttp3.internal.wait
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
@@ -29,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.io.File
 import java.io.StringReader
@@ -117,7 +120,7 @@ object PreferencesHelper {
         database: SupportSQLiteDatabase
     ) {
         val factory = DocumentBuilderFactory.newInstance()
-        val configs = ArrayList<Triple<String, String, String>>()
+        val configs = ArrayList<Pair<ReportDescriptor, String>>()
         try {
             val builder = factory.newDocumentBuilder()
             val dom = withContext(Dispatchers.IO) {
@@ -133,8 +136,8 @@ object PreferencesHelper {
                     val parentNode = parentNodes.item(i)
                     val reportInfoNodes = parentNode.childNodes
                     var configName = ""
-                    var name: String? = ""
-                    var description: String? = ""
+                    var name = ""
+                    var description = ""
                     var className = ""
                     var reportType: String? = ""
                     for (j in 0 until reportInfoNodes.length) {
@@ -150,19 +153,18 @@ object PreferencesHelper {
                             }
                         }
                     }
-                    if (!name.isNullOrBlank() && configName.isNotBlank() && !reportType.isNullOrBlank()) {
-                        prefsEditor[stringPreferencesKey("ConfigName$index")] = configName
-                        if (!description.isNullOrBlank()) {
-                            prefsEditor[stringPreferencesKey("Description$index")] = description
-                        }
-                        prefsEditor[stringPreferencesKey("Name$index")] = name
-                        prefsEditor[stringPreferencesKey("Type$index")] = reportType
-                        configs.add(Triple(className, configName, reportType))
-                        ++index
+                    if (name.isNotBlank() && configName.isNotBlank() && !reportType.isNullOrBlank()) {
+                        val descriptor = ReportDescriptor(
+                            type = ReportClassType.valueOf(reportType),
+                            config = configName,
+                            name = name,
+                            description = description,
+                            order = index++
+                        )
+                        prefsEditor[stringPreferencesKey("${reportType}_$configName")] =
+                            Json.encodeToString(descriptor)
+                        configs.add(descriptor to className)
                     }
-                }
-                if (index > 0) {
-                    prefsEditor[intPreferencesKey("Count")] = index
                 }
             }
         } catch (e: Exception) {
@@ -176,15 +178,15 @@ object PreferencesHelper {
             for (config in configs) {
                 options.find {
                     it.name.equals(
-                        "container_report_${config.first}_${config.second}",
+                        "container_report_${config.second}_${config.first.config}",
                         true
                     )
                 }
                     ?.let {
                         val reportPreferencesName = String.format(
                             "Report_%s_%s",
-                            config.third,
-                            config.second
+                            config.first.type,
+                            config.first.config
                         )
                         val reportPreferences = preferencesFactory(reportPreferencesName)
                         processReportConfiguration(reportPreferences, it.value!!, database)
