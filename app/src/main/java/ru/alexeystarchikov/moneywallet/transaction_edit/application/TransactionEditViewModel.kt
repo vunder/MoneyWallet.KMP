@@ -40,7 +40,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
+import ru.alexeystarchikov.moneywallet.helpers.ifNullOrEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
@@ -687,11 +687,9 @@ ${item.name}"""
     protected suspend fun fillFieldsFromTransaction(transaction: Transaction?, duplicate: Boolean) {
         if (accountId.isEmpty()) {
             savedStateHandle["account"] = transaction?.accountId
-                ?: appPreferenceAccessor.lastUsedAccountIdFlow.first()?.ifEmpty {
-                    database.accountDao.firstOpenId()
-                        ?: database.accountDao.first()?.id
-                }
-                        ?: emptyGuid()
+                ?: appPreferenceAccessor.lastUsedAccountIdFlow.first().ifNullOrEmpty {
+                    database.accountDao.firstOpenId() ?: database.accountDao.first()?.id
+                } ?: emptyGuid()
         }
 
         savedStateHandle["use-location"] =

@@ -17,6 +17,9 @@ fun Uuid.isNotEmpty(): Boolean = this != emptyGuid()
 inline fun Uuid.ifEmpty(defaultValue: () -> Uuid?) =
     if (isEmpty()) defaultValue() else this
 
+inline fun Uuid?.ifNullOrEmpty(defaultValue: () -> Uuid?) =
+    if (this == null || isEmpty()) defaultValue() else this
+
 fun Uuid.asString() = UUIDTypeConverter.fromUUID(this)!!
 
 fun String.toUUID() = UUIDTypeConverter.toUUID(this)!!
@@ -40,11 +43,6 @@ fun BaseBundle.getUUID(key: String): Uuid {
         emptyGuid()
     else
         UUIDTypeConverter.toUUID(value)!!
-}
-
-fun BaseBundle.putUUID(key: String, value: Uuid) {
-    if (!value.isEmpty())
-        this.putString(key, UUIDTypeConverter.fromUUID(value))
 }
 
 fun Intent.putUUID(key: String, value: Uuid): Intent {

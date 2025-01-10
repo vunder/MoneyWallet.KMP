@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
-import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
+import ru.alexeystarchikov.moneywallet.helpers.ifNullOrEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
@@ -417,10 +417,9 @@ class ScheduledTransactionEditViewModel(
     ) {
         if (accountId.isEmpty()) {
             savedStateHandle["account"] = transaction?.accountId
-                ?: appPreferenceAccessor.lastUsedAccountIdFlow.first()?.ifEmpty {
+                ?: appPreferenceAccessor.lastUsedAccountIdFlow.first().ifNullOrEmpty {
                     database.accountDao.firstOpenId() ?: database.accountDao.first()?.id
-                }
-                        ?: emptyGuid()
+                } ?: emptyGuid()
         }
         savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
         savedStateHandle["category"] = transaction?.categoryId
