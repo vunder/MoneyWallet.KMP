@@ -121,37 +121,38 @@ class ReportEnumeratorImpl(
         )
     )
 
-    override fun getCustomReports(): Flow<List<ReportPresenter>> =
+    override val customReports: Flow<List<ReportPresenter>> =
         _preferences.data
             .map { data ->
-                val keys = data.asMap().keys as Set<Preferences.Key<String>>
-                val descriptors = keys
-                    .map { Json.decodeFromString<ReportDescriptor>(data[it] ?: "") }
-                    .sortedBy { it.order }
+                val descriptors = getDescriptors(data)
                 val customReports = descriptors
                     .map { ReportPresenter(it.type, it.name, it.description, it.config) }
 
                 return@map customReports
             }
 
-    override fun addCustomReport(presenter: ReportPresenter) {
-        val preferences = context.getSharedPreferences(
-            PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
-            Context.MODE_PRIVATE
-        )
-        val oldCount = preferences.getInt("Count", 0)
-        preferences.edit()
-            .putString("Type$oldCount", presenter.reportType.name)
-            .putString("Name$oldCount", presenter.name)
-            .putString("Description$oldCount", presenter.description)
-            .putString("ConfigName$oldCount", presenter.configName)
-            .putInt("Count", oldCount + 1)
-            .apply()
+    override suspend fun addCustomReport(presenter: ReportPresenter) {
+        _preferences.edit {
+            val descriptor = ReportDescriptor(
+                type = presenter.reportType,
+                config = presenter.configName ?: "",
+                name = presenter.name,
+                description = presenter.description,
+                order = it.asMap().size
+            )
+            it[stringPreferencesKey(getRecordName(presenter))] = Json.encodeToString(descriptor)
+        }
     }
 
     override suspend fun deleteCustomReport(presenter: ReportPresenter) {
-        _preferences.edit {
-            it -= stringPreferencesKey("${presenter.reportType.name}_${presenter.configName}")
+        _preferences.edit {data ->
+            data -= stringPreferencesKey(getRecordName(presenter))
+            val descriptors = getDescriptors(data)
+            val orderedDescriptor = descriptors
+                .mapIndexed { index, reportDescriptor -> reportDescriptor.copy(order = index) }
+            orderedDescriptor.forEach {
+                data[stringPreferencesKey("${it.type.name}_${it.config}")] = Json.encodeToString(it)
+            }
         }
         val pn = String.format(
             "Report_%s_%s",
@@ -166,7 +167,7 @@ class ReportEnumeratorImpl(
         val flow = if (configName.isNullOrBlank() || configName == "Default") {
             flowOf(getStandardReports().firstOrNull { it.reportType == reportClassType }?.name)
         } else {
-            getCustomReports()
+            customReports
                 .map { it.firstOrNull { i -> i.reportType == reportClassType && i.configName == configName } }
                 .map { it?.name }
         }
@@ -180,10 +181,22 @@ class ReportEnumeratorImpl(
         val flow = if (configName.isNullOrBlank() || configName == "Default") {
             flowOf(getStandardReports().firstOrNull { it.reportType == reportClassType }?.description)
         } else {
-            getCustomReports()
+            customReports
                 .map { it.firstOrNull { i -> i.reportType == reportClassType && i.configName == configName } }
                 .map { it?.description }
         }
         return flow.map { it ?: "<not found>" }
     }
+
+    private fun getDescriptors(data: Preferences): List<ReportDescriptor> {
+        val keys = data.asMap().keys as Set<Preferences.Key<String>>
+        val descriptors = keys
+            .map { Json.decodeFromString<ReportDescriptor>(data[it] ?: "") }
+            .sortedBy { it.order }
+
+        return descriptors
+    }
+
+    private fun getRecordName(presenter: ReportPresenter) =
+        "${presenter.reportType.name}_${presenter.configName}"
 }
