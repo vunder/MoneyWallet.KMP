@@ -31,9 +31,7 @@ class ReportEnumeratorImpl(
                 PreferencesHelper.CUSTOM_REPORTS_CONTAINER
             ),
             object : DataMigration<Preferences> {
-                override suspend fun cleanUp() {
-//                        TODO("Not yet implemented")
-                }
+                override suspend fun cleanUp() {}
 
                 override suspend fun migrate(currentData: Preferences): Preferences {
                     val count = currentData[intPreferencesKey("Count")] ?: 0
@@ -145,7 +143,7 @@ class ReportEnumeratorImpl(
     }
 
     override suspend fun deleteCustomReport(presenter: ReportPresenter) {
-        _preferences.edit {data ->
+        _preferences.edit { data ->
             data -= stringPreferencesKey(getRecordName(presenter))
             val descriptors = getDescriptors(data)
             val orderedDescriptor = descriptors

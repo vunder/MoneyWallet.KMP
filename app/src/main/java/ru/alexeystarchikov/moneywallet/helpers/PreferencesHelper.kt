@@ -64,9 +64,8 @@ object PreferencesHelper {
             })
         }
         // Removing custom reports
-        preferencesFactory(CUSTOM_REPORTS_CONTAINER).edit {
-            it.clear()
-        }
+        val customReportsContainer = preferencesFactory(CUSTOM_REPORTS_CONTAINER)
+        customReportsContainer.edit { it.clear() }
 
         //Removing report preferences
         val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
@@ -81,11 +80,10 @@ object PreferencesHelper {
                 }
             }
         }
-        context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
-            .edit { clear() }
         for ((_, name, value) in options) {
             when (name.lowercase(Locale.getDefault())) {
                 "customreports" -> restoreCustomReports(
+                    preferences = customReportsContainer,
                     preferencesFactory = preferencesFactory,
                     xmlString = value!!,
                     options = options,
@@ -100,20 +98,19 @@ object PreferencesHelper {
                 )
             }
         }
-        CoroutineScope(Dispatchers.IO).launch {
-            for (p in preferencesToRestore) {
-                try {
-                    p.restore(options)
-                } catch (ex: Throwable) {
-                    CrashesHelper.logError(ex, "PreferenceHelper.restoreValues.restore-preferences")
-                }
+        for (p in preferencesToRestore) {
+            try {
+                p.restore(options)
+            } catch (ex: Throwable) {
+                CrashesHelper.logError(ex, "PreferenceHelper.restoreValues.restore-preferences")
             }
-            // Removing review data
-            dashboardStorage.reset()
-        }.wait()
+        }
+        // Removing review data
+        dashboardStorage.reset()
     }
 
     private suspend fun restoreCustomReports(
+        preferences: DataStore<Preferences>,
         preferencesFactory: (String) -> DataStore<Preferences>,
         xmlString: String,
         options: List<Option>,
@@ -128,7 +125,6 @@ object PreferencesHelper {
             }
             val root = dom.documentElement
             val parentNodes = root.childNodes
-            val preferences = preferencesFactory(CUSTOM_REPORTS_CONTAINER)
             preferences.edit { prefsEditor ->
                 prefsEditor.clear()
                 var index = 0
