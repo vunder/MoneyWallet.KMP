@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
@@ -79,6 +80,7 @@ val LocalSnackbarHostState =
 
 class MainActivity : ComposableActivityBase() {
     private val database: MoneyWalletDatabase by inject()
+    private val customReportStorageProvider: CustomReportStorageProvider by inject()
 
     private val authWrapper: AuthLayerWrapper by inject(named("GenericSync"))
 
@@ -170,7 +172,7 @@ class MainActivity : ComposableActivityBase() {
                 val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
                 runBlocking {
                     PreferencesHelper.restoreValues(
-                        this@MainActivity,
+                        customReportStorageProvider,
                         database.optionDao.all,
                         database.openHelper.writableDatabase,
                         preferencesToRestore,

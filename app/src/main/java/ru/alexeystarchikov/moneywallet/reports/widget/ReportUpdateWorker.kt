@@ -22,11 +22,11 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
-import ru.alexeystarchikov.moneywallet.reports.application.ReportCalculatorFactoryImpl
-import ru.alexeystarchikov.moneywallet.reports.application.ReportConfigLoaderImpl
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
-import ru.alexeystarchikov.moneywallet.reports.application.ReportEnumeratorImpl
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportConfigLoader
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.BarChartRenderInterface
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.LineChartRenderInterface
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.PieChartRenderInterface
@@ -41,7 +41,10 @@ class ReportUpdateWorker(
     workerParams: WorkerParameters,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
-    private val appPreferenceAccessor: ApplicationPreferenceAccessor
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    private val reportConfigLoader: ReportConfigLoader,
+    private val reportEnumerator: ReportEnumerator,
+    private val reportCalculatorFactory: ReportCalculatorFactory
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
         val language = appPreferenceAccessor.languageFlow.first()
@@ -97,9 +100,9 @@ class ReportUpdateWorker(
                     "configName" to config
                 )
             ),
-            ReportConfigLoaderImpl(applicationContext),
-            ReportEnumeratorImpl(applicationContext),
-            ReportCalculatorFactoryImpl(database, preferenceAccessor),
+            reportConfigLoader,
+            reportEnumerator,
+            reportCalculatorFactory,
             database,
             preferenceAccessor
         )

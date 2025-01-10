@@ -2,28 +2,21 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.util.Log
-import androidx.core.content.edit
 import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.sqlite.db.SupportSQLiteDatabase
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import okhttp3.internal.wait
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Option
@@ -52,46 +45,28 @@ object PreferencesHelper {
     private val TAG = PreferencesHelper::class.java.simpleName
 
     suspend fun restoreValues(
-        context: Context,
+        storageProvider: CustomReportStorageProvider,
         options: List<Option>,
         database: SupportSQLiteDatabase,
         preferencesToRestore: List<PreferenceBackupRestore>,
         dashboardStorage: DashboardTotalsStorage
     ) {
-        val preferencesFactory = { preferencesName: String ->
-            PreferenceDataStoreFactory.create(produceFile = {
-                context.preferencesDataStoreFile(preferencesName)
-            })
-        }
         // Removing custom reports
-        val customReportsContainer = preferencesFactory(CUSTOM_REPORTS_CONTAINER)
+        val customReportsContainer = storageProvider.get()
         customReportsContainer.edit { it.clear() }
 
-        //Removing report preferences
-        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-        if (prefsDir.exists() && prefsDir.isDirectory) {
-            val list = prefsDir.list()
-            if (list != null) {
-                for (reportPrefName in list.filter { it.startsWith("Report_") }) {
-                    val reportPrefName1 = reportPrefName.replace(".xml", "")
-                    val preferences = preferencesFactory(reportPrefName1)
-                    Log.d(TAG, "$reportPrefName1 size: ${preferences.data.first().asMap().size}")
-                    preferences.edit { it.clear() }
-                }
-            }
-        }
         for ((_, name, value) in options) {
             when (name.lowercase(Locale.getDefault())) {
                 "customreports" -> restoreCustomReports(
                     preferences = customReportsContainer,
-                    preferencesFactory = preferencesFactory,
+                    preferencesFactory = storageProvider::get,
                     xmlString = value!!,
                     options = options,
                     database = database
                 )
 
                 APPLICATION_PREFIX + "containers" -> restoreDefaultReports(
-                    preferencesFactory = preferencesFactory,
+                    preferencesFactory = storageProvider::get,
                     containers = value,
                     options = options,
                     database = database
