@@ -320,12 +320,12 @@ class DatabasePreferencesViewModel(
             db.execSQL("VACUUM;")
         }
         runBlocking { appPreferenceAccessor.readyToRestore() }
-        AppHelper.triggerRebirth(context, MainActivity::class.java)
         Toast.makeText(
             context,
             R.string.prefs_database_reset_complete,
             Toast.LENGTH_LONG
         ).show()
+        AppHelper.triggerRebirth(context, MainActivity::class.java)
     }
 
     private fun clearTable(db: SupportSQLiteDatabase, tableName: String) {
