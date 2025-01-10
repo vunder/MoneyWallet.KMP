@@ -24,18 +24,6 @@ class ReportConfigLoaderImpl(
             )
         )
 
-    override fun loadPresenter(
-        type: ReportClassType,
-        configName: String?
-    ): ReportPresenter {
-        val enumerator = ReportEnumeratorImpl(context)
-        return if (configName.isNullOrBlank()) {
-            enumerator.getStandardReports().first { it.reportType == type }
-        } else {
-            enumerator.getCustomReports().first { it.reportType == type && it.configName == configName }
-        }
-    }
-
     override fun save(type: ReportClassType, configName: String?, configuration: ReportConfiguration) {
         val reportKey = String.format(
             "Report_%s_%s",
