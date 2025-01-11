@@ -1,2 +1,3 @@
 "Schedule" tab got new grouping option "next month"
+Fixed schedule postpone to a selected date
 Improved app stability in some cases

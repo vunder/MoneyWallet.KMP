@@ -110,7 +110,7 @@ fun DashboardContent(
             date = schedulePostponeConfirmation.date.value,
             onDismiss = { schedulePostponeConfirmation = ScheduleUiModel.EMPTY },
             onConfirm = {
-                if (it < schedulePostponeConfirmation.date.value) {
+                if (it.date <= schedulePostponeConfirmation.date.value.date) {
                     schedulePostponeError = true
                 } else {
                     postponeSchedule(schedulePostponeConfirmation.id, it)

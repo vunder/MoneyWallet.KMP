@@ -43,8 +43,8 @@ import com.kizitonwose.calendar.core.daysOfWeek
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
-import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toKotlinLocalDate
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -172,7 +172,7 @@ fun SchedulePostponeDialog(
                     0 -> sourceDate.date.plus(1, DateTimeUnit.DAY)
                     1 -> sourceDate.date.plus(3, DateTimeUnit.DAY)
                     2 -> sourceDate.date.plus(7, DateTimeUnit.DAY)
-                    else -> sourceDate.date.minus(1, DateTimeUnit.MONTH)
+                    else -> calendarDate.toKotlinLocalDate()
                 }
                 onConfirm(calendar.atTime(sourceDate.time))
             }) {
