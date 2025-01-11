@@ -25,8 +25,10 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
@@ -68,6 +70,20 @@ class DatabaseMaintenanceWorker(
     private val moneyWalletDatabase: MoneyWalletDatabase,
     private val dashboardStorage: DashboardTotalsStorage
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
+    private val localDateFormat = LocalDateTime.Format {
+        year()
+        char('-')
+        monthNumber()
+        char('-')
+        dayOfMonth()
+        char(' ')
+        hour()
+        char(':')
+        minute()
+        char(':')
+        second()
+    }
+
     private val notificationId = Random.nextInt()
 
     override fun getLaunchType(): LaunchType {
@@ -417,7 +433,8 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                 }
             }
             // add second
-            cal = cal.date.atTime(LocalTime.fromMillisecondOfDay(cal.time.toMillisecondOfDay() + 1000))
+            cal =
+                cal.date.atTime(LocalTime.fromMillisecondOfDay(cal.time.toMillisecondOfDay() + 1000))
             database.execSQL(
                 "UPDATE CurrencyRate SET Date=? WHERE RateID=?",
                 arrayOf(DateTypeConverter.toString(cal), it.first.asString())
@@ -603,10 +620,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                     .bigText(
                         applicationContext.getString(
                             R.string.notifications_database_check_transaction_account_message_details,
-                            SimpleDateFormat(
-                                "dd.MM.yyyy",
-                                Locale.getDefault()
-                            ).format(transaction.date),
+                            localDateFormat.format(transaction.date),
                             NumberFormat.getInstance().format(
                                 transaction.amount.setScale(digits, RoundingMode.HALF_EVEN)
                                     .toDouble()
@@ -652,10 +666,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
                     .bigText(
                         applicationContext.getString(
                             R.string.notifications_database_check_scheduled_transaction_account_message_details,
-                            SimpleDateFormat(
-                                "dd.MM.yyyy",
-                                Locale.getDefault()
-                            ).format(transaction.nextPayDate),
+                            localDateFormat.format(transaction.nextPayDate),
                             NumberFormat.getInstance().format(
                                 transaction.amount.setScale(digits, RoundingMode.HALF_EVEN)
                                     .toDouble()
