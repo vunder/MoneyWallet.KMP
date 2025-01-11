@@ -3,6 +3,7 @@
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">192.168.0.206</domain>
         <domain includeSubdomains="true">money-wallet.net</domain>
+        <domain includeSubdomains="true">my.microsoftpersonalcontent.com</domain>
     </domain-config>
     <base-config cleartextTrafficPermitted="false" />
 </network-security-config>
