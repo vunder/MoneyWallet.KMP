@@ -1,3 +1,4 @@
 "Schedule" tab got new grouping option "next month"
 Fixed schedule postpone to a selected date
+Fixed CSV export
 Improved app stability in some cases

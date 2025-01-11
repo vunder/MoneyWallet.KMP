@@ -141,9 +141,9 @@ fun ExportToCsvDialog(
                         )
                     }
                     if (showDataFormatDialog) {
-                        val dateFormat by viewModel.dateFormat.collectAsState("")
-                        val decimalSeparator by viewModel.decimalSeparator.collectAsState("")
-                        val groupSeparator by viewModel.groupSeparator.collectAsState("")
+                        val dateFormat by viewModel.dateFormat.collectAsState()
+                        val decimalSeparator by viewModel.decimalSeparator.collectAsState()
+                        val groupSeparator by viewModel.groupSeparator.collectAsState()
                         ExportDataFormatDialog(
                             dateFormat = dateFormat,
                             decimalSeparator = decimalSeparator,
