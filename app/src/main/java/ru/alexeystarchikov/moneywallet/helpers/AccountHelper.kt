@@ -33,7 +33,11 @@ object AccountHelper {
             }
 
             is LocalDateTime? -> {
-                val stringText = valueToken.toString().replace("%20", " ").replace("%3A", ":")
+                val stringText = valueToken.toString()
+                    .replace("%20", " ")
+                    .replace("%3A", ":")
+                    .replace('T', ' ')
+                    .replace("Z", "")
                 DateTypeConverter.toDate(stringText) as T
             }
 
