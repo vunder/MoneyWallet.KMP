@@ -52,7 +52,6 @@ class SynchronizationPreferencesViewModelUnitTest {
             wdb,
             authWrapper,
             licenseService,
-            purchaseService,
             mockk<SynchronizationWorkerConfigurator>()
         )
     }

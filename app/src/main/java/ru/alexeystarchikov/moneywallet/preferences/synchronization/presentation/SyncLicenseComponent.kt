@@ -40,33 +40,33 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
     val coroutineScope = rememberCoroutineScope()
     val canGetLicense by viewModel.canGetLicense.collectAsState(initial = false)
 
-    var showFreeMonthDialog by remember { mutableStateOf(false) }
-    LaunchedEffect(signedIn, status) {
-        if (signedIn && status == SyncLicenseStatus.Invalid)
-            showFreeMonthDialog = true
-    }
-
-    if (showFreeMonthDialog) {
-        AlertDialog(
-            properties = DialogProperties(dismissOnBackPress = false),
-            title = { Text(stringResource(id = R.string.prefs_sync_free_title)) },
-            text = { Text(stringResource(id = R.string.prefs_sync_free_message)) },
-            dismissButton = {
-                TextButton(onClick = { showFreeMonthDialog = false }) {
-                    Text(stringResource(id = R.string.dialog_cancel))
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    showFreeMonthDialog = false
-                    viewModel.getLicenseViaProVersion(localContext)
-                }) {
-                    Text(stringResource(id = R.string.prefs_sync_free_agree))
-                }
-            },
-            onDismissRequest = { showFreeMonthDialog = false }
-        )
-    }
+//    var showFreeMonthDialog by remember { mutableStateOf(false) }
+//    LaunchedEffect(signedIn, status) {
+//        if (signedIn && status == SyncLicenseStatus.Invalid)
+//            showFreeMonthDialog = true
+//    }
+//
+//    if (showFreeMonthDialog) {
+//        AlertDialog(
+//            properties = DialogProperties(dismissOnBackPress = false),
+//            title = { Text(stringResource(id = R.string.prefs_sync_free_title)) },
+//            text = { Text(stringResource(id = R.string.prefs_sync_free_message)) },
+//            dismissButton = {
+//                TextButton(onClick = { showFreeMonthDialog = false }) {
+//                    Text(stringResource(id = R.string.dialog_cancel))
+//                }
+//            },
+//            confirmButton = {
+//                TextButton(onClick = {
+//                    showFreeMonthDialog = false
+//                    viewModel.getLicenseViaProVersion(localContext)
+//                }) {
+//                    Text(stringResource(id = R.string.prefs_sync_free_agree))
+//                }
+//            },
+//            onDismissRequest = { showFreeMonthDialog = false }
+//        )
+//    }
 
     LicenseStatusComponent(status, enabled = signedIn && canGetLicense) {
         coroutineScope.launch {

@@ -23,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.preferences.purchaseProVersion
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncStatus
@@ -35,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import kotlin.math.pow
 import kotlin.uuid.ExperimentalUuidApi
 
@@ -46,7 +44,6 @@ class SynchronizationPreferencesViewModel(
     private val workDb: WorkDatabase,
     private val authWrapper: AuthLayerWrapper,
     private val licenseService: LicenseService,
-    private val purchaseService: PurchaseService,
     private val syncWorkerConfigurator: SynchronizationWorkerConfigurator
 ) : ViewModel() {
     val latestStatusFlow = workDb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
@@ -234,19 +231,6 @@ class SynchronizationPreferencesViewModel(
     }
 
     suspend fun resetLicense(context: Context) = licenseService.resetSavedLicense(context)
-
-    fun getLicenseViaProVersion(context: Context) {
-        viewModelScope.launch {
-            purchaseProVersion(
-                context,
-                licenseService,
-                purchaseService,
-                authWrapper
-            )
-            // Update license
-            refreshLicenseStatus(context)
-        }
-    }
 
     init {
         viewModelScope.launch {
