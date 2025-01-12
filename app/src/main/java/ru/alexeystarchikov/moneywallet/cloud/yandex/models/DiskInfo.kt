@@ -6,11 +6,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class DiskInfo(
     @SerialName("trash_size")
-    val trashSize: Long,
+    val trashSize: Long = 0,
 
     @SerialName("total_space")
-    val totalSpace: Long,
+    val totalSpace: Long = 0,
 
     @SerialName("used_space")
-    val usedSpace: Long
+    val usedSpace: Long = 0
 )
