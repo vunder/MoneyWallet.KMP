@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.content.Context
-import android.content.SharedPreferences
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -10,7 +8,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -20,13 +18,14 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Option
+import ru.alexeystarchikov.moneywallet.reports.InMemorySharedPreferences
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import java.io.File
 import java.io.StringReader
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
@@ -42,7 +41,6 @@ object PreferencesHelper {
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
 
     private const val APPLICATION_PREFIX = "application."
-    private val TAG = PreferencesHelper::class.java.simpleName
 
     suspend fun restoreValues(
         storageProvider: CustomReportStorageProvider,
@@ -367,91 +365,93 @@ object PreferencesHelper {
         }
     }
 
-    fun backupValues(
-        context: Context,
+    suspend fun backupValues(
+        reportEnumerator: ReportEnumerator,
+        storageProvider: CustomReportStorageProvider,
         preferencesToBackup: List<PreferenceBackupRestore>,
         dao: OptionDao
     ) {
-        runBlocking {
-            dao.clean()
-            for (p in preferencesToBackup) {
-                p.backup().forEach { dao.add(it) }
-            }
+        dao.clean()
+        for (p in preferencesToBackup) {
+            p.backup().forEach { dao.add(it) }
         }
 
         //Reports
-        backupStandardReportSettings(context, dao)
-        backupCustomReportSettings(context, dao)
+        backupStandardReportSettings(reportEnumerator, storageProvider, dao)
+        backupCustomReportSettings(reportEnumerator, storageProvider, dao)
         //Containers
-        backupContainers(context, dao)
+        backupContainers(reportEnumerator, storageProvider, dao)
     }
 
-    private fun backupStandardReportSettings(context: Context, dao: OptionDao) {
-        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-        if (prefsDir.exists() && prefsDir.isDirectory) {
-            val list = prefsDir.list() ?: return
-            for (prefsFileName in list) {
-                val prefsFileName1 =
-                    prefsFileName.substring(0, prefsFileName.lastIndexOf(".xml") - 1)
-                if (prefsFileName1.startsWith("Report_") && prefsFileName1.endsWith("_Default")) {
-                    val customReportPrefs =
-                        context.getSharedPreferences(prefsFileName1, Context.MODE_PRIVATE)
-                    if (customReportPrefs.all.isEmpty()) continue
-                    val configBuilder = StringBuilder(
-                        """<?xml version="1.0" encoding="utf-16"?>
+    private suspend fun backupStandardReportSettings(
+        reportEnumerator: ReportEnumerator,
+        storageProvider: CustomReportStorageProvider,
+        dao: OptionDao
+    ) {
+        for (report in reportEnumerator.getStandardReports()) {
+            val reportPrefs = storageProvider.get(
+                String.format(
+                    "Report_%s_%s",
+                    report.reportType.name,
+                    "Default"
+                )
+            ).data.first()
+
+            if (reportPrefs.asMap().isEmpty()) continue
+            val configBuilder = StringBuilder(
+                """<?xml version="1.0" encoding="utf-16"?>
 <ArrayOfContainerValue xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">"""
-                    )
-                    backupCustomReportPreferences(customReportPrefs, configBuilder)
-                    configBuilder.append("</ArrayOfContainerValue>")
-                    //Сохраняем параметры конректного отчета
-                    val reportClassName = getReportExternalClassName(
-                        prefsFileName1.replace("Report_", "").replace("_Default", "")
-                    ) ?: continue
-                    val containerName =
-                        "container_report_" + reportClassName.lowercase(Locale.getDefault())
-                    var reportOptions = dao.find(containerName)
-                    if (reportOptions == null) {
-                        reportOptions = Option()
-                        reportOptions.name = containerName
-                    }
-                    reportOptions.value = configBuilder.toString()
-                    if (reportOptions.id.isEmpty()) {
-                        dao.add(reportOptions)
-                    } else {
-                        dao.update(reportOptions)
-                    }
-                }
+            )
+            backupReportPreferences(reportPrefs, configBuilder)
+            configBuilder.append("</ArrayOfContainerValue>")
+            //Сохраняем параметры конректного отчета
+            val reportClassName = getReportExternalClassName(report.reportType.name) ?: continue
+            val containerName =
+                "container_report_" + reportClassName.lowercase(Locale.getDefault())
+            var reportOptions = dao.find(containerName)
+            if (reportOptions == null) {
+                reportOptions = Option()
+                reportOptions.name = containerName
+            }
+            reportOptions.value = configBuilder.toString()
+            if (reportOptions.id.isEmpty()) {
+                dao.add(reportOptions)
+            } else {
+                dao.update(reportOptions)
             }
         }
     }
 
-    private fun backupCustomReportSettings(context: Context, dao: OptionDao) {
-        val preferences =
-            context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
+    private suspend fun backupCustomReportSettings(
+        reportEnumerator: ReportEnumerator,
+        storageProvider: CustomReportStorageProvider,
+        dao: OptionDao,
+    ) {
+        val customReports = reportEnumerator.customReports.first()
         var reports = dao.find("customreports")
-        if (preferences.all.isNotEmpty()) {
+        if (customReports.isNotEmpty()) {
             if (reports == null) {
                 reports = Option()
                 reports.name = "customreports"
             }
             //
-            val count = preferences.getInt("Count", 0)
+            val count = customReports.size
             val builder = StringBuilder(
                 "<?xml version=\"1.0\" encoding=\"utf-16\"?>" +
                         "<ArrayOfReportInfo xmlns:i=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://schemas.datacontract.org/2004/07/MoneyWallet.Reports.Model\">"
             )
-            for (i in 0 until count) {
-                val reportType = preferences.getString("Type$i", null) ?: continue
+            for (customReport in customReports) {
+                val reportType = customReport.reportType.name
                 val reportClass = getReportExternalClassName(reportType) ?: continue
-                val configName = preferences.getString("ConfigName$i", "")
-                val description = preferences.getString("Description$i", "")
-                val reportName = preferences.getString("Name$i", "")
+                val configName = customReport.configName
+                val description = customReport.description
+                val reportName = customReport.name
                 builder
                     .append("<ReportInfo>")
                     .append("<ConfigName>")
                     .append(configName)
                     .append("</ConfigName>")
-                if (!description.isNullOrBlank()) {
+                if (description.isNotBlank()) {
                     builder
                         .append("<Description>")
                         .append(description)
@@ -471,15 +471,14 @@ object PreferencesHelper {
                     """<?xml version="1.0" encoding="utf-16"?>
 <ArrayOfContainerValue xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">"""
                 )
-                val customReportPrefs = context.getSharedPreferences(
+                val customReportPrefs = storageProvider.get(
                     String.format(
                         "Report_%s_%s",
                         reportType,
                         configName
-                    ),
-                    Context.MODE_PRIVATE
-                )
-                backupCustomReportPreferences(customReportPrefs, configBuilder)
+                    )
+                ).data.first()
+                backupReportPreferences(customReportPrefs, configBuilder)
                 configBuilder.append("</ArrayOfContainerValue>")
                 //Сохраняем параметры конректного отчета
                 if (configName.isNullOrBlank()) continue
@@ -517,12 +516,13 @@ object PreferencesHelper {
         }
     }
 
-    private fun backupCustomReportPreferences(
-        preferences: SharedPreferences,
+    private fun backupReportPreferences(
+        preferences: Preferences,
         builder: StringBuilder
     ) {
-        val cfg = ReportConfiguration(preferences)
-        if (preferences.contains(ReportConfiguration.DateRangeName)) {
+        val inMemorySharedPreferences = InMemorySharedPreferences.fromPreferences(preferences)
+        val cfg = ReportConfiguration(inMemorySharedPreferences)
+        if (inMemorySharedPreferences.contains(ReportConfiguration.DateRangeName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.DateRangeName,
@@ -532,27 +532,33 @@ object PreferencesHelper {
                 "MoneyWallet.Reports.ReportDateRange"
             )
         }
-        if (preferences.contains(ReportConfiguration.DateRangeStartName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.DateRangeStartName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.DateRangeStartName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;dateTime&gt;" +
-                        preferences.getString(ReportConfiguration.DateRangeStartName, "") +
+                        inMemorySharedPreferences.getString(
+                            ReportConfiguration.DateRangeStartName,
+                            ""
+                        ) +
                         "&lt;/dateTime&gt;",
                 "System.DateTime"
             )
         }
-        if (preferences.contains(ReportConfiguration.DateRangeEndName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.DateRangeEndName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.DateRangeEndName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;dateTime&gt;" +
-                        preferences.getString(ReportConfiguration.DateRangeEndName, "") +
+                        inMemorySharedPreferences.getString(
+                            ReportConfiguration.DateRangeEndName,
+                            ""
+                        ) +
                         "&lt;/dateTime&gt;",
                 "System.DateTime"
             )
         }
-        if (preferences.contains(ReportConfiguration.AccountsName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.AccountsName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.AccountsName,
@@ -560,7 +566,7 @@ object PreferencesHelper {
                 "System.Guid[]"
             )
         }
-        if (preferences.contains(ReportConfiguration.CurrencyIdName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.CurrencyIdName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.CurrencyIdName,
@@ -569,7 +575,7 @@ object PreferencesHelper {
                 "System.Guid"
             )
         }
-        if (preferences.contains(ReportConfiguration.ReportFrequencyName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.ReportFrequencyName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.ReportFrequencyName,
@@ -580,7 +586,7 @@ object PreferencesHelper {
                 "MoneyWallet.Reports.DatePeriodType"
             )
         }
-        if (preferences.contains(ReportConfiguration.YearStartMonthName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.YearStartMonthName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.YearStartMonthName,
@@ -591,7 +597,7 @@ object PreferencesHelper {
                 "System.Int32"
             )
         }
-        if (preferences.contains(ReportConfiguration.CategoriesName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.CategoriesName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.CategoriesName,
@@ -599,7 +605,7 @@ object PreferencesHelper {
                 "System.Guid[]"
             )
         }
-        if (preferences.contains(ReportConfiguration.ReceiversName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.ReceiversName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.ReceiversName,
@@ -607,7 +613,7 @@ object PreferencesHelper {
                 "System.Guid[]"
             )
         }
-        if (preferences.contains(ReportConfiguration.ProjectsName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.ProjectsName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.ProjectsName,
@@ -615,7 +621,7 @@ object PreferencesHelper {
                 "System.Guid[]"
             )
         }
-        if (preferences.contains(ReportConfiguration.TagsName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.TagsName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.TagsName,
@@ -623,7 +629,7 @@ object PreferencesHelper {
                 "System.Guid[]"
             )
         }
-        if (preferences.contains(ReportConfiguration.AccountIdName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.AccountIdName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.AccountIdName,
@@ -632,7 +638,7 @@ object PreferencesHelper {
                 "System.Guid"
             )
         }
-        if (preferences.contains(ReportConfiguration.IncludeEmptyCategoryName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.IncludeEmptyCategoryName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.IncludeEmptyCategoryName,
@@ -641,7 +647,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (preferences.contains(ReportConfiguration.IncludeEmptyProjectName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.IncludeEmptyProjectName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.IncludeEmptyProjectName,
@@ -650,7 +656,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (preferences.contains(ReportConfiguration.WithoutTagsName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.WithoutTagsName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.WithoutTagsName,
@@ -659,7 +665,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (preferences.contains(ReportConfiguration.IncludeEmptyReceiverName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.IncludeEmptyReceiverName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.IncludeEmptyReceiverName,
@@ -668,7 +674,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (preferences.contains(ReportConfiguration.ConfirmStatusName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.ConfirmStatusName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.ConfirmStatusName,
@@ -679,7 +685,7 @@ object PreferencesHelper {
                 "MoneyWallet.Reports.TransactionConfirmStatus"
             )
         }
-        if (preferences.contains(ReportConfiguration.IncludeSubcategoriesName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.IncludeSubcategoriesName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.IncludeSubcategoriesName,
@@ -688,7 +694,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (preferences.contains(ReportConfiguration.SplitCategoriesName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.SplitCategoriesName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.SplitCategoriesName,
@@ -697,7 +703,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (preferences.contains(ReportConfiguration.SplitProjectsName)) {
+        if (inMemorySharedPreferences.contains(ReportConfiguration.SplitProjectsName)) {
             fillContainer(
                 builder,
                 ReportConfiguration.SplitProjectsName,
@@ -731,8 +737,12 @@ object PreferencesHelper {
             appendLine("&lt;/ArrayOfGuid&gt;")
         }.toString()
 
-    private fun backupContainers(context: Context, dao: OptionDao) {
-        val containers: MutableList<String?> = ArrayList()
+    private suspend fun backupContainers(
+        reportEnumerator: ReportEnumerator,
+        storageProvider: CustomReportStorageProvider,
+        dao: OptionDao
+    ) {
+        val containers = ArrayList<String?>()
         var option = dao.find("containers")
 
         //Transaction fields order
@@ -740,30 +750,20 @@ object PreferencesHelper {
             containers.add("TransactiobEditFieldsOrder")
         }
         //Standard reports
-        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-        if (prefsDir.exists() && prefsDir.isDirectory) {
-            val list = prefsDir.list()
-            if (list != null) {
-                for (prefsFileName in list) {
-                    val prefsFileName1 =
-                        prefsFileName.substring(0, prefsFileName.lastIndexOf(".xml") - 1)
-                    if (prefsFileName1.startsWith("Report_") && prefsFileName1.endsWith("_Default")) {
-                        containers.add(prefsFileName1)
-                    }
-                }
-            }
+        val standardReports = reportEnumerator.getStandardReports()
+        for (report in standardReports) {
+            val preferences = storageProvider.get("Report_${report.reportType.name}_Default").data.first()
+            if (preferences.asMap().isEmpty())
+                continue
+            val reportType = getReportExternalClassName(report.reportType.name)
+            containers.add("Report_${reportType}_Default")
         }
         //Custom reports
-        val customReportsPrefs =
-            context.getSharedPreferences(CUSTOM_REPORTS_CONTAINER, Context.MODE_PRIVATE)
-        for (i in 0 until customReportsPrefs.getInt("Count", 0)) {
-            var reportType = customReportsPrefs.getString("Class$i", "")
-            reportType = getReportExternalClassName(reportType)
-            if (reportType.isNullOrBlank()) continue
-            val customReportContainer =
-                "Report_" + reportType + "_" + customReportsPrefs.getString("ConfigName$i", "")
-            containers.add(customReportContainer)
-        }
+        val customReports = reportEnumerator.customReports.first()
+        containers.addAll(customReports.map {
+            val reportType = getReportExternalClassName(it.reportType.name)
+            "Report_${reportType}_${it.configName}"
+        })
         if (containers.isNotEmpty()) {
             if (option == null) {
                 option = Option("containers", containers.joinToString(","))

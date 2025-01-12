@@ -61,25 +61,11 @@ class CustomReportStorageProviderImpl(
             )
         }
 
-    override fun get(name: String): DataStore<Preferences> {
-        checkRemoved()
-
-        return _cache.computeIfAbsent(name) {
-            PreferenceDataStoreFactory.create(
-                migrations = listOf(SharedPreferencesMigration(context, it)),
-                produceFile = { context.preferencesDataStoreFile(it) }
-            )
-        }
-        // MultiProcessDataStoreFactory
+    override fun get(name: String): DataStore<Preferences> = _cache.computeIfAbsent(name) {
+        PreferenceDataStoreFactory.create(
+            migrations = listOf(SharedPreferencesMigration(context, it)),
+            produceFile = { context.preferencesDataStoreFile(it) }
+        )
     }
-
-    private fun checkRemoved() {
-        val itemsToRemove = _cache
-            .filter {
-                val file = context.preferencesDataStoreFile(it.key)
-                !file.exists()
-            }
-            .map { it.key }
-        itemsToRemove.forEach { _cache.remove(it) }
-    }
+    // MultiProcessDataStoreFactory
 }

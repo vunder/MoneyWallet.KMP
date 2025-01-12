@@ -52,6 +52,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -63,6 +64,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -83,6 +85,9 @@ fun DatabaseBackupPreferencesContent() {
     if (isDialogShown) {
         val activity = LocalContext.current as Activity
         val preferencesToBackup = getKoin().getAll<PreferenceBackupRestore>()
+        val reportEnumerator = getKoin().get<ReportEnumerator>()
+        val storageProvider = getKoin().get<CustomReportStorageProvider>()
+
         BackupDialog(
             onDismiss = { isDialogShown = false },
             onSelect = {
@@ -92,7 +97,13 @@ fun DatabaseBackupPreferencesContent() {
                         backupToCloudStorage(viewModel, activity)
                     }
                 } else {
-                    backupToOtherApp(activity, viewModel.database, preferencesToBackup)
+                    backupToOtherApp(
+                        activity,
+                        viewModel.database,
+                        preferencesToBackup,
+                        reportEnumerator,
+                        storageProvider
+                    )
                 }
             }
         )
@@ -319,7 +330,9 @@ private suspend fun backupToCloudStorage(
 private fun backupToOtherApp(
     activity: Activity,
     database: MoneyWalletDatabase,
-    preferencesToBackup: List<PreferenceBackupRestore>
+    preferencesToBackup: List<PreferenceBackupRestore>,
+    reportEnumerator: ReportEnumerator,
+    storageProvider: CustomReportStorageProvider
 ) {
     val backupFolder = File(activity.filesDir.path + "/backups")
     if (!backupFolder.exists()) {
@@ -345,6 +358,8 @@ private fun backupToOtherApp(
         val prepared = DatabaseHelper.prepareDatabaseBackup(
             database,
             preferencesToBackup,
+            reportEnumerator,
+            storageProvider,
             activity,
             outfile,
             performVacuum = true

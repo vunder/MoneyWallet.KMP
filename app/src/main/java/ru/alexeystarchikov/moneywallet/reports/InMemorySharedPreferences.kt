@@ -65,9 +65,10 @@ class InMemorySharedPreferences private constructor() : SharedPreferences {
     }
 
     internal class InMemoryEditor(private val preferences: InMemorySharedPreferences) : SharedPreferences.Editor {
-        private val map: MutableMap<String, Any?>
+        private val map: MutableMap<String, Any?> = HashMap(preferences.map)
         private val changes: MutableSet<String> = HashSet()
-        private var changed: Boolean
+        private var changed: Boolean = false
+
         override fun putString(key: String, value: String?): SharedPreferences.Editor {
             map[key] = value
             changes.add(key)
@@ -140,11 +141,6 @@ class InMemorySharedPreferences private constructor() : SharedPreferences {
             }
             changed = false
             changes.clear()
-        }
-
-        init {
-            map = HashMap(preferences.map)
-            changed = false
         }
     }
 
