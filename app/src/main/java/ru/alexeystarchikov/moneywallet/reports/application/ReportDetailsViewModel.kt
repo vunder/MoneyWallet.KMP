@@ -208,7 +208,7 @@ class ReportDetailsViewModel(
             }
             .cachedIn(viewModelScope)
 
-    fun saveNewReport(presenter: ReportPresenter) {
+    fun saveNewReport(presenter: ReportPresenter) = viewModelScope.launch(Dispatchers.IO) {
         configLoader.save(
             presenter.reportType,
             presenter.configName,

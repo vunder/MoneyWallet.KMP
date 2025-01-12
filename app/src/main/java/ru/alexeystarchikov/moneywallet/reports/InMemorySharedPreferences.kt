@@ -2,13 +2,15 @@ package ru.alexeystarchikov.moneywallet.reports
 
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
+import androidx.datastore.preferences.core.Preferences
 import java.util.*
 
 class InMemorySharedPreferences private constructor() : SharedPreferences {
     private val map: MutableMap<String, Any?> = HashMap()
     private val listeners = HashSet<OnSharedPreferenceChangeListener>()
-    private fun copyFrom(source: SharedPreferences) {
-        map.putAll(source.all)
+
+    private fun copyFrom(source: Preferences) {
+        map.putAll(source.asMap().map { it.key.name to it.value })
     }
 
     override fun getAll(): Map<String, *> {
@@ -147,7 +149,7 @@ class InMemorySharedPreferences private constructor() : SharedPreferences {
     }
 
     companion object {
-        fun fromSharedPreferences(preferencesSource: SharedPreferences): InMemorySharedPreferences {
+        fun fromPreferences(preferencesSource: Preferences): InMemorySharedPreferences {
             val preferences = InMemorySharedPreferences()
             preferences.copyFrom(preferencesSource)
             return preferences

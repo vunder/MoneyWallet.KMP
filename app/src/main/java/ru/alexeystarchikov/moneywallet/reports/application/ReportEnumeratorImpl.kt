@@ -19,11 +19,10 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 
 class ReportEnumeratorImpl(
     private val context: Context,
-    private val storageProvider: CustomReportStorageProvider
+    storageProvider: CustomReportStorageProvider
 ) : ReportEnumerator {
     private val _preferences = storageProvider.get()
-
-    override fun getStandardReports(): List<ReportPresenter> = listOf(
+    private val _standardReports = listOf(
         ReportPresenter(
             ReportClassType.NetWorth,
             context.getString(R.string.report_net_worth),
@@ -75,6 +74,8 @@ class ReportEnumeratorImpl(
             context.getString(R.string.report_tags_description)
         )
     )
+
+    override fun getStandardReports(): List<ReportPresenter> = _standardReports
 
     override val customReports: Flow<List<ReportPresenter>> =
         _preferences.data
