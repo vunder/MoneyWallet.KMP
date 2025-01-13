@@ -144,12 +144,14 @@ object CrashesHelper {
         properties["Url"] = this.request.url.toString()
         for (headerName in this.request.headers.names()) {
             val headerValue = this.request.headers[headerName] ?: ""
-            val value = if (headerName == "Authorization")
-                if (headerValue.length > 3)
-                    headerValue.substring(0, 3) + "*"
+            val value = if (headerName == "Authorization") {
+                if (headerValue.startsWith("Bearer", ignoreCase = true))
+                    headerValue.substring(0, 17) + "*"
+                else if (headerValue.length > 3)
+                    headerValue.substring(0, 10) + "*"
                 else
                     headerValue
-            else
+            } else
                 headerValue
             properties["Header \"$headerName\""] = value
         }
