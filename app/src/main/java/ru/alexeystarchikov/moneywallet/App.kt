@@ -74,9 +74,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.transaction_edit.di.transactionEditModule
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
-import sh.measure.android.Measure
-import sh.measure.android.config.MeasureConfig
-import sh.measure.android.config.ScreenshotMaskLevel
 import java.lang.ref.WeakReference
 import java.util.Date
 import kotlin.time.Duration.Companion.seconds
