@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -191,8 +190,8 @@ class YALWrapperImpl(
                         it.exception.errors.mapIndexed { index, s -> "error $index" to s }
                             .toMap().toMutableMap()
                     )
-                else if (it is YandexAuthResult.Cancelled)
-                    CrashesHelper.logError(Throwable(), "YALWrapperImpl.doSigninInternal.calcelled")
+//                else if (it is YandexAuthResult.Cancelled)
+//                    CrashesHelper.logError(Throwable(), "YALWrapperImpl.doSigninInternal.calcelled")
                 channel.trySend(null)
             }
         }
