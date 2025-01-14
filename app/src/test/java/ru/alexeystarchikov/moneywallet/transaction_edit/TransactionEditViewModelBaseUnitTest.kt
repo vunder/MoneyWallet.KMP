@@ -540,6 +540,17 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
         @Test
+        fun `should generate long number`() = runTest {
+            savedStateHandle["auto-generate-number"] = true
+            every { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "8032689064"
+
+            _sut.accountId = Uuid.random()
+
+            val currentNumber = _sut.numberText.first()
+            Assertions.assertEquals("8032689065", currentNumber)
+        }
+
+        @Test
         fun `should reset number when changing account`() = runTest {
             _sut.setNumber("123")
 

@@ -88,13 +88,17 @@ object CrashesHelper {
         }
 
         Log.e("CrashesHelper", "Logging error")
-        Log.e("CrashesHelper", properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
+        Log.e(
+            "CrashesHelper",
+            properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
         Measure.trackHandledException(throwable)
         Measure.trackEvent(
             "exception_details",
-            properties.filter { it.value.isNotBlank() }.mapValues { StringAttr(it.value) }
+            properties.filter { it.value.isNotBlank() }.mapValues {
+                StringAttr(if (it.value.length > 256) it.value.substring(0..255) else it.value)
+            }
         )
     }
 
@@ -113,7 +117,8 @@ object CrashesHelper {
         }
         var requestBody = ""
         if (response.request.content is OutgoingContent.ByteArrayContent) {
-            requestBody = (response.request.content as OutgoingContent.ByteArrayContent).bytes().toString(Charsets.UTF_8)
+            requestBody = (response.request.content as OutgoingContent.ByteArrayContent).bytes()
+                .toString(Charsets.UTF_8)
             properties["Request body"] = requestBody
         }
 //        if (response.request.content != null) {
@@ -139,12 +144,16 @@ object CrashesHelper {
         properties["Url"] = this.request.url.toString()
         for (headerName in this.request.headers.names()) {
             val headerValue = this.request.headers[headerName] ?: ""
-            val value = if (headerName == "Authorization")
-                if (headerValue.length > 3)
-                    headerValue.substring(0, 3) + "*"
-                else
-                    headerValue
-            else
+            val value = if (headerName == "Authorization") {
+                headerValue.split(' ').let {
+                    if (it.size > 1)
+                        it[1].substring(0, 10) + "*"
+                    else if (headerValue.length > 3)
+                        headerValue.substring(0, 10) + "*"
+                    else
+                        headerValue
+                }
+            } else
                 headerValue
             properties["Header \"$headerName\""] = value
         }

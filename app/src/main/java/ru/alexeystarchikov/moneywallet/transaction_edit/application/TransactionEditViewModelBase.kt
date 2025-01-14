@@ -476,17 +476,15 @@ abstract class TransactionEditViewModelBase(
         changed()
     }
 
-    fun generateNumber() {
-        viewModelScope.launch {
-            setNumber(getNextNumber(accountId))
-        }
+    fun generateNumber() = viewModelScope.launch {
+        setNumber(getNextNumber(accountId))
     }
 
     protected fun getNextNumber(accountId: Uuid): String {
         val numberText = database.transactionDao.getLatestNumber(accountId)
         if (!numberText.isNullOrBlank()) {
             try {
-                val number = numberText.toInt() + 1
+                val number = numberText.toLong() + 1
                 return number.toString()
             } catch (e: NumberFormatException) {
                 CrashesHelper.logError(

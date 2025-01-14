@@ -317,7 +317,6 @@ val viewModelsModule = module {
             get(),
             get(named("GenericSync")),
             get(),
-            get(),
             get()
         )
     }
