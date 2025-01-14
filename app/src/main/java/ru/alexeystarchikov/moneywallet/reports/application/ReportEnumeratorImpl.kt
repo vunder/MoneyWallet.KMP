@@ -1,20 +1,28 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStoreFile
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
-import java.io.File
 
 class ReportEnumeratorImpl(
-    private val context: Context
+    private val context: Context,
+    storageProvider: CustomReportStorageProvider
 ) : ReportEnumerator {
-    override fun getStandardReports(): List<ReportPresenter> = listOf(
+    private val _preferences = storageProvider.get()
+    private val _standardReports = listOf(
         ReportPresenter(
             ReportClassType.NetWorth,
             context.getString(R.string.report_net_worth),
@@ -67,134 +75,84 @@ class ReportEnumeratorImpl(
         )
     )
 
-    override fun getCustomReports(): List<ReportPresenter> {
-        val preferences = context.getSharedPreferences(
-            PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
-            Context.MODE_PRIVATE
-        )
-        val count = preferences.getInt("Count", 0)
-        val customReports = ArrayList<ReportPresenter>(count)
-        for (i in 0 until count) {
-            try {
-                val type = ReportClassType.valueOf(preferences.getString("Type$i", "")!!)
-                customReports.add(
-                    ReportPresenter(
-                        type,
-                        preferences.getString("Name$i", "")!!,
-                        preferences.getString("Description$i", "")!!,
-                        preferences.getString("ConfigName$i", null)
-                    )
-                )
-            } catch (e: Throwable) {
-                val properties = mutableMapOf(
-                    "Source" to "Loading custom report name/description",
-                    "Type" to (preferences.getString("Tyoe$i", "") ?: ""),
-                    "Name" to (preferences.getString("Name$i", null) ?: ""),
-                    "Description" to (preferences.getString("Description$i", null) ?: ""),
-                    "Config" to (preferences.getString("ConfigName$i", null) ?: "")
-                )
-                CrashesHelper.logError(e, properties)
+    override fun getStandardReports(): List<ReportPresenter> = _standardReports
+
+    override val customReports: Flow<List<ReportPresenter>> =
+        _preferences.data
+            .map { data ->
+                val descriptors = getDescriptors(data)
+                val customReports = descriptors
+                    .map { ReportPresenter(it.type, it.name, it.description, it.config) }
+
+                return@map customReports
+            }
+
+    override suspend fun addCustomReport(presenter: ReportPresenter) {
+        _preferences.edit {
+            val descriptor = ReportDescriptor(
+                type = presenter.reportType,
+                config = presenter.configName ?: "",
+                name = presenter.name,
+                description = presenter.description,
+                order = it.asMap().size
+            )
+            it[stringPreferencesKey(getRecordName(presenter))] = Json.encodeToString(descriptor)
+        }
+    }
+
+    override suspend fun deleteCustomReport(presenter: ReportPresenter) {
+        _preferences.edit { data ->
+            data -= stringPreferencesKey(getRecordName(presenter))
+            val descriptors = getDescriptors(data)
+            val orderedDescriptor = descriptors
+                .mapIndexed { index, reportDescriptor -> reportDescriptor.copy(order = index) }
+            orderedDescriptor.forEach {
+                data[stringPreferencesKey("${it.type.name}_${it.config}")] = Json.encodeToString(it)
             }
         }
-        return customReports
-    }
-
-    override fun addCustomReport(presenter: ReportPresenter) {
-        val preferences = context.getSharedPreferences(
-            PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
-            Context.MODE_PRIVATE
-        )
-        val oldCount = preferences.getInt("Count", 0)
-        preferences.edit()
-            .putString("Type$oldCount", presenter.reportType.name)
-            .putString("Name$oldCount", presenter.name)
-            .putString("Description$oldCount", presenter.description)
-            .putString("ConfigName$oldCount", presenter.configName)
-            .putInt("Count", oldCount + 1)
-            .apply()
-    }
-
-    override fun deleteCustomReport(presenter: ReportPresenter) {
-        val preferences = context.getSharedPreferences(
-            PreferencesHelper.CUSTOM_REPORTS_CONTAINER,
-            Context.MODE_PRIVATE
-        )
-        val customReports = getCustomReports().toMutableList()
-        customReports.removeIf { it.reportType == presenter.reportType && it.configName == presenter.configName }
-        for (i in customReports.indices) {
-            val p = customReports[i]
-            preferences.edit()
-                .putString("Type$i", p.reportType.name)
-                .putString("Name$i", p.name)
-                .putString("Description$i", p.description)
-                .putString("ConfigName$i", p.configName)
-                .apply()
-        }
-        preferences.edit()
-            .remove("Type${customReports.size}")
-            .remove("Name${customReports.size}")
-            .remove("Description${customReports.size}")
-            .remove("ConfigName${customReports.size}")
-            .apply()
-        preferences.edit().putInt("Count", customReports.size).apply()
         val pn = String.format(
             "Report_%s_%s",
             presenter.reportType.name,
             presenter.configName
         )
-        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
-        if (prefsDir.exists() && prefsDir.isDirectory) {
-            val prefsFile = File(prefsDir.path, "$pn.xml")
-            if (prefsFile.exists()) {
-                if (!prefsFile.delete()) {
-                    context.getSharedPreferences(pn, Context.MODE_PRIVATE)
-                        .edit().clear().apply()
-                }
-            }
-        }
+        val prefsFile = context.preferencesDataStoreFile(pn)
+        prefsFile.delete()
     }
 
-    override fun getTitle(reportClassType: ReportClassType, configName: String?): String {
-        val reportDescriptor = if (configName.isNullOrBlank() || configName == "Default") {
-            getStandardReports().firstOrNull { it.reportType == reportClassType }
+    override fun getTitle(reportClassType: ReportClassType, configName: String?): Flow<String> {
+        val flow = if (configName.isNullOrBlank() || configName == "Default") {
+            flowOf(getStandardReports().firstOrNull { it.reportType == reportClassType }?.name)
         } else {
-            getCustomReports().firstOrNull { it.reportType == reportClassType && it.configName == configName }
+            customReports
+                .map { it.firstOrNull { i -> i.reportType == reportClassType && i.configName == configName } }
+                .map { it?.name }
         }
-
-        return reportDescriptor?.name ?: run {
-            CrashesHelper.logError(
-                Throwable(),
-                "ReportEnumeratorImpl.getTitle",
-                mutableMapOf(
-                    "reportClassType" to reportClassType.name,
-                    "configName" to (configName ?: ""),
-                    "StandardReports" to Json.encodeToString(getStandardReports()),
-                    "CustomReports" to Json.encodeToString(getCustomReports())
-                )
-            )
-            "<not found>"
-        }
+        return flow.map { it ?: "<not found>" }
     }
 
-    override fun getDescription(reportClassType: ReportClassType, configName: String?): String {
-        val reportDescriptor = if (configName.isNullOrBlank() || configName == "Default") {
-            getStandardReports().firstOrNull { it.reportType == reportClassType }
+    override fun getDescription(
+        reportClassType: ReportClassType,
+        configName: String?
+    ): Flow<String> {
+        val flow = if (configName.isNullOrBlank() || configName == "Default") {
+            flowOf(getStandardReports().firstOrNull { it.reportType == reportClassType }?.description)
         } else {
-            getCustomReports().firstOrNull { it.reportType == reportClassType && it.configName == configName }
+            customReports
+                .map { it.firstOrNull { i -> i.reportType == reportClassType && i.configName == configName } }
+                .map { it?.description }
         }
-
-        return reportDescriptor?.description ?: run {
-            CrashesHelper.logError(
-                Throwable(),
-                "ReportEnumeratorImpl.getDescription",
-                mutableMapOf(
-                    "reportClassType" to reportClassType.name,
-                    "configName" to (configName ?: ""),
-                    "StandardReports" to Json.encodeToString(getStandardReports()),
-                    "CustomReports" to Json.encodeToString(getCustomReports())
-                )
-            )
-            "<not found>"
-        }
+        return flow.map { it ?: "<not found>" }
     }
+
+    private fun getDescriptors(data: Preferences): List<ReportDescriptor> {
+        val keys = data.asMap().keys as Set<Preferences.Key<String>>
+        val descriptors = keys
+            .map { Json.decodeFromString<ReportDescriptor>(data[it] ?: "") }
+            .sortedBy { it.order }
+
+        return descriptors
+    }
+
+    private fun getRecordName(presenter: ReportPresenter) =
+        "${presenter.reportType.name}_${presenter.configName}"
 }

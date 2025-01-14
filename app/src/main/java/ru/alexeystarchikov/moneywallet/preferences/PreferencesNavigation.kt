@@ -501,8 +501,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 SynchronizationPreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
                     viewModel = syncViewModel,
-                    onLogScreen = { navController.navigate(PrefsScreen.SynchronizationLogScreen.route) },
-                    onGoBack = { navController.navigateUp() }
+                    onLogScreen = { navController.navigate(PrefsScreen.SynchronizationLogScreen.route) }
                 )
             }
         }

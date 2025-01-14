@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
@@ -62,6 +63,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
+import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppAnalyticsDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
@@ -70,7 +72,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import sh.measure.android.Measure
-import java.util.Date
 
 val LocalSubscriptionHelper =
     staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
@@ -79,6 +80,7 @@ val LocalSnackbarHostState =
 
 class MainActivity : ComposableActivityBase() {
     private val database: MoneyWalletDatabase by inject()
+    private val customReportStorageProvider: CustomReportStorageProvider by inject()
 
     private val authWrapper: AuthLayerWrapper by inject(named("GenericSync"))
 
@@ -168,13 +170,15 @@ class MainActivity : ComposableActivityBase() {
             database.recreate(this.application)
             try {
                 val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
-                PreferencesHelper.restoreValues(
-                    this,
-                    database.optionDao.all,
-                    database.openHelper.writableDatabase,
-                    preferencesToRestore,
-                    dashboardStorage
-                )
+                runBlocking {
+                    PreferencesHelper.restoreValues(
+                        customReportStorageProvider,
+                        database.optionDao.all,
+                        database.openHelper.writableDatabase,
+                        preferencesToRestore,
+                        dashboardStorage
+                    )
+                }
             } catch (exception: java.lang.IllegalStateException) {
                 CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
                 val helper = DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, DB_VERSION)
@@ -240,34 +244,6 @@ class MainActivity : ComposableActivityBase() {
 //        })
         if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
             startScanQrCode(this)
-        } else {
-            val prefs = getSharedPreferences("analytics_data", MODE_PRIVATE)
-            if (prefs.getLong("ever_asked", 0L) == 0L) {
-                AlertDialog.Builder(this)
-                    .setTitle(R.string.prefs_app_analytics)
-                    .setMessage(R.string.prefs_app_analytics_collect_warning)
-                    .setPositiveButton(R.string.prefs_app_analytics_collect) { _, _ ->
-                        CoroutineScope(Dispatchers.IO).launch {
-                            analyticsPreferenceAccessor.setSendAnalytics(true)
-                            analyticsPreferenceAccessor.setCrashReports(true)
-                            appTracerConfigurator.init(
-                                context = this@MainActivity,
-                                analyticReports = true,
-                                crashReports = true
-                            )
-                            prefs.edit().putLong("ever_asked", Date().time).apply()
-                        }
-                    }
-                    .setNegativeButton(R.string.prefs_app_analytics_ignore) { _, _ ->
-                        CoroutineScope(Dispatchers.IO).launch {
-                            analyticsPreferenceAccessor.setSendAnalytics(false)
-                            analyticsPreferenceAccessor.setCrashReports(false)
-                            appTracerConfigurator.stop()
-                            prefs.edit().putLong("ever_asked", Date().time).apply()
-                        }
-                    }
-                    .show()
-            }
         }
 
         addOnNewIntentListener { intent ->
@@ -327,6 +303,16 @@ class MainActivity : ComposableActivityBase() {
 //            }
 //        }
 
+        val showAnalyticsDialog = remember { mutableStateOf(false) }
+        AppAnalyticsDialogWrapper(showAnalyticsDialog)
+        LaunchedEffect(Unit) {
+            analyticsPreferenceAccessor.everAskedForTracking
+                .collect {
+                    if (!it && !showAnalyticsDialog.value)
+                        showAnalyticsDialog.value = true
+                }
+        }
+
         val showAppRateDialog = remember { mutableStateOf(false) }
         AppRateDialogWrapper(showAppRateDialog)
         LaunchedEffect(Unit) {
@@ -367,6 +353,36 @@ class MainActivity : ComposableActivityBase() {
     }
 
     @Composable
+    private fun AppAnalyticsDialogWrapper(state: MutableState<Boolean>) {
+        if (state.value) {
+            AppAnalyticsDialog(
+                onAgree = {
+                    state.value = false
+                    CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setSendAnalytics(true)
+                        analyticsPreferenceAccessor.setCrashReports(true)
+                        analyticsPreferenceAccessor.setEverAskedForTracking(true)
+                        appTracerConfigurator.init(
+                            context = this@MainActivity,
+                            analyticReports = true,
+                            crashReports = true
+                        )
+                    }
+                },
+                onDisagree = {
+                    state.value = false
+                    CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setSendAnalytics(false)
+                        analyticsPreferenceAccessor.setCrashReports(false)
+                        analyticsPreferenceAccessor.setEverAskedForTracking(true)
+                        appTracerConfigurator.stop()
+                    }
+                }
+            )
+        }
+    }
+
+    @Composable
     private fun AppRateDialogWrapper(state: MutableState<Boolean>) {
         if (state.value) {
             AppRateDialog(
@@ -377,11 +393,15 @@ class MainActivity : ComposableActivityBase() {
                 },
                 onDeclineReview = {
                     state.value = false
-                    appRateStorage.setAgreeShowDialog(false)
+                    CoroutineScope(Dispatchers.IO).launch {
+                        appRateStorage.setAgreeShowDialog(false)
+                    }
                 },
                 onReviewLater = {
                     state.value = false
-                    appRateStorage.setRemindInterval()
+                    CoroutineScope(Dispatchers.IO).launch {
+                        appRateStorage.setRemindInterval()
+                    }
                 }
             )
         }

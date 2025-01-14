@@ -1,32 +1,35 @@
 package ru.alexeystarchikov.moneywallet.main_screen.application
 
+import kotlinx.datetime.Clock
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
-import java.util.Date
 
 class AppRateImpl(private val storage: AppRateStorage) : AppRate {
-    override fun monitor() {
+    override suspend fun monitor() {
         if (storage.isFirstLaunch()) {
             storage.setInstallDate()
         }
-        storage.setLaunchTimes(storage.getLaunchTimes() + 1)
+        storage.increaseLaunchTimes()
     }
 
-    override fun shouldShowRateDialog(): Boolean =
+    override suspend fun shouldShowRateDialog(): Boolean =
         storage.getIsAgreeShowDialog() &&
-                isOverLaunchTimes &&
-                isOverInstallDate &&
-                isOverRemindDate
+                isOverLaunchTimes() &&
+                isOverInstallDate() &&
+                isOverRemindDate()
 
-    private val isOverLaunchTimes: Boolean
-        get() = storage.getLaunchTimes() >= LAUNCH_TIMES
-    private val isOverInstallDate: Boolean
-        get() = isOverDate(storage.getInstallDate(), INSTALL_DATE)
-    private val isOverRemindDate: Boolean
-        get() = isOverDate(storage.getRemindInterval(), REMIND_INTERVAL)
+    private suspend fun isOverLaunchTimes(): Boolean =
+        storage.getLaunchTimes() >= LAUNCH_TIMES
+
+    private suspend fun isOverInstallDate(): Boolean =
+        isOverDate(storage.getInstallDate(), INSTALL_DATE)
+
+    private suspend fun isOverRemindDate(): Boolean =
+        isOverDate(storage.getRemindInterval(), REMIND_INTERVAL)
 
     private fun isOverDate(targetDate: Long, threshold: Int): Boolean {
-        return Date().time - targetDate >= threshold * 24 * 60 * 60 * 1000
+        return Clock.System.now()
+            .toEpochMilliseconds() - targetDate >= threshold * 24 * 60 * 60 * 1000
     }
 
     companion object {

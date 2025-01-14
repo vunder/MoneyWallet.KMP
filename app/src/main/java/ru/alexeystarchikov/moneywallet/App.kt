@@ -252,7 +252,9 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
 
     private fun createRateAppReminder() {
-        getKoin().inject<AppRate>().value.monitor()
+        CoroutineScope(Dispatchers.IO).launch {
+            getKoin().inject<AppRate>().value.monitor()
+        }
     }
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)

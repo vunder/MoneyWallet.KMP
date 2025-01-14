@@ -3,6 +3,13 @@ package ru.alexeystarchikov.moneywallet.reports
 import android.content.SharedPreferences
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener
 import androidx.core.content.edit
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
@@ -33,44 +40,42 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         return changed
     }
 
-    fun saveTo(preferences: SharedPreferences) {
-        val editor = preferences.edit()
-        editor.clear()
+    fun saveTo(preferences: MutablePreferences) {
+        preferences.clear()
         val map = this.preferences.all
         for (key in map.keys) {
             val value = map[key]
             when {
                 value is Int -> {
-                    editor.putInt(key, value)
+                    preferences[intPreferencesKey(key)] = value
                 }
 
                 value is Long -> {
-                    editor.putLong(key, value)
+                    preferences[longPreferencesKey(key)] = value
                 }
 
                 value is Float -> {
-                    editor.putFloat(key, value)
+                    preferences[floatPreferencesKey(key)] = value
                 }
 
                 value is Boolean -> {
-                    editor.putBoolean(key, value)
+                    preferences[booleanPreferencesKey(key)] = value
                 }
 
                 value is String -> {
-                    editor.putString(key, value as String?)
+                    preferences[stringPreferencesKey(key)] = value
                 }
 
                 value != null -> {
                     for (type in value.javaClass.genericInterfaces) {
                         if (type.toString() == "java.util.Set<E>") {
                             @Suppress("UNCHECKED_CAST")
-                            editor.putStringSet(key, value as Set<String?>?)
+                            preferences[stringSetPreferencesKey(key)] = value as Set<String>
                         }
                     }
                 }
             }
         }
-        editor.apply()
         changed = false
     }
 

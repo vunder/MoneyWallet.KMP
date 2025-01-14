@@ -1,13 +1,11 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
-import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.decrypt
@@ -18,18 +16,6 @@ class SecurityPreferenceAccessorImpl(
     context: Context
 ) : SecurityPreferenceAccessor {
     private val preferences = PreferenceDataStoreFactory.create(
-        migrations = listOf(
-            SharedPreferencesMigration(
-                produceSharedPreferences = { PreferenceManager.getDefaultSharedPreferences(context) },
-                keysToMigrate = setOf(
-                    PASSWORD_PIN_VALUE.name,
-                    PASSWORD_PROTECTION.name,
-                    BIOMETRICS_PROTECTION.name,
-                    PROTECT_QUICK_INPUT.name,
-                    LOCK_IN_BACKGROUND.name
-                )
-            )
-        ),
         produceFile = { context.preferencesDataStoreFile(SECURITY_PREFS_NAME) }
     )
 

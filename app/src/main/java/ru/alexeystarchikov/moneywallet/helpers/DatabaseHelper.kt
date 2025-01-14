@@ -7,11 +7,14 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import java.io.File
 import java.io.FileInputStream
 import java.io.InputStream
@@ -156,13 +159,22 @@ object DatabaseHelper {
     fun prepareDatabaseBackup(
         database: MoneyWalletDatabase,
         preferencesToBack: List<PreferenceBackupRestore>,
+        reportEnumerator: ReportEnumerator,
+        storageProvider: CustomReportStorageProvider,
         context: Context,
         outputFile: File,
         performVacuum: Boolean = true
     ): Boolean {
         // Preparing database file
         Log.d("db helper", "prepare: start")
-        PreferencesHelper.backupValues(context, preferencesToBack, database.optionDao)
+        runBlocking {
+            PreferencesHelper.backupValues(
+                reportEnumerator,
+                storageProvider,
+                preferencesToBack,
+                database.optionDao
+            )
+        }
         if (performVacuum) {
             Log.d("db helper", "prepare: vacuum")
             database.openHelper.writableDatabase.execSQL("VACUUM;")
@@ -225,7 +237,4 @@ object DatabaseHelper {
 
         val version get() = _version
     }
-
-    const val newGuidSql: String =
-        "select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89AB',abs(random()) % 4 + 1, 1) as v)"
 }

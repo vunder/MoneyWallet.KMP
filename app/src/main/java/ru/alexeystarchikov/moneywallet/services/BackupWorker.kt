@@ -39,11 +39,13 @@ import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.io.File
@@ -66,6 +68,8 @@ class BackupWorker(
     wdb: WorkDatabase,
     private val database: MoneyWalletDatabase,
     private val preferencesToBackup: List<PreferenceBackupRestore>,
+    private val reportEnumerator: ReportEnumerator,
+    private val storageProvider: CustomReportStorageProvider,
     private val cloudStorageFactory: CloudStorageFactory
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private var notificationManager: NotificationManagerCompat? = null
@@ -118,6 +122,8 @@ class BackupWorker(
                 if (!DatabaseHelper.prepareDatabaseBackup(
                         database,
                         preferencesToBackup,
+                        reportEnumerator,
+                        storageProvider,
                         applicationContext,
                         encryptedBackup,
                         false
