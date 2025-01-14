@@ -233,6 +233,13 @@ class SynchronizationPreferencesViewModel(
 
     suspend fun resetLicense(context: Context) = licenseService.resetSavedLicense(context)
 
+    suspend fun showShowDataProcessingDialog(): Boolean =
+        syncPreferenceAccessor.everShowedDataProcessing.first()
+
+    fun triggerEverShowerDataProcessing() = viewModelScope.launch(Dispatchers.IO) {
+        syncPreferenceAccessor.setEverShowedDataProcessing(true)
+    }
+
     init {
         viewModelScope.launch {
             combine(
