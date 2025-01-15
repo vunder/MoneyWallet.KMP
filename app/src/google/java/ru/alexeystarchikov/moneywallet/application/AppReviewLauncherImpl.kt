@@ -5,6 +5,7 @@ import com.google.android.play.core.review.ReviewManagerFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 
@@ -24,6 +25,7 @@ class AppReviewLauncherImpl(private val storage: AppRateStorage) : AppReviewLaun
                 }
                 flow.addOnFailureListener {
                     //Error while review, postponing review to later
+                    CrashesHelper.logError(it, "Google.Review.launchReviewFlow")
                     CoroutineScope(Dispatchers.IO).launch {
                         storage.setRemindInterval()
                     }
