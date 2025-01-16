@@ -30,6 +30,8 @@ import androidx.glance.layout.padding
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -38,8 +40,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.GlanceWidgetTheme
 import kotlin.uuid.ExperimentalUuidApi
 
 class TransactionsWidget : GlanceAppWidget() {
-    override val sizeMode: SizeMode
-        get() = SizeMode.Exact
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         provideContent {
@@ -51,6 +52,7 @@ class TransactionsWidget : GlanceAppWidget() {
                 null
             else
                 Json.decodeFromString<List<TransactionUiModel.DataUiModel>>(rawData)
+                    .toPersistentList()
 
             GlanceWidgetTheme {
                 WidgetContent(transactions)
@@ -60,7 +62,7 @@ class TransactionsWidget : GlanceAppWidget() {
 
     @OptIn(ExperimentalUuidApi::class)
     @Composable
-    private fun WidgetContent(transactions: List<TransactionUiModel.DataUiModel>?) {
+    private fun WidgetContent(transactions: ImmutableList<TransactionUiModel.DataUiModel>?) {
         val localContext = LocalContext.current
 
         Scaffold(
@@ -77,20 +79,6 @@ class TransactionsWidget : GlanceAppWidget() {
                 )
             }
         ) {
-            val size = LocalSize.current
-            val viewMode = remember(size.width) {
-                Log.d("", "size=$size")
-                if (size.width > 250.dp) {
-                    ViewMode.Wide
-                } else if (size.width > 200.dp) {
-                    ViewMode.Medium
-                } else if (size.width > 150.dp) {
-                    ViewMode.Narrow
-                } else {
-                    ViewMode.Slim
-                }
-            }
-            Log.d("", "viewMode=$viewMode")
             if (transactions.isNullOrEmpty()) {
                 Row(
                     modifier = GlanceModifier.fillMaxWidth().padding(8.dp),
@@ -108,6 +96,21 @@ class TransactionsWidget : GlanceAppWidget() {
                     )
                 }
             } else {
+                val size = LocalSize.current
+                val viewMode = remember(size.width) {
+                    Log.d("", "size=$size")
+                    if (size.width > 250.dp) {
+                        ViewMode.Wide
+                    } else if (size.width > 200.dp) {
+                        ViewMode.Medium
+                    } else if (size.width > 150.dp) {
+                        ViewMode.Narrow
+                    } else {
+                        ViewMode.Slim
+                    }
+                }
+                Log.d("", "viewMode=$viewMode")
+
                 LazyColumn(GlanceModifier.fillMaxSize()) {
                     items(items = transactions) {
                         TransactionItem(
