@@ -8,11 +8,13 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
@@ -147,6 +149,11 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
     override val themeFlow: Flow<Theme> = _preferences.data
         .map { it[APP_THEME] ?: "System" }
         .map { Theme.fromString(it) }
+        .catch {
+            CrashesHelper.logError(it, "ApplicationPreferenceAccessorImpl.themeFlow")
+            _preferences.edit { p -> p -= APP_THEME }
+            emit(Theme.System)
+        }
 
     override suspend fun setUseDynamicColor(value: Boolean) {
         _preferences.edit { it[USE_DYNAMIC_COLOR] = value }
@@ -166,6 +173,11 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
 
     override val languageFlow: Flow<String> = _preferences.data
         .map { it[APP_LANGUAGE] ?: "System" }
+        .catch {
+            CrashesHelper.logError(it, "ApplicationPreferenceAccessorImpl.languageFlow")
+            _preferences.edit { p -> p -= APP_LANGUAGE }
+            emit("System")
+        }
 
     override suspend fun setYearlyDashboardValues(value: Boolean) {
         _preferences.edit { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] = value }
@@ -180,6 +192,11 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
 
     override val yearlyDashboardValuesMonthFlow: Flow<Int> = _preferences.data
         .map { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] ?: 0 }
+        .catch {
+            CrashesHelper.logError(it, "ApplicationPreferenceAccessorImpl.yearlyDashboardValuesMonthFlow")
+            _preferences.edit { p -> p -= YEARLY_VALUES_ON_DASHBOARD_MONTH }
+            emit(0)
+        }
 
     override suspend fun setExtendedPreferences(value: Boolean) {
         _preferences.edit { it[APP_EXTENDED_PREFERENCES] = value }
@@ -195,6 +212,11 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
     override val transactionOperationsFlow: Flow<TransactionOperations> = _preferences.data
         .map { it[TRANSACTION_OPERATIONS] ?: TransactionOperations.DefaultSet.value }
         .map { TransactionOperations(it) }
+        .catch {
+            CrashesHelper.logError(it, "ApplicationPreferenceAccessorImpl.transactionOperationsFlow")
+            _preferences.edit { p -> p -= TRANSACTION_OPERATIONS }
+            emit(TransactionOperations.DefaultSet)
+        }
 
     override val version: Flow<String> = _preferences.data
         .map { it[APP_VERSION_TO_CHECK] ?: "" }
