@@ -2,10 +2,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.collections.immutable.persistentMapOf
-import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapMerge
@@ -15,7 +12,10 @@ import kotlinx.coroutines.flow.update
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.toImmutableList
+import ru.alexeystarchikov.moneywallet.toImmutableMap
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -40,7 +40,7 @@ class TagsViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentMapOf())
 
-    val tagsFlat: Flow<List<String>> = database.tagDao.allTagsFlow
+    val tagsFlat = database.tagDao.allTagsFlow.map { it.toImmutableList() }
 
     fun setQuery(text: String) {
         query.update { text }

@@ -26,8 +26,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.filterNotNull
@@ -46,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.map.presentation.LocationSelectionDialog
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
@@ -56,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditProjectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTransferViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocationViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
@@ -554,7 +554,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         val receiversViewModel = koinViewModel<ReceiversViewModel>()
         receiversViewModel.setUseLocation(useLocation)
-        val receivers by receiversViewModel.receivers.collectAsState(initial = persistentListOf())
+        val receivers by receiversViewModel.receivers.collectAsState()
         val closestReceivers by receiversViewModel.closestReceivers.collectAsState(initial = persistentListOf())
         val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
 

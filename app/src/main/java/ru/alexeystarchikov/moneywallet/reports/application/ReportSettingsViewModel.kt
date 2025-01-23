@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,6 +20,7 @@ import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
@@ -29,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 

@@ -27,12 +27,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.ExperimentalUuidApi
@@ -151,8 +151,8 @@ private fun PreviewNewAccount() {
             currency = Currency.UNKNOWN,
             description = "",
             balanceText = remember { mutableStateOf("$10.12") },
-            currencies = emptyList<Currency>().toImmutableList(),
-            accounts = emptyList<Account>().toImmutableList(),
+            currencies = persistentListOf(),
+            accounts = persistentListOf(),
             onBalanceClick = {},
             onAccountChange = {},
             onDescriptionChange = {},
@@ -178,8 +178,8 @@ private fun PreviewExistingAccount() {
             currency = Currency.UNKNOWN,
             description = "",
             balanceText = remember { mutableStateOf("$0") },
-            currencies = emptyList<Currency>().toImmutableList(),
-            accounts = emptyList<Account>().toImmutableList(),
+            currencies = persistentListOf(),
+            accounts = persistentListOf(),
             onBalanceClick = {},
             onAccountChange = {},
             onDescriptionChange = {},
@@ -205,8 +205,8 @@ private fun PreviewNoExistingAccounts() {
             currency = Currency.UNKNOWN,
             description = "",
             balanceText = remember { mutableStateOf("0.12p.") },
-            currencies = emptyList<Currency>().toImmutableList(),
-            accounts = emptyList<Account>().toImmutableList(),
+            currencies = persistentListOf(),
+            accounts = persistentListOf(),
             onBalanceClick = {},
             onAccountChange = {},
             onDescriptionChange = {},

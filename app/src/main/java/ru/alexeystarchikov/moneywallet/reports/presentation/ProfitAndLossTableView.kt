@@ -25,15 +25,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toPersistentList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
 import kotlin.math.max
 import kotlin.uuid.ExperimentalUuidApi
@@ -45,7 +45,7 @@ fun ProfitAndLossTableView(
     currency: Currency,
     onItemClick: (ChartItem) -> Unit
 ) {
-    val chartItems = remember(list) { list.map { it as ProfitAndLossChartItem }.toPersistentList() }
+    val chartItems = remember(list) { list.map { it as ProfitAndLossChartItem }.toImmutableList() }
 
     ReportTable(
         chartItems,

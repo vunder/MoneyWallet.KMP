@@ -6,8 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -38,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.reports.domain.AvailableViews
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
@@ -46,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.ExperimentalUuidApi
 
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
@@ -132,7 +132,7 @@ class ReportDetailsViewModel(
                     val result = it.calculate { x -> _progress.update { x } }
                     _progress.update { null }
                     _totalText.update { result.total }
-                    return@async result.items.toPersistentList()
+                    return@async result.items.toImmutableList()
                 }
                 emit(result.await())
             }

@@ -32,13 +32,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
-import kotlinx.collections.immutable.ImmutableList
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
+import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -177,7 +177,7 @@ fun ReportItem(
             modifier = Modifier
                 .padding(start = 8.dp),
             fontSize = 16.sp,
-            text = presenter.description ?: "",
+            text = presenter.description,
             color = MaterialTheme.colorScheme.onSurface
         )
     }

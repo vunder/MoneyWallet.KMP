@@ -31,8 +31,6 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.core.app.TaskStackBuilder
-import kotlinx.collections.immutable.persistentMapOf
-import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildConfig
@@ -42,11 +40,13 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Theme
+import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.app.application.ApplicationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.toImmutableMap
 import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
@@ -272,7 +272,7 @@ fun LanguageComponent(
         items = values
             .mapIndexed { index, s -> Pair(s, names[index]) }
             .associate { it }
-            .toPersistentMap(),
+            .toImmutableMap(),
         onSave = onChange
     )
 }
@@ -303,7 +303,7 @@ fun YearlyDashboardValuesMonthComponent(
         (0..11).associateWith {
             calendar[Calendar.MONTH] = it
             sdf.format(calendar.time)
-        }.toPersistentMap()
+        }.toImmutableMap()
     }
     SettingsSelector(
         name = stringResource(id = R.string.prefs_app_yearly_values_on_dashboard_month),

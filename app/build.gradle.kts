@@ -454,7 +454,6 @@ dependencies {
     implementation(libs.kotlin.csv.jvm)
     implementation(libs.compose.calendar)
     implementation(libs.compose.timelineview)
-    implementation(libs.kotlinx.collections.immutable)
     // Compose reorder
     implementation(libs.reorderable)
 

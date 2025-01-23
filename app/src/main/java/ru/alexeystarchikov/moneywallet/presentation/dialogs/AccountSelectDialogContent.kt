@@ -32,12 +32,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
@@ -133,7 +133,7 @@ fun AccountSelectDialogContent(
 private fun PreviewAccountSelectDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountSelectDialogContent(
-            accounts = listOf(
+            accounts = persistentListOf(
                 AccountUiModel.GenericAccountUiModel(
                     id = Uuid.random(),
                     name = "Bank account",
@@ -152,7 +152,7 @@ private fun PreviewAccountSelectDialogContent() {
                     type = AccountType.CreditCard,
                     balance = AccountBalance(BigDecimal(-29654.34), "-$29654.34")
                 ),
-            ).toImmutableList(),
+            ),
             onAccountSelected = {}
         )
     }

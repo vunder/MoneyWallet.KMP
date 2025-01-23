@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.Bud
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.BudgetRangeSelector
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.AccountSelectDialog
@@ -233,7 +234,7 @@ fun NavGraphBuilder.budgetsNavigation(
     dialog(route = Screen.BudgetEditReceivers.route) {
         val budgetEditViewModel =
             koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
-        val receivers by budgetEditViewModel.sourceReceivers.collectAsState(initial = emptyList())
+        val receivers by budgetEditViewModel.sourceReceivers.collectAsState(initial = persistentListOf())
         val nullReceiver = remember { budgetEditViewModel.getNullReceiver() }
         val selectedReceivers = remember { budgetEditViewModel.getSelectedReceivers() }
 

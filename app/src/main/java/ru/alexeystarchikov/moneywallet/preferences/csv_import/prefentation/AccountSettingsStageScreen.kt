@@ -19,13 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.collections.immutable.toImmutableList
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
@@ -41,8 +39,8 @@ fun AccountSettingsStageScreen(
     modifier: Modifier
 ) {
     val accountToImport by viewModel.accountsMapping.collectAsState()
-    val currencies by viewModel.currencies.collectAsState(initial = emptyList<Currency>().toImmutableList())
-    val accounts by viewModel.accounts.collectAsState(initial = emptyList<Account>().toImmutableList())
+    val currencies by viewModel.currencies.collectAsState(initial = persistentListOf())
+    val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
 
     var amountDialog by remember { mutableStateOf(false) }
     var accountName by remember { mutableStateOf("") }

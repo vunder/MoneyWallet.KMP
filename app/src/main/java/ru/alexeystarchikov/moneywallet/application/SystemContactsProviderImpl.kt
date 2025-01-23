@@ -2,14 +2,12 @@ package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
 import android.provider.ContactsContract
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 
 class SystemContactsProviderImpl(
     private val context: Context
 ) : SystemContactsProvider {
-    override fun getContacts(): ImmutableList<String> =
+    override fun getContacts(): List<String> =
         context.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, null, null, null, null)
             .use { cursor ->
                 val contacts = ArrayList<String>()
@@ -22,6 +20,6 @@ class SystemContactsProviderImpl(
                         }
                     }
                 }
-                contacts.distinct().toImmutableList()
+                contacts.distinct()
             }
 }

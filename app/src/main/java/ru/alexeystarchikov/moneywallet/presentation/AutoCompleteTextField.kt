@@ -24,7 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onKeyEvent
-import kotlinx.collections.immutable.ImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

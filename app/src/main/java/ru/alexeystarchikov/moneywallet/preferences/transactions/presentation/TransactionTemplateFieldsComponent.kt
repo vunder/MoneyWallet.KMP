@@ -6,12 +6,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import kotlinx.collections.immutable.persistentMapOf
-import kotlinx.collections.immutable.toPersistentList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsMultipleSelector
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.toImmutableList
 
 @Composable
 fun TransactionTemplateFieldsComponent(
@@ -26,7 +26,7 @@ fun TransactionTemplateFieldsComponent(
             TransactionTemplateFields.Memo to stringResource(id = R.string.MemoText),
             TransactionTemplateFields.Tags to stringResource(id = R.string.transaction_editor_field_tags),
         ),
-        selected = value.split().toPersistentList(),
+        selected = value.split().toImmutableList(),
         icon = { Icon(Icons.Default.Checklist, null) },
         onSave = {
             onChange(

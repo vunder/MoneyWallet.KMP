@@ -23,15 +23,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import kotlinx.collections.immutable.PersistentList
-import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 
 @Composable
 fun ReportSimpleSelector(
     modifier: Modifier = Modifier,
     selectedReport: ReportPresenter,
-    reports: PersistentList<ReportPresenter>,
+    reports: ImmutableList<ReportPresenter>,
     onSelect: (ReportPresenter) -> Unit
 ) {
     Log.d("report", "ReportSimpleSelector with $selectedReport")
@@ -48,9 +48,9 @@ fun ReportSimpleSelector(
                     text = selectedReport.name,
                     style = MaterialTheme.typography.titleLarge
                 )
-                if (selectedReport.description.isNullOrBlank())
+                if (selectedReport.description.isNotBlank())
                     Text(
-                        text = selectedReport.description ?: "",
+                        text = selectedReport.description,
                         style = MaterialTheme.typography.bodySmall
                     )
             }
@@ -70,7 +70,7 @@ fun ReportSimpleSelector(
                 text = {
                     ReportSimpleItem(
                         firstLine = report.name,
-                        secondLine = report.description ?: "",
+                        secondLine = report.description,
 //                        hasIcon = report.configName == selectedReport.configName && report.reportType == selectedReport.reportType
                     )
 //                        ListItem(

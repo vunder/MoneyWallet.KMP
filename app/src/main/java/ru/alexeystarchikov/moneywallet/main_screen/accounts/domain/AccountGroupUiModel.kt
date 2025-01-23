@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.domain
 
 import androidx.compose.runtime.Immutable
-import kotlinx.collections.immutable.ImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 

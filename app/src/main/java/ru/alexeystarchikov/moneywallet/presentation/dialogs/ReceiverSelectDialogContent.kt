@@ -37,12 +37,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -195,11 +194,11 @@ private fun DistancedReceiverListItem(
 private fun PreviewSelectReceiverDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReceiverSelectDialogContent(
-            receivers = listOf(
+            receivers = persistentListOf(
                 ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "Name 1"),
                 ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "Name 2"),
                 ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "Name 3")
-            ).toImmutableList(),
+            ),
             onQueryChange = {},
             onSelected = {}
         )

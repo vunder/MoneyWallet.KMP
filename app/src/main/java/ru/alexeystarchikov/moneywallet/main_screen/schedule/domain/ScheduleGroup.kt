@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.schedule.domain
 
-import kotlinx.collections.immutable.ImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 
 sealed interface ScheduleGroup {
