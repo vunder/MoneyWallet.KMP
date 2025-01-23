@@ -42,8 +42,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import kotlinx.collections.immutable.persistentMapOf
-import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -56,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DaysEnum
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -68,6 +67,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.toImmutableMap
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -270,7 +270,7 @@ fun BackupProviderComponent(
     signInState: State<AuthState?>,
     onSignOut: () -> Unit
 ) {
-    val providerValues = AuthProvider.entries.associateWith { it.name }.toPersistentMap()
+    val providerValues = AuthProvider.entries.associateWith { it.name }.toImmutableMap()
     Box {
         SettingsSelector(
             name = stringResource(id = R.string.prefs_sync_provider),

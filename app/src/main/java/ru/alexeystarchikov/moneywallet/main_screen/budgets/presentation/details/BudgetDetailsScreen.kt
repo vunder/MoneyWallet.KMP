@@ -19,9 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.paging.compose.collectAsLazyPagingItems
-import kotlinx.collections.immutable.persistentListOf
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid

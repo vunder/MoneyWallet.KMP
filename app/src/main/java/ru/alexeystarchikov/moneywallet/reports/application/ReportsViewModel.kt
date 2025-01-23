@@ -2,15 +2,15 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.toImmutableList
 
 class ReportsViewModel(
     private val enumerator: ReportEnumerator

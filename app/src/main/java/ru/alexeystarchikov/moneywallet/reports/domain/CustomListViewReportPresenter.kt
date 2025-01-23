@@ -2,10 +2,10 @@ package ru.alexeystarchikov.moneywallet.reports.domain
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import kotlinx.collections.immutable.PersistentList
+import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import ru.alexeystarchikov.moneywallet.models.Currency
 
 interface CustomListViewReportPresenter {
     @Composable
@@ -13,7 +13,7 @@ interface CustomListViewReportPresenter {
         modifier: Modifier,
         title: String,
         frequency: ReportFrequency,
-        list: PersistentList<ChartItem>,
+        list: ImmutableList<ChartItem>,
         reportCurrency: Currency,
         onItemClick: (ChartItem) -> Unit
     )

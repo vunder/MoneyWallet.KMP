@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,7 +17,9 @@ import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -46,7 +46,7 @@ class ReceiversViewModel(
         .map { list ->
             list.map {
                 ReceiverUiModel.SimpleReceiverUiModel(it.id, it.name)
-            }.toImmutableList()
+            }.toImmutableList<ReceiverUiModel>()
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 

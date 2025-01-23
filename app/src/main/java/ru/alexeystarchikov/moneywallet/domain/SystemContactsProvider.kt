@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.domain
 
-import kotlinx.collections.immutable.ImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 
 interface SystemContactsProvider {
     fun getContacts(): ImmutableList<String>

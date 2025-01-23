@@ -17,13 +17,12 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.runBlocking
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
@@ -136,7 +135,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 title = stringResource(id = R.string.prefs_security),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
-                val useBiometric = securityPreferencesViewModel.useBiometric.collectAsState(false)
+                val useBiometric = securityPreferencesViewModel.useBiometric.collectAsState()
 
                 PinEnterScreen(
                     modifier = Modifier.padding(innerPaddings),
@@ -334,11 +333,11 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             val selectedId =
                 remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
-            val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
+            val receivers by receiversViewModel.receivers.collectAsState()
             val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
 
             ReceiverSelectDialogContent(
-                receivers = receivers.toImmutableList(),
+                receivers = receivers,
                 scrollToItem = selectedId,
                 onQueryChange = { receiversViewModel.setQuery(it) },
                 onSelected = { receiver ->
@@ -385,11 +384,11 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             val selectedId =
                 remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
-            val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
+            val projects by projectsViewModel.projectsTree.collectAsState()
             val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
 
             ProjectSelectDialogContent(
-                projects = projects.toImmutableList(),
+                projects = projects,
                 scrollToItem = selectedId,
                 onQueryChange = { projectsViewModel.setQuery(it) },
                 onSelected = { project ->

@@ -20,17 +20,15 @@ class SecurityPreferencesViewModel(
         preferenceAccessor.setPasswordProtection(value)
     }
 
-    val useBiometric
-        get() = preferenceAccessor.useBiometricFlow
-            .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val useBiometric = preferenceAccessor.useBiometricFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun setUseBiometric(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setUseBiometric(value)
     }
 
-    val lockInBackground
-        get() = preferenceAccessor.lockInBackgroundFlow
-            .stateIn(viewModelScope, SharingStarted.Lazily, true)
+    val lockInBackground = preferenceAccessor.lockInBackgroundFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     fun setLockInBackground(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setLockInBackground(value)

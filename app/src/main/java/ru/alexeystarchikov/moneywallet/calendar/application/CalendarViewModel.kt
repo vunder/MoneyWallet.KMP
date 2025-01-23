@@ -38,13 +38,12 @@ class CalendarViewModel(
     private val _currentMonthFlow = MutableStateFlow(currentLocalDateTime().date)
     private val _currentDateFlow = MutableStateFlow(currentLocalDateTime().date)
 
-    val infos
-        get() = _currentMonthFlow
-            .flatMapLatest { useCases.getMonthlyEventUseCase(it) }
+    val infos = _currentMonthFlow
+        .flatMapLatest { useCases.getMonthlyEventUseCase(it) }
 
     val listOfTransactionsCollections = _currentDateFlow
         .flatMapLatest { day ->
-            val dateFormat =preferenceAccessor.dateFormatFlow.first().let { fmt ->
+            val dateFormat = preferenceAccessor.dateFormatFlow.first().let { fmt ->
                 LocalDateTime.Format { byUnicodePattern(fmt) }
             }
             val timeFormat =

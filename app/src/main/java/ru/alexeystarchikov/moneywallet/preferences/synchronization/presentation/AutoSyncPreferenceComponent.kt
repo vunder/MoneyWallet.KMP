@@ -8,13 +8,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import kotlinx.collections.immutable.toPersistentMap
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.toImmutableMap
 
 @Composable
 fun AutoSyncPreferenceComponent(viewModel: SynchronizationPreferencesViewModel) {
@@ -59,7 +59,7 @@ fun SyncPeriodComponent(
     onChange: (SyncPeriod) -> Unit
 ) {
     val names = stringArrayResource(id = R.array.prefs_sync_auto_period_titles)
-    val items = SyncPeriod.entries.associateWith { names[it.ordinal] }.toPersistentMap()
+    val items = SyncPeriod.entries.associateWith { names[it.ordinal] }.toImmutableMap()
     SettingsSelector(
         name = stringResource(id = R.string.prefs_sync_auto_period),
         state = value,

@@ -36,15 +36,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.ImmutableMap
-import kotlinx.collections.immutable.PersistentMap
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentMapOf
-import kotlinx.collections.immutable.toPersistentMap
+import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableMap
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Theme
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.toImmutableMap
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,7 +51,7 @@ fun <T> SettingsMultipleSelector(
     icon: @Composable (RowScope.() -> Unit)? = null,
     name: String,
     description: String? = null,
-    items: PersistentMap<T, String>,
+    items: ImmutableMap<T, String>,
     selected: ImmutableList<T>,
     enabled: Boolean = true,
     onSave: (List<T>) -> Unit
@@ -228,7 +227,7 @@ private fun PreviewSettingsMultipleSelectorWithValues() {
         SettingsMultipleSelector(
             name = "Device name",
             selected = persistentListOf("1", "3"),
-            items = (1..5).associate { it.toString() to "Value of $it" }.toPersistentMap(),
+            items = (1..5).associate { it.toString() to "Value of $it" }.toImmutableMap(),
             onSave = {}
         )
     }
@@ -241,7 +240,7 @@ private fun PreviewSettingsMultipleSelectorWithManyValues() {
         SettingsMultipleSelector(
             name = "Device name",
             selected = persistentListOf("1", "3", "4", "5"),
-            items = (1..5).associate { it.toString() to "Value of $it" }.toPersistentMap(),
+            items = (1..5).associate { it.toString() to "Value of $it" }.toImmutableMap(),
             onSave = {}
         )
     }

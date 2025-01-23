@@ -4,8 +4,6 @@ import android.util.Log
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,8 +23,10 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -69,12 +69,11 @@ class CurrencyViewModel(
     val rateUpdateStatus
         get() = _rateUpdateStatusFlow.asStateFlow()
 
-    val currencies
-        get() =
-            currencyInfoRepository.getCurrencyList()
-                .catch { emptyList<CurrencyInfo>() }
-                .map { it.toPersistentList() }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), persistentListOf())
+    val currencies =
+        currencyInfoRepository.getCurrencyList()
+            .catch { emptyList<CurrencyInfo>() }
+            .map { it.toImmutableList() }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), persistentListOf())
 
     fun setCurrencyName(value: String) {
         Log.d("", "setCurrencyName=$value")

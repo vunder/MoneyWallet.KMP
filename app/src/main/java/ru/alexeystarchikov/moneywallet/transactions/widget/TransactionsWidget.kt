@@ -30,13 +30,13 @@ import androidx.glance.layout.padding
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.GlanceWidgetTheme
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.ExperimentalUuidApi
 
 class TransactionsWidget : GlanceAppWidget() {
@@ -52,7 +52,7 @@ class TransactionsWidget : GlanceAppWidget() {
                 null
             else
                 Json.decodeFromString<List<TransactionUiModel.DataUiModel>>(rawData)
-                    .toPersistentList()
+                    .toImmutableList()
 
             GlanceWidgetTheme {
                 WidgetContent(transactions)

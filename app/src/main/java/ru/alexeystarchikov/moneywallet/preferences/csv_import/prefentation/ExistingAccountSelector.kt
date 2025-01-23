@@ -20,9 +20,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.ExperimentalUuidApi
 
@@ -76,7 +76,7 @@ private fun PreviewExistingAccountSelector() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ExistingAccountSelector(
             value = Account(name = "Some account"),
-            items = emptyList<Account>().toImmutableList(),
+            items = persistentListOf(),
             onChange = {}
         )
     }

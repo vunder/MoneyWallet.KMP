@@ -14,14 +14,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.toImmutableList
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
@@ -198,11 +197,11 @@ fun NavGraphBuilder.transactionsNavigation(
             }
         } else {
             val receiversViewModel = koinViewModel<ReceiversViewModel>()
-            val receivers by receiversViewModel.receivers.collectAsState(initial = emptyList())
+            val receivers by receiversViewModel.receivers.collectAsState()
             val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
 
             ReceiverSelectDialogContent(
-                receivers = receivers.toImmutableList(),
+                receivers = receivers,
                 onQueryChange = { receiversViewModel.setQuery(it) },
                 onSelected = { receiver ->
                     selectedReceiver = receiver
@@ -296,11 +295,11 @@ fun NavGraphBuilder.transactionsNavigation(
             }
         } else {
             val projectsViewModel = koinViewModel<ProjectsViewModel>()
-            val projects by projectsViewModel.projectsTree.collectAsState(initial = emptyList())
+            val projects by projectsViewModel.projectsTree.collectAsState()
             val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
 
             ProjectSelectDialogContent(
-                projects = projects.toImmutableList(),
+                projects = projects,
                 onQueryChange = { projectsViewModel.setQuery(it) },
                 onSelected = { category ->
                     selectedProject = category
@@ -347,11 +346,11 @@ fun NavGraphBuilder.transactionsNavigation(
             )
         } else {
             val tagsViewModel = koinViewModel<TagsViewModel>()
-            val tags by tagsViewModel.tagsFlat.collectAsState(initial = emptyList())
+            val tags by tagsViewModel.tagsFlat.collectAsState(initial = persistentListOf())
 
             SelectTagsDialogContent(
-                tags = tags.toImmutableList(),
-                selected = emptyList<String>().toImmutableList(),
+                tags = tags,
+                selected = persistentListOf(),
                 onConfirm = {
                     selectedTags.addAll(it)
                     confirmationDialog = true

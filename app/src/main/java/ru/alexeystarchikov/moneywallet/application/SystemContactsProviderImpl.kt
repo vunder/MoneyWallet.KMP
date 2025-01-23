@@ -2,9 +2,9 @@ package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
 import android.provider.ContactsContract
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
+import ru.alexeystarchikov.moneywallet.toImmutableList
 
 class SystemContactsProviderImpl(
     private val context: Context

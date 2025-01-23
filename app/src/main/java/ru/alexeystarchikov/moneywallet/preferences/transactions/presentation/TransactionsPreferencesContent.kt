@@ -47,7 +47,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.ktor.client.HttpClient
-import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -64,6 +63,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.toImmutableMap
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ReceiptInfoServiceImpl
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
 import java.util.Locale
@@ -304,7 +304,7 @@ fun DateFormatComponent(
         items = values
             .mapIndexed { index, s -> Pair(s, names[index]) }
             .associate { it }
-            .toPersistentMap(),
+            .toImmutableMap(),
         onSave = onChange
     )
 }

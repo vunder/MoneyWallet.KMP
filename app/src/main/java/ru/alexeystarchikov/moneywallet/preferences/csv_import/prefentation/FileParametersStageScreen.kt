@@ -22,11 +22,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dataImport.DataField
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -155,12 +155,12 @@ private fun PreviewFileParametersStageContent() {
             onHeaderRow = {},
             separator = ",",
             onSeparatorChange = {},
-            fieldMappings = listOf(
+            fieldMappings = persistentListOf(
                 FieldPositionInfo(0, DataField.Account, "A"),
                 FieldPositionInfo(0, DataField.Category, "B"),
                 FieldPositionInfo(0, DataField.Confirmation, "C"),
                 FieldPositionInfo(0, DataField.Date, "D"),
-            ).toImmutableList()
+            )
         )
     }
 }

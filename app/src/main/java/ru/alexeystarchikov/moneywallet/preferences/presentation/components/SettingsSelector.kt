@@ -33,9 +33,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.PersistentMap
-import kotlinx.collections.immutable.persistentMapOf
+import ru.alexeystarchikov.moneywallet.ImmutableMap
 import ru.alexeystarchikov.moneywallet.models.Theme
+import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,7 +45,7 @@ fun <T> SettingsSelector(
     name: String,
     description: String? = null,
     state: State<T>,
-    items: PersistentMap<T, String>,
+    items: ImmutableMap<T, String>,
     enabled: Boolean = true,
     onSave: (T) -> Unit
 ) {
@@ -93,7 +93,7 @@ fun <T> SettingsSelector(
 private fun <T> SelectDialog(
     name: String,
     storedValue: State<T>,
-    items: PersistentMap<T, String>,
+    items: ImmutableMap<T, String>,
     onSelect: (T) -> Unit
 ) {
     // storage for new input

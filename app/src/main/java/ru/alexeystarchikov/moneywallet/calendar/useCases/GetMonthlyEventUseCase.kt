@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.calendar.useCases
 
 import android.util.Log
 import androidx.sqlite.db.SimpleSQLiteQuery
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.DateTimeUnit
@@ -11,9 +9,11 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.toJavaLocalDate
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
 import kotlin.uuid.ExperimentalUuidApi
 
@@ -57,7 +57,7 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
                 info[it] = (sl + tl)
                     .sortedBy { x -> x.first }
                     .map { x -> x.second }
-                    .toPersistentList()
+                    .toImmutableList()
             }
 
             return@combine info

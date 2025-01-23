@@ -21,10 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -82,6 +82,6 @@ private fun CurrencyName(currency: Currency) {
 @Composable
 private fun PreviewCurrencySelector() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
-        CurrencySelector(Currency.UNKNOWN, emptyList<Currency>().toImmutableList(), {})
+        CurrencySelector(Currency.UNKNOWN, persistentListOf(), {})
     }
 }

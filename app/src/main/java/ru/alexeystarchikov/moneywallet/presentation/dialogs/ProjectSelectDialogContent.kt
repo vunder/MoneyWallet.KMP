@@ -35,11 +35,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -143,11 +144,11 @@ private fun ProjectListItem(name: String, onClick: () -> Unit, modifier: Modifie
 private fun PreviewSelectProjectDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ProjectSelectDialogContent(
-            projects = listOf(
+            projects = persistentListOf(
                 Project(Uuid.random(), "Name 1"),
                 Project(Uuid.random(), "Name 2"),
                 Project(Uuid.random(), "Name 3")
-            ).toImmutableList(),
+            ),
             onQueryChange = {},
             onSelected = {}
         )

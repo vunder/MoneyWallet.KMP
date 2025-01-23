@@ -15,14 +15,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+import ru.alexeystarchikov.moneywallet.toImmutableMap
 
 @Composable
 fun SyncSigninComponent(viewModel: SynchronizationPreferencesViewModel) {
@@ -58,7 +58,7 @@ fun SyncProviderComponent(
     enabled: Boolean,
     onChange: (AuthProvider) -> Unit
 ) {
-    val providerValues = AuthProvider.entries.associateWith { it.name }.toPersistentMap()
+    val providerValues = AuthProvider.entries.associateWith { it.name }.toImmutableMap()
     SettingsSelector(
         name = stringResource(id = R.string.prefs_sync_provider),
         enabled = enabled,
