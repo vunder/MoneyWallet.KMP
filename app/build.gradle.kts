@@ -245,6 +245,12 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+    composeCompiler {
+        if (project.findProperty("composeCompilerReports") == "true") {
+            reportsDestination = layout.buildDirectory.dir("compose_compiler")
+            metricsDestination = layout.buildDirectory.dir("compose_compiler")
+        }
+    }
 }
 
 play {

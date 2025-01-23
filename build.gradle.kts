@@ -52,26 +52,3 @@ tasks.withType<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
         isNonStable(candidate.version)
     }
 }
-
-subprojects {
-    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        compilerOptions {
-            if (project.findProperty("composeCompilerReports") == "true") {
-                freeCompilerArgs.addAll(
-                    listOf(
-                        "-P",
-                        "plugin:androidx.compose.compiler.plugins.kotlin:reportsDestination=${project.projectDir.toPath()}/build/compose_compiler"
-                    )
-                )
-            }
-            if (project.findProperty("composeCompilerMetrics") == "true") {
-                freeCompilerArgs.addAll(
-                    listOf(
-                        "-P",
-                        "plugin:androidx.compose.compiler.plugins.kotlin:metricsDestination=${project.projectDir.toPath()}/compose_compiler"
-                    )
-                )
-            }
-        }
-    }
-}
