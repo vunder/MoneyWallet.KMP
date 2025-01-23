@@ -36,7 +36,6 @@
         android:hasFragileUserData="true">
 
         <meta-data android:name="sh.measure.android.API_URL" android:value="https://measure-api.money-wallet.net/" />
-        <meta-data android:name="sh.measure.android.API_KEY" android:value="msrsh_d0a596d20747ed755d7e94e7c8759a25eb371b64fd1c138336abd8445006ba0d_f385ed24" />
 
         <activity
             android:name=".MainActivity"

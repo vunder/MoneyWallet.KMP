@@ -10,5 +10,8 @@
         <meta-data
             android:name="com.google.mlkit.vision.DEPENDENCIES"
             android:value="barcode_ui"/>
+        <meta-data
+            android:name="sh.measure.android.API_KEY"
+            android:value="msrsh_ac4c93ad838292ac3c1599e8fa864bbb0fca35dd457d042f12d07493bc0c0304_052eb5bd" />
     </application>
 </manifest>

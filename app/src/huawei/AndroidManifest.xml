@@ -25,6 +25,9 @@
         <meta-data
             android:name="push_kit_auto_init_enabled"
             android:value="true" />
+        <meta-data
+            android:name="sh.measure.android.API_KEY"
+            android:value="msrsh_d86506af25943ac15280350bfc2a2ad0ca66be549ca2ec65b81ecaa25ae10426_b9857ed8" />
     </application>
 
     <queries>
