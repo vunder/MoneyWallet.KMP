@@ -25,6 +25,7 @@ class GenericCloudStorageALWrapperImpl(
     private val yalWrapper: AuthLayerWrapper
 ) : AuthLayerWrapper {
     private lateinit var _wrapper: AuthLayerWrapper
+
     override val state: Flow<AuthState> =
         preferenceAccessor.autoBackupAuthProviderFlow.flatMapLatest { _wrapper.state }
     override val currentState: AuthState
