@@ -121,7 +121,10 @@ fun ReceiversSelectDialog(
                 stickyHeader {
                     Column(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
                         Row {
-                            Button(onClick = { selectedItems.addAll(receivers.map { it.id }) }) {
+                            Button(onClick = {
+                                selectedItems.clear()
+                                selectedItems.addAll(receivers.map { it.id })
+                            }) {
                                 Text(stringResource(id = R.string.report_settings_check_all))
                             }
                             Button(

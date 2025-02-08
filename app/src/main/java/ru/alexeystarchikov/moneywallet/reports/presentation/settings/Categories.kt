@@ -294,7 +294,10 @@ fun CategoriesSelectDialog(
         text = {
             Column {
                 Row(horizontalArrangement = Arrangement.SpaceBetween) {
-                    Button(onClick = { selectedItems.addAll(categories.map { it.id }) }) {
+                    Button(onClick = {
+                        selectedItems.clear()
+                        selectedItems.addAll(categories.map { it.id })
+                    }) {
                         Text(stringResource(id = R.string.report_settings_check_all))
                     }
                     Button(

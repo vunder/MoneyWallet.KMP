@@ -204,7 +204,10 @@ fun ProjectsSelectDialog(
         text = {
             Column {
                 Row {
-                    Button(onClick = { selectedItems.addAll(projects.map { it.id }) }) {
+                    Button(onClick = {
+                        selectedItems.clear()
+                        selectedItems.addAll(projects.map { it.id })
+                    }) {
                         Text(stringResource(id = R.string.report_settings_check_all))
                     }
                     Button(

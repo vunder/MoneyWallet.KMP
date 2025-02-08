@@ -120,7 +120,10 @@ fun TagsSelectionDialog(
                 stickyHeader {
                     Column(modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
                         Row {
-                            Button(onClick = { selectedItems.addAll(allItems.map { it.id }) }) {
+                            Button(onClick = {
+                                selectedItems.clear()
+                                selectedItems.addAll(allItems.map { it.id })
+                            }) {
                                 Text(stringResource(id = R.string.report_settings_check_all))
                             }
                             Button(

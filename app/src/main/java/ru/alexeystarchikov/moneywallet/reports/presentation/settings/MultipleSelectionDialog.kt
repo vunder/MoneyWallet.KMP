@@ -55,7 +55,10 @@ fun MultipleSelectionDialog(
         text = {
             Column {
                 Row {
-                    Button(onClick = { selectedItems.addAll(allItems.map { it.first }) }) {
+                    Button(onClick = {
+                        selectedItems.clear()
+                        selectedItems.addAll(allItems.map { it.first })
+                    }) {
                         Text(stringResource(id = R.string.report_settings_check_all))
                     }
                     Button(
