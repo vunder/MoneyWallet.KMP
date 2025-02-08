@@ -4,7 +4,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
@@ -198,11 +197,13 @@ class TransactionsWatcherService(
             ) {
                 val categories = database.budgetDao.getCategories(budget.id)
                 val accounts = database.budgetDao.getAccounts(budget.id)
-                val projects = database.budgetDao.getProjects(budget.id).toMutableList()
+                val projects: MutableList<Project?> =
+                    database.budgetDao.getProjects(budget.id).toMutableList()
                 if (database.budgetDao.hasNullProject(budget.id) && !projects.contains(null)) {
                     projects.add(null)
                 }
-                val receivers = database.budgetDao.getReceivers(budget.id).toMutableList()
+                val receivers: MutableList<Receiver?> =
+                    database.budgetDao.getReceivers(budget.id).toMutableList()
                 if (database.budgetDao.hasNullReceiver(budget.id) && !receivers.contains(null)) {
                     receivers.add(null)
                 }
@@ -293,7 +294,7 @@ class TransactionsWatcherService(
 
     init {
         _eventsReceiver.subscribe<TransactionNotificationPair> { onTransactionNotification(it) }
-        CoroutineScope(_job+Dispatchers.IO).launch {
+        CoroutineScope(_job + Dispatchers.IO).launch {
             preferenceAccessor.yearlyDashboardValuesMonthFlow
                 .collect { _yearMonth = it }
         }

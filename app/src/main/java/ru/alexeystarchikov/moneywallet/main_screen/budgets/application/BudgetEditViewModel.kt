@@ -28,6 +28,8 @@ import ru.alexeystarchikov.moneywallet.models.BudgetCategory
 import ru.alexeystarchikov.moneywallet.models.BudgetProject
 import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
 import ru.alexeystarchikov.moneywallet.models.BudgetType
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -40,7 +42,8 @@ import kotlin.math.min
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class,
+@OptIn(
+    SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class,
     ExperimentalUuidApi::class
 )
 class BudgetEditViewModel(
@@ -345,7 +348,8 @@ class BudgetEditViewModel(
             }
 
             //Checking projects to remove
-            val currentBudgetProjects = database.budgetDao.getProjects(budget.id).toMutableList()
+            val currentBudgetProjects: MutableList<Project?> =
+                database.budgetDao.getProjects(budget.id).toMutableList()
             if (database.budgetDao.hasNullProject(budget.id)) {
                 currentBudgetProjects.add(null)
             }
@@ -372,7 +376,8 @@ class BudgetEditViewModel(
             }
 
             //Checking receivers to remove
-            val currentBudgetReceivers = database.budgetDao.getReceivers(budget.id).toMutableList()
+            val currentBudgetReceivers: MutableList<Receiver?> =
+                database.budgetDao.getReceivers(budget.id).toMutableList()
             if (database.budgetDao.hasNullReceiver(budget.id)) {
                 currentBudgetReceivers.add(null)
             }
@@ -438,12 +443,12 @@ class BudgetEditViewModel(
                     setLimit(budget.limit)
                 }
                 setSelectedCategories(database.budgetDao.getCategories(it).map { i -> i.id })
-                val projectIds = database.budgetDao.getProjects(it).map { i -> i?.id }
-                setSelectedProjects(projectIds.contains(null), projectIds.filterNotNull())
+                val projectIds = database.budgetDao.getProjects(it).map { i -> i.id }
+                setSelectedProjects(database.budgetDao.hasNullProject(it), projectIds)
                 val accountIds = database.budgetDao.getAccounts(it).map { i -> i.id }
                 setSelectedAccounts(accountIds)
-                val receiverIds = database.budgetDao.getReceivers(it).map { i -> i?.id }
-                setSelectedReceivers(receiverIds.contains(null), receiverIds.filterNotNull())
+                val receiverIds = database.budgetDao.getReceivers(it).map { i -> i.id }
+                setSelectedReceivers(database.budgetDao.hasNullReceiver(it), receiverIds)
                 savedStateHandle["tags"] = database.budgetDao.getTags(it)
             }
         }
