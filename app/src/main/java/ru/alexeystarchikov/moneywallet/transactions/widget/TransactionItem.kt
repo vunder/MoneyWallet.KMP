@@ -18,6 +18,7 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.layout.wrapContentHeight
 import androidx.glance.layout.wrapContentSize
 import androidx.glance.layout.wrapContentWidth
@@ -224,9 +225,9 @@ fun TransactionItem(
 
         Column(
             modifier = if (viewMode >= ViewMode.Medium)
-                GlanceModifier.wrapContentHeight()
+                GlanceModifier.wrapContentHeight().width(80.dp)
             else
-                GlanceModifier.defaultWeight().padding(start = 8.dp),
+                GlanceModifier.defaultWeight().width(80.dp).padding(start = 8.dp),
             horizontalAlignment = Alignment.End
         ) {
             Text(
@@ -249,7 +250,7 @@ fun TransactionItem(
                     fontSize = 11.sp,
                     textAlign = TextAlign.End
                 ),
-                maxLines = 1
+                maxLines = 2
             )
         }
     }
