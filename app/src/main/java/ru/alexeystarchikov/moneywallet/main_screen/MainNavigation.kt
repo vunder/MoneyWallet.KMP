@@ -1,13 +1,10 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
-import android.app.Activity
 import android.util.Log
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
@@ -16,7 +13,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withCreated
@@ -99,7 +95,7 @@ fun MainNavigation(
             ) {
                 val viewModel = koinViewModel<PinAskViewModel>()
 
-                val activity = LocalContext.current as? Activity
+                val activity = LocalActivity.current
                 BackHandler {
                     activity?.finish()
                 }

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,7 +84,7 @@ fun DatabaseBackupPreferencesContent() {
     var isDialogShown by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     if (isDialogShown) {
-        val activity = LocalContext.current as Activity
+        val activity = LocalActivity.current!!
         val preferencesToBackup = getKoin().getAll<PreferenceBackupRestore>()
         val reportEnumerator = getKoin().get<ReportEnumerator>()
         val storageProvider = getKoin().get<CustomReportStorageProvider>()
@@ -115,7 +116,7 @@ fun DatabaseBackupPreferencesContent() {
     ) {
         val authProvider = viewModel.authProvider.collectAsState()
         val signedIn = viewModel.signedIn.collectAsState()
-        val activity = LocalContext.current as Activity
+        val activity = LocalActivity.current!!
 
         LaunchedEffect(Unit) {
             coroutineScope.launch {

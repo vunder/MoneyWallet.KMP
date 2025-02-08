@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 
+import androidx.activity.compose.LocalActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.Composable
@@ -11,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.launch
@@ -32,7 +32,7 @@ fun PinEnterScreen(
     val coroutineScope = rememberCoroutineScope()
 
     val keyboardController = LocalSoftwareKeyboardController.current
-    val localContext = LocalContext.current as FragmentActivity
+    val localContext = LocalActivity.current as FragmentActivity
     val biometricManager = remember { BiometricManager.from(localContext) }
     val biometricsAccessible =
         remember(useBiometrics) { useBiometrics && biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS }

@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
-import android.app.Activity
 import android.util.Log
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDownload
@@ -65,7 +65,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
         var showDeleteFileDialog by remember { mutableStateOf(false) }
 
         if (showBottomSheet) {
-            val activity = LocalContext.current as Activity
+            val activity = LocalActivity.current!!
 
             FileBottomSheetDialog(
                 filename = selectedFile.filename,

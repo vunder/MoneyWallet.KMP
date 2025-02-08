@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 
 import android.util.Log
+import androidx.activity.compose.LocalActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -17,7 +18,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.fragment.app.FragmentActivity
@@ -41,7 +41,7 @@ fun SecurityPreferencesScreen(
     val useBiometric = viewModel.useBiometric.collectAsState()
     val snackbarHostState = LocalSnackbarHostState.current
 
-    val localContext = LocalContext.current as FragmentActivity
+    val localContext = LocalActivity.current as FragmentActivity
     val biometricManager = remember { BiometricManager.from(localContext) }
     val status =
         remember { biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) }
