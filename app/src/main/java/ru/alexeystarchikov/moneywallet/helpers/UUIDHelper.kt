@@ -2,6 +2,7 @@
 
 package ru.alexeystarchikov.moneywallet.helpers
 
+import UUIDv7
 import android.content.Intent
 import android.content.SharedPreferences
 import android.database.Cursor
@@ -9,8 +10,9 @@ import android.os.BaseBundle
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import kotlin.uuid.toKotlinUuid
 
-fun Uuid.Companion.new() = random()
+fun Uuid.Companion.new() = UUIDv7.randomUUID().toKotlinUuid()
 
 fun Uuid.isEmpty(): Boolean = this == emptyGuid()
 
