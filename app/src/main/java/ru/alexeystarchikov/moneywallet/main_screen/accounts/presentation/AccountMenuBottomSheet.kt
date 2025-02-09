@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -127,7 +128,7 @@ private fun PreviewAccountMenuBottomSheet() {
             item = remember {
                 mutableStateOf(
                     AccountUiModel.GenericAccountUiModel(
-                        id = Uuid.random(),
+                        id = Uuid.new(),
                         name = "Some account",
                         type = AccountType.Loan,
                         balance = AccountBalance.ZERO

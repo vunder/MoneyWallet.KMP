@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
@@ -184,7 +185,7 @@ private fun PreviewCurrencyTransferDialogContent() {
             sourceCurrency = remember {
                 mutableStateOf(
                     CurrencyUiModel(
-                        Uuid.random(),
+                        Uuid.new(),
                         "Euro",
                         "EUR",
                         "e",
@@ -195,7 +196,7 @@ private fun PreviewCurrencyTransferDialogContent() {
             destCurrency = remember {
                 mutableStateOf(
                     CurrencyUiModel(
-                        Uuid.random(),
+                        Uuid.new(),
                         "US Dollar",
                         "USD",
                         "s",

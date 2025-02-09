@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -102,7 +103,7 @@ private fun PreviewAccountListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountListItem(
             item = AccountUiModel.GenericAccountUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Some account",
                 type = AccountType.Loan,
                 balance = AccountBalance.ZERO
@@ -119,7 +120,7 @@ private fun PreviewAccountListItemNegativeBalance() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountListItem(
             item = AccountUiModel.GenericAccountUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Some account",
                 type = AccountType.Loan,
                 balance = AccountBalance(BigDecimal(-100.0), "-100")
@@ -136,7 +137,7 @@ private fun PreviewClosedAccountListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountListItem(
             item = AccountUiModel.GenericAccountUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Some account",
                 type = AccountType.Loan,
                 balance = AccountBalance.ZERO,

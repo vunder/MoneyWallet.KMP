@@ -12,6 +12,7 @@ import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -23,12 +24,12 @@ import kotlin.uuid.Uuid
 @Dao
 abstract class ScheduledTransactionDao {
     fun add(scheduledTransaction: ScheduledTransaction) {
-        scheduledTransaction.id = Uuid.random()
+        scheduledTransaction.id = Uuid.new()
         addTransaction(scheduledTransaction)
     }
 
     fun add(scheduledSplit: ScheduledSplit) {
-        scheduledSplit.id = Uuid.random()
+        scheduledSplit.id = Uuid.new()
         addSplit(scheduledSplit)
     }
 

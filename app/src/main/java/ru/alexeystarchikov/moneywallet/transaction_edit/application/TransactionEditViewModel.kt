@@ -42,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.helpers.ifNullOrEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.helpers.skip
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
@@ -668,7 +669,7 @@ open class TransactionEditViewModel(
         clearSplits()
         for (item in receiptResult.data.items) {
             editSplit(
-                splitId = Uuid.random(),
+                splitId = Uuid.new(),
                 categoryId = null,
                 projectId = null,
                 amount = BigDecimal(item.sum),

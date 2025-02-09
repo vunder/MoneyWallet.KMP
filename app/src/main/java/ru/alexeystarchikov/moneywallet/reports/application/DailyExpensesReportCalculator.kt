@@ -8,6 +8,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
@@ -127,7 +128,7 @@ class DailyExpensesReportCalculator(
             //Creating chart item
             if ((transactionsCount + splitsCount) > 0) {
                 val item = ChartItem(
-                    Id = Uuid.random(),
+                    Id = Uuid.new(),
                     Title = sdf.format(dates[0].toDate()),
                     Date = dates[0],
                     Value = sum.abs(),

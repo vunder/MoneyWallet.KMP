@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.io.FileOutputStream
 import java.io.IOException
@@ -107,7 +108,7 @@ class DatabaseMigrationTest {
             // Creating currency and accounts
             execSQL(
                 "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
-                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.random().asString())
+                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.new().asString())
             )
             (1..6).forEach {
                 val guid = "$it" + emptyGuid().asString().substring(1)
@@ -116,7 +117,7 @@ class DatabaseMigrationTest {
             // Creating options
             execSQL(
                 "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '0=3&1=2&2=6&3=1&4=4&5=5', '${
-                    Uuid.random().asString()
+                    Uuid.new().asString()
                 }')"
             )
             close()
@@ -154,7 +155,7 @@ class DatabaseMigrationTest {
             // Creating currency and accounts
             execSQL(
                 "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
-                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.random().asString())
+                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.new().asString())
             )
             (1..3).forEach {
                 val guid = "$it" + emptyGuid().asString().substring(1)
@@ -163,7 +164,7 @@ class DatabaseMigrationTest {
             // Creating options
             execSQL(
                 "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '0=3&1=2&2=6&3=1&4=4&5=5', '${
-                    Uuid.random().asString()
+                    Uuid.new().asString()
                 }')"
             )
             close()
@@ -199,7 +200,7 @@ class DatabaseMigrationTest {
             // Creating options
             execSQL(
                 "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.groupsviewastiles', '3=0&1=0&4=1&2=1&5=0&6=0', '${
-                    Uuid.random().asString()
+                    Uuid.new().asString()
                 }')"
             )
             close()
@@ -242,7 +243,7 @@ class DatabaseMigrationTest {
         ]
     )
     fun shouldMigrateIdInMigration12(optionName: String) {
-        val guid = Uuid.random().asString()
+        val guid = Uuid.new().asString()
         helper.createDatabase(TEST_DB, 11).apply {
             // Creating currency and accounts
             execSQL(
@@ -264,7 +265,7 @@ class DatabaseMigrationTest {
             // Creating options
             execSQL(
                 "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '1', '${
-                    Uuid.random().asString()
+                    Uuid.new().asString()
                 }')"
             )
             close()
@@ -295,7 +296,7 @@ class DatabaseMigrationTest {
         ]
     )
     fun shouldRemoveNotMappedIdInMigration12(optionName: String) {
-        val guid = Uuid.random().asString()
+        val guid = Uuid.new().asString()
         helper.createDatabase(TEST_DB, 11).apply {
             // Creating currency and accounts
             execSQL(
@@ -317,7 +318,7 @@ class DatabaseMigrationTest {
             // Creating options
             execSQL(
                 "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '100', '${
-                    Uuid.random().asString()
+                    Uuid.new().asString()
                 }')"
             )
             close()
@@ -342,11 +343,11 @@ class DatabaseMigrationTest {
             // Creating currency and accounts
             execSQL(
                 "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
-                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.random().asString())
+                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.new().asString())
             )
             execSQL(
                 "INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES (?,?,?,?,?,?,?)",
-                arrayOf(1, "Main", 0, 1, 1, 0, Uuid.random().asString())
+                arrayOf(1, "Main", 0, 1, 1, 0, Uuid.new().asString())
             )
             // Creating History
             execSQL(
@@ -364,7 +365,7 @@ class DatabaseMigrationTest {
                     1,
                     false,
                     false,
-                    Uuid.random().asString()
+                    Uuid.new().asString()
                 )
             )
             close()
@@ -391,11 +392,11 @@ class DatabaseMigrationTest {
             // Creating currency and accounts
             execSQL(
                 "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
-                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.random().asString())
+                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.new().asString())
             )
             execSQL(
                 "INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES (?,?,?,?,?,?,?)",
-                arrayOf(1, "Main", 0, 1, 1, 0, Uuid.random().asString())
+                arrayOf(1, "Main", 0, 1, 1, 0, Uuid.new().asString())
             )
             // Creating History
             execSQL(
@@ -413,7 +414,7 @@ class DatabaseMigrationTest {
                     1,
                     false,
                     false,
-                    Uuid.random().asString()
+                    Uuid.new().asString()
                 )
             )
             execSQL(
@@ -431,7 +432,7 @@ class DatabaseMigrationTest {
                     1,
                     false,
                     false,
-                    Uuid.random().asString()
+                    Uuid.new().asString()
                 )
             )
             execSQL(
@@ -449,7 +450,7 @@ class DatabaseMigrationTest {
                     1,
                     false,
                     false,
-                    Uuid.random().asString()
+                    Uuid.new().asString()
                 )
             )
             close()
@@ -493,7 +494,7 @@ class DatabaseMigrationTest {
                     1,
                     false,
                     false,
-                    Uuid.random().asString()
+                    Uuid.new().asString()
                 )
             )
             close()

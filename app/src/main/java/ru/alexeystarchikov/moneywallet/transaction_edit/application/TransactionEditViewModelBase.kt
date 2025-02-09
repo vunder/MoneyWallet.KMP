@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -692,7 +693,7 @@ abstract class TransactionEditViewModelBase(
             return
 
         editSplit(
-            splitId = Uuid.random(),
+            splitId = Uuid.new(),
             categoryId = null,
             projectId = null,
             amount = extra,

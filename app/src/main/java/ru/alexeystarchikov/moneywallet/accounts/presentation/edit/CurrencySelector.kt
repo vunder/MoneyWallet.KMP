@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.ExperimentalUuidApi
@@ -84,7 +85,7 @@ private fun CurrencyName(modifier: Modifier = Modifier, currency: CurrencyUiMode
 private fun PreviewCurrencySelector() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencySelector(
-            value = CurrencyUiModel(Uuid.random(), "US Dollar", "USD", "$", 2),
+            value = CurrencyUiModel(Uuid.new(), "US Dollar", "USD", "$", 2),
             items = persistentListOf(),
             onChanged = {}
         )

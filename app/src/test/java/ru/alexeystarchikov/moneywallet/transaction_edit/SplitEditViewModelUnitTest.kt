@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import java.math.BigDecimal
@@ -93,7 +94,7 @@ class SplitEditViewModelUnitTest {
         every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = false)
 
         savedStateHandle["a"] = BigDecimal(value)
-        savedStateHandle["cid"] = Uuid.random()
+        savedStateHandle["cid"] = Uuid.new()
 
         sut.checkAmount()
 
@@ -109,7 +110,7 @@ class SplitEditViewModelUnitTest {
         every { categoryDaoMock[any<Uuid>()] } returns Category(isIncome = true)
 
         savedStateHandle["a"] = BigDecimal(value)
-        savedStateHandle["cid"] = Uuid.random()
+        savedStateHandle["cid"] = Uuid.new()
 
         sut.checkAmount()
 

@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.GetAccountInterestIn
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -36,18 +37,18 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
     fun `should return nulls when no schedule`() {
         every { scheduleMock.getAccountInterestSchedule(any<Uuid>()) } returns null
 
-        val result = sut(Uuid.random())
+        val result = sut(Uuid.new())
 
         Assertions.assertNull(result.first)
     }
 
     @Test
     fun `should return nulls when no schedule for account`() {
-        every { scheduleMock.getAccountInterestSchedule(Uuid.random()) } returns ScheduledTransaction(
+        every { scheduleMock.getAccountInterestSchedule(Uuid.new()) } returns ScheduledTransaction(
             isExecuteAutomatically = true
         )
 
-        val result = sut(Uuid.random())
+        val result = sut(Uuid.new())
 
         Assertions.assertNull(result.first)
     }
@@ -58,7 +59,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
             isExecuteAutomatically = false
         )
 
-        val result = sut(Uuid.random())
+        val result = sut(Uuid.new())
 
         Assertions.assertNull(result.first)
     }
@@ -70,7 +71,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
             isExecuteAutomatically = true
         )
 
-        val result = sut(Uuid.random())
+        val result = sut(Uuid.new())
 
         Assertions.assertEquals(17, result.first)
         Assertions.assertEquals(9, result.second)

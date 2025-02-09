@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.execute
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -99,7 +100,7 @@ class ScheduledTransactionsWorker(
         if (notificationShowed)
             wdb.worklogDao.add(
                 Worklog(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     parentId = work.id,
                     name = "notifiedLast",
                     value = lastRun.toString()

@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -97,7 +98,7 @@ private fun PreviewLoanListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Some account",
                 balance = AccountBalance.ZERO
             ),
@@ -113,7 +114,7 @@ private fun PreviewLoanYouOweListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Some account",
                 balance = AccountBalance(BigDecimal(10), "$10"),
                 owe = false
@@ -130,7 +131,7 @@ private fun PreviewLoanOwesYouListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Some account",
                 balance = AccountBalance(BigDecimal(10), "$10"),
                 owe = true
@@ -147,7 +148,7 @@ private fun PreviewClosedLoanListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LoanListItem(
             item = AccountUiModel.LoanAccountUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Some account",
                 balance = AccountBalance.ZERO,
                 isOpen = false

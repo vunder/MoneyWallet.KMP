@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -166,7 +167,7 @@ class DatabaseMaintenanceWorker(
         if (checkResult.lowercase() != "ok") {
             wdb.worklogDao.add(
                 Worklog(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     parentId = work.id,
                     name = "db-maintenance.integrity.check-result",
                     value = checkResult

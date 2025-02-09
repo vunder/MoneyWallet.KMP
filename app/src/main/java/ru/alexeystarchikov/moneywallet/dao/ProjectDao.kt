@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Project
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -15,7 +16,7 @@ import kotlin.uuid.Uuid
 @Dao
 abstract class ProjectDao {
     fun add(project: Project) {
-        project.id = Uuid.random()
+        project.id = Uuid.new()
         addProject(project)
     }
 

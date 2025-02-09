@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -105,13 +106,13 @@ class AccountProjectionViewModelUnitTest {
                         type = ScheduleType.EveryDay,
                         nextPayDate = currentLocalDateTime()
                     ),
-                    currencyID = Uuid.random(),
+                    currencyID = Uuid.new(),
                     currency = Currency.UNKNOWN,
                     tags = emptyList()
                 )
             )
         )
-        sut.setAccountId(Uuid.random())
+        sut.setAccountId(Uuid.new())
         sut.setFactor(factor)
 
         val result = sut.projection.drop(1).first()

@@ -10,6 +10,7 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
@@ -24,17 +25,17 @@ import kotlin.uuid.Uuid
 @Dao
 abstract class AccountDao {
     fun add(account: Account) {
-        account.id = Uuid.random()
+        account.id = Uuid.new()
         addAccount(account)
     }
 
     fun add(group: AccountsGroup) {
-        group.id = Uuid.random()
+        group.id = Uuid.new()
         addGroup(group)
     }
 
     fun add(pair: AccountGroupPair) {
-        pair.id = Uuid.random()
+        pair.id = Uuid.new()
         addPair(pair)
     }
 

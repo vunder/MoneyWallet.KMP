@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.models
 
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
+import ru.alexeystarchikov.moneywallet.helpers.new
 import java.math.BigDecimal
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -10,8 +11,8 @@ import kotlin.uuid.Uuid
 class TransactionUnitTest {
     @Test
     fun equals_true() {
-        val id1 = Uuid.random()
-        val id2 = Uuid.random()
+        val id1 = Uuid.new()
+        val id2 = Uuid.new()
 
         val one = Transaction().apply {
             id = id1
@@ -40,8 +41,8 @@ class TransactionUnitTest {
 
     @Test
     fun equals_false() {
-        val id1 = Uuid.random()
-        val id2 = Uuid.random()
+        val id1 = Uuid.new()
+        val id2 = Uuid.new()
 
         val one = Transaction()
         one.amount = BigDecimal.valueOf(33.21)

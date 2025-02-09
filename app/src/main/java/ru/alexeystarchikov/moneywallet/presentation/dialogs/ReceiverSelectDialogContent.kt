@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.ExperimentalUuidApi
@@ -195,9 +196,9 @@ private fun PreviewSelectReceiverDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReceiverSelectDialogContent(
             receivers = persistentListOf(
-                ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "Name 1"),
-                ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "Name 2"),
-                ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "Name 3")
+                ReceiverUiModel.SimpleReceiverUiModel(Uuid.new(), "Name 1"),
+                ReceiverUiModel.SimpleReceiverUiModel(Uuid.new(), "Name 2"),
+                ReceiverUiModel.SimpleReceiverUiModel(Uuid.new(), "Name 3")
             ),
             onQueryChange = {},
             onSelected = {}
@@ -211,7 +212,7 @@ private fun PreviewReceiverListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReceiverListItem(
             item = ReceiverUiModel.SimpleReceiverUiModel(
-                Uuid.random(),
+                Uuid.new(),
                 "Some receiver"
             ),
             onClick = {}
@@ -225,7 +226,7 @@ private fun PreviewDistancedReceiverListItemKilometers() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DistancedReceiverListItem(
             item = ReceiverUiModel.KmDistancedReceiverUiModel(
-                Uuid.random(),
+                Uuid.new(),
                 "Some receiver",
                 1.753
             ),
@@ -240,7 +241,7 @@ private fun PreviewDistancedReceiverListItemMeters() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DistancedReceiverListItem(
             item = ReceiverUiModel.MDistancedReceiverUiModel(
-                Uuid.random(),
+                Uuid.new(),
                 "Some receiver",
                 14
             ),

@@ -73,6 +73,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
@@ -271,7 +272,7 @@ fun TransactionImagesScreen(
         ) {
             items(
                 items = images,
-                key = { if (it.id.isNotEmpty()) it.id else Uuid.random() }
+                key = { if (it.id.isNotEmpty()) it.id else Uuid.new() }
             ) { image ->
                 ImageItem(
                     image,

@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -145,9 +146,9 @@ private fun PreviewSelectProjectDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ProjectSelectDialogContent(
             projects = persistentListOf(
-                Project(Uuid.random(), "Name 1"),
-                Project(Uuid.random(), "Name 2"),
-                Project(Uuid.random(), "Name 3")
+                Project(Uuid.new(), "Name 1"),
+                Project(Uuid.new(), "Name 2"),
+                Project(Uuid.new(), "Name 3")
             ),
             onQueryChange = {},
             onSelected = {}

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -107,7 +108,7 @@ private fun PreviewCurrencyListItemWithLongName() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencyListItem(
             item = CurrencyModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Sss qqqq wwww eeee rreer ttt 1122334523",
                 isoCode = "USD",
                 suffix = "$",
@@ -126,7 +127,7 @@ private fun PreviewCurrencyListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencyListItem(
             item = CurrencyModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "US Dollar",
                 isoCode = "USD",
                 suffix = "$",
@@ -145,7 +146,7 @@ private fun PreviewCurrencyListItemMain() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         CurrencyListItem(
             item = CurrencyModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Sss qqqq wwww eeee rrr ttt1122334523",
                 isoCode = "USD",
                 suffix = "$",

@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.accounts_list_widget.domain.AccountModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import kotlin.uuid.ExperimentalUuidApi
@@ -82,7 +83,7 @@ class AccountsListUpdateWorker(
                 .build()
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
-                    JOB_UNIQUE_NAME + Uuid.random().toString(),
+                    JOB_UNIQUE_NAME + Uuid.new().toString(),
                     ExistingWorkPolicy.APPEND_OR_REPLACE,
                     request
                 )

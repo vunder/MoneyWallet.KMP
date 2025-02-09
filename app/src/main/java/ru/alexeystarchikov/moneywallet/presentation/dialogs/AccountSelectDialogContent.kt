@@ -34,6 +34,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -135,19 +136,19 @@ private fun PreviewAccountSelectDialogContent() {
         AccountSelectDialogContent(
             accounts = persistentListOf(
                 AccountUiModel.GenericAccountUiModel(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     name = "Bank account",
                     type = AccountType.BankAccount,
                     balance = AccountBalance(BigDecimal(144.2), "$144.2")
                 ),
                 AccountUiModel.GenericAccountUiModel(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     name = "Cash",
                     type = AccountType.Cash,
                     balance = AccountBalance(BigDecimal.ZERO, "0p.")
                 ),
                 AccountUiModel.GenericAccountUiModel(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     name = "Credit Card",
                     type = AccountType.CreditCard,
                     balance = AccountBalance(BigDecimal(-29654.34), "-$29654.34")

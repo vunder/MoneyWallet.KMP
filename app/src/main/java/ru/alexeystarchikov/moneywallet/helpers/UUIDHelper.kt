@@ -10,6 +10,8 @@ import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
+fun Uuid.Companion.new() = random()
+
 fun Uuid.isEmpty(): Boolean = this == emptyGuid()
 
 fun Uuid.isNotEmpty(): Boolean = this != emptyGuid()

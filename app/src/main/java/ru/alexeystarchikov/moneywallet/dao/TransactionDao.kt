@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
@@ -38,22 +39,22 @@ import kotlin.uuid.Uuid
 @Dao
 abstract class TransactionDao {
     fun add(transaction: Transaction) {
-        transaction.id = Uuid.random()
+        transaction.id = Uuid.new()
         addTransaction(transaction)
     }
 
     fun add(transactionLocation: TransactionLocation) {
-        transactionLocation.id = Uuid.random()
+        transactionLocation.id = Uuid.new()
         addTransactionLocation(transactionLocation)
     }
 
     fun add(split: Split) {
-        split.id = Uuid.random()
+        split.id = Uuid.new()
         addSplit(split)
     }
 
     fun add(image: TransactionImage) {
-        image.id = Uuid.random()
+        image.id = Uuid.new()
         addImage(image)
     }
 

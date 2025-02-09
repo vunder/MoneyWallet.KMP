@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.DefaultAccountDetailsUseCase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -31,9 +32,9 @@ class DefaultAccountDetailsUseCaseUnitTest {
     private lateinit var sut: DefaultAccountDetailsUseCase
     private val account = Account(balance = BigDecimal.ZERO)
     private val currency =
-        Currency(id = Uuid.random(), suffix = "!", isPrefix = true, isMain = false).apply { setPreserveDecimals(false) }
+        Currency(id = Uuid.new(), suffix = "!", isPrefix = true, isMain = false).apply { setPreserveDecimals(false) }
     private val mainCurrency =
-        Currency(id = Uuid.random(), suffix = "X", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
+        Currency(id = Uuid.new(), suffix = "X", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
 
     @get:Rule
     var rule = InstantTaskExecutorRule()

@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
@@ -124,7 +125,7 @@ class NetWorthReportCalculator(
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 val item = ChartItem(
-                    Id = Uuid.random(),
+                    Id = Uuid.new(),
                     Date = dates[0],
                     Value = sum,
                     Title = sdf.format(dates[0].toDate()),

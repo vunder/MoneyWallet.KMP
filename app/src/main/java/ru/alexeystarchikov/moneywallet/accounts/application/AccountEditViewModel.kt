@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -109,7 +110,7 @@ class AccountEditViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            CurrencyUiModel(Uuid.random(), "", "", "", 2)
+            CurrencyUiModel(Uuid.new(), "", "", "", 2)
         )
 
     fun setCurrency(value: CurrencyUiModel) {

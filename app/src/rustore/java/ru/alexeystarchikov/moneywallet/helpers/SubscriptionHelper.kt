@@ -162,7 +162,7 @@ class SubscriptionHelper(
     private fun launchRuStoreBilling(activity: Activity, onResult: (String) -> Unit) {
         _client?.purchases?.purchaseProduct(
             productId = SyncInfo.SUBSCRIPTION_ID,
-            orderId = Uuid.random().toString(),
+            orderId = Uuid.new().toString(),
             quantity = 1,
             developerPayload = "{anyAppInnerId: '123', foo: '1'}"
         )

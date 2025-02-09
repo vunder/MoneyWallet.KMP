@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ISecondaryValue
@@ -170,7 +171,7 @@ fun PreviewChartItemRowTwoValues() {
         Surface {
             ChartItemRow(
                 item = ProjectChartItem(
-                    Uuid.random(),
+                    Uuid.new(),
                     "Some title",
                     BigDecimal.valueOf(12335.22)
                 ).apply {

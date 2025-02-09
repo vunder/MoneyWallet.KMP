@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.math.BigDecimal
@@ -84,7 +85,7 @@ fun PreviewBudgetItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetItem(
             budget = BudgetUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 period = "november 2023",
                 name = "Fun",
                 percent = 0.48f,
@@ -106,7 +107,7 @@ fun PreviewBudgetItemReorder() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BudgetItem(
             budget = BudgetUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 period = "november 2023",
                 name = "Fun",
                 percent = 0.48f,

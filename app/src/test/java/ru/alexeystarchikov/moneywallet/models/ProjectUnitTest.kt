@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.models
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -17,9 +18,9 @@ class ProjectUnitTest {
     @Test
     fun equals_false() {
         val project1 = Project()
-        project1.id = Uuid.random()
+        project1.id = Uuid.new()
         val project2 = Project()
-        project2.id = Uuid.random()
+        project2.id = Uuid.new()
         Assertions.assertFalse(project1 == project2)
         Assertions.assertFalse(project2 == project1)
     }
@@ -27,7 +28,7 @@ class ProjectUnitTest {
     @Test
     fun equals_true() {
         val project1 = Project()
-        val id = Uuid.random()
+        val id = Uuid.new()
         project1.id = Uuid.parse(id.toString())
         val project2 = Project()
         project2.id = Uuid.parse(id.toString())
@@ -37,7 +38,7 @@ class ProjectUnitTest {
 
     @Test
     fun equals_with_self_true() {
-        val project = Project(Uuid.random())
+        val project = Project(Uuid.new())
         Assertions.assertEquals(project, project)
     }
 
@@ -48,13 +49,13 @@ class ProjectUnitTest {
     fun setup() {
         mProjects.clear()
         var project = Project("Project 1", null)
-        project.id = Uuid.random()
+        project.id = Uuid.new()
         mProjects.add(project)
         project = Project("Project 2", null)
-        project.id = Uuid.random()
+        project.id = Uuid.new()
         mProjects.add(project)
         project = Project("Project 3", mProjects[0])
-        project.id = Uuid.random()
+        project.id = Uuid.new()
         mProjects.add(project)
         mProjectsWithNull.clear()
         mProjectsWithNull.add(null)

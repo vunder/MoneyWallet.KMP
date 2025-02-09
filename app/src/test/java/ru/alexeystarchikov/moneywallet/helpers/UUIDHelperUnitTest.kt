@@ -14,6 +14,6 @@ class UUIDHelperUnitTest {
 
     @Test
     fun `isEmpty should be false for guid`() {
-        Assertions.assertFalse(Uuid.random().isEmpty())
+        Assertions.assertFalse(Uuid.new().isEmpty())
     }
 }

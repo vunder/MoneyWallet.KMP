@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduledTransaction
 import java.math.BigDecimal
@@ -42,8 +43,8 @@ class TransactionFactoryUnitTest {
 
     @Test
     fun fromScheduledTransaction() {
-        val aid = Uuid.random()
-        val rid = Uuid.random()
+        val aid = Uuid.new()
+        val rid = Uuid.new()
 
         val scheduledTransaction = ScheduledTransaction().apply {
             accountId = aid

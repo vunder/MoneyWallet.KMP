@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.models
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -17,16 +18,16 @@ class ReceiverUnitTest {
     @Test
     fun equals_false() {
         val receiver1 = Receiver()
-        receiver1.id = Uuid.random()
+        receiver1.id = Uuid.new()
         val receiver2 = Receiver()
-        receiver2.id = Uuid.random()
+        receiver2.id = Uuid.new()
         Assertions.assertNotEquals(receiver1, receiver2)
         Assertions.assertNotEquals(receiver2, receiver1)
     }
 
     @Test
     fun equals_true() {
-        val id = Uuid.random()
+        val id = Uuid.new()
 
         val receiver1 = Receiver()
         receiver1.id = id
@@ -39,7 +40,7 @@ class ReceiverUnitTest {
     @Test
     fun equals_with_self_true() {
         val receiver = Receiver()
-        receiver.id = Uuid.random()
+        receiver.id = Uuid.new()
         Assertions.assertEquals(receiver, receiver)
     }
 
@@ -50,13 +51,13 @@ class ReceiverUnitTest {
     fun setup() {
         mReceivers.clear()
         var receiver = Receiver("Receiver 1")
-        receiver.id = Uuid.random()
+        receiver.id = Uuid.new()
         mReceivers.add(receiver)
         receiver = Receiver("Receiver 2")
-        receiver.id = Uuid.random()
+        receiver.id = Uuid.new()
         mReceivers.add(receiver)
         receiver = Receiver("Receiver 3")
-        receiver.id = Uuid.random()
+        receiver.id = Uuid.new()
         mReceivers.add(receiver)
         mReceiversWithNull.clear()
         mReceiversWithNull.add(null)

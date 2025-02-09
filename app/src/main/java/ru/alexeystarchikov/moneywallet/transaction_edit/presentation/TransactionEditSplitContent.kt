@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
@@ -116,10 +117,10 @@ private fun PreviewTransactionEditSplitContent() {
             sumAmount = remember { mutableStateOf(SplitSumAmount.Normal("")) },
             splits = persistentListOf(
                 SplitUiModel(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     amount = Amount.ExpenseAmount("$-12.3", BigDecimal.ZERO),
                     category = CategoryUiModel.ExpenseCategoryUiModel(
-                        Uuid.random(),
+                        Uuid.new(),
                         "",
                         "",
                         "Cafe"
@@ -127,28 +128,28 @@ private fun PreviewTransactionEditSplitContent() {
                     memo = "Coffee"
                 ),
                 SplitUiModel(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     amount = Amount.ExpenseAmount("$-12.3", BigDecimal.ZERO),
                     category = CategoryUiModel.ExpenseCategoryUiModel(
-                        Uuid.random(),
+                        Uuid.new(),
                         "",
                         "",
                         "Cafe"
                     ),
-                    project = ProjectUiModel(Uuid.random(), "Wife"),
+                    project = ProjectUiModel(Uuid.new(), "Wife"),
                     memo = "Coffee"
                 ),
                 SplitUiModel(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     amount = Amount.ExpenseAmount("$-12.3", BigDecimal.ZERO),
                     category = CategoryUiModel.ExpenseCategoryUiModel(
-                        Uuid.random(),
+                        Uuid.new(),
                         "",
                         "",
                         "Cafe"
                     ),
                     project = ProjectUiModel(
-                        Uuid.random(),
+                        Uuid.new(),
                         "Kids:1234567890:qwerty:SomeLongText"
                     ),
                     memo = "Sweets"

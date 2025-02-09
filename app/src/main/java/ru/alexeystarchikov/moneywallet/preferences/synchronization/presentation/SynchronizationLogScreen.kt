@@ -28,6 +28,7 @@ import kotlinx.datetime.atTime
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
@@ -73,7 +74,7 @@ fun SynchronizationLogContent(
         val format = DateFormat.getDateTimeInstance()
         items(
             count = logItems.itemCount,
-            key = { logItems[it]?.id ?: Uuid.random() }
+            key = { logItems[it]?.id ?: Uuid.new() }
         ) { index ->
             logItems[index]?.let { logItem ->
                 LogItem(
@@ -136,11 +137,11 @@ private fun PreviewSynchronizationLogContent() {
             logItems = flowOf(
                 PagingData.from(
                     listOf(
-                        Work(Uuid.random(), type = LaunchType.Periodical),
-                        Work(Uuid.random(), type = LaunchType.Manual),
-                        Work(Uuid.random(), type = LaunchType.Auto),
-                        Work(Uuid.random(), status = Status.Failure),
-                        Work(Uuid.random(), status = Status.Success)
+                        Work(Uuid.new(), type = LaunchType.Periodical),
+                        Work(Uuid.new(), type = LaunchType.Manual),
+                        Work(Uuid.new(), type = LaunchType.Auto),
+                        Work(Uuid.new(), status = Status.Failure),
+                        Work(Uuid.new(), status = Status.Success)
                     )
                 )
             ).collectAsLazyPagingItems()

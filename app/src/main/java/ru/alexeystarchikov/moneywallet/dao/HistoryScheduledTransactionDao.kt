@@ -11,6 +11,7 @@ import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import kotlin.uuid.ExperimentalUuidApi
@@ -20,12 +21,12 @@ import kotlin.uuid.Uuid
 @Dao
 abstract class HistoryScheduledTransactionDao {
     fun add(transaction: HistoryScheduledTransaction) {
-        transaction.id = Uuid.random()
+        transaction.id = Uuid.new()
         addTransaction(transaction)
     }
 
     fun add(split: HistoryScheduledSplit) {
-        split.id = Uuid.random()
+        split.id = Uuid.new()
         addSplit(split)
     }
 

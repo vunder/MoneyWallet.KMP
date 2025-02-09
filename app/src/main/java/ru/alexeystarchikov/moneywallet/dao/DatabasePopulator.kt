@@ -10,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
@@ -26,7 +27,7 @@ internal class DatabasePopulator {
         populateAccounts(context, db)
     }
 
-    private fun newUUID() = UUIDTypeConverter.fromUUID(Uuid.random())
+    private fun newUUID() = UUIDTypeConverter.fromUUID(Uuid.new())
 
     private fun populateCurrencies(db: SupportSQLiteDatabase) {
         val noCurrency = db.query("SELECT COUNT(*) FROM Currency").use { cursor ->
@@ -687,7 +688,7 @@ internal class DatabasePopulator {
     }
 
     private fun insertCategory(db: SupportSQLiteDatabase, name: String, income: Boolean): Uuid {
-        val id = Uuid.random()
+        val id = Uuid.new()
         db.execSQL(
             "INSERT INTO Category (CategoryID, Name, FullName, IsIncome) VALUES (?,?,?,?)",
             arrayOf(id.asString(), name, name, income)

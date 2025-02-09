@@ -12,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUse
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.helpers.new
 import java.math.BigDecimal
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -44,7 +45,7 @@ class CalculateInterestUseCaseImplUnitTest {
         )
 
         val result = sut.invoke(
-            Uuid.random(),
+            Uuid.new(),
             100.0,
             LocalDate(2024, 1, 1),
             LocalDate(2024, 1, 11)
@@ -65,7 +66,7 @@ class CalculateInterestUseCaseImplUnitTest {
         )
 
         val result = sut.invoke(
-            Uuid.random(),
+            Uuid.new(),
             100.0,
             LocalDate(2024, 1, 1),
             LocalDate(2024, 1, 4)

@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -680,7 +681,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         dialogProperties = DialogProperties(dismissOnClickOutside = false)
     ) { backStackEntry ->
         val edit = backStackEntry.arguments?.getBoolean("edit") ?: false
-        val splitId = backStackEntry.arguments?.getString("split")?.toUUID() ?: Uuid.random()
+        val splitId = backStackEntry.arguments?.getString("split")?.toUUID() ?: Uuid.new()
         val categoryId = backStackEntry.arguments?.getString("category")?.toUUID()
         val projectId = backStackEntry.arguments?.getString("project")?.toUUID()
         val currencyId = backStackEntry.arguments?.getString("currency")?.toUUID()

@@ -5,6 +5,7 @@ import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -28,5 +29,5 @@ data class TagScheduledTransaction(
     val transactionId: Uuid
 ) : SyncModel() {
     @Ignore
-    constructor(tagId: Uuid, parentId: Uuid) : this(Uuid.random(), tagId, parentId)
+    constructor(tagId: Uuid, parentId: Uuid) : this(Uuid.new(), tagId, parentId)
 }

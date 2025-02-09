@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -47,7 +48,7 @@ fun DeleteAccountDialog(
 private fun PreviewDeleteAccountDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DeleteAccountDialog(
-            item = remember { mutableStateOf(Uuid.random() to "Some account") },
+            item = remember { mutableStateOf(Uuid.new() to "Some account") },
             onDismiss = {},
             onConfirm = {}
         )

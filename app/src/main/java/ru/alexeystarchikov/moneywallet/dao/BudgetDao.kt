@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetAccount
@@ -23,32 +24,32 @@ import kotlin.uuid.Uuid
 @Dao
 abstract class BudgetDao {
     fun add(budget: Budget) {
-        budget.id = Uuid.random()
+        budget.id = Uuid.new()
         addBudget(budget)
     }
 
     fun add(budgetCategory: BudgetCategory) {
-        budgetCategory.id = Uuid.random()
+        budgetCategory.id = Uuid.new()
         addBudgetCategory(budgetCategory)
     }
 
     fun add(budgetAccount: BudgetAccount) {
-        budgetAccount.id = Uuid.random()
+        budgetAccount.id = Uuid.new()
         addBudgetAccount(budgetAccount)
     }
 
     fun add(budgetProject: BudgetProject) {
-        budgetProject.id = Uuid.random()
+        budgetProject.id = Uuid.new()
         addBudgetProject(budgetProject)
     }
 
     fun add(budgetReceiver: BudgetReceiver) {
-        budgetReceiver.id = Uuid.random()
+        budgetReceiver.id = Uuid.new()
         addBudgetReceiver(budgetReceiver)
     }
 
     fun addTag(budgetId: Uuid, tag: String) =
-        addTagInternal(Uuid.random(), budgetId, tag)
+        addTagInternal(Uuid.new(), budgetId, tag)
 
     @Query("DELETE FROM BudgetTag WHERE ParentBudgetId=:budgetId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
     abstract fun removeTag(budgetId: Uuid, tag: String)

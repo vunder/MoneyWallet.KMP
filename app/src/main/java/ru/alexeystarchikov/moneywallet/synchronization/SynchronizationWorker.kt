@@ -75,6 +75,7 @@ import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
@@ -725,7 +726,7 @@ class SynchronizationWorker(
                 if (scope.isNewScope && !clearCurrentData) {
                     wdb.worklogDao.add(
                         Worklog(
-                            id = Uuid.random(),
+                            id = Uuid.new(),
                             parentId = work.id,
                             name = "initial_sync_result",
                             value = Json.encodeToString(s1)

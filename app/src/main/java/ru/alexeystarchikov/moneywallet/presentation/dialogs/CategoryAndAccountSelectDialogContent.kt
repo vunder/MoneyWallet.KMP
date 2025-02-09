@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -202,26 +203,26 @@ private fun PreviewCategoryAndAccountSelectDialogContent() {
     AppTheme {
         CategoryAndAccountSelectDialogContent(
             topCategories = persistentListOf(
-                CategoryUiModel.ExpenseCategoryUiModel(Uuid.random(), "Food", "", ""),
-                CategoryUiModel.ExpenseCategoryUiModel(Uuid.random(), "    Gas", "", ""),
-                CategoryUiModel.IncomeCategoryUiModel(Uuid.random(), "Salary", "", "")
+                CategoryUiModel.ExpenseCategoryUiModel(Uuid.new(), "Food", "", ""),
+                CategoryUiModel.ExpenseCategoryUiModel(Uuid.new(), "    Gas", "", ""),
+                CategoryUiModel.IncomeCategoryUiModel(Uuid.new(), "Salary", "", "")
             ),
             categories = persistentListOf(
-                CategoryUiModel.ExpenseCategoryUiModel(Uuid.random(), "Food", "", ""),
-                CategoryUiModel.ExpenseCategoryUiModel(Uuid.random(), "    Gas", "", ""),
-                CategoryUiModel.IncomeCategoryUiModel(Uuid.random(), "Salary", "", "")
+                CategoryUiModel.ExpenseCategoryUiModel(Uuid.new(), "Food", "", ""),
+                CategoryUiModel.ExpenseCategoryUiModel(Uuid.new(), "    Gas", "", ""),
+                CategoryUiModel.IncomeCategoryUiModel(Uuid.new(), "Salary", "", "")
             ),
             onFilterChange = {},
             accounts = persistentListOf(
                 AccountUiModel.GenericAccountUiModel(
-                    Uuid.random(),
+                    Uuid.new(),
                     "Some account",
                     AccountType.BankAccount,
                     null,
                     AccountBalance.ZERO
                 ),
                 AccountUiModel.GenericAccountUiModel(
-                    Uuid.random(),
+                    Uuid.new(),
                     "My cash",
                     AccountType.Cash,
                     null,

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.services
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
@@ -15,8 +16,8 @@ import kotlin.uuid.Uuid
 class HistoryScheduledTransactionFactoryUnitTest {
     @Test
     fun fromScheduledTransaction() {
-        val aid = Uuid.random()
-        val pid = Uuid.random()
+        val aid = Uuid.new()
+        val pid = Uuid.new()
         val date = currentLocalDateTime()
 
         val scheduledTransaction = ScheduledTransaction().apply {
@@ -56,8 +57,8 @@ class HistoryScheduledTransactionFactoryUnitTest {
 
     @Test
     fun fromScheduledSplit() {
-        val cid = Uuid.random()
-        val pid = Uuid.random()
+        val cid = Uuid.new()
+        val pid = Uuid.new()
 
         val scheduledSplit = ScheduledSplit().apply {
             amount = BigDecimal.valueOf(654.233)

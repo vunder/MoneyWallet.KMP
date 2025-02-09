@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -111,7 +112,7 @@ class TransactionsWidgetUpdateWorker(
                 .build()
             WorkManager.getInstance(context)
                 .enqueueUniqueWork(
-                    JOB_UNIQUE_NAME + Uuid.random().toString(),
+                    JOB_UNIQUE_NAME + Uuid.new().toString(),
                     ExistingWorkPolicy.APPEND_OR_REPLACE,
                     request
                 )

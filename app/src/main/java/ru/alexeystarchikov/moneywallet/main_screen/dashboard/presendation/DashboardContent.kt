@@ -43,6 +43,7 @@ import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
@@ -285,19 +286,19 @@ private fun PreviewDashboardScreen() {
         DashboardContent(
             valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
             schedules = persistentListOf(
-                ScheduleUiModel(id = Uuid.random()),
-                ScheduleUiModel(id = Uuid.random()),
-                ScheduleUiModel(id = Uuid.random())
+                ScheduleUiModel(id = Uuid.new()),
+                ScheduleUiModel(id = Uuid.new()),
+                ScheduleUiModel(id = Uuid.new())
             ),
             budgets = persistentListOf(
                 BudgetUiModel.Empty.copy(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     name = "Launch",
                     percent = .7f,
                     balanceText = "$-142.55"
                 ),
                 BudgetUiModel.Empty.copy(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     name = "Fun",
                     percent = .12f,
                     balanceText = "$-10.55"

@@ -63,6 +63,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResourceNullable
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -510,7 +511,7 @@ private fun PreviewDebitCardEditContent() {
             onTypeChange = {},
             name = "My account",
             onNameChange = {},
-            currency = CurrencyUiModel(Uuid.random(), "US Dollar", "USD", "$", 2),
+            currency = CurrencyUiModel(Uuid.new(), "US Dollar", "USD", "$", 2),
             currencies = persistentListOf(),
             onCurrencyChange = {},
             balance = "$123 456.789",
@@ -559,7 +560,7 @@ private fun PreviewBankAccountEditContent() {
             onTypeChange = {},
             name = "My account",
             onNameChange = {},
-            currency = CurrencyUiModel(Uuid.random(), "US Dollar", "USD", "$", 2),
+            currency = CurrencyUiModel(Uuid.new(), "US Dollar", "USD", "$", 2),
             currencies = persistentListOf(),
             onCurrencyChange = {},
             balance = "$123 456.789",

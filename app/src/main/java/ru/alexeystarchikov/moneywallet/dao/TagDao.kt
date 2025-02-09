@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Tag
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -14,7 +15,7 @@ import kotlin.uuid.Uuid
 @Dao
 abstract class TagDao {
     fun add(tag: Tag) {
-        tag.id = Uuid.random()
+        tag.id = Uuid.new()
         addTag(tag)
     }
 
@@ -64,13 +65,13 @@ abstract class TagDao {
     abstract fun getScheduledTags(transactionId: Uuid): List<String>
 
     fun addTag(transactionId: Uuid, tag: String) =
-        addTagInternal(Uuid.random(), transactionId, tag)
+        addTagInternal(Uuid.new(), transactionId, tag)
 
     fun addScheduledTag(transactionId: Uuid, tag: String) =
-        addScheduledTagInternal(Uuid.random(), transactionId, tag)
+        addScheduledTagInternal(Uuid.new(), transactionId, tag)
 
     fun addHistoryScheduledTag(transactionId: Uuid, tag: String) =
-        addHistoryScheduledTagInternal(Uuid.random(), transactionId, tag)
+        addHistoryScheduledTagInternal(Uuid.new(), transactionId, tag)
 
     @Query("INSERT INTO TagTransaction (Id, TransactionId, TagId) VALUES(:id, :transactionId, (SELECT Id FROM Tags WHERE Name=:tag))")
     protected abstract fun addTagInternal(id: Uuid, transactionId: Uuid, tag: String)

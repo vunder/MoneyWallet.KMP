@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -107,7 +108,7 @@ private fun PreviewDebitCardListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DebitCardListItem(
             item = AccountUiModel.DebitCardAccountUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Some account",
                 balance = AccountBalance(BigDecimal.ONE, "$5"),
                 available = AccountBalance(BigDecimal.TEN, "$500")
@@ -124,7 +125,7 @@ private fun PreviewClosedDebitCardListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DebitCardListItem(
             item = AccountUiModel.DebitCardAccountUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 name = "Some account",
                 balance = AccountBalance.ZERO,
                 isOpen = false

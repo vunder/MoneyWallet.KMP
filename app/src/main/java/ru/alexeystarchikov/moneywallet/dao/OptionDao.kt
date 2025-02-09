@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Option
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -16,7 +17,7 @@ abstract class OptionDao {
     abstract val all: List<Option>
 
     fun add(option: Option) {
-        option.id = Uuid.random()
+        option.id = Uuid.new()
         addOption(option)
     }
 

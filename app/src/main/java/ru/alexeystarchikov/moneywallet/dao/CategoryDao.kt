@@ -14,6 +14,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.uuid.ExperimentalUuidApi
@@ -23,7 +24,7 @@ import kotlin.uuid.Uuid
 @Dao
 abstract class CategoryDao {
     fun add(category: Category) {
-        category.id = Uuid.random()
+        category.id = Uuid.new()
         addCategory(category)
     }
 

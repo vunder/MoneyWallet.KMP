@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.models
 
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
+import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -30,17 +31,17 @@ class AccountUnitTest {
     @Test
     fun not_equals_by_id() {
         val account1 = Account()
-        account1.id = Uuid.random()
+        account1.id = Uuid.new()
         account1.name = "1"
         val account2 = Account()
-        account2.id = Uuid.random()
+        account2.id = Uuid.new()
         account2.name = "1"
         Assertions.assertNotEquals(account1, account2)
     }
 
     @Test
     fun not_equals_by_name() {
-        val id = Uuid.random()
+        val id = Uuid.new()
 
         val account1 = Account()
         account1.id = Uuid.parse(id.toString())
@@ -53,7 +54,7 @@ class AccountUnitTest {
 
     @Test
     fun not_equals_by_description() {
-        val id = Uuid.random()
+        val id = Uuid.new()
 
         val account1 = Account()
         account1.id = Uuid.parse(id.toString())
@@ -67,7 +68,7 @@ class AccountUnitTest {
 
     @Test
     fun equals_with_id() {
-        val id = Uuid.random()
+        val id = Uuid.new()
 
         val account1 = Account()
         account1.id = Uuid.parse(id.toString())
@@ -78,7 +79,7 @@ class AccountUnitTest {
 
     @Test
     fun equals_with_name() {
-        val id = Uuid.random()
+        val id = Uuid.new()
 
         val account1 = Account()
         account1.id = Uuid.parse(id.toString())
@@ -91,7 +92,7 @@ class AccountUnitTest {
 
     @Test
     fun equals_with_description() {
-        val id = Uuid.random()
+        val id = Uuid.new()
 
         val account1 = Account()
         account1.id = Uuid.parse(id.toString())
@@ -104,7 +105,7 @@ class AccountUnitTest {
 
     @Test
     fun equals_with_all() {
-        val id = Uuid.random()
+        val id = Uuid.new()
 
         val account1 = Account()
         account1.id = Uuid.parse(id.toString())

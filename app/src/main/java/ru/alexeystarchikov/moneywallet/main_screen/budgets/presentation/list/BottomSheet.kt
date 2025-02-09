@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
@@ -92,7 +93,7 @@ private fun PreviewBottomSheets() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BottomSheet(
             budget = BudgetUiModel(
-                id = Uuid.random(),
+                id = Uuid.new(),
                 period = "Period",
                 name = "name",
                 percent = .17f,

@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -51,7 +52,7 @@ fun PreviewBudgetList() {
             modifier = Modifier,
             budgets = (1..5).map {
                 BudgetUiModel(
-                    id = Uuid.random(),
+                    id = Uuid.new(),
                     period = "november 2023",
                     name = "Fun",
                     percent = 0.48f,

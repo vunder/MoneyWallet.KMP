@@ -17,6 +17,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 import kotlin.uuid.ExperimentalUuidApi
@@ -77,7 +78,7 @@ fun NewReportDialog(
                         reportType = reportType,
                         name = reportName,
                         description = reportDescription,
-                        configName = Uuid.random().toString()
+                        configName = Uuid.new().toString()
                     )
                     onConfirm(newPresenter)
                 },

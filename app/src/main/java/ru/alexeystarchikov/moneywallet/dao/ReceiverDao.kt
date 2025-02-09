@@ -9,6 +9,7 @@ import androidx.room.Update
 import androidx.sqlite.db.SimpleSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
 import kotlin.math.cos
@@ -20,7 +21,7 @@ import kotlin.uuid.Uuid
 @Dao
 abstract class ReceiverDao {
     fun add(receiver: Receiver) {
-        receiver.id = Uuid.random()
+        receiver.id = Uuid.new()
         addReceiver(receiver)
     }
 

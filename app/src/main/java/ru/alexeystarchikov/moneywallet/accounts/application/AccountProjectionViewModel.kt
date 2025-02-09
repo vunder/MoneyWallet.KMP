@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -172,7 +173,7 @@ class AccountProjectionViewModel(
                 ) to it.value
                     .map { item ->
                         TransactionUiModel.DataUiModel(
-                            id = Uuid.random(),
+                            id = Uuid.new(),
                             date = TransactionDate(
                                 year = yearProvider(item.date),
                                 dateText = dateProvider(item.date),
