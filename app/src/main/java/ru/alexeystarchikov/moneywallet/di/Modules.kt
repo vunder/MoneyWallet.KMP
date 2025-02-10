@@ -253,6 +253,7 @@ val cloudBackupModule = module {
             getAll(),
             get(),
             get(),
+            get(),
             get()
         )
     }

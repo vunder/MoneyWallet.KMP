@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -70,7 +71,8 @@ class BackupWorker(
     private val preferencesToBackup: List<PreferenceBackupRestore>,
     private val reportEnumerator: ReportEnumerator,
     private val storageProvider: CustomReportStorageProvider,
-    private val cloudStorageFactory: CloudStorageFactory
+    private val cloudStorageFactory: CloudStorageFactory,
+    private val preferences: DatabasePreferenceAccessor,
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private var notificationManager: NotificationManagerCompat? = null
     private val notificationId = Random.nextInt()
@@ -97,7 +99,10 @@ class BackupWorker(
         var authHeader = inputData.getString(AUTH_HEADER)
         if (authHeader.isNullOrBlank()) {
             if (!initCloudStorage()) {
-                signInErrorNotification(R.string.notifications_backup_error_sign_in_error)
+                signInErrorNotification(
+                    R.string.notifications_backup_error_sign_in_error,
+                    preferences.autoBackupAuthProviderFlow.first().name
+                )
                 finishWithError(wdb, work, "authHeader", "OneDrive sign-in error")
                 return Result.failure(resultData)
             } else {
@@ -286,7 +291,10 @@ class BackupWorker(
 
             if (exception is UnauthorizedException) {
                 authenticator.signOut().first()
-                signInErrorNotification(R.string.notifications_backup_error_need_to_sign_in)
+                signInErrorNotification(
+                    R.string.notifications_backup_error_need_to_sign_in,
+                    preferences.autoBackupAuthProviderFlow.first().name
+                )
                 finishWithError(wdb, work, "unauthorized", "Need to sign-in")
             } else {
                 if (uploadUrl.isNotBlank())
@@ -442,7 +450,7 @@ class BackupWorker(
         notificationManager!!.notify(notificationId, builder.build())
     }
 
-    private fun signInErrorNotification(messageId: Int) {
+    private fun signInErrorNotification(messageId: Int, backupProvider: String) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -459,7 +467,8 @@ class BackupWorker(
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 putExtra(SignInHandlerActivity.BACKUP_SIGN_IN, true)
                 putExtra(SignInHandlerActivity.ACTION_AFTER, SignInHandlerActivity.BACKUP)
-                putExtra(SignInHandlerActivity.NOTIFICATION_GROUP, "sign-in-error")
+                putExtra(SignInHandlerActivity.NOTIFICATION_GROUP, "auto_backup")
+                putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
             },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -467,7 +476,7 @@ class BackupWorker(
         val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(getString(R.string.notifications_backup_title))
-            .setContentText(getString(messageId))
+            .setContentText(getString(messageId, backupProvider))
             .setProgress(0, 0, false)
             .setOngoing(false)
             .setOnlyAlertOnce(false)
