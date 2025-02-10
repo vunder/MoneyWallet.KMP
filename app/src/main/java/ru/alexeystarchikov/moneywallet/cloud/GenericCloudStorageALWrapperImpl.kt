@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.cloud
 
 import android.app.Activity
 import android.content.Context
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -44,14 +45,17 @@ class GenericCloudStorageALWrapperImpl(
 
     init {
         runBlocking {
+            Log.d("", "GenericCloudStorageALWrapperImpl.runBlocking: ${preferenceAccessor.autoBackupAuthProviderFlow.first()}")
             _wrapper =
                 if (preferenceAccessor.autoBackupAuthProviderFlow.first() == AuthProvider.Microsoft)
                     msalWrapper
                 else
                     yalWrapper
+            Log.d("", "Wrapper is: ${_wrapper.javaClass.name}")
         }
         CoroutineScope(Dispatchers.IO).launch {
             preferenceAccessor.autoBackupAuthProviderFlow.collect {
+                Log.d("", "GenericCloudStorageALWrapperImpl.autoBackupAuthProviderFlow: $it")
                 _wrapper = if (it == AuthProvider.Microsoft)
                     msalWrapper
                 else
