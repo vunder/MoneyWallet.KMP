@@ -261,7 +261,7 @@ class YALWrapperImpl(
         }
     }
 
-    private fun saveToken() = runBlocking {
+    private suspend fun saveToken() {
         _preferences.edit {
             it[TOKEN_VALUE] = oauthToken!!.value
             it[TOKEN_EXPIRES] = oauthToken!!.expiresIn
