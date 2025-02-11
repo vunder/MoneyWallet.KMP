@@ -195,8 +195,9 @@ class ScheduledTransactionsWorker(
                 automatically = true,
                 mutator = { it.date = scheduleToExecute.nextPayDate }
             )
+            val interestTransaction = database.transactionDao[id]!!
             val transactionNotification =
-                ModelFactory.toNotification(database, database.transactionDao[id])!!
+                ModelFactory.toNotification(database, interestTransaction)!!
             GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
             // Tax payment
             val incomeTax =
@@ -205,13 +206,14 @@ class ScheduledTransactionsWorker(
                 val taxesTransaction = TransactionFactory
                     .fromScheduledTransaction(scheduledTransaction, database, memoProcessor)
                     .copy(
-                        date = scheduledTransaction.date.date
+                        date = interestTransaction.date.date
                             .atTime(
                                 LocalTime.fromSecondOfDay(
-                                    scheduledTransaction.date.time.toSecondOfDay() + 1
+                                    interestTransaction.date.time.toSecondOfDay() + 1
                                 )
                             ),
-                        amount = interest.multiply(BigDecimal(incomeTax)).roundBy(currency.digits),
+                        amount = interest.abs().negate().multiply(BigDecimal(incomeTax / 100.0))
+                            .roundBy(currency.digits),
                         memo = applicationContext.getString(
                             R.string.notifications_schedule_interest_tax_memo,
                             incomeTax
