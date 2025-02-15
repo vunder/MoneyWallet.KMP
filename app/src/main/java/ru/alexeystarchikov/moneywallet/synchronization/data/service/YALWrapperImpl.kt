@@ -26,10 +26,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
@@ -84,7 +83,7 @@ class YALWrapperImpl(
         val psuid: String
     )
 
-    override fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
+    override suspend fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
         updateState(AuthState.SigningIn)
         if (checkToken()) {
             updateState(AuthState.SignedIn)
@@ -100,7 +99,7 @@ class YALWrapperImpl(
         }
     }
 
-    override fun doSignin(context: Context) {
+    override suspend fun doSignin(context: Context) {
         updateState(AuthState.GettingTokenSilently)
         if (checkToken()) {
             updateState(AuthState.SignedIn)
@@ -112,11 +111,9 @@ class YALWrapperImpl(
             return
         }
 
-        val hasToken = runBlocking {
-            _preferences.data
-                .map { it.contains(TOKEN_VALUE) && it.contains(TOKEN_EXPIRES) }
-                .first()
-        }
+        val hasToken = _preferences.data
+            .map { it.contains(TOKEN_VALUE) && it.contains(TOKEN_EXPIRES) }
+            .first()
         if (hasToken) {
             CoroutineScope(Dispatchers.Default).launch {
                 if (doSigninInternal(context)) {
@@ -131,9 +128,9 @@ class YALWrapperImpl(
         }
     }
 
-    override fun signOut(): Flow<Boolean> {
+    override fun signOut(): Flow<Boolean> = flow {
         if (oauthToken == null)
-            return flowOf(false)
+            emit(false)
 
         updateState(AuthState.SigningOut)
         onTokenExpired()
@@ -141,10 +138,10 @@ class YALWrapperImpl(
 //        val channel = Channel<Boolean>()
 //        msalApp?.signOut(getSignOutListener(channel))
 //        return channel.consumeAsFlow()
-        return flowOf(true)
+        emit(true)
     }
 
-    override fun getTokenExpiration(): Date? {
+    override suspend fun getTokenExpiration(): Date? {
         if (oauthToken != null) {
             return Calendar.getInstance(Locale.getDefault()).apply {
                 add(Calendar.SECOND, oauthToken!!.expiresIn.toInt())
@@ -153,11 +150,9 @@ class YALWrapperImpl(
         return null
     }
 
-    override fun onTokenExpired() {
+    override suspend fun onTokenExpired() {
         if (oauthToken != null) {
-            runBlocking {
-                _preferences.edit { it.clear() }
-            }
+            _preferences.edit { it.clear() }
         }
         clearToken()
     }
@@ -170,23 +165,21 @@ class YALWrapperImpl(
 
     private fun getStorageName() = "${name}_$jwtResult"
 
-    private fun checkToken(): Boolean {
+    private suspend fun checkToken(): Boolean {
         var tokenValue = ""
         var tokenExpires = 0L
         var timeStamp = 0L
         var userInfoString = ""
         var jwtString = ""
-        runBlocking {
-            _preferences.data
-                .map {
-                    tokenValue = it[TOKEN_VALUE] ?: ""
-                    tokenExpires = it[TOKEN_EXPIRES] ?: 0L
-                    timeStamp = it[TIME_STAMP] ?: 0L
-                    userInfoString = it[USER_INFO] ?: ""
-                    jwtString = it[JWT] ?: ""
-                }
-                .first()
-        }
+        _preferences.data
+            .map {
+                tokenValue = it[TOKEN_VALUE] ?: ""
+                tokenExpires = it[TOKEN_EXPIRES] ?: 0L
+                timeStamp = it[TIME_STAMP] ?: 0L
+                userInfoString = it[USER_INFO] ?: ""
+                jwtString = it[JWT] ?: ""
+            }
+            .first()
         if (tokenValue.isNotBlank() && tokenExpires > 0) {
             val token = YandexAuthToken(
                 tokenValue,
