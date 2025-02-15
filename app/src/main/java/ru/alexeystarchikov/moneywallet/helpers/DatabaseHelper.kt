@@ -7,7 +7,6 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -156,7 +155,7 @@ object DatabaseHelper {
         }
     }
 
-    fun prepareDatabaseBackup(
+    suspend fun prepareDatabaseBackup(
         database: MoneyWalletDatabase,
         preferencesToBack: List<PreferenceBackupRestore>,
         reportEnumerator: ReportEnumerator,
@@ -167,14 +166,12 @@ object DatabaseHelper {
     ): Boolean {
         // Preparing database file
         Log.d("db helper", "prepare: start")
-        runBlocking {
-            PreferencesHelper.backupValues(
-                reportEnumerator,
-                storageProvider,
-                preferencesToBack,
-                database.optionDao
-            )
-        }
+        PreferencesHelper.backupValues(
+            reportEnumerator,
+            storageProvider,
+            preferencesToBack,
+            database.optionDao
+        )
         if (performVacuum) {
             Log.d("db helper", "prepare: vacuum")
             database.openHelper.writableDatabase.execSQL("VACUUM;")

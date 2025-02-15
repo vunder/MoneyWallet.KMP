@@ -93,18 +93,18 @@ fun DatabaseBackupPreferencesContent() {
             onDismiss = { isDialogShown = false },
             onSelect = {
                 isDialogShown = false
-                if (it == 0) {
-                    coroutineScope.launch {
+                coroutineScope.launch {
+                    if (it == 0) {
                         backupToCloudStorage(viewModel, activity)
+                    } else {
+                        backupToOtherApp(
+                            activity,
+                            viewModel.database,
+                            preferencesToBackup,
+                            reportEnumerator,
+                            storageProvider
+                        )
                     }
-                } else {
-                    backupToOtherApp(
-                        activity,
-                        viewModel.database,
-                        preferencesToBackup,
-                        reportEnumerator,
-                        storageProvider
-                    )
                 }
             }
         )
@@ -328,7 +328,7 @@ private suspend fun backupToCloudStorage(
     }
 }
 
-private fun backupToOtherApp(
+private suspend fun backupToOtherApp(
     activity: Activity,
     database: MoneyWalletDatabase,
     preferencesToBackup: List<PreferenceBackupRestore>,

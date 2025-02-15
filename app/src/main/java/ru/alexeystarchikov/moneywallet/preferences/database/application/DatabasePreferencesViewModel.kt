@@ -10,7 +10,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -104,7 +104,7 @@ class DatabasePreferencesViewModel(
     suspend fun initCloudStorage(activity: Activity, forceSignIn: Boolean = true): Boolean {
         val channel = Channel<Boolean>()
         authenticator.initialize(activity, forceSignIn)
-        CoroutineScope(Dispatchers.IO + Job()).launch {
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             authenticator.state
                 .filter { it.isDeterministic() }
                 .map { it == AuthState.SignedIn }
