@@ -332,8 +332,6 @@ dependencies {
     implementation(libs.exifinterface)
     implementation(libs.work.runtime.ktx)
     implementation(libs.biometric)
-    implementation(libs.activity.ktx)
-    implementation(libs.fragment.ktx)
     implementation(libs.paging.runtime.ktx)
     implementation(libs.paging.compose)
     implementation(libs.startup.runtime)
