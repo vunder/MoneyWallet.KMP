@@ -17,8 +17,6 @@ import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
 import ru.rustore.sdk.billingclient.model.purchase.Purchase
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
-import ru.rustore.sdk.billingclient.utils.resolveForBilling
-import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
 import java.io.Closeable
@@ -151,8 +149,6 @@ class SubscriptionHelper(
                         "SubscriptionHelper.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
                     )
                     onError("Exception while getting RuStore purchases")
-                    if (throwable is RuStoreException)
-                        throwable.resolveForBilling(activity)
                 }
                 _client = null
                 errorHandler?.invoke()
@@ -241,8 +237,6 @@ class SubscriptionHelper(
                     "SubscriptionHelper.launchRuStoreBilling RuStoreBillingClient.purchases.purchaseProduct"
                 )
                 onResult("Exception while purchasing subscription: ${throwable.message}")
-                if (throwable is RuStoreException)
-                    throwable.resolveForBilling(activity)
                 _client = null
             }
     }

@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
@@ -43,8 +42,6 @@ import ru.rustore.sdk.billingclient.RuStoreBillingClient
 import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.purchase.Purchase
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
-import ru.rustore.sdk.billingclient.utils.resolveForBilling
-import ru.rustore.sdk.core.exception.RuStoreException
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
 import java.util.Calendar
@@ -136,8 +133,6 @@ class LicenseServiceImpl(
                         "LicenseServiceImpl.createRuStoreBilling RuStoreBillingClient.purchases.getPurchases"
                     )
                     error("Exception while getting RuStore purchases")
-                    if (throwable is RuStoreException)
-                        throwable.resolveForBilling(context)
                 }
                 CoroutineScope(Dispatchers.IO).launch {
                     channel.send(null)
