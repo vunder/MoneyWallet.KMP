@@ -17,7 +17,6 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import kotlinx.coroutines.runBlocking
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -480,9 +479,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             LaunchedEffect(Unit) {
                 if (action == "ResetLicense") {
-                    runBlocking {
-                        syncViewModel.resetLicense(localContext)
-                    }
+                    syncViewModel.resetLicense(localContext)
                 }
             }
 
