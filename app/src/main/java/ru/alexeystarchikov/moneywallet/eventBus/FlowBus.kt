@@ -43,8 +43,10 @@ open class FlowBus {
         val flow = forEvent(event.javaClass)
         flow.tryEmit(event).also {
             if (!it) {
-                Log.d("", "Cannot push item, pushing it in blocking mode")
-                runBlocking { flow.emit(event) }
+                Log.d("", "Cannot push item, pushing it in coroutine")
+                CoroutineScope(Job() + Dispatchers.Unconfined).launch {
+                    flow.emit(event)
+                }
 //                throw IllegalStateException("SharedFlow cannot take element, this should never happen")
             }
         }
