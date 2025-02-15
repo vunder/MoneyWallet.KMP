@@ -5,7 +5,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -30,30 +30,27 @@ class TagsViewModelUnitTest {
     }
 
     @Test
-    fun shouldReturnAllEntitiesOnFirstQuery() {
-        runBlocking {
-            sut.tags.firstOrNull()
-        }
+    fun shouldReturnAllEntitiesOnFirstQuery() = runTest {
+        sut.tags.firstOrNull()
+
         verify { daoMock.observeAll() }
     }
 
     @Test
-    fun shouldReturnFilteredEntities() {
-        runBlocking {
-            sut.setQuery("foo")
-            sut.tags.firstOrNull()
-        }
+    fun shouldReturnFilteredEntities() = runTest {
+        sut.setQuery("foo")
+        sut.tags.firstOrNull()
+
         verify(exactly = 0) { daoMock.observeAll() }
         verify { daoMock.queryAll("foo") }
     }
 
     @Test
-    fun shouldReturnAllEntitiesAfterSettingEmptyFilter() {
-        runBlocking {
-            sut.setQuery("foo")
-            sut.setQuery("")
-            sut.tags.firstOrNull()
-        }
+    fun shouldReturnAllEntitiesAfterSettingEmptyFilter() = runTest {
+        sut.setQuery("foo")
+        sut.setQuery("")
+        sut.tags.firstOrNull()
+
         verify { daoMock.observeAll() }
     }
 }
