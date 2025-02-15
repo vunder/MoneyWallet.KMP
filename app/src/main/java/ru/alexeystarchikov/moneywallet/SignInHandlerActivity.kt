@@ -6,6 +6,7 @@ import androidx.core.app.NotificationManagerCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filter
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
+import ru.alexeystarchikov.moneywallet.cloud.QUOTA_LIMIT
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
@@ -43,40 +45,53 @@ class SignInHandlerActivity : AppCompatActivity() {
         }
 
         if (intent?.extras?.getBoolean(SIGN_IN_ID, false) == true) {
-            when (intent?.extras?.getString(ACTION_AFTER)) {
-                SYNC_NORMAL ->
-                    authWrapper.wrapInitialize {
-                        SynchronizationWorker.launchOnce(
-                            this@SignInHandlerActivity,
-                            authWrapper.userId,
-                            authWrapper.authHeader,
-                            hideEmptyNotification = intent?.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
-                                ?: false,
-                            forceHideNotification = intent?.extras?.getBoolean(SynchronizationWorker.FORCE_HIDE_NOTIFICATION)
-                                ?: false,
-                            forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE)
-                                ?: "",
-                            wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
-                                    && syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
-                        )
-                    }
-                BACKUP ->
-                    backupAuthenticator.wrapInitialize {
-                        BackupWorker.launchOnce(
-                            this@SignInHandlerActivity,
-                            backupAuthenticator.authHeader
-                        )
-                    }
+            CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
+                when (intent?.extras?.getString(ACTION_AFTER)) {
+                    SYNC_NORMAL ->
+                        wrapInitialize(authWrapper) {
+                            SynchronizationWorker.launchOnce(
+                                this@SignInHandlerActivity,
+                                authWrapper.userId,
+                                authWrapper.authHeader,
+                                hideEmptyNotification = intent?.extras?.getBoolean(
+                                    SynchronizationWorker.HIDE_EMPTY_NOTIFICATION
+                                )
+                                    ?: false,
+                                forceHideNotification = intent?.extras?.getBoolean(
+                                    SynchronizationWorker.FORCE_HIDE_NOTIFICATION
+                                )
+                                    ?: false,
+                                forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE)
+                                    ?: "",
+                                wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
+                                        && syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
+                            )
+                        }
+
+                    BACKUP ->
+                        wrapInitialize(backupAuthenticator) {
+                            BackupWorker.launchOnce(
+                                this@SignInHandlerActivity,
+                                backupAuthenticator.authHeader
+                            )
+                        }
+                }
             }
             intent?.removeExtra(SIGN_IN_ID)
         }
 
         if (intent?.extras?.getBoolean(BACKUP_SIGN_IN, false) == true) {
-            CoroutineScope(Dispatchers.IO + Job()).launch {
+            CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
                 backupAuthenticator.signOut()
                 if (backupAuthenticator.initialize(this@SignInHandlerActivity, true)) {
-                    val wrapper =  cloudStorageFactory.getStorage(backupAuthenticator.authHeader)
+                    val wrapper = cloudStorageFactory.getStorage(backupAuthenticator.authHeader)
                     val quota = wrapper.getQuota()
+                    if (quota.remaining >= QUOTA_LIMIT) {
+                        BackupWorker.launchOnce(
+                            this@SignInHandlerActivity,
+                            backupAuthenticator.authHeader
+                        )
+                    }
                     quota.checkQuotaAndShowDialog(this@SignInHandlerActivity) { finish() }
                 }
             }
@@ -84,12 +99,12 @@ class SignInHandlerActivity : AppCompatActivity() {
         }
     }
 
-    private fun AuthLayerWrapper.wrapInitialize(callback: suspend () -> Unit) {
-        if (!this.initialize(this@SignInHandlerActivity, true)) {
+    private suspend fun wrapInitialize(wrapper: AuthLayerWrapper, callback: suspend () -> Unit) {
+        if (!wrapper.initialize(this@SignInHandlerActivity, true)) {
             val channel = Channel<AuthState>()
             val scope = CoroutineScope(Dispatchers.IO + Job())
             scope.launch {
-                this@wrapInitialize.state
+                wrapper.state
                     .filter { it.isDeterministic() }
                     .collect { state ->
                         channel.send(state)

@@ -14,8 +14,8 @@ interface AuthLayerWrapper {
     /**
      * Returns true when already signed-in
      */
-    fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean
-    fun initialize(context: Context): Boolean
+    suspend fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean
+    suspend fun initialize(context: Context): Boolean
 
     fun signOut(): Flow<Boolean>
 }

@@ -32,7 +32,7 @@ class MSALWrapperImpl(
     override val userId: String
         get() = authenticationResult?.account?.claims?.get("sub")?.toString() ?: ""// Not Signed-In
 
-    override fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
+    override suspend fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
         updateState(AuthState.GettingApp)
         PublicClientApplication.createSingleAccountPublicClientApplication(
             activity,
@@ -41,7 +41,7 @@ class MSALWrapperImpl(
         )
     }
 
-    override fun doSignin(context: Context) {
+    override suspend fun doSignin(context: Context) {
         updateState(AuthState.GettingApp)
         PublicClientApplication.createSingleAccountPublicClientApplication(
             context,
@@ -60,9 +60,9 @@ class MSALWrapperImpl(
         return channel.consumeAsFlow()
     }
 
-    override fun getTokenExpiration(): Date? = authenticationResult?.expiresOn
+    override suspend fun getTokenExpiration(): Date? = authenticationResult?.expiresOn
 
-    override fun onTokenExpired() {
+    override suspend fun onTokenExpired() {
         authenticationResult = null
     }
 

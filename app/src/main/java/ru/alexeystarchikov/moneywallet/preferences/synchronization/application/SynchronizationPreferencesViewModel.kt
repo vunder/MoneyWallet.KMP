@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.mimetis.dotmim.sync.SyncResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -224,7 +225,12 @@ class SynchronizationPreferencesViewModel(
         detailsBuilder.toString()
     }
 
-    fun signIn(activity: Activity) = authWrapper.initialize(activity, true)
+    fun signIn(activity: Activity) = viewModelScope.launch(Dispatchers.Default + SupervisorJob()) {
+        authWrapper.initialize(
+            activity,
+            true
+        )
+    }
 
     suspend fun signOut(context: Context): Boolean {
         licenseService.resetSavedLicense(context)
