@@ -18,7 +18,6 @@ import com.yandex.authsdk.internal.strategy.LoginType
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CoroutineScope
@@ -241,7 +240,8 @@ class YALWrapperImpl(
                 userInfo = response.body()
             } else {
                 CrashesHelper.logError(response, "YALWrapper.doSigninInternal")
-                throw Throwable(response.bodyAsText())
+                clearToken()
+                return false
             }
 
             jwt = sdk.getJwt(oauthToken!!).trimEnd('\n')
