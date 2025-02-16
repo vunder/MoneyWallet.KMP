@@ -300,7 +300,7 @@ class LicenseServiceImpl(
             this.currency ?: "",
             this.quantity ?: 0,
             this.developerPayload,
-            isFree = this.productId == PreferencesHelper.PRO_VERSION,
+            isFree = false,
             subscriptionToken = this.subscriptionToken
         )
 

@@ -33,16 +33,11 @@ import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import org.koin.core.context.startKoin
-import org.koin.core.extension.coroutinesEngine
-import org.koin.core.runOnKoinStarted
-import org.koin.core.waitAllStartJobs
-import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts.di.accountsModule
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.calendarModule
 import ru.alexeystarchikov.moneywallet.di.cloudBackupModule
@@ -57,15 +52,9 @@ import ru.alexeystarchikov.moneywallet.di.viewModelsModule
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -129,7 +118,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
             androidLogger()
             // Reference Android context
             androidContext(this@App)
-            coroutinesEngine(Dispatchers.IO)
+//            coroutinesEngine(Dispatchers.IO)
 
             workManagerFactory()
             modules(
@@ -151,41 +140,6 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 transactionEditModule,
                 networkModule
             )
-        }
-        val koin = KoinPlatform.getKoin()
-        koin.waitAllStartJobs()
-        koin.runOnKoinStarted {
-            val applicationPreferenceAccessor = koin.get<ApplicationPreferenceAccessor>()
-            val database = koin.get<MoneyWalletDatabase>()
-            val customReportStorageProvider = koin.get<CustomReportStorageProvider>()
-            val dashboardStorage = koin.get<DashboardTotalsStorage>()
-
-            val readyToRestore = applicationPreferenceAccessor.isReadyToRestore()
-            if (readyToRestore) {
-                database.recreate(this)
-                try {
-                    val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
-                    PreferencesHelper.restoreValues(
-                        customReportStorageProvider,
-                        database.optionDao.all,
-                        database.openHelper.writableDatabase,
-                        preferencesToRestore,
-                        dashboardStorage
-                    )
-                } catch (exception: java.lang.IllegalStateException) {
-                    CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
-                    DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, DB_VERSION)
-                        .use { helper ->
-                            helper.writableDatabase.use { databaseHelper ->
-                                databaseHelper.execSQL("pragma user_version=0")
-                            }
-                        }
-                    triggerRebirth(this, MainActivity::class.java)
-                }
-                WidgetHelper.updateAllWidgets(this, true)
-                applicationPreferenceAccessor.restoreDone()
-            }
-
         }
 
         // AppCenter

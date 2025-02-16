@@ -33,9 +33,6 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 object PreferencesHelper {
-    const val PRO_VERSION = "pro_version"
-    const val PRO_VERSION_HMS = "pro_version_hms"
-
     // Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"
 

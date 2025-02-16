@@ -351,7 +351,7 @@ dependencies {
     // Koin (IoC)
     implementation(project.dependencies.platform(libs.koin.bom))
     implementation(libs.koin.core)
-    implementation(libs.koin.core.coroutines)
+//    implementation(libs.koin.core.coroutines)
     implementation(libs.koin.android)
     implementation(libs.koin.navigation)
     implementation(libs.koin.workmanager)

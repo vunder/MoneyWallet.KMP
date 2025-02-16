@@ -257,7 +257,7 @@ class LicenseServiceImpl(
                                         Triple(
                                             pr.inAppPurchaseDataList[index],
                                             pr.inAppSignature[index],
-                                            iapData.price == 0L || iapData.productId == PreferencesHelper.PRO_VERSION_HMS
+                                            iapData.price == 0L// || iapData.productId == PreferencesHelper.PRO_VERSION_HMS
                                         )
                                     )
                                 else
