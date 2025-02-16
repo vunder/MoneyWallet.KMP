@@ -21,8 +21,8 @@ object BudgetBalanceHelper {
     fun getBudgetBalance(budgetId: Uuid, db: MoneyWalletDatabase, startDate: LocalDateTime?, endDate: LocalDateTime?): BigDecimal {
         val budgetAccounts = db.budgetDao.getAccounts(budgetId)
         val budgetCategories = db.budgetDao.getCategories(budgetId)
-        val budgetProjects: List<Project?> = db.budgetDao.getProjects(budgetId)
-        val budgetReceivers: List<Receiver?> = db.budgetDao.getReceivers(budgetId)
+        val budgetProjects: List<Project?> = db.budgetDao.getProjects(budgetId) + if (db.budgetDao.hasNullProject(budgetId)) listOf<Project?>(null) else emptyList()
+        val budgetReceivers: List<Receiver?> = db.budgetDao.getReceivers(budgetId) + if (db.budgetDao.hasNullReceiver(budgetId)) listOf<Receiver?>(null) else emptyList()
 
         //Summing transactions
         var queryBuilder = StringBuilder("SELECT TOTAL(`Transaction`.Amount * ($currencyRateStatement)) FROM `Transaction` JOIN Account ON (`Transaction`.AccountAccountID=Account.AccountID)")
