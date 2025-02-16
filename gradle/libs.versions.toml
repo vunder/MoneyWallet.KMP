@@ -157,6 +157,7 @@ androidx-compose-material3-adaptive-navigation-suite = { module = "androidx.comp
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin-bom" }
 koin-core = { group = "io.insert-koin", name = "koin-core" }
+koin-core-coroutines = { group = "io.insert-koin", name = "koin-core-coroutines" }
 koin-android = { group = "io.insert-koin", name = "koin-android" }
 koin-workmanager = { group = "io.insert-koin", name = "koin-androidx-workmanager" }
 koin-navigation = { group = "io.insert-koin", name = "koin-androidx-navigation" }

@@ -34,32 +34,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
-import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
-import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
@@ -79,16 +68,12 @@ val LocalSnackbarHostState =
     staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState provided") }
 
 class MainActivity : ComposableActivityBase() {
-    private val database: MoneyWalletDatabase by inject()
-    private val customReportStorageProvider: CustomReportStorageProvider by inject()
-
     private val authWrapper: AuthLayerWrapper by inject(named("GenericSync"))
 
     private val appUpdateCheck: AppUpdateCheck by inject()
 
     private val appStoreCheck: AppStoreCheck by inject()
 
-    private val applicationPreferenceAccessor: ApplicationPreferenceAccessor by inject()
     private val confirmationsPreferenceAccessor: ConfirmationsPreferenceAccessor by inject()
     private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
@@ -98,8 +83,6 @@ class MainActivity : ComposableActivityBase() {
     private var passwordProtection = false
     private var lockInBackground = false
     private var sendAnalyticsData = false
-
-    private val dashboardStorage: DashboardTotalsStorage by inject()
 
     private val purchaseService: PurchaseService by inject()
     private val licenseService: LicenseService by inject()
@@ -163,37 +146,6 @@ class MainActivity : ComposableActivityBase() {
                 }
                 .setNegativeButton(R.string.dialog_ignore, null)
                 .show()
-        }
-
-        val readyToRestore = runBlocking { applicationPreferenceAccessor.isReadyToRestore() }
-        if (readyToRestore) {
-            database.recreate(this.application)
-            try {
-                val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
-                runBlocking {
-                    PreferencesHelper.restoreValues(
-                        customReportStorageProvider,
-                        database.optionDao.all,
-                        database.openHelper.writableDatabase,
-                        preferencesToRestore,
-                        dashboardStorage
-                    )
-                }
-            } catch (exception: java.lang.IllegalStateException) {
-                CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
-                val helper = DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, DB_VERSION)
-                val database = helper.writableDatabase
-                database.execSQL("pragma user_version=0")
-                database.close()
-                helper.close()
-                triggerRebirth(this, MainActivity::class.java)
-                finish()
-                return
-            }
-            WidgetHelper.updateAllWidgets(this, true)
-            runBlocking {
-                applicationPreferenceAccessor.restoreDone()
-            }
         }
 
         subscriptionHelper = SubscriptionHelper(
