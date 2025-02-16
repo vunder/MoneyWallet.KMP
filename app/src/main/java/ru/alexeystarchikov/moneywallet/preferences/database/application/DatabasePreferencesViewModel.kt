@@ -27,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.domain.AppRestoreType
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -36,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import ru.alexeystarchikov.moneywallet.helpers.toDate
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
@@ -59,8 +57,7 @@ class DatabasePreferencesViewModel(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val authenticator: AuthLayerWrapper,
     val database: MoneyWalletDatabase,
-    workDb: WorkDatabase,
-    private val dashboardStorage: DashboardTotalsStorage
+    workDb: WorkDatabase
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
@@ -146,8 +143,7 @@ class DatabasePreferencesViewModel(
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("moneywallet.sqlite"))
         context.getDatabasePath(path)
             .renameTo(context.getDatabasePath("moneywallet.sqlite"))
-        appPreferenceAccessor.readyToRestore(AppRestoreType.DatabaseRestore)
-        dashboardStorage.reset()
+        appPreferenceAccessor.readyToRestore()
         AppHelper.triggerRebirth(context, MainActivity::class.java)
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("temp.sqlite"))
     }
@@ -320,7 +316,7 @@ class DatabasePreferencesViewModel(
                 db.endTransaction()
                 db.execSQL("VACUUM;")
             }
-            appPreferenceAccessor.readyToRestore(AppRestoreType.DatabaseReset)
+            appPreferenceAccessor.readyToRestore()
             AppHelper.triggerRebirth(context, MainActivity::class.java)
         }
 

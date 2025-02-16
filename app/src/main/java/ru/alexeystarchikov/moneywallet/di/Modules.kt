@@ -338,7 +338,6 @@ val viewModelsModule = module {
             get(),
             get(named("GenericCloudStorageAuthenticator")),
             get(),
-            get(),
             get()
         )
     }

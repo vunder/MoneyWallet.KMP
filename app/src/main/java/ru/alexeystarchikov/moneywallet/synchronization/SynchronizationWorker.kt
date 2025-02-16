@@ -65,7 +65,6 @@ import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.domain.AppRestoreType
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
@@ -805,7 +804,7 @@ class SynchronizationWorker(
             if (budgetsUpdated)
                 GlobalBus.post(SyncNotification("Budget"))
             if (clearCurrentData) {
-                appPreferenceAccessor.readyToRestore(AppRestoreType.DatabaseReset)
+                appPreferenceAccessor.readyToRestore()
                 AppHelper.triggerRebirth(applicationContext, MainActivity::class.java)
             }
         }
