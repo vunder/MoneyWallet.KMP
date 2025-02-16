@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
-import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -25,10 +24,10 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.MainActivity
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.AppRestoreType
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -147,12 +146,7 @@ class DatabasePreferencesViewModel(
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("moneywallet.sqlite"))
         context.getDatabasePath(path)
             .renameTo(context.getDatabasePath("moneywallet.sqlite"))
-        appPreferenceAccessor.readyToRestore()
-        Toast.makeText(
-            context,
-            R.string.prefs_restore_restore_success,
-            Toast.LENGTH_LONG
-        ).show()
+        appPreferenceAccessor.readyToRestore(AppRestoreType.DatabaseRestore)
         dashboardStorage.reset()
         AppHelper.triggerRebirth(context, MainActivity::class.java)
         SQLiteDatabase.deleteDatabase(context.getDatabasePath("temp.sqlite"))
@@ -326,12 +320,7 @@ class DatabasePreferencesViewModel(
                 db.endTransaction()
                 db.execSQL("VACUUM;")
             }
-            appPreferenceAccessor.readyToRestore()
-            Toast.makeText(
-                context,
-                R.string.prefs_database_reset_complete,
-                Toast.LENGTH_LONG
-            ).show()
+            appPreferenceAccessor.readyToRestore(AppRestoreType.DatabaseReset)
             AppHelper.triggerRebirth(context, MainActivity::class.java)
         }
 

@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -40,6 +41,7 @@ import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppRestoreType
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -167,6 +169,7 @@ class MainActivity : ComposableActivityBase() {
 
         val readyToRestore = runBlocking { applicationPreferenceAccessor.isReadyToRestore() }
         if (readyToRestore) {
+            val restoreType = runBlocking { applicationPreferenceAccessor.restoreType() }
             database.recreate(this.application)
             try {
                 val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
@@ -191,7 +194,26 @@ class MainActivity : ComposableActivityBase() {
                 return
             }
             WidgetHelper.updateAllWidgets(this, true)
-            runBlocking { applicationPreferenceAccessor.restoreDone() }
+            runBlocking {
+                applicationPreferenceAccessor.restoreDone()
+            }
+            when (restoreType) {
+                AppRestoreType.DatabaseRestore ->
+                    Toast.makeText(
+                        this@MainActivity,
+                        R.string.prefs_restore_restore_success,
+                        Toast.LENGTH_LONG
+                    ).show()
+
+                AppRestoreType.DatabaseReset ->
+                    Toast.makeText(
+                        this@MainActivity,
+                        R.string.prefs_database_reset_complete,
+                        Toast.LENGTH_LONG
+                    ).show()
+
+                else -> {}
+            }
         }
 
         subscriptionHelper = SubscriptionHelper(

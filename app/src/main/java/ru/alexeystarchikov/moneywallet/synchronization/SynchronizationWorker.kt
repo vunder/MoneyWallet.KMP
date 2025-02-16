@@ -54,7 +54,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.daysUntil
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ActionReceiver
@@ -66,6 +65,7 @@ import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.AppRestoreType
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
@@ -805,7 +805,7 @@ class SynchronizationWorker(
             if (budgetsUpdated)
                 GlobalBus.post(SyncNotification("Budget"))
             if (clearCurrentData) {
-                appPreferenceAccessor.readyToRestore()
+                appPreferenceAccessor.readyToRestore(AppRestoreType.DatabaseReset)
                 AppHelper.triggerRebirth(applicationContext, MainActivity::class.java)
             }
         }

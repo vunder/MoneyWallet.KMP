@@ -27,8 +27,9 @@ interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     // Runtime
     val version: Flow<String>
     suspend fun setVersion(value: String)
-    suspend fun readyToRestore()
+    suspend fun readyToRestore(type: AppRestoreType)
     suspend fun isReadyToRestore(): Boolean
+    suspend fun restoreType(): AppRestoreType
     suspend fun restoreDone()
 
     suspend fun setLastUsedCategoryId(value: Uuid?)

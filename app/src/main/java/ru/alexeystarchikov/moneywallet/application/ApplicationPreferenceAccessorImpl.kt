@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.domain.AppRestoreType
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -193,7 +194,10 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
     override val yearlyDashboardValuesMonthFlow: Flow<Int> = _preferences.data
         .map { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] ?: 0 }
         .catch {
-            CrashesHelper.logError(it, "ApplicationPreferenceAccessorImpl.yearlyDashboardValuesMonthFlow")
+            CrashesHelper.logError(
+                it,
+                "ApplicationPreferenceAccessorImpl.yearlyDashboardValuesMonthFlow"
+            )
             _preferences.edit { p -> p -= YEARLY_VALUES_ON_DASHBOARD_MONTH }
             emit(0)
         }
@@ -213,7 +217,10 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         .map { it[TRANSACTION_OPERATIONS] ?: TransactionOperations.DefaultSet.value }
         .map { TransactionOperations(it) }
         .catch {
-            CrashesHelper.logError(it, "ApplicationPreferenceAccessorImpl.transactionOperationsFlow")
+            CrashesHelper.logError(
+                it,
+                "ApplicationPreferenceAccessorImpl.transactionOperationsFlow"
+            )
             _preferences.edit { p -> p -= TRANSACTION_OPERATIONS }
             emit(TransactionOperations.DefaultSet)
         }
@@ -225,15 +232,27 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         _preferences.edit { it[APP_VERSION_TO_CHECK] = value }
     }
 
-    override suspend fun readyToRestore() {
-        _preferences.edit { it[NEED_RELOAD_KEY] = true }
+    override suspend fun readyToRestore(type: AppRestoreType) {
+        _preferences.edit {
+            it[NEED_RELOAD_KEY] = true
+            it[NEED_RELOAD_TYPE_KEY] = type.name
+        }
     }
 
     override suspend fun isReadyToRestore(): Boolean =
         _preferences.data.first()[NEED_RELOAD_KEY] ?: false
 
+    override suspend fun restoreType(): AppRestoreType =
+        _preferences.data
+            .map { it[NEED_RELOAD_TYPE_KEY] ?: AppRestoreType.Unknown.name }
+            .map { AppRestoreType.valueOf(it) }
+            .first()
+
     override suspend fun restoreDone() {
-        _preferences.edit { it -= NEED_RELOAD_KEY }
+        _preferences.edit {
+            it -= NEED_RELOAD_KEY
+            it -= NEED_RELOAD_TYPE_KEY
+        }
     }
 
     override suspend fun setLastUsedCategoryId(value: Uuid?) {
@@ -375,6 +394,7 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
 
         val APP_VERSION_TO_CHECK = stringPreferencesKey("APP_VERSION_TO_CHECK")
         val NEED_RELOAD_KEY = booleanPreferencesKey(BuildConfig.APPLICATION_ID + "_needReload")
+        val NEED_RELOAD_TYPE_KEY = stringPreferencesKey("RELOAD_TYPE")
 
         const val APP_PREFS_NAME = "ApplicationPreferences"
     }
