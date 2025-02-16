@@ -26,7 +26,7 @@ import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.compose.rememberMarkerState
+import com.google.maps.android.compose.rememberUpdatedMarkerState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.take
@@ -86,7 +86,7 @@ fun LocationSelectionDialog(
                 null
         )
     }
-    val markerState = rememberMarkerState(position = LatLng(lat ?: 0.0, lon ?: 0.0))
+    val markerState = rememberUpdatedMarkerState(position = LatLng(lat ?: 0.0, lon ?: 0.0))
     var tempPosition by remember { mutableStateOf(isTempPosition) }
 
     Surface(modifier = modifier) {
