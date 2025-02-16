@@ -51,7 +51,9 @@ object CrashesHelper {
         Measure.trackHandledException(throwable)
         Measure.trackEvent(
             "exception_details",
-            properties.filter { it.value.isNotBlank() }.mapValues { StringAttr(it.value) }
+            properties.filter { it.value.isNotBlank() }.mapValues {
+                StringAttr(if (it.value.length > 256) it.value.substring(0..255) else it.value)
+            }
         )
     }
 
