@@ -34,32 +34,21 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
-import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
-import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
@@ -158,45 +147,6 @@ class MainActivity : ComposableActivityBase() {
                 .setNegativeButton(R.string.dialog_ignore, null)
                 .show()
         }
-        var exit = false
-        runBlocking {
-            val koin = getKoin()
-            val applicationPreferenceAccessor = koin.get<ApplicationPreferenceAccessor>()
-
-            val readyToRestore = applicationPreferenceAccessor.isReadyToRestore()
-            if (readyToRestore) {
-                val database = koin.get<MoneyWalletDatabase>()
-                val customReportStorageProvider = koin.get<CustomReportStorageProvider>()
-                val dashboardStorage = koin.get<DashboardTotalsStorage>()
-                database.recreate(this@MainActivity)
-                try {
-                    val preferencesToRestore = koin.getAll<PreferenceBackupRestore>()
-                    PreferencesHelper.restoreValues(
-                        customReportStorageProvider,
-                        database.optionDao.all,
-                        database.openHelper.writableDatabase,
-                        preferencesToRestore,
-                        dashboardStorage
-                    )
-                } catch (exception: java.lang.IllegalStateException) {
-                    CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
-                    DatabaseHelper.DbHelper(this@MainActivity, "moneywallet.sqlite", null, DB_VERSION)
-                        .use { helper ->
-                            helper.writableDatabase.use { databaseHelper ->
-                                databaseHelper.execSQL("pragma user_version=0")
-                            }
-                        }
-                    triggerRebirth(this@MainActivity, MainActivity::class.java)
-                    exit = true
-                    finish()
-                    return@runBlocking
-                }
-                WidgetHelper.updateAllWidgets(this@MainActivity, true)
-                applicationPreferenceAccessor.restoreDone()
-            }
-        }
-        if (exit)
-            return
 
         subscriptionHelper = SubscriptionHelper(
             purchaseService = purchaseService,
