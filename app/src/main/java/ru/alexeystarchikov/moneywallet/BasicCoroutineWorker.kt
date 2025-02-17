@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
@@ -162,6 +163,7 @@ abstract class BasicCoroutineWorker(
     protected open fun onException(e: Throwable) {}
 
     override suspend fun doWork(): Result {
+        Log.d("", "doWork ${this.javaClass.name}")
         val startDate = currentLocalDateTime()
 
         val lastWork = wdb.workDao.lastTaskWorkSingle(this.javaClass.name)

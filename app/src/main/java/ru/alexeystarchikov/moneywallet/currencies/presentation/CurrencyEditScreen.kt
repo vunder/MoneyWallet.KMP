@@ -102,7 +102,6 @@ fun CurrencyEditScreen(
             modifier = Modifier
                 .padding(innerPaddings)
                 .fillMaxSize(),
-            snackbarHostState = snackbarHostState,
             currencies = currencies,
             name = currencyName,
             onNameChange = { viewModel.setCurrencyName(it) },

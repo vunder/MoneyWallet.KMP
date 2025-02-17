@@ -88,15 +88,12 @@ class CurrencyListViewModel(
     }.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     private val _rateUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
-    val rateUpdateEvent
-        get() = _rateUpdateEventFlow.asStateFlow()
+    val rateUpdateEvent = _rateUpdateEventFlow.asStateFlow()
 
     private val _currenciesUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
-    val currenciesUpdateEventFlow
-        get() = _currenciesUpdateEventFlow.asStateFlow()
+    val currenciesUpdateEventFlow = _currenciesUpdateEventFlow.asStateFlow()
 
-    val mainCurrency
-        get() = database.currencyRepo.mainCurrency
+    val mainCurrency = database.currencyRepo.mainCurrency
 
     fun getAccountsWithCurrency(currencyId: Uuid) =
         database.accountDao.getAccountsWithCurrency(currencyId).map { it.name }
@@ -219,6 +216,8 @@ class CurrencyListViewModel(
                 }
                 .onStart { _currenciesUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
                 .onCompletion {
+                    Log.d("", "currenciesUpdateEvent onComplete")
+                    _currenciesUpdateEventFlow.update { RateUpdateEvent.Updated(0) }
                     _currenciesUpdateEventFlow.update { RateUpdateEvent.Updated(updated) }
                     if (updated > 0)
                         dashboardStorage.reset()

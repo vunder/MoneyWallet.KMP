@@ -59,6 +59,7 @@ class ExchangeRateService(private val client: HttpClient) {
             }
             if (!response.status.isSuccess() && response.status.value != 503) {
                 CrashesHelper.logError(response, "ExchangeCurrencyListService.get")
+                return null
             }
 
             if (response.status.value == 400) {
