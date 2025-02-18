@@ -82,7 +82,6 @@ class SignInHandlerActivity : AppCompatActivity() {
 
         if (intent?.extras?.getBoolean(BACKUP_SIGN_IN, false) == true) {
             CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
-                backupAuthenticator.signOut()
                 if (backupAuthenticator.initialize(this@SignInHandlerActivity, true)) {
                     val wrapper = cloudStorageFactory.getStorage(backupAuthenticator.authHeader)
                     val quota = wrapper.getQuota()
