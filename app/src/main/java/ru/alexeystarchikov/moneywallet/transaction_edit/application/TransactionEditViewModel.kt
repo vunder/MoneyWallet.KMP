@@ -320,8 +320,8 @@ open class TransactionEditViewModel(
                     tags,
                     ScheduleEditHistory.EditAndExecute,
                     increaseTime = false,
-                    executedId = transaction?.id,
-                    otherExecutedId = transaction?.otherTransactionId
+                    executed = transaction,
+                    otherExecuted = transaction?.otherTransactionId?.let { database.transactionDao[it] }
                 )
                 if (scheduledTransaction.isNothingToExecute()) {
                     scheduledTransaction.updateHistory(
@@ -331,8 +331,8 @@ open class TransactionEditViewModel(
                         tags,
                         ScheduleEditHistory.NothingToExecute,
                         increaseTime = true,
-                        executedId = null,
-                        otherExecutedId = null
+                        executed = null,
+                        otherExecuted = null
                     )
                 }
             }

@@ -39,7 +39,7 @@ fun ScheduledTransaction.execute(
     val scheduledTags = database.tagDao.getScheduledTags(this.id)
     val otherTransaction =
         if (this.otherTransactionId != null) database.scheduledTransactionDao[this.otherTransactionId!!] else null
-    val id = doExecuteScheduledTransaction(
+    val result = doExecuteScheduledTransaction(
         database,
         memoProcessor,
         this,
@@ -57,8 +57,8 @@ fun ScheduledTransaction.execute(
         scheduledTags,
         if (automatically) ScheduleEditHistory.ExecuteAutomatically else ScheduleEditHistory.Execute,
         increaseTime = false,
-        executedId = id.first,
-        otherExecutedId = id.second
+        executed = result.first,
+        otherExecuted = result.second
     )
     if (this.isNothingToExecute()) {
         this.updateHistory(
@@ -71,11 +71,11 @@ fun ScheduledTransaction.execute(
             else
                 ScheduleEditHistory.NothingToExecute,
             increaseTime = true,
-            executedId = null,
-            otherExecutedId = null
+            executed = null,
+            otherExecuted = null
         )
     }
-    return id.first
+    return result.first.id
 }
 
 fun ScheduledTransaction.updateHistory(
@@ -85,13 +85,14 @@ fun ScheduledTransaction.updateHistory(
     scheduledTags: List<String>,
     editMode: ScheduleEditHistory?,
     increaseTime: Boolean,
-    executedId: Uuid? = null,
-    otherExecutedId: Uuid? = null
+    executed: Transaction? = null,
+    otherExecuted: Transaction? = null
 ) {
     val dao = database.historyScheduledTransactionDao
     val historyScheduledTransaction =
-        fromScheduledTransaction(this, editMode, increaseTime, executedId)
+        fromScheduledTransaction(this, editMode, increaseTime, executed?.id)
     if (historyScheduledTransaction != null) {
+        historyScheduledTransaction.memo = executed?.memo
         dao.add(historyScheduledTransaction)
         scheduledTags.forEach { tag ->
             database.tagDao.addHistoryScheduledTag(
@@ -101,8 +102,9 @@ fun ScheduledTransaction.updateHistory(
         }
         if (otherModel != null) {
             val otherHistoryScheduledTransaction =
-                fromScheduledTransaction(otherModel, editMode, increaseTime, otherExecutedId)
+                fromScheduledTransaction(otherModel, editMode, increaseTime, otherExecuted?.id)
             if (otherHistoryScheduledTransaction != null) {
+                otherHistoryScheduledTransaction.memo = otherExecuted?.memo
                 otherHistoryScheduledTransaction.type = ScheduleType.None
                 otherHistoryScheduledTransaction.otherId = historyScheduledTransaction.id
                 dao.add(otherHistoryScheduledTransaction)
@@ -172,7 +174,7 @@ private fun doExecuteScheduledTransaction(
     otherModel: ScheduledTransaction?,
     sync: Boolean,
     mutator: (Transaction) -> Unit = {}
-): Pair<Uuid, Uuid?> {
+): Pair<Transaction, Transaction?> {
     //Adding new transaction
     val account = database.accountDao[model.accountId]
     if (account!!.balance == null) {
@@ -194,12 +196,11 @@ private fun doExecuteScheduledTransaction(
     mutator(transaction)
     database.transactionDao.add(transaction)
     scheduledTags.forEach { tag -> database.tagDao.addTag(transaction.id, tag) }
-    var otherId: Uuid? = null
+    var otherTransaction: Transaction? = null
     if (otherModel != null) {
-        val otherTransaction = fromScheduledTransaction(otherModel, database, memoProcessor)
+        otherTransaction = fromScheduledTransaction(otherModel, database, memoProcessor)
         otherTransaction.otherTransactionId = transaction.id
         database.transactionDao.add(otherTransaction)
-        otherId = otherTransaction.id
         transaction.otherTransactionId = otherTransaction.id
         database.transactionDao.update(transaction)
         scheduledTags.forEach { tag -> database.tagDao.addTag(otherTransaction.id, tag) }
@@ -223,7 +224,7 @@ private fun doExecuteScheduledTransaction(
     //Skipping schedule
     model.skip(database, otherModel)
 
-    return Pair(transaction.id, otherId)
+    return Pair(transaction, otherTransaction)
 }
 
 fun ScheduledTransaction.getNextPayDate(locale: Locale): LocalDateTime {
