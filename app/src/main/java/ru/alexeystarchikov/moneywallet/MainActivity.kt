@@ -313,9 +313,9 @@ class MainActivity : ComposableActivityBase() {
                 onAgree = {
                     state.value = false
                     CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setEverAskedForTracking(true)
                         analyticsPreferenceAccessor.setSendAnalytics(true)
                         analyticsPreferenceAccessor.setCrashReports(true)
-                        analyticsPreferenceAccessor.setEverAskedForTracking(true)
                         appTracerConfigurator.init(
                             context = this@MainActivity,
                             analyticReports = true,
@@ -326,9 +326,9 @@ class MainActivity : ComposableActivityBase() {
                 onDisagree = {
                     state.value = false
                     CoroutineScope(Dispatchers.IO).launch {
+                        analyticsPreferenceAccessor.setEverAskedForTracking(true)
                         analyticsPreferenceAccessor.setSendAnalytics(false)
                         analyticsPreferenceAccessor.setCrashReports(false)
-                        analyticsPreferenceAccessor.setEverAskedForTracking(true)
                         appTracerConfigurator.stop()
                     }
                 }
