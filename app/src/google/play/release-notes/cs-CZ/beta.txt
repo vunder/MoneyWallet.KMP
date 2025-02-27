@@ -1,3 +1,4 @@
 Fixed budget editor
 Fixed sign-in issues during database backup
+Improved scheduled transaction history view
 Improved app stability in some cases
