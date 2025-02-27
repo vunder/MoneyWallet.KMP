@@ -5,6 +5,7 @@ import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toDate
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import java.math.BigDecimal
 import java.text.DateFormat
@@ -29,7 +30,13 @@ fun ScheduleHistoryDetails.toUiModel(
         },
         categoryName = category?.name,
         projectName = project?.name,
-        memo = memoProcessor.processTemplates(schedule.memo, schedule.nextPayDate),
+        memo = memoProcessor.processTemplates(
+            schedule.memo,
+            if (schedule.editMode == ScheduleEditHistory.Execute || schedule.editMode == ScheduleEditHistory.EditAndExecute)
+                schedule.processingDate!!
+            else
+                schedule.nextPayDate
+        ),
         hasSplits = hasSplits,
         otherAccountName = otherAccount?.name,
         type = schedule.type,
