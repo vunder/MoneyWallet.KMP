@@ -6,7 +6,7 @@ plugins {
     id("kotlin-parcelize")
     alias(libs.plugins.ksp)
     alias(libs.plugins.compose.compiler)
-    id("androidx.navigation.safeargs")
+    id("androidx.navigation.safeargs.kotlin")  // id("androidx.navigation.safeargs")
 
     alias(libs.plugins.sh.measure.android.gradle)
 
