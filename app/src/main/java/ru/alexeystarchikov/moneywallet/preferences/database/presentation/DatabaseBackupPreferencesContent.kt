@@ -120,8 +120,7 @@ fun DatabaseBackupPreferencesContent() {
 
         LaunchedEffect(Unit) {
             coroutineScope.launch {
-                if (!viewModel.initCloudStorage(activity, false))
-                    viewModel.initCloudStorage(activity, true)
+                viewModel.initCloudStorage(activity, false)
             }
         }
 

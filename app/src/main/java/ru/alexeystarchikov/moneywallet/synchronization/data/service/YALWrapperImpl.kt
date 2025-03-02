@@ -88,6 +88,10 @@ class YALWrapperImpl(
             updateState(AuthState.SignedIn)
             return
         }
+        if (!canUseInteractiveFlow) {
+            resetState()
+            return
+        }
         CoroutineScope(Dispatchers.Default).launch {
             if (doSigninInternal(activity)) {
                 saveToken()
