@@ -1,0 +1,510 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.kotlinMultiplatform)
+    alias(libs.plugins.androidApplication)
+    alias(libs.plugins.composeMultiplatform)
+    alias(libs.plugins.composeCompiler)
+
+//    alias(libs.plugins.jetbrainsKotlin)
+    alias(libs.plugins.jetbrainsKotlinParcelize)
+    alias(libs.plugins.jetbrainsKotlinSerialization)
+    id("kotlin-parcelize")
+    alias(libs.plugins.ksp)
+//    id("androidx.navigation.safeargs")
+
+    alias(libs.plugins.gradleVersions)
+    alias(libs.plugins.googlePublish)
+    alias(libs.plugins.huaweiPublish)
+
+    alias(libs.plugins.composeInvestigator) apply false
+
+    alias(libs.plugins.sh.measure.android.gradle) apply false
+}
+
+fun String.runCommand(workingDir: File = file("./")): String {
+    val parts = this.split("\\s".toRegex())
+    val process = ProcessBuilder(*parts.toTypedArray())
+        .directory(workingDir)
+        .redirectOutput(ProcessBuilder.Redirect.PIPE)
+        .redirectError(ProcessBuilder.Redirect.PIPE)
+        .start()
+
+    process.waitFor(1, TimeUnit.MINUTES)
+    return process.inputStream.bufferedReader().readText().trim()
+}
+
+fun getFullVersion(): String {
+    return try {
+        val tagText = "git describe --tags --long".runCommand()
+        println("version: $tagText")
+        tagText
+    } catch (ex: Exception) {
+        println(ex)
+        "0.0.1"
+    }
+}
+
+fun getFullDesktopVersion(): String {
+    try {
+        val version = getFullVersion()
+        val index = version.indexOfLast { it == '-' }
+        val desktopVersion = version.substring(0, index - 1).replace('-', '.')
+        println("desktopVersion: $desktopVersion")
+        return desktopVersion
+    } catch (_: Exception) {
+        return "1.0.0"
+    }
+}
+
+fun getVersionCode(): Int {
+    return try {
+//        val branchName = "git rev-parse --abbrev-ref HEAD".execute().text.trim()
+//        println "branchName: " + branchName
+//        println "git rev-list " + branchName + " --count"
+//        val process = ("git rev-list " + branchName + " --count").runCommand()
+        val codeText = "git rev-list master --count".runCommand()
+//        val codeText = "git rev-list --all --count".runCommand()
+        println("codeText: $codeText")
+        if (codeText.isNotBlank()) {
+            val code = Integer.parseInt(codeText)
+            println("code: $code")
+            code
+        } else {
+            1
+        }
+    } catch (ex: Exception) {
+        println(ex)
+        1
+    }
+}
+
+fun getVersionTag(): String {
+    return try {
+        val tagText = "git describe --tags --abbrev=0".runCommand()
+        println("tag: $tagText")
+        "\"" + tagText + "\""
+    } catch (ex: Exception) {
+        println(ex)
+        "1.0"
+    }
+}
+
+kotlin {
+    compilerOptions {
+        // To fix compilation in generated DAO files
+        freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
+    }
+
+    androidTarget {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_18)
+        }
+    }
+
+//    listOf(
+//        iosX64(),
+//        iosArm64(),
+//        iosSimulatorArm64()
+//    ).forEach { iosTarget ->
+//        iosTarget.binaries.framework {
+//            baseName = "ComposeApp"
+//            isStatic = true
+//            // Required when using NativeSQLiteDriver
+//            linkerOpts.add("-lsqlite3")
+//        }
+//    }
+
+    jvm("desktop")
+
+    sourceSets {
+        val desktopMain by getting
+
+        androidMain.dependencies {
+            implementation(compose.preview)
+            implementation(libs.androidx.activity.compose)
+
+            // Classic Android project dependencies
+            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
+            //Kotlin
+            implementation(libs.kotlin.stdlib.jdk8)
+            //    implementation("com.google.guava:guava:32.0.1-jre") // to avoid error: Duplicate class com.google.common.util.concurrent.ListenableFuture found in modules guava-18.0.jar -> guava-18.0 (com.google.guava:guava:18.0) and listenablefuture-1.0.jar -> listenablefuture-1.0 (com.google.guava:listenablefuture:1.0)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.coroutines.android)
+            implementation(libs.jetbrains.serialization.core)
+            implementation(libs.jetbrains.serialization.json)
+            implementation(libs.jetbrains.serialization.core.jvm)
+            implementation(libs.kotlinx.datetime)
+
+            //AndroidX
+            implementation(libs.core.ktx)
+            implementation(libs.datastore.preferences)
+            implementation(libs.exifinterface)
+            implementation(libs.work.runtime.ktx)
+            implementation(libs.biometric)
+            implementation(libs.activity.ktx)
+            implementation(libs.paging.runtime.ktx)
+            implementation(libs.paging.compose)
+            implementation(libs.startup.runtime)
+
+            //Lifecycle
+//            implementation(libs.lifecycle.runtime.ktx)
+//            implementation(libs.lifecycle.viewmodel.ktx)
+//            implementation(libs.lifecycle.viewmodel.savedstate)
+//            implementation(libs.lifecycle.common.java8)
+
+//            //Room
+//            implementation(libs.room.runtime)
+//            ksp {
+//                this.arg("androidx.room:room-compiler", "2.6.1")
+//            }
+////            androidTestImplementation(libs.room.testing)
+//            implementation(libs.room.ktx)
+
+            // Koin (IoC)
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.core)
+            implementation(libs.koin.core.coroutines)
+            implementation(libs.koin.android)
+            implementation(libs.koin.navigation)
+            implementation(libs.koin.workmanager)
+            //    implementation(libs.koin.startup)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.koin.compose.viewmodel.navigation)
+//            // Koin Test features
+//            testImplementation(libs.koin.test)
+//            // Koin for JUnit 5
+//            testImplementation(libs.koin.test.junit5)
+//
+//            // Unit tests
+//            implementation(libs.androidx.core.testing)
+//            testImplementation(libs.androidx.runner)
+//            testImplementation(libs.junit.jupiter.api)
+//            androidTestImplementation(libs.junit.jupiter.api)
+//            testRuntimeOnly(libs.junit.jupiter.engine)
+//            testImplementation(libs.junit.jupiter.params)
+//            androidTestImplementation(libs.junit.jupiter.params)
+//            testImplementation(libs.junit.platform.launcher)
+//            testImplementation(libs.kotlinx.coroutines.test)
+//            testImplementation(libs.mockk)
+
+            //Compose
+            implementation(libs.androidx.constraintlayout.compose)
+            //To combine View and Compose
+            implementation(libs.androidx.compose.ui)
+            //    implementation("androidx.compose.ui:ui-viewbinding")
+            //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
+            implementation(libs.androidx.compose.material3)
+            implementation(libs.androidx.compose.material.icons.extended)
+            implementation(libs.androidx.navigation.compose)
+            implementation(libs.androidx.material3.adaptive.navigation.suite.android)
+            implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
+            implementation(libs.androidx.compose.material3.adaptive.navigation)
+            implementation(libs.androidx.compose.animation.graphics)
+            // Android Studio Preview support
+            implementation(libs.androidx.compose.ui.tooling.preview)
+//            debugImplementation(libs.androidx.compose.ui.tooling)
+            // UI Tests
+//            androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+//            debugImplementation(libs.androidx.compose.ui.test.manifest)
+            // Optional - Integration with activities
+            implementation(libs.androidx.activity.compose)
+            // Optional - Integration with ViewModels
+//            implementation(libs.lifecycle.viewmodel.compose)
+//            implementation(libs.lifecycle.runtime.compose)
+            // Tracing
+            //    debugImplementation("androidx.compose.runtime:runtime-tracing:1.0.0-alpha04")
+
+            //Glance
+            implementation(libs.androidx.glance.appwidget)
+            implementation(libs.androidx.glance.material3)
+
+//            //HMS
+//            //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
+//            huaweiImplementation(libs.hms.location)
+//            huaweiImplementation(libs.hms.maps)
+//            huaweiImplementation(libs.hms.maps.basic)
+//            huaweiImplementation(libs.hms.iap)
+//            // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
+//            huaweiImplementation(libs.hms.appservice)
+//            huaweiImplementation(libs.hms.scanplus)
+//            //Google
+//            googleImplementation.dependencies+=libs.play.services.base.get()
+//            googleImplementation(libs.play.services.base)
+//            googleImplementation(libs.play.services.maps)
+//            googleImplementation(libs.android.maps.utils)
+//            googleImplementation(libs.play.services.basement)
+//            googleImplementation(libs.play.services.location)
+//            googleImplementation(libs.billingclient.billing.ktx)
+//            googleImplementation(libs.play.services.code.scanner)
+//            googleImplementation(libs.play.app.update.ktx)
+//            googleImplementation(libs.play.review.ktx)
+//            googleImplementation(libs.maps.compose)
+//            googleImplementation(libs.maps.compose.util)
+            implementation(libs.play.services.base)
+            implementation(libs.play.services.maps)
+            implementation(libs.android.maps.utils)
+            implementation(libs.play.services.basement)
+            implementation(libs.play.services.location)
+            implementation(libs.billingclient.billing.ktx)
+            implementation(libs.play.services.code.scanner)
+            implementation(libs.play.app.update.ktx)
+            implementation(libs.play.review.ktx)
+            implementation(libs.maps.compose)
+            implementation(libs.maps.compose.util)
+            //            //RuStore
+//            rustoreImplementation(libs.rustore.billingclient)
+//            rustoreImplementation(libs.rustore.review)
+//            rustoreImplementation(libs.play.services.code.scanner)
+//            rustoreImplementation(libs.play.services.maps)
+//            rustoreImplementation(libs.android.maps.utils)
+//            rustoreImplementation(libs.play.services.location)
+//        //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
+//            rustoreImplementation(libs.rustore.appupdate)
+//            rustoreImplementation(libs.maps.compose)
+//            rustoreImplementation(libs.maps.compose.util)
+
+            // MS Auth
+            implementation(libs.msal)
+            // Yandex Auth
+            implementation(libs.yandex.authsdk)
+
+            //Third-party
+            implementation(libs.accompanist.permissions)
+            implementation(libs.mpandroidchart)
+            implementation(libs.kotlin.csv.jvm)
+            implementation(libs.compose.calendar)
+            implementation(libs.compose.timelineview)
+            // Compose reorder
+            implementation(libs.reorderable)
+
+            implementation(libs.dotmimsync)
+
+            // retrofit and ok-http for sync
+            implementation(libs.retrofit)
+            implementation(libs.retrofit2.kotlinx.serialization.converter)
+            implementation(libs.okhttp)
+            implementation(libs.okhttp.urlconnection)
+            //AppCenter
+            implementation(libs.appcenter.analytics)
+            implementation(libs.appcenter.crashes)
+
+            // Measure
+            implementation(libs.sh.measure.android)
+            // Ktor
+            implementation(libs.bundles.ktor)
+            implementation(libs.ktor.client.okhttp)
+        }
+        commonMain.dependencies {
+            implementation(compose.runtime)
+            implementation(compose.foundation)
+            implementation(compose.material)
+            implementation(compose.ui)
+            implementation(compose.components.resources)
+            implementation(compose.components.uiToolingPreview)
+            implementation(libs.androidx.lifecycle.viewmodel)
+            implementation(libs.androidx.lifecycle.runtime.compose)
+
+            implementation(libs.room.runtime)
+            implementation(libs.sqlite.bundled)
+        }
+        desktopMain.dependencies {
+            implementation(compose.desktop.currentOs)
+            implementation(libs.kotlinx.coroutines.swing)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
+        getByName("commonTest").resources.srcDirs("$projectDir/schemas")
+    }
+}
+
+val flavor: String by project
+
+android {
+    namespace = "ru.alexeystarchikov.moneywallet"
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
+
+    defaultConfig {
+        applicationId = "ru.alexeystarchikov.moneywallet"
+        minSdk = libs.versions.android.minSdk.get().toInt()
+        targetSdk = libs.versions.android.targetSdk.get().toInt()
+        versionCode = getVersionCode()
+        versionName = getFullVersion()
+        addManifestPlaceholders(
+            mapOf(
+                "YANDEX_CLIENT_ID" to project.properties["YANDEX_CLIENT_ID"] as String
+            )
+        )
+    }
+    packaging {
+        jniLibs {
+            excludes += listOf("repackage/**", "META-INF/maven/**", "META-INF/maven/**")
+        }
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += listOf(
+                "repackage/**",
+                "LICENSE.md",
+                "LICENSE-notice.md",
+                "LICENSE.txt",
+                "NOTICE.md",
+                "NOTICE.txt",
+                "META-INF/LICENSE",
+                "META-INF/LICENSE.md",
+                "META-INF/LICENSE-notice.md",
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE",
+                "META-INF/NOTICE.md",
+                "META-INF/NOTICE.txt",
+                "META-INF/maven/**",
+                "META-INF/DEPENDENCIES",
+                "META-INF/maven/**"
+            )
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
+    signingConfigs {
+        create("release") {
+            storeFile = file(project.properties["RELEASE_STORE_FILE"] as String)
+            storePassword = project.properties["RELEASE_STORE_PASSWORD"] as String
+            keyAlias = project.properties["RELEASE_KEY_ALIAS"] as String
+            keyPassword = project.properties["RELEASE_KEY_PASSWORD"] as String
+
+            enableV2Signing = true
+        }
+    }
+    flavorDimensions += "store"
+    productFlavors {
+        val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
+
+        create("google") {
+            isDefault = true
+            dimension = "store"
+            buildConfigField("String", "MapsApiKey", googleMapsApiKey)
+            resValue("string", "maps_api_key", googleMapsApiKey)
+
+            sourceSets["google"].java.srcDirs("src/android-google/kotlin")
+            sourceSets["google"].manifest.srcFile("src/android-google/AndroidManifest.xml")
+        }
+        create("huawei") {
+            dimension = "store"
+
+            sourceSets["huawei"].java.srcDirs("src/android-huawei/kotlin")
+            sourceSets["huawei"].manifest.srcFile("src/android-huawei/AndroidManifest.xml")
+
+            dependencies {
+                //HMS
+                //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
+                implementation(libs.hms.location)
+                implementation(libs.hms.maps)
+                implementation(libs.hms.maps.basic)
+                implementation(libs.hms.iap)
+                // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
+                implementation(libs.hms.appservice)
+                implementation(libs.hms.scanplus)
+            }
+        }
+        create("rustore") {
+            dimension = "store"
+            buildConfigField("String", "MapsApiKey", googleMapsApiKey)
+            resValue("string", "maps_api_key", googleMapsApiKey)
+
+            sourceSets["rustore"].java.srcDirs("src/android-rustore/kotlin")
+            sourceSets["rustore"].manifest.srcFile("src/android-rustore/AndroidManifest.xml")
+
+            dependencies {
+                implementation(libs.rustore.billingclient)
+                implementation(libs.rustore.review)
+                implementation(libs.play.services.code.scanner)
+                implementation(libs.play.services.maps)
+                implementation(libs.android.maps.utils)
+                implementation(libs.play.services.location)
+            //    implementation("ru.rustore.geo:mapkit:1.0.301")
+                implementation(libs.rustore.appupdate)
+                implementation(libs.maps.compose)
+                implementation(libs.maps.compose.util)
+            }
+        }
+    }
+    buildTypes {
+        all {
+            val appCenterSecret = project.properties["APP_CENTER_SECRET"] as String
+            val fnsClientSecret = project.properties["FnsClientSecret"] as String
+
+            buildConfigField("String", "AppCenterSecret", appCenterSecret)
+            buildConfigField("String", "ShortVersion", getVersionTag())
+            buildConfigField("String", "FnsClientSecret", fnsClientSecret)
+            resValue("string", "full_version", getFullVersion())
+            resValue("string", "short_version", getVersionTag())
+            resValue("string", "app_copyright", "Copyright © 2018-2025")
+        }
+
+//        getByName("debug") {
+//            isDebuggable = true
+//        }
+        getByName("release") {
+            isMinifyEnabled = false
+            isShrinkResources = false
+            isCrunchPngs = false
+        }
+        // Configuring release uploads
+        playConfigs {
+            create("google") {
+                enabled.set(true)
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_18
+        targetCompatibility = JavaVersion.VERSION_18
+    }
+    composeCompiler {
+        if (project.findProperty("composeCompilerReports") == "true") {
+            reportsDestination = layout.buildDirectory.dir("compose_compiler")
+            metricsDestination = layout.buildDirectory.dir("compose_compiler")
+        }
+    }
+}
+
+//val googleImplementation by configurations
+//val huaweiImplementation by configurations
+//val rustoreImplementation by configurations
+
+dependencies {
+    debugImplementation(compose.uiTooling)
+    // Android
+    add("kspAndroid", libs.room.compiler)
+    // Mac
+//    add("kspMacosX64", libs.room.compiler)
+//    add("kspMacosArm64", libs.room.compiler)
+    // iOS
+//    add("kspIosSimulatorArm64", libs.room.compiler)
+//    add("kspIosX64", libs.room.compiler)
+//    add("kspIosArm64", libs.room.compiler)
+    // JVM (Desktop)
+//    add("kspJvm", libs.room.compiler)
+    add("kspDesktop", libs.room.compiler)
+}
+
+compose.desktop {
+    application {
+        mainClass = "ru.alexeystarchikov.moneywallet.MainKt"
+
+        nativeDistributions {
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            packageName = "ru.alexeystarchikov.moneywallet"
+            packageVersion = getFullDesktopVersion()
+        }
+    }
+}
+
+ksp {
+    // ROOM arguments for migrations
+    arg("room.schemaLocation", "$projectDir/schemas")
+//    arg("room.incremental", "true")
+}

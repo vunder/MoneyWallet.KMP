@@ -1,33 +1,36 @@
+rootProject.name = "MoneyWallet"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 pluginManagement {
     repositories {
-        google()
+        google {
+            mavenContent {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+            }
+        }
         mavenCentral()
         gradlePluginPortal()
-        maven(url = "https://developer.huawei.com/repo/")
     }
 }
+
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
+        google {
+            mavenContent {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google")
+            }
+        }
         mavenCentral()
-        gradlePluginPortal()
-
-        maven(url = "https://jcenter.bintray.com")
-        maven(url = "https://jitpack.io")
-        maven(url = "https://developer.huawei.com/repo/")
-        maven(url = "https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1")
-//        maven(url = "https://dl.bintray.com/microsoftazuremobile/SDK")
-        maven(url = "https://artifactory-external.vkpartner.ru/artifactory/maven")
-//        maven(
-//            url = uri("https://maven.pkg.github.com/GEORS/MAPS-SDK-ANDROID"),
-//            credentials = credentials(
-//                username = "vunder@bk.ru",
-//                password = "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"
-//            )
-//        )
+        maven { url = uri("https://jcenter.bintray.com") }
+        maven { url = uri("https://jitpack.io") }
+        maven { url = uri("https://developer.huawei.com/repo/") }
+        maven { url = uri("https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1") }
+        maven { url = uri("https://artifactory-external.vkpartner.ru/artifactory/maven") }
     }
 }
 
-rootProject.name = "MoneyWallet.Android"
-include(":app")
+include(":composeApp")
