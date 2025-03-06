@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,16 +15,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,15 +49,26 @@ import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.DayPosition
 import com.kizitonwose.calendar.core.daysOfWeek
+import com.kizitonwose.calendar.core.nextMonth
+import com.kizitonwose.calendar.core.previousMonth
+import com.kizitonwose.calendar.core.yearMonth
+import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
 import kotlinx.datetime.toKotlinLocalDate
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.toDate
+import ru.alexeystarchikov.moneywallet.helpers.toLocalDate
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.text.SimpleDateFormat
 import java.time.DayOfWeek
+import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -59,7 +79,7 @@ fun SchedulePostponeDialog(
     onDismiss: () -> Unit,
     onConfirm: (LocalDateTime) -> Unit
 ) {
-    var option by remember { mutableIntStateOf(0) }
+    var option by remember { mutableIntStateOf(3) }
     val sourceDate = remember { date }
     var calendarDate by remember { mutableStateOf(java.time.LocalDate.now()) }
 
@@ -149,20 +169,55 @@ fun SchedulePostponeDialog(
                     )
                 }
 
-                Spacer(Modifier.size(8.dp))
+//                Spacer(Modifier.size(8.dp))
 
                 if (option == 3) {
-                    HorizontalCalendar(
-                        state = rememberCalendarState(),
-                        dayContent = {
-                            Day(
-                                day = it,
-                                isSelected = it.date == calendarDate,
-                                onClick = { calendarDate = it.date }
-                            )
-                        },
-                        monthHeader = { DaysOfWeekTitle(daysOfWeek = daysOfWeek()) }
+//                    val calendarState = rememberCalendarState()
+                    val currentMonth = remember { mutableStateOf(calendarDate.yearMonth) }
+
+                    val startMonth = remember { YearMonth.of(2000, 1) } // Adjust as needed
+                    val endMonth =
+                        remember { calendarDate.yearMonth.plusMonths(100) } // Adjust as needed
+
+                    val calendarState = rememberCalendarState(
+                        startMonth = startMonth,
+                        endMonth = endMonth,
+                        firstVisibleMonth = calendarDate.yearMonth
                     )
+                    LaunchedEffect(calendarState.firstVisibleMonth.yearMonth) {
+                        currentMonth.value = calendarState.firstVisibleMonth.yearMonth
+                    }
+
+                    val coroutineScope = rememberCoroutineScope()
+                    val daysOfWeekValue = remember { daysOfWeek() }
+
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        MonthChangeHeader(
+                            month = currentMonth,
+                            onPrevMonth = {
+                                coroutineScope.launch {
+                                    calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
+                                }
+                            },
+                            onNextMonth = {
+                                coroutineScope.launch {
+                                    calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
+                                }
+                            }
+                        )
+
+                        HorizontalCalendar(
+                            state = calendarState,
+                            dayContent = {
+                                Day(
+                                    day = it,
+                                    isSelected = it.date == calendarDate,
+                                    onClick = { calendarDate = it.date }
+                                )
+                            },
+                            monthHeader = { DaysOfWeekHeader(daysOfWeekValue) }
+                        )
+                    }
                 }
             }
         },
@@ -188,7 +243,38 @@ fun SchedulePostponeDialog(
 }
 
 @Composable
-fun DaysOfWeekTitle(daysOfWeek: List<DayOfWeek>) {
+fun MonthChangeHeader(
+    month: State<YearMonth>,
+    onPrevMonth: () -> Unit,
+    onNextMonth: () -> Unit
+) {
+    val sdf = remember { SimpleDateFormat("LLLL", Locale.getDefault()) }
+    val mn = remember {
+        (1..12).map {
+            val date = LocalDate(YearMonth.now().year, it, 1).toDate()
+            return@map sdf.format(date)
+        }
+    }
+    val format = remember {
+        LocalDate.Format {
+            monthName(MonthNames(mn))
+            char(' ')
+            year()
+        }
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconButton(onPrevMonth) { Icon(Icons.Default.ChevronLeft, null) }
+        Text(format.format(month.value.toLocalDate()))
+        IconButton(onNextMonth) { Icon(Icons.Default.ChevronRight, null) }
+    }
+}
+
+@Composable
+fun DaysOfWeekHeader(daysOfWeek: List<DayOfWeek>) {
     Row(modifier = Modifier.fillMaxWidth()) {
         for (dayOfWeek in daysOfWeek) {
             Text(
