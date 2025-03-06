@@ -79,7 +79,7 @@ fun SchedulePostponeDialog(
     onDismiss: () -> Unit,
     onConfirm: (LocalDateTime) -> Unit
 ) {
-    var option by remember { mutableIntStateOf(3) }
+    var option by remember { mutableIntStateOf(0) }
     val sourceDate = remember { date }
     var calendarDate by remember { mutableStateOf(java.time.LocalDate.now()) }
 
