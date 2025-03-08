@@ -1,3 +1,5 @@
+package ru.alexeystarchikov.moneywallet.helpers
+
 /**
  *     DO WHAT THE FUCK YOU WANT TO PUBLIC LICENSE
  *            Version 2, December 2004
@@ -21,7 +23,7 @@ object UUIDv7 {
     private val numberGenerator = SecureRandom()
 
     /**
-     * @return A UUID object representing a UUIDv7 value.
+     * @return A UUID object representing a ru.alexeystarchikov.moneywallet.helpers.UUIDv7 value.
      */
     fun randomUUID(): UUID {
         val value = randomBytes()
@@ -75,7 +77,7 @@ object UUIDv7 {
      * The first 6 bytes contain the current timestamp in milliseconds.
      * The next bytes are random, with specific bits set for version and variant.
      *
-     * @return A ByteArray of 16 bytes representing the UUIDv7.
+     * @return A ByteArray of 16 bytes representing the ru.alexeystarchikov.moneywallet.helpers.UUIDv7.
      */
     private fun randomBytes(): ByteArray {
         val value = ByteArray(16).also { numberGenerator.nextBytes(it) }

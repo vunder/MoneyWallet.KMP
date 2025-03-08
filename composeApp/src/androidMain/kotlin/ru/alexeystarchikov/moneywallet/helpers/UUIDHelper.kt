@@ -2,7 +2,6 @@
 
 package ru.alexeystarchikov.moneywallet.helpers
 
-import UUIDv7
 import android.content.Intent
 import android.content.SharedPreferences
 import android.database.Cursor
@@ -12,23 +11,9 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlin.uuid.toKotlinUuid
 
-fun Uuid.Companion.new() = UUIDv7.randomUUID().toKotlinUuid()
-
-fun Uuid.isEmpty(): Boolean = this == emptyGuid()
-
-fun Uuid.isNotEmpty(): Boolean = this != emptyGuid()
-
-inline fun Uuid.ifEmpty(defaultValue: () -> Uuid?) =
-    if (isEmpty()) defaultValue() else this
-
-inline fun Uuid?.ifNullOrEmpty(defaultValue: () -> Uuid?) =
-    if (this == null || isEmpty()) defaultValue() else this
-
 fun Uuid.asString() = UUIDTypeConverter.fromUUID(this)!!
 
 fun String.toUUID() = UUIDTypeConverter.toUUID(this)!!
-
-fun emptyGuid(): Uuid = Uuid.NIL
 
 fun Cursor.getUUID(columnIndex: Int): Uuid? {
     if (this.isNull(columnIndex))
