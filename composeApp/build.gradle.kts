@@ -391,6 +391,8 @@ android {
             sourceSets["google"].java.srcDirs("src/android-google/kotlin")
             sourceSets["google"].manifest.srcFile("src/android-google/AndroidManifest.xml")
         }
+        // Temporary disabling flavors
+        /*
         create("huawei") {
             dimension = "store"
 
@@ -430,6 +432,7 @@ android {
                 implementation(libs.maps.compose.util)
             }
         }
+         */
     }
     buildTypes {
         all {
