@@ -127,15 +127,6 @@ kotlin {
 
             // Classic Android project dependencies
             implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
-            //Kotlin
-            implementation(libs.kotlin.stdlib.jdk8)
-            //    implementation("com.google.guava:guava:32.0.1-jre") // to avoid error: Duplicate class com.google.common.util.concurrent.ListenableFuture found in modules guava-18.0.jar -> guava-18.0 (com.google.guava:guava:18.0) and listenablefuture-1.0.jar -> listenablefuture-1.0 (com.google.guava:listenablefuture:1.0)
-            implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.kotlinx.coroutines.android)
-            implementation(libs.jetbrains.serialization.core)
-            implementation(libs.jetbrains.serialization.json)
-            implementation(libs.jetbrains.serialization.core.jvm)
-            implementation(libs.kotlinx.datetime)
 
             //AndroidX
             implementation(libs.core.ktx)
@@ -309,6 +300,15 @@ kotlin {
 
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)
+
+            // Kotlin
+            implementation(libs.kotlin.stdlib.jdk8)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.coroutines.android)
+            implementation(libs.jetbrains.serialization.core)
+            implementation(libs.jetbrains.serialization.json)
+            implementation(libs.jetbrains.serialization.core.jvm)
+            implementation(libs.kotlinx.datetime)
         }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
