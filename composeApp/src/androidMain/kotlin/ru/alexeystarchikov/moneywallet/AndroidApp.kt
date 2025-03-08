@@ -92,7 +92,7 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
-class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
+class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
     private var mActivity: WeakReference<Activity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
@@ -128,7 +128,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
             // Log Koin into Android logger
             androidLogger()
             // Reference Android context
-            androidContext(this@App)
+            androidContext(this@AndroidApp)
             coroutinesEngine(Dispatchers.IO)
 
             workManagerFactory()
@@ -203,7 +203,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
         runBlocking {
             val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
             val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
-            appTracerConfigurator.init(this@App, crashReports, analyticReports)
+            appTracerConfigurator.init(this@AndroidApp, crashReports, analyticReports)
         }
 
         StoreHelper.configure(this)
@@ -211,7 +211,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
         registerActivityLifecycleCallbacks(this)
 
         CoroutineScope(Dispatchers.IO).launch {
-            getKoin().get<LicenseService>().init(this@App)
+            getKoin().get<LicenseService>().init(this@AndroidApp)
         }
 
         subscribe()
@@ -219,7 +219,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
         CoroutineScope(Dispatchers.IO).launch {
             appPreferenceAccessor.version.collect { latestVersion ->
                 if (latestVersion != BuildConfig.VERSION_NAME) {
-                    WidgetHelper.updateAllWidgets(this@App, true)
+                    WidgetHelper.updateAllWidgets(this@AndroidApp, true)
                     appPreferenceAccessor.setVersion(BuildConfig.VERSION_NAME)
                 }
             }
@@ -426,7 +426,7 @@ class App : Application(), KoinComponent, ActivityLifecycleCallbacks {
                     .onEach { it.setPreserveDecimals(preserveDecimals) }
                     .associateBy { it.id }
             }.first()
-            this@App.applicationContext.updateAccountWidgets(accounts, currencies)
+            this@AndroidApp.applicationContext.updateAccountWidgets(accounts, currencies)
         }
         //AccountBalance widgets
         AccountsListUpdateWorker.launchOnce(this)
