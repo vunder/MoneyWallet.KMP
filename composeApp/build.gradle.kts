@@ -50,7 +50,7 @@ fun getFullDesktopVersion(): String {
     try {
         val version = getFullVersion()
         val index = version.indexOfLast { it == '-' }
-        val desktopVersion = version.substring(0, index - 1).replace('-', '.')
+        val desktopVersion = version.substring(0, index).replace('-', '.')
         println("desktopVersion: $desktopVersion")
         return desktopVersion
     } catch (_: Exception) {
