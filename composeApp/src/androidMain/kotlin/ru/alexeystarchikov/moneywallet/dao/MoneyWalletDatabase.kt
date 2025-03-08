@@ -85,8 +85,9 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
     }
 
     @SuppressLint("RestrictedApi")
-    fun notifyTableChange(tableName: String) =
-        mDatabaseInternal.invalidationTracker.notifyObserversByTableNames(tableName)
+    suspend fun notifyTableChange(tableName: String) {
+        mDatabaseInternal.invalidationTracker.refresh(tableName)
+    }
 
     companion object {
         @Synchronized
