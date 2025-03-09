@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
-import ru.alexeystarchikov.moneywallet.preferences.database.application.DaysEnum
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
 interface DatabasePreferenceAccessor : PreferenceBackupRestore {

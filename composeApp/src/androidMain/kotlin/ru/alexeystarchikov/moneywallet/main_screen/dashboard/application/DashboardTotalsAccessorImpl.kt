@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.helpers.BigDecimalSerializer
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessor
 import java.math.BigDecimal
 import java.util.Date

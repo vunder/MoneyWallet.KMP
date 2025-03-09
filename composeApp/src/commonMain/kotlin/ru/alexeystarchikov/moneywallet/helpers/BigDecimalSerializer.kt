@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
+package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind

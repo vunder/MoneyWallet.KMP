@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
-import ru.alexeystarchikov.moneywallet.preferences.database.application.DaysEnum
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
 class DatabasePreferenceAccessorImpl(context: Context) : DatabasePreferenceAccessor {

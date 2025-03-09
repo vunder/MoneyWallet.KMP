@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.serialization.Serializable
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.BigDecimalSerializer
+import ru.alexeystarchikov.moneywallet.helpers.BigDecimalSerializer
 import java.math.BigDecimal
 
 @Serializable

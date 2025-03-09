@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.BigDecimalSerializer
+import ru.alexeystarchikov.moneywallet.helpers.BigDecimalSerializer
 import java.math.BigDecimal
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid

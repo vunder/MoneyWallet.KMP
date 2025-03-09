@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -45,10 +46,6 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.io.File
 import java.text.SimpleDateFormat
 import kotlin.uuid.ExperimentalUuidApi
-
-enum class DaysEnum(val days: Int) {
-    `1day`(1), `3days`(3), `7days`(7)
-}
 
 @OptIn(ExperimentalUuidApi::class)
 class DatabasePreferencesViewModel(
