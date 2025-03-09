@@ -179,7 +179,6 @@ kotlin {
 //            androidTestImplementation(libs.junit.jupiter.params)
 //            testImplementation(libs.junit.platform.launcher)
 //            testImplementation(libs.kotlinx.coroutines.test)
-//            testImplementation(libs.mockk)
 
             //Compose
             implementation(libs.androidx.constraintlayout.compose)
@@ -316,6 +315,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.mockk)
         }
         getByName("commonTest").resources.srcDirs("$projectDir/schemas")
     }
