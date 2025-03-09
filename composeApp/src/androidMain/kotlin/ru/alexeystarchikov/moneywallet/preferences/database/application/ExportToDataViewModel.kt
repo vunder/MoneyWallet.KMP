@@ -35,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.MapHelper
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -151,20 +150,16 @@ class ExportToDataViewModel(
     val fieldsOrder = exportPreferenceAccessor.exportFieldsOrderFlow
         .map { order ->
             if (!order.isNullOrBlank()) {
-                val stringMap = MapHelper.unpack(order)
-                val list = mutableListOf<Pair<ExportField, Boolean>>()
-                for (key in stringMap.keys) {
-                    list.add(
-                        ExportField.valueOf(key) to java.lang.Boolean.parseBoolean(
-                            stringMap[key]
-                        )
-                    )
+                val result = ExportField.entries.associateWith { true }.toMutableMap()
+                order.split('&').forEach { pairString ->
+                    val values = pairString.split('=')
+                    if (values.size == 2) {
+                        val key = ExportField.valueOf(values[0])
+                        val flag = java.lang.Boolean.parseBoolean(values[1])
+                        result[key] = flag
+                    }
                 }
-                for (f in ExportField.entries) {
-                    if (!list.any { it.first == f })
-                        list.add(f to false)
-                }
-                list
+                result.toList()
             } else {
                 ExportField.entries.map { it to true }
             }
