@@ -315,7 +315,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-            implementation(libs.mockk)
+            implementation(libs.test.mockk)
         }
         getByName("commonTest").resources.srcDirs("$projectDir/schemas")
     }
