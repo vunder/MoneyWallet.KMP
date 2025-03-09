@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.annotation.SuppressLint
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -16,7 +15,6 @@ object LocalDateTimeSerializer : KSerializer<LocalDateTime> {
 
     private val gmtTimeZone = TimeZone.getTimeZone("GMT")
 
-    @SuppressLint("SimpleDateFormat")
     private val simpleDateFormat = SimpleDateFormat(dateFormat).apply { timeZone = gmtTimeZone }
 //    @SuppressLint("SimpleDateFormat")
 //    private val oldSimpleDateFormat = SimpleDateFormat(oldDateFormat).apply { timeZone = gmtTimeZone }

@@ -1,16 +1,18 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlinx.serialization.json.Json
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.ValueSource
+import org.junit.Test
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 
 class LocalDateTimeSerializerUnitTest {
-    @ParameterizedTest
-    @ValueSource(strings = ["2023-06-18T19:30:52.0000000Z", "2024-02-12T21:38:22.7980000Z", "2025-12-31T23:00:00.0000000+00:00"])
-    fun `should parse value`(dateString: String) {
-        Assertions.assertDoesNotThrow {
+    @Test
+    fun `should parse value`() {
+        val values = listOf(
+            "2023-06-18T19:30:52.0000000Z",
+            "2024-02-12T21:38:22.7980000Z",
+            "2025-12-31T23:00:00.0000000+00:00"
+        )
+        values.forEach { dateString ->
             Json.decodeFromString<LicenseStatusResponse?>(
                 """
 {
