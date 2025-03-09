@@ -130,7 +130,6 @@ kotlin {
 
             //AndroidX
             implementation(libs.core.ktx)
-            implementation(libs.datastore.preferences)
             implementation(libs.exifinterface)
             implementation(libs.work.runtime.ktx)
             implementation(libs.biometric)
@@ -299,6 +298,7 @@ kotlin {
 
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)
+            implementation(libs.datastore.preferences)
 
             // Kotlin
             implementation(libs.kotlin.stdlib.jdk8)

@@ -9,11 +9,6 @@ import android.os.BaseBundle
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-import kotlin.uuid.toKotlinUuid
-
-fun Uuid.asString() = UUIDTypeConverter.fromUUID(this)!!
-
-fun String.toUUID() = UUIDTypeConverter.toUUID(this)!!
 
 fun Cursor.getUUID(columnIndex: Int): Uuid? {
     if (this.isNull(columnIndex))
