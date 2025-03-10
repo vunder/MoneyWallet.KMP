@@ -4,7 +4,6 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import kotlin.uuid.ExperimentalUuidApi
 
 @Entity(
     tableName = "IdReference",
@@ -24,5 +23,5 @@ data class IdReference(
     var id: Int,
 
     @ColumnInfo(name = "SyncId")
-    var syncId: String?
+    var syncId: String
 )

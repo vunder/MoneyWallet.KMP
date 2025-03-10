@@ -179,7 +179,7 @@ object PreferencesHelper {
                 xmlString = PreferenceMigration9.patchReportXmlList(
                     getReferences = { p1, p2 ->
                         database.getReferences(p1, p2.map { x -> x.toInt() })
-                            .mapNotNull { it.syncId }
+                            .map { it.syncId}
                     },
                     xmlString,
                     "Accounts",
@@ -188,7 +188,7 @@ object PreferencesHelper {
                 xmlString = PreferenceMigration9.patchReportXmlList(
                     getReferences = { p1, p2 ->
                         database.getReferences(p1, p2.map { x -> x.toInt() })
-                            .mapNotNull { it.syncId }
+                            .map { it.syncId }
                     },
                     xmlString,
                     "Categories",
