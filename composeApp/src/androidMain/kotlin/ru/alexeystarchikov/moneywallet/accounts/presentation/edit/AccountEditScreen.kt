@@ -79,8 +79,7 @@ fun AccountEditScreen(
                         snackbarHostState.showSnackbar(localContext.getString(R.string.account_edit_name_empty_error))
                     }
                 } else {
-                    val updatedAccount = viewModel.save(localContext)
-                    GlobalBus.post(DataChangeNotification("Account", updatedAccount))
+                    viewModel.save(localContext)
                     if (viewModel.getBalanceValue().abs() > BigDecimal(1e-6)) {
                         WidgetHelper.updateAllWidgets(localContext)
                     }

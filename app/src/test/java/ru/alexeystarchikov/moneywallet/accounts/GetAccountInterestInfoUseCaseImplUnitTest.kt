@@ -13,10 +13,8 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class GetAccountInterestInfoUseCaseImplUnitTest {
     private lateinit var scheduleMock: ScheduledTransactionDao
     private lateinit var sut: GetAccountInterestInfoUseCaseImpl

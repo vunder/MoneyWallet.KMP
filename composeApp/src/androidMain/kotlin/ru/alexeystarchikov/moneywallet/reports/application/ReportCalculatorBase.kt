@@ -28,10 +28,8 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.util.Calendar
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 abstract class ReportCalculatorBase(
     protected val configuration: ReportConfiguration,
     protected val database: MoneyWalletDatabase,

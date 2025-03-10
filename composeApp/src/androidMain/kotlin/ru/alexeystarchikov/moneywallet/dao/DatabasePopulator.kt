@@ -16,10 +16,8 @@ import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 internal class DatabasePopulator {
     fun populate(context: Context, db: SupportSQLiteDatabase) {
         populateCurrencies(db)

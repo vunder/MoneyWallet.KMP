@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,10 +31,8 @@ import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class CurrencyTransferViewModel(
     private val database: MoneyWalletDatabase,
     private val currencyInfoRepository: CurrencyInfoRepository
@@ -69,10 +68,10 @@ class CurrencyTransferViewModel(
         sourceAccountId: Uuid,
         destAccountId: Uuid,
         destAmount: BigDecimal?
-    ) {
+    ) = viewModelScope.launch(Dispatchers.IO) {
         _sourceAmountFlow.update { sourceAmount }
         mSourceAmount = sourceAmount
-        val sourceCurrency = database.currencyDao.getForAccount(sourceAccountId) ?: return
+        val sourceCurrency = database.currencyDao.getForAccount(sourceAccountId) ?: return@launch
         mDestCurrency = database.currencyDao.getForAccount(destAccountId)
         _sourceCurrencyIdFlow.update { sourceCurrency.id }
         _destCurrencyIdFlow.update { mDestCurrency!!.id }

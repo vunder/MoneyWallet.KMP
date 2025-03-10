@@ -18,10 +18,8 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.*
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferenceChangeListener {
     private var changed = false
     private val changeListeners = mutableListOf<() -> Unit>()

@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.map
 
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 data class TransactionInfo(
     val id: Uuid,
     val date:String,

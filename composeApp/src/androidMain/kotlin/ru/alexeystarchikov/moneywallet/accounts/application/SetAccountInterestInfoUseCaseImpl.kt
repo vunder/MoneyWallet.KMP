@@ -13,14 +13,12 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import kotlin.math.min
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class SetAccountInterestInfoUseCaseImpl(
     private val database: MoneyWalletDatabase
 ) : SetAccountInterestInfoUseCase {
-    override fun invoke(accountId: Uuid, day: Int, hour: Int, minute: Int): Boolean {
+    override suspend operator fun invoke(accountId: Uuid, day: Int, hour: Int, minute: Int): Boolean {
         var schedule = database.scheduledTransactionDao.getAccountInterestSchedule(accountId)
         if (schedule == null && day == 0)
             return false

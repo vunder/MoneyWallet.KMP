@@ -9,10 +9,8 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.NumberFormat
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Entity(
     tableName = "Currency",
     indices = [

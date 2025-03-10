@@ -231,9 +231,7 @@ class BudgetDetailsViewModel(
         val receiversBuilder = StringBuilder()
         var receiverIds = ""
         for (receiver in database.budgetDao.getReceivers(budgetId)) {
-            if (receiver != null) {
-                receiverIds += "'${receiver.id.asString()}'" + ","
-            }
+            receiverIds += "'${receiver.id.asString()}'" + ","
         }
         if (database.budgetDao.hasNullReceiver(budgetId)) {
             receiversBuilder.append("(ReceiverReceiverID IS NULL)")
@@ -257,9 +255,7 @@ class BudgetDetailsViewModel(
         val projectsBuilder = StringBuilder()
         var projectIds = ""
         for (project in database.budgetDao.getProjects(budgetId)) {
-            if (project != null) {
-                projectIds += "'${project.id.asString()}'" + ","
-            }
+            projectIds += "'${project.id.asString()}'" + ","
         }
         if (database.budgetDao.hasNullProject(budgetId)) {
             projectsBuilder.append("(ProjectProjectID IS NULL)")

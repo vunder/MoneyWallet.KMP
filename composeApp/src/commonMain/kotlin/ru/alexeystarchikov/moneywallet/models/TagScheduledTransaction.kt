@@ -6,10 +6,8 @@ import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import ru.alexeystarchikov.moneywallet.helpers.new
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Entity(
     tableName = "TagScheduledTransaction",
     indices = [

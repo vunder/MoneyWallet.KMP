@@ -8,11 +8,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
+import androidx.core.net.toUri
 import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -94,11 +94,8 @@ import java.util.EnumSet
 import java.util.concurrent.TimeUnit
 import kotlin.math.pow
 import kotlin.random.Random
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-import androidx.core.net.toUri
 
-@OptIn(ExperimentalUuidApi::class)
 class SynchronizationWorker(
     context: Context,
     workerParams: WorkerParameters,

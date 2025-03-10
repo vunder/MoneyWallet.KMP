@@ -2,10 +2,8 @@ package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 object UUIDTypeConverter {
     @JvmStatic
     @TypeConverter

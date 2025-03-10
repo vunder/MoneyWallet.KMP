@@ -7,10 +7,8 @@ import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Entity(
     tableName = "Split",
     indices = [

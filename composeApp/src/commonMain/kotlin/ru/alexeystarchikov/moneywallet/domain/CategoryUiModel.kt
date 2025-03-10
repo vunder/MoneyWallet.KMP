@@ -1,10 +1,7 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @Immutable

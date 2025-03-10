@@ -7,7 +7,7 @@ import kotlin.uuid.Uuid
 class GetAccountInterestInfoUseCaseImpl(
     private val database: MoneyWalletDatabase
 ) : GetAccountInterestInfoUseCase {
-     override operator fun invoke(accountId: Uuid): Triple<Int?, Int?, Int?> {
+     override suspend operator fun invoke(accountId: Uuid): Triple<Int?, Int?, Int?> {
         val schedule = database.scheduledTransactionDao.getAccountInterestSchedule(accountId)
             ?: return Triple(null, null, null)
 

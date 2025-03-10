@@ -20,10 +20,8 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import java.util.Calendar
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 abstract class BasicCoroutineWorker(
     context: Context,
     workerParams: WorkerParameters,

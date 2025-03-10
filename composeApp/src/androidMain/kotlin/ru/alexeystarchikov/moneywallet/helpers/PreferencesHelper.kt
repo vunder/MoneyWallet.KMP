@@ -28,10 +28,8 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.io.StringReader
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 object PreferencesHelper {
     // Containers
     const val CUSTOM_REPORTS_CONTAINER = "CustomReports"

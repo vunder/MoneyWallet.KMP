@@ -7,7 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -135,7 +137,7 @@ class AccountEditViewModel(
         savedStateHandle["image"] = value
     }
 
-    fun save(context: Context): Account {
+    fun save(context: Context) = viewModelScope.launch(Dispatchers.IO+ SupervisorJob()) {
         val accountId = _accountIdFlow.value
         val accountModel = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
         if (accountId.isNotEmpty()) {
@@ -184,7 +186,7 @@ class AccountEditViewModel(
         }
         GlobalBus.post(DataChangeNotification("Account", accountModel))
 
-        return accountModel
+//        onResult(accountModel)
     }
 
     // Bank account

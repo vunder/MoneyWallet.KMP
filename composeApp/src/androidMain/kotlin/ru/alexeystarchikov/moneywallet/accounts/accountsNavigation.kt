@@ -45,9 +45,8 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogCo
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.accountsNavigation(
     navController: NavHostController
 ) {

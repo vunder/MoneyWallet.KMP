@@ -1,10 +1,8 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import java.util.TimeZone
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 object SQLQueryHelper {
     @JvmStatic
     val currencyRateStatement: String

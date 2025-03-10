@@ -298,8 +298,9 @@ fun AccountDetailsScreen(
                             onMatchBalance = onMatchBalance,
                             onProjection = { onProjection(account.id) },
                             onSetupInterest = {
-                                val info = viewModel.getInterestInfo(account.id)
-                                onSetupInterest(account.id, info.first, info.second, info.third)
+                                viewModel.getInterestInfo(account.id) { info ->
+                                    onSetupInterest(account.id, info.first, info.second, info.third)
+                                }
                             },
                             onEdit = { onEdit(account.id) },
                             onDetails = { accountDetails.value = account },

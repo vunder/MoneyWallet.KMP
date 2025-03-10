@@ -39,7 +39,7 @@ abstract class CurrencyRateDao {
     abstract fun all(): Flow<List<CurrencyRate>>
 
     @Query("SELECT Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
-    abstract fun getRateForCurrency(currencyId: Uuid): Double
+    abstract suspend fun getRateForCurrency(currencyId: Uuid): Double
 
     // Under Android 11 (SDK 30) sort is processing with error: DESC is not really working and results are vice versa:
     // with DESC sort we're getting the oldest rates

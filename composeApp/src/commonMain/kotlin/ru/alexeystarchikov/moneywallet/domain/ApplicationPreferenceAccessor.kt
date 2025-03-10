@@ -2,10 +2,8 @@ package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Theme
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     val isRussian: Boolean
 

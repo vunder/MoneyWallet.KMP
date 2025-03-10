@@ -57,9 +57,8 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewTabletScre
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import kotlin.reflect.typeOf
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     composable<ReportRoutes.ReportsListScreen> { backStackEntry ->
         val viewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = backStackEntry)

@@ -17,10 +17,8 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.util.*
 import java.util.stream.Stream
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class DatabaseMigrationTest {
     private val helper: MigrationTestHelper = MigrationTestHelper(
         InstrumentationRegistry.getInstrumentation(),

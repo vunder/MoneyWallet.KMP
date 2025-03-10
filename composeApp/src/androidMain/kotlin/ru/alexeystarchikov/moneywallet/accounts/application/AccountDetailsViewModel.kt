@@ -9,8 +9,10 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -371,5 +373,8 @@ class AccountDetailsViewModel(
         )
     }
 
-    fun getInterestInfo(accountId: Uuid) = getAccountInterestInfoUseCase(accountId)
+    fun getInterestInfo(accountId: Uuid, onResult: (Triple<Int?, Int?, Int?>) -> Unit) =
+        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+            onResult(getAccountInterestInfoUseCase(accountId))
+        }
 }

@@ -88,10 +88,8 @@ import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpd
 import java.lang.ref.WeakReference
 import java.util.Date
 import kotlin.time.Duration.Companion.seconds
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
     private var mActivity: WeakReference<Activity?>? = null
