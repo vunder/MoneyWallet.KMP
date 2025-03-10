@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.RoomRawQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +30,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Calendar
@@ -166,117 +166,81 @@ class DashboardViewModel(
                     || calendar < reviewHelper.dayStart!!
                     || calendar > reviewHelper.dayEnd!!
                 ) {
-                    database.query(
-                        incomesQuery.toString(),
-                        arrayOf(
-                            DateTypeConverter.toString(reviewHelper.dayStart),
-                            DateTypeConverter.toString(reviewHelper.dayEnd)
-                        )
-                    ).use { cursor ->
-                        if (cursor.moveToNext()) {
-                            val value = BigDecimal.valueOf(cursor.getDouble(0))
-                            accessor.updateDailyIncome { value }
+                    val dailyIncomeValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(incomesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.dayStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.dayEnd))
                         }
-                    }
-                    database.query(
-                        expensesQuery.toString(),
-                        arrayOf(
-                            DateTypeConverter.toString(reviewHelper.dayStart),
-                            DateTypeConverter.toString(reviewHelper.dayEnd)
-                        )
-                    ).use { cursor ->
-                        if (cursor.moveToNext()) {
-                            val value = BigDecimal.valueOf(cursor.getDouble(0))
-                            accessor.updateDailyExpense { value }
+                    )
+                    accessor.updateDailyIncome { dailyIncomeValue }
+
+                    val dailyExpenseValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(expensesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.dayStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.dayEnd))
                         }
-                    }
+                    )
+                    accessor.updateDailyExpense { dailyExpenseValue }
                 }
                 if (forceUpdate
                     || calendar < reviewHelper.weekStart!!
                     || calendar > reviewHelper.weekEnd!!
                 ) {
-                    database.query(
-                        incomesQuery.toString(),
-                        arrayOf(
-                            DateTypeConverter.toString(reviewHelper.weekStart),
-                            DateTypeConverter.toString(reviewHelper.weekEnd)
-                        )
-                    ).use { cursor ->
-                        if (cursor.moveToNext()) {
-                            val value = BigDecimal.valueOf(cursor.getDouble(0))
-                            accessor.updateWeeklyIncome { value }
+                    val weeklyIncomeValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(incomesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.weekStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.weekEnd))
                         }
-                    }
-                    database.query(
-                        expensesQuery.toString(),
-                        arrayOf(
-                            DateTypeConverter.toString(reviewHelper.weekStart),
-                            DateTypeConverter.toString(reviewHelper.weekEnd)
-                        )
-                    ).use { cursor ->
-                        if (cursor.moveToNext()) {
-                            val value = BigDecimal.valueOf(cursor.getDouble(0))
-                            accessor.updateWeeklyExpense { value }
+                    )
+                    accessor.updateWeeklyIncome { weeklyIncomeValue }
+
+                    val weeklyExpenseValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(expensesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.weekStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.weekEnd))
                         }
-                    }
+                    )
+                    accessor.updateWeeklyExpense { weeklyExpenseValue }
                 }
                 if (forceUpdate
                     || calendar < reviewHelper.monthStart!!
                     || calendar > reviewHelper.monthEnd!!
                 ) {
-                    database.query(
-                        incomesQuery.toString(),
-                        arrayOf(
-                            DateTypeConverter.toString(reviewHelper.monthStart),
-                            DateTypeConverter.toString(reviewHelper.monthEnd)
-                        )
-                    ).use { cursor ->
-                        if (cursor.moveToNext()) {
-                            val value = BigDecimal.valueOf(cursor.getDouble(0))
-                            accessor.updateMonthlyIncome { value }
+                    val monthlyIncomeValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(incomesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.monthStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.monthEnd))
                         }
-                    }
-                    database.query(
-                        expensesQuery.toString(),
-                        arrayOf(
-                            DateTypeConverter.toString(reviewHelper.monthStart),
-                            DateTypeConverter.toString(reviewHelper.monthEnd)
-                        )
-                    ).use { cursor ->
-                        if (cursor.moveToNext()) {
-                            val value = BigDecimal.valueOf(cursor.getDouble(0))
-                            accessor.updateMonthlyExpense { value }
+                    )
+                    accessor.updateMonthlyIncome { monthlyIncomeValue }
+
+                    val monthlyExpenseValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(expensesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.monthStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.monthEnd))
                         }
-                    }
+                    )
+                    accessor.updateMonthlyExpense { monthlyExpenseValue }
                 }
                 if (forceUpdate
                     || calendar < reviewHelper.yearStart!!
                     || calendar > reviewHelper.yearEnd!!
                 ) {
-                    database.query(
-                        incomesQuery.toString(),
-                        arrayOf(
-                            DateTypeConverter.toString(reviewHelper.yearStart),
-                            DateTypeConverter.toString(reviewHelper.yearEnd)
-                        )
-                    ).use { cursor ->
-                        if (cursor.moveToNext()) {
-                            val value = BigDecimal.valueOf(cursor.getDouble(0))
-                            accessor.updateYearlyIncome { value }
+                    val yearlyIncomeValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(incomesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.yearStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.yearEnd))
                         }
-                    }
-                    database.query(
-                        expensesQuery.toString(),
-                        arrayOf(
-                            DateTypeConverter.toString(reviewHelper.yearStart),
-                            DateTypeConverter.toString(reviewHelper.yearEnd)
-                        )
-                    ).use { cursor ->
-                        if (cursor.moveToNext()) {
-                            val value = BigDecimal.valueOf(cursor.getDouble(0))
-                            accessor.updateYearlyExpense { value }
+                    )
+                    accessor.updateYearlyIncome { yearlyIncomeValue }
+
+                    val yearlyExpenseValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(expensesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.yearStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.yearEnd))
                         }
-                    }
+                    )
+                    accessor.updateYearlyExpense { yearlyExpenseValue }
                 }
                 //Total amount
                 val totalBalanceQuery = "SELECT total(Amount * (" +
@@ -289,12 +253,9 @@ class DashboardViewModel(
                         "INNER JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID " +
                         "WHERE Account.ConsiderBalance=1 " +
                         "GROUP BY AccountAccountID)"
-                database.query(totalBalanceQuery, null).use { cursor ->
-                    if (cursor.moveToNext()) {
-                        val value = BigDecimal.valueOf(cursor.getDouble(0))
-                        accessor.updateTotal { value }
-                    }
-                }
+                val totalValue =
+                    database.transactionDao.sumTransactions(RoomRawQuery(totalBalanceQuery))
+                accessor.updateTotal { totalValue }
             }
         }
     }

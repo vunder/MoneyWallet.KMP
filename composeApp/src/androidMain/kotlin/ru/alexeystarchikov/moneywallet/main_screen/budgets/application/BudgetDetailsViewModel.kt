@@ -5,10 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import androidx.paging.insertSeparators
 import androidx.paging.map
-import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.room.RoomRawQuery
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -134,7 +136,7 @@ class BudgetDetailsViewModel(
     private val _infoWithPeriodsFlow = MutableStateFlow<Pair<AmountLeft, String>?>(null)
     val infoWithPeriods = _infoWithPeriodsFlow.asStateFlow()
 
-    val transactions = combine(
+    val transactions: Flow<PagingData<TransactionUiModel>> = combine(
         _budgetFlow,
         _dateFlow,
         preferenceAccessor.preserveDecimalsFlow
@@ -142,15 +144,12 @@ class BudgetDetailsViewModel(
         val budgetTypeHelper =
             BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         database.transactionDao.getTransactionsDetails(
-            SimpleSQLiteQuery(
-                getBudgetTransactionsQuery(budget.id),
-                arrayOf(
-                    DateTypeConverter.toString(budgetTypeHelper.dateStart),
-                    DateTypeConverter.toString(budgetTypeHelper.dateEnd),
-                    DateTypeConverter.toString(budgetTypeHelper.dateStart),
-                    DateTypeConverter.toString(budgetTypeHelper.dateEnd)
-                )
-            )
+            RoomRawQuery(getBudgetTransactionsQuery(budget.id)) {
+                it.bindText(1, DateTypeConverter.toString(budgetTypeHelper.dateStart))
+                it.bindText(2, DateTypeConverter.toString(budgetTypeHelper.dateEnd))
+                it.bindText(3, DateTypeConverter.toString(budgetTypeHelper.dateStart))
+                it.bindText(4, DateTypeConverter.toString(budgetTypeHelper.dateEnd))
+            }
         ).map {
             it.currency.setPreserveDecimals(preserveDecimals)
             it
@@ -165,7 +164,7 @@ class BudgetDetailsViewModel(
             )
             Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
                 .map { pagingData ->
-                    val dateFormat =preferenceAccessor.dateFormatFlow.first().let { fmt ->
+                    val dateFormat = preferenceAccessor.dateFormatFlow.first().let { fmt ->
                         LocalDateTime.Format { byUnicodePattern(fmt) }
                     }
                     val timeFormat =
