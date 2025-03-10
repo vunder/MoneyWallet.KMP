@@ -7,7 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
@@ -263,7 +265,7 @@ class BudgetEditViewModel(
         savedStateHandle["tags"] = _tags.value - setOf(value)
     }
 
-    fun save() {
+    fun save() = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
         var needsUpdate: Boolean
         val budget = if (_budgetIdFlow.value.isEmpty())
             Budget()
@@ -293,7 +295,7 @@ class BudgetEditViewModel(
                 budgetProject.projectId = project
                 database.budgetDao.add(budgetProject)
             }
-            if (this.getNullProject()) {
+            if (this@BudgetEditViewModel.getNullProject()) {
                 database.budgetDao.add(BudgetProject(budgetId = budget.id, projectId = null))
             }
             for (receiver in savedStateHandle.get<List<Uuid>?>("projects") ?: emptyList()) {
@@ -302,7 +304,7 @@ class BudgetEditViewModel(
                 budgetReceiver.receiverId = receiver
                 database.budgetDao.add(budgetReceiver)
             }
-            if (this.getNullReceiver()) {
+            if (this@BudgetEditViewModel.getNullReceiver()) {
                 database.budgetDao.add(BudgetReceiver(budgetId = budget.id, receiverId = null))
             }
 

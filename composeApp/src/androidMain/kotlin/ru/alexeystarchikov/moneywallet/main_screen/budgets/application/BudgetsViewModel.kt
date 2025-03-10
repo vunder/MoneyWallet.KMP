@@ -130,7 +130,7 @@ class BudgetsViewModel(
         preferenceAccessor.setBudgetsOrder(order)
     }
 
-    private fun updateBalance(budget: Budget): Boolean {
+    private suspend fun updateBalance(budget: Budget): Boolean {
         val balance =
             BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
         if (balance != budget.balance) {

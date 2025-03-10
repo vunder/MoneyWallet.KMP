@@ -12,12 +12,12 @@ import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 object BudgetBalanceHelper {
-    fun getBudgetBalance(budget: Budget, db: MoneyWalletDatabase, date: LocalDateTime): BigDecimal {
+    suspend fun getBudgetBalance(budget: Budget, db: MoneyWalletDatabase, date: LocalDateTime): BigDecimal {
         val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         return getBudgetBalance(budget.id, db, helper.dateStart, helper.dateEnd)
     }
 
-    fun getBudgetBalance(
+    suspend fun getBudgetBalance(
         budgetId: Uuid,
         db: MoneyWalletDatabase,
         startDate: LocalDateTime?,
