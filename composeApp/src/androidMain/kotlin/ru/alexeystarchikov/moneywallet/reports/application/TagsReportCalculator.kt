@@ -1,20 +1,18 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import androidx.sqlite.db.SupportSQLiteQuery
-import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
-import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import androidx.room.RoomRawQuery
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
-import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
-@OptIn(ExperimentalUuidApi::class)
 class TagsReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
@@ -54,39 +52,26 @@ class TagsReportCalculator(
         for (i in tags.indices) {
             val tag = tags[i]
             //Transactions
-            val value = database.query(
-                transactionsQuery,
-                arrayOf(
-                    tag.id.asString(),
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(dates[1])
-                )
-            ).use { cursor ->
-                var sum = BigDecimal.ZERO
-                if (cursor.moveToNext()) {
-                    sum = sum.add(BigDecimal.valueOf(cursor.getDouble(0)))
+            val value = database.transactionDao.sumTransactions(
+                RoomRawQuery(transactionsQuery) {
+                    it.bindText(1, tag.id.asString())
+                    it.bindText(2, DateTypeConverter.toString(dates[0]))
+                    it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
-                sum
-            }
+            )
             val item = ChartItem(
                 Id = tag.id,
                 Title = tag.name,
                 Value = value,
                 ValueText = currency.amountToText(value)
             )
-            item.count = database.query(
-                transactionsCountQuery,
-                arrayOf(
-                    tag.id.asString(),
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(dates[1])
-                )
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    cursor.getInt(0)
-                else
-                    0
-            }
+            item.count = database.transactionDao.sumTransactions(
+                RoomRawQuery(transactionsCountQuery) {
+                    it.bindText(1, tag.id.asString())
+                    it.bindText(2, DateTypeConverter.toString(dates[0]))
+                    it.bindText(3, DateTypeConverter.toString(dates[1]))
+                }
+            ).toInt()
             items.add(item)
             progress((i.toDouble() / tags.size * 100).toInt())
         }
@@ -109,7 +94,7 @@ class TagsReportCalculator(
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
 
-    override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+    override fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         val transactionsConditions = StringBuilder("(TagTransaction.TagId=?)")
         transactionsConditions.append(" AND (`t`.Date>=?) AND (`t`.Date<?)")
         applyAccountsFilter(transactionsConditions, "t")
@@ -122,11 +107,11 @@ class TagsReportCalculator(
 
         return database.transactionDao.createTransactionsDetailsQuery(
             "SELECT t.TransactionID FROM `Transaction` t JOIN TagTransaction ON TagTransaction.TransactionId=t.TransactionID WHERE $transactionsConditions",
-            listOf(
-                chartItem.Id.asString(),
-                DateTypeConverter.toString(dates[0]),
-                DateTypeConverter.toString(dates[1])
-            )
+            SqlParameters().apply {
+                add(chartItem.Id.asString())
+                add(DateTypeConverter.toString(dates[0]))
+                add(DateTypeConverter.toString(dates[1]))
+            }
         )
     }
 }

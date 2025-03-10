@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -9,6 +10,7 @@ import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Tag
@@ -58,7 +60,7 @@ class TagsViewModel(
         GlobalBus.post(DataChangeNotification("Tag", tag))
     }
 
-    fun delete(tag: Tag) {
+    fun delete(tag: Tag) = viewModelScope.launch(Dispatchers.IO) {
         database.runInTransaction {
             val dbTag = database.tagDao[tag.id] ?: return@runInTransaction
             database.tagDao.delete(dbTag)

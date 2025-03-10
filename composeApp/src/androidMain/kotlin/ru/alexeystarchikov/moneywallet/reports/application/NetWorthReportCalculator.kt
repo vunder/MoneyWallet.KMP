@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
+import androidx.room.RoomRawQuery
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -19,10 +20,8 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class NetWorthReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
@@ -55,30 +54,28 @@ class NetWorthReportCalculator(
             else
                 "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         //Getting initial value
-        var sum = database.query(
-            "SELECT TOTAL(`Transaction`.Amount * (${currencyStatement})) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $transactionsConditions",
-            arrayOf(DateTypeConverter.toString(dates[0]))
-        ).use { cursor ->
-            if (cursor.moveToNext())
-                BigDecimal.valueOf(cursor.getDouble(0))
-            else
-                BigDecimal.ZERO
-        }
+        var sum = database.transactionDao.sumTransactions(
+            RoomRawQuery(
+                "SELECT TOTAL(`Transaction`.Amount * (${currencyStatement})) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $transactionsConditions"
+            ) {
+                it.bindText(1, DateTypeConverter.toString(dates[0]))
+            }
+        )
         if (hasCategories || hasProjects) {
             applyAccountsFilter(splitsConditions)
             applyReceiversFilter(splitsConditions)
             applyCategoriesFilter(splitsConditions, "Split")
             applyProjectsFilter(splitsConditions, "Split")
             applyConfirmationFilter(splitsConditions)
-            sum = sum.add(database.query(
-                "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $splitsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]))
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    BigDecimal.valueOf(cursor.getDouble(0))
-                else
-                    BigDecimal.ZERO
-            })
+            sum = sum.add(
+                database.transactionDao.sumTransactions(
+                    RoomRawQuery(
+                        "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date<?) $splitsConditions"
+                    ) {
+                        it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    }
+                )
+            )
         }
         val items = ArrayList<ChartItem>()
         val total = dates[0].date.daysUntil(dates[1].date).toFloat()
@@ -95,32 +92,26 @@ class NetWorthReportCalculator(
         while (dates[0] < dates[1]) {
             val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
             //Transactions
-            sum = sum.add(database.query(
-                "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $transactionsConditions",
-                arrayOf(
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(calendar)
+            sum = sum.add(
+                database.transactionDao.sumTransactions(
+                    RoomRawQuery(
+                        "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $transactionsConditions"
+                    ) {
+                        it.bindText(1, DateTypeConverter.toString(dates[0]))
+                        it.bindText(2, DateTypeConverter.toString(calendar))
+                    }
                 )
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    BigDecimal.valueOf(cursor.getDouble(0))
-                else
-                    BigDecimal.ZERO
-            })
+            )
             //Splits
             if (hasCategories || hasProjects) {
-                sum += database.query(
-                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $splitsConditions",
-                    arrayOf(
-                        DateTypeConverter.toString(dates[0]),
-                        DateTypeConverter.toString(calendar)
-                    )
-                ).use { cursor ->
-                    if (cursor.moveToNext())
-                        BigDecimal.valueOf(cursor.getDouble(0))
-                    else
-                        BigDecimal.ZERO
-                }
+                sum += database.transactionDao.sumTransactions(
+                    RoomRawQuery(
+                        "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (Date>=?) AND (Date<?) $splitsConditions"
+                    ) {
+                        it.bindText(1, DateTypeConverter.toString(dates[0]))
+                        it.bindText(2, DateTypeConverter.toString(calendar))
+                    }
+                )
             }
             //Creating chart item
             if (sum.compareTo(BigDecimal.ZERO) != 0) {

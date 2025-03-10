@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
+import androidx.room.RoomRawQuery
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -16,13 +17,10 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class DynamicsInCategoriesReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
@@ -100,32 +98,18 @@ class DynamicsInCategoriesReportCalculator(
             while (itemStartDate < dates[1]) {
                 calendar = increaseDate(calendar.date, frequency).atTime(0, 0)
                 val itemEndDate = calendar
-                var sum = database.query(
-                    transactionsQuery,
-                    arrayOf(
-                        DateTypeConverter.toString(itemStartDate),
-                        DateTypeConverter.toString(itemEndDate)
-                    )
-                )
-                    .use { cursor ->
-                        if (cursor.moveToNext())
-                            BigDecimal.valueOf(cursor.getDouble(0))
-                        else
-                            BigDecimal.ZERO
+                var sum = database.transactionDao.sumTransactions(
+                    RoomRawQuery(transactionsQuery) {
+                        it.bindText(1, DateTypeConverter.toString(itemStartDate))
+                        it.bindText(2, DateTypeConverter.toString(itemEndDate))
                     }
-                sum += database.query(
-                    splitsQuery,
-                    arrayOf(
-                        DateTypeConverter.toString(itemStartDate),
-                        DateTypeConverter.toString(itemEndDate)
-                    )
                 )
-                    .use { cursor ->
-                        if (cursor.moveToNext())
-                            BigDecimal.valueOf(cursor.getDouble(0))
-                        else
-                            BigDecimal.ZERO
+                sum += database.transactionDao.sumTransactions(
+                    RoomRawQuery(splitsQuery) {
+                        it.bindText(1, DateTypeConverter.toString(itemStartDate))
+                        it.bindText(2, DateTypeConverter.toString(itemEndDate))
                     }
+                )
                 val item = ChartItem(
                     Title = sdf.format(itemStartDate.toDate()),
                     Date = itemStartDate,

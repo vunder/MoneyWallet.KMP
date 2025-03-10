@@ -1,7 +1,8 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import androidx.sqlite.db.SupportSQLiteQuery
+import androidx.room.RoomRawQuery
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -15,10 +16,8 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
 import java.math.BigDecimal
 import java.util.Arrays
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class ProjectsReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
@@ -68,53 +67,35 @@ class ProjectsReportCalculator(
         for (i in projects.indices) {
             val project = projects[i]
             //Transactions
-            var sum = database.query(
-                transactionsQuery,
-                arrayOf(
-                    project.id.asString(),
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(dates[1])
-                )
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    BigDecimal.valueOf(cursor.getDouble(0))
-                else
-                    BigDecimal.ZERO
-            }
-            val tCount = database.query(
-                transactionsCountQuery,
-                arrayOf(
-                    project.id.asString(),
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(dates[1])
-                )
-            ).use { cursor ->
-                if (cursor.moveToNext()) cursor.getInt(0) else 0
-            }
+            var sum = database.transactionDao.sumTransactions(
+                RoomRawQuery(transactionsQuery) {
+                    it.bindText(1, project.id.asString())
+                    it.bindText(2, DateTypeConverter.toString(dates[0]))
+                    it.bindText(3, DateTypeConverter.toString(dates[1]))
+                }
+            )
+            val tCount = database.transactionDao.sumTransactions(
+                RoomRawQuery(transactionsCountQuery) {
+                    it.bindText(1, project.id.asString())
+                    it.bindText(2, DateTypeConverter.toString(dates[0]))
+                    it.bindText(3, DateTypeConverter.toString(dates[1]))
+                }
+            ).toInt()
             //Splits
-            sum += database.query(
-                splitsQuery,
-                arrayOf(
-                    project.id.asString(),
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(dates[1])
-                )
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    BigDecimal.valueOf(cursor.getDouble(0))
-                else
-                    BigDecimal.ZERO
-            }
-            val sCount = database.query(
-                splitsCountQuery,
-                arrayOf(
-                    project.id.asString(),
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(dates[1])
-                )
-            ).use { cursor ->
-                if (cursor.moveToNext()) cursor.getInt(0) else 0
-            }
+            sum += database.transactionDao.sumTransactions(
+                RoomRawQuery( splitsQuery) {
+                   it.bindText(1, project.id.asString())
+                   it.bindText(2, DateTypeConverter.toString(dates[0]))
+                   it.bindText(3, DateTypeConverter.toString(dates[1]))
+                }
+            )
+            val sCount = database.transactionDao.sumTransactions(
+                RoomRawQuery( splitsCountQuery) {
+                    it.bindText(1, project.id.asString())
+                    it.bindText(2, DateTypeConverter.toString(dates[0]))
+                    it.bindText(3, DateTypeConverter.toString(dates[1]))
+                }
+            ).toInt()
 
             val item = ProjectChartItem(id = project.id, name = project.name, value = sum)
             item.count = tCount + sCount
@@ -188,7 +169,7 @@ class ProjectsReportCalculator(
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
 
-    override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+    override fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         val projects = if (configuration.splitProjects()) {
             listOf(chartItem.Id)
         } else {
@@ -223,12 +204,12 @@ class ProjectsReportCalculator(
 
         return database.transactionDao.createTransactionsDetailsQuery(
             "$transactionsQuery UNION $splitsQuery",
-            listOf(
-                DateTypeConverter.toString(dates[0]),
-                DateTypeConverter.toString(dates[1]),
-                DateTypeConverter.toString(dates[0]),
-                DateTypeConverter.toString(dates[1])
-            )
+            SqlParameters().apply {
+                add(DateTypeConverter.toString(dates[0]))
+                add(DateTypeConverter.toString(dates[1]))
+                add(DateTypeConverter.toString(dates[0]))
+                add(DateTypeConverter.toString(dates[1]))
+            }
         )
     }
 

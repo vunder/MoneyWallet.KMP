@@ -71,7 +71,7 @@ class ProjectsViewModel(
         GlobalBus.post(DataChangeNotification("Project", project))
     }
 
-    fun delete(item: Project) {
+    fun delete(item: Project) = viewModelScope.launch(Dispatchers.IO) {
         database.runInTransaction {
             val dbProject = database.projectDao[item.id]
             if (dbProject != null) {

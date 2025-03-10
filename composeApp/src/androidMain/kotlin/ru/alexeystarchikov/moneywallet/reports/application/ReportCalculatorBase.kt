@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.reports.application
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import androidx.sqlite.db.SupportSQLiteQuery
+import androidx.room.RoomRawQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
@@ -53,7 +53,7 @@ abstract class ReportCalculatorBase(
         return Pager(config = config, pagingSourceFactory = factory).flow
     }
 
-    protected open fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+    protected open fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         TODO("Not implemented")
     }
 

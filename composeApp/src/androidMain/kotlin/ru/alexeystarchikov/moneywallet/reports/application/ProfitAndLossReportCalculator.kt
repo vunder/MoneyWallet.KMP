@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import androidx.sqlite.db.SupportSQLiteQuery
+import androidx.room.RoomRawQuery
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -17,12 +18,9 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class ProfitAndLossReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
@@ -71,67 +69,71 @@ class ProfitAndLossReportCalculator(
         while (dates[0] < dates[1]) {
             val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
             //Profit
-            var psum = database.query(
-                "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) $transactionsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(calendar))
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    BigDecimal.valueOf(cursor.getDouble(0))
-                else
-                    BigDecimal.ZERO
-            }
-            var pCount = database.query(
-                "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) $transactionsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(calendar))
-            ).use { cursor ->
-                if (cursor.moveToNext()) cursor.getInt(0) else 0
-            }
-            psum += database.query(
-                "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount>0) $splitsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(calendar))
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    BigDecimal.valueOf(cursor.getDouble(0))
-                else
-                    BigDecimal.ZERO
-            }
-            pCount += database.query(
-                "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount>0) $splitsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(calendar))
-            ).use { cursor ->
-                if (cursor.moveToNext()) cursor.getInt(0) else 0
-            }
+            var psum = database.transactionDao.sumTransactions(
+                RoomRawQuery(
+                    "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) $transactionsConditions"
+                ) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            )
+            var pCount = database.transactionDao.sumTransactions(
+                RoomRawQuery(
+                    "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) $transactionsConditions"
+                ) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            ).toInt()
+            psum += database.transactionDao.sumTransactions(
+                RoomRawQuery(
+                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount>0) $splitsConditions"
+                ) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            )
+            pCount += database.transactionDao.sumTransactions(
+                RoomRawQuery(
+                    "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount>0) $splitsConditions"
+                ) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            ).toInt()
             //Loss
-            var lsum = database.query(
-                "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) $transactionsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(calendar))
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    BigDecimal.valueOf(cursor.getDouble(0))
-                else
-                    BigDecimal.ZERO
-            }
-            var lCount = database.query(
-                "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) $transactionsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(calendar))
-            ).use { cursor ->
-                if (cursor.moveToNext()) cursor.getInt(0) else 0
-            }
-            lsum += database.query(
-                "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount<0) $splitsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(calendar))
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    BigDecimal.valueOf(cursor.getDouble(0))
-                else
-                    BigDecimal.ZERO
-            }
-            lCount += database.query(
-                "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount<0) $splitsConditions",
-                arrayOf(DateTypeConverter.toString(dates[0]), DateTypeConverter.toString(calendar))
-            ).use { cursor ->
-                if (cursor.moveToNext()) cursor.getInt(0) else 0
-            }
+            var lsum = database.transactionDao.sumTransactions(
+                RoomRawQuery(
+                    "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) $transactionsConditions"
+                ) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            )
+            var lCount = database.transactionDao.sumTransactions(
+                RoomRawQuery(
+                    "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) $transactionsConditions"
+                ) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            ).toInt()
+            lsum += database.transactionDao.sumTransactions(
+                RoomRawQuery(
+                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount<0) $splitsConditions"
+                ) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            )
+            lCount += database.transactionDao.sumTransactions(
+                RoomRawQuery(
+                    "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount<0) $splitsConditions"
+                ) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            ).toInt()
             //Diff
             if ((pCount + lCount) > 0) {
                 val totalSum = psum.add(lsum)
@@ -157,7 +159,7 @@ class ProfitAndLossReportCalculator(
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
 
-    override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+    override fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         val transactionsConditions = StringBuilder()
         applyAccountsFilter(transactionsConditions)
         applyReceiversFilter(transactionsConditions)
@@ -182,12 +184,12 @@ class ProfitAndLossReportCalculator(
 
         return database.transactionDao.createTransactionsDetailsQuery(
             "$transactionsQuery UNION $splitsQuery",
-            listOf(
-                DateTypeConverter.toString(startDate),
-                DateTypeConverter.toString(endDate),
-                DateTypeConverter.toString(startDate),
-                DateTypeConverter.toString(endDate)
-            )
+            SqlParameters().apply {
+                add(DateTypeConverter.toString(startDate))
+                add(DateTypeConverter.toString(endDate))
+                add(DateTypeConverter.toString(startDate))
+                add(DateTypeConverter.toString(endDate))
+            }
         )
     }
 }

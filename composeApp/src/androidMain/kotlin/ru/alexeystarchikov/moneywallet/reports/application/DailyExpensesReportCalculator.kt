@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import androidx.sqlite.db.SupportSQLiteQuery
+import androidx.room.RoomRawQuery
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -17,13 +18,10 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class DailyExpensesReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
@@ -82,49 +80,31 @@ class DailyExpensesReportCalculator(
         while (dates[0] < dates[1]) {
             val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
             //Transactions
-            var sum = database.query(
-                transactionsQuery,
-                arrayOf(
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(calendar)
-                )
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    BigDecimal.valueOf(cursor.getDouble(0))
-                else
-                    BigDecimal.ZERO
-            }
-            val transactionsCount = database.query(
-                transactionsCountQuery,
-                arrayOf(
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(calendar)
-                )
-            ).use { cursor ->
-                if (cursor.moveToNext()) cursor.getInt(0) else 0
-            }
+            var sum = database.transactionDao.sumTransactions(
+                RoomRawQuery(transactionsQuery) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            )
+            val transactionsCount = database.transactionDao.sumTransactions(
+                RoomRawQuery(transactionsCountQuery) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            ).toInt()
             //Splits
-            sum += database.query(
-                splitsQuery,
-                arrayOf(
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(calendar)
-                )
-            ).use { cursor ->
-                if (cursor.moveToNext())
-                    BigDecimal.valueOf(cursor.getDouble(0))
-                else
-                    BigDecimal.ZERO
-            }
-            val splitsCount = database.query(
-                splitsCountQuery,
-                arrayOf(
-                    DateTypeConverter.toString(dates[0]),
-                    DateTypeConverter.toString(calendar)
-                )
-            ).use { cursor ->
-                if (cursor.moveToNext()) cursor.getInt(0) else 0
-            }
+            sum += database.transactionDao.sumTransactions(
+                RoomRawQuery(splitsQuery) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            )
+            val splitsCount = database.transactionDao.sumTransactions(
+                RoomRawQuery(splitsCountQuery) {
+                    it.bindText(1, DateTypeConverter.toString(dates[0]))
+                    it.bindText(2, DateTypeConverter.toString(calendar))
+                }
+            ).toInt()
             //Creating chart item
             if ((transactionsCount + splitsCount) > 0) {
                 val item = ChartItem(
@@ -156,7 +136,7 @@ class DailyExpensesReportCalculator(
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
 
-    override fun createTransactionsQuery(chartItem: ChartItem): SupportSQLiteQuery {
+    override fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         val transactionsConditions =
             StringBuilder("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)")
         applyAccountsFilter(transactionsConditions)
@@ -180,12 +160,12 @@ class DailyExpensesReportCalculator(
         val calendar = increaseDate(chartItem.Date.date, frequency)
         return database.transactionDao.createTransactionsDetailsQuery(
             "$transactionsQuery UNION $splitsQuery",
-            listOf(
-                DateTypeConverter.toString(chartItem.Date),
-                DateTypeConverter.toString(calendar.atTime(0, 0)),
-                DateTypeConverter.toString(chartItem.Date),
-                DateTypeConverter.toString(calendar.atTime(0, 0))
-            )
+            SqlParameters().apply {
+                add(DateTypeConverter.toString(chartItem.Date))
+                add(DateTypeConverter.toString(calendar.atTime(0, 0)))
+                add(DateTypeConverter.toString(chartItem.Date))
+                add(DateTypeConverter.toString(calendar.atTime(0, 0)))
+            }
         )
     }
 }
