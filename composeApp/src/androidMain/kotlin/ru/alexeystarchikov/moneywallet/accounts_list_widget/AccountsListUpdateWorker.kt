@@ -11,7 +11,6 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.domain.AccountModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase

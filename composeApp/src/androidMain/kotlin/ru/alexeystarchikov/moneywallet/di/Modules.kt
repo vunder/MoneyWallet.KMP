@@ -53,6 +53,8 @@ import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
@@ -224,7 +226,11 @@ val transactionProcessingModule = module {
 
 val databaseModule = module {
     single {
-        MoneyWalletDatabase.createInstance(get())
+        MoneyWalletDatabase(
+            MoneyWalletDatabaseInternal.createInstance(
+                getMoneyWalletDatabaseInternalBuilder(get(), "moneywallet.sqlite")
+            )
+        )
     }.bind<MoneyWalletDatabase>()
     single {
         WorkDatabase.createInstance(get())

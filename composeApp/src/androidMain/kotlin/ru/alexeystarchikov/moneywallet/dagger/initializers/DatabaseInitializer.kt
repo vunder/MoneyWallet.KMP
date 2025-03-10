@@ -1,14 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dagger.initializers
 
-import android.content.Context
-import android.util.Log
-import androidx.startup.Initializer
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import org.koin.compose.getKoin
-import org.koin.compose.koinInject
 //import ru.alexeystarchikov.moneywallet.dagger.InitializerEntryPoint
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 
 //class DatabaseInitializer : Initializer<MoneyWalletDatabase> {
 //    override fun create(context: Context): MoneyWalletDatabase {

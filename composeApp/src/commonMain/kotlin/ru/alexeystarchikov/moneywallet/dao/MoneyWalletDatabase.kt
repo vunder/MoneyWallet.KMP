@@ -1,10 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.database.Cursor
-import androidx.sqlite.db.SupportSQLiteOpenHelper
-import androidx.sqlite.db.SupportSQLiteQuery
+import androidx.room.immediateTransaction
+import androidx.room.useWriterConnection
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.BudgetRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CategoryRepository
@@ -61,53 +58,27 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
     val idReferenceDao: IdReferenceDao
         get() = mDatabaseInternal.idReferenceDao
 
-    fun recreate(context: Context) {
-        mDatabaseInternal =
-            MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite")
+    val serviceDao: ServiceDao
+        get() = mDatabaseInternal.serviceDao
+
+    fun recreate() {
+//        mDatabaseInternal =
+//            MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite")
     }
 
-    fun runInTransaction(body: Runnable) = mDatabaseInternal.runInTransaction(body)
+    suspend fun runInTransaction(body: Runnable) =
+        mDatabaseInternal.useWriterConnection { transactor ->
+            transactor.immediateTransaction {
+                body.run()
+            }
+        }
 
     //Exposing Room methods
     fun close() {
         mDatabaseInternal.close()
     }
 
-    val openHelper: SupportSQLiteOpenHelper
-        get() = mDatabaseInternal.openHelper
-
-    fun query(query: String, args: Array<Any>?): Cursor {
-        return mDatabaseInternal.query(query, args)
-    }
-
-    fun query(query: SupportSQLiteQuery?): Cursor {
-        return mDatabaseInternal.query(query!!)
-    }
-
-    @SuppressLint("RestrictedApi")
     suspend fun notifyTableChange(tableName: String) {
         mDatabaseInternal.invalidationTracker.refresh(tableName)
-    }
-
-    companion object {
-        @Synchronized
-        fun createInstance(context: Context): MoneyWalletDatabase {
-            return MoneyWalletDatabase(
-                MoneyWalletDatabaseInternal.createInstance(
-                    context,
-                    "moneywallet.sqlite"
-                )
-            )
-        }
-
-        @Synchronized
-        fun createInstance(context: Context, databaseName: String): MoneyWalletDatabase {
-            return MoneyWalletDatabase(
-                MoneyWalletDatabaseInternal.createInstance(
-                    context,
-                    databaseName
-                )
-            )
-        }
     }
 }
