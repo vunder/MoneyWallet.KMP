@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.room.RoomRawQuery
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
@@ -26,10 +26,10 @@ class CalculateInterestUseCaseImpl(
         val startDateString = DateTypeConverter.toString(fromDate.atTime(0, 0))
 
         val startBalance = database.transactionDao.sumTransactions(
-            SimpleSQLiteQuery(
-                "SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date<?",
-                arrayOf(accountId.asString(), startDateString)
-            )
+            RoomRawQuery("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date<?") {
+                it.bindText(1, accountId.asString())
+                it.bindText(2, startDateString)
+            }
         )
 
         var nextDay = fromDate.plus(1, DateTimeUnit.DAY)
@@ -40,14 +40,11 @@ class CalculateInterestUseCaseImpl(
         val dailyRate = BigDecimal.valueOf(rate / 100.0 / 365.0)
         while (nextDay <= toDate) {
             val dayChanges = database.transactionDao.sumTransactions(
-                SimpleSQLiteQuery(
-                    sql,
-                    arrayOf(
-                        accountId.asString(),
-                        startDateString,
-                        DateTypeConverter.toString(nextDay.atTime(0, 0, 0))
-                    )
-                )
+                RoomRawQuery(sql) {
+                    it.bindText(1, accountId.asString())
+                    it.bindText(2, startDateString)
+                    it.bindText(3, DateTypeConverter.toString(nextDay.atTime(0, 0, 0)))
+                }
             )
             interest += (dayChanges + startBalance) * dailyRate
 

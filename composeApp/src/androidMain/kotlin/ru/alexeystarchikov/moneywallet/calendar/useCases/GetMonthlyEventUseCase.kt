@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.calendar.useCases
 
 import android.util.Log
-import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.room.RoomRawQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.DateTimeUnit
@@ -21,20 +21,24 @@ import kotlin.uuid.ExperimentalUuidApi
 class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
     operator fun invoke(month: LocalDate): Flow<Map<java.time.LocalDate, ImmutableList<Int>>> {
         val startDate = LocalDate(month.year, month.month, 1).minus(6, DateTimeUnit.DAY)
-            .atTime(0,0)
+            .atTime(0, 0)
         val endDate = LocalDate(month.year, month.month, month.daysInMonth())
-            .atTime(0,0)
+            .atTime(0, 0)
         Log.d("Calendar", "startDate=$startDate")
         Log.d("Calendar", "endDate=$endDate")
 
-        val transactionQuery = SimpleSQLiteQuery(
-            "SELECT * FROM `Transaction` WHERE date(Date)>=date(?) AND date(Date)<=date(?) ORDER BY Date",
-            arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))
-        )
-        val scheduledTransactionQuery = SimpleSQLiteQuery(
-            "SELECT * FROM `ScheduledTransaction` WHERE date(NextPayDate)>=date(?) AND date(NextPayDate)<=date(?) AND Type>0 ORDER BY NextPayDate",
-            arrayOf(DateTypeConverter.toString(startDate), DateTypeConverter.toString(endDate))
-        )
+        val transactionQuery = RoomRawQuery(
+            "SELECT * FROM `Transaction` WHERE date(Date)>=date(?) AND date(Date)<=date(?) ORDER BY Date"
+        ) {
+            it.bindText(1, DateTypeConverter.toString(startDate))
+            it.bindText(2, DateTypeConverter.toString(endDate))
+        }
+        val scheduledTransactionQuery = RoomRawQuery(
+            "SELECT * FROM `ScheduledTransaction` WHERE date(NextPayDate)>=date(?) AND date(NextPayDate)<=date(?) AND Type>0 ORDER BY NextPayDate"
+        ) {
+            it.bindText(1, DateTypeConverter.toString(startDate))
+            it.bindText(2, DateTypeConverter.toString(endDate))
+        }
 
         return combine(
             database.transactionDao.getTransactionsFlow(transactionQuery),
