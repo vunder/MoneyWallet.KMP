@@ -10,14 +10,12 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class CalculateInterestUseCaseImpl(
     private val database: MoneyWalletDatabase
 ) : CalculateInterestUseCase {
-    override fun invoke(
+    override suspend operator fun invoke(
         accountId: Uuid,
         rate: Double,
         fromDate: LocalDate,

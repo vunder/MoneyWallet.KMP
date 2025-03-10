@@ -26,7 +26,7 @@ class DashboardTotalsStorageImpl(
         }
     }
 
-    override suspend fun update(updater: (DashboardTotalsAccessor) -> Unit) {
+    override suspend fun update(updater: suspend (DashboardTotalsAccessor) -> Unit) {
         _storage.edit {
             val accessor = DashboardTotalsAccessorImpl(it)
             updater(accessor)

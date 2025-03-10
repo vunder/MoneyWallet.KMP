@@ -167,7 +167,7 @@ class ScheduledTransactionsWorker(
                 .notify(id.hashCode(), builder.build())
     }
 
-    private fun processAccountInterestExecution(database: MoneyWalletDatabase) {
+    private suspend fun processAccountInterestExecution(database: MoneyWalletDatabase) {
         val schedules = database.scheduledTransactionDao.accountInterestSchedule
         for (scheduledTransaction in schedules) {
             val account = database.accountDao[scheduledTransaction.accountId] ?: Account.UNKNOWN

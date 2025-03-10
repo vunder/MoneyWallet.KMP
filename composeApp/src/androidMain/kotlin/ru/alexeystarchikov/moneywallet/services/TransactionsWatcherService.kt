@@ -169,7 +169,7 @@ class TransactionsWatcherService(
         }
     }
 
-    private fun processTransactionForBudgets(
+    private suspend fun processTransactionForBudgets(
         notification: TransactionNotification,
         negative: Boolean
     ) {
@@ -213,7 +213,7 @@ class TransactionsWatcherService(
         }
     }
 
-    private fun doProcessTransactionForBudgets(
+    private suspend fun doProcessTransactionForBudgets(
         budget: Budget,
         transaction: TransactionNotificationModel?,
         categories: List<Category>,

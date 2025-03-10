@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface DashboardTotalsStorage {
     suspend fun reset()
-    suspend fun update(updater: (DashboardTotalsAccessor) -> Unit)
+    suspend fun update(updater: suspend (DashboardTotalsAccessor) -> Unit)
     suspend fun updateIfNeeded(updater: (DashboardTotalsAccessor) -> Unit)
 
     val data: Flow<DashboardValues?>

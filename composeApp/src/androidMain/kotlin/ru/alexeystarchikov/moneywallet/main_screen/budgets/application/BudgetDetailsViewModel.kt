@@ -214,7 +214,7 @@ class BudgetDetailsViewModel(
                 }
         }
 
-    private fun getBudgetTransactionsQuery(budgetId: Uuid): String {
+    private suspend fun getBudgetTransactionsQuery(budgetId: Uuid): String {
         val builder = StringBuilder()
         var categoryIds = ""
         for (category in database.budgetDao.getCategories(budgetId)) {
@@ -321,7 +321,8 @@ class BudgetDetailsViewModel(
             builder
                 .append(" AND ")
                 .append(
-                    projectsBuilder.toString().replace("ProjectProjectID", "Split.ProjectProjectID")
+                    projectsBuilder.toString()
+                        .replace("ProjectProjectID", "Split.ProjectProjectID")
                 )
         }
         if (accountsBuilder.isNotEmpty()) {
@@ -362,7 +363,7 @@ class BudgetDetailsViewModel(
             """
     }
 
-    private fun getStatistics(
+    private suspend fun getStatistics(
         budget: Budget,
         currency: Currency,
         date: LocalDateTime,
@@ -387,7 +388,8 @@ class BudgetDetailsViewModel(
                 )
             val period = when (budget.type) {
                 BudgetType.Weekly -> {
-                    val dateTimeFormat = LocalDateTime.Format { byUnicodePattern(dateFormat) }
+                    val dateTimeFormat =
+                        LocalDateTime.Format { byUnicodePattern(dateFormat) }
                     String.format(
                         "%s - %s",
                         helper.dateStart.format(dateTimeFormat),
@@ -469,7 +471,10 @@ class BudgetDetailsViewModel(
         return periods
     }
 
-    private fun Budget.toBudgetInfo(currency: Currency, date: LocalDateTime): BudgetInfoModel {
+    private fun Budget.toBudgetInfo(
+        currency: Currency,
+        date: LocalDateTime
+    ): BudgetInfoModel {
         val amount = limit.subtract(balance)
         val spendStatus: AmountSpend
         val leftStatus: AmountLeft
@@ -508,11 +513,17 @@ class BudgetDetailsViewModel(
         )
     }
 
-    private fun getBudgetPeriodTitle(budget: Budget, date: LocalDateTime): Pair<String, String?> {
-        val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
+    private fun getBudgetPeriodTitle(
+        budget: Budget,
+        date: LocalDateTime
+    ): Pair<String, String?> {
+        val budgetTypeHelper =
+            BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         if (budget.type === BudgetType.Weekly) {
             val sdf = SimpleDateFormat("EEEE", Locale.getDefault())
-            return sdf.format(budgetTypeHelper.dateStart.toDate()) to sdf.format(budgetTypeHelper.budgetDateEnd.toDate())
+            return sdf.format(budgetTypeHelper.dateStart.toDate()) to sdf.format(
+                budgetTypeHelper.budgetDateEnd.toDate()
+            )
         } else if (budget.type === BudgetType.Monthly) {
             return if (budget.startDate == null && budget.endDate == null) {
                 SimpleDateFormat("LLLL yyyy", Locale.getDefault())
@@ -528,7 +539,9 @@ class BudgetDetailsViewModel(
                 budgetTypeHelper.dateStart.year.toString() to null
             } else {
                 val fmt = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
-                fmt.format(budgetTypeHelper.dateStart.toDate()) to fmt.format(budgetTypeHelper.budgetDateEnd.toDate())
+                fmt.format(budgetTypeHelper.dateStart.toDate()) to fmt.format(
+                    budgetTypeHelper.budgetDateEnd.toDate()
+                )
             }
         } else
             return "UNKNOWN" to null

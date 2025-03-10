@@ -16,5 +16,5 @@ interface CalculateInterestUseCase {
      * @param fromDate - Time frame begin
      * @param toDate - Time frame end
      */
-    operator fun invoke(accountId: Uuid, rate: Double, fromDate: LocalDate, toDate: LocalDate): BigDecimal
+    suspend operator fun invoke(accountId: Uuid, rate: Double, fromDate: LocalDate, toDate: LocalDate): BigDecimal
 }
