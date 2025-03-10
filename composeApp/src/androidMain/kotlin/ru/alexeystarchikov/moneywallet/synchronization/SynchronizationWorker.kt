@@ -419,7 +419,7 @@ class SynchronizationWorker(
                         // Executing query to update all duplicated primary key values
                         // SELECT {TABLE_COLUMN} FROM `{TABLE_NAME}` GROUP BY {TABLE_COLUMN} HAVING COUNT(*)>1
                         val column = helper.writableDatabase.tableColumns(table.tableName)
-                            .firstOrNull { it.isPk && it.type == "TEXT" } ?: continue
+                            .firstOrNull { it.isPK && it.type == "TEXT" } ?: continue
                         helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET ${column.name}=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE ${column.name} IN (SELECT ${column.name} FROM [${table.tableName}] GROUP BY ${column.name} HAVING COUNT(*)>1)")
                         updated += helper.writableDatabase.rawQuery("SELECT changes()", null)
                             .use { cursor ->

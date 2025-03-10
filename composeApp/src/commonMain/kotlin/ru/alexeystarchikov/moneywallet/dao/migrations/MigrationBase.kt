@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 import androidx.room.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
+import ru.alexeystarchikov.moneywallet.models.SqlTableInfo
 
 abstract class AppMigrationBase(
     startVersion: Int,
@@ -17,7 +18,7 @@ abstract class AppMigrationBase(
 
     protected abstract fun doMigrate(connection: SQLiteConnection)
 
-    private lateinit var masterInfo: List<SqlInfo>
+    private lateinit var masterInfo: List<SqlTableInfo>
 
     protected fun removeTriggersAndIndices(connection: SQLiteConnection) {
         //Removing triggers and indexes

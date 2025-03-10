@@ -4,6 +4,9 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.models.SqlColumnInfo
+import ru.alexeystarchikov.moneywallet.models.SqlSequence
+import ru.alexeystarchikov.moneywallet.models.SqlTableInfo
 
 fun SQLiteConnection.updateDb(major: Int, minor: Int, android: Int) {
     var hasVersion: Boolean
@@ -50,12 +53,12 @@ fun SQLiteConnection.recreateTable(tableName: String, createSql: String) {
     this.execSQL("ALTER TABLE `${tableName}_tmp` RENAME TO `${tableName}`")
 }
 
-fun SQLiteConnection.getSequences(): List<Sequence> {
-    val result = ArrayList<Sequence>()
+fun SQLiteConnection.getSequences(): List<SqlSequence> {
+    val result = ArrayList<SqlSequence>()
     try {
         this.prepare("select * from sqlite_sequence").use { cursor ->
             while (cursor.step()) {
-                val s = Sequence(
+                val s = SqlSequence(
                     name = cursor.getText(0),
                     seq = cursor.getInt(1)
                 )
@@ -70,16 +73,17 @@ fun SQLiteConnection.getSequences(): List<Sequence> {
 /**
  * Get list of triggers and indices
  */
-fun SQLiteConnection.getSqlInfo(): List<SqlInfo> {
-    val result = ArrayList<SqlInfo>()
-    this.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND (type='trigger' OR type='index')")
+fun SQLiteConnection.getSqlInfo(): List<SqlTableInfo> {
+    val result = ArrayList<SqlTableInfo>()
+    this.prepare("SELECT rootpage, type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND (type='trigger' OR type='index')")
         .use { cursor ->
             while (cursor.step()) {
-                val s = SqlInfo(
-                    type = cursor.getText(0),
-                    name = cursor.getText(1),
-                    tableName = cursor.getText(2),
-                    sql = cursor.getText(3)
+                val s = SqlTableInfo(
+                    rootPage = cursor.getInt(0),
+                    type = cursor.getText(1),
+                    name = cursor.getText(2),
+                    tableName = cursor.getText(3),
+                    sql = cursor.getText(4)
                 )
                 result.add(s)
             }
@@ -90,16 +94,17 @@ fun SQLiteConnection.getSqlInfo(): List<SqlInfo> {
 /**
  * Get list of tables in database
  */
-fun SQLiteConnection.getTablesInfo(): List<SqlInfo> {
-    val result = ArrayList<SqlInfo>()
-    this.prepare("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND type='table'")
+fun SQLiteConnection.getTablesInfo(): List<SqlTableInfo> {
+    val result = ArrayList<SqlTableInfo>()
+    this.prepare("SELECT rootpage, type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND type='table'")
         .use { cursor ->
             while (cursor.step()) {
-                val s = SqlInfo(
-                    type = cursor.getText(0),
-                    name = cursor.getText(1),
-                    tableName = cursor.getText(2),
-                    sql = cursor.getText(3)
+                val s = SqlTableInfo(
+                    rootPage = cursor.getInt(0),
+                    type = cursor.getText(1),
+                    name = cursor.getText(2),
+                    tableName = cursor.getText(3),
+                    sql = cursor.getText(4)
                 )
                 result.add(s)
             }
@@ -118,28 +123,29 @@ fun SQLiteConnection.hasNotColumn(tableName: String, columnName: String): Boolea
     return !hasColumn
 }
 
-fun SQLiteConnection.tableColumns(tableName: String): List<TableColumn> {
-    val result = ArrayList<TableColumn>()
+fun SQLiteConnection.tableColumns(tableName: String): List<SqlColumnInfo> {
+    val result = ArrayList<SqlColumnInfo>()
     this.prepare("pragma table_info('${tableName}')")
         .use { cursor ->
             val names = cursor.getColumnNames()
+            val idIndex = names.indexOf("cid")
             val nameIndex = names.indexOf("name")
             val typeIndex = names.indexOf("type")
             val notnullIndex = names.indexOf("notnull")
             val pkIndex = names.indexOf("pk")
             while (cursor.step())
                 result.add(
-                    TableColumn(
+                    SqlColumnInfo(
+                        id = cursor.getInt(idIndex),
                         name = cursor.getText(nameIndex),
                         type = cursor.getText(typeIndex),
-                        notNull = cursor.getInt(notnullIndex) == 1,
-                        isPk = cursor.getInt(pkIndex) == 1
+                        notNull = cursor.getBoolean(notnullIndex),
+                        isPK = cursor.getBoolean(pkIndex)
                     )
                 )
         }
     return result
 }
-
 
 fun SQLiteConnection.getCreateSql(tableName: String): String =
     this.prepare("SELECT sql FROM `sqlite_master` WHERE type=\"table\" AND tbl_name=?")
@@ -148,25 +154,3 @@ fun SQLiteConnection.getCreateSql(tableName: String): String =
             cursor.step()
             cursor.getText(0)
         }
-
-
-class Sequence(
-    var name: String,
-    var seq: Int
-)
-
-class SqlInfo(
-    var type: String,
-    var name: String,
-    var tableName: String,
-    var sql: String
-) {
-    override fun toString(): String = sql
-}
-
-class TableColumn(
-    val name: String,
-    val type: String,
-    val notNull: Boolean,
-    val isPk: Boolean
-)

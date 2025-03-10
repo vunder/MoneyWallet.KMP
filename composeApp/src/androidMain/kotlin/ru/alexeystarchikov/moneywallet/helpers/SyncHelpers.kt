@@ -15,7 +15,7 @@ fun DatabaseHelper.DbHelper.fillSyncSetup(setup: SyncSetup): SyncSetup =
     this.readableDatabase.let { db ->
         db.getTablesInfo()
             .map { it.tableName to db.tableColumns(it.tableName) }
-            .filter { pair -> pair.second.any { it.isPk && it.type == "TEXT" } && pair.second.any { it.name == "UserId" } }
+            .filter { pair -> pair.second.any { it.isPK && it.type == "TEXT" } && pair.second.any { it.name == "UserId" } }
             .forEach { pair ->
                 setup.tables.add(
                     SetupTable(

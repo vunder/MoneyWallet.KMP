@@ -56,7 +56,7 @@ object Migration11 {
 
     fun action(database: SQLiteConnection, tableName: String) {
         val primaryKey = database.tableColumns(tableName)
-            .firstOrNull { it.isPk }
+            .firstOrNull { it.isPK }
             ?.name
         var createSQLQuery = database.getCreateSql(tableName)
         createSQLQuery = createSQLQuery
