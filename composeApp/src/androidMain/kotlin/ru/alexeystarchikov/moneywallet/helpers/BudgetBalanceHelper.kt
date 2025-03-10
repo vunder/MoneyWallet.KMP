@@ -8,10 +8,8 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 object BudgetBalanceHelper {
     fun getBudgetBalance(budget: Budget, db: MoneyWalletDatabase, date: LocalDateTime): BigDecimal {
         val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)

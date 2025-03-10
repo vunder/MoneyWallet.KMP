@@ -13,21 +13,19 @@ import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
-import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.math.BigDecimal
+import kotlin.math.absoluteValue
 import kotlin.uuid.ExperimentalUuidApi
 
 @OptIn(ExperimentalUuidApi::class)
@@ -98,17 +96,10 @@ class TransactionsWatcherService(
         val currency =
             database.currencyDao.getForAccount(transaction.Account!!.id) ?: Currency.UNKNOWN
         if (!currency.isMain) {
-            val cursor = database.query(
-                SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "?"),
-                arrayOf(DateTypeConverter.toString(transaction.Date), currency.id.asString())
-            )
-            if (cursor.moveToNext()) {
-                val rate = cursor.getDouble(0)
-                if (rate != 0.0) {
-                    amount = amount!!.multiply(BigDecimal.valueOf(rate))
-                }
+            val rate = database.currencyRateDao.getActualRate(currency.id, transaction.Date)
+            if (rate.absoluteValue > 1e-6) {
+                amount = amount!!.multiply(BigDecimal.valueOf(rate))
             }
-            cursor.close()
         }
         dashboardStorage.updateIfNeeded { accessor ->
             val positiveAmount = amount!! > BigDecimal.ZERO
@@ -257,20 +248,13 @@ class TransactionsWatcherService(
             balance = BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
         }
         val currency = database.currencyDao[transaction.Account!!.currencyId]!!
-        var rate = BigDecimal.ONE
-        database.query(
-            SQLQueryHelper.getCurrencyRateStatementForCurrency("?", "'now'"),
-            arrayOf(currency.id.asString())
-        ).use { cursor ->
-            if (cursor.moveToNext()) {
-                rate = BigDecimal.valueOf(cursor.getDouble(0))
-            }
-        }
+        val rate = database.currencyRateDao.getActualRate(currency.id)
         if (!hasSplits) {
             balance =
-                if (negative) balance.subtract(transaction.Amount!!.multiply(rate)) else balance.add(
-                    transaction.Amount!!.multiply(rate)
-                )
+                if (negative)
+                    balance.subtract(transaction.Amount!!.multiply(rate))
+                else
+                    balance.add(transaction.Amount!!.multiply(rate))
         } else {
             for (split in transaction.Splits!!) {
                 if (split.category == null || !categories.contains(split.category)) {

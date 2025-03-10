@@ -71,8 +71,9 @@ fun DatabaseRestorePreferencesContent() {
                                                 }
                                         }
                                     }
-                                    restoreError =
-                                        !viewModel.restoreDatabase(localContext, "temp.sqlite")
+                                    viewModel.restoreDatabase(localContext, "temp.sqlite") {
+                                        restoreError = !it
+                                    }
                                 }
                             }
                         }

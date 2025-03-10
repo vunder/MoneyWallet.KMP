@@ -21,6 +21,8 @@ plugins {
     alias(libs.plugins.composeInvestigator) apply false
 
     alias(libs.plugins.sh.measure.android.gradle) apply false
+
+    alias(libs.plugins.room)
 }
 
 fun String.runCommand(workingDir: File = file("./")): String {
@@ -475,6 +477,10 @@ android {
             metricsDestination = layout.buildDirectory.dir("compose_compiler")
         }
     }
+    room {
+        schemaDirectory("$projectDir/schemas")
+        generateKotlin = true
+    }
 }
 
 //val googleImplementation by configurations
@@ -509,8 +515,8 @@ compose.desktop {
     }
 }
 
-ksp {
-    // ROOM arguments for migrations
-    arg("room.schemaLocation", "$projectDir/schemas")
-//    arg("room.incremental", "true")
-}
+//ksp {
+//    // ROOM arguments for migrations
+//    arg("room.schemaLocation", "$projectDir/schemas")
+////    arg("room.incremental", "true")
+//}

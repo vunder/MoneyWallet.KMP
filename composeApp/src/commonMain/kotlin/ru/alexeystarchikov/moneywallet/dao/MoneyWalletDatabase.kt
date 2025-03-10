@@ -62,6 +62,7 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
         get() = mDatabaseInternal.serviceDao
 
     fun recreate() {
+        // TODO: fix database recreation
 //        mDatabaseInternal =
 //            MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite")
     }

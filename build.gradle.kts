@@ -16,6 +16,8 @@ plugins {
     alias(libs.plugins.gradleVersions) apply false
     alias(libs.plugins.googlePublish) apply false
     alias(libs.plugins.huaweiPublish) apply false
+
+    alias(libs.plugins.room) apply false
 }
 
 private fun isNonStable(version: String): Boolean {

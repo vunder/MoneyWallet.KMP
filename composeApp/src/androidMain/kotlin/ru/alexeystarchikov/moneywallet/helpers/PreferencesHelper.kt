@@ -6,12 +6,12 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import org.xml.sax.InputSource
+import ru.alexeystarchikov.moneywallet.dao.IdReferenceDao
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -41,7 +41,7 @@ object PreferencesHelper {
     suspend fun restoreValues(
         storageProvider: CustomReportStorageProvider,
         options: List<Option>,
-        database: SupportSQLiteDatabase,
+        database: IdReferenceDao,
         preferencesToRestore: List<PreferenceBackupRestore>,
         dashboardStorage: DashboardTotalsStorage
     ) {
@@ -83,7 +83,7 @@ object PreferencesHelper {
         preferencesFactory: (String) -> DataStore<Preferences>,
         xmlString: String,
         options: List<Option>,
-        database: SupportSQLiteDatabase
+        database: IdReferenceDao
     ) {
         val factory = DocumentBuilderFactory.newInstance()
         val configs = ArrayList<Pair<ReportDescriptor, String>>()
@@ -163,7 +163,7 @@ object PreferencesHelper {
     private suspend fun processReportConfiguration(
         preferences: DataStore<Preferences>,
         preferencesXmlString: String,
-        database: SupportSQLiteDatabase
+        database: IdReferenceDao
     ) {
         var xmlString = preferencesXmlString
         // Checking wherever need to update report
@@ -177,37 +177,49 @@ object PreferencesHelper {
             if (guidIndex < 0 || guidIndex > endIndex) {
                 // No guid definitions for CurrencyID - updating report
                 xmlString = PreferenceMigration9.patchReportXmlList(
-                    database,
+                    getReferences = { p1, p2 ->
+                        database.getReferences(p1, p2.map { x -> x.toInt() })
+                            .mapNotNull { it.syncId }
+                    },
                     xmlString,
                     "Accounts",
                     "Account"
                 )
                 xmlString = PreferenceMigration9.patchReportXmlList(
-                    database,
+                    getReferences = { p1, p2 ->
+                        database.getReferences(p1, p2.map { x -> x.toInt() })
+                            .mapNotNull { it.syncId }
+                    },
                     xmlString,
                     "Categories",
                     "Category"
                 )
                 xmlString = PreferenceMigration9.patchReportXmlList(
-                    database,
+                    getReferences = { p1, p2 ->
+                        database.getReferences(p1, p2.map { x -> x.toInt() })
+                            .mapNotNull { it.syncId }
+                    },
                     xmlString,
                     "Projects",
                     "Project"
                 )
                 xmlString = PreferenceMigration9.patchReportXmlList(
-                    database,
+                    getReferences = { p1, p2 ->
+                        database.getReferences(p1, p2.map { x -> x.toInt() })
+                            .mapNotNull { it.syncId }
+                    },
                     xmlString,
                     "Receivers",
                     "Receiver"
                 )
                 xmlString = PreferenceMigration9.patchReportXmlId(
-                    database,
+                    getId = { p1, p2 -> database.get(p1, p2) },
                     xmlString,
                     "CurrencyID",
                     "Currency"
                 )
                 xmlString = PreferenceMigration9.patchReportXmlId(
-                    database,
+                    getId = { p1, p2 -> database.get(p1, p2) },
                     xmlString,
                     "AccountID",
                     "Account"
@@ -307,7 +319,7 @@ object PreferencesHelper {
         preferencesFactory: (String) -> DataStore<Preferences>,
         containers: String?,
         options: List<Option>,
-        database: SupportSQLiteDatabase
+        database: IdReferenceDao
     ) {
         for (containerName in containers!!.split(",".toRegex()).toTypedArray()) {
             if (containerName.startsWith("Report_") && containerName.endsWith("_Default")) {
@@ -748,7 +760,8 @@ object PreferencesHelper {
         //Standard reports
         val standardReports = reportEnumerator.getStandardReports()
         for (report in standardReports) {
-            val preferences = storageProvider.get("Report_${report.reportType.name}_Default").data.first()
+            val preferences =
+                storageProvider.get("Report_${report.reportType.name}_Default").data.first()
             if (preferences.asMap().isEmpty())
                 continue
             val reportType = getReportExternalClassName(report.reportType.name)

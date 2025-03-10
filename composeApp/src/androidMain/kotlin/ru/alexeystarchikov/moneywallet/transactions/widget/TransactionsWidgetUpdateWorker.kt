@@ -16,6 +16,7 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -38,7 +39,7 @@ class TransactionsWidgetUpdateWorker(
         val transactions = database.transactionDao.getTransactionsDetailsList(
             database.transactionDao.createTransactionsDetailsQuery(
                 "SELECT TransactionID FROM `Transaction` ORDER BY Date DESC LIMIT 30",
-                emptyList()
+                SqlParameters()
             )
         ).first()
 

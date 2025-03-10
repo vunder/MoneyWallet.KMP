@@ -11,6 +11,8 @@ import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
@@ -32,7 +34,7 @@ object DatabaseHelper {
     }
 
     @JvmStatic
-    fun checkDatabase(context: Context, databaseName: String): Error {
+    suspend fun checkDatabase(context: Context, databaseName: String): Error {
         val inputFile = context.getDatabasePath(databaseName)
         inputFile.inputStream().use { stream ->
             val header = ByteArray(15)
@@ -71,8 +73,12 @@ object DatabaseHelper {
         if (version == 0) {
             // Trying to detect database version
             try {
-                val db = MoneyWalletDatabase.createInstance(context, databaseName)
-                version = db.openHelper.readableDatabase.version
+                val db = MoneyWalletDatabase(
+                    MoneyWalletDatabaseInternal.createInstance(
+                        getMoneyWalletDatabaseInternalBuilder(context, databaseName)
+                    )
+                )
+                version = db.serviceDao.getUserVersion()
                 db.close()
             } catch (exception: Exception) {
                 CrashesHelper.logError(
@@ -115,11 +121,15 @@ object DatabaseHelper {
         if (error.hasNoError()) {
             try {
                 error = Error.DatabaseCreate
-                val db = MoneyWalletDatabase.createInstance(context, databaseName)
-                error = Error.DatabaseHelper
-                val d = db.openHelper.writableDatabase
+                val db = MoneyWalletDatabase(
+                    MoneyWalletDatabaseInternal.createInstance(
+                        getMoneyWalletDatabaseInternalBuilder(context, databaseName)
+                    )
+                )
+//                error = Error.DatabaseHelper
+//                val d = db.openHelper.writableDatabase
                 error = Error.DatabaseQuery
-                d.query("SELECT * FROM Account").use { it.moveToNext() }
+                db.accountDao.all().forEach { _ -> }
                 db.close()
                 error = Error.NoError
             } catch (exception: Exception) {
@@ -174,7 +184,7 @@ object DatabaseHelper {
         )
         if (performVacuum) {
             Log.d("db helper", "prepare: vacuum")
-            database.openHelper.writableDatabase.execSQL("VACUUM;")
+            database.serviceDao.vacuum()
         }
 
         Log.d("db helper", "prepare: file copy start")

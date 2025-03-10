@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
 import kotlin.uuid.ExperimentalUuidApi
@@ -89,28 +90,28 @@ object ShortcutsHelper {
 
             intent.removeExtra(ACCOUNT)
             database.idReferenceDao.get("Account", id)?.let { uuid ->
-                intent.putUUID(ACCOUNT, uuid)
+                intent.putUUID(ACCOUNT, uuid.toUUID())
             }
         }
         if (intent.hasExtra(RECEIVER)) {
             val id = intent.getIntExtra(RECEIVER, 0)
             intent.removeExtra(RECEIVER)
             database.idReferenceDao.get("Receiver", id)?.let { uuid ->
-                intent.putUUID(RECEIVER, uuid)
+                intent.putUUID(RECEIVER, uuid.toUUID())
             }
         }
         if (intent.hasExtra(CATEGORY)) {
             val id = intent.getIntExtra(CATEGORY, 0)
             intent.removeExtra(CATEGORY)
             database.idReferenceDao.get("Category", id)?.let { uuid ->
-                intent.putUUID(CATEGORY, uuid)
+                intent.putUUID(CATEGORY, uuid.toUUID())
             }
         }
         if (intent.hasExtra(PROJECT)) {
             val id = intent.getIntExtra(PROJECT, 0)
             intent.removeExtra(PROJECT)
             database.idReferenceDao.get("Project", id)?.let { uuid ->
-                intent.putUUID(PROJECT, uuid)
+                intent.putUUID(PROJECT, uuid.toUUID())
             }
         }
     }

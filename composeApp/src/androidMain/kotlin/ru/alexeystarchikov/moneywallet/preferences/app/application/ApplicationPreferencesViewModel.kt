@@ -75,11 +75,11 @@ class ApplicationPreferencesViewModel(
 
     fun resetDashboard() = CoroutineScope(Dispatchers.IO).launch {
         dashboardStorage.reset()
-        database.openHelper.writableDatabase.execSQL("UPDATE Budget SET Balance=null, BalanceLastUpdate = null")
+        database.budgetDao.resetBudgetsBalance()
     }
 
-    fun resetAccountsBalance() {
-        database.openHelper.writableDatabase.execSQL("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID)")
+    fun resetAccountsBalance() = CoroutineScope(Dispatchers.IO).launch {
+        database.accountDao.updateAccountsBalance()
         GlobalBus.post(DataChangeNotification("Account", Account()))
     }
 }

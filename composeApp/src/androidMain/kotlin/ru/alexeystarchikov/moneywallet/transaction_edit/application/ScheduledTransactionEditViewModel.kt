@@ -184,7 +184,7 @@ class ScheduledTransactionEditViewModel(
 
     fun setGenerateNumber(value: Boolean) = savedStateHandle.set("schedule-generate-number", value)
 
-    override fun save(): Boolean {
+    override suspend fun save(): Boolean {
         val sourceId = if (!_duplicate.value)
             (_id.value as? Id.ScheduledTransactionId)?.value ?: emptyGuid()
         else

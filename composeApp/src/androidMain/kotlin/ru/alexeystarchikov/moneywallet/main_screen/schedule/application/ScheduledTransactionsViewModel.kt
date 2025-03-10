@@ -2,7 +2,9 @@ package ru.alexeystarchikov.moneywallet.main_screen.schedule.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -47,10 +49,9 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotific
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.util.Calendar
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class ScheduledTransactionsViewModel(
     private val database: MoneyWalletDatabase,
     confirmationsPreferenceAccessor: ConfirmationsPreferenceAccessor,
@@ -186,7 +187,7 @@ class ScheduledTransactionsViewModel(
         }
     }
 
-    fun skip(scheduleId: Uuid) {
+    fun skip(scheduleId: Uuid) = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
         database.runInTransaction {
             database.scheduledTransactionDao[scheduleId]?.let {
                 skip(it, database.scheduledTransactionDao.getOther(scheduleId))
@@ -194,8 +195,8 @@ class ScheduledTransactionsViewModel(
         }
     }
 
-    fun skip(transaction: ScheduledTransaction, otherTransaction: ScheduledTransaction?) {
-        viewModelScope.launch {
+    fun skip(transaction: ScheduledTransaction, otherTransaction: ScheduledTransaction?) =
+        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
             //Skipping item
             val scheduledSplits = database.scheduledTransactionDao.getSplits(transaction.id)
             val scheduledTags = database.tagDao.getScheduledTags(transaction.id)
@@ -226,17 +227,17 @@ class ScheduledTransactionsViewModel(
                 )
             )
         }
-    }
 
-    fun postpone(id: Uuid, date: LocalDateTime) {
-        database.runInTransaction {
-            database.scheduledTransactionDao[id]?.let {
-                postpone(it, database.scheduledTransactionDao.getOther(id), date)
+    fun postpone(id: Uuid, date: LocalDateTime) =
+        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+            database.runInTransaction {
+                database.scheduledTransactionDao[id]?.let {
+                    postpone(it, database.scheduledTransactionDao.getOther(id), date)
+                }
             }
         }
-    }
 
-    fun postpone(
+    private fun postpone(
         transaction: ScheduledTransaction,
         otherTransaction: ScheduledTransaction?,
         date: LocalDateTime

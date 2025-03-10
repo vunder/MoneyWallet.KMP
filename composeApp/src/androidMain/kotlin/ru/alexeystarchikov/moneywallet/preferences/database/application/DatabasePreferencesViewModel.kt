@@ -122,16 +122,15 @@ class DatabasePreferencesViewModel(
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
-    fun restoreDatabase(context: Context, path: String): Boolean {
-        val error = DatabaseHelper.checkDatabase(context, path)
-        if (error == DatabaseHelper.Error.NoError) {
-            viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+    fun restoreDatabase(context: Context, path: String, onResult: (Boolean) -> Unit) =
+        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+            val error = DatabaseHelper.checkDatabase(context, path)
+            if (error == DatabaseHelper.Error.NoError) {
                 doDatabaseRestore(context, path)
             }
+            dbRestoreError.update { error }
+            onResult(error == DatabaseHelper.Error.NoError)
         }
-        dbRestoreError.update { error }
-        return error == DatabaseHelper.Error.NoError
-    }
 
     private suspend fun doDatabaseRestore(context: Context, path: String) {
         syncPreferenceAccessor.setAutoSyncEnabled(false)
@@ -170,7 +169,7 @@ class DatabasePreferencesViewModel(
     fun launchSavedBackupUpload(context: Context, filename: String) =
         BackupWorker.launchOnce(context, filename, authenticator.authHeader)
 
-    fun shrinkDatabase() = database.openHelper.writableDatabase.execSQL("VACUUM;")
+    suspend fun shrinkDatabase() = database.serviceDao.vacuum()
 
     fun setResetSettings(value: String?) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setResetDatabaseSettings(value)

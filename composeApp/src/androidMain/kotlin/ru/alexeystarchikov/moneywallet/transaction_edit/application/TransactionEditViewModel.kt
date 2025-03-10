@@ -237,7 +237,7 @@ open class TransactionEditViewModel(
     /**
      * Save transaction
      */
-    open fun save(): Boolean {
+    open suspend fun save(): Boolean {
         val id = (_id.value as? Id.TransactionId)?.value ?: emptyGuid()
 
         database.runInTransaction {
@@ -343,7 +343,7 @@ open class TransactionEditViewModel(
         return changed
     }
 
-    fun confirmTransfer(destAmount: BigDecimal): Boolean {
+    suspend fun confirmTransfer(destAmount: BigDecimal): Boolean {
         savedStateHandle["other-amount"] = destAmount
         return save()
     }

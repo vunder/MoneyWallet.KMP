@@ -25,6 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -84,7 +85,7 @@ fun DatabaseOtherPreferencesContent() {
                 fileSize = LocalContext.current.getDatabasePath("moneywallet.sqlite").length(),
                 enabled = !showShrinkProgress,
                 onClick = {
-                    CoroutineScope(Dispatchers.IO).launch {
+                    CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
                         showShrinkProgress = true
                         oldLength = localContext.getDatabasePath("moneywallet.sqlite").length()
                         viewModel.shrinkDatabase()
