@@ -125,9 +125,6 @@ kotlin {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
 
-            // Classic Android project dependencies
-            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
-
             //AndroidX
             implementation(libs.core.ktx)
             implementation(libs.exifinterface)
@@ -260,10 +257,9 @@ kotlin {
             // Yandex Auth
             implementation(libs.yandex.authsdk)
 
-            //Third-party
+            // Third-party
             implementation(libs.accompanist.permissions)
             implementation(libs.mpandroidchart)
-            implementation(libs.kotlin.csv.jvm)
             implementation(libs.compose.calendar)
             implementation(libs.compose.timelineview)
             // Compose reorder
@@ -309,6 +305,12 @@ kotlin {
             implementation(libs.jetbrains.serialization.json)
             implementation(libs.jetbrains.serialization.core.jvm)
             implementation(libs.kotlinx.datetime)
+
+            // Third-party
+            implementation(libs.kotlin.csv.jvm)
+
+            // Classic Android project dependencies
+            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
         }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
