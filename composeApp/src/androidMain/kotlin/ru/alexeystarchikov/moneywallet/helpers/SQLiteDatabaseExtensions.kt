@@ -184,24 +184,24 @@ fun SupportSQLiteDatabase.getCreateSql(tableName: String): String =
             cursor.getString(0)
         }
 
-
-class Sequence(
-    var name: String,
-    var seq: Int
-)
-
-class SqlInfo(
-    var type: String,
-    var name: String,
-    var tableName: String,
-    var sql: String
-) {
-    override fun toString(): String = sql
-}
-
-class TableColumn(
-    val name: String,
-    val type: String,
-    val notNull: Boolean,
-    val isPk: Boolean
-)
+//
+//class Sequence(
+//    var name: String,
+//    var seq: Int
+//)
+//
+//class SqlInfo(
+//    var type: String,
+//    var name: String,
+//    var tableName: String,
+//    var sql: String
+//) {
+//    override fun toString(): String = sql
+//}
+//
+//class TableColumn(
+//    val name: String,
+//    val type: String,
+//    val notNull: Boolean,
+//    val isPk: Boolean
+//)

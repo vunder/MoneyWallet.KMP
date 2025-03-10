@@ -1,12 +1,8 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import androidx.sqlite.db.SupportSQLiteDatabase
-import kotlin.uuid.ExperimentalUuidApi
-
-@OptIn(ExperimentalUuidApi::class)
 object PreferenceMigration9 {
     fun patchReportXmlList(
-        database: SupportSQLiteDatabase,
+        getReferences: (String, List<String>) -> List<String>,
         value: String,
         keyName: String,
         tableName: String
@@ -40,17 +36,7 @@ object PreferenceMigration9 {
             val items = itemsString.split("&lt;/int&gt;")
                 .map { it.trim() }
                 .filter { it.isNotBlank() }
-            val with = items.joinToString(", ")
-            val sql =
-                "SELECT SyncId, Id FROM IdReference WHERE TableName='$tableName' AND Id IN ($with)"
-            val uuids = database.query(sql).use { cursor ->
-                val table = hashMapOf<Int, String>()
-                while (cursor.moveToNext())
-                    table[cursor.getInt(1)] = cursor.getString(0)
-                items
-                    .mapNotNull { it.toIntOrNull() }
-                    .mapNotNull { table[it] }
-            }
+            val uuids = getReferences(tableName, items.map { it })
             val newValue = uuids.joinToString("\n") { "  &lt;guid&gt;$it&lt;/guid&gt;" } + "\n"
             result = result.substring(0, t1) +
                     newValue +
@@ -72,7 +58,7 @@ object PreferenceMigration9 {
     }
 
     fun patchReportXmlId(
-        database: SupportSQLiteDatabase,
+        getId: (String, Int) -> String?,
         value: String,
         keyName: String,
         tableName: String
@@ -88,7 +74,7 @@ object PreferenceMigration9 {
             if (t1 < 0 || t2 >= endIndex)
                 return result
             val id = result.substring(t1 + 11, t2 - 12)
-            val uuid = getSyncId(database, tableName, id)
+            val uuid = getId(tableName, id.toInt())
             result = result.substring(0, t1) +
                     "&lt;guid&gt;$uuid&lt;/guid&gt;" +
                     result.substring(t2)
@@ -105,17 +91,4 @@ object PreferenceMigration9 {
         }
         return result
     }
-
-    private fun getSyncId(database: SupportSQLiteDatabase, table: String, id: String): String? =
-        database.query(
-            "SELECT SyncId FROM IdReference WHERE TableName=? AND Id=?",
-            arrayOf(table, id)
-        )
-            .use {
-                if (it.moveToNext())
-                    it.getUUID(0)?.asString()
-                else
-                    null
-            }
-
 }
