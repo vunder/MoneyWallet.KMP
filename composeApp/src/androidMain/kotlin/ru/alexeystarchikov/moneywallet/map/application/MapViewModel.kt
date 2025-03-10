@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalCoroutinesApi::class)
-
 package ru.alexeystarchikov.moneywallet.map.application
 
 import android.util.Log
@@ -7,7 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.room.RoomRawQuery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -37,9 +35,8 @@ import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 @Stable
 class MapViewModel(
     private val database: MoneyWalletDatabase,
@@ -107,10 +104,12 @@ class MapViewModel(
         return combine(
             database.transactionDao
                 .getList(
-                    SimpleSQLiteQuery(
-                        query,
-                        arrayOf(bottomRightLat, topLeftLat, bottomRightLon, topLeftLon),
-                    )
+                    RoomRawQuery(query) {
+                        it.bindDouble(1, bottomRightLat)
+                        it.bindDouble(2, topLeftLat)
+                        it.bindDouble(3, bottomRightLon)
+                        it.bindDouble(4, topLeftLon)
+                    }
                 ),
             database.accountRepo.all,
             database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },

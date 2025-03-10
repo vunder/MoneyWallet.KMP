@@ -343,10 +343,11 @@ open class TransactionEditViewModel(
         return changed
     }
 
-    suspend fun confirmTransfer(destAmount: BigDecimal): Boolean {
-        savedStateHandle["other-amount"] = destAmount
-        return save()
-    }
+    fun confirmTransfer(destAmount: BigDecimal, onSave: (changed: Boolean) -> Unit) =
+        viewModelScope.launch(Dispatchers.IO) {
+            savedStateHandle["other-amount"] = destAmount
+            onSave(save())
+        }
 
     private fun saveTransaction(id: Uuid): Uuid {
         //updating balance

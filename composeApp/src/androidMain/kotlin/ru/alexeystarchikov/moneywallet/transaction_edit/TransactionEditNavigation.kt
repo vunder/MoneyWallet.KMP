@@ -431,7 +431,9 @@ fun NavGraphBuilder.transactionEditNavigation(
         val accountListViewModel =
             koinViewModel<AccountListViewModel>(viewModelStoreOwner = backStackEntry)
         val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
-        val topFrequentCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
+        val topFrequentCategories by categoriesViewModel.topFrequentCategories.collectAsState(
+            initial = persistentListOf()
+        )
         val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
         val selectedCategoryId = backStackEntry.arguments?.getString("category")?.toUUID()
         val selectedAccountId = backStackEntry.arguments?.getString("account")?.toUUID()
@@ -523,7 +525,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
         val extendedProjects = remember(projects) { (listOf(null) + projects).toImmutableList() }
 
-        EditProjectDialog("", "", null, extendedProjects,
+        EditProjectDialog(
+            "", "", null, extendedProjects,
             onConfirm = { name, description, parent ->
                 val project = projectsViewModel.add(name, description, parent)
                 entry.savedStateHandle["project"] = project.id
@@ -579,7 +582,8 @@ fun NavGraphBuilder.transactionEditNavigation(
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
         }
 
-        EditReceiverDialog("", "",
+        EditReceiverDialog(
+            "", "",
             onConfirm = { name, description ->
                 val receiver = receiversViewModel.add(name, description)
                 entry.savedStateHandle["receiver"] = receiver.id
@@ -782,7 +786,9 @@ fun NavGraphBuilder.transactionEditNavigation(
             koinViewModel<SplitEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
         val categoriesViewModel = koinViewModel<CategorySelectViewModel>()
-        val topFrequentCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
+        val topFrequentCategories by categoriesViewModel.topFrequentCategories.collectAsState(
+            initial = persistentListOf()
+        )
         val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
         val lastUsedCategoryId by categoriesViewModel.lastUsedCategoryId.collectAsState(null)
         val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
@@ -970,14 +976,14 @@ fun NavGraphBuilder.transactionEditNavigation(
             destAmount = destAmountText,
             onDestAmountChange = viewModel::updateAmount,
             onConfirm = {
-                val hadChanges =
-                    transactionEditViewModel.confirmTransfer(viewModel.destAmount().value)
-                val stack = navController.currentBackStack.value
-                if (stack.size > 1)
-                    stack[stack.size - 2].savedStateHandle["changed"] = hadChanges
-                // Popping current and transaction edit
-                navController.popBackStack()
-                navController.popBackStack()
+                transactionEditViewModel.confirmTransfer(viewModel.destAmount().value) { hadChanges ->
+                    val stack = navController.currentBackStack.value
+                    if (stack.size > 1)
+                        stack[stack.size - 2].savedStateHandle["changed"] = hadChanges
+                    // Popping current and transaction edit
+                    navController.popBackStack()
+                    navController.popBackStack()
+                }
             },
             onDismiss = { navController.navigateUp() }
         )

@@ -87,8 +87,8 @@ class BackupWorker(
     }
 
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
-        if (database.openHelper.readableDatabase.inTransaction())
-            return Result.retry()
+//        if (database.openHelper.readableDatabase.inTransaction())
+//            return Result.retry()
 
         setProgress(resultData)
         //Creating notification
