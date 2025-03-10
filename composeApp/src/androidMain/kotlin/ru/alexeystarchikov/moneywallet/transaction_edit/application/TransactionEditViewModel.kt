@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import android.util.Log
-import androidx.core.database.getStringOrNull
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -34,10 +33,8 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.ifNullOrEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -71,7 +68,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import java.math.BigDecimal
-import kotlin.math.min
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -180,7 +176,7 @@ open class TransactionEditViewModel(
         changed()
     }
 
-    override fun readTransactionData(id: Uuid) {
+    override suspend fun readTransactionData(id: Uuid) {
         super.readTransactionData(id)
 
         //Images
@@ -562,40 +558,15 @@ open class TransactionEditViewModel(
         }
     }
 
-    private fun readImages(transactionId: Uuid): List<TransactionImageData> {
-        val images = ArrayList<TransactionImageData>()
-        val cursor = database.query(
-            "SELECT TransactionImageID, length(Image), Note FROM TransactionImage WHERE ParentTransactionTransactionID=?",
-            arrayOf(transactionId.asString())
-        )
-        while (cursor.moveToNext()) {
-            val id = cursor.getUUID(0)!!
-            val image = TransactionImageData.Image(
-                id = id,
-                data = readImage(id, cursor.getInt(1)),
-                note = cursor.getStringOrNull(2) ?: ""
+    private suspend fun readImages(transactionId: Uuid): List<TransactionImageData> {
+        val data = database.transactionDao.getImages(transactionId)
+        return data.map {
+            TransactionImageData.Image(
+                id = it.id,
+                data = it.image!!,
+                note = it.note ?: ""
             )
-            images.add(image)
         }
-        return images
-    }
-
-    private fun readImage(imageId: Uuid, size: Int): ByteArray {
-        //Reading with 1Mb buffer
-        val image = ByteArray(size)
-        var start = 0
-        while (start < size) {
-            val length = min(1024 * 1024, size - start)
-            val cursor = database.query(
-                "SELECT substr(Image,?,?) FROM TransactionImage WHERE TransactionImageID=?",
-                arrayOf(start + 1, length, imageId.asString())
-            )
-            cursor.moveToNext()
-            val blob = cursor.getBlob(0)
-            System.arraycopy(blob, 0, image, start, blob.size)
-            start += length
-        }
-        return image
     }
 
     fun setFieldsOrder(value: List<String>) = viewModelScope.launch(Dispatchers.IO) {

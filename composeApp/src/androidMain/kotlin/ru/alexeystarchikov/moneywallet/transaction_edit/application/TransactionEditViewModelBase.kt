@@ -437,7 +437,7 @@ abstract class TransactionEditViewModelBase(
         }
     }
 
-    protected open fun readTransactionData(id: Uuid) {}
+    protected open suspend fun readTransactionData(id: Uuid) {}
 
     var projectId: Uuid?
         get() = savedStateHandle.get<Uuid>("project")

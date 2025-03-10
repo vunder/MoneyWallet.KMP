@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.room.RoomRawQuery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -201,132 +201,157 @@ class DatabasePreferencesViewModel(
                     )
                 }
 
-                val db = database.openHelper.writableDatabase
-                db.beginTransaction()
-                if (helper.budgetsData) {
-                    clearTable(db, "BudgetCategory")
-                    clearTable(db, "BudgetAccount")
-                    clearTable(db, "BudgetProject")
-                    clearTable(db, "BudgetReceiver")
-                    clearTable(db, "BudgetTag")
-                    clearTable(db, "Budget")
-                    appPreferenceAccessor.setBudgetsOrder(emptyList())
-                }
-                if (helper.categoriesData || helper.projectsData || helper.receiversData) {
-                    if (!helper.transactionsData) {
-                        val sb = StringBuilder()
-                        if (helper.categoriesData) {
-                            sb.append("CategoryCategoryID=NULL")
-                        }
-                        if (helper.projectsData) {
-                            if (sb.isNotEmpty()) {
-                                sb.append(", ")
+                database.runInTransaction {
+                    if (helper.budgetsData) {
+                        clearTable("BudgetCategory")
+                        clearTable("BudgetAccount")
+                        clearTable("BudgetProject")
+                        clearTable("BudgetReceiver")
+                        clearTable("BudgetTag")
+                        clearTable("Budget")
+                        appPreferenceAccessor.setBudgetsOrder(emptyList())
+                    }
+                    if (helper.categoriesData || helper.projectsData || helper.receiversData) {
+                        if (!helper.transactionsData) {
+                            val sb = StringBuilder()
+                            if (helper.categoriesData) {
+                                sb.append("CategoryCategoryID=NULL")
                             }
-                            sb.append("ProjectProjectID=NULL")
-                        }
-                        if (sb.isNotEmpty()) {
-                            db.execSQL(String.format("Update Split SET %s", sb.toString()))
-                        }
-                        if (helper.receiversData) {
-                            if (sb.isNotEmpty()) {
-                                sb.append(", ")
+                            if (helper.projectsData) {
+                                if (sb.isNotEmpty()) {
+                                    sb.append(", ")
+                                }
+                                sb.append("ProjectProjectID=NULL")
                             }
-                            sb.append("ReceiverReceiverID=NULL")
+                            if (sb.isNotEmpty()) {
+                                database.serviceDao.exec(
+                                    RoomRawQuery(
+                                        String.format(
+                                            "Update Split SET %s",
+                                            sb.toString()
+                                        )
+                                    )
+                                )
+                            }
+                            if (helper.receiversData) {
+                                if (sb.isNotEmpty()) {
+                                    sb.append(", ")
+                                }
+                                sb.append("ReceiverReceiverID=NULL")
+                            }
+                            database.serviceDao.exec(
+                                RoomRawQuery(
+                                    String.format(
+                                        "Update `Transaction` SET %s",
+                                        sb.toString()
+                                    )
+                                )
+                            )
                         }
-                        db.execSQL(String.format("Update `Transaction` SET %s", sb.toString()))
+                        if (helper.scheduleData) {
+                            val sb = StringBuilder()
+                            if (helper.categoriesData) {
+                                sb.append("CategoryCategoryID=NULL")
+                            }
+                            if (helper.projectsData) {
+                                if (sb.isNotEmpty()) {
+                                    sb.append(", ")
+                                }
+                                sb.append("ProjectProjectID=NULL")
+                            }
+                            if (sb.isNotEmpty()) {
+                                database.serviceDao.exec(
+                                    RoomRawQuery(
+                                        String.format(
+                                            "Update ScheduledSplit SET %s",
+                                            sb.toString()
+                                        )
+                                    )
+                                )
+                            }
+                            if (helper.receiversData) {
+                                if (sb.isNotEmpty()) {
+                                    sb.append(", ")
+                                }
+                                sb.append("ReceiverReceiverID=NULL")
+                            }
+                            database.serviceDao.exec(
+                                RoomRawQuery(
+                                    String.format(
+                                        "Update ScheduledTransaction SET %s",
+                                        sb.toString()
+                                    )
+                                )
+                            )
+                        }
+                    }
+                    if (helper.receiversData) {
+                        clearTable("Receiver")
+                    }
+                    if (helper.categoriesData) {
+                        database.serviceDao.exec(RoomRawQuery("UPDATE Category SET ParentCategoryCategoryID=NULL"))
+                        clearTable("Category")
+                    }
+                    if (helper.projectsData) {
+                        database.serviceDao.exec(RoomRawQuery("UPDATE Project SET ParentProjectProjectID=NULL"))
+                        clearTable("Project")
+                    }
+                    if (helper.transactionsData) {
+                        clearTable("TransactionImage")
+                        clearTable("TransactionLocation")
+                        clearTable("Split")
+                        database.serviceDao.exec(RoomRawQuery("UPDATE `Transaction` SET OtherTransactionTransactionID=NULL"))
+                        clearTable("Transaction")
+                    } else {
+                        if (helper.imagesData) {
+                            clearTable("TransactionImage")
+                        }
                     }
                     if (helper.scheduleData) {
-                        val sb = StringBuilder()
-                        if (helper.categoriesData) {
-                            sb.append("CategoryCategoryID=NULL")
-                        }
-                        if (helper.projectsData) {
-                            if (sb.isNotEmpty()) {
-                                sb.append(", ")
-                            }
-                            sb.append("ProjectProjectID=NULL")
-                        }
-                        if (sb.isNotEmpty()) {
-                            db.execSQL(String.format("Update ScheduledSplit SET %s", sb.toString()))
-                        }
-                        if (helper.receiversData) {
-                            if (sb.isNotEmpty()) {
-                                sb.append(", ")
-                            }
-                            sb.append("ReceiverReceiverID=NULL")
-                        }
-                        db.execSQL(
-                            String.format(
-                                "Update ScheduledTransaction SET %s",
-                                sb.toString()
-                            )
-                        )
+                        clearTable("HistoryScheduledSplit")
+                        clearTable("HistoryScheduledTransaction")
+                        clearTable("ScheduledSplit")
+                        clearTable("ScheduledTransaction")
                     }
-                }
-                if (helper.receiversData) {
-                    clearTable(db, "Receiver")
-                }
-                if (helper.categoriesData) {
-                    db.execSQL("UPDATE Category SET ParentCategoryCategoryID=NULL")
-                    clearTable(db, "Category")
-                }
-                if (helper.projectsData) {
-                    db.execSQL("UPDATE Project SET ParentProjectProjectID=NULL")
-                    clearTable(db, "Project")
-                }
-                if (helper.transactionsData) {
-                    clearTable(db, "TransactionImage")
-                    clearTable(db, "TransactionLocation")
-                    clearTable(db, "Split")
-                    db.execSQL("UPDATE `Transaction` SET OtherTransactionTransactionID=NULL")
-                    clearTable(db, "Transaction")
-                } else {
-                    if (helper.imagesData) {
-                        clearTable(db, "TransactionImage")
+                    if (helper.groupsData) {
+                        clearTable("AccountGroupPair")
+                        clearTable("AccountsGroup")
                     }
+                    if (helper.accountsData) {
+                        clearTable("Account")
+                        appPreferenceAccessor.setAccountsOrder(emptyList())
+                    }
+                    if (helper.currenciesData) {
+                        clearTable("CurrencyRate")
+                        clearTable("Currency")
+                    }
+                    if (helper.transactionsData && !helper.accountsData) {
+                        database.serviceDao.exec(RoomRawQuery("UPDATE Account SET Balance=NULL;"))
+                    }
+                    if (helper.transactionsData || helper.budgetsData) {
+                        database.serviceDao.exec(RoomRawQuery("UPDATE Budget SET Balance=NULL,BalanceLastUpdate=NULL;"))
+                    }
+                    database.serviceDao.vacuum()
                 }
-                if (helper.scheduleData) {
-                    clearTable(db, "HistoryScheduledSplit")
-                    clearTable(db, "HistoryScheduledTransaction")
-                    clearTable(db, "ScheduledSplit")
-                    clearTable(db, "ScheduledTransaction")
-                }
-                if (helper.groupsData) {
-                    clearTable(db, "AccountGroupPair")
-                    clearTable(db, "AccountsGroup")
-                }
-                if (helper.accountsData) {
-                    clearTable(db, "Account")
-                    appPreferenceAccessor.setAccountsOrder(emptyList())
-                }
-                if (helper.currenciesData) {
-                    clearTable(db, "CurrencyRate")
-                    clearTable(db, "Currency")
-                }
-                if (helper.transactionsData && !helper.accountsData) {
-                    db.execSQL("UPDATE Account SET Balance=NULL;")
-                }
-                if (helper.transactionsData || helper.budgetsData) {
-                    db.execSQL("UPDATE Budget SET Balance=NULL,BalanceLastUpdate=NULL;")
-                }
-                db.endTransaction()
-                db.execSQL("VACUUM;")
             }
             appPreferenceAccessor.readyToRestore()
             AppHelper.triggerRebirth(context, MainActivity::class.java)
         }
 
-    private fun clearTable(db: SupportSQLiteDatabase, tableName: String) {
-        db.execSQL(String.format("DELETE FROM `%s`", tableName))
-        db.query("SELECT * FROM sqlite_sequence WHERE name=?", arrayOf<Any>(tableName))
-            .use { cursor ->
-                if (cursor.moveToNext()) db.execSQL(
-                    "UPDATE sqlite_sequence SET seq=0 WHERE name=?",
-                    arrayOf<Any>(tableName)
-                ) else db.execSQL(
-                    "INSERT INTO sqlite_sequence (name, seq) VALUES (?, 0)",
-                    arrayOf<Any>(tableName)
-                )
-            }
+    private suspend fun clearTable(tableName: String) {
+        database.serviceDao.exec(RoomRawQuery(String.format("DELETE FROM `%s`", tableName)))
+        database.serviceDao.getSequence(tableName)?.let {
+            database.serviceDao.exec(RoomRawQuery("UPDATE sqlite_sequence SET seq=0 WHERE name=?") {
+                it.bindText(1, tableName)
+            })
+        } ?: run {
+            database.serviceDao.exec(
+                RoomRawQuery(
+                    "INSERT INTO sqlite_sequence (name, seq) VALUES (?, 0)"
+                ) {
+                    it.bindText(1, tableName)
+                }
+            )
+        }
     }
 }

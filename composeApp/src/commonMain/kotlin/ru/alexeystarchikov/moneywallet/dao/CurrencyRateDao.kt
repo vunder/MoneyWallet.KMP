@@ -67,6 +67,9 @@ abstract class CurrencyRateDao {
         })
     }
 
+    @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
+    abstract suspend fun rates(currencyId: Uuid): List<CurrencyRate>
+
     @RawQuery
     internal abstract fun exec(query: RoomRawQuery): Double
 }

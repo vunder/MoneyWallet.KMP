@@ -11,7 +11,7 @@ import android.content.pm.PackageManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.room.RoomRawQuery
 import androidx.work.BackoffPolicy
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -37,13 +37,11 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
@@ -57,7 +55,6 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
-import kotlin.math.abs
 import kotlin.random.Random
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -97,44 +94,37 @@ class DatabaseMaintenanceWorker(
     override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
         //Creating notification
         createNotificationChannel()
-        val helper = moneyWalletDatabase.openHelper.writableDatabase
-        var hasError: Boolean
+        var hasError = false
         try {
-            integrityCheck(helper, wdb, work)
+            integrityCheck(wdb, work)
         } catch (e: Throwable) {
             if (e !is CancellationException)
                 CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
             hasError = true
             finishWithError(wdb, work, "db-maintenance.integrity", e)
         }
-        helper.beginTransaction()
-        try {
-            checkCategoriesFullName(helper)
-            checkProjectsFullName(helper)
-            hasError = checkAccount(moneyWalletDatabase) > 0
-            hasError = checkSplitsSum(helper) > 0 || hasError
-            hasError = checkTransfers(moneyWalletDatabase) > 0 || hasError
-            hasError = checkTransactionAccount(moneyWalletDatabase) > 0 || hasError
-            hasError = checkScheduledTransactionAccount(moneyWalletDatabase) > 0 || hasError
-            checkBudgetCategoriesDuplicates(helper)
-            checkIdUpperCase(helper)
-            checkEmptyCurrencyRateDate(helper)
-            checkMainCurrencyRate(helper)
-            hasError = checkTransactionLocationDuplications(helper) > 0 || hasError
-            if (helper.inTransaction())
-                helper.setTransactionSuccessful()
-        } catch (e: Throwable) {
-            if (e !is CancellationException)
-                CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
-            hasError = true
-            finishWithError(wdb, work, "db-maintenance", e)
-        } finally {
-            if (helper.inTransaction())
-                helper.endTransaction()
+        moneyWalletDatabase.runInTransaction {
+            try {
+                checkCategoriesFullName()
+                checkProjectsFullName()
+                hasError = checkAccount() > 0
+                hasError = checkSplitsSum() > 0 || hasError
+                hasError = checkTransfers() > 0 || hasError
+                hasError = checkTransactionAccount() > 0 || hasError
+                hasError = checkScheduledTransactionAccount() > 0 || hasError
+                checkBudgetCategoriesDuplicates()
+                checkIdUpperCase()
+                checkEmptyCurrencyRateDate()
+                checkMainCurrencyRate()
+                hasError = checkTransactionLocationDuplications() > 0 || hasError
+            } catch (e: Throwable) {
+                if (e !is CancellationException)
+                    CrashesHelper.logError(e, "DatabaseMaintenanceWorker")
+                hasError = true
+                finishWithError(wdb, work, "db-maintenance", e)
+            }
         }
         if (!hasError) {
-            if (!helper.inTransaction())
-                helper.execSQL("VACUUM;")
             finishWithSuccess(wdb, work, "db-maintenance", "DB is OK")
             if (inputData.getBoolean(IS_MANUAL_LAUNCH, false)
                 && !inputData.getBoolean(SUPPRESS_SUCCESS_NOTIFICATION, false)
@@ -158,11 +148,8 @@ class DatabaseMaintenanceWorker(
         notificationManager.createNotificationChannel(channel)
     }
 
-    private fun integrityCheck(helper: SupportSQLiteDatabase, wdb: WorkDatabase, work: Work) {
-        var checkResult = helper.query("PRAGMA integrity_check;").use { cursor ->
-            cursor.moveToNext()
-            cursor.getString(0)
-        }
+    private suspend fun integrityCheck(wdb: WorkDatabase, work: Work) {
+        var checkResult = moneyWalletDatabase.serviceDao.integrityCheck()
         if (checkResult.lowercase() != "ok") {
             wdb.worklogDao.add(
                 Worklog(
@@ -175,28 +162,22 @@ class DatabaseMaintenanceWorker(
         }
         if (checkResult.lowercase().contains("wrong # of entries in index")) {
             notifyAboutReindexOperation()
-            helper.execSQL("REINDEX")
-            checkResult = helper.query("PRAGMA integrity_check;").use { cursor ->
-                cursor.moveToNext()
-                cursor.getString(0)
-            }
+            moneyWalletDatabase.serviceDao.reindex()
+            checkResult = moneyWalletDatabase.serviceDao.integrityCheck()
         }
 
         if (checkResult.lowercase() == "ok")
             return
 
         if (checkResult.isBlank()) {
-            checkResult = helper.query("PRAGMA quick_check;").use { cursor ->
-                cursor.moveToNext()
-                cursor.getString(0)
-            }
+            checkResult = moneyWalletDatabase.serviceDao.quickCheck()
             if (checkResult.isBlank() || checkResult.lowercase() == "ok")
                 return
         }
         throw Exception("Integrity check: $checkResult")
     }
 
-    private fun checkCategoriesFullName(database: SupportSQLiteDatabase) {
+    private fun checkCategoriesFullName() {
         val sql = """WITH RECURSIVE
 category_tree(Id, Name, FullName_calculated, FullName, Level) AS (
 SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from Category WHERE ParentCategoryCategoryID is null
@@ -204,18 +185,15 @@ SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from 
     SELECT Category.CategoryID, Category.Name, category_tree.FullName_calculated || ":" || Category.Name, Category.FullName, category_tree.level+1
       FROM Category JOIN category_tree ON Category.ParentCategoryCategoryID=category_tree.id WHERE LEVEL<99
 )
-select Id, FullName_calculated from category_tree where FullName_calculated!=FullName"""
-        database.query(sql).use { cursor ->
-            while (cursor.moveToNext()) {
-                database.execSQL(
-                    "UPDATE Category SET FullName=? WHERE CategoryID=?",
-                    arrayOf(cursor.getString(1), cursor.getInt(0))
-                )
-            }
+SELECT Id, FullName_calculated AS FullName from category_tree where category_tree.FullName_calculated!=category_tree.FullName"""
+        moneyWalletDatabase.categoryDao.query(RoomRawQuery(sql)).forEach { item ->
+            val category = moneyWalletDatabase.categoryDao[item.id]!!
+            category.fullName = item.fullName
+            moneyWalletDatabase.categoryDao.update(category)
         }
     }
 
-    private fun checkProjectsFullName(database: SupportSQLiteDatabase) {
+    private fun checkProjectsFullName() {
         val sql = """WITH RECURSIVE
 project_tree(Id, Name, FullName_calculated, FullName, Level) AS (
 SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Project WHERE ParentProjectProjectID is null
@@ -223,222 +201,160 @@ SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Proje
     SELECT Project.ProjectID, Project.Name, project_tree.FullName_calculated || ":" || Project.Name, Project.FullName, project_tree.level+1
       FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE LEVEL<99
 )
-select Id, FullName_calculated from project_tree where FullName_calculated!=FullName"""
-        database.query(sql).use { cursor ->
-            while (cursor.moveToNext()) {
-                database.execSQL(
-                    "UPDATE Project SET FullName=? WHERE ProjectID=?",
-                    arrayOf(cursor.getString(1), cursor.getInt(0))
-                )
-            }
+SELECT Id, FullName_calculated AS FullName from project_tree where project_tree.FullName_calculated!=project_tree.FullName"""
+        moneyWalletDatabase.projectDao.query(RoomRawQuery(sql)).forEach { item ->
+            val project = moneyWalletDatabase.projectDao[item.id]!!
+            project.fullName = item.fullName
+            moneyWalletDatabase.projectDao.update(project)
         }
     }
 
-    private fun checkAccount(database: MoneyWalletDatabase): Int {
+    private fun checkAccount(): Int {
         var errorCount = 0
-        val db = database.openHelper.readableDatabase
-        db.query(
-            "SELECT a.AccountID id, a.Name name FROM `Account` a " +
-                    "LEFT JOIN Currency c ON c.CurrencyID=a.CurrencyCurrencyID " +
-                    "WHERE c.CurrencyID IS NULL"
-        ).use { cursor ->
-            val idColumn = cursor.getColumnIndex("id")
-            val nameColumn = cursor.getColumnIndex("name")
-            while (cursor.moveToNext()) {
-                notifyWrongAccountWithoutCurrency(
-                    cursor.getUUID(idColumn) ?: emptyGuid(),
-                    cursor.getString(nameColumn)
-                )
-                ++errorCount
-            }
+        moneyWalletDatabase.accountDao.query(
+            RoomRawQuery(
+                "SELECT a.AccountID AS AccountID, a.Name AS Name FROM `Account` a " +
+                        "LEFT JOIN Currency c ON c.CurrencyID=a.CurrencyCurrencyID " +
+                        "WHERE c.CurrencyID IS NULL"
+            )
+        ).forEach { item ->
+            notifyWrongAccountWithoutCurrency(
+                item.id,
+                item.name
+            )
+            ++errorCount
         }
         return errorCount
     }
 
-    private fun checkSplitsSum(database: SupportSQLiteDatabase): Int {
+    private suspend fun checkSplitsSum(): Int {
         var errorCount = 0
         val notificationManager = NotificationManagerCompat.from(applicationContext)
-        database.query("SELECT (SELECT total(Amount) FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID) as SplitSum, `Transaction`.TransactionID, `Transaction`.Amount FROM `Transaction` WHERE SplitSum != 0 AND abs(SplitSum - `Transaction`.Amount) > 1e-6")
-            .use { cursor ->
-                while (cursor.moveToNext()) {
-                    val id = cursor.getUUID(1)!!
-                    val activityIntent = Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(id)}")
-                    )
-                    // Using different requestCode to avoid the same intent for all notifications
-                    // Other way - set different action for activityIntent
-                    // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
-                    val contentIntent = PendingIntent.getActivity(
-                        applicationContext,
-                        id.hashCode(),
-                        activityIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
+        moneyWalletDatabase.serviceDao.querySplitSumData().forEach { item ->
+            val activityIntent = Intent(
+                Intent.ACTION_VIEW,
+                "mwapp://${TransactionEditScreen.EditorScreen.edit(item.transactionId)}".toUri()
+            )
+            // Using different requestCode to avoid the same intent for all notifications
+            // Other way - set different action for activityIntent
+            // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
+            val contentIntent = PendingIntent.getActivity(
+                applicationContext,
+                id.hashCode(),
+                activityIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
 
-                    if (ActivityCompat.checkSelfPermission(
-                            applicationContext,
-                            Manifest.permission.POST_NOTIFICATIONS
-                        ) == PackageManager.PERMISSION_GRANTED
-                    ) {
-                        val builder = createNotificationBuilder(CHANNEL_ID)
-                            .setContentTitle(getString(R.string.notifications_database_check_splits_title))
-                            .setAutoCancel(true)
-                            .setStyle(
-                                Notification.BigTextStyle()
-                                    .setSummaryText(getString(R.string.notifications_database_check_splits_message))
-                                    .bigText(
-                                        applicationContext.getString(
-                                            R.string.notifications_database_check_splits_message_details,
-                                            cursor.getDouble(0),
-                                            cursor.getDouble(2)
-                                        )
-                                    )
+            if (ActivityCompat.checkSelfPermission(
+                    applicationContext,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+                val builder = createNotificationBuilder(CHANNEL_ID)
+                    .setContentTitle(getString(R.string.notifications_database_check_splits_title))
+                    .setAutoCancel(true)
+                    .setStyle(
+                        Notification.BigTextStyle()
+                            .setSummaryText(getString(R.string.notifications_database_check_splits_message))
+                            .bigText(
+                                applicationContext.getString(
+                                    R.string.notifications_database_check_splits_message_details,
+                                    item.splitSum,
+                                    item.transactionAmount
+                                )
                             )
-                            .setContentIntent(contentIntent)
-                        notificationManager.notify(id.hashCode(), builder.build())
-                    }
-                    ++errorCount
-                }
+                    )
+                    .setContentIntent(contentIntent)
+                notificationManager.notify(id.hashCode(), builder.build())
             }
+            ++errorCount
+        }
         return errorCount
     }
 
-    private fun checkTransfers(database: MoneyWalletDatabase): Int {
+    private fun checkTransfers(): Int {
         var errorCount = 0
-        val db = database.openHelper.readableDatabase
-        db.query(
-            "SELECT t.TransactionID tid, t.OtherTransactionTransactionID otid FROM `Transaction` t " +
-                    "LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID " +
-                    "WHERE t.OtherTransactionTransactionID IS NOT NULL AND ot.TransactionID IS NULL"
-        ).use { cursor ->
-            val idColumn: Int
-            if (cursor.moveToNext()) {
-                idColumn = cursor.getColumnIndex("tid")
-                do {
-                    database.transactionDao[cursor.getUUID(idColumn)!!]?.let { transaction ->
-                        notifyWrongTransfer(
-                            transaction,
-                            database.currencyDao.getForAccount(transaction.accountId)
-                                ?: Currency.UNKNOWN
+        moneyWalletDatabase.transactionDao.getTransactions(
+            RoomRawQuery(
+                "SELECT t.* FROM `Transaction` t " +
+                        "LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID " +
+                        "WHERE t.OtherTransactionTransactionID IS NOT NULL AND ot.TransactionID IS NULL"
+            )
+        ).forEach { item ->
+            notifyWrongTransfer(
+                item,
+                moneyWalletDatabase.currencyDao.getForAccount(item.accountId) ?: Currency.UNKNOWN
+            )
+            ++errorCount
+        }
+        return errorCount
+    }
+
+    private suspend fun checkTransactionAccount(): Int {
+        var errorCount = 0
+        val mainCurrency = moneyWalletDatabase.currencyDao.mainCurrency().first()
+        moneyWalletDatabase.transactionDao.getTransactions(
+            RoomRawQuery(
+                "SELECT t.* FROM `Transaction` t " +
+                        "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
+                        "WHERE a.AccountID IS NULL"
+            )
+        ).forEach { item ->
+            notifyWrongTransactionAccount(item, mainCurrency.digits)
+            ++errorCount
+        }
+        return errorCount
+    }
+
+    private suspend fun checkScheduledTransactionAccount(): Int {
+        var errorCount = 0
+        val mainCurrency = moneyWalletDatabase.currencyDao.mainCurrency().first()
+        moneyWalletDatabase.scheduledTransactionDao.query(
+            RoomRawQuery(
+                "SELECT t.* FROM `ScheduledTransaction` t " +
+                        "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
+                        "WHERE a.AccountID IS NULL"
+            )
+        ).forEach { item ->
+            notifyWrongScheduledTransactionAccount(item, mainCurrency.digits)
+            ++errorCount
+        }
+        return errorCount
+    }
+
+    private suspend fun checkIdUpperCase() {
+        val tables = moneyWalletDatabase.serviceDao.getTables()
+        tables.forEach { table ->
+            moneyWalletDatabase.serviceDao.getColumns(table.name)
+                .firstOrNull { it.type == "TEXT" && it.isPK }?.let { pk ->
+                    val hasLowerIds = moneyWalletDatabase.serviceDao.exec(
+                        RoomRawQuery("SELECT COUNT(*) FROM `${table.name}` WHERE UPPER(${pk.name}) != ${pk.name}")
+                    ) > 0
+                    if (hasLowerIds)
+                        moneyWalletDatabase.serviceDao.exec(
+                            RoomRawQuery(
+                                "UPDATE `${table.name}` SET ${pk.name}=UPPER(${pk.name}) WHERE UPPER(${pk.name}) != ${pk.name}"
+                            )
                         )
-                    }
-                    ++errorCount
-                } while (cursor.moveToNext())
-            }
-        }
-        return errorCount
-    }
-
-    private suspend fun checkTransactionAccount(database: MoneyWalletDatabase): Int {
-        var errorCount = 0
-        val db = database.openHelper.readableDatabase
-        val mainCurrency = database.currencyDao.mainCurrency().first()
-        db.query(
-            "SELECT a.AccountID aid, t.TransactionID tid FROM `Transaction` t " +
-                    "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
-                    "WHERE aid IS NULL"
-        ).use { cursor ->
-            val idColumn: Int
-            if (cursor.moveToNext()) {
-                idColumn = cursor.getColumnIndex("tid")
-                do {
-                    database.transactionDao[cursor.getUUID(idColumn)!!]?.let { transaction ->
-                        notifyWrongTransactionAccount(transaction, mainCurrency.digits)
-                    }
-                    ++errorCount
-                } while (cursor.moveToNext())
-            }
-        }
-        return errorCount
-    }
-
-    private suspend fun checkScheduledTransactionAccount(database: MoneyWalletDatabase): Int {
-        var errorCount = 0
-        val db = database.openHelper.readableDatabase
-        val mainCurrency = database.currencyDao.mainCurrency().first()
-        db.query(
-            "SELECT a.AccountID aid, t.ScheduleID tid FROM `ScheduledTransaction` t " +
-                    "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
-                    "WHERE aid IS NULL"
-        ).use { cursor ->
-            val idColumn: Int
-            if (cursor.moveToNext()) {
-                idColumn = cursor.getColumnIndex("tid")
-                do {
-                    database.scheduledTransactionDao[cursor.getUUID(idColumn)!!]?.let { transaction ->
-                        notifyWrongScheduledTransactionAccount(transaction, mainCurrency.digits)
-                    }
-                    ++errorCount
-                } while (cursor.moveToNext())
-            }
-        }
-        return errorCount
-    }
-
-    private fun checkIdUpperCase(database: SupportSQLiteDatabase) {
-        val tablesNames =
-            database.query("SELECT tbl_name FROM sqlite_master WHERE sql IS NOT NULL AND type='table'")
-                .use { cursor ->
-                    val list = ArrayList<String>()
-                    while (cursor.moveToNext())
-                        list.add(cursor.getString(0))
-                    return@use list
                 }
-        tablesNames
-            .forEach { tableName ->
-                database.query("pragma table_info(`${tableName}`)").use { cursor ->
-                    var columnName = ""
-                    val nameIndex = cursor.getColumnIndex("name")
-                    val typeIndex = cursor.getColumnIndex("type")
-                    val pkIndex = cursor.getColumnIndex("pk")
-                    while (cursor.moveToNext()) {
-                        if (cursor.getString(typeIndex) == "TEXT" && cursor.getInt(pkIndex) == 1) {
-                            columnName = cursor.getString(nameIndex)
-                            break
-                        }
-                    }
-                    if (columnName.isNotBlank()) {
-                        val hasLowerIds =
-                            database.query("SELECT COUNT(*) FROM `${tableName}` WHERE UPPER($columnName) != $columnName")
-                                .use { it.moveToNext() && it.getInt(0) > 0 }
-                        if (hasLowerIds)
-                            database.execSQL("UPDATE `${tableName}` SET $columnName=UPPER($columnName) WHERE UPPER($columnName) != $columnName")
-                    }
-                }
-            }
+        }
     }
 
-    private fun checkEmptyCurrencyRateDate(database: SupportSQLiteDatabase) {
-        val values = ArrayList<Pair<Uuid, Uuid>>()
-        database.query("SELECT RateID, ParentCurrencyCurrencyID FROM CurrencyRate WHERE Date='0001-01-01 00:00:00'")
-            .use { cursor ->
-                while (cursor.moveToNext()) {
-                    val id = cursor.getUUID(0) ?: continue
-                    val cid = cursor.getUUID(1) ?: continue
-                    values.add(Pair(id, cid))
-                }
-            }
-        values.forEach {
+    private suspend fun checkEmptyCurrencyRateDate() {
+        moneyWalletDatabase.serviceDao.getRatesWithEmptyDates().forEach {
             // Getting latest currency rate
             var cal = currentLocalDateTime().apply {
                 date.minus(1, DateTimeUnit.DAY).atTime(time)
             }
-            database.query(
-                "SELECT Date FROM CurrencyRate WHERE ParentCurrencyCurrencyID=? AND Date!='0001-01-01 00:00:00' ORDER BY Date DESC LIMIT 1",
-                arrayOf(it.second.asString())
-            ).use { cursor ->
-                if (cursor.moveToNext()) {
-                    cal = DateTypeConverter.toDate(cursor.getString(0))
-                }
+            moneyWalletDatabase.serviceDao.getRateWithLatestDate(it.id).firstOrNull()?.let { r ->
+                if (r.date != null)
+                    cal = r.date!!
             }
-            // add second
+            // add one second
             cal =
                 cal.date.atTime(LocalTime.fromMillisecondOfDay(cal.time.toMillisecondOfDay() + 1000))
-            database.execSQL(
-                "UPDATE CurrencyRate SET Date=? WHERE RateID=?",
-                arrayOf(DateTypeConverter.toString(cal), it.first.asString())
-            )
+            it.date = cal
+            moneyWalletDatabase.currencyRateDao.update(it)
         }
     }
 
@@ -446,33 +362,22 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
      * Main currency must have only rate with value "1.0"
      * Main currency must have only one value with "1.0"
      */
-    private suspend fun checkMainCurrencyRate(database: SupportSQLiteDatabase) {
-        val currencyId = database.query("SELECT CurrencyID FROM Currency WHERE IsMain=1")
-            .use { cursor ->
-                if (cursor.moveToNext())
-                    cursor.getString(0)
-                else
-                    ""
-            }
-        if (!currencyId.isNullOrBlank()) {
-            val wrongRates = mutableListOf<String>()
-            val mainCurrencyRates = mutableListOf<String>()
-            database.query(
-                "SELECT RateID, Rate FROM CurrencyRate WHERE ParentCurrencyCurrencyID=?",
-                arrayOf(currencyId.uppercase())
-            )
-                .use { cursor ->
-                    while (cursor.moveToNext()) {
-                        if (abs(cursor.getDouble(1) - 1) > 1e-6)
-                            wrongRates.add(cursor.getString(0))
+    private suspend fun checkMainCurrencyRate() {
+        val mainCurrency = moneyWalletDatabase.currencyDao.main()
+        if (mainCurrency != null) {
+            val wrongRates = mutableListOf<CurrencyRate>()
+            val mainCurrencyRates = mutableListOf<CurrencyRate>()
+            moneyWalletDatabase.currencyRateDao.rates(mainCurrency.id)
+                .forEach { currencyRate ->
+                        if ((currencyRate.rate!! - 1) > 1e-6)
+                            wrongRates.add(currencyRate)
                         else
-                            mainCurrencyRates.add(cursor.getString(0))
+                            mainCurrencyRates.add(currencyRate)
                     }
-                }
-            val ratesToRemove = mainCurrencyRates.drop(1).union(wrongRates).map { "'$it'" }
-            database.execSQL(
-                "DELETE FROM CurrencyRate WHERE RateID IN (${ratesToRemove.joinToString(", ")})"
-            )
+            val ratesToRemove = mainCurrencyRates.drop(1).union(wrongRates)
+            ratesToRemove.forEach {
+                moneyWalletDatabase.currencyRateDao.remove(it)
+            }
             if (ratesToRemove.isNotEmpty()) {
                 dashboardStorage.reset()
                 WidgetHelper.updateAllWidgets(applicationContext)
@@ -480,27 +385,18 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         }
     }
 
-
     /**
      * Transaction locations might get duplicates
      */
-    private fun checkTransactionLocationDuplications(database: SupportSQLiteDatabase): Int {
-        val idsToRemove = mutableListOf<String>()
-        database.query(
-            "SELECT MAX(TransactionLocationID) FROM TransactionLocation GROUP BY ParentTransactionTransactionID HAVING COUNT(*)>1"
-        )
-            .use { cursor ->
-                while (cursor.moveToNext()) {
-                    val id = cursor.getString(0) ?: continue
-                    idsToRemove.add(id)
-                }
-            }
-        if (idsToRemove.isNotEmpty()) {
-            val list = idsToRemove.joinToString(", ") { "'$it'" }
-            database.execSQL("DELETE FROM TransactionLocation WHERE TransactionLocationID IN ($list)")
-            notifyTransactionLocations(idsToRemove.size)
+    private suspend fun checkTransactionLocationDuplications(): Int {
+        var removed = 0
+        moneyWalletDatabase.serviceDao.getTransactionLocationDuplicates().forEach {
+            moneyWalletDatabase.serviceDao.deleteTransactionLocation(it)
+            ++removed
         }
-        return idsToRemove.size
+        if (removed > 0)
+            notifyTransactionLocations(removed)
+        return removed
     }
 
     private fun notifyWrongAccountWithoutCurrency(id: Uuid, name: String) {
@@ -553,7 +449,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
 
         val activityIntent = Intent(
             Intent.ACTION_VIEW,
-            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(transaction.id)}")
+            "mwapp://${TransactionEditScreen.EditorScreen.edit(transaction.id)}".toUri()
         )
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
@@ -599,7 +495,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
 
         val activityIntent = Intent(
             Intent.ACTION_VIEW,
-            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(transaction.id)}")
+            "mwapp://${TransactionEditScreen.EditorScreen.edit(transaction.id)}".toUri()
         )
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
@@ -645,7 +541,7 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
 
         val browserIntent = Intent(
             Intent.ACTION_VIEW,
-            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.editSchedule(transaction.id)}")
+            "mwapp://${TransactionEditScreen.EditorScreen.editSchedule(transaction.id)}".toUri()
         ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
@@ -699,25 +595,10 @@ select Id, FullName_calculated from project_tree where FullName_calculated!=Full
         notificationManager.notify(notificationId, builder.build())
     }
 
-    private fun checkBudgetCategoriesDuplicates(database: SupportSQLiteDatabase) {
-        database.query("SELECT min(BudgetCategoryID) as ID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1")
-            .use { cursor ->
-                while (cursor.moveToNext()) {
-                    val id = cursor.getUUID(cursor.getColumnIndex("ID"))!!
-                    val categoryId =
-                        cursor.getUUID(cursor.getColumnIndex("CategoryCategoryID"))!!
-                    val budgetId =
-                        cursor.getUUID(cursor.getColumnIndex("ParentBudgetBudgetID"))!!
-                    database.execSQL(
-                        "DELETE FROM BudgetCategory WHERE BudgetCategoryID<>? AND CategoryCategoryID=? AND ParentBudgetBudgetID=?",
-                        arrayOf<Any>(
-                            id.asString(),
-                            categoryId.asString(),
-                            budgetId.asString()
-                        )
-                    )
-                }
-            }
+    private suspend fun checkBudgetCategoriesDuplicates() {
+        moneyWalletDatabase.serviceDao.getBudgetCategoryDuplicates().forEach { item ->
+            moneyWalletDatabase.serviceDao.deleteBudgetCategory(item.id, item.categoryId, item.budgetId)
+        }
     }
 
     private fun notifySuccessCheck() {

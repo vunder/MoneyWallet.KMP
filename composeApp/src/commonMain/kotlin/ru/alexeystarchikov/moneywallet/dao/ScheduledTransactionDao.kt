@@ -168,4 +168,7 @@ WHERE
 ORDER BY t.NextPayDate
 """)
     abstract fun getScheduleDetails(): Flow<List<ScheduleDetails>>
+
+    @RawQuery(observedEntities = [ScheduledTransaction::class])
+    abstract fun query(query: RoomRawQuery): List<ScheduledTransaction>
 }

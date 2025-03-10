@@ -512,6 +512,9 @@ abstract class TransactionDao {
     @RawQuery(observedEntities = [Transaction::class])
     abstract fun getTransactionsFlow(query: RoomRawQuery): Flow<List<Transaction>>
 
+    @RawQuery(observedEntities = [Transaction::class])
+    abstract fun getTransactions(query: RoomRawQuery): List<Transaction>
+
     fun sumTransactions(ids: Iterable<Uuid>): BigDecimal {
         val query = String.format(
             "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",

@@ -158,4 +158,7 @@ abstract class AccountDao {
 
     @RawQuery
     internal abstract suspend fun exec(query: RoomRawQuery): Int
+
+    @RawQuery(observedEntities = [Account::class])
+    abstract fun query(query: RoomRawQuery): List<Account>
 }

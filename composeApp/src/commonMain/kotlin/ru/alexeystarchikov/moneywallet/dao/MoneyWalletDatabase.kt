@@ -67,10 +67,10 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
 //            MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite")
     }
 
-    suspend fun runInTransaction(body: Runnable) =
+    suspend fun runInTransaction(body: suspend () -> Unit) =
         mDatabaseInternal.useWriterConnection { transactor ->
             transactor.immediateTransaction {
-                body.run()
+                body()
             }
         }
 
