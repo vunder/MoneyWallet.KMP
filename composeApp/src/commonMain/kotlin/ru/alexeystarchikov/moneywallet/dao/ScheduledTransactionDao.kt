@@ -5,10 +5,10 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Update
-import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
@@ -17,10 +17,8 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class ScheduledTransactionDao {
     fun add(scheduledTransaction: ScheduledTransaction) {
@@ -68,7 +66,7 @@ abstract class ScheduledTransactionDao {
     abstract fun getAccountInterestSchedule(accountId: Uuid): ScheduledTransaction?
 
     @RawQuery(observedEntities = [ScheduledTransaction::class])
-    abstract fun getScheduleFlow(query: SupportSQLiteQuery): Flow<List<ScheduledTransaction>>
+    abstract fun getScheduleFlow(query: RoomRawQuery): Flow<List<ScheduledTransaction>>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
     abstract operator fun get(id: Uuid): ScheduledTransaction?

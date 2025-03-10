@@ -5,19 +5,16 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.Update
-import androidx.sqlite.db.SimpleSQLiteQuery
-import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class HistoryScheduledTransactionDao {
     fun add(transaction: HistoryScheduledTransaction) {
@@ -57,12 +54,12 @@ WHERE
   AND hst.Type>0
 ORDER BY ProcessingDate DESC
 """
-        val query = SimpleSQLiteQuery(sql, arrayOf(scheduledTransactionId.asString()))
+        val query = RoomRawQuery(sql) { it.bindText(1, scheduledTransactionId.asString()) }
         return getHistory(query)
     }
 
     @RawQuery(observedEntities = [ScheduleHistoryDetails::class])
-    abstract fun getHistory(query: SupportSQLiteQuery): DataSource.Factory<Int, ScheduleHistoryDetails>
+    abstract fun getHistory(query: RoomRawQuery): DataSource.Factory<Int, ScheduleHistoryDetails>
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")

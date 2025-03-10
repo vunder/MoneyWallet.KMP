@@ -8,10 +8,8 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Tag
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class TagDao {
     fun add(tag: Tag) {

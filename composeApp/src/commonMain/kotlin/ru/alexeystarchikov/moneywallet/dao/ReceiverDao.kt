@@ -5,19 +5,16 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.Update
-import androidx.sqlite.db.SimpleSQLiteQuery
-import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
 import kotlin.math.cos
 import kotlin.math.pow
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class ReceiverDao {
     fun add(receiver: Receiver) {
@@ -69,9 +66,17 @@ abstract class ReceiverDao {
                LIMIT 5
             )
             INNER JOIN Receiver ON Receiver.ReceiverID=ReceiverReceiverID"""
-        return getReceivers(SimpleSQLiteQuery(query, arrayOf<Any>(lat, lat, lon, lon, fudge)))
+        return getReceivers(
+            RoomRawQuery(query) {
+                it.bindDouble(1, lat)
+                it.bindDouble(2, lat)
+                it.bindDouble(3, lon)
+                it.bindDouble(4, lon)
+                it.bindDouble(5, fudge)
+            }
+        )
     }
 
     @RawQuery(observedEntities = [ReceiverWithLocation::class])
-    abstract fun getReceivers(query: SupportSQLiteQuery): List<ReceiverWithLocation>
+    abstract fun getReceivers(query: RoomRawQuery): List<ReceiverWithLocation>
 }

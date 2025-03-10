@@ -7,10 +7,8 @@ import androidx.room.Query
 import androidx.room.Update
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Option
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class OptionDao {
     @get:Query("SELECT * FROM Option")

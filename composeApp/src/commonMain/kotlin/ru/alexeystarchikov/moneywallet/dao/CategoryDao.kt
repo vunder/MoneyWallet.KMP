@@ -5,9 +5,8 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.Update
-import androidx.sqlite.db.SimpleSQLiteQuery
-import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
@@ -17,10 +16,8 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class CategoryDao {
     fun add(category: Category) {
@@ -95,7 +92,8 @@ abstract class CategoryDao {
     abstract fun getSubcategories(categoryId: Uuid): List<Category>
 
     @RawQuery(observedEntities = [Category::class])
-    abstract fun query(query: SupportSQLiteQuery): List<Category>
+    abstract fun query(query: RoomRawQuery): List<Category>
+
     fun getTopFrequentCategories(topLimit: Int): List<Category> {
         val query = "SELECT Category.* FROM " +
                 "(" +
@@ -113,7 +111,12 @@ abstract class CategoryDao {
         val calendar = currentLocalDateTime().let {
             it.date.minus(90, DateTimeUnit.DAY).atTime(it.time)
         }
-        return query(SimpleSQLiteQuery(query, arrayOf<Any>(DateTypeConverter.toString(calendar), DateTypeConverter.toString(calendar))))
+        return query(
+            RoomRawQuery(query) {
+                it.bindText(1, DateTypeConverter.toString(calendar))
+                it.bindText(2, DateTypeConverter.toString(calendar))
+            }
+        )
     }
 
     val topFrequentCategories: List<Category>

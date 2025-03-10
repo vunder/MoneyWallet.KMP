@@ -4,6 +4,8 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Update
@@ -18,10 +20,8 @@ import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class AccountDao {
     fun add(account: Account) {
@@ -37,6 +37,10 @@ abstract class AccountDao {
     fun add(pair: AccountGroupPair) {
         pair.id = Uuid.new()
         addPair(pair)
+    }
+
+    suspend fun updateAccountsBalance() {
+        exec(RoomRawQuery("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID)"))
     }
 
     @Insert
@@ -95,7 +99,11 @@ abstract class AccountDao {
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND Amount > 0 AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
-    abstract fun getIncomesBetween(accountId: Uuid, startDate: LocalDateTime, endDate: LocalDateTime): BigDecimal
+    abstract fun getIncomesBetween(
+        accountId: Uuid,
+        startDate: LocalDateTime,
+        endDate: LocalDateTime
+    ): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     @TypeConverters(BigDecimalTypeConverter::class)
@@ -147,4 +155,7 @@ abstract class AccountDao {
 
     @Query("SELECT COUNT(1) > 0 FROM ScheduledTransaction WHERE AccountAccountID=:accountId")
     abstract fun hasProjection(accountId: Uuid): Flow<Boolean>
+
+    @RawQuery
+    internal abstract suspend fun exec(query: RoomRawQuery): Int
 }

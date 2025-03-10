@@ -2,14 +2,15 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.Dao
 import androidx.room.Query
-import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
+import ru.alexeystarchikov.moneywallet.models.IdReference
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 interface IdReferenceDao {
     @Query("SELECT SyncId FROM IdReference WHERE TableName=:tableName AND Id=:id")
-    fun get(tableName: String, id: Int): Uuid?
+    fun get(tableName: String, id: Int): String?
+
+    @Query("SELECT * FROM IdReference WHERE TableName=:tableName AND Id IN (:ids)")
+    fun getReferences(tableName: String, ids: List<Int>): List<IdReference>
 
 //    @Query("SELECT SyncId FROM IdReference WHERE TableName=:tableName AND Id IN (:ids)")
 //    fun get(tableName: String, ids: List<Int>): List<Uuid?>

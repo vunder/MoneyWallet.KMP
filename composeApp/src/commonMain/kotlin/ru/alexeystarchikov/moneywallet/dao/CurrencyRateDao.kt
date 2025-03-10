@@ -4,14 +4,18 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
-import kotlin.uuid.ExperimentalUuidApi
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import java.util.TimeZone
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class CurrencyRateDao {
     fun add(rate: CurrencyRate) {
@@ -44,4 +48,25 @@ abstract class CurrencyRateDao {
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
     abstract operator fun get(currencyId: Uuid): CurrencyRate?
+
+    fun getActualRate(currencyId: Uuid): Double {
+        val seconds = TimeZone.getDefault().rawOffset / 1000
+        val sql =
+            "SELECT Rate FROM (SELECT *, min(abs(strftime('%s', 'now')-strftime('%s', Date)+($seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=?)"
+        return exec(RoomRawQuery(sql) { it.bindText(1, currencyId.asString()) })
+    }
+
+    fun getActualRate(currencyId: Uuid, date: LocalDateTime?): Double {
+        val dateText = DateTypeConverter.toString(date)
+        val seconds = TimeZone.getDefault().rawOffset / 1000
+        val sql =
+            "SELECT Rate FROM (SELECT *, min(abs(strftime('%s', ?)-strftime('%s', Date)+($seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=?)"
+        return exec(RoomRawQuery(sql) {
+            it.bindText(1, dateText)
+            it.bindText(2, currencyId.asString())
+        })
+    }
+
+    @RawQuery
+    internal abstract fun exec(query: RoomRawQuery): Double
 }

@@ -6,14 +6,14 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.TypeConverters
 import androidx.room.Update
-import androidx.sqlite.db.SimpleSQLiteQuery
-import androidx.sqlite.db.SupportSQLiteQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionWithLocation
+import ru.alexeystarchikov.moneywallet.dataExport.domain.ExportModel
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -32,10 +32,8 @@ import java.math.BigDecimal
 import java.text.DateFormat
 import java.text.ParseException
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class TransactionDao {
     fun add(transaction: Transaction) {
@@ -111,7 +109,7 @@ abstract class TransactionDao {
         filter: String,
         filterMode: TransactionFilterModeEnum
     ): DataSource.Factory<Int, TransactionDetails> {
-        val parameters: MutableList<Any> = ArrayList()
+        val parameters = SqlParameters()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
         return getTransactionsDetails(
             createTransactionsDetailsQuery(
@@ -126,11 +124,11 @@ abstract class TransactionDao {
         filter: String,
         filterMode: TransactionFilterModeEnum
     ): Flow<BigDecimal> {
-        val parameters: MutableList<Any> = ArrayList()
+        val parameters = SqlParameters()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
         val sqlQuery =
             "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount FROM `Transaction` $sqlBody)"
-        return sumTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
+        return sumTransactionsLive(RoomRawQuery(sqlQuery) { parameters.bind(it) })
     }
 
     fun getCountForAccount(
@@ -138,18 +136,18 @@ abstract class TransactionDao {
         filter: String,
         filterMode: TransactionFilterModeEnum
     ): Flow<Int> {
-        val parameters: MutableList<Any> = ArrayList()
+        val parameters = SqlParameters()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
         val sqlQuery =
             "SELECT COUNT(1) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
-        return countTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
+        return countTransactionsLive(RoomRawQuery(sqlQuery) { parameters.bind(it) })
     }
 
     private fun getAccountBasicQuery(
         accountId: Uuid,
         filter: String,
         filterMode: TransactionFilterModeEnum,
-        parameters: MutableList<Any>
+        parameters: SqlParameters
     ): String {
         val filterValue = filter.lowercase(Locale.getDefault())
         val queryBuilder = StringBuilder()
@@ -289,7 +287,7 @@ abstract class TransactionDao {
         filterMode: TransactionFilterModeEnum,
         startMonth: Int
     ): DataSource.Factory<Int, TransactionDetails> {
-        val parameters: MutableList<Any> = ArrayList()
+        val parameters = SqlParameters()
         val sqlBody =
             getReviewBasicQuery(reviewType, false, filter, filterMode, parameters, startMonth)
         return getTransactionsDetails(
@@ -302,8 +300,8 @@ abstract class TransactionDao {
 
     fun createTransactionsDetailsQuery(
         sqlBody: String,
-        parameters: List<Any>
-    ): SimpleSQLiteQuery = SimpleSQLiteQuery(
+        parameters: SqlParameters
+    ): RoomRawQuery = RoomRawQuery(
         """
     WITH
         TrdIds AS (SELECT DISTINCT TransactionID FROM ($sqlBody)),
@@ -333,9 +331,10 @@ abstract class TransactionDao {
     LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID
     LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
     ORDER BY t.Date DESC
-            """,
-        parameters.toTypedArray()
-    )
+            """
+    ) {
+        parameters.bind(it)
+    }
 
     fun getReviewSum(
         reviewType: ReviewType,
@@ -343,14 +342,14 @@ abstract class TransactionDao {
         filterMode: TransactionFilterModeEnum,
         startMonth: Int
     ): Flow<BigDecimal> {
-        val parameters: MutableList<Any> = ArrayList()
+        val parameters = SqlParameters()
         val sqlBody =
             getReviewBasicQuery(reviewType, true, filter, filterMode, parameters, startMonth)
         val sqlQuery =
             "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount * (" + getCurrencyRateStatementForCurrency(
                 "Account.CurrencyCurrencyID"
             ) + ") AS Amount FROM `Transaction` " + sqlBody + ")"
-        return sumTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
+        return sumTransactionsLive(RoomRawQuery(sqlQuery) { parameters.bind(it) })
     }
 
     fun getReviewCount(
@@ -359,12 +358,12 @@ abstract class TransactionDao {
         filterMode: TransactionFilterModeEnum,
         startMonth: Int
     ): Flow<Int> {
-        val parameters: MutableList<Any> = ArrayList()
+        val parameters = SqlParameters()
         val sqlBody =
             getReviewBasicQuery(reviewType, false, filter, filterMode, parameters, startMonth)
         val sqlQuery =
             "SELECT COUNT(1) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
-        return countTransactionsLive(SimpleSQLiteQuery(sqlQuery, parameters.toTypedArray()))
+        return countTransactionsLive(RoomRawQuery(sqlQuery) { parameters.bind(it) })
     }
 
     private fun getReviewBasicQuery(
@@ -372,7 +371,7 @@ abstract class TransactionDao {
         needAccount: Boolean,
         filter: String,
         filterMode: TransactionFilterModeEnum,
-        parameters: MutableList<Any>,
+        parameters: SqlParameters,
         startMonth: Int
     ): String {
         val filterValue = filter.lowercase(Locale.getDefault())
@@ -511,7 +510,7 @@ abstract class TransactionDao {
     abstract fun maxDate(): LocalDateTime?
 
     @RawQuery(observedEntities = [Transaction::class])
-    abstract fun getTransactionsFlow(query: SupportSQLiteQuery): Flow<List<Transaction>>
+    abstract fun getTransactionsFlow(query: RoomRawQuery): Flow<List<Transaction>>
 
     fun sumTransactions(ids: Iterable<Uuid>): BigDecimal {
         val query = String.format(
@@ -519,35 +518,40 @@ abstract class TransactionDao {
             currencyRateStatement,
             ids.joinToString(",") { "'${it.asString()}'" }
         )
-        return sumTransactions(SimpleSQLiteQuery(query))
+        return sumTransactions(RoomRawQuery(query))
     }
 
     @RawQuery
     @TypeConverters(BigDecimalTypeConverter::class)
-    abstract fun sumTransactions(query: SupportSQLiteQuery): BigDecimal
+    abstract fun sumTransactions(query: RoomRawQuery): BigDecimal
 
     @RawQuery(observedEntities = [Transaction::class])
     @TypeConverters(BigDecimalTypeConverter::class)
-    abstract fun sumTransactionsLive(query: SupportSQLiteQuery): Flow<BigDecimal>
+    abstract fun sumTransactionsLive(query: RoomRawQuery): Flow<BigDecimal>
 
     @RawQuery(observedEntities = [Transaction::class])
-    abstract fun countTransactionsLive(query: SupportSQLiteQuery): Flow<Int>
+    abstract fun countTransactionsLive(query: RoomRawQuery): Flow<Int>
 
     @RawQuery(observedEntities = [TransactionWithLocation::class])
-    abstract fun getList(query: SupportSQLiteQuery): Flow<List<TransactionWithLocation>>
+    abstract fun getList(query: RoomRawQuery): Flow<List<TransactionWithLocation>>
 
     fun getTransactionsDetails(date: LocalDateTime): Flow<List<TransactionDetails>> {
         return getTransactionsDetailsList(
             createTransactionsDetailsQuery(
                 "SELECT TransactionID FROM `Transaction` t WHERE date(t.Date)=date(?)",
-                listOf(DateTypeConverter.toString(date))
+                SqlParameters().apply {
+                    add(DateTypeConverter.toString(date))
+                }
             )
         )
     }
 
     @RawQuery(observedEntities = [TransactionDetails::class])
-    abstract fun getTransactionsDetails(query: SupportSQLiteQuery): DataSource.Factory<Int, TransactionDetails>
+    abstract fun getTransactionsDetails(query: RoomRawQuery): DataSource.Factory<Int, TransactionDetails>
 
     @RawQuery(observedEntities = [TransactionDetails::class])
-    abstract fun getTransactionsDetailsList(query: SupportSQLiteQuery): Flow<List<TransactionDetails>>
+    abstract fun getTransactionsDetailsList(query: RoomRawQuery): Flow<List<TransactionDetails>>
+
+    @RawQuery(observedEntities = [ExportModel::class])
+    abstract fun getExportTransactions(query: RoomRawQuery): DataSource.Factory<Int, ExportModel>
 }

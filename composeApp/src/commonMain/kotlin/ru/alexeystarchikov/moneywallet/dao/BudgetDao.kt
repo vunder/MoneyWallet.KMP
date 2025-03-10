@@ -4,6 +4,8 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.RawQuery
+import androidx.room.RoomRawQuery
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -17,10 +19,8 @@ import ru.alexeystarchikov.moneywallet.models.BudgetTag
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Dao
 abstract class BudgetDao {
     fun add(budget: Budget) {
@@ -81,6 +81,10 @@ abstract class BudgetDao {
     @Delete
     abstract fun remove(budget: Budget)
 
+    fun resetBudgetsBalance() {
+        exec(RoomRawQuery("UPDATE Budget SET Balance=null, BalanceLastUpdate = null"))
+    }
+
     @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
     abstract operator fun get(budgetId: Uuid): Budget?
 
@@ -131,4 +135,7 @@ abstract class BudgetDao {
 
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID IS NULL")
     abstract fun removeEmptyReceiver(budgetId: Uuid)
+
+    @RawQuery
+    internal abstract fun exec(query: RoomRawQuery): Int
 }
