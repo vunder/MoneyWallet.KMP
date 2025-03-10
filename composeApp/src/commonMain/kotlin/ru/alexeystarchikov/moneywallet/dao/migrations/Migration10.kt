@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 /**
  * Again fixing problem like in version 6 and 9
@@ -10,14 +11,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 object Migration10 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(9, 10) {
-        override fun doMigrate(database: SupportSQLiteDatabase) {
-            if (database.hasNotColumn("ScheduledTransaction", "UserId")) {
-                database.execSQL("ALTER TABLE `ScheduledTransaction` ADD COLUMN `UserId` TEXT")
+        override fun doMigrate(connection: SQLiteConnection) {
+            if (connection.hasNotColumn("ScheduledTransaction", "UserId")) {
+                connection.execSQL("ALTER TABLE `ScheduledTransaction` ADD COLUMN `UserId` TEXT")
             }
         }
 
-        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
-            database.updateDb(2, 27, 10)
+        override fun doUpdateVersion(connection: SQLiteConnection) {
+            connection.updateDb(2, 27, 10)
         }
     }
 }

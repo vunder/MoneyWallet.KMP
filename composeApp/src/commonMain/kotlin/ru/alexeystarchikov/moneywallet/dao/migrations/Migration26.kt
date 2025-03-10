@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
 
 /**
  * Update Account.AdditionalInfo date values so they can parsed without errors
@@ -9,11 +9,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 object Migration26 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(25, 26) {
-        override fun doMigrate(database: SupportSQLiteDatabase) {
-            database.query("SELECT AccountID, AdditionalInfo FROM Account").use { cursor ->
-                while (cursor.moveToNext()) {
-                    val info = cursor.getString(1)
-                    if (info.isNullOrBlank())
+        override fun doMigrate(connection: SQLiteConnection) {
+            connection.prepare("SELECT AccountID, AdditionalInfo FROM Account").use { cursor ->
+                while (cursor.step()) {
+                    if (cursor.isNull(1))
+                        continue
+                    val info = cursor.getText(1)
+                    if (info.isBlank())
                         continue
 
                     val updatedInfo = info.split('&')
@@ -36,17 +38,19 @@ object Migration26 {
                         }
                         .joinToString("&") { it.joinToString("=") }
                     if (info != updatedInfo) {
-                        database.execSQL(
-                            "UPDATE Account SET AdditionalInfo=? WHERE AccountID=?",
-                            arrayOf(updatedInfo, cursor.getString(0))
-                        )
+                        connection.prepare("UPDATE Account SET AdditionalInfo=? WHERE AccountID=?")
+                            .use {
+                                it.bindText(1, updatedInfo)
+                                it.bindText(2, cursor.getText(0))
+                                it.step()
+                            }
                     }
                 }
             }
         }
 
-        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
-            database.updateDb(3, 14, 26)
+        override fun doUpdateVersion(connection: SQLiteConnection) {
+            connection.updateDb(3, 14, 26)
         }
     }
 }

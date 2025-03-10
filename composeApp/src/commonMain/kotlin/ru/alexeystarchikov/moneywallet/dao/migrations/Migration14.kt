@@ -1,17 +1,18 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 object Migration14 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(13, 14) {
-        override fun doMigrate(database: SupportSQLiteDatabase) {
-            removeTriggersAndIndices(database)
+        override fun doMigrate(connection: SQLiteConnection) {
+            removeTriggersAndIndices(connection)
 
-            database.getTablesInfo()
+            connection.getTablesInfo()
                 .filter { it.tableName != "IdReference" }
                 .forEach { info ->
-                    val tableColumns = database.tableColumns(info.tableName)
+                    val tableColumns = connection.tableColumns(info.tableName)
                     if (!tableColumns.any { it.name == "SyncId" })
                         return@forEach
 
@@ -24,20 +25,20 @@ object Migration14 {
                         ++endIndex
                     createSQLQuery = createSQLQuery.removeRange(startIndex, endIndex - 1)
 
-                    database.execSQL("DROP TABLE IF EXISTS `${info.tableName}_tmp`")
-                    database.execSQL("ALTER TABLE `${info.tableName}` RENAME TO `${info.tableName}_tmp`")
-                    database.execSQL(createSQLQuery)
+                    connection.execSQL("DROP TABLE IF EXISTS `${info.tableName}_tmp`")
+                    connection.execSQL("ALTER TABLE `${info.tableName}` RENAME TO `${info.tableName}_tmp`")
+                    connection.execSQL(createSQLQuery)
                     val columns =
                         tableColumns.filter { it.name != "SyncId" }.joinToString(",") { it.name }
-                    database.execSQL("INSERT INTO `${info.tableName}` ($columns) SELECT $columns FROM `${info.tableName}_tmp`")
-                    database.execSQL("DROP TABLE IF EXISTS `${info.tableName}_tmp`")
+                    connection.execSQL("INSERT INTO `${info.tableName}` ($columns) SELECT $columns FROM `${info.tableName}_tmp`")
+                    connection.execSQL("DROP TABLE IF EXISTS `${info.tableName}_tmp`")
                 }
 
-            restoreTriggersAndIndices(database)
+            restoreTriggersAndIndices(connection)
         }
 
-        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
-            database.updateDb(3, 2, 14)
+        override fun doUpdateVersion(connection: SQLiteConnection) {
+            connection.updateDb(3, 2, 14)
         }
     }
 }

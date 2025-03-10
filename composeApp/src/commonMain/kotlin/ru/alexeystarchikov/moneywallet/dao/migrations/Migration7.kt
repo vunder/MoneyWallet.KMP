@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 object Migration7 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(6, 7) {
-        override fun doMigrate(database: SupportSQLiteDatabase) {
+        override fun doMigrate(connection: SQLiteConnection) {
             listOf(
                 "Account", "AccountGroupPair", "AccountsGroup", "Budget", "BudgetAccount",
                 "BudgetCategory", "BudgetProject", "BudgetReceiver", "Category", "Currency",
@@ -14,12 +15,12 @@ object Migration7 {
                 "Split", "Tags", "TagTransaction", "Transaction", "TransactionImage",
                 "TransactionLocation"
             )
-                .filter { tableName -> database.hasNotColumn(tableName, "UserId") }
-                .forEach { tableName -> database.execSQL("ALTER TABLE `${tableName}` ADD COLUMN `UserId` TEXT") }
+                .filter { tableName -> connection.hasNotColumn(tableName, "UserId") }
+                .forEach { tableName -> connection.execSQL("ALTER TABLE `${tableName}` ADD COLUMN `UserId` TEXT") }
         }
 
-        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
-            database.updateDb(2, 24, 7)
+        override fun doUpdateVersion(connection: SQLiteConnection) {
+            connection.updateDb(2, 24, 7)
         }
     }
 }

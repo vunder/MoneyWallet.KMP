@@ -1,14 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 object Migration21 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(20, 21) {
-        override fun doMigrate(database: SupportSQLiteDatabase) {
+        override fun doMigrate(connection: SQLiteConnection) {
             // Triggers
-            database.execSQL("DROP TRIGGER IF EXISTS `delete_budget`")
-            database.execSQL("CREATE TRIGGER IF NOT EXISTS delete_budget BEFORE DELETE ON Budget FOR EACH ROW " +
+            connection.execSQL("DROP TRIGGER IF EXISTS `delete_budget`")
+            connection.execSQL("CREATE TRIGGER IF NOT EXISTS delete_budget BEFORE DELETE ON Budget FOR EACH ROW " +
                     "BEGIN " +
                     "  DELETE FROM BudgetCategory WHERE ParentBudgetBudgetID=Old.BudgetID;" +
                     "  DELETE FROM BudgetAccount WHERE ParentBudgetBudgetID=Old.BudgetID;" +
@@ -18,8 +19,8 @@ object Migration21 {
                     "END;")
         }
 
-        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
-            database.updateDb(3, 9, 21)
+        override fun doUpdateVersion(connection: SQLiteConnection) {
+            connection.updateDb(3, 9, 21)
         }
     }
 }

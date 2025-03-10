@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import android.util.Log
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import kotlin.uuid.ExperimentalUuidApi
@@ -14,7 +13,7 @@ import kotlin.uuid.Uuid
 object Migration18 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(17, 18) {
-        override fun doMigrate(database: SupportSQLiteDatabase) {
+        override fun doMigrate(connection: SQLiteConnection) {
             val sql = """
              WITH foo(id) AS (
              SELECT  ParentScheduledTransactionID
@@ -28,33 +27,33 @@ object Migration18 {
              """
             // Getting scheduled transactions
             val ids = ArrayList<Uuid>()
-            database.query(sql).use { cursor ->
-                while (cursor.moveToNext())
+            connection.prepare(sql).use { cursor ->
+                while (cursor.step())
                     cursor.getUUID(0)?.let { ids.add(it) }
             }
-            Log.d("", "ids=${ids.size}: ${ids.joinToString(", ") { it.asString() }}")
+//            Log.d("", "ids=${ids.size}: ${ids.joinToString(", ") { it.asString() }}")
 
             val items2Remove = ArrayList<Uuid>(ids.size)
             ids.forEach { id ->
-                database.query(
-                    "SELECT HistoryScheduleID, EditMode FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=? ORDER BY ProcessingDate",
-                    arrayOf(id.asString())
-                ).use { cursor ->
-                    if (cursor.moveToNext() && cursor.getInt(1) > 6)
-                        cursor.getUUID(0)?.let { items2Remove.add(it) }
-                }
+                connection.prepare("SELECT HistoryScheduleID, EditMode FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=? ORDER BY ProcessingDate")
+                    .use { cursor ->
+                        cursor.bindText(1, id.asString())
+                        if (cursor.step() && cursor.getInt(1) > 6)
+                            cursor.getUUID(0)?.let { items2Remove.add(it) }
+                    }
             }
-            Log.d("", "items2Remove=${items2Remove.size}: ${items2Remove.joinToString(", ")}")
+//            Log.d("", "items2Remove=${items2Remove.size}: ${items2Remove.joinToString(", ")}")
             items2Remove.forEach { id ->
-                database.execSQL(
-                    "DELETE FROM HistoryScheduledTransaction WHERE HistoryScheduleID=?",
-                    arrayOf(id.asString())
-                )
+                connection.prepare("DELETE FROM HistoryScheduledTransaction WHERE HistoryScheduleID=?")
+                    .use {
+                        it.bindText(1, id.asString())
+                        it.step()
+                    }
             }
         }
 
-        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
-            database.updateDb(3, 6, 18)
+        override fun doUpdateVersion(connection: SQLiteConnection) {
+            connection.updateDb(3, 6, 18)
         }
     }
 }

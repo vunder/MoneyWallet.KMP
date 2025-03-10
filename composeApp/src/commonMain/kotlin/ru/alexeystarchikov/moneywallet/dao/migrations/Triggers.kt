@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 object Triggers {
     @JvmStatic
-    fun createTriggers(db: SupportSQLiteDatabase) {
-        db.execSQL(
+    fun createTriggers(connection: SQLiteConnection) {
+        connection.execSQL(
             "CREATE TRIGGER IF NOT EXISTS delete_transaction BEFORE DELETE ON `Transaction` FOR EACH ROW " +
                     "BEGIN " +
                     "  DELETE FROM Split WHERE ParentTransactionTransactionID=Old.TransactionID;" +
@@ -15,7 +16,7 @@ object Triggers {
                     "END;"
         )
         safe {
-            db.execSQL(
+            connection.execSQL(
                 "CREATE TRIGGER IF NOT EXISTS delete_scheduledtransaction BEFORE DELETE ON ScheduledTransaction FOR EACH ROW " +
                         "BEGIN " +
                         "  DELETE FROM ScheduledSplit WHERE ParentTransactionScheduleID=Old.ScheduleID;" +
@@ -23,7 +24,7 @@ object Triggers {
                         "END;"
             )
         }
-        db.execSQL(
+        connection.execSQL(
             "CREATE TRIGGER IF NOT EXISTS delete_budget BEFORE DELETE ON Budget FOR EACH ROW " +
                     "BEGIN " +
                     "  DELETE FROM BudgetCategory WHERE ParentBudgetBudgetID=Old.BudgetID;" +
@@ -33,7 +34,7 @@ object Triggers {
                     "  DELETE FROM BudgetTag WHERE ParentBudgetId=Old.BudgetID;" +
                     "END;"
         )
-        db.execSQL(
+        connection.execSQL(
             "CREATE TRIGGER IF NOT EXISTS delete_account BEFORE DELETE ON Account FOR EACH ROW " +
                     "BEGIN " +
                     "  DELETE FROM AccountGroupPair WHERE AccountAccountID=Old.AccountID;" +  //TODO: Reset accounts group balance update it
@@ -47,13 +48,13 @@ object Triggers {
                     "  DELETE FROM HistoryScheduledTransaction WHERE AccountAccountID=Old.AccountID;" +
                     "END;"
         )
-        db.execSQL(
+        connection.execSQL(
             "CREATE TRIGGER IF NOT EXISTS delete_accountsgroup BEFORE DELETE ON AccountsGroup FOR EACH ROW " +
                     "BEGIN " +
                     "  DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=Old.AccountsGroupID;" +
                     "END;"
         )
-        db.execSQL(
+        connection.execSQL(
             "CREATE TRIGGER IF NOT EXISTS delete_category BEFORE DELETE ON Category FOR EACH ROW " +
                     "BEGIN " +
                     "  UPDATE Category SET ParentCategoryCategoryID=Old.ParentCategoryCategoryID WHERE ParentCategoryCategoryID=Old.CategoryID;" +
@@ -66,7 +67,7 @@ object Triggers {
                     "  UPDATE HistoryScheduledSplit SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
                     "END;"
         )
-        db.execSQL(
+        connection.execSQL(
             "CREATE TRIGGER IF NOT EXISTS delete_project BEFORE DELETE ON Project FOR EACH ROW " +
                     "BEGIN " +
                     "  UPDATE Project SET ParentProjectProjectID=Old.ParentProjectProjectID WHERE ParentProjectProjectID=Old.ProjectID;" +
@@ -79,7 +80,7 @@ object Triggers {
                     "  UPDATE HistoryScheduledSplit SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
                     "END;"
         )
-        db.execSQL(
+        connection.execSQL(
             "CREATE TRIGGER IF NOT EXISTS delete_receiver BEFORE DELETE ON Receiver FOR EACH ROW " +
                     "BEGIN " +
                     "  UPDATE `Transaction` SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=Old.ReceiverID;" +
@@ -89,7 +90,7 @@ object Triggers {
                     "END;"
         )
         safe {
-            db.execSQL(
+            connection.execSQL(
                 "CREATE TRIGGER IF NOT EXISTS delete_tag BEFORE DELETE ON Tags FOR EACH ROW " +
                         "BEGIN " +
                         "  DELETE FROM TagTransaction WHERE TagId=Old.Id;" +
@@ -105,21 +106,15 @@ object Triggers {
     } catch (_: Throwable) {
     }
 
-    fun deleteAllTriggers(db: SupportSQLiteDatabase) {
-        db.query("SELECT name FROM sqlite_master WHERE type == 'index'").use { cursor ->
-            val numTriggers = cursor.count
-            if (numTriggers > 0) {
-                val triggerNames = arrayOfNulls<String>(numTriggers)
-                var i = 0
-                while (cursor.moveToNext()) {
-                    triggerNames[i++] = cursor.getString(cursor.getColumnIndexOrThrow("name"))
-                }
-                i = 0
-                while (i < triggerNames.size) {
-                    db.execSQL("DROP INDEX `${triggerNames[i]}`")
-                    i++
-                }
+    fun deleteAllTriggers(connection: SQLiteConnection) {
+        val triggerNames = mutableListOf<String>()
+        connection.prepare("SELECT name FROM sqlite_master WHERE type == 'index'").use { cursor ->
+            while (cursor.step()) {
+                triggerNames.add(cursor.getText(0))
             }
+        }
+        triggerNames.forEach {
+            connection.execSQL("DROP INDEX `$it`")
         }
     }
 }

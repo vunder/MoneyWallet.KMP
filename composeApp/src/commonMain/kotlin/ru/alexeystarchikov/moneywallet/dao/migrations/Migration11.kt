@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 
 /**
  * Change tables primary key to "SyncId"
@@ -9,51 +10,51 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 object Migration11 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(10, 11) {
-        override fun doMigrate(database: SupportSQLiteDatabase) {
-            val masterInfo = database.getSqlInfo()
+        override fun doMigrate(connection: SQLiteConnection) {
+            val masterInfo = connection.getSqlInfo()
             //Removing triggers and indexes
             for (info in masterInfo) {
-                database.execSQL("DROP ${info.type} IF EXISTS `${info.name}`")
+                connection.execSQL("DROP ${info.type} IF EXISTS `${info.name}`")
             }
 
-            action(database, "Account")
-            action(database, "AccountGroupPair")
-            action(database, "AccountsGroup")
-            action(database, "Budget")
-            action(database, "BudgetAccount")
-            action(database, "BudgetCategory")
-            action(database, "BudgetProject")
-            action(database, "BudgetReceiver")
-            action(database, "Category")
-            action(database, "Currency")
-            action(database, "CurrencyRate")
-            action(database, "HistoryScheduledSplit")
-            action(database, "HistoryScheduledTransaction")
-            action(database, "Option")
-            action(database, "Project")
-            action(database, "Receiver")
-            action(database, "ScheduledSplit")
-            action(database, "ScheduledTransaction")
-            action(database, "Split")
-            action(database, "Tags")
-            action(database, "TagTransaction")
-            action(database, "Transaction")
-            action(database, "TransactionImage")
-            action(database, "TransactionLocation")
+            action(connection, "Account")
+            action(connection, "AccountGroupPair")
+            action(connection, "AccountsGroup")
+            action(connection, "Budget")
+            action(connection, "BudgetAccount")
+            action(connection, "BudgetCategory")
+            action(connection, "BudgetProject")
+            action(connection, "BudgetReceiver")
+            action(connection, "Category")
+            action(connection, "Currency")
+            action(connection, "CurrencyRate")
+            action(connection, "HistoryScheduledSplit")
+            action(connection, "HistoryScheduledTransaction")
+            action(connection, "Option")
+            action(connection, "Project")
+            action(connection, "Receiver")
+            action(connection, "ScheduledSplit")
+            action(connection, "ScheduledTransaction")
+            action(connection, "Split")
+            action(connection, "Tags")
+            action(connection, "TagTransaction")
+            action(connection, "Transaction")
+            action(connection, "TransactionImage")
+            action(connection, "TransactionLocation")
 
             //Restoring indices and triggers
             for (info in masterInfo) {
-                database.execSQL(info.sql)
+                connection.execSQL(info.sql)
             }
-            Indices.createIndices(database)
+            Indices.createIndices(connection)
         }
 
-        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
-            database.updateDb(2, 28, 11)
+        override fun doUpdateVersion(connection: SQLiteConnection) {
+            connection.updateDb(2, 28, 11)
         }
     }
 
-    fun action(database: SupportSQLiteDatabase, tableName: String) {
+    fun action(database: SQLiteConnection, tableName: String) {
         val primaryKey = database.tableColumns(tableName)
             .firstOrNull { it.isPk }
             ?.name

@@ -1,56 +1,54 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import android.util.Log
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import ru.alexeystarchikov.moneywallet.helpers.PreferenceMigration9
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.Option
 import java.util.Date
-import kotlin.uuid.ExperimentalUuidApi
 
 /**
  * Change integer ids to uuid
  * Need to remove "primary id" column and replace it with "SyncId"
  */
-@OptIn(ExperimentalUuidApi::class)
 object Migration12 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(11, 12) {
-        override fun doMigrate(database: SupportSQLiteDatabase) {
-            database.execSQL("CREATE TABLE IF NOT EXISTS `IdReference` (`pk` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TableName` TEXT NOT NULL, `Id` INTEGER NOT NULL, `SyncId` TEXT NOT NULL)")
-            database.execSQL("CREATE INDEX IF NOT EXISTS `IdReference_TableNameAndIdIndex` ON `IdReference` (TableName, Id)")
+        override fun doMigrate(connection: SQLiteConnection) {
+            connection.execSQL("CREATE TABLE IF NOT EXISTS `IdReference` (`pk` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TableName` TEXT NOT NULL, `Id` INTEGER NOT NULL, `SyncId` TEXT NOT NULL)")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `IdReference_TableNameAndIdIndex` ON `IdReference` (TableName, Id)")
 
-            removeTriggersAndIndices(database)
+            removeTriggersAndIndices(connection)
 
             //Step 1. Updating foreign keys
-            updateForeignKeys(database)
+            updateForeignKeys(connection)
 
             //Step 2. Updating primary keys
-            updatePrimaryKeys(database)
+            updatePrimaryKeys(connection)
 
             //Step 3. Update Options table
-            updateOptions(database)
+            updateOptions(connection)
 
-            restoreTriggersAndIndices(database)
-            Indices.createIndices(database)
-            Triggers.createTriggers(database)
+            restoreTriggersAndIndices(connection)
+            Indices.createIndices(connection)
+            Triggers.createTriggers(connection)
         }
 
-        override fun doUpdateVersion(database: SupportSQLiteDatabase) {
-            database.updateDb(3, 0, 12)
+        override fun doUpdateVersion(connection: SQLiteConnection) {
+            connection.updateDb(3, 0, 12)
         }
     }
 
-    private fun updateForeignKeys(database: SupportSQLiteDatabase) {
+    private fun updateForeignKeys(connection: SQLiteConnection) {
         foreignKeyMigration(
-            database,
+            connection,
             "Account",
             ForeignKeyData("CurrencyCurrencyID", "Currency", "CurrencyID")
         )
         foreignKeyMigration(
-            database,
+            connection,
             "AccountGroupPair",
             ForeignKeyData(
                 "ParentGroupAccountsGroupID",
@@ -64,7 +62,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "BudgetAccount",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -78,7 +76,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "BudgetCategory",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -92,7 +90,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "BudgetProject",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -106,7 +104,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "BudgetReceiver",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -120,7 +118,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "Category",
             ForeignKeyData(
                 "ParentCategoryCategoryID",
@@ -129,7 +127,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "CurrencyRate",
             ForeignKeyData(
                 "ParentCurrencyCurrencyID",
@@ -138,14 +136,14 @@ object Migration12 {
             )
         )
         // removing splits without transaction
-        database.execSQL(
+        connection.execSQL(
             "DELETE FROM HistoryScheduledSplit WHERE HistorySplitID IN (\n" +
                     "SELECT HistorySplitID FROM HistoryScheduledSplit \n" +
                     "LEFT JOIN `HistoryScheduledTransaction` ON `HistoryScheduledTransaction`.HistoryScheduleID=HistoryScheduledSplit.ParentTransactionHistoryScheduleID\n" +
                     "WHERE HistoryScheduledTransaction.HistoryScheduleID IS NULL)"
         )
         foreignKeyMigration(
-            database,
+            connection,
             "HistoryScheduledSplit",
             ForeignKeyData(
                 "ParentTransactionHistoryScheduleID",
@@ -164,7 +162,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "HistoryScheduledTransaction",
             ForeignKeyData(
                 "ParentScheduledTransactionID",
@@ -200,7 +198,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "Project",
             ForeignKeyData(
                 "ParentProjectProjectID",
@@ -209,14 +207,14 @@ object Migration12 {
             )
         )
         // removing splits without transaction
-        database.execSQL(
+        connection.execSQL(
             "DELETE FROM ScheduledSplit WHERE SplitID IN (\n" +
                     "SELECT SplitID FROM ScheduledSplit \n" +
                     "LEFT JOIN ScheduledTransaction ON ScheduledTransaction.ScheduleID=ScheduledSplit.ParentTransactionScheduleID\n" +
                     "WHERE ScheduledTransaction.ScheduleID IS NULL)"
         )
         foreignKeyMigration(
-            database,
+            connection,
             "ScheduledSplit",
             ForeignKeyData(
                 "ParentTransactionScheduleID",
@@ -235,7 +233,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "ScheduledTransaction",
             ForeignKeyData(
                 "ReceiverReceiverID",
@@ -264,14 +262,14 @@ object Migration12 {
             )
         )
         // removing splits without transaction
-        database.execSQL(
+        connection.execSQL(
             "DELETE FROM Split WHERE SplitID IN (\n" +
                     "SELECT SplitID FROM Split \n" +
                     "LEFT JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID\n" +
                     "WHERE `Transaction`.TransactionID IS NULL)"
         )
         foreignKeyMigration(
-            database,
+            connection,
             "Split",
             ForeignKeyData(
                 "ParentTransactionTransactionID",
@@ -290,7 +288,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "TagTransaction",
             ForeignKeyData(
                 "TagId",
@@ -304,7 +302,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "Transaction",
             ForeignKeyData(
                 "ReceiverReceiverID",
@@ -333,7 +331,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "TransactionImage",
             ForeignKeyData(
                 "ParentTransactionTransactionID",
@@ -342,7 +340,7 @@ object Migration12 {
             )
         )
         foreignKeyMigration(
-            database,
+            connection,
             "TransactionLocation",
             ForeignKeyData(
                 "ParentTransactionTransactionID",
@@ -352,196 +350,238 @@ object Migration12 {
         )
 
         //Removing temporary indices
-        database.getSqlInfo()
-            .forEach { info -> database.execSQL("DROP ${info.type} IF EXISTS `${info.name}`") }
+        connection.getSqlInfo()
+            .forEach { info -> connection.execSQL("DROP ${info.type} IF EXISTS `${info.name}`") }
     }
 
-    private fun updatePrimaryKeys(database: SupportSQLiteDatabase) {
-        primaryKeyMigration(database, "Account", "AccountID")
-        primaryKeyMigration(database, "AccountGroupPair", "AccountGroupPairID")
-        primaryKeyMigration(database, "AccountsGroup", "AccountsGroupID")
-        primaryKeyMigration(database, "Budget", "BudgetID")
-        primaryKeyMigration(database, "BudgetAccount", "BudgetAccountID")
-        primaryKeyMigration(database, "BudgetCategory", "BudgetCategoryID")
-        primaryKeyMigration(database, "BudgetProject", "BudgetProjectID")
-        primaryKeyMigration(database, "BudgetReceiver", "BudgetReceiverID")
-        primaryKeyMigration(database, "Category", "CategoryID")
-        primaryKeyMigration(database, "Currency", "CurrencyID")
-        primaryKeyMigration(database, "CurrencyRate", "RateID")
-        primaryKeyMigration(database, "HistoryScheduledSplit", "HistorySplitID")
-        primaryKeyMigration(database, "HistoryScheduledTransaction", "HistoryScheduleID")
-        primaryKeyMigration(database, "Option", "OptionID")
-        primaryKeyMigration(database, "Project", "ProjectID")
-        primaryKeyMigration(database, "Receiver", "ReceiverID")
-        primaryKeyMigration(database, "ScheduledSplit", "SplitID")
-        primaryKeyMigration(database, "ScheduledTransaction", "ScheduleID")
-        primaryKeyMigration(database, "Split", "SplitID")
-        primaryKeyMigration(database, "Tags", "Id")
-        primaryKeyMigration(database, "TagTransaction", "Id")
-        primaryKeyMigration(database, "Transaction", "TransactionID")
-        primaryKeyMigration(database, "TransactionImage", "TransactionImageID")
-        primaryKeyMigration(database, "TransactionLocation", "TransactionLocationID")
+    private fun updatePrimaryKeys(connection: SQLiteConnection) {
+        primaryKeyMigration(connection, "Account", "AccountID")
+        primaryKeyMigration(connection, "AccountGroupPair", "AccountGroupPairID")
+        primaryKeyMigration(connection, "AccountsGroup", "AccountsGroupID")
+        primaryKeyMigration(connection, "Budget", "BudgetID")
+        primaryKeyMigration(connection, "BudgetAccount", "BudgetAccountID")
+        primaryKeyMigration(connection, "BudgetCategory", "BudgetCategoryID")
+        primaryKeyMigration(connection, "BudgetProject", "BudgetProjectID")
+        primaryKeyMigration(connection, "BudgetReceiver", "BudgetReceiverID")
+        primaryKeyMigration(connection, "Category", "CategoryID")
+        primaryKeyMigration(connection, "Currency", "CurrencyID")
+        primaryKeyMigration(connection, "CurrencyRate", "RateID")
+        primaryKeyMigration(connection, "HistoryScheduledSplit", "HistorySplitID")
+        primaryKeyMigration(connection, "HistoryScheduledTransaction", "HistoryScheduleID")
+        primaryKeyMigration(connection, "Option", "OptionID")
+        primaryKeyMigration(connection, "Project", "ProjectID")
+        primaryKeyMigration(connection, "Receiver", "ReceiverID")
+        primaryKeyMigration(connection, "ScheduledSplit", "SplitID")
+        primaryKeyMigration(connection, "ScheduledTransaction", "ScheduleID")
+        primaryKeyMigration(connection, "Split", "SplitID")
+        primaryKeyMigration(connection, "Tags", "Id")
+        primaryKeyMigration(connection, "TagTransaction", "Id")
+        primaryKeyMigration(connection, "Transaction", "TransactionID")
+        primaryKeyMigration(connection, "TransactionImage", "TransactionImageID")
+        primaryKeyMigration(connection, "TransactionLocation", "TransactionLocationID")
     }
 
-    private fun updateOptions(database: SupportSQLiteDatabase) {
-        mapId(database, "lastusedaccountid", "Account")
-        mapId(database, "lastusedcategoryid", "Category")
-        mapId(database, "lastusedtransferaccountid", "Account")
-        mapId(database, "lastusedprojectid", "Project")
-        mapId(database, "quickinputaccountid", "Account")
+    private fun updateOptions(connection: SQLiteConnection) {
+        mapId(connection, "lastusedaccountid", "Account")
+        mapId(connection, "lastusedcategoryid", "Category")
+        mapId(connection, "lastusedtransferaccountid", "Account")
+        mapId(connection, "lastusedprojectid", "Project")
+        mapId(connection, "quickinputaccountid", "Account")
 
-        getOption(database, "accountsorder")?.let { value ->
+        getOption(connection, "accountsorder")?.let { value ->
             val time = Date().time
             val items = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
             val with = items.joinToString(", ")
             val sql =
                 "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
-            val uuids = database.query(sql).use { cursor ->
+            val uuids = connection.prepare(sql).use { cursor ->
                 val table = hashMapOf<Int, String>()
-                while (cursor.moveToNext())
-                    table[cursor.getInt(1)] = cursor.getString(0)
+                while (cursor.step())
+                    table[cursor.getInt(1)] = cursor.getText(0)
                 items
                     .mapNotNull { it.toIntOrNull() }
                     .mapNotNull { table[it] }
             }
-            setOption(database, "accountsorder", uuids.joinToString(","))
-            Log.d("Migration12", "setOption accountsorder in ${Date().time - time}ms")
+            setOption(connection, "accountsorder", uuids.joinToString(","))
+//            Log.d("Migration12", "setOption accountsorder in ${Date().time - time}ms")
         }
 
-        getOption(database, "accountsontile")?.let { value ->
+        getOption(connection, "accountsontile")?.let { value ->
             val time = Date().time
             val items = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
             val with = items.joinToString(", ")
             val sql =
                 "SELECT SyncId, Id FROM IdReference WHERE TableName='Account' AND Id IN ($with)"
-            val uuids = database.query(sql).use { cursor ->
+            val uuids = connection.prepare(sql).use { cursor ->
                 val table = hashMapOf<Int, String>()
-                while (cursor.moveToNext())
-                    table[cursor.getInt(1)] = cursor.getString(0)
+                while (cursor.step())
+                    table[cursor.getInt(1)] = cursor.getText(0)
                 items
                     .mapNotNull { it.toIntOrNull() }
                     .mapNotNull { table[it] }
             }
-            setOption(database, "accountsontile", uuids.joinToString(","))
-            Log.d("Migration12", "setOption accountsontile in ${Date().time - time}ms")
+            setOption(connection, "accountsontile", uuids.joinToString(","))
+//            Log.d("Migration12", "setOption accountsontile in ${Date().time - time}ms")
         }
 
-        getOption(database, "groupsviewastiles")?.let { value ->
+        getOption(connection, "groupsviewastiles")?.let { value ->
             val time = Date().time
             val ids = value.split("&".toRegex()).map { it.split("=".toRegex()).toTypedArray() }
             ids.forEach { pair ->
-                pair[0] = getSyncId(database, "AccountsGroup", pair[0]) ?: ""
+                pair[0] = getSyncId(connection, "AccountsGroup", pair[0]) ?: ""
             }
-            setOption(database, "groupsviewastiles",
+            setOption(
+                connection, "groupsviewastiles",
                 ids.filter { it[0].isNotBlank() }.joinToString("&") { "${it[0]}=${it[1]}" })
-            Log.d("Migration12", "setOption groupsviewastiles in ${Date().time - time}ms")
+//            Log.d("Migration12", "setOption groupsviewastiles in ${Date().time - time}ms")
         }
 
-        getOption(database, "backupcloudservices")?.let { value ->
+        getOption(connection, "backupcloudservices")?.let { value ->
             val time = Date().time
             val ids = value.split("&".toRegex()).map { it.split("=".toRegex()).last() }
             setOption(
-                database, "backupcloudservices",
+                connection, "backupcloudservices",
                 ids.joinToString(",")
             )
-            Log.d("Migration12", "setOption backupcloudservices in ${Date().time - time}ms")
+//            Log.d("Migration12", "setOption backupcloudservices in ${Date().time - time}ms")
         }
 
-        database.query("SELECT OptionID, Name, Value FROM Option WHERE Name LIKE 'container_report_moneywallet.reports%'")
+        connection.prepare("SELECT OptionID, Name, Value FROM Option WHERE Name LIKE 'container_report_moneywallet.reports%'")
             .use {
                 val items = ArrayList<Option>()
-                while (it.moveToNext())
+                while (it.step())
                     items.add(
                         Option(
                             it.getUUID(0)!!,
-                            it.getString(1),
-                            it.getString(2)
+                            it.getText(1),
+                            it.getText(2)
                         )
                     )
                 items
             }
             .forEach { option ->
                 val time = Date().time
-                patchXmlList(database, option, "Accounts", "Account")
-                patchXmlList(database, option, "Categories", "Category")
-                patchXmlList(database, option, "Projects", "Project")
-                patchXmlList(database, option, "Receivers", "Receiver")
-                patchXmlId(database, option, "CurrencyID", "Currency")
-                patchXmlId(database, option, "AccountID", "Account")
+                patchXmlList(connection, option, "Accounts", "Account")
+                patchXmlList(connection, option, "Categories", "Category")
+                patchXmlList(connection, option, "Projects", "Project")
+                patchXmlList(connection, option, "Receivers", "Receiver")
+                patchXmlId(connection, option, "CurrencyID", "Currency")
+                patchXmlId(connection, option, "AccountID", "Account")
 
-                database.execSQL(
-                    "UPDATE Option SET Value=? WHERE OptionID=?",
-                    arrayOf(option.value, option.id.asString())
-                )
-                Log.d("Migration12", "container ${option.name} in ${Date().time - time}ms")
+                connection.prepare("UPDATE Option SET Value=? WHERE OptionID=?").use {
+                    if (option.value == null)
+                        it.bindNull(1)
+                    else
+                        it.bindText(1, option.value!!)
+                    it.bindText(2, option.id.asString())
+                    it.step()
+                }
+//                Log.d("Migration12", "container ${option.name} in ${Date().time - time}ms")
             }
     }
 
     private fun patchXmlId(
-        database: SupportSQLiteDatabase,
+        connection: SQLiteConnection,
         option: Option,
         keyName: String,
         tableName: String
     ) {
         val time = Date().time
-        option.value =
-            PreferenceMigration9.patchReportXmlId(database, option.value!!, keyName, tableName)
-        Log.d("Migration12", "patchXmlId ${option.name} $keyName in ${Date().time - time}ms")
+        option.value = PreferenceMigration9.patchReportXmlId(
+            getId = { tableName, id ->
+                connection.prepare("SELECT SyncId FROM IdReference WHERE TableName=:tableName AND Id=:id")
+                    .use {
+                        it.bindText(1, tableName)
+                        it.bindInt(2, id)
+                        if (it.step())
+                            if (it.isNull(0))
+                                null
+                            else
+                                it.getText(0)
+                        else
+                            null
+                    }
+            },
+            option.value!!,
+            keyName,
+            tableName
+        )
+//        Log.d("Migration12", "patchXmlId ${option.name} $keyName in ${Date().time - time}ms")
     }
 
     private fun patchXmlList(
-        database: SupportSQLiteDatabase,
+        connection: SQLiteConnection,
         option: Option,
         keyName: String,
         tableName: String
     ) {
         val time = Date().time
-        option.value =
-            PreferenceMigration9.patchReportXmlList(database, option.value!!, keyName, tableName)
-        Log.d("Migration12", "patchXmlList ${option.name} $keyName in ${Date().time - time}ms")
+        option.value = PreferenceMigration9.patchReportXmlList(
+            getReferences = { tn, ids ->
+                val list = ids.joinToString(",")
+                connection.prepare("SELECT * FROM IdReference WHERE TableName=? AND Id IN ($list)")
+                    .use {
+                        it.bindText(1, tn)
+                        val result = mutableListOf<String>()
+                        while (it.step()) {
+                            result.add(it.getText(0))
+                        }
+                        return@use result
+                    }
+            },
+            option.value!!,
+            keyName,
+            tableName
+        )
+//        Log.d("Migration12", "patchXmlList ${option.name} $keyName in ${Date().time - time}ms")
     }
 
-    private fun mapId(database: SupportSQLiteDatabase, option: String, table: String) {
-        val id = getOption(database, option) ?: return
-        val uuid = getSyncId(database, table, id)
-        setOption(database, option, uuid)
+    private fun mapId(connection: SQLiteConnection, option: String, table: String) {
+        val id = getOption(connection, option) ?: return
+        val uuid = getSyncId(connection, table, id)
+        setOption(connection, option, uuid)
     }
 
-    private fun getOption(database: SupportSQLiteDatabase, option: String): String? =
-        database.query("SELECT Value FROM Option WHERE Name LIKE '%' || ?", arrayOf(option)).use {
-            if (it.moveToNext())
-                it.getString(0).let { value ->
-                    if (value.isNullOrBlank())
-                        null
-                    else
-                        value
-                }
+    private fun getOption(connection: SQLiteConnection, option: String): String? =
+        connection.prepare("SELECT Value FROM Option WHERE Name LIKE '%' || ?").use {
+            it.bindText(1, option)
+            if (it.step())
+                if (it.isNull(0))
+                    null
+                else
+                    it.getText(0).let { value ->
+                        value.ifBlank { null }
+                    }
             else
                 null
         }
 
-    private fun getSyncId(database: SupportSQLiteDatabase, table: String, id: String): String? =
-        database.query(
-            "SELECT SyncId FROM IdReference WHERE TableName=? AND Id=?",
-            arrayOf(table, id)
-        )
+    private fun getSyncId(connection: SQLiteConnection, table: String, id: String): String? =
+        connection.prepare("SELECT SyncId FROM IdReference WHERE TableName=? AND Id=?")
             .use {
-                if (it.moveToNext())
+                it.bindText(1, table)
+                it.bindText(2, id)
+                if (it.step())
                     it.getUUID(0)?.asString()
                 else
                     null
             }
 
-    private fun setOption(database: SupportSQLiteDatabase, option: String, value: String?) =
-        if (value.isNullOrBlank())
-            database.execSQL("DELETE FROM Option WHERE Name LIKE '%' || ?", arrayOf(option))
-        else
-            database.execSQL(
-                "UPDATE Option SET Value=? WHERE Name LIKE '%'|| ?",
-                arrayOf(value, option)
-            )
+    private fun setOption(connection: SQLiteConnection, option: String, value: String?) =
+        if (value.isNullOrBlank()) {
+            connection.prepare("DELETE FROM Option WHERE Name LIKE '%' || ?").use {
+                it.bindText(1, option)
+                it.step()
+            }
+        } else {
+            connection.prepare("UPDATE Option SET Value=? WHERE Name LIKE '%'|| ?").use {
+                it.bindText(1, value)
+                it.bindText(2, option)
+                it.step()
+            }
+        }
 
     data class ForeignKeyData(
         val secondaryColumn: String,
@@ -551,39 +591,39 @@ object Migration12 {
     )
 
     private fun foreignKeyMigration(
-        database: SupportSQLiteDatabase,
+        connection: SQLiteConnection,
         secondaryTableName: String,
         vararg keys: ForeignKeyData
     ) {
         val time = Date().time
-        database.execSQL("UPDATE `$secondaryTableName` SET SyncId=UPPER(SyncId) WHERE SyncId!=UPPER(SyncId)")
-        database.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM `$secondaryTableName` GROUP BY SyncId HAVING COUNT(*)>1)")
-        database.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId='${emptyGuid().asString()}'")
-        Log.d(
-            "Migration12",
-            "foreignKeyMigration $secondaryTableName SYNCID in ${Date().time - time}ms"
-        )
+        connection.execSQL("UPDATE `$secondaryTableName` SET SyncId=UPPER(SyncId) WHERE SyncId!=UPPER(SyncId)")
+        connection.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM `$secondaryTableName` GROUP BY SyncId HAVING COUNT(*)>1)")
+        connection.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId='${emptyGuid().asString()}'")
+//        Log.d(
+//            "Migration12",
+//            "foreignKeyMigration $secondaryTableName SYNCID in ${Date().time - time}ms"
+//        )
 
-        val indices = database.getSqlInfo().filter { it.type == "index" }
+        val indices = connection.getSqlInfo().filter { it.type == "index" }
         keys.forEach {
             val hasIndex =
                 indices.any { o -> o.name == "${it.primaryTableName}_${it.primaryColumn}" && o.tableName == it.primaryTableName }
             if (!hasIndex)
-                database.execSQL("DROP INDEX IF EXISTS `${it.primaryTableName}_${it.primaryColumn}`")
-            database.execSQL("CREATE INDEX IF NOT EXISTS `${it.primaryTableName}_${it.primaryColumn}` ON `${it.primaryTableName}` (${it.primaryColumn})")
+                connection.execSQL("DROP INDEX IF EXISTS `${it.primaryTableName}_${it.primaryColumn}`")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `${it.primaryTableName}_${it.primaryColumn}` ON `${it.primaryTableName}` (${it.primaryColumn})")
         }
-        Log.d(
-            "Migration12",
-            "foreignKeyMigration $secondaryTableName BEFORE UPDATE in ${Date().time - time}ms"
-        )
-        keys.forEach { database.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `${it.secondaryColumn}_ForeignId` TEXT") }
+//        Log.d(
+//            "Migration12",
+//            "foreignKeyMigration $secondaryTableName BEFORE UPDATE in ${Date().time - time}ms"
+//        )
+        keys.forEach { connection.execSQL("ALTER TABLE `$secondaryTableName` ADD COLUMN `${it.secondaryColumn}_ForeignId` TEXT") }
         val setClause =
             keys.joinToString(", ") { "${it.secondaryColumn}_ForeignId=(SELECT SyncID FROM `${it.primaryTableName}` AS SOURCE WHERE SOURCE.${it.primaryColumn}=`${secondaryTableName}`.${it.secondaryColumn})" }
-        database.execSQL("UPDATE `$secondaryTableName` SET $setClause")
-        Log.d(
-            "Migration12",
-            "foreignKeyMigration $secondaryTableName UPDATE in ${Date().time - time}ms"
-        )
+        connection.execSQL("UPDATE `$secondaryTableName` SET $setClause")
+//        Log.d(
+//            "Migration12",
+//            "foreignKeyMigration $secondaryTableName UPDATE in ${Date().time - time}ms"
+//        )
 //        database.query("explain query plan UPDATE `$secondaryTableName` SET $q").use {
 //            while (it.moveToNext())
 //                Log.d("Migration12", "foreignKeyMigration $secondaryTableName: ${it.getString(3)}")
@@ -597,16 +637,16 @@ object Migration12 {
 //                    }
 //                }
 //                database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE `${it.secondaryColumn}` IN (SELECT `${it.secondaryColumn}` FROM `$secondaryTableName` WHERE ${it.secondaryColumn}_ForeignId IS NULL GROUP BY `${it.secondaryColumn}`)")
-                database.execSQL(
+                connection.execSQL(
                     """
                     WITH ITEMS(id, uuid) AS (SELECT `${it.secondaryColumn}` as id, (select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) as uuid FROM `$secondaryTableName` WHERE ${it.secondaryColumn}_ForeignId IS NULL GROUP BY id)
                     UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId=(SELECT uuid FROM ITEMS WHERE ITEMS.id=`${it.secondaryColumn}` LIMIT 1)
                     WHERE `${it.secondaryColumn}` IN (SELECT id FROM ITEMS)"""
                 )
-                database.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='00000000-0000-0000-0000-000000000000' WHERE ${it.secondaryColumn}_ForeignId IS NULL")
+                connection.execSQL("UPDATE `$secondaryTableName` SET ${it.secondaryColumn}_ForeignId='00000000-0000-0000-0000-000000000000' WHERE ${it.secondaryColumn}_ForeignId IS NULL")
             }
 
-        var createSQLQuery = database.getCreateSql(secondaryTableName)
+        var createSQLQuery = connection.getCreateSql(secondaryTableName)
         // updated type with string uuid
         keys.forEach {
             createSQLQuery = createSQLQuery
@@ -619,7 +659,7 @@ object Migration12 {
             createSQLQuery = createSQLQuery.replace("  ", " ")
 
         val secondaryColumns = keys.map { it.secondaryColumn }
-        val columnsInfo = database.tableColumns(secondaryTableName)
+        val columnsInfo = connection.tableColumns(secondaryTableName)
         val tableColumns = columnsInfo
             .filter { !secondaryColumns.contains(it.name) }
             .map { it.name }
@@ -627,9 +667,9 @@ object Migration12 {
             .map { it.replace("_ForeignId", "") }
             .joinToString(",") { "`${it}`" }
         val selectColumns = tableColumns.joinToString(",") { "`${it}`" }
-        database.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
-        database.execSQL("ALTER TABLE `$secondaryTableName` RENAME TO `${secondaryTableName}_tmp`")
-        database.execSQL(createSQLQuery)
+        connection.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
+        connection.execSQL("ALTER TABLE `$secondaryTableName` RENAME TO `${secondaryTableName}_tmp`")
+        connection.execSQL(createSQLQuery)
         val notNullColumns = keys
             .filter { columnsInfo.any { col -> col.name == it.secondaryColumn && col.notNull } }
             .map { "${it.secondaryColumn}_ForeignId" }
@@ -637,20 +677,20 @@ object Migration12 {
             "WHERE " + notNullColumns.joinToString(" AND ") { "($it IS NOT NULL)" }
         else
             ""
-        database.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp` $condition")
-        database.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
-        Log.d("Migration12", "foreignKeyMigration $secondaryTableName in ${Date().time - time}ms")
+        connection.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp` $condition")
+        connection.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
+//        Log.d("Migration12", "foreignKeyMigration $secondaryTableName in ${Date().time - time}ms")
     }
 
     private fun primaryKeyMigration(
-        database: SupportSQLiteDatabase,
+        connection: SQLiteConnection,
         tableName: String,
         idColumn: String
     ) {
         val time = Date().time
-        database.execSQL("INSERT INTO `IdReference` (TableName, Id, SyncId) SELECT '$tableName', `$idColumn`, SyncId FROM `$tableName`")
+        connection.execSQL("INSERT INTO `IdReference` (TableName, Id, SyncId) SELECT '$tableName', `$idColumn`, SyncId FROM `$tableName`")
 
-        var createSQLQuery = database.getCreateSql(tableName)
+        var createSQLQuery = connection.getCreateSql(tableName)
         createSQLQuery = createSQLQuery
             .replace("\t", " ")
             .replace("`$idColumn` INTEGER NOT NULL", "`$idColumn` TEXT NOT NULL")
@@ -661,16 +701,16 @@ object Migration12 {
             .replace(",`SyncId` TEXT NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000'", "")
 
         val tableColumns =
-            database.tableColumns(tableName).filter { it.name != idColumn }.map { it.name }
+            connection.tableColumns(tableName).filter { it.name != idColumn }.map { it.name }
         val insertColumns = tableColumns
             .map { if (it == "SyncId") idColumn else it }
             .joinToString(",") { "`${it}`" }
         val selectColumns = tableColumns.joinToString(",") { "`${it}`" }
-        database.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
-        database.execSQL("ALTER TABLE `$tableName` RENAME TO `${tableName}_tmp`")
-        database.execSQL(createSQLQuery)
-        database.execSQL("INSERT INTO `$tableName` ($insertColumns) SELECT $selectColumns FROM `${tableName}_tmp`")
-        database.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
-        Log.d("Migration12", "primaryKeyMigration $tableName in ${Date().time - time}ms")
+        connection.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
+        connection.execSQL("ALTER TABLE `$tableName` RENAME TO `${tableName}_tmp`")
+        connection.execSQL(createSQLQuery)
+        connection.execSQL("INSERT INTO `$tableName` ($insertColumns) SELECT $selectColumns FROM `${tableName}_tmp`")
+        connection.execSQL("DROP TABLE IF EXISTS `${tableName}_tmp`")
+//        Log.d("Migration12", "primaryKeyMigration $tableName in ${Date().time - time}ms")
     }
 }
