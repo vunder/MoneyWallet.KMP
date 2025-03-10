@@ -53,6 +53,7 @@ import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import androidx.core.net.toUri
 
 
 @Composable
@@ -189,7 +190,7 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
                         }
                     }
 
-                    data = Uri.parse("mailto:")
+                    data = "mailto:".toUri()
 
                     putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                     putExtra(Intent.EXTRA_SUBJECT, subject)

@@ -14,6 +14,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import androidx.core.net.toUri
 
 class ActionReceiver : BroadcastReceiver(), KoinComponent {
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
@@ -58,7 +59,7 @@ class ActionReceiver : BroadcastReceiver(), KoinComponent {
                 .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
 
             val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                data = Uri.parse("mailto:")
+                data = "mailto:".toUri()
                 putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                 putExtra(
                     Intent.EXTRA_SUBJECT,

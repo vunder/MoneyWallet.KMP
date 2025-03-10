@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.appcompat.app.AlertDialog
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
+import androidx.core.net.toUri
 
 const val QUOTA_LIMIT = 10_000_000
 
@@ -28,7 +29,7 @@ fun QuotaInfo.checkQuotaAndShowDialog(
                 context.startActivity(
                     Intent(
                         Intent.ACTION_VIEW,
-                        Uri.parse("https://onedrive.live.com/?v=managestorage")
+                        "https://onedrive.live.com/?v=managestorage".toUri()
                     )
                 )
                 okPressHandler?.invoke()

@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.S
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.text.DateFormat
+import androidx.core.net.toUri
 
 @Composable
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
@@ -78,7 +79,7 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
         SupportComponent {
             coroutineScope.launch {
                 val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                    data = Uri.parse("mailto:")
+                    data = "mailto:".toUri()
                     putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                     putExtra(
                         Intent.EXTRA_SUBJECT,

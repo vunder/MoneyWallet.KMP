@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import androidx.core.net.toUri
 
 @OptIn(ExperimentalUuidApi::class)
 object ShortcutsHelper {
@@ -46,7 +47,7 @@ object ShortcutsHelper {
         val intent = Intent(Intent.ACTION_VIEW)
             .setPackage(BuildConfig.APPLICATION_ID)
             .setClass(context, MainActivity::class.java)
-        intent.data = Uri.parse("SCAN_QR_CODE")
+        intent.data = "SCAN_QR_CODE".toUri()
         intent.putExtra(ID, "qrcode_scan")
         val shortcutInfo = ShortcutInfo.Builder(context, "qrcode_scan")
             .setShortLabel(context.getString(R.string.qrcode_scan))

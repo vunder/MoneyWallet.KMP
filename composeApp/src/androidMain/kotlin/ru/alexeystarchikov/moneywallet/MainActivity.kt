@@ -61,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import sh.measure.android.Measure
+import androidx.core.net.toUri
 
 val LocalSubscriptionHelper =
     staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
@@ -126,7 +127,7 @@ class MainActivity : ComposableActivityBase() {
                     try {
                         Intent().apply {
                             action = Intent.ACTION_VIEW
-                            data = Uri.parse("$prefix://details?id=$packageName")
+                            data = "$prefix://details?id=$packageName".toUri()
                             setPackage(intentPackage)
                         }.let {
                             if (it.resolveActivity(this@MainActivity.packageManager) != null)

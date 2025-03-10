@@ -61,6 +61,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.math.absoluteValue
 import kotlin.math.min
 import kotlin.random.Random
+import androidx.core.net.toUri
 
 class BackupWorker(
     context: Context,
@@ -508,7 +509,7 @@ class BackupWorker(
             Date().time.toInt(),
             Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse("https://onedrive.live.com/?ocid=PROD%5FOneDrive%2DWeb%5FSuiteNav%5FNormal%5FHeaderDiamond&v=managestorage")
+                "https://onedrive.live.com/?ocid=PROD%5FOneDrive%2DWeb%5FSuiteNav%5FNormal%5FHeaderDiamond&v=managestorage".toUri()
             ),
             PendingIntent.FLAG_IMMUTABLE
         )

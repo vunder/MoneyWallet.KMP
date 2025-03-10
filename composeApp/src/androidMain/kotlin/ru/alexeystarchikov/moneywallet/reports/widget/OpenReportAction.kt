@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
+import androidx.core.net.toUri
 
 class OpenReportAction : ActionCallback {
     override suspend fun onAction(
@@ -15,7 +16,7 @@ class OpenReportAction : ActionCallback {
     ) {
         val browserIntent = Intent(
             Intent.ACTION_VIEW,
-            Uri.parse("mwapp://report-details/${parameters[TYPE]}?configName=${parameters[CONFIG]}")
+            "mwapp://report-details/${parameters[TYPE]}?configName=${parameters[CONFIG]}".toUri()
         ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
         context.startActivity(browserIntent)
     }

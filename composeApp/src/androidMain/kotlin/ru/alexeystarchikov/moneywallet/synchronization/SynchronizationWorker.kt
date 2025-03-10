@@ -96,6 +96,7 @@ import kotlin.math.pow
 import kotlin.random.Random
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import androidx.core.net.toUri
 
 @OptIn(ExperimentalUuidApi::class)
 class SynchronizationWorker(
@@ -1022,7 +1023,7 @@ class SynchronizationWorker(
         val purchaseIntent =
             Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse("mwapp://prefs/sync_preferences?action=ResetLicense&notificationId=$notificationId")
+                "mwapp://prefs/sync_preferences?action=ResetLicense&notificationId=$notificationId".toUri()
             ).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }

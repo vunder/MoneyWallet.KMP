@@ -7,6 +7,7 @@ import android.os.Build
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import androidx.core.net.toUri
 
 object AppAboutHelpers {
     fun sendEmail(context: Context) {
@@ -31,7 +32,7 @@ object AppAboutHelpers {
 //                    }
             }
 
-            data = Uri.parse("mailto:")
+            data = "mailto:".toUri()
 
             putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
             putExtra(Intent.EXTRA_SUBJECT, subject)
@@ -42,7 +43,7 @@ object AppAboutHelpers {
 
     fun iconAuthorEmail(context: Context) {
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-            data = Uri.parse("mailto:")
+            data = "mailto:".toUri()
             putExtra(Intent.EXTRA_EMAIL, arrayOf("spider3220@outlook.com"))
         }
         context.startActivity(Intent.createChooser(emailIntent, "Send email..."))
@@ -50,13 +51,13 @@ object AppAboutHelpers {
 
     fun openVkPage(context: Context) {
         val browserIntent =
-            Intent(Intent.ACTION_VIEW, Uri.parse("http://vk.com/MoneyWallet"))
+            Intent(Intent.ACTION_VIEW, "http://vk.com/MoneyWallet".toUri())
         context.startActivity(browserIntent)
     }
 
     fun openFbPage(context: Context) {
         val browserIntent =
-            Intent(Intent.ACTION_VIEW, Uri.parse(context.getString(R.string.prefs_app_web_site_fb)))
+            Intent(Intent.ACTION_VIEW, context.getString(R.string.prefs_app_web_site_fb).toUri())
         context.startActivity(browserIntent)
     }
 }

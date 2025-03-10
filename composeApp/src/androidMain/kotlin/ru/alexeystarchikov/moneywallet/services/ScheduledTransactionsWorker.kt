@@ -57,6 +57,7 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import androidx.core.net.toUri
 
 @OptIn(ExperimentalUuidApi::class)
 class ScheduledTransactionsWorker(
@@ -134,7 +135,7 @@ class ScheduledTransactionsWorker(
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
         val activityIntent = Intent(
             Intent.ACTION_VIEW,
-            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(id)}")
+            "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}".toUri()
         )
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
@@ -235,7 +236,7 @@ class ScheduledTransactionsWorker(
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
         val activityIntent = Intent(
             Intent.ACTION_VIEW,
-            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(id)}")
+            "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}".toUri()
         )
         // Using different requestCode to avoid the same intent for all notifications
         // Other way - set different action for activityIntent
@@ -395,7 +396,7 @@ class ScheduledTransactionsWorker(
             }
             // Create an Intent for the activity you want to start
             val resultIntent = Intent(Intent.ACTION_VIEW).apply {
-                setData(Uri.parse("mwapp://main/schedule"))
+                setData("mwapp://main/schedule".toUri())
                 setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
             // Create the TaskStackBuilder and add the intent, which inflates the back stack

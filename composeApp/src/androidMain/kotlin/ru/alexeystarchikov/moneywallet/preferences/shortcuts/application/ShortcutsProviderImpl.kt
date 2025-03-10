@@ -16,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditSc
 import java.util.Calendar
 import java.util.Locale
 import kotlin.uuid.ExperimentalUuidApi
+import androidx.core.net.toUri
 
 @OptIn(ExperimentalUuidApi::class)
 class ShortcutsProviderImpl(
@@ -166,7 +167,13 @@ class ShortcutsProviderImpl(
     ): ShortcutInfo {
         val browserIntent = Intent(
             Intent.ACTION_VIEW,
-            Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.fromShortcut(id, transaction, tags)}")
+            "mwapp://${
+                TransactionEditScreen.EditorScreen.fromShortcut(
+                    id,
+                    transaction,
+                    tags
+                )
+            }".toUri()
         ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
 
         ShortcutsHelper.setData(browserIntent, transaction, tags)

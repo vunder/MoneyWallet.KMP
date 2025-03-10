@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback
+import androidx.core.net.toUri
 
 class OpenAccountDetailsAction : ActionCallback {
     override suspend fun onAction(
@@ -14,7 +15,7 @@ class OpenAccountDetailsAction : ActionCallback {
         parameters: ActionParameters
     ) {
         val string = parameters[ACCOUNT_ID]
-        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse("mwapp://account-details/$string"))
+        val browserIntent = Intent(Intent.ACTION_VIEW, "mwapp://account-details/$string".toUri())
             .apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
         context.startActivity(browserIntent)
     }

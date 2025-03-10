@@ -9,6 +9,7 @@ import androidx.glance.appwidget.action.ActionCallback
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import kotlin.uuid.ExperimentalUuidApi
+import androidx.core.net.toUri
 
 @OptIn(ExperimentalUuidApi::class)
 class EditTransactionAction : ActionCallback {
@@ -20,7 +21,7 @@ class EditTransactionAction : ActionCallback {
         parameters[TRANSACTION_ID]?.toUUID()?.let { id ->
             val browserIntent = Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse("mwapp://${TransactionEditScreen.EditorScreen.edit(id)}")
+                "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}".toUri()
             ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
             context.startActivity(browserIntent)
         }
