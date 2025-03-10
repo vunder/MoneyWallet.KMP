@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.paging.DataSource
+import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -108,7 +108,7 @@ abstract class TransactionDao {
         accountId: Uuid,
         filter: String,
         filterMode: TransactionFilterModeEnum
-    ): DataSource.Factory<Int, TransactionDetails> {
+    ): PagingSource<Int, TransactionDetails> {
         val parameters = SqlParameters()
         val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
         return getTransactionsDetails(
@@ -286,7 +286,7 @@ abstract class TransactionDao {
         filter: String,
         filterMode: TransactionFilterModeEnum,
         startMonth: Int
-    ): DataSource.Factory<Int, TransactionDetails> {
+    ): PagingSource<Int, TransactionDetails> {
         val parameters = SqlParameters()
         val sqlBody =
             getReviewBasicQuery(reviewType, false, filter, filterMode, parameters, startMonth)
@@ -515,7 +515,7 @@ abstract class TransactionDao {
     @RawQuery(observedEntities = [Transaction::class])
     abstract fun getTransactions(query: RoomRawQuery): List<Transaction>
 
-    fun sumTransactions(ids: Iterable<Uuid>): BigDecimal {
+    suspend fun sumTransactions(ids: Iterable<Uuid>): BigDecimal {
         val query = String.format(
             "SELECT total(`Transaction`.Amount * (%s)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (%s)",
             currencyRateStatement,
@@ -526,7 +526,7 @@ abstract class TransactionDao {
 
     @RawQuery
     @TypeConverters(BigDecimalTypeConverter::class)
-    abstract fun sumTransactions(query: RoomRawQuery): BigDecimal
+    abstract suspend fun sumTransactions(query: RoomRawQuery): BigDecimal
 
     @RawQuery(observedEntities = [Transaction::class])
     @TypeConverters(BigDecimalTypeConverter::class)
@@ -550,11 +550,14 @@ abstract class TransactionDao {
     }
 
     @RawQuery(observedEntities = [TransactionDetails::class])
-    abstract fun getTransactionsDetails(query: RoomRawQuery): DataSource.Factory<Int, TransactionDetails>
+    abstract fun getTransactionsDetails(query: RoomRawQuery): PagingSource<Int, TransactionDetails>
 
     @RawQuery(observedEntities = [TransactionDetails::class])
     abstract fun getTransactionsDetailsList(query: RoomRawQuery): Flow<List<TransactionDetails>>
 
     @RawQuery(observedEntities = [ExportModel::class])
-    abstract fun getExportTransactions(query: RoomRawQuery): DataSource.Factory<Int, ExportModel>
+    abstract fun getExportTransactions(query: RoomRawQuery): PagingSource<Int, ExportModel>
+
+    @Query("SELECT * FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
+    abstract suspend fun getImages(transactionId: Uuid): List<TransactionImage>
 }

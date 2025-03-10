@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.paging.DataSource
+import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
@@ -39,7 +39,7 @@ abstract class HistoryScheduledTransactionDao {
     @Query("SELECT EXISTS(SELECT HistoryScheduleID FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId)")
     abstract fun hasHistory(scheduledTransactionId: Uuid): Boolean
 
-    fun getHistory(scheduledTransactionId: Uuid): DataSource.Factory<Int, ScheduleHistoryDetails> {
+    fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails> {
         val sql = """
 SELECT
     hst.*,
@@ -59,7 +59,7 @@ ORDER BY ProcessingDate DESC
     }
 
     @RawQuery(observedEntities = [ScheduleHistoryDetails::class])
-    abstract fun getHistory(query: RoomRawQuery): DataSource.Factory<Int, ScheduleHistoryDetails>
+    abstract fun getHistory(query: RoomRawQuery): PagingSource<Int, ScheduleHistoryDetails>
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")

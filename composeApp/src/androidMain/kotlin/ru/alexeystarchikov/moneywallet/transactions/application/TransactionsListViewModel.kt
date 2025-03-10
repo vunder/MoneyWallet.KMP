@@ -84,36 +84,20 @@ class TransactionsListViewModel(
         .combine(_forceUpdate) { source, _ -> source }
         .flatMapLatest {
             val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
-            val factory = database.transactionDao.getReviewTransactions(
-                it.reviewType,
-                it.searchPattern,
-                it.filterMode,
-                it.yearlyMonth
-            ).map { x ->
-                x.currency.setPreserveDecimals(preserveDecimals)
-                x
-            }
-            val config = PagingConfig(
-                enablePlaceholders = true,
-                pageSize = 100
-            )
-            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
-        }
-        .map { pagingData ->
             val dateFormat = transactionPrefsAccessor.dateFormatFlow.first().let { fmt ->
                 LocalDateTime.Format { byUnicodePattern(fmt) }
             }
             val timeFormat =
                 LocalDateTime.Format { byUnicodePattern(transactionPrefsAccessor.timeFormat) }
-            val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+            val dateProvider: ((LocalDateTime) -> String) = { dt -> dt.format(dateFormat) }
             val timeProvider: ((LocalDateTime) -> String) =
                 if (transactionPrefsAccessor.showTimeFlow.first()) { date ->
                     timeFormat.format(date)
                 } else { _ -> "" }
 
             val currentYear = currentLocalDateTime().year
-            val yearProvider: ((LocalDateTime) -> Int?) = {
-                val yearValue = it.year
+            val yearProvider: ((LocalDateTime) -> Int?) = { dt ->
+                val yearValue = dt.year
                 if (yearValue != currentYear)
                     yearValue
                 else
@@ -127,37 +111,56 @@ class TransactionsListViewModel(
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
             val groupTransactions = transactionPrefsAccessor.groupTransactionsFlow.first()
 
-            return@map if (groupTransactions)
-                pagingData.map {
-                    TransactionUiModel.DataUiModel.from(
-                        it,
-                        yearProvider,
-                        dateProvider,
-                        timeProvider,
-                        hasReceiver = hasReceiverField,
-                        hasProject = hasProjectField,
-                        hasMemo = hasMemoField,
-                        hasTags = hasTagsField
-                    )
-                }
-                    .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
-                        if (after != null && before?.date?.value?.date != after.date.value.date)
-                            TransactionUiModel.SeparatorUiModel(after.date.value.date.toString())
-                        else
-                            null
+            val factory = database.transactionDao.getReviewTransactions(
+                it.reviewType,
+                it.searchPattern,
+                it.filterMode,
+                it.yearlyMonth
+            )
+            val config = PagingConfig(
+                enablePlaceholders = true,
+                pageSize = 100
+            )
+            Pager(config, pagingSourceFactory = { factory }).flow
+                .map { pagingData ->
+                    pagingData.map { x ->
+                        x.currency.setPreserveDecimals(preserveDecimals)
+                        x
                     }
-            else
-                pagingData.map {
-                    TransactionUiModel.DataUiModel.from(
-                        it,
-                        yearProvider,
-                        dateProvider,
-                        timeProvider,
-                        hasReceiver = hasReceiverField,
-                        hasProject = hasProjectField,
-                        hasMemo = hasMemoField,
-                        hasTags = hasTagsField
-                    ) as TransactionUiModel
+                }
+                .map { pagingData ->
+                    return@map if (groupTransactions)
+                        pagingData.map { x ->
+                            TransactionUiModel.DataUiModel.from(
+                                x,
+                                yearProvider,
+                                dateProvider,
+                                timeProvider,
+                                hasReceiver = hasReceiverField,
+                                hasProject = hasProjectField,
+                                hasMemo = hasMemoField,
+                                hasTags = hasTagsField
+                            )
+                        }
+                            .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
+                                if (after != null && before?.date?.value?.date != after.date.value.date)
+                                    TransactionUiModel.SeparatorUiModel(after.date.value.date.toString())
+                                else
+                                    null
+                            }
+                    else
+                        pagingData.map { x ->
+                            TransactionUiModel.DataUiModel.from(
+                                x,
+                                yearProvider,
+                                dateProvider,
+                                timeProvider,
+                                hasReceiver = hasReceiverField,
+                                hasProject = hasProjectField,
+                                hasMemo = hasMemoField,
+                                hasTags = hasTagsField
+                            ) as TransactionUiModel
+                        }
                 }
         }
         .cachedIn(viewModelScope)

@@ -143,65 +143,70 @@ class BudgetDetailsViewModel(
     ) { budget, date, preserveDecimals ->
         val budgetTypeHelper =
             BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
-        database.transactionDao.getTransactionsDetails(
-            RoomRawQuery(getBudgetTransactionsQuery(budget.id)) {
-                it.bindText(1, DateTypeConverter.toString(budgetTypeHelper.dateStart))
-                it.bindText(2, DateTypeConverter.toString(budgetTypeHelper.dateEnd))
-                it.bindText(3, DateTypeConverter.toString(budgetTypeHelper.dateStart))
-                it.bindText(4, DateTypeConverter.toString(budgetTypeHelper.dateEnd))
-            }
-        ).map {
-            it.currency.setPreserveDecimals(preserveDecimals)
-            it
-        }
+        return@combine Triple(budget.id, budgetTypeHelper, preserveDecimals)
     }
-        .flatMapLatest { factory ->
+        .flatMapLatest { (budgetId, budgetTypeHelper, preserveDecimals) ->
+            val dateFormat = preferenceAccessor.dateFormatFlow.first().let { fmt ->
+                LocalDateTime.Format { byUnicodePattern(fmt) }
+            }
+            val timeFormat =
+                LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
+            val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+            val timeProvider: ((LocalDateTime) -> String) =
+                if (preferenceAccessor.showTimeFlow.first()) { date ->
+                    timeFormat.format(date)
+                } else { _ -> "" }
+            val currentYear = currentLocalDateTime().year
+            val yearProvider: ((LocalDateTime) -> Int?) = {
+                val yearValue = it.year
+                if (yearValue != currentYear)
+                    yearValue
+                else
+                    null
+            }
+            val fields = preferenceAccessor.transactionTemplateFieldsFlow.first()
+            val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
+            val hasProjectField = fields.contains(TransactionTemplateFields.Project)
+            val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
+            val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+
+            val groupTransactions = preferenceAccessor.groupTransactionsFlow.first()
+
             val config = PagingConfig(
                 enablePlaceholders = false,
                 prefetchDistance = 50,
                 pageSize = 25,
                 initialLoadSize = 50
             )
-            Pager(config, pagingSourceFactory = factory.asPagingSourceFactory()).flow
-                .map { pagingData ->
-                    val dateFormat = preferenceAccessor.dateFormatFlow.first().let { fmt ->
-                        LocalDateTime.Format { byUnicodePattern(fmt) }
+            val query = getBudgetTransactionsQuery(budgetId)
+            Pager(config, pagingSourceFactory = {
+                database.transactionDao.getTransactionsDetails(
+                    RoomRawQuery(query) {
+                        it.bindText(1, DateTypeConverter.toString(budgetTypeHelper.dateStart))
+                        it.bindText(2, DateTypeConverter.toString(budgetTypeHelper.dateEnd))
+                        it.bindText(3, DateTypeConverter.toString(budgetTypeHelper.dateStart))
+                        it.bindText(4, DateTypeConverter.toString(budgetTypeHelper.dateEnd))
                     }
-                    val timeFormat =
-                        LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
-                    val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
-                    val timeProvider: ((LocalDateTime) -> String) =
-                        if (preferenceAccessor.showTimeFlow.first()) { date ->
-                            timeFormat.format(date)
-                        } else { _ -> "" }
-                    val currentYear = currentLocalDateTime().year
-                    val yearProvider: ((LocalDateTime) -> Int?) = {
-                        val yearValue = it.year
-                        if (yearValue != currentYear)
-                            yearValue
-                        else
-                            null
-                    }
-                    val fields = preferenceAccessor.transactionTemplateFieldsFlow.first()
-                    val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
-                    val hasProjectField = fields.contains(TransactionTemplateFields.Project)
-                    val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
-                    val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
-
-                    val groupTransactions = preferenceAccessor.groupTransactionsFlow.first()
-
-                    pagingData.map {
-                        TransactionUiModel.DataUiModel.from(
-                            it,
-                            yearProvider,
-                            dateProvider,
-                            timeProvider,
-                            hasReceiver = hasReceiverField,
-                            hasProject = hasProjectField,
-                            hasMemo = hasMemoField,
-                            hasTags = hasTagsField
-                        )
-                    }
+                )
+            }).flow
+                .map {
+                    it
+                        .map { x ->
+                            x.currency.setPreserveDecimals(preserveDecimals)
+                            x
+                        }
+                        .map {
+                            TransactionUiModel.DataUiModel.from(
+                                it,
+                                yearProvider,
+                                dateProvider,
+                                timeProvider,
+                                hasReceiver = hasReceiverField,
+                                hasProject = hasProjectField,
+                                hasMemo = hasMemoField,
+                                hasTags = hasTagsField
+                            )
+                        }
                         .insertSeparators { before: TransactionUiModel.DataUiModel?, after: TransactionUiModel.DataUiModel? ->
                             if (groupTransactions
                                 && after != null

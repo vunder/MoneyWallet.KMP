@@ -16,9 +16,7 @@ import java.math.BigDecimal
 import kotlin.math.abs
 import kotlin.math.absoluteValue
 import kotlin.math.pow
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class BankAccountDetailsUseCase(
     database: MoneyWalletDatabase,
     private val getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase,

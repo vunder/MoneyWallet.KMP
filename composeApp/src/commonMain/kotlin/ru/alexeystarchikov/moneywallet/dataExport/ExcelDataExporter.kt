@@ -154,7 +154,7 @@ class ExcelDataExporter(
             it.bindText(2, dateEnd)
             if (accountId != null)
                 it.bindText(3, accountId)
-        }).asPagingSourceFactory()
+        })
         val config = PagingConfig(
             enablePlaceholders = false,
             prefetchDistance = 50,
@@ -163,7 +163,7 @@ class ExcelDataExporter(
             maxSize = 200 // Must be at least pageSize + 2*prefetchDist
         )
         var rowNum = 1
-        Pager(config = config, pagingSourceFactory = factory)
+        Pager(config = config, pagingSourceFactory = { factory })
             .flow
             .take(1)
             .map {

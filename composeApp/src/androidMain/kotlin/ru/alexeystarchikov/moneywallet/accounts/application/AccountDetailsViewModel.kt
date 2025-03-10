@@ -128,7 +128,7 @@ class AccountDetailsViewModel(
             )
             Pager(
                 config,
-                pagingSourceFactory = factory.asPagingSourceFactory()
+                pagingSourceFactory = { factory }
             ).flow.map { x -> x to (it.second.isEmpty() && it.third.isNone) }
         }
         .map { (pagingData, hasNoFilter) ->

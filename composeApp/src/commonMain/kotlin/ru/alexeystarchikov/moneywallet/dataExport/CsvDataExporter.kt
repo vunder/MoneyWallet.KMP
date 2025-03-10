@@ -106,7 +106,7 @@ class CsvDataExporter(
             it.bindText(2, dateEnd)
             if (accountId != null)
                 it.bindText(3, accountId)
-        }).asPagingSourceFactory()
+        })
         val config = PagingConfig(
             enablePlaceholders = false,
             prefetchDistance = 50,
@@ -114,7 +114,7 @@ class CsvDataExporter(
             initialLoadSize = 50,
             maxSize = 200 // Must be at least pageSize + 2*prefetchDist
         )
-        Pager(config = config, pagingSourceFactory = factory)
+        Pager(config = config, pagingSourceFactory = { factory })
             .flow
             .take(1)
             .map {
