@@ -251,7 +251,7 @@ class CurrencyTransferViewModel(
     fun sourceAmountText() = _sourceAmountFlow.map { it.abs().toString() }
     val sourceCurrency = _sourceCurrencyIdFlow
         .filter { it.isNotEmpty() }
-        .map { database.currencyDao[it]!! }
+        .map { database.currencyDao.get(it)!! }
         .map { it.toUiModel() }
         .stateIn(
             viewModelScope,
@@ -264,7 +264,7 @@ class CurrencyTransferViewModel(
     fun rateCode() = _exchangeCodeFlow.asStateFlow()
     fun destAmount() = _destAmountFlow.asStateFlow()
     fun destAmountText() = combine(
-        _destCurrencyIdFlow.filter { it.isNotEmpty() }.map { database.currencyDao[it]!! },
+        _destCurrencyIdFlow.filter { it.isNotEmpty() }.map { database.currencyDao.get(it)!! },
         _destAmountFlow
     ) { currency, amount ->
         String.format(
@@ -276,7 +276,7 @@ class CurrencyTransferViewModel(
 
     val destCurrency = _destCurrencyIdFlow
         .filter { it.isNotEmpty() }
-        .map { database.currencyDao[it]!! }
+        .map { database.currencyDao.get(it)!! }
         .map { it.toUiModel() }
         .stateIn(
             viewModelScope,

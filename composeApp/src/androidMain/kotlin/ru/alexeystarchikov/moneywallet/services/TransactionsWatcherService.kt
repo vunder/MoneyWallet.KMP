@@ -247,7 +247,7 @@ class TransactionsWatcherService(
         if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart > budget.lastUpdate!! || budgetTypeHelper.dateEnd <= budget.lastUpdate!!) {
             balance = BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
         }
-        val currency = database.currencyDao[transaction.Account!!.currencyId]!!
+        val currency = database.currencyDao.get(transaction.Account!!.currencyId)!!
         val rate = BigDecimal.valueOf(database.currencyRateDao.getActualRate(currency.id))
         if (!hasSplits) {
             balance =

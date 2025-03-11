@@ -61,7 +61,7 @@ abstract class ReportCalculatorBase(
         val currencyId = configuration.currencyId
         val currency =
             if (currencyId.isNotEmpty())
-                database.currencyDao[currencyId]
+                database.currencyDao.get(currencyId)
             else
                 database.currencyDao.main()
         currency?.setPreserveDecimals(preferenceAccessor.preserveDecimalsFlow.first())

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -126,9 +127,9 @@ class CurrencyViewModel(
         }
     }
 
-    fun setCurrencyId(value: Uuid) {
+    fun setCurrencyId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
         _currencyId = value
-        val currency = if (_currencyId.isNotEmpty()) database.currencyDao[_currencyId]
+        val currency = if (_currencyId.isNotEmpty()) database.currencyDao.get(_currencyId)
             ?: Currency() else Currency()
         _currencyNameFlow.update { currency.name }
         _isoCodeFlow.update { currency.isoCode }

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -638,8 +639,8 @@ abstract class TransactionEditViewModelBase(
      * If split sum does not equal to transaction amount and number of split is 2 or more,
      * then this will split the rest over all splits
      */
-    fun shareSplit() {
-        val currency = database.currencyDao[getCurrencyId()!!]
+    fun shareSplit() = viewModelScope.launch(Dispatchers.IO) {
+        val currency = database.currencyDao.get(getCurrencyId()!!)
         val splits = splits.value
         val sum = splits.sumOf { i -> i.amount.value }
         val extra = amount.subtract(sum)

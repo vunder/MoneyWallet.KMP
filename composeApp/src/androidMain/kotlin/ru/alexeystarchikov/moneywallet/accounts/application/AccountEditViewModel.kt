@@ -47,12 +47,9 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class,
-    ExperimentalUuidApi::class
-)
+@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
 class AccountEditViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,

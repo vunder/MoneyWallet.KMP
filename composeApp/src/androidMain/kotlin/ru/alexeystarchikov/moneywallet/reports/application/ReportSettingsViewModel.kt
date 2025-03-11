@@ -292,7 +292,7 @@ class ReportSettingsViewModel(
     val currency = _configurationGetter.map {
         val currencyId = it.currencyId
         if (currencyId.isNotEmpty())
-            database.currencyDao[currencyId]
+            database.currencyDao.get(currencyId)
         else
             database.currencyDao.main()
     }

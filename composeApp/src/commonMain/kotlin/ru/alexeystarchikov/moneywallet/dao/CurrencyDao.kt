@@ -30,7 +30,7 @@ abstract class CurrencyDao {
     abstract fun observeAll(): Flow<List<Currency>>
 
     @Query("SELECT * FROM Currency WHERE CurrencyID=:id")
-    abstract operator fun get(id: Uuid): Currency?
+    abstract suspend fun get(id: Uuid): Currency?
 
     @Query("SELECT * FROM Currency WHERE CurrencyID=:id")
     abstract fun byId(id: Uuid): Flow<Currency?>
@@ -48,7 +48,7 @@ abstract class CurrencyDao {
     abstract fun mainCurrency(): Flow<Currency>
 
     @Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")
-    abstract fun main(): Currency?
+    abstract suspend fun main(): Currency?
 
     @Query("SELECT * FROM Currency WHERE (ISOCode=:pattern) OR (Name=:pattern) LIMIT 1")
     abstract fun find(pattern: String): Currency?

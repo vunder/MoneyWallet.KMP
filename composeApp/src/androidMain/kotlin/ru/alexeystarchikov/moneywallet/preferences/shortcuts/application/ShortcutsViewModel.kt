@@ -28,7 +28,7 @@ class ShortcutsViewModel(
         for (item in data) {
             val account =
                 database.accountRepo.getWithBalance(item.transaction.accountId) ?: Account()
-            val currency = database.currencyDao[account.currencyId] ?: Currency.UNKNOWN
+            val currency = database.currencyDao.get(account.currencyId) ?: Currency.UNKNOWN
             val amountText = currency.amountToText(item.transaction.amount)
             val shortcut = ShortcutData(
                 item.id,

@@ -33,8 +33,8 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
             .onEach { Log.d("dao", "CurrencyRepository.observeAll after sharing") }
     }
 
-    fun get(id: Uuid): Currency? =
-        mDao[id]
+    suspend fun get(id: Uuid): Currency? =
+        mDao.get(id)
 
     fun byId(id: Uuid): Flow<Currency?> =
         mDao.byId(id)

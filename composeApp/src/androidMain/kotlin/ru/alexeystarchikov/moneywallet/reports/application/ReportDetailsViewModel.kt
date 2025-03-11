@@ -114,7 +114,7 @@ class ReportDetailsViewModel(
             val currency = if (it.isEmpty())
                 database.currencyDao.main()
             else
-                database.currencyDao[it]
+                database.currencyDao.get(it)
             currency ?: Currency.UNKNOWN
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, Currency.UNKNOWN)

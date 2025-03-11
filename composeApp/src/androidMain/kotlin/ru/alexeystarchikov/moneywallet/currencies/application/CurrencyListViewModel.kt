@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -117,7 +118,8 @@ class CurrencyListViewModel(
                     if (rateInfo == null || rateInfo.code.isBlank()) {
                         _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
                     } else {
-                        val currentCalendar = LocalDateTime.fromEpochMilliseconds(rateInfo.updateTime)
+                        val currentCalendar =
+                            LocalDateTime.fromEpochMilliseconds(rateInfo.updateTime)
 
                         val lastUpdateDate =
                             latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
@@ -140,7 +142,7 @@ class CurrencyListViewModel(
 
     fun setAsPrimary(currencyId: Uuid) {
         viewModelScope.launch {
-            val currency = database.currencyDao[currencyId]!!
+            val currency = database.currencyDao.get(currencyId)!!
             val allCurrencies = database.currencyDao.observeAll().first()
                 .filter { !it.isMain && it.id != currency.id }
             val mainCurrency = database.currencyRepo.mainCurrency.first()
@@ -183,10 +185,12 @@ class CurrencyListViewModel(
     }
 
     fun deleteCurrency(currencyId: Uuid) {
-        val currency = database.currencyDao[currencyId]!!
-        database.currencyRateDao.removeRates(currency.id)
-        database.currencyDao.remove(currency)
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
+            database.runInTransaction {
+                val currency = database.currencyDao.get(currencyId)!!
+                database.currencyRateDao.removeRates(currency.id)
+                database.currencyDao.remove(currency)
+            }
             dashboardStorage.reset()
         }
     }

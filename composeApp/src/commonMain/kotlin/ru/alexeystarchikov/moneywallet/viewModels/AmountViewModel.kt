@@ -2,10 +2,13 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
@@ -46,11 +49,11 @@ class AmountViewModel(
         currencyId: Uuid,
         isNegative: Boolean,
         signUsage: NegativeSignUsage
-    ) {
+    ) = viewModelScope.launch(Dispatchers.IO) {
         mAmount = null
         savedStateHandle["sign-usage"] = signUsage
         currencyDigits =
-            (database.currencyDao[currencyId] ?: database.currencyDao.main()
+            (database.currencyDao.get(currencyId) ?: database.currencyDao.main()
             ?: Currency.UNKNOWN).digits
         mIsNegative = isNegative || amount < BigDecimal.ZERO
         currentNumber = amount

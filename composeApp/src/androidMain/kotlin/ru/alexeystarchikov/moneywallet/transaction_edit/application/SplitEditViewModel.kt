@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -40,8 +41,9 @@ class SplitEditViewModel(
     }
 
     fun setProjectId(value: Uuid?) = savedStateHandle.set("pid", value)
-    fun setCurrencyId(value: Uuid?) =
+    fun setCurrencyId(value: Uuid?) = viewModelScope.launch(Dispatchers.IO) {
         savedStateHandle.set("curId", value ?: database.currencyDao.main()?.id)
+    }
 
     fun setAmount(value: BigDecimal) = savedStateHandle.set("a", value)
     fun setMemo(value: String) = savedStateHandle.set("m", value)
@@ -59,7 +61,7 @@ class SplitEditViewModel(
 
     fun getProjectId() = _pid.value
 
-    private val _currency = _curId.map { if (it != null) database.currencyDao[it] else null }
+    private val _currency = _curId.map { if (it != null) database.currencyDao.get(it) else null }
     val currencyId = _curId
     val amount = _amount
     val amountText = combine(_amount, _currency.filterNotNull()) { amount, currency ->
