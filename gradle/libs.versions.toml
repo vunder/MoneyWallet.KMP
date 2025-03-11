@@ -208,14 +208,3 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
 sh-measure-android-gradle = { id = "sh.measure.android.gradle", version.ref = "measure-android-gradle" }
 room = { id = "androidx.room", version.ref = "room" }
 test-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
-
-[bundles]
-ktor = [
-    "ktor-client-core",
-    "ktor-client-websockets",
-    "ktor-client-content-negotiation",
-    #    "ktor-client-auth",
-    "ktor-client-logging",
-    "ktor-serialization-kotlinx-json",
-    "ktor-client-encoding",
-]
