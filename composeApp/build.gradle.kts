@@ -278,6 +278,7 @@ kotlin {
             implementation(libs.accompanist.permissions)
             implementation(libs.kotlin.csv.jvm)
             implementation(libs.reorderable) // Compose reorder
+            implementation(libs.koalaplot.core)
 
             // Classic Android project dependencies
             implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))

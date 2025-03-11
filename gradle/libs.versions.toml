@@ -41,6 +41,7 @@ kotlin-ksp = "2.1.0-1.0.29"
 androidx-lifecycle = "2.8.4"
 maps-compose = "6.4.4"
 mp-android-chart = "3.1.0"
+koalaplot = "0.8.0"
 msal = "5.10.0"
 navigation-compose = "2.8.7"
 okhttp = "5.0.0-alpha.2"
@@ -126,6 +127,7 @@ kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-c
 maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "maps-compose" }
 maps-compose-util = { module = "com.google.maps.android:maps-compose-utils", version.ref = "maps-compose" }
 mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp-android-chart" }
+koalaplot-core = { group = "io.github.koalaplot", name = "koalaplot-core", version.ref = "koalaplot" }
 msal = { module = "com.microsoft.identity.client:msal", version.ref = "msal" }
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 okhttp-urlconnection = { module = "com.squareup.okhttp3:okhttp-urlconnection", version.ref = "okhttp" }
