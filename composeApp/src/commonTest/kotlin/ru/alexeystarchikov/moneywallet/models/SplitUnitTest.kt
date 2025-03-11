@@ -1,13 +1,10 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.helpers.new
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
+import kotlin.test.*
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class SplitUnitTest {
     @Test
     fun not_equals_project_with_null() {
@@ -19,7 +16,7 @@ class SplitUnitTest {
         obj2.categoryId = id1
         obj2.projectId = Uuid.new()
         obj2.amount = BigDecimal.TEN
-        Assertions.assertNotEquals(obj1, obj2)
+        assertNotEquals(obj1, obj2)
     }
 
     @Test
@@ -36,7 +33,7 @@ class SplitUnitTest {
         obj2.projectId = Uuid.new()
         obj2.amount = BigDecimal.TEN
         obj2.memo = "foo"
-        Assertions.assertNotEquals(obj1, obj2)
+        assertNotEquals(obj1, obj2)
     }
 
     @Test
@@ -53,7 +50,7 @@ class SplitUnitTest {
         obj2.projectId = id2
         obj2.amount = BigDecimal.TEN
         obj2.memo = "fff"
-        Assertions.assertNotEquals(obj1, obj2)
+        assertNotEquals(obj1, obj2)
     }
 
     @Test
@@ -69,7 +66,7 @@ class SplitUnitTest {
         obj2.categoryId = id1
         obj2.projectId = id2
         obj2.memo = "fff"
-        Assertions.assertNotEquals(obj1, obj2)
+        assertNotEquals(obj1, obj2)
     }
 
     @Test
@@ -83,7 +80,7 @@ class SplitUnitTest {
         val obj2 = Split()
         obj2.categoryId = id1
         obj2.projectId = id2
-        Assertions.assertEquals(obj1, obj2)
+        assertEquals(obj1, obj2)
     }
 
     @Test
@@ -99,6 +96,6 @@ class SplitUnitTest {
         obj2.categoryId = id1
         obj2.projectId = id2
         obj2.memo = "memo N1"
-        Assertions.assertEquals(obj1, obj2)
+        assertEquals(obj1, obj2)
     }
 }

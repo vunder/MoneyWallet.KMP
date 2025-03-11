@@ -1,8 +1,9 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import org.junit.jupiter.api.*
 import java.math.BigDecimal
 import java.text.DecimalFormatSymbols
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 /**
  * Example local unit test, which will execute on the development machine (host).
@@ -15,17 +16,17 @@ class CurrencyUnitTest {
         val currency = Currency("", "$", 2, "USD", prefix = true, main = true)
         val amount = BigDecimal.valueOf(450.24)
         val decimalChar = DecimalFormatSymbols.getInstance().decimalSeparator
-        Assertions.assertEquals(
+        assertEquals(
             "$450${decimalChar}24",
             currency.amountToText(amount),
             "Default conversion"
         )
-        Assertions.assertEquals(
+        assertEquals(
             "$450${decimalChar}24",
             currency.amountToText(amount, true),
             "With suffix"
         )
-        Assertions.assertEquals(
+        assertEquals(
             "450${decimalChar}24",
             currency.amountToText(amount, false),
             "Without suffix"
@@ -37,17 +38,17 @@ class CurrencyUnitTest {
         val currency = Currency("", "$", 2, "USD", prefix = false, main = true)
         val amount = BigDecimal.valueOf(450.24)
         val decimalChar = DecimalFormatSymbols.getInstance().decimalSeparator
-        Assertions.assertEquals(
+        assertEquals(
             "450${decimalChar}24$",
             currency.amountToText(amount),
             "Default conversion"
         )
-        Assertions.assertEquals(
+        assertEquals(
             "450${decimalChar}24$",
             currency.amountToText(amount, true),
             "With suffix"
         )
-        Assertions.assertEquals(
+        assertEquals(
             "450${decimalChar}24",
             currency.amountToText(amount, false),
             "Without suffix"
@@ -58,7 +59,7 @@ class CurrencyUnitTest {
     fun amountToText_Null_Amount() {
         val currency = Currency("", "", 2, "USD", prefix = false, main = true)
         val decimalChar = DecimalFormatSymbols.getInstance().decimalSeparator
-        Assertions.assertEquals(
+        assertEquals(
             "0${decimalChar}00",
             currency.amountToText(null),
             "Default conversion"

@@ -138,20 +138,6 @@ kotlin {
             implementation(libs.paging.compose)
             implementation(libs.startup.runtime)
 
-            //Lifecycle
-//            implementation(libs.lifecycle.runtime.ktx)
-//            implementation(libs.lifecycle.viewmodel.ktx)
-//            implementation(libs.lifecycle.viewmodel.savedstate)
-//            implementation(libs.lifecycle.common.java8)
-
-//            //Room
-//            implementation(libs.room.runtime)
-//            ksp {
-//                this.arg("androidx.room:room-compiler", "2.6.1")
-//            }
-////            androidTestImplementation(libs.room.testing)
-//            implementation(libs.room.ktx)
-
             // Koin (IoC)
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
@@ -293,6 +279,7 @@ kotlin {
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodel)
+            implementation(libs.androidx.lifecycle.viewmodel.savedstate)
             implementation(libs.androidx.lifecycle.runtime.compose)
 
             implementation(libs.room.runtime)

@@ -1,20 +1,9 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import androidx.lifecycle.SavedStateHandle
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.Rule
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
-import org.junit.rules.TestRule
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -22,25 +11,18 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
-@ExperimentalCoroutinesApi
 class AmountViewModelUnitTest {
     private lateinit var daoMock: CurrencyDao
     private lateinit var viewModel: AmountViewModel
     private lateinit var currency: Currency
 
-    @get:Rule
-    var rule: TestRule = InstantTaskExecutorRule()
-
-    private val testDispatcher = UnconfinedTestDispatcher()
-
-    @BeforeEach
+    @BeforeTest
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
-
         currency = Currency(digits = 2)
 
         daoMock = mockk<CurrencyDao> {
@@ -60,7 +42,7 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("5")
         viewModel.inputNumber("2")
         viewModel.inputNumber("4")
-        Assertions.assertEquals(524.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(524.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -69,7 +51,7 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("2")
         viewModel.inputNumber("4")
         viewModel.separator()
-        Assertions.assertEquals(524.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(524.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -79,7 +61,7 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("4")
         viewModel.separator()
         viewModel.inputNumber("1")
-        Assertions.assertEquals(524.1, viewModel.currentNumber.toDouble(), 0.01)
+        assertEquals(524.1, viewModel.currentNumber.toDouble(), 0.01)
     }
 
     @Test
@@ -91,7 +73,7 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("4")
         viewModel.inputNumber("5")
         viewModel.inputNumber("6")
-        Assertions.assertEquals(123.456, viewModel.currentNumber.toDouble(), 1e-4)
+        assertEquals(123.456, viewModel.currentNumber.toDouble(), 1e-4)
     }
 
     @Test
@@ -107,7 +89,7 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("8")
         viewModel.inputNumber("3")
         viewModel.inputNumber("1")
-        Assertions.assertEquals(583839.5831, viewModel.currentNumber.toDouble(), 1e-5)
+        assertEquals(583839.5831, viewModel.currentNumber.toDouble(), 1e-5)
     }
 
     @Test
@@ -122,7 +104,7 @@ class AmountViewModelUnitTest {
         viewModel.back()
         viewModel.back()
         viewModel.back()
-        Assertions.assertEquals(123.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(123.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -138,7 +120,7 @@ class AmountViewModelUnitTest {
         viewModel.back()
         viewModel.back()
         viewModel.inputNumber("1")
-        Assertions.assertEquals(123.1, viewModel.currentNumber.toDouble(), 1e-2)
+        assertEquals(123.1, viewModel.currentNumber.toDouble(), 1e-2)
     }
 
     @Test
@@ -154,7 +136,7 @@ class AmountViewModelUnitTest {
         viewModel.back()
         viewModel.back()
         viewModel.back()
-        Assertions.assertEquals(12.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(12.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -171,7 +153,7 @@ class AmountViewModelUnitTest {
         viewModel.back()
         viewModel.back()
         viewModel.inputNumber("1")
-        Assertions.assertEquals(121.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(121.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -184,8 +166,8 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("2")
         viewModel.separator()
         viewModel.inputNumber("1")
-        Assertions.assertEquals("101 + ", viewModel.history)
-        Assertions.assertEquals(42.1, viewModel.currentNumber.toDouble(), 1e-2)
+        assertEquals("101 + ", viewModel.history)
+        assertEquals(42.1, viewModel.currentNumber.toDouble(), 1e-2)
     }
 
     @Test
@@ -200,8 +182,8 @@ class AmountViewModelUnitTest {
         viewModel.separator()
         viewModel.inputNumber("1")
         viewModel.equals()
-        Assertions.assertEquals(143.1, viewModel.currentNumber.toDouble(), 1e-2)
-        Assertions.assertEquals("", viewModel.history)
+        assertEquals(143.1, viewModel.currentNumber.toDouble(), 1e-2)
+        assertEquals("", viewModel.history)
     }
 
     @Test
@@ -221,7 +203,7 @@ class AmountViewModelUnitTest {
         viewModel.separator()
         viewModel.inputNumber("1")
         viewModel.equals()
-        Assertions.assertEquals(11.1, viewModel.currentNumber.toDouble(), 1e-2)
+        assertEquals(11.1, viewModel.currentNumber.toDouble(), 1e-2)
     }
 
     @Test
@@ -230,9 +212,9 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("3")
         viewModel.multiply()
         viewModel.inputNumber("2")
-        Assertions.assertEquals("-3 × ", viewModel.history)
+        assertEquals("-3 × ", viewModel.history)
         viewModel.equals()
-        Assertions.assertEquals(-6.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(-6.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -242,9 +224,9 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("3")
         viewModel.multiply()
         viewModel.inputNumber("2")
-        Assertions.assertEquals("10 - 3 × ", viewModel.history)
+        assertEquals("10 - 3 × ", viewModel.history)
         viewModel.equals()
-        Assertions.assertEquals(14.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(14.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -256,7 +238,7 @@ class AmountViewModelUnitTest {
         viewModel.sign()
         viewModel.inputNumber("4")
         viewModel.equals()
-        Assertions.assertEquals(-94.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(-94.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -265,7 +247,7 @@ class AmountViewModelUnitTest {
         viewModel.divide()
         viewModel.inputNumber("0")
         viewModel.equals()
-        Assertions.assertEquals(0.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(0.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -277,8 +259,8 @@ class AmountViewModelUnitTest {
         viewModel.sign()
         viewModel.inputNumber("4")
         viewModel.reset()
-        Assertions.assertEquals(0.0, viewModel.currentNumber.toDouble(), 0.0)
-        Assertions.assertEquals("", viewModel.history)
+        assertEquals(0.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals("", viewModel.history)
     }
 
     @Test
@@ -292,10 +274,10 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("4")
         viewModel.inputNumber("5")
         viewModel.plus()
-        Assertions.assertEquals("47.12345 + ", viewModel.history)
+        assertEquals("47.12345 + ", viewModel.history)
         viewModel.inputNumber("1")
         viewModel.equals()
-        Assertions.assertEquals(48.12345, viewModel.currentNumber.toDouble(), 1e-6)
+        assertEquals(48.12345, viewModel.currentNumber.toDouble(), 1e-6)
     }
 
     @Test
@@ -310,7 +292,7 @@ class AmountViewModelUnitTest {
         viewModel.back()
         viewModel.separator()
         viewModel.inputNumber("3")
-        Assertions.assertEquals(144.3, viewModel.currentNumber.toDouble(), 1e-2)
+        assertEquals(144.3, viewModel.currentNumber.toDouble(), 1e-2)
     }
 
     @Test
@@ -321,10 +303,10 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("3")
         viewModel.equals()
         viewModel.plus()
-        Assertions.assertEquals("7 + ", viewModel.history)
+        assertEquals("7 + ", viewModel.history)
         viewModel.inputNumber("3")
         viewModel.equals()
-        Assertions.assertEquals(10.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(10.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -340,8 +322,8 @@ class AmountViewModelUnitTest {
         viewModel.separator()
         viewModel.inputNumber("0")
         viewModel.minus()
-        Assertions.assertEquals("26.0 - ", viewModel.history)
-        Assertions.assertEquals(26.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals("26.0 - ", viewModel.history)
+        assertEquals(26.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -364,8 +346,8 @@ class AmountViewModelUnitTest {
         viewModel.reset()
         viewModel.reset()
         viewModel.equals()
-        Assertions.assertEquals("", viewModel.history)
-        Assertions.assertEquals(0.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals("", viewModel.history)
+        assertEquals(0.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -384,7 +366,7 @@ class AmountViewModelUnitTest {
         viewModel.separator()
         viewModel.inputNumber("9")
         viewModel.inputNumber("8")
-        Assertions.assertEquals(12.98, viewModel.currentNumber.toDouble(), 1e-3)
+        assertEquals(12.98, viewModel.currentNumber.toDouble(), 1e-3)
     }
 
     @Test
@@ -400,7 +382,7 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("1")
         viewModel.inputNumber("2")
         viewModel.equals()
-        Assertions.assertEquals(112.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(112.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -416,7 +398,7 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("1")
         viewModel.inputNumber("2")
         viewModel.equals()
-        Assertions.assertEquals(112.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(112.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -429,7 +411,7 @@ class AmountViewModelUnitTest {
         viewModel.inputNumber("2")
         viewModel.equals()
         viewModel.inputNumber("1")
-        Assertions.assertEquals(1.0, viewModel.currentNumber.toDouble(), 0.0)
+        assertEquals(1.0, viewModel.currentNumber.toDouble(), 0.0)
     }
 
     @Test
@@ -442,7 +424,7 @@ class AmountViewModelUnitTest {
         viewModel.divide()
         viewModel.inputNumber("4")
         viewModel.equals() //2.125
-        Assertions.assertEquals(2.1, viewModel.currentNumber.toDouble(), 1e-2)
+        assertEquals(2.1, viewModel.currentNumber.toDouble(), 1e-2)
     }
 
     @Test
@@ -454,7 +436,7 @@ class AmountViewModelUnitTest {
         viewModel.separator()
         viewModel.inputNumber("5")
         viewModel.equals()
-        Assertions.assertEquals(5.0, viewModel.currentNumber.toDouble(), 1e-2)
+        assertEquals(5.0, viewModel.currentNumber.toDouble(), 1e-2)
     }
 
     @Test
@@ -463,7 +445,7 @@ class AmountViewModelUnitTest {
         viewModel.separator()
         viewModel.inputNumber("1")
         viewModel.inputNumber("7")
-        Assertions.assertEquals(0.17, viewModel.currentNumber.toDouble(), 1e-2)
+        assertEquals(0.17, viewModel.currentNumber.toDouble(), 1e-2)
     }
 
     @Test
@@ -479,7 +461,7 @@ class AmountViewModelUnitTest {
         viewModel.plus()
         viewModel.inputNumber("3")
         viewModel.equals()
-        Assertions.assertEquals(15, viewModel.currentNumber.toInt())
+        assertEquals(15, viewModel.currentNumber.toInt())
     }
 
     @Test

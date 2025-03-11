@@ -1,31 +1,32 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.helpers.new
-import kotlin.uuid.ExperimentalUuidApi
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class AccountUnitTest {
     @Test
     fun hasImage_no_image() {
         val account = Account()
-        Assertions.assertFalse(account.hasImage())
+        assertFalse(account.hasImage())
     }
 
     @Test
     fun hasImage_empty_image() {
         val account = Account()
         account.image = ByteArray(0)
-        Assertions.assertFalse(account.hasImage())
+        assertFalse(account.hasImage())
     }
 
     @Test
     fun hasImage_some_image() {
         val account = Account()
         account.image = ByteArray(1)
-        Assertions.assertTrue(account.hasImage())
+        assertTrue(account.hasImage())
     }
 
     @Test
@@ -36,7 +37,7 @@ class AccountUnitTest {
         val account2 = Account()
         account2.id = Uuid.new()
         account2.name = "1"
-        Assertions.assertNotEquals(account1, account2)
+        assertNotEquals(account1, account2)
     }
 
     @Test
@@ -49,7 +50,7 @@ class AccountUnitTest {
         val account2 = Account()
         account2.id = Uuid.parse(id.toString())
         account2.name = "2"
-        Assertions.assertNotEquals(account1, account2)
+        assertNotEquals(account1, account2)
     }
 
     @Test
@@ -63,7 +64,7 @@ class AccountUnitTest {
         account2.id = Uuid.parse(id.toString())
         account2.name = "1"
         account2.description = "1"
-        Assertions.assertNotEquals(account1, account2)
+        assertNotEquals(account1, account2)
     }
 
     @Test
@@ -74,7 +75,7 @@ class AccountUnitTest {
         account1.id = Uuid.parse(id.toString())
         val account2 = Account()
         account2.id = Uuid.parse(id.toString())
-        Assertions.assertEquals(account1, account2)
+        assertEquals(account1, account2)
     }
 
     @Test
@@ -87,7 +88,7 @@ class AccountUnitTest {
         val account2 = Account()
         account2.id = Uuid.parse(id.toString())
         account2.name = "qqq"
-        Assertions.assertEquals(account1, account2)
+        assertEquals(account1, account2)
     }
 
     @Test
@@ -100,7 +101,7 @@ class AccountUnitTest {
         val account2 = Account()
         account2.id = Uuid.parse(id.toString())
         account2.description = "qqq"
-        Assertions.assertEquals(account1, account2)
+        assertEquals(account1, account2)
     }
 
     @Test
@@ -115,6 +116,6 @@ class AccountUnitTest {
         account2.id = Uuid.parse(id.toString())
         account2.name = "aaa"
         account2.description = "qqq"
-        Assertions.assertEquals(account1, account2)
+        assertEquals(account1, account2)
     }
 }

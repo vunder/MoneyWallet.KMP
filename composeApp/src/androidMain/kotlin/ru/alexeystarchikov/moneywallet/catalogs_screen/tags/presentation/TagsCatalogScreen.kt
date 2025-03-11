@@ -7,13 +7,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun TagsCatalogScreen(viewModel: TagsViewModel) {
-    val tags by viewModel.tags.collectAsState()
+    val tags by viewModel.tags.collectAsState(initial = persistentMapOf())
 
     var newTagDialog by remember { mutableStateOf(false) }
     if (newTagDialog) {

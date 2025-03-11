@@ -3,20 +3,22 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TagDao
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 
 class TagsViewModelUnitTest {
     private lateinit var daoMock: TagDao
     private lateinit var sut: TagsViewModel
 
-    @BeforeEach
+    @BeforeTest
     fun prepare() {
         daoMock = mockk<TagDao> {
             every { observeAll() } returns flowOf(emptyList())

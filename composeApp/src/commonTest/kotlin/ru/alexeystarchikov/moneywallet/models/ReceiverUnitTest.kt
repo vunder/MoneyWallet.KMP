@@ -1,18 +1,19 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.helpers.new
-import kotlin.uuid.ExperimentalUuidApi
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class ReceiverUnitTest {
     @Test
     fun equals_with_null_false() {
         val receiver = Receiver()
-        Assertions.assertNotEquals(null, receiver)
+        assertNotEquals(null as Receiver?, receiver)
     }
 
     @Test
@@ -21,8 +22,8 @@ class ReceiverUnitTest {
         receiver1.id = Uuid.new()
         val receiver2 = Receiver()
         receiver2.id = Uuid.new()
-        Assertions.assertNotEquals(receiver1, receiver2)
-        Assertions.assertNotEquals(receiver2, receiver1)
+        assertNotEquals(receiver1, receiver2)
+        assertNotEquals(receiver2, receiver1)
     }
 
     @Test
@@ -33,21 +34,21 @@ class ReceiverUnitTest {
         receiver1.id = id
         val receiver2 = Receiver()
         receiver2.id = id
-        Assertions.assertEquals(receiver1, receiver2)
-        Assertions.assertEquals(receiver2, receiver1)
+        assertEquals(receiver1, receiver2)
+        assertEquals(receiver2, receiver1)
     }
 
     @Test
     fun equals_with_self_true() {
         val receiver = Receiver()
         receiver.id = Uuid.new()
-        Assertions.assertEquals(receiver, receiver)
+        assertEquals(receiver, receiver)
     }
 
     private var mReceivers: MutableList<Receiver?> = ArrayList()
     private var mReceiversWithNull: MutableList<Receiver?> = ArrayList()
 
-    @BeforeEach
+    @BeforeTest
     fun setup() {
         mReceivers.clear()
         var receiver = Receiver("Receiver 1")
@@ -66,35 +67,35 @@ class ReceiverUnitTest {
 
     @Test
     fun list_contains_false() {
-        Assertions.assertFalse(mReceivers.contains(Receiver()))
+        assertFalse(mReceivers.contains(Receiver()))
     }
 
     @Test
     fun list_contains_null_false() {
-        Assertions.assertFalse(mReceivers.contains(null))
+        assertFalse(mReceivers.contains(null))
     }
 
     @Test
     fun list_contains_true() {
         val receiver = Receiver()
         receiver.id = mReceivers[1]!!.id
-        Assertions.assertTrue(mReceivers.contains(receiver))
+        assertTrue(mReceivers.contains(receiver))
     }
 
     @Test
     fun list_with_null_contains_false() {
-        Assertions.assertFalse(mReceiversWithNull.contains(Receiver()))
+        assertFalse(mReceiversWithNull.contains(Receiver()))
     }
 
     @Test
     fun list_with_null_contains_true() {
         val receiver = Receiver()
         receiver.id = Uuid.parse(mReceivers[0]!!.id.toString())
-        Assertions.assertTrue(mReceiversWithNull.contains(receiver))
+        assertTrue(mReceiversWithNull.contains(receiver))
     }
 
     @Test
     fun list_with_null_contains_null_true() {
-        Assertions.assertTrue(mReceiversWithNull.contains(null))
+        assertTrue(mReceiversWithNull.contains(null))
     }
 }

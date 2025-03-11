@@ -1,43 +1,29 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.Rule
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
 class AccountRepositoryUnitTest {
     private lateinit var accountDaoMock: AccountDao
     private lateinit var sut: AccountRepository
 
-    @get:Rule
-    var rule = InstantTaskExecutorRule()
-
-    private val testDispatcher = UnconfinedTestDispatcher()
-
-    @BeforeEach
+    @BeforeTest
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
-
         accountDaoMock = mockk<AccountDao> {
             every { update(any<Account>()) } returns Unit
         }
@@ -75,9 +61,9 @@ class AccountRepositoryUnitTest {
 
         val accounts = sut.allWithBalance.first()
 
-        Assertions.assertTrue(accounts.isNotEmpty())
-        Assertions.assertEquals(BigDecimal(7), accounts[0].balance)
-        Assertions.assertEquals(BigDecimal(9), accounts[1].balance)
+        assertTrue(accounts.isNotEmpty())
+        assertEquals(BigDecimal(7), accounts[0].balance)
+        assertEquals(BigDecimal(9), accounts[1].balance)
 
         verify(exactly = 0) {
             accountDaoMock.getBalance(any<Uuid>())
@@ -129,12 +115,12 @@ class AccountRepositoryUnitTest {
 
         val groups = sut.groupsWithDetails.first()
 
-        Assertions.assertEquals(
+        assertEquals(
             BigDecimal(1),
             groups[0].accounts[0].balance,
             "First account has wrong balance"
         )
-        Assertions.assertEquals(
+        assertEquals(
             BigDecimal(2),
             groups[1].accounts[0].balance,
             "Second account has wrong balance"

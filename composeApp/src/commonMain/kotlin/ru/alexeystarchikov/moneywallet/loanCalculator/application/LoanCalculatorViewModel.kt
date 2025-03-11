@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.loanCalculator.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.kizitonwose.calendar.core.nextMonth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -79,7 +78,7 @@ class LoanCalculatorViewModel(
                 val amount = (i + 1) * payment
                 val percent = left * percent / 100.0 / 12.0
                 chartData.add(LoanData(i, currentMonth, percent, left, balance, amount))
-                currentMonth = currentMonth.nextMonth
+                currentMonth = currentMonth.plusMonths(1)
                 left = left + percent - payment
             }
         }

@@ -1,13 +1,12 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.helpers.new
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class TransactionUnitTest {
     @Test
     fun equals_true() {
@@ -25,18 +24,18 @@ class TransactionUnitTest {
             categoryId = id2
             amount = BigDecimal.valueOf(33.21)
         }
-        Assertions.assertEquals(one, other)
-        Assertions.assertEquals(other, one)
+        assertEquals(one, other)
+        assertEquals(other, one)
 
         one.memo = ""
         other.memo = ""
-        Assertions.assertEquals(one, other)
-        Assertions.assertEquals(other, one)
+        assertEquals(one, other)
+        assertEquals(other, one)
 
         one.memo = "111"
         other.memo = "111"
-        Assertions.assertEquals(one, other)
-        Assertions.assertEquals(other, one)
+        assertEquals(one, other)
+        assertEquals(other, one)
     }
 
     @Test
@@ -49,37 +48,37 @@ class TransactionUnitTest {
         val other = Transaction()
         other.amount = BigDecimal.valueOf(33.21)
         one.categoryId = id2
-        Assertions.assertNotEquals(one, other)
-        Assertions.assertNotEquals(other, one)
+        assertNotEquals(one, other)
+        assertNotEquals(other, one)
         one.categoryId = null
         one.receiverId = id1
-        Assertions.assertNotEquals(one, other)
-        Assertions.assertNotEquals(other, one)
+        assertNotEquals(one, other)
+        assertNotEquals(other, one)
         one.receiverId = null
         one.projectId = id1
-        Assertions.assertNotEquals(one, other)
-        Assertions.assertNotEquals(other, one)
+        assertNotEquals(one, other)
+        assertNotEquals(other, one)
         one.projectId = null
         one.number = "1"
-        Assertions.assertNotEquals(one, other)
-        Assertions.assertNotEquals(other, one)
+        assertNotEquals(one, other)
+        assertNotEquals(other, one)
         one.number = null
         one.memo = "1"
-        Assertions.assertNotEquals(one, other)
-        Assertions.assertNotEquals(other, one)
+        assertNotEquals(one, other)
+        assertNotEquals(other, one)
         one.memo = "1"
-        Assertions.assertNotEquals(one, other)
-        Assertions.assertNotEquals(other, one)
+        assertNotEquals(one, other)
+        assertNotEquals(other, one)
         one.memo = ""
-        Assertions.assertNotEquals(one, other)
-        Assertions.assertNotEquals(other, one)
+        assertNotEquals(one, other)
+        assertNotEquals(other, one)
         one.memo = null
         one.contact = "1"
-        Assertions.assertNotEquals(one, other)
-        Assertions.assertNotEquals(other, one)
+        assertNotEquals(one, other)
+        assertNotEquals(other, one)
         one.contact = null
         one.otherTransactionId = id1
-        Assertions.assertNotEquals(one, other)
-        Assertions.assertNotEquals(other, one)
+        assertNotEquals(one, other)
+        assertNotEquals(other, one)
     }
 }

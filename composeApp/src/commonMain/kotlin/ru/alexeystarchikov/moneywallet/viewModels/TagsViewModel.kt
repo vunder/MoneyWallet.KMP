@@ -5,29 +5,24 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flatMapMerge
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Tag
-import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.toImmutableMap
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class TagsViewModel(
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     val tags = query
         .flatMapMerge {
             if (it.isBlank())
@@ -40,7 +35,6 @@ class TagsViewModel(
                 if (Character.isLetter(x.name.first())) x.name.first().toString() else "#"
             }.toImmutableMap()
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentMapOf())
 
     val tagsFlat = database.tagDao.allTagsFlow.map { it.toImmutableList() }
 
