@@ -149,21 +149,6 @@ kotlin {
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.koin.compose.viewmodel.navigation)
-//            // Koin Test features
-//            testImplementation(libs.koin.test)
-//            // Koin for JUnit 5
-//            testImplementation(libs.koin.test.junit5)
-//
-//            // Unit tests
-//            implementation(libs.androidx.core.testing)
-//            testImplementation(libs.androidx.runner)
-//            testImplementation(libs.junit.jupiter.api)
-//            androidTestImplementation(libs.junit.jupiter.api)
-//            testRuntimeOnly(libs.junit.jupiter.engine)
-//            testImplementation(libs.junit.jupiter.params)
-//            androidTestImplementation(libs.junit.jupiter.params)
-//            testImplementation(libs.junit.platform.launcher)
-//            testImplementation(libs.kotlinx.coroutines.test)
 
             //Compose
             implementation(libs.androidx.constraintlayout.compose)
@@ -180,10 +165,6 @@ kotlin {
             implementation(libs.androidx.compose.animation.graphics)
             // Android Studio Preview support
             implementation(libs.androidx.compose.ui.tooling.preview)
-//            debugImplementation(libs.androidx.compose.ui.tooling)
-            // UI Tests
-//            androidTestImplementation(libs.androidx.compose.ui.test.junit4)
-//            debugImplementation(libs.androidx.compose.ui.test.manifest)
             // Optional - Integration with activities
             implementation(libs.androidx.activity.compose)
             // Optional - Integration with ViewModels
@@ -247,12 +228,7 @@ kotlin {
             implementation(libs.yandex.authsdk)
 
             // Third-party
-            implementation(libs.accompanist.permissions)
             implementation(libs.mpandroidchart)
-            implementation(libs.compose.calendar)
-            implementation(libs.compose.timelineview)
-            // Compose reorder
-            implementation(libs.reorderable)
 
             implementation(libs.dotmimsync)
 
@@ -267,8 +243,8 @@ kotlin {
 
             // Measure
             implementation(libs.sh.measure.android)
+
             // Ktor
-            implementation(libs.bundles.ktor)
             implementation(libs.ktor.client.okhttp)
         }
         commonMain.dependencies {
@@ -297,14 +273,29 @@ kotlin {
             implementation(libs.kotlinx.datetime)
 
             // Third-party
+            implementation(libs.compose.calendar)
+            implementation(libs.compose.timelineview)
+            implementation(libs.accompanist.permissions)
             implementation(libs.kotlin.csv.jvm)
+            implementation(libs.reorderable) // Compose reorder
 
             // Classic Android project dependencies
             implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
+
+            // Ktor
+//            implementation(libs.bundles.ktor)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.logging)
+            implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.client.encoding)
         }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
         }
         commonTest.dependencies {
             implementation(libs.test.kotlin)
