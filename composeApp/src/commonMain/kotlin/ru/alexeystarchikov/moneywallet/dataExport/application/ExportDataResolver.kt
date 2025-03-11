@@ -33,18 +33,14 @@ class ExportDataResolver private constructor(
                 key = projectId,
                 defaultValue = { "(project with id $projectId does not exists)" })
 
-    fun resolveCategory(categoryId: Uuid?, otherAccountId: Uuid?): String? {
-        if (categoryId == null && otherAccountId == null)
+    fun resolveCategory(categoryId: Uuid?): String? {
+        if (categoryId == null)
             return ""
 
-        return if (categoryId != null) {
-            categoryNames.getOrPut(
-                key = categoryId,
-                defaultValue = { "(category with id $categoryId does not exists)" }
-            )
-        } else {
-            resolveAccount(otherAccountId!!)
-        }
+        return categoryNames.getOrPut(
+            key = categoryId,
+            defaultValue = { "(category with id $categoryId does not exists)" }
+        )
     }
 
     fun resolveReceiver(receiverId: Uuid?): String? =
