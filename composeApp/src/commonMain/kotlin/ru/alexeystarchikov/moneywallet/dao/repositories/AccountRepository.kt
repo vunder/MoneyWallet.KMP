@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.models.Account
 import kotlin.uuid.Uuid
@@ -13,10 +14,10 @@ import kotlin.uuid.Uuid
 class AccountRepository(private val dao: AccountDao) {
     val all by lazy {
         dao.all
-//            .onEach { Log.d("dao", "AccountRepository.all before sharing") }
+            .onEach { Log.d("dao", "AccountRepository.all before sharing") }
             // disabled
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
-//            .onEach { Log.d("dao", "AccountRepository.all after sharing") }
+            .onEach { Log.d("dao", "AccountRepository.all after sharing") }
     }
 
     val allWithBalance by lazy {
@@ -30,7 +31,7 @@ class AccountRepository(private val dao: AccountDao) {
 
     val groupsWithDetails by lazy {
         dao.groupsWithDetails()
-//            .onEach { Log.d("dao", "AccountRepository.groupsWithDetails before sharing") }
+            .onEach { Log.d("dao", "AccountRepository.groupsWithDetails before sharing") }
             .onEach { items ->
                 items
                     .flatMap { it.accounts }
@@ -45,7 +46,7 @@ class AccountRepository(private val dao: AccountDao) {
                 }
             }
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
-//            .onEach { Log.d("dao", "AccountRepository.groupsWithDetails after sharing") }
+            .onEach { Log.d("dao", "AccountRepository.groupsWithDetails after sharing") }
     }
 
     private fun updateAccountBalance(account: Account) {
@@ -53,10 +54,10 @@ class AccountRepository(private val dao: AccountDao) {
         if (account.balance == null || account.balance!!.subtract(balance).abs()
                 .toDouble() > 1e-6
         ) {
-//            Log.d(
-//                "dao",
-//                "updateAccountBalance: [${account.name}] Updating balance from ${account.balance} to $balance"
-//            )
+            Log.d(
+                "dao",
+                "updateAccountBalance: [${account.name}] Updating balance from ${account.balance} to $balance"
+            )
             account.balance = balance
             dao.update(account)
             account.balance = null
@@ -67,17 +68,17 @@ class AccountRepository(private val dao: AccountDao) {
         val account = dao[id] ?: return null
         if (account.balance == null) {
             val balance = dao.getBalance(account.id)
-//            Log.d(
-//                "dao",
-//                "getWithCurrency: [${account.name}] Updating balance from ${account.balance} to $balance"
-//            )
+            Log.d(
+                "dao",
+                "getWithCurrency: [${account.name}] Updating balance from ${account.balance} to $balance"
+            )
             account.balance = balance
             dao.update(account)
         }
         return account
     }
 
-//    init {
-//        Log.d("dao", "AccountRepository ctor")
-//    }
+    init {
+        Log.d("dao", "AccountRepository ctor")
+    }
 }
