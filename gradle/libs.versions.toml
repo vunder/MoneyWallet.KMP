@@ -76,6 +76,7 @@ kotlinx-coroutines = "1.10.1"
 material-icons-extended = "1.7.8"
 
 mockk = "1.13.17"
+kover = "0.9.1"
 
 [libraries]
 androidx-lifecycle-viewmodel = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "androidx-lifecycle" }
@@ -202,13 +203,14 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
 #compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 sh-measure-android-gradle = { id = "sh.measure.android.gradle", version.ref = "measure-android-gradle" }
 room = { id = "androidx.room", version.ref = "room" }
+test-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 
 [bundles]
 ktor = [
     "ktor-client-core",
     "ktor-client-websockets",
     "ktor-client-content-negotiation",
-#    "ktor-client-auth",
+    #    "ktor-client-auth",
     "ktor-client-logging",
     "ktor-serialization-kotlinx-json",
 ]

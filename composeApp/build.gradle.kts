@@ -13,6 +13,7 @@ plugins {
     id("kotlin-parcelize")
     alias(libs.plugins.ksp)
 //    id("androidx.navigation.safeargs")
+    alias(libs.plugins.room)
 
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.googlePublish)
@@ -22,7 +23,7 @@ plugins {
 
     alias(libs.plugins.sh.measure.android.gradle) apply false
 
-    alias(libs.plugins.room)
+    alias(libs.plugins.test.kover)
 }
 
 fun String.runCommand(workingDir: File = file("./")): String {

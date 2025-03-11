@@ -86,6 +86,18 @@ class ImportDataResolverUnitTest {
     }
 
     @Test
+    fun `resolveAccountId should be account not found`() = runTest {
+        every { accountDaoMock.all } returns flowOf(
+            listOf(
+                Account(id = Uuid.random(), name = "Account1"),
+                Account(id = Uuid.random(), name = "Other"),
+            )
+        )
+        val sut = ImportDataResolver.create(databaseMock)
+        assertNull(sut.resolveAccountId("123"))
+    }
+
+    @Test
     fun `resolveAccountId should resolve account name`() = runTest {
         val id1 = Uuid.random()
         val id2 = Uuid.random()
