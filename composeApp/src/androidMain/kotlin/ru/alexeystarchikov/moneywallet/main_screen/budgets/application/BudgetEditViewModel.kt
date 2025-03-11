@@ -204,6 +204,7 @@ class BudgetEditViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val sourceAccounts = database.accountRepo.all.map { it.toImmutableList() }
+
     fun getSelectedAccounts(): List<Uuid> {
         val list = savedStateHandle.get<List<Uuid>>("accounts") ?: emptyList()
         return list.ifEmpty { database.accountDao.all().map { it.id } }

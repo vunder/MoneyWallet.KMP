@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.take
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dataExport.application.ExportDataResolver
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -129,6 +130,7 @@ class CsvDataExporter(
         fieldsOrder.filter { it.value }.forEach {
             row[it.key.toString()] = null
         }
+        val dataResolver = ExportDataResolver.create(database)
 
         //TODO: Fix CSV export
 
@@ -254,54 +256,4 @@ class CsvDataExporter(
 //                            }
 //                        }
     }
-
-    private fun resolveAccount(accountId: Uuid?): String? {
-        if (accountId == null) return ""
-        if (!accountNames.containsKey(accountId)) {
-            val account: Account? = database.accountDao[accountId]
-            accountNames[accountId] = account?.name
-                ?: "(account with id $accountId does not exists)"
-        }
-        return accountNames[accountId]
-    }
-
-    private fun resolveProject(projectId: Uuid?): String? {
-        if (projectId == null) return ""
-        if (!projectNames.containsKey(projectId)) {
-            val project: Project? = database.projectDao[projectId]
-            projectNames[projectId] = project?.fullName
-                ?: "(project with id $projectId does not exists)"
-        }
-        return projectNames[projectId]
-    }
-
-    private fun resolveCategory(categoryId: Uuid?, otherTransactionId: Uuid?): String? {
-        if (categoryId == null && otherTransactionId == null) return ""
-        return if (categoryId != null) {
-            if (!categoryNames.containsKey(categoryId)) {
-                val category: Category? = database.categoryDao[categoryId]
-                categoryNames[categoryId] = category?.fullName
-                    ?: "(category with id $categoryId does not exists)"
-            }
-            categoryNames[categoryId]
-        } else {
-            val transaction = database.transactionDao[otherTransactionId!!]
-            if (transaction != null) {
-                "[" + resolveAccount(transaction.accountId) + "]"
-            } else {
-                "(other transaction with id $otherTransactionId does not exists)"
-            }
-        }
-    }
-
-    private fun resolveReceiver(receiverId: Uuid?): String? {
-        if (receiverId == null) return ""
-        if (!receiverNames.containsKey(receiverId)) {
-            val receiver: Receiver? = database.receiverDao[receiverId]
-            receiverNames[receiverId] = receiver?.name
-                ?: "(receiver with id $receiverId does not exists)"
-        }
-        return receiverNames[receiverId]
-    }
-
 }

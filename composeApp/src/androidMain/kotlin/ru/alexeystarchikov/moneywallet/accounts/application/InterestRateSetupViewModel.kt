@@ -19,7 +19,7 @@ class InterestRateSetupViewModel(
                 return@launch
 
             if (setAccountInterestInfoUseCase(accountId, day, hour, minute)) {
-                database.accountDao[accountId]?.let {
+                database.accountDao.get(accountId)?.let {
                     database.accountDao.update(it)
                 }
             }

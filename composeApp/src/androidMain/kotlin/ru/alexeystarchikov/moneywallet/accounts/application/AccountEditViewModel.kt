@@ -139,7 +139,7 @@ class AccountEditViewModel(
 
     fun save(context: Context) = viewModelScope.launch(Dispatchers.IO+ SupervisorJob()) {
         val accountId = _accountIdFlow.value
-        val accountModel = if (accountId.isNotEmpty()) database.accountDao[accountId] else Account()
+        val accountModel = if (accountId.isNotEmpty()) database.accountDao.get(accountId) else Account()
         if (accountId.isNotEmpty()) {
             val oldRate =
                 AccountHelper.getValue(accountModel?.additionalInfo, Account.INTEREST_RATE_INFO, .0)
@@ -164,7 +164,7 @@ class AccountEditViewModel(
         accountModel.image = image.value
         if (accountId.isNotEmpty()) {
             val needResetDashboard =
-                database.accountDao[accountId]!!.isConsiderBalance != accountModel.isConsiderBalance
+                database.accountDao.get(accountId)!!.isConsiderBalance != accountModel.isConsiderBalance
             database.accountDao.update(accountModel)
             if (needResetDashboard)
                 viewModelScope.launch {
@@ -302,7 +302,7 @@ class AccountEditViewModel(
     init {
         viewModelScope.launch {
             _accountIdFlow.filter { it.isNotEmpty() }.collect {
-                database.accountDao[it]?.let { account ->
+                database.accountDao.get(it)?.let { account ->
                     name = account.name
                     setType(account.type)
                     isOpen = account.isOpen

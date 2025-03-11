@@ -76,14 +76,8 @@ abstract class CategoryDao {
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String): Category?
 
-    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE :name LIMIT 1")
-    abstract fun findExact(name: String): Category?
-
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE '%' || :name || '%' LIMIT 1")
     abstract fun find(name: String, parentId: Uuid): Category?
-
-    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE :name LIMIT 1")
-    abstract fun findExact(name: String, parentId: Uuid): Category?
 
     @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :fullname || '%'")
     abstract fun findFullname(fullname: String): Category?

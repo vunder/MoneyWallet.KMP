@@ -4,11 +4,12 @@ import androidx.collection.mutableObjectListOf
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.InputStream
 import java.math.BigDecimal
-import java.util.*
+import java.util.Date
 
 class CsvColumnAnalyzer {
     fun hasHeaders(
@@ -77,6 +78,9 @@ class CsvColumnAnalyzer {
         val hasAccounts = database.accountDao.hasItems()
         val regex = "^[\\s\\S]+\\[([\\s\\S]+)\\]$".toRegex()
         var rowsCount = 0
+        val dbAccounts = database.accountDao.all()
+        val dbFirstAccount = database.accountDao.first()
+
         csvReader { delimiter = separator.first() }.open(inputStream) {
             if (skipFirstRow) {
                 readNext()
@@ -93,24 +97,26 @@ class CsvColumnAnalyzer {
                     database.currencyDao.find(line[it.position])
                 } ?: run { mainCurrency }
                 processAccount(
+                    dbAccounts,
+                    dbFirstAccount,
                     sourceAccount,
                     currency,
                     clearDatabase,
                     hasAccounts,
-                    result,
-                    database
+                    result
                 )
                 //Adding account from transfer
                 val category = line[categoryField.position]
                 val transferMatch = regex.find(category)
                 if (transferMatch != null)
                     processAccount(
+                        dbAccounts,
+                        dbFirstAccount,
                         if (transferMatch.groupValues.size > 1) transferMatch.groupValues[1] else "",
                         mainCurrency,
                         clearDatabase,
                         hasAccounts,
-                        result,
-                        database
+                        result
                     )
             }
         }
@@ -118,27 +124,28 @@ class CsvColumnAnalyzer {
     }
 
     private fun processAccount(
+        accounts: List<Account>,
+        firstAccount: Account?,
         sourceAccount: String,
         currency: Currency,
         clearDatabase: Boolean,
         hasAccounts: Boolean,
-        infos: MutableList<ImportAccountInfo>,
-        database: MoneyWalletDatabase
+        infos: MutableList<ImportAccountInfo>
     ) {
         if (sourceAccount.isBlank() || infos.any { it.sourceName == sourceAccount })
             return
 
         val account = (if (!clearDatabase && hasAccounts)
-            database.accountDao.findExact(sourceAccount)
+            accounts.firstOrNull { it.name == sourceAccount }
         else
-            null) ?: database.accountDao.first()
+            null) ?: firstAccount
 
         infos.add(
             ImportAccountInfo(
                 sourceName = sourceAccount,
                 allowSelectExistingAccount = !clearDatabase && hasAccounts,
                 useExistingAccount = !clearDatabase && hasAccounts
-                        && database.accountDao.findExact(sourceAccount) != null,
+                        && accounts.any { it.name == sourceAccount },
                 existingAccount = account!!,
                 name = sourceAccount,
                 type = AccountType.BankAccount,

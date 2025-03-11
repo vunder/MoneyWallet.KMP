@@ -102,7 +102,7 @@ class ExcelDataExporter(
     ) {
         try {
             val workbook = HSSFWorkbook()
-            val sheet: Sheet = workbook.createSheet(database.accountDao[accountId]!!.name)
+            val sheet: Sheet = workbook.createSheet(database.accountDao.get(accountId)!!.name)
             exportTransactions(
                 workbook,
                 sheet,
@@ -180,7 +180,7 @@ class ExcelDataExporter(
             .first()
     }
 
-    private fun recordItem(item: ExportModel, row: Row, dateCellStyle: CellStyle) {
+    private suspend fun recordItem(item: ExportModel, row: Row, dateCellStyle: CellStyle) {
         var fieldIndex = 0
         for (field in fieldsOrder.keys) {
             val visibility = fieldsOrder[field]
@@ -227,7 +227,7 @@ class ExcelDataExporter(
         }
     }
 
-    private fun recordSplits(item: Split, row: Row) {
+    private suspend fun recordSplits(item: Split, row: Row) {
         var fieldIndex = 0
         for (field in fieldsOrder.keys) {
             val visibility = fieldsOrder[field]
@@ -250,10 +250,10 @@ class ExcelDataExporter(
         }
     }
 
-    private fun resolveAccount(accountId: Uuid?): String? {
+    private suspend fun resolveAccount(accountId: Uuid?): String? {
         if (accountId == null) return ""
         if (!accountNames.containsKey(accountId)) {
-            val account = database.accountDao[accountId]
+            val account = database.accountDao.get(accountId)
             accountNames[accountId] = account?.name
                 ?: "(account with id $accountId does not exists)"
         }
@@ -270,7 +270,7 @@ class ExcelDataExporter(
         return projectNames[projectId]
     }
 
-    private fun resolveCategory(categoryId: Uuid?, otherTransactionId: Uuid?): String? {
+    private suspend fun resolveCategory(categoryId: Uuid?, otherTransactionId: Uuid?): String? {
         if (categoryId == null && otherTransactionId == null) return ""
         return if (categoryId != null) {
             if (!categoryNames.containsKey(categoryId)) {

@@ -319,8 +319,9 @@ kotlin {
             implementation(libs.kotlinx.coroutines.swing)
         }
         commonTest.dependencies {
-            implementation(libs.kotlin.test)
+            implementation(libs.test.kotlin)
             implementation(libs.test.mockk)
+            implementation(libs.test.coroutines)
         }
         getByName("commonTest").resources.srcDirs("$projectDir/schemas")
     }
