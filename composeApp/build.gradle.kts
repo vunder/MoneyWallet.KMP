@@ -482,6 +482,9 @@ android {
         schemaDirectory("$projectDir/schemas")
         generateKotlin = true
     }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 //val googleImplementation by configurations

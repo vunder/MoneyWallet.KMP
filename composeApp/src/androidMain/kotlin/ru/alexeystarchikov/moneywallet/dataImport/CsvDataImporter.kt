@@ -107,7 +107,8 @@ class CsvDataImporter {
                                 if (category >= 0)
                                     dataResolver.resolveCategoryId(
                                         values[category],
-                                        splitAmount
+                                        splitAmount,
+                                        database
                                     )
                                 else
                                     null,
@@ -136,7 +137,8 @@ class CsvDataImporter {
                                 if (category >= 0)
                                     dataResolver.resolveCategoryId(
                                         values[category],
-                                        transactionAmount
+                                        transactionAmount,
+                                        database
                                     )
                                 else
                                     null,
@@ -200,8 +202,6 @@ class CsvDataImporter {
                     progress(++row)
                 }
             }
-
-            dataResolver.populateDatabaseWithNewItems(database)
         }
 
         return ImportStatistics(
