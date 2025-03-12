@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
@@ -60,7 +61,7 @@ class SplitEditViewModel(
     fun getProjectId() = _pid.value
 
     private val _currency = _curId.map { if (it != null) database.currencyDao.get(it) else null }
-    val currencyId = _curId
+    val currency = _currency.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), Currency.UNKNOWN)
     val amount = _amount
     val amountText = combine(_amount, _currency.filterNotNull()) { amount, currency ->
         currency.amountToText(amount)

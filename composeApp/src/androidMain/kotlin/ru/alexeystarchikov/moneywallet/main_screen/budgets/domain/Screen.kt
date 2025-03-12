@@ -1,10 +1,11 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 
+import android.net.Uri
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import kotlin.uuid.ExperimentalUuidApi
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen.AmountScreen
+import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 sealed class Screen(val route: String) {
     data object BudgetsList : Screen("budgets-list")
     data object BudgetDetails : Screen("budget-details") {
@@ -23,7 +24,18 @@ sealed class Screen(val route: String) {
         }
     }
 
-    data object BudgetEditAmount : Screen("budget-edit-amount")
+    data object BudgetEditAmount : Screen("budget-edit-amount") {
+        val routeTemplate = "${AmountScreen.route}/{amount}/{currencyDigits}"
+
+        fun edit(amount: BigDecimal, currencyDigits: Int) = buildString {
+            append(AmountScreen.route)
+            append('/')
+            append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
+            append('/')
+            append(currencyDigits)
+        }
+    }
+
     data object BudgetEditCategories : Screen("budget-edit-categories")
     data object BudgetEditDateRange : Screen("budget-edit-date-range")
     data object BudgetEditProjects : Screen("budget-edit-projects")

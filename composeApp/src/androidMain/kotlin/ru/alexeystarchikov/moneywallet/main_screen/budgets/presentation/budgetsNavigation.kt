@@ -17,7 +17,6 @@ import androidx.navigation.navArgument
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
@@ -28,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details.
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.BudgetEditScreen
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.BudgetRangeSelector
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
-import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
@@ -40,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditSc
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
+import java.math.BigInteger
 import kotlin.uuid.ExperimentalUuidApi
 
 @OptIn(ExperimentalUuidApi::class)
@@ -68,7 +67,8 @@ fun NavGraphBuilder.budgetsNavigation(
         route = Screen.BudgetDetails.route + "/{budgetId}",
         arguments = listOf(navArgument("budgetId") { type = UUIDNavType() })
     ) { backStackEntry ->
-        val budgetDetailsViewModel = koinViewModel<BudgetDetailsViewModel>(viewModelStoreOwner = backStackEntry)
+        val budgetDetailsViewModel =
+            koinViewModel<BudgetDetailsViewModel>(viewModelStoreOwner = backStackEntry)
 
         BudgetDetailsScreen(
             viewModel = budgetDetailsViewModel,
@@ -121,7 +121,8 @@ fun NavGraphBuilder.budgetsNavigation(
         }
 //        val entry =
 //            remember(backStackEntry) { navController.getBackStackEntry(Screen.BudgetsList.route) }
-        val viewModel = koinViewModel<BudgetsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
+        val viewModel =
+            koinViewModel<BudgetsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
         BudgetDeleteDialog(
             name = budgetName ?: "",
@@ -133,15 +134,30 @@ fun NavGraphBuilder.budgetsNavigation(
         )
     }
 
-    dialog(route = Screen.BudgetEditAmount.route) {
+    dialog(
+        route = Screen.BudgetEditAmount.route,
+        arguments = listOf(
+            navArgument("amount") {
+                type = NavType.StringType
+            },
+            navArgument("precision") {
+                type = NavType.IntType
+            }
+        )
+    ) { backStackEntry ->
+        val amount = backStackEntry.arguments?.getString("amount")?.let {
+            val parts = it.split('|')
+            BigDecimal(BigInteger(parts[0]), parts[1].toInt())
+        } ?: BigDecimal.ZERO
+        val precision = backStackEntry.arguments?.getInt("precision") ?: 2
+
         val amountViewModel = koinViewModel<AmountViewModel>()
         val budgetEditViewModel =
             koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         amountViewModel.setup(
-            budgetEditViewModel.getLimit(),
-            emptyGuid(),
-            budgetEditViewModel.getLimit() <= BigDecimal.ZERO,
-            NegativeSignUsage.DontCare
+            amount,
+            precision,
+            amount <= BigDecimal.ZERO
         )
 
         AmountSelectDialogContent(

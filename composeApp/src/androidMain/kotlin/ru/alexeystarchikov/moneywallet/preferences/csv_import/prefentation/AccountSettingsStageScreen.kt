@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
@@ -30,7 +29,8 @@ import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
 import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class,
+@OptIn(
+    ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class,
     ExperimentalUuidApi::class
 )
 @Composable
@@ -50,9 +50,8 @@ fun AccountSettingsStageScreen(
         val amountViewModel = koinViewModel<AmountViewModel>()
         amountViewModel.setup(
             amountValue,
-            amountCurrency,
-            amountValue <= BigDecimal.ZERO,
-            NegativeSignUsage.DontCare
+            currencies.firstOrNull { it.isMain }?.digits ?: 2,
+            amountValue <= BigDecimal.ZERO
         )
         BasicAlertDialog(onDismissRequest = { amountDialog = false }) {
             AmountSelectDialogContent(

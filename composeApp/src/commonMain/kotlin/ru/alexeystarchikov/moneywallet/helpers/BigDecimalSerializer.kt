@@ -10,7 +10,7 @@ import java.math.BigDecimal
 import java.math.BigInteger
 
 object BigDecimalSerializer : KSerializer<BigDecimal> {
-    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("BigDecimal", PrimitiveKind.STRING)
+    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("ru.alexeystarchikov.moneywallet.helpers-BigDecimal", PrimitiveKind.STRING)
 
     override fun serialize(encoder: Encoder, value: BigDecimal) {
         encoder.encodeString("${value.unscaledValue()}|${value.scale()}")

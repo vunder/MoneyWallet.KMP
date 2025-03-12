@@ -27,8 +27,6 @@ import com.google.accompanist.permissions.shouldShowRationale
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
@@ -90,9 +88,8 @@ fun ShortcutEditPreferencesScreen(
             val amountViewModel = koinViewModel<AmountViewModel>()
             amountViewModel.setup(
                 viewModel.amount,
-                account?.first?.currencyId ?: emptyGuid(),
-                viewModel.amount <= BigDecimal.ZERO,
-                NegativeSignUsage.DontCare
+                account?.second?.digits ?: 2,
+                viewModel.amount <= BigDecimal.ZERO
             )
             BasicAlertDialog(onDismissRequest = { amountDialog = false }) {
                 AmountSelectDialogContent(

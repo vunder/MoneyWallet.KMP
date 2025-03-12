@@ -182,7 +182,7 @@ abstract class TransactionEditViewModelBase(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
     val sourceAccount = _accountFlow
-    fun getCurrencyId() = database.accountDao[accountId]?.currencyId
+    fun getCurrencyDigits() = database.currencyRepo.getForAccount(accountId)?.digits ?: 2
     val amountText = combine(_accountFlow, _amount) { account, amount ->
         account.second.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
@@ -640,13 +640,13 @@ abstract class TransactionEditViewModelBase(
      * then this will split the rest over all splits
      */
     fun shareSplit() = viewModelScope.launch(Dispatchers.IO) {
-        val currency = database.currencyDao.get(getCurrencyId()!!)
+        val currency = _accountFlow.first().second
         val splits = splits.value
         val sum = splits.sumOf { i -> i.amount.value }
         val extra = amount.subtract(sum)
         val portion = extra.divide(
             splits.size.toBigDecimal(),
-            currency?.digits ?: 2,
+            currency.digits,
             RoundingMode.HALF_EVEN
         )
 

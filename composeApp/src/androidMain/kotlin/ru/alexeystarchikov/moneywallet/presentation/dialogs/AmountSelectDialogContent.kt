@@ -53,7 +53,7 @@ fun AmountSelectDialogContent(
             AmountSelectDialogContentInternal(
                 historyText = history,
                 resultText = currentNumber,
-                hasDecimals = viewModel.canHaveDecimalsFlow,
+                hasDecimals = viewModel.canHaveDecimals,
                 onDigit = { viewModel.inputNumber(it) },
                 onSeparator = { viewModel.separator() },
                 onSignChange = { viewModel.sign() },

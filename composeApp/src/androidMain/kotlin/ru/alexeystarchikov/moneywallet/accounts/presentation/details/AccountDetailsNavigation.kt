@@ -43,7 +43,6 @@ import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
@@ -488,9 +487,8 @@ fun NavGraphBuilder.accountDetailsNavigation(
             } ?: BigDecimal.ZERO
             amountViewModel.setup(
                 amountValue,
-                account.second.id,
-                amountValue <= BigDecimal.ZERO,
-                NegativeSignUsage.DontCare
+                account.second.digits,
+                amountValue <= BigDecimal.ZERO
             )
             BasicAlertDialog(onDismissRequest = { navController.popBackStack() }) {
                 AmountSelectDialogContent(

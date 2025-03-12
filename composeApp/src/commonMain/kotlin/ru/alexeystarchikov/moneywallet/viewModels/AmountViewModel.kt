@@ -1,27 +1,15 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
 import java.math.RoundingMode
-import kotlin.uuid.Uuid
 
-class AmountViewModel(
-    private val database: MoneyWalletDatabase,
-    private val savedStateHandle: SavedStateHandle
-) : ViewModel() {
+class AmountViewModel : ViewModel() {
     var currentNumber = BigDecimal.ZERO!!
         private set
 
@@ -33,12 +21,9 @@ class AmountViewModel(
     private var mHistory = StringBuilder()
     private var mOperation = ""
     private var mStartInput = true
-    private var currencyDigits = 2
-    private val signUsageFlow =
-        savedStateHandle.getStateFlow("sign-usage", NegativeSignUsage.DontCare)
+    private var precision = 2
 
-    val canChangeSignFlow = signUsageFlow.map { it == NegativeSignUsage.DontCare }
-    val canHaveDecimalsFlow = currencyDigits > 0
+    val canHaveDecimals = precision > 0
 
     //RxJava sources
     private val _currentNumberSubjectFlow = MutableStateFlow(currentNumber.toString())
@@ -46,15 +31,11 @@ class AmountViewModel(
 
     fun setup(
         amount: BigDecimal,
-        currencyId: Uuid,
-        isNegative: Boolean,
-        signUsage: NegativeSignUsage
-    ) = viewModelScope.launch(Dispatchers.IO) {
+        precision: Int,
+        isNegative: Boolean
+    ) {
         mAmount = null
-        savedStateHandle["sign-usage"] = signUsage
-        currencyDigits =
-            (database.currencyDao.get(currencyId) ?: database.currencyDao.main()
-            ?: Currency.UNKNOWN).digits
+        this.precision = precision
         mIsNegative = isNegative || amount < BigDecimal.ZERO
         currentNumber = amount
         if (amount.compareTo(BigDecimal.ZERO) != 0) {
@@ -226,8 +207,8 @@ class AmountViewModel(
                         return false
                     }
                     mAmount = mAmount!!.divide(currentNumber, MathContext.DECIMAL128)
-                    if (mAmount!!.scale() > currencyDigits) {
-                        mAmount = mAmount!!.setScale(currencyDigits, RoundingMode.HALF_EVEN)
+                    if (mAmount!!.scale() > precision) {
+                        mAmount = mAmount!!.setScale(precision, RoundingMode.HALF_EVEN)
                     }
                 }
             }

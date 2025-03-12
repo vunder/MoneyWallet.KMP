@@ -40,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupE
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
@@ -68,9 +67,8 @@ fun NavGraphBuilder.accountsNavigation(
 
             amountViewModel.setup(
                 amountDialogValue!!.roundBy(currency.digits * 2),
-                currency.id,
-                false,
-                NegativeSignUsage.DontCare
+                currency.digits,
+                false
             )
 
             BasicAlertDialog(onDismissRequest = { amountDialogValue = null }) {

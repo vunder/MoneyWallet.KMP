@@ -41,13 +41,9 @@ import java.util.Calendar
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(
-    SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class,
-    ExperimentalUuidApi::class
-)
+@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
 class BudgetEditViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
@@ -78,8 +74,11 @@ class BudgetEditViewModel(
     }
 
     val limit = savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
-    fun getLimit(): BigDecimal = savedStateHandle.get<BigDecimal>("limit") ?: BigDecimal.ZERO
+
     fun setLimit(value: BigDecimal) = savedStateHandle.set("limit", value)
+    val currencyDigits = database.currencyRepo.mainCurrency
+        .map { it.digits }
+        .stateIn(viewModelScope, SharingStarted.Lazily, 2)
     val limitText = combine(
         database.currencyRepo.mainCurrency.flatMapLatest { currency ->
             preferenceAccessor.preserveDecimalsFlow.map {

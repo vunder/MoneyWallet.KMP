@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import android.net.Uri
@@ -10,7 +8,6 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 sealed class TransactionEditScreen(val route: String) {
@@ -176,28 +173,28 @@ sealed class TransactionEditScreen(val route: String) {
 
     data object AddReceiverScreen : TransactionEditScreen("add-receiver")
     data object AmountScreen : TransactionEditScreen("transaction-amount") {
-        val routeTemplate = "$route/{amount}/{currencyId}/{isNegative}"
+        val routeTemplate = "$route/{amount}/{currencyDigits}/{isNegative}"
 
-        fun edit(amount: BigDecimal, currencyId: Uuid, isNegative: Boolean) = buildString {
+        fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = buildString {
             append(route)
             append('/')
             append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
             append('/')
-            append(currencyId.asString())
+            append(currencyDigits)
             append('/')
             append(isNegative)
         }
     }
 
     data object AmountSplitScreen : TransactionEditScreen("split-amount") {
-        val routeTemplate = "$route/{amount}/{currencyId}/{isNegative}"
+        val routeTemplate = "$route/{amount}/{currencyDigits}/{isNegative}"
 
-        fun edit(amount: BigDecimal, currencyId: Uuid, isNegative: Boolean) = buildString {
+        fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = buildString {
             append(route)
             append('/')
             append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
             append('/')
-            append(currencyId.asString())
+            append(currencyDigits)
             append('/')
             append(isNegative)
         }
