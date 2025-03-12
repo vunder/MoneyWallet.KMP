@@ -94,6 +94,8 @@ open class TransactionEditViewModel(
 ) {
     private val eventsReceiver = EventsReceiver()
 
+    val noAccounts = database.accountRepo.all.map { it.isEmpty() }
+
     private val _useLocation = savedStateHandle.getStateFlow("use-location", false)
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _locationData =

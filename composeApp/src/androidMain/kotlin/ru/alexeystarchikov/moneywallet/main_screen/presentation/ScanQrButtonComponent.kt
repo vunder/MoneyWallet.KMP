@@ -5,7 +5,6 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -14,23 +13,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 
 @Composable
-fun ScanQrButtonComponent(viewModel: ScanQrCodeViewModel) {
+fun ScanQrButtonComponent(showQrButton: Boolean, hasNoAccounts: Boolean) {
     var noAccountsDialog by remember { mutableStateOf(false) }
     if (noAccountsDialog) {
         NoAccountsDialog { noAccountsDialog = false }
     }
 
-    val showQr by viewModel.showQrScanIcon.collectAsState()
     val localContext = LocalContext.current
 
-    if (showQr) {
+    if (showQrButton) {
         IconButton(onClick = {
-            if (viewModel.hasNoAccounts())
+            if (hasNoAccounts)
                 noAccountsDialog = true
             else
                 startScanQrCode(localContext as FragmentActivity)

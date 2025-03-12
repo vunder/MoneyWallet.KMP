@@ -191,8 +191,14 @@ fun TransactionEditScreen(
                             )
                         }
 
-                        ScanQrCodeMenuItemComponent(scanViewModel) {
-                            showDropDown = false
+                        if (showQrScanIcon) {
+                            val hasNoAccount by viewModel.noAccounts.collectAsState(initial = true)
+                            ScanQrCodeMenuItemComponent(
+                                showQrButton = showQrScanIcon,
+                                hasNoAccounts = hasNoAccount
+                            ) {
+                                showDropDown = false
+                            }
                         }
 
                         if (pagerState.currentPage == 0) {

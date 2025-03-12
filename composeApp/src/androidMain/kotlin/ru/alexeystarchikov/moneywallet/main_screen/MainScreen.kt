@@ -162,8 +162,14 @@ fun MainScreen(
                     title = { Text(text = stringResource(id = R.string.app_name)) },
                     actions = {
                         // QR Code scan
-                        if (pagerState.currentPage == 0)
-                            ScanQrButtonComponent(scanViewModel)
+                        if (pagerState.currentPage == 0) {
+                            val showQrScanIcon by scanViewModel.showQrScanIcon.collectAsState()
+                            val hasNoAccount = dashboardViewModel.noAccounts()
+                            ScanQrButtonComponent(
+                                showQrButton = showQrScanIcon,
+                                hasNoAccounts = hasNoAccount
+                            )
+                        }
                         // Sync
                         SyncButtonComponent(viewModel)
                         // List/Groups for accounts
