@@ -345,7 +345,7 @@ open class TransactionEditViewModel(
             onSave(save())
         }
 
-    private fun saveTransaction(id: Uuid): Uuid {
+    private suspend fun saveTransaction(id: Uuid): Uuid {
         //updating balance
         var accountBalance = account.value.balance.value
         var otherAccountBalance = otherAccountId?.let { database.accountDao.getBalance(it) }

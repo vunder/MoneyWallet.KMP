@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 @Composable
 fun DatabaseOtherPreferencesContent() {
     val viewModel = koinViewModel<DatabasePreferencesViewModel>()
+    val hasAccounts by viewModel.hasAccountsFlow.collectAsState(false)
     val autoRunDatabaseCheck = viewModel.autoRunDatabaseCheck.collectAsState()
     val localContext = LocalContext.current
 
@@ -51,7 +52,7 @@ fun DatabaseOtherPreferencesContent() {
         icon = { Icon(Icons.Default.DataUsage, null) }
     ) {
         RunDatabaseCheckAutomaticallyComponent(
-            enabled = viewModel.hasAccounts,
+            enabled = hasAccounts,
             value = autoRunDatabaseCheck,
             onChange = {
                 viewModel.setAutoRunDatabaseCheck(it)
@@ -62,7 +63,7 @@ fun DatabaseOtherPreferencesContent() {
             }
         )
 
-        RunDatabaseCheckComponent(enabled = viewModel.hasAccounts) {
+        RunDatabaseCheckComponent(enabled = hasAccounts) {
             DatabaseMaintenanceWorker.runManually(localContext)
         }
 

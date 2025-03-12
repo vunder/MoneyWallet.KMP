@@ -69,7 +69,7 @@ abstract class AccountDao {
 
     @Query("UPDATE Account SET Balance=:balance WHERE AccountID=:accountId")
     @TypeConverters(UUIDTypeConverter::class, BigDecimalTypeConverter::class)
-    abstract fun updateBalance(accountId: Uuid, balance: BigDecimal)
+    abstract suspend fun updateBalance(accountId: Uuid, balance: BigDecimal)
 
     @get:Query("SELECT * FROM Account ORDER BY Name")
     abstract val all: Flow<List<Account>>

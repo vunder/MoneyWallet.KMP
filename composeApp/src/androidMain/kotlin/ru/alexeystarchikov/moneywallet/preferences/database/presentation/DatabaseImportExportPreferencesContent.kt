@@ -39,6 +39,7 @@ fun DatabaseImportExportPreferencesContent(
     val localContext = LocalContext.current
 //    val coroutineScope = rememberCoroutineScope()
     val viewModel: DatabasePreferencesViewModel = koinViewModel()
+    val hasAccounts by viewModel.hasAccountsFlow.collectAsState(false)
     val exportViewModel: ExportToDataViewModel = koinViewModel()
     val exportState by exportViewModel.dataExportState.collectAsState()
     val snackbarHostState = LocalSnackbarHostState.current
@@ -49,7 +50,7 @@ fun DatabaseImportExportPreferencesContent(
     ) {
         ImportFromCsvComponent(
             enabled = exportState.isNotInProgress(),
-            available = viewModel.hasAccounts,
+            available = hasAccounts,
             onClick = onNavigateToImport
         )
 
@@ -66,7 +67,7 @@ fun DatabaseImportExportPreferencesContent(
         }
         ExportToCsvComponent(
             enabled = exportState.isNotInProgress(),
-            available = viewModel.hasAccounts,
+            available = hasAccounts,
             onClick = { showCsvExportDialog = true }
         )
 
@@ -83,7 +84,7 @@ fun DatabaseImportExportPreferencesContent(
         }
         ExportToExcelComponent(
             enabled = exportState.isNotInProgress(),
-            available = viewModel.hasAccounts,
+            available = hasAccounts,
             onClick = { showExcelExportDialog = true }
         )
     }

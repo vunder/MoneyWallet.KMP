@@ -58,7 +58,7 @@ class DatabasePreferencesViewModel(
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
-    val hasAccounts = database.accountDao.hasItems()
+    val hasAccountsFlow = database.accountRepo.all.map { it.isNotEmpty() }
 
     val autoBackup = dbPreferenceAccessor.autoBackupFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
