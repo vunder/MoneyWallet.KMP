@@ -46,9 +46,6 @@ abstract class ReceiverDao {
     @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
     abstract fun getAll(query: String): Flow<List<Receiver>>
 
-    @Query("SELECT * FROM Receiver WHERE Name=:name LIMIT 1")
-    abstract fun findExact(name: String?): Receiver?
-
     fun getClosestReceivers(lat: Double, lon: Double): List<ReceiverWithLocation> {
         val fudge = cos(Math.toRadians(lat)).pow(2.0)
         val query = """SELECT Receiver.*, Latitude, Longitude FROM (

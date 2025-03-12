@@ -9,8 +9,12 @@ import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.ProjectDao
+import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.math.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -21,6 +25,8 @@ import kotlin.uuid.Uuid
 class ImportDataResolverUnitTest {
     private lateinit var accountDaoMock: AccountDao
     private lateinit var categoryDaoMock: CategoryDao
+    private lateinit var receiverDaoMock: ReceiverDao
+    private lateinit var projectDaoMock: ProjectDao
     private lateinit var databaseMock: MoneyWalletDatabase
 
     private val root1Id = Uuid.random()
@@ -60,22 +66,73 @@ class ImportDataResolverUnitTest {
             )
             every { add(any<Category>()) } returns Unit
         }
+        receiverDaoMock = mockk {
+            every { all } returns flowOf(
+                listOf(
+                    Receiver(
+                        id = root1Id,
+                        name = "Receiver"
+                    ),
+                    Receiver(
+                        id = root2Id,
+                        name = "Other receiver"
+                    )
+                )
+            )
+            every { add(any<Receiver>()) } returns Unit
+        }
+
+        projectDaoMock = mockk {
+            every { all } returns flowOf(
+                listOf(
+                    Project(
+                        id = root1Id,
+                        parentId = null,
+                        name = "Root1",
+                        fullName = "Root1"
+                    ),
+                    Project(
+                        id = root2Id,
+                        parentId = null,
+                        name = "Root2",
+                        fullName = "Root2"
+                    ),
+                    Project(
+                        id = root1Cat1Id,
+                        parentId = root1Id,
+                        name = "Cat1",
+                        fullName = "Root1:Cat1"
+                    ),
+                    Project(
+                        id = root1Cat1Cat11Id,
+                        parentId = root1Cat1Id,
+                        name = "Cat11",
+                        fullName = "Root1:Cat1:Cat11"
+                    )
+                )
+            )
+            every { add(any<Project>()) } returns Unit
+        }
 
         val dbMock = mockk<MoneyWalletDatabaseInternal> {
             every { accountDao } returns accountDaoMock
             every { categoryDao } returns categoryDaoMock
+            every { receiverDao } returns receiverDaoMock
+            every { projectDao } returns projectDaoMock
         }
 
         databaseMock = MoneyWalletDatabase(dbMock)
     }
 
     @Test
-    fun `create should get database data`() = runTest {
+    fun `create should get data from`() = runTest {
         ImportDataResolver.create(databaseMock)
 
         verify {
             accountDaoMock.all
             categoryDaoMock.all
+            receiverDaoMock.all
+            projectDaoMock.all
         }
     }
 
@@ -244,5 +301,122 @@ class ImportDataResolverUnitTest {
         sut.resolveCategoryId("Root2:My category", BigDecimal.ONE, databaseMock)
 
         verify { categoryDaoMock.add(match<Category> { it.name == "My category" && it.isIncome && it.parentId == root2Id }) }
+    }
+
+    @Test
+    fun `resolveReceiverId should be null when name is null`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertNull(sut.resolveReceiverId(null, databaseMock))
+    }
+
+    @Test
+    fun `resolveReceiverId should be null when name is blank`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertNull(sut.resolveReceiverId(" \t", databaseMock))
+    }
+
+    @Test
+    fun `resolveReceiverId should return receiver id by name`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertEquals(root2Id, sut.resolveReceiverId("Other receiver", databaseMock))
+    }
+
+    @Test
+    fun `resolveReceiverId should return receiver id by name case insensitive`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertEquals(root1Id, sut.resolveReceiverId("ReCeiVER", databaseMock))
+    }
+
+    @Test
+    fun `resolveReceiverId should add unknown receiver`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        sut.resolveReceiverId("foo", databaseMock)
+
+        verify { receiverDaoMock.add(match { it.name == "foo" }) }
+    }
+
+    @Test
+    fun `resolveProjectId should be null is name is null`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertNull(sut.resolveProjectId(null, databaseMock))
+    }
+
+    @Test
+    fun `resolveProjectId should be null is name is empty`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertNull(sut.resolveProjectId("", databaseMock))
+    }
+
+    @Test
+    fun `resolveProjectId should be null is name is blank`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertNull(sut.resolveProjectId(" \t", databaseMock))
+    }
+
+    @Test
+    fun `resolveProjectId should find root project`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertEquals(root2Id, sut.resolveProjectId("Root2", databaseMock))
+    }
+
+    @Test
+    fun `resolveProjectId should find root project case-insensitive lower-case`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertEquals(root2Id, sut.resolveProjectId("root2", databaseMock))
+    }
+
+    @Test
+    fun `resolveProjectId should find root project case-insensitive upper-case`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertEquals(root2Id, sut.resolveProjectId("ROOT2", databaseMock))
+    }
+
+    @Test
+    fun `resolveProjectId should find 1st level project`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertEquals(
+            root1Cat1Id,
+            sut.resolveProjectId("Root1:CAT1", databaseMock)
+        )
+    }
+
+    @Test
+    fun `resolveProjectId should find 2nd level project`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        assertEquals(
+            root1Cat1Cat11Id,
+            sut.resolveProjectId("Root1:Cat1:cat11", databaseMock)
+        )
+    }
+
+    @Test
+    fun `resolveProjectId should add missing root project`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        sut.resolveProjectId("Root", databaseMock)
+
+        verify { projectDaoMock.add(match<Project> { it.name == "Root" }) }
+    }
+
+    @Test
+    fun `resolveProjectId should add missing sub-project`() = runTest {
+        val sut = ImportDataResolver.create(databaseMock)
+
+        sut.resolveProjectId("Root2:My category", databaseMock)
+
+        verify { projectDaoMock.add(match<Project> { it.name == "My category" && it.parentId == root2Id }) }
     }
 }

@@ -8,8 +8,6 @@ import ru.alexeystarchikov.moneywallet.dataImport.application.ImportDataResolver
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -19,7 +17,6 @@ import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalUuidApi::class)
 class CsvDataImporter {
@@ -112,10 +109,11 @@ class CsvDataImporter {
                                     )
                                 else
                                     null,
-                            projectId = if (project >= 0) resolveProject(
-                                values[project],
-                                database
-                            ) else null,
+                            projectId =
+                                if (project >= 0)
+                                    dataResolver.resolveProjectId(values[project], database)
+                                else
+                                    null,
                             memo = if (memo >= 0) values[memo] else null,
                             transactionId = transaction.id
                         )
@@ -124,10 +122,11 @@ class CsvDataImporter {
                         ++transactionsCount
                         val transactionAmount = resolveAmount(values[amount])
                         transaction = Transaction(
-                            receiverId = if (receiver >= 0) resolveReceiver(
-                                values[receiver],
-                                database
-                            ) else null,
+                            receiverId =
+                                if (receiver >= 0)
+                                    dataResolver.resolveReceiverId(values[receiver], database)
+                                else
+                                    null,
                             date = resolveDate(values[date])
                                 ?: throw Exception("Error parsing date \"${values[date]}\""),
                             accountId = rAccounts[values[account]]
@@ -142,10 +141,11 @@ class CsvDataImporter {
                                     )
                                 else
                                     null,
-                            projectId = if (project >= 0) resolveProject(
-                                values[project],
-                                database
-                            ) else null,
+                            projectId =
+                                if (project >= 0)
+                                    dataResolver.resolveProjectId(values[project], database)
+                                else
+                                    null,
                             contact = if (contact >= 0) values[contact] else null,
                             number = if (number >= 0) values[number] else null,
                             memo = if (memo >= 0) values[memo] else null,
@@ -320,18 +320,6 @@ class CsvDataImporter {
     }
      */
 
-    private fun resolveReceiver(name: String?, database: MoneyWalletDatabase): Uuid? {
-        if (name.isNullOrBlank())
-            return null
-
-        val receiver = database.receiverDao.findExact(name) ?: run {
-            val newReceiver = Receiver(name)
-            database.receiverDao.add(newReceiver)
-            newReceiver
-        }
-        return receiver.id
-    }
-
     private fun resolveDate(value: String?): LocalDateTime? {
         if (value.isNullOrBlank())
             return null
@@ -357,40 +345,6 @@ class CsvDataImporter {
         if (value.isNullOrBlank())
             return BigDecimal.ZERO
         return value.replace(Char(160).toString(), "").toBigDecimal()
-    }
-
-    private fun resolveProject(name: String?, database: MoneyWalletDatabase): Uuid? {
-        if (name.isNullOrBlank())
-            return null
-
-        val parts = name.split(":").filter { it.isNotBlank() }.toTypedArray()
-        var project = database.projectDao.findFullname(name)
-        var parentId = project?.id
-        if (project == null) {
-            if (parts.size == 1) {
-                project = Project(parts[0])
-                database.projectDao.add(project)
-                parentId = project.id
-            } else {
-                for (i in parts.indices) {
-                    project =
-                        if (parentId != null)
-                            database.projectDao.findExact(parts[i], parentId)
-                        else
-                            database.projectDao.findExact(parts[i])
-                    if (project == null) {
-                        project = Project(parts[i], null)
-                        project.parentId = parentId
-                        project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                        database.projectDao.add(project)
-                    }
-                    parentId = project.id
-                }
-            }
-        }
-        return parentId
-
-        //        return database.projectDao.findFullname(name)?.id
     }
 
     private fun resolveTag(name: String?, database: MoneyWalletDatabase) {

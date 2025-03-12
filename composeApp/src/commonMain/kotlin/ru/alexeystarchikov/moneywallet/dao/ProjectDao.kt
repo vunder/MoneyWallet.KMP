@@ -59,17 +59,8 @@ abstract class ProjectDao {
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
     abstract fun find(name: String): Project?
 
-    @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE :name")
-    abstract fun findExact(name: String): Project?
-
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE '%' || :name || '%'")
     abstract fun find(name: String, parentId: Uuid): Project?
-
-    @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE :name")
-    abstract fun findExact(name: String, parentId: Uuid): Project?
-
-    @Query("SELECT * FROM Project WHERE FullName LIKE '%' || :fullname || '%'")
-    abstract fun findFullname(fullname: String): Project?
 
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:projectId ORDER BY Name")
     abstract fun getSubProjects(projectId: Uuid): List<Project>
