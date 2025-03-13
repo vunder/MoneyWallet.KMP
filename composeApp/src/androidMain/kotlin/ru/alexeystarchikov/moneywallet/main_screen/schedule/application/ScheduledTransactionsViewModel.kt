@@ -173,7 +173,7 @@ class ScheduledTransactionsViewModel(
     }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    fun hasNoAccounts() = !database.accountDao.hasItems()
+    val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
 
     fun needAskScheduleExecution() = _needAskScheduleExecution
 

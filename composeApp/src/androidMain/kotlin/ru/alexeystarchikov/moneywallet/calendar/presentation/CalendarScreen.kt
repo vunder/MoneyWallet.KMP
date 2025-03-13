@@ -23,10 +23,8 @@ import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.LocalDateSaver
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun CalendarScreen(
     viewModel: CalendarViewModel,
@@ -55,8 +53,9 @@ fun CalendarScreen(
     Scaffold(
         topBar = { CalendarToolbar(calendarState = calendarState) },
         floatingActionButton = {
+            val noAccount = viewModel.noAccountsFlow.collectAsState(initial = false)
             FloatingActionButton(onClick = {
-                if (viewModel.noAccounts()) {
+                if (noAccount.value) {
                     openAlertDialogState = true
                 } else {
                     onAddTransaction(currentDate)

@@ -4,10 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun ScheduleScreen(
     viewModel: ScheduledTransactionsViewModel,
@@ -18,10 +16,11 @@ fun ScheduleScreen(
     onScheduleHistory: (Uuid) -> Unit
 ) {
     val schedules by viewModel.scheduleGroups.collectAsState()
+    val noAccounts = viewModel.noAccountsFlow.collectAsState(initial = true)
 
     ScheduleContent(
         schedules = schedules,
-        hasNoAccounts = viewModel::hasNoAccounts,
+        hasNoAccounts = noAccounts,
         onAddSchedule = onAddSchedule,
         onEditSchedule = onEditSchedule,
         onEditAndExecuteSchedule = onEditAndExecuteSchedule,

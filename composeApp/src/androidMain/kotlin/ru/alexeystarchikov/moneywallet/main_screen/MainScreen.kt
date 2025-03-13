@@ -164,7 +164,7 @@ fun MainScreen(
                         // QR Code scan
                         if (pagerState.currentPage == 0) {
                             val showQrScanIcon by scanViewModel.showQrScanIcon.collectAsState()
-                            val hasNoAccount = dashboardViewModel.noAccounts()
+                            val hasNoAccount by dashboardViewModel.noAccountsFlow.collectAsState(initial = true)
                             ScanQrButtonComponent(
                                 showQrButton = showQrScanIcon,
                                 hasNoAccounts = hasNoAccount

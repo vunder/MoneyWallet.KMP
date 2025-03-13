@@ -62,7 +62,7 @@ fun DashboardContent(
     valuesState: State<DashboardValuesState>,
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>,
-    hasNoAccounts: () -> Boolean,
+    hasNoAccounts: State<Boolean>,
     onDashboardTransactions: (ReviewType) -> Unit,
     onAddTransaction: () -> Unit,
     needAskScheduleExecution: () -> Boolean,
@@ -138,7 +138,7 @@ fun DashboardContent(
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                if (hasNoAccounts()) {
+                if (hasNoAccounts.value) {
                     noAccountsDialog = true
                 } else {
                     onAddTransaction()
@@ -304,7 +304,7 @@ private fun PreviewDashboardScreen() {
                     balanceText = "$-10.55"
                 )
             ),
-            hasNoAccounts = { false },
+            hasNoAccounts = remember { mutableStateOf(false) },
             onDashboardTransactions = {},
             onAddTransaction = {},
             needAskScheduleExecution = { false },

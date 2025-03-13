@@ -16,10 +16,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.Schedule
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun DashboardScreen(
     dashboardViewModel: DashboardViewModel,
@@ -48,12 +46,13 @@ fun DashboardScreen(
             .toImmutableList()
     }
     val dashboardValues = dashboardViewModel.totalValues.collectAsState()
+    val noAccounts = dashboardViewModel.noAccountsFlow.collectAsState(initial = true)
 
     DashboardContent(
         valuesState = dashboardValues,
         schedules = filteredSchedules,
         budgets = filteredBudgets,
-        hasNoAccounts = dashboardViewModel::noAccounts,
+        hasNoAccounts = noAccounts,
         onDashboardTransactions = onDashboardTransactions,
         onAddTransaction = onAddTransaction,
         needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,

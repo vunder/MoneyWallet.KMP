@@ -86,9 +86,6 @@ abstract class AccountDao {
     @Query("SELECT * FROM Account WHERE AccountID=:id")
     abstract fun getLive(id: Uuid): Flow<Account?>
 
-    @Query("SELECT EXISTS(SELECT AccountID FROM Account)")
-    abstract fun hasItems(): Boolean
-
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId")
     @TypeConverters(BigDecimalTypeConverter::class)
     abstract fun getBalance(accountId: Uuid): BigDecimal

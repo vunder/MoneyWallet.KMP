@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -28,6 +26,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,14 +51,13 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun ScheduleContent(
     schedules: ImmutableList<ScheduleGroup>,
-    hasNoAccounts: () -> Boolean,
+    hasNoAccounts: State<Boolean>,
     onAddSchedule: () -> Unit,
     onEditSchedule: (Uuid) -> Unit,
     onEditAndExecuteSchedule: (Uuid) -> Unit,
@@ -149,7 +147,7 @@ fun ScheduleContent(
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                if (hasNoAccounts()) {
+                if (hasNoAccounts.value) {
                     noAccountsDialog = true
                 } else {
                     onAddSchedule()
@@ -299,7 +297,7 @@ private fun PreviewScheduleContentScreen() {
     AppTheme {
         ScheduleContent(
             schedules = persistentListOf(),
-            hasNoAccounts = { false },
+            hasNoAccounts = remember{ mutableStateOf(false) },
             onAddSchedule = {},
             onEditSchedule = {},
             onEditAndExecuteSchedule = {},

@@ -135,7 +135,7 @@ class DashboardViewModel(
             DashboardValuesState.Empty.copy(showAnnualValue = false)
         )
 
-    fun noAccounts() = !database.accountDao.hasItems()
+    val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
 
     fun triggerDate() = savedStateHandle.set("Date", LocalDate.now())
 
