@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -82,10 +82,9 @@ class LoanCalculatorViewModel(
                 left = left + percent - payment
             }
         }
-        viewModelScope.launch {
-            _paymentFlow.emit(BigDecimal(payment))
-            _priceFlow.emit(BigDecimal(price))
-            _chartFlow.emit(chartData.toImmutableList())
-        }
+
+        _paymentFlow.update { BigDecimal(payment) }
+        _priceFlow.update { BigDecimal(price) }
+        _chartFlow.update { chartData.toImmutableList() }
     }
 }

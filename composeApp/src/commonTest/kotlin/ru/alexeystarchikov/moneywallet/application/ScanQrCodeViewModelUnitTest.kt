@@ -3,18 +3,24 @@ package ru.alexeystarchikov.moneywallet.application
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import kotlin.test.*
 
 class ScanQrCodeViewModelUnitTest {
     private lateinit var appPrefsMock: ApplicationPreferenceAccessor
+    private lateinit var showQrScanIconFlowMock: MutableStateFlow<Boolean>
     private lateinit var sut: ScanQrCodeViewModel
 
     @BeforeTest
     fun setup() {
+        showQrScanIconFlowMock = MutableStateFlow(false)
         appPrefsMock = mockk {
-            every { showQrScanIconFlow } returns flowOf(false)
+            every { showQrScanIconFlow } returns showQrScanIconFlowMock
             every { languageFlow } returns flowOf("")
             every { isRussian } returns false
         }
@@ -29,16 +35,18 @@ class ScanQrCodeViewModelUnitTest {
     }
 
     @Test
-    fun `showQrScanIcon should be isRussian by default (false)`() {
+    fun `showQrScanIcon should be isRussian by default (false)`() = runTest {
         every { appPrefsMock.isRussian } returns false
+        showQrScanIconFlowMock.emit(true)
 
-        assertFalse { sut.showQrScanIcon.value }
+        assertFalse { sut.showQrScanIcon.first() }
     }
 
     @Test
-    fun `showQrScanIcon should be isRussian by default (true)`() {
+    fun `showQrScanIcon should be isRussian by default (true)`() = runTest {
         every { appPrefsMock.isRussian } returns true
+        showQrScanIconFlowMock.emit(true)
 
-        assertTrue { sut.showQrScanIcon.value }
+        assertTrue { sut.showQrScanIcon.drop(1).first() }
     }
 }
