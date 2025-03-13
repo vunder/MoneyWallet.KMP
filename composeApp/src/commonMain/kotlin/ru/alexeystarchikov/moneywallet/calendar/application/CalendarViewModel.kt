@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.calendar.application
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.Log
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModel(
@@ -49,8 +49,9 @@ class CalendarViewModel(
             val timeFormat =
                 LocalDateTime.Format { byUnicodePattern(preferenceAccessor.timeFormat) }
             val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
+            val showTime = preferenceAccessor.showTimeFlow.first()
             val timeProvider: ((LocalDateTime) -> String) =
-                if (preferenceAccessor.showTimeFlow.first()) { d ->
+                if (showTime) { d ->
                     timeFormat.format(d)
                 } else { _ -> "" }
             val currentYear = currentLocalDateTime().year
@@ -122,5 +123,5 @@ class CalendarViewModel(
         }
     }
 
-    fun noAccounts() = !database.accountDao.hasItems()
+    val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
 }

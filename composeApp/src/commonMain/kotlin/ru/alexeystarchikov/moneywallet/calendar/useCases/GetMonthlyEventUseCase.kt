@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.calendar.useCases
 
-import android.util.Log
 import androidx.room.RoomRawQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -12,12 +11,11 @@ import kotlinx.datetime.toJavaLocalDate
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
     operator fun invoke(month: LocalDate): Flow<Map<java.time.LocalDate, ImmutableList<Int>>> {
         val startDate = LocalDate(month.year, month.month, 1).minus(6, DateTimeUnit.DAY)
