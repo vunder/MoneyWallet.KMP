@@ -35,7 +35,6 @@ class ScheduledTransactionHistoryViewModel(
         .map { it.toUUID() }
         .filter { it.isNotEmpty() }
         .flatMapLatest {
-            val factory = database.historyScheduledTransactionDao.getHistory(it)
             val config = PagingConfig(
                 enablePlaceholders = false,
                 prefetchDistance = 50,
@@ -43,7 +42,10 @@ class ScheduledTransactionHistoryViewModel(
                 initialLoadSize = 50,
                 maxSize = 200 // Must be at least pageSize + 2*prefetchDist
             )
-            Pager(config = config, pagingSourceFactory = { factory }).flow
+            Pager(
+                config = config,
+                pagingSourceFactory = { database.historyScheduledTransactionDao.getHistory(it) }
+            ).flow
         }
         .map {
             val dateTimeFormatter = DateFormat.getDateTimeInstance()

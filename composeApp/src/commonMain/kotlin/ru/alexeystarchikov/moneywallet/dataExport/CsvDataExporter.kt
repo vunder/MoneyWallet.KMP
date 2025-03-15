@@ -14,11 +14,7 @@ import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.application.ExportDataResolver
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import java.io.OutputStream
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -102,12 +98,6 @@ class CsvDataExporter(
             writeRow(fieldsOrder.filter { it.value }.map { it.key.toString() })
         }
 
-        val factory = database.transactionDao.getExportTransactions(RoomRawQuery(sqlQuery) {
-            it.bindText(1, dateStart)
-            it.bindText(2, dateEnd)
-            if (accountId != null)
-                it.bindText(3, accountId)
-        })
         val config = PagingConfig(
             enablePlaceholders = false,
             prefetchDistance = 50,
@@ -115,7 +105,17 @@ class CsvDataExporter(
             initialLoadSize = 50,
             maxSize = 200 // Must be at least pageSize + 2*prefetchDist
         )
-        Pager(config = config, pagingSourceFactory = { factory })
+        Pager(
+            config = config,
+            pagingSourceFactory = {
+                database.transactionDao.getExportTransactions(RoomRawQuery(sqlQuery) {
+                    it.bindText(1, dateStart)
+                    it.bindText(2, dateEnd)
+                    if (accountId != null)
+                        it.bindText(3, accountId)
+                })
+            }
+        )
             .flow
             .take(1)
             .map {

@@ -111,17 +111,21 @@ class TransactionsListViewModel(
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
             val groupTransactions = transactionPrefsAccessor.groupTransactionsFlow.first()
 
-            val factory = database.transactionDao.getReviewTransactions(
-                it.reviewType,
-                it.searchPattern,
-                it.filterMode,
-                it.yearlyMonth
-            )
             val config = PagingConfig(
                 enablePlaceholders = true,
                 pageSize = 100
             )
-            Pager(config, pagingSourceFactory = { factory }).flow
+            Pager(
+                config = config,
+                pagingSourceFactory = {
+                    database.transactionDao.getReviewTransactions(
+                        it.reviewType,
+                        it.searchPattern,
+                        it.filterMode,
+                        it.yearlyMonth
+                    )
+                }
+            ).flow
                 .map { pagingData ->
                     pagingData.map { x ->
                         x.currency.setPreserveDecimals(preserveDecimals)

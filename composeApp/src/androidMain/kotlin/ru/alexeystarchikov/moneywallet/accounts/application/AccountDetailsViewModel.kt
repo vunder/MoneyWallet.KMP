@@ -119,18 +119,19 @@ class AccountDetailsViewModel(
     val transactions: Flow<PagingData<AccountTransactionUiModel>> = commonParameters
         .combine(_forceTransactionsUpdate) { source, _ -> source }
         .flatMapLatest {
-            val factory = database.transactionDao.getForAccount(
-                it.first,
-                it.second,
-                it.third
-            )
             val config = PagingConfig(
                 enablePlaceholders = true,
                 pageSize = 100
             )
             Pager(
                 config,
-                pagingSourceFactory = { factory }
+                pagingSourceFactory = {
+                    database.transactionDao.getForAccount(
+                        it.first,
+                        it.second,
+                        it.third
+                    )
+                }
             ).flow.map { x -> x to (it.second.isEmpty() && it.third.isNone) }
         }
         .map { (pagingData, hasNoFilter) ->

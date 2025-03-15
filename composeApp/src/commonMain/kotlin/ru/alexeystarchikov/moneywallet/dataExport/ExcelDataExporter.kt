@@ -149,12 +149,6 @@ class ExcelDataExporter(
         dateCellStyle.dataFormat = 22.toShort()
 
         // TODO: Text Excel export
-        val factory = database.transactionDao.getExportTransactions(RoomRawQuery(sqlQuery) {
-            it.bindText(1, dateStart)
-            it.bindText(2, dateEnd)
-            if (accountId != null)
-                it.bindText(3, accountId)
-        })
         val config = PagingConfig(
             enablePlaceholders = false,
             prefetchDistance = 50,
@@ -163,7 +157,17 @@ class ExcelDataExporter(
             maxSize = 200 // Must be at least pageSize + 2*prefetchDist
         )
         var rowNum = 1
-        Pager(config = config, pagingSourceFactory = { factory })
+        Pager(
+            config = config,
+            pagingSourceFactory = {
+                database.transactionDao.getExportTransactions(RoomRawQuery(sqlQuery) {
+                    it.bindText(1, dateStart)
+                    it.bindText(2, dateEnd)
+                    if (accountId != null)
+                        it.bindText(3, accountId)
+                })
+            }
+        )
             .flow
             .take(1)
             .map {
