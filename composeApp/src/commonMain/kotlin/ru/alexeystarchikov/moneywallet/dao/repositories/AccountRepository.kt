@@ -36,7 +36,9 @@ class AccountRepository(private val dao: AccountDao) {
                 items
                     .flatMap { it.accounts }
                     .filter { it.balance == null }
-                    .forEach(::updateAccountBalance)
+                    .forEach {
+                        updateAccountBalance(it)
+                    }
             }
             .filter { it.all { item -> item.accounts.all { a -> a.balance != null } } }
             .onEach { groups ->
@@ -49,7 +51,7 @@ class AccountRepository(private val dao: AccountDao) {
             .onEach { Log.d("dao", "AccountRepository.groupsWithDetails after sharing") }
     }
 
-    private fun updateAccountBalance(account: Account) {
+    private suspend fun updateAccountBalance(account: Account) {
         val balance = dao.getBalance(account.id)
         if (account.balance == null || account.balance!!.subtract(balance).abs()
                 .toDouble() > 1e-6
@@ -64,7 +66,7 @@ class AccountRepository(private val dao: AccountDao) {
         }
     }
 
-    fun getWithBalance(id: Uuid): Account? {
+    suspend fun getWithBalance(id: Uuid): Account? {
         val account = dao[id] ?: return null
         if (account.balance == null) {
             val balance = dao.getBalance(account.id)

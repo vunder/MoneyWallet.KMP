@@ -25,14 +25,14 @@ sealed class Screen(val route: String) {
     }
 
     data object BudgetEditAmount : Screen("budget-edit-amount") {
-        val routeTemplate = "${AmountScreen.route}/{amount}/{currencyDigits}"
+        val routeTemplate = "${AmountScreen.route}/{amount}/{precision}"
 
-        fun edit(amount: BigDecimal, currencyDigits: Int) = buildString {
+        fun edit(amount: BigDecimal, precision: Int) = buildString {
             append(AmountScreen.route)
             append('/')
             append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
             append('/')
-            append(currencyDigits)
+            append(precision)
         }
     }
 

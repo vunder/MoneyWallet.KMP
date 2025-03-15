@@ -8,7 +8,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
@@ -111,7 +110,7 @@ class ScheduledTransactionsWorker(
         return Result.success(resultData)
     }
 
-    private fun processAutoExecution(database: MoneyWalletDatabase) {
+    private suspend fun processAutoExecution(database: MoneyWalletDatabase) {
         // Shifting to one day ahead to get rid of time o day comparison
         val tomorrow = currentLocalDateTime().date
             .plus(1, DateTimeUnit.DAY)

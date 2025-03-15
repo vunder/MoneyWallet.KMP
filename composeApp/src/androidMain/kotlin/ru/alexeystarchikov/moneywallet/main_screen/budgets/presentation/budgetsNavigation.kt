@@ -135,7 +135,7 @@ fun NavGraphBuilder.budgetsNavigation(
     }
 
     dialog(
-        route = Screen.BudgetEditAmount.route,
+        route = Screen.BudgetEditAmount.routeTemplate,
         arguments = listOf(
             navArgument("amount") {
                 type = NavType.StringType

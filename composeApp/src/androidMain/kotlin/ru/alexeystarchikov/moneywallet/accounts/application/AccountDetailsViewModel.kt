@@ -54,17 +54,16 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
-import ru.alexeystarchikov.moneywallet.preferences.transactions.domain.TransactionsUseCasesFactory
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import java.math.BigDecimal
 import java.time.YearMonth
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class AccountDetailsViewModel(
     private val database: MoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
@@ -289,7 +288,7 @@ class AccountDetailsViewModel(
         _forceAccountUpdate.update { it + 1 }
     }
 
-    fun deleteSelected() {
+    fun deleteSelected() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getDeleteTransactionsUseCase()(selectedIds.value)
         clearSelectedIds()
     }
@@ -339,12 +338,8 @@ class AccountDetailsViewModel(
     fun deleteAccount(accountId: Uuid, context: Context) =
         viewModelScope.launch {
             database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
-                val otherAccounts = database.accountDao.getRelatedAccounts(accountId)
                 database.accountDao.remove(account)
-                for (otherAccountId in otherAccounts) {
-                    val otherAccountBalance = database.accountDao.getBalance(otherAccountId)
-                    database.accountDao.updateBalance(otherAccountId, otherAccountBalance)
-                }
+                database.accountDao.updateAccountsBalance()
                 GlobalBus.post(DataChangeNotification("Account", account))
                 DatabaseMaintenanceWorker.runManually(context)
                 //Clearing "Review" data

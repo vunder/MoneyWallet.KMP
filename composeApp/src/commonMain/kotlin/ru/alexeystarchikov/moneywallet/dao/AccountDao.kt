@@ -39,9 +39,11 @@ abstract class AccountDao {
         addPair(pair)
     }
 
-    suspend fun updateAccountsBalance() {
-        exec(RoomRawQuery("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID)"))
-    }
+    @Query("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID)")
+    abstract suspend fun updateAccountsBalance()
+
+    @Query("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID) WHERE AccountID=:id")
+    abstract suspend fun updateAccountBalance(id: Uuid)
 
     @Insert
     protected abstract fun addAccount(account: Account)
@@ -88,7 +90,7 @@ abstract class AccountDao {
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId")
     @TypeConverters(BigDecimalTypeConverter::class)
-    abstract fun getBalance(accountId: Uuid): BigDecimal
+    abstract suspend fun getBalance(accountId: Uuid): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND date(`Transaction`.Date) < date(:date)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
@@ -111,9 +113,6 @@ abstract class AccountDao {
 
     @Query("SELECT * FROM Account WHERE Name LIKE :name LIMIT 1")
     abstract fun findExact(name: String?): Account?
-
-    @Query("SELECT DISTINCT `Transaction`.AccountAccountID FROM `Transaction` JOIN `Transaction` AS OtherTransaction ON OtherTransaction.TransactionID=`Transaction`.OtherTransactionTransactionID WHERE OtherTransaction.AccountAccountID=:accountId")
-    abstract fun getRelatedAccounts(accountId: Uuid): List<Uuid>
 
     @Query("SELECT ConsiderBalance FROM Account WHERE AccountID=:accountId")
     abstract fun isConsidered(accountId: Uuid): Boolean
@@ -152,9 +151,6 @@ abstract class AccountDao {
 
     @Query("SELECT COUNT(1) > 0 FROM ScheduledTransaction WHERE AccountAccountID=:accountId")
     abstract fun hasProjection(accountId: Uuid): Flow<Boolean>
-
-    @RawQuery
-    internal abstract suspend fun exec(query: RoomRawQuery): Int
 
     @RawQuery(observedEntities = [Account::class])
     abstract fun query(query: RoomRawQuery): List<Account>

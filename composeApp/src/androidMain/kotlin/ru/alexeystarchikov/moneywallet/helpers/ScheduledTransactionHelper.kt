@@ -18,14 +18,14 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import java.util.Locale
 import kotlin.uuid.Uuid
 
-fun ScheduledTransaction.execute(
+suspend fun ScheduledTransaction.execute(
     database: MoneyWalletDatabase,
     memoProcessor: MemoProcessor
 ): Uuid {
     return this.execute(database, memoProcessor, false)
 }
 
-fun ScheduledTransaction.execute(
+suspend fun ScheduledTransaction.execute(
     database: MoneyWalletDatabase,
     memoProcessor: MemoProcessor,
     sync: Boolean = false,
@@ -162,7 +162,7 @@ fun ScheduledTransaction.delete(database: MoneyWalletDatabase, otherModel: Sched
     dao.remove(this)
 }
 
-private fun doExecuteScheduledTransaction(
+private suspend fun doExecuteScheduledTransaction(
     database: MoneyWalletDatabase,
     memoProcessor: MemoProcessor,
     model: ScheduledTransaction,
@@ -173,25 +173,10 @@ private fun doExecuteScheduledTransaction(
     mutator: (Transaction) -> Unit = {}
 ): Pair<Transaction, Transaction?> {
     //Adding new transaction
-    val account = database.accountDao[model.accountId]
-    if (account!!.balance == null) {
-        account.balance = database.accountDao.getBalance(account.id)
-        database.accountDao.update(account)
-    }
-    val otherAccount = if (otherModel != null) database.accountDao[otherModel.accountId] else null
-    if (otherAccount != null && otherAccount.balance == null) {
-        otherAccount.balance = database.accountDao.getBalance(otherAccount.id)
-        database.accountDao.update(otherAccount)
-    }
-    account.balance = account.balance!!.add(model.amount)
-    database.accountDao.update(account)
-    if (otherAccount != null) {
-        otherAccount.balance = otherAccount.balance!!.add(model.amount.negate())
-        database.accountDao.update(otherAccount)
-    }
     val transaction = fromScheduledTransaction(model, database, memoProcessor)
     mutator(transaction)
     database.transactionDao.add(transaction)
+    database.accountDao.updateAccountBalance(model.accountId)
     scheduledTags.forEach { tag -> database.tagDao.addTag(transaction.id, tag) }
     var otherTransaction: Transaction? = null
     if (otherModel != null) {
@@ -201,6 +186,7 @@ private fun doExecuteScheduledTransaction(
         transaction.otherTransactionId = otherTransaction.id
         database.transactionDao.update(transaction)
         scheduledTags.forEach { tag -> database.tagDao.addTag(otherTransaction.id, tag) }
+        database.accountDao.updateAccountBalance(otherModel.accountId)
     } else {
         scheduledSplits.forEach {
             val split = Split().apply {

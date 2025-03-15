@@ -68,10 +68,9 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 open class TransactionEditViewModel(
     savedStateHandle: SavedStateHandle,
     database: MoneyWalletDatabase,
@@ -349,42 +348,16 @@ open class TransactionEditViewModel(
 
     private suspend fun saveTransaction(id: Uuid): Uuid {
         //updating balance
-        var accountBalance = account.value.balance.value
-        var otherAccountBalance = otherAccountId?.let { database.accountDao.getBalance(it) }
         if (editMode.value) {// && !mEditAndExecute) {
             val oldTransaction = database.transactionDao[id]
-            if (oldTransaction!!.accountId != accountId) {
-                //Changed transaction account
-                database.accountDao[oldTransaction.accountId]?.let { oldAccount ->
-                    if (oldAccount.balance == null) {
-                        oldAccount.balance = database.accountDao.getBalance(oldAccount.id)
-                    }
-                    oldAccount.balance = oldAccount.balance!!.subtract(oldTransaction.amount)
-                    database.accountDao.update(oldAccount)
-                }
-            } else {
-                //The same account
-                accountBalance = accountBalance.subtract(oldTransaction.amount)
-            }
-            if (oldTransaction.otherTransactionId != null) {
+            if (oldTransaction?.otherTransactionId != null) {
                 //Edited transfer - need to update other account balance
                 val oldOtherTransaction =
                     database.transactionDao[oldTransaction.otherTransactionId!!]
                 if (oldOtherTransaction != null) {
-                    if (oldOtherTransaction.accountId != otherAccountId) {
-                        database.accountDao[oldOtherTransaction.accountId]?.let {
-                            it.balance = database.accountDao.getBalance(it.id)
-                                .subtract(oldOtherTransaction.amount)
-                            database.accountDao.update(it)
-                        }
-                    } else {
-                        otherAccountBalance =
-                            otherAccountBalance?.subtract(oldOtherTransaction.amount)
-                    }
                     if (otherAccountId == null) {
                         //removing transaction when changing transfer to transaction
-                        oldOtherTransaction.otherTransactionId =
-                            null //preventing removal of initial transaction
+                        oldOtherTransaction.otherTransactionId = null //preventing removal of initial transaction
                         database.transactionDao.removeTransaction(oldOtherTransaction)
                         oldTransaction.otherTransactionId = null
                         database.transactionDao.update(oldTransaction)
@@ -392,8 +365,6 @@ open class TransactionEditViewModel(
                 }
             }
         }
-        accountBalance = accountBalance.add(amount)
-        database.accountDao.updateBalance(accountId, accountBalance)
         var otherTransaction: Transaction? = null
         if (otherAccountId != null) {
             otherTransaction =
@@ -416,8 +387,6 @@ open class TransactionEditViewModel(
             otherTransaction.isConfirmed = _confirmed.value
             otherTransaction.memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
             otherTransaction.contact = contactText.value.ifBlank { null }
-            otherAccountBalance = otherAccountBalance?.add(otherTransaction.amount)
-            database.accountDao.updateBalance(otherAccountId!!, otherAccountBalance!!)
         }
         //Saving transaction
         val transaction = if (editMode.value)
@@ -442,6 +411,7 @@ open class TransactionEditViewModel(
         } else {
             database.transactionDao.add(transaction)
         }
+        database.accountDao.updateAccountBalance(transaction.accountId)
         processTransactionTags(transaction.id)
         //Saving other transaction
         if (otherTransaction != null) {
@@ -454,6 +424,7 @@ open class TransactionEditViewModel(
                 transaction.otherTransactionId = otherTransaction.id
                 database.transactionDao.update(transaction)
             }
+            database.accountDao.updateAccountBalance(otherTransaction.accountId)
             processTransactionTags(otherTransaction.id)
         } else if (editMode.value) {
             transaction.otherTransactionId = null

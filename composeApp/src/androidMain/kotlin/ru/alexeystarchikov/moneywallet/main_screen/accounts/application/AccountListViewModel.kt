@@ -27,10 +27,9 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountListViewModel(
     private val database: MoneyWalletDatabase,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
@@ -100,12 +99,8 @@ class AccountListViewModel(
     fun deleteAccount(accountId: Uuid, context: Context) =
         viewModelScope.launch {
             database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
-                val otherAccounts = database.accountDao.getRelatedAccounts(accountId)
                 database.accountDao.remove(account)
-                for (otherAccountId in otherAccounts) {
-                    val otherAccountBalance = database.accountDao.getBalance(otherAccountId)
-                    database.accountDao.updateBalance(otherAccountId, otherAccountBalance)
-                }
+                database.accountDao.updateAccountsBalance()
                 GlobalBus.post(DataChangeNotification("Account", account))
                 DatabaseMaintenanceWorker.runManually(context, true)
                 //Clearing "Review" data

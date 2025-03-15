@@ -1,8 +1,9 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
@@ -33,7 +34,7 @@ class AccountRepositoryUnitTest {
 
     @Test
     fun allWithCurrencyAndBalance_shouldUpdateBalance() = runTest {
-        every { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal(2)
+        coEvery { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal(2)
         every { accountDaoMock.all } returns flowOf(
             listOf(
                 Account(name = "b1", balance = null),
@@ -44,7 +45,7 @@ class AccountRepositoryUnitTest {
 
         sut.allWithBalance.firstOrNull()
 
-        verify(exactly = 1) {
+        coVerify(exactly = 1) {
             accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
@@ -65,7 +66,7 @@ class AccountRepositoryUnitTest {
         assertEquals(BigDecimal(7), accounts[0].balance)
         assertEquals(BigDecimal(9), accounts[1].balance)
 
-        verify(exactly = 0) {
+        coVerify(exactly = 0) {
             accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
@@ -86,11 +87,11 @@ class AccountRepositoryUnitTest {
             ),
             emptyList()
         )
-        every { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal(1)
+        coEvery { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal(1)
 
         sut.groupsWithDetails.first()
 
-        verify(exactly = 1) {
+        coVerify(exactly = 1) {
             accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
@@ -125,7 +126,7 @@ class AccountRepositoryUnitTest {
             groups[1].accounts[0].balance,
             "Second account has wrong balance"
         )
-        verify(exactly = 0) {
+        coVerify(exactly = 0) {
             accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
