@@ -1,0 +1,81 @@
+package ru.alexeystarchikov.moneywallet.transactions.application
+
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.uuid.Uuid
+
+class DeleteTransactionsUseCaseUnitTest {
+    private lateinit var transactionDaoMock: TransactionDao
+    private lateinit var accountDaoMock: AccountDao
+    private lateinit var sut: DeleteTransactionsUseCase
+
+    @BeforeTest
+    fun setup() {
+        transactionDaoMock = mockk {
+            every { getLocation(any<Uuid>()) } returns null
+            every { getSplits(any<Uuid>()) } returns emptyList()
+            every { removeTransaction(any<Transaction>()) } returns Unit
+        }
+        accountDaoMock = mockk {
+            every { get(any<Uuid>()) } returns Account()
+            coEvery { updateAccountsBalance() } returns Unit
+        }
+
+        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+            every { transactionDao } returns transactionDaoMock
+            every { accountDao } returns accountDaoMock
+            every { tagDao } returns mockk {
+                every { getTags(any<Uuid>()) } returns emptyList()
+            }
+        }
+        val databaseMock = MoneyWalletDatabase(dbMock)
+
+        sut = DeleteTransactionsUseCase(databaseMock)
+    }
+
+    @Test
+    fun `invoke should not get transactions and update balance when list is empty`() {
+        coVerify(exactly = 0) {
+            transactionDaoMock[any<Uuid>()]
+            transactionDaoMock.removeTransaction(any<Transaction>())
+            accountDaoMock.updateAccountsBalance()
+        }
+    }
+
+    @Test
+    fun `invoke should get transactions`() = runTest {
+        every { transactionDaoMock[any<Uuid>()] } returns Transaction()
+
+        sut.invoke((1..4).map { Uuid.new() })
+
+        verify(exactly = 4) { transactionDaoMock[any()] }
+    }
+
+    @Test
+    fun `invoke should remove transactions from dao`() = runTest {
+        val transactions = listOf(
+            Transaction(),
+            Transaction(),
+            Transaction(),
+            Transaction()
+        )
+        every { transactionDaoMock[any<Uuid>()] } returnsMany (transactions)
+
+        sut.invoke((1..4).map { Uuid.new() })
+
+        verify(exactly = 4) { transactionDaoMock.removeTransaction(match { transactions.contains(it) }) }
+    }
+}

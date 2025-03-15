@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.transactions.application
+package ru.alexeystarchikov.moneywallet.transactions.application
 
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -6,10 +6,8 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class ChangeProjectUseCase(
     private val database: MoneyWalletDatabase
 ) {

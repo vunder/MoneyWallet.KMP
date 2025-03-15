@@ -2,9 +2,9 @@ package ru.alexeystarchikov.moneywallet.services.notifications.models
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.helpers.BigDecimalSerializer
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.BigDecimalSerializer
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -12,10 +12,8 @@ import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.TransactionImage
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Serializable
 data class TransactionNotificationModel(
     @Serializable(with = UuidSerializer::class)

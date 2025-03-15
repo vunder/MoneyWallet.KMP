@@ -1,7 +1,7 @@
-package ru.alexeystarchikov.moneywallet.preferences.transactions.application
+package ru.alexeystarchikov.moneywallet.transactions.application
 
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.preferences.transactions.domain.TransactionsUseCasesFactory
+import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 
 class TransactionsUseCasesImpl(
     private val database: MoneyWalletDatabase

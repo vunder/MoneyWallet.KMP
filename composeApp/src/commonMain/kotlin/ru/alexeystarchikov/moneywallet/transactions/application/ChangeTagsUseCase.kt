@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.transactions.application
+package ru.alexeystarchikov.moneywallet.transactions.application
 
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -6,30 +6,28 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
-class ChangeReceiverUseCase(
+class ChangeTagsUseCase(
     private var database: MoneyWalletDatabase
 ) {
-    operator fun invoke(receiverId: Uuid?, transactionIds: List<Uuid>) {
+    operator fun invoke(tags: List<String>, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
             database.transactionDao[transactionId]?.let { transaction ->
-                changeReceiverTransaction(transaction, receiverId)
+                changeTagsTransaction(transaction, tags)
                 transaction.otherTransactionId?.let {
                     database.transactionDao[it]?.let { otherTransaction ->
-                        changeReceiverTransaction(otherTransaction, receiverId)
+                        changeTagsTransaction(otherTransaction, tags)
                     }
                 }
             }
         }
     }
 
-    private fun changeReceiverTransaction(transaction: Transaction, receiverId: Uuid?) {
+    private fun changeTagsTransaction(transaction: Transaction, tags: List<String>) {
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
-        transaction.receiverId = receiverId
-        database.transactionDao.update(transaction)
+        database.tagDao.clear(transaction.id)
+        tags.forEach { database.tagDao.addTag(transaction.id, it) }
         val newTransactionNotification = ModelFactory.toNotification(database, transaction)
         GlobalBus.post(
             TransactionNotificationPair(

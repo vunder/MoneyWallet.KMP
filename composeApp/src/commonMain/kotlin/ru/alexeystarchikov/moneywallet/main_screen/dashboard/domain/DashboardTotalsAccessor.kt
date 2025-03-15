@@ -4,7 +4,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import java.math.BigDecimal
-import java.util.Date
 
 interface DashboardTotalsAccessor {
     val lastUpdateDate: Long

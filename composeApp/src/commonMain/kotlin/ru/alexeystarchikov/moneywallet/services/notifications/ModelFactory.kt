@@ -1,14 +1,12 @@
 package ru.alexeystarchikov.moneywallet.services.notifications
 
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.models.Split
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SplitNotificationModel
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
-import ru.alexeystarchikov.moneywallet.models.Split
-import ru.alexeystarchikov.moneywallet.models.Transaction
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 object ModelFactory {
     @JvmStatic
     fun toNotification(db: MoneyWalletDatabase?, transaction: Transaction?): TransactionNotification? {
