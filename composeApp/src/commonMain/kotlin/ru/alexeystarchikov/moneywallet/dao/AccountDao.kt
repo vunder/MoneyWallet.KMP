@@ -98,7 +98,7 @@ abstract class AccountDao {
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND Amount > 0 AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
-    abstract fun getIncomesBetween(
+    abstract suspend fun getIncomesBetween(
         accountId: Uuid,
         startDate: LocalDateTime,
         endDate: LocalDateTime
