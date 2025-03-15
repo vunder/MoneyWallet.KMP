@@ -23,7 +23,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
 import java.math.BigDecimal
 import java.math.MathContext

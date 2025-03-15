@@ -25,8 +25,8 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfo
-import ru.alexeystarchikov.moneywallet.services.currency.CurrencyInfoRepository
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.math.max
 import kotlin.math.pow

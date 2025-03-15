@@ -1,35 +1,33 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import androidx.sqlite.db.SimpleSQLiteQuery
+import androidx.room.RoomRawQuery
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUseCaseImpl
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.helpers.new
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class CalculateInterestUseCaseImplUnitTest {
     private lateinit var transactionsDaoMock: TransactionDao
     private lateinit var sut: CalculateInterestUseCaseImpl
 
-    @BeforeEach
+    @BeforeTest
     fun setup() {
-        transactionsDaoMock = mockk<TransactionDao>
-        {
-            every { sumTransactions(any<SimpleSQLiteQuery>()) } returns BigDecimal.ZERO
+        transactionsDaoMock = mockk<TransactionDao> {
+            coEvery { sumTransactions(any<RoomRawQuery>()) } returns BigDecimal.ZERO
         }
-        val dbMock = mockk<MoneyWalletDatabaseInternal>
-        {
+        val dbMock = mockk<MoneyWalletDatabaseInternal> {
             every { transactionDao } returns transactionsDaoMock
         }
 
@@ -37,9 +35,9 @@ class CalculateInterestUseCaseImplUnitTest {
     }
 
     @Test
-    fun should_calculate() {
+    fun should_calculate() = runTest {
         val x = 10.0 / 365 // 100% annual rate, 10 days
-        every { transactionsDaoMock.sumTransactions(any<SimpleSQLiteQuery>()) } returnsMany listOf(
+        coEvery { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } returnsMany listOf(
             BigDecimal.TEN,
             BigDecimal.ZERO
         )
@@ -51,14 +49,14 @@ class CalculateInterestUseCaseImplUnitTest {
             LocalDate(2024, 1, 11)
         )
 
-        coVerify(exactly = 1 + 10) { transactionsDaoMock.sumTransactions(any<SimpleSQLiteQuery>()) }
-        Assertions.assertEquals(x * 10, result.toDouble(), 1e-6)
+        coVerify(exactly = 1 + 10) { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) }
+        assertEquals(x * 10, result.toDouble(), 1e-6)
     }
 
     @Test
-    fun should_calculate_with_additional_incomes() {
+    fun should_calculate_with_additional_incomes() = runTest {
         val x = 1.0 / 365 // 100% annual rate, 1 day
-        every { transactionsDaoMock.sumTransactions(any<SimpleSQLiteQuery>()) } returnsMany listOf(
+        coEvery { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } returnsMany listOf(
             BigDecimal.TEN, // balance
             BigDecimal.ZERO, // 1 day
             BigDecimal.ONE, // 2 day
@@ -76,6 +74,6 @@ class CalculateInterestUseCaseImplUnitTest {
             x * (10 + 0) + // 1 day
                     x * (10 + 1) + // 2 day
                     x * (10 + 10) // 3 day
-        Assertions.assertEquals(expected, result.toDouble(), 1e-6)
+        assertEquals(expected, result.toDouble(), 1e-6)
     }
 }

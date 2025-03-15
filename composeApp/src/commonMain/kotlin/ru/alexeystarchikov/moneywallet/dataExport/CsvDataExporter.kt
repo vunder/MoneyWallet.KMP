@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.take
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.application.ExportDataResolver
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.io.OutputStream
@@ -82,12 +83,11 @@ class CsvDataExporter(
         val sdf = try {
             SimpleDateFormat("$dateFormat HH:mm:ss", Locale.getDefault())
         } catch (ex: Throwable) {
-            // TODO: fix crash logging
-//            CrashesHelper.logError(
-//                ex,
-//                "CsvDataExporter.SimpleDateFormat",
-//                mutableMapOf("dateFormat" to dateFormat)
-//            )
+            CrashesHelper.logError(
+                ex,
+                "CsvDataExporter.SimpleDateFormat",
+                mutableMapOf("dateFormat" to dateFormat)
+            )
         }
         val symbols = DecimalFormatSymbols(Locale.getDefault())
         symbols.decimalSeparator = decimalSeparator.firstOrNull() ?: Char.MIN_VALUE

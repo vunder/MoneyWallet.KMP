@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import android.content.Context
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel

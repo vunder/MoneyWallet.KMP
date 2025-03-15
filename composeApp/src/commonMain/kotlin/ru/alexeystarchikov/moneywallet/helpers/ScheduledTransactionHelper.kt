@@ -10,9 +10,8 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledSplit
-import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory.fromScheduledTransaction
-import ru.alexeystarchikov.moneywallet.services.TransactionFactory.fromScheduledTransaction
+import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFactory
+import ru.alexeystarchikov.moneywallet.services.TransactionFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import java.util.Locale
@@ -87,7 +86,7 @@ fun ScheduledTransaction.updateHistory(
 ) {
     val dao = database.historyScheduledTransactionDao
     val historyScheduledTransaction =
-        fromScheduledTransaction(this, editMode, increaseTime, executed?.id)
+        HistoryScheduledTransactionFactory.fromScheduledTransaction(this, editMode, increaseTime, executed?.id)
     if (historyScheduledTransaction != null) {
         historyScheduledTransaction.memo = executed?.memo
         dao.add(historyScheduledTransaction)
@@ -99,7 +98,7 @@ fun ScheduledTransaction.updateHistory(
         }
         if (otherModel != null) {
             val otherHistoryScheduledTransaction =
-                fromScheduledTransaction(otherModel, editMode, increaseTime, otherExecuted?.id)
+                HistoryScheduledTransactionFactory.fromScheduledTransaction(otherModel, editMode, increaseTime, otherExecuted?.id)
             if (otherHistoryScheduledTransaction != null) {
                 otherHistoryScheduledTransaction.memo = otherExecuted?.memo
                 otherHistoryScheduledTransaction.type = ScheduleType.None
@@ -116,7 +115,7 @@ fun ScheduledTransaction.updateHistory(
             }
         } else {
             for (scheduledSplit in scheduledSplits) {
-                val historyScheduledSplit = fromScheduledSplit(scheduledSplit!!)
+                val historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit!!)
                 historyScheduledSplit.parentId = historyScheduledTransaction.id
                 dao.add(historyScheduledSplit)
             }
@@ -173,14 +172,14 @@ private suspend fun doExecuteScheduledTransaction(
     mutator: (Transaction) -> Unit = {}
 ): Pair<Transaction, Transaction?> {
     //Adding new transaction
-    val transaction = fromScheduledTransaction(model, database, memoProcessor)
+    val transaction = TransactionFactory.fromScheduledTransaction(model, database, memoProcessor)
     mutator(transaction)
     database.transactionDao.add(transaction)
     database.accountDao.updateAccountBalance(model.accountId)
     scheduledTags.forEach { tag -> database.tagDao.addTag(transaction.id, tag) }
     var otherTransaction: Transaction? = null
     if (otherModel != null) {
-        otherTransaction = fromScheduledTransaction(otherModel, database, memoProcessor)
+        otherTransaction = TransactionFactory.fromScheduledTransaction(otherModel, database, memoProcessor)
         otherTransaction.otherTransactionId = transaction.id
         database.transactionDao.add(otherTransaction)
         transaction.otherTransactionId = otherTransaction.id

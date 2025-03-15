@@ -1,10 +1,8 @@
 package ru.alexeystarchikov.moneywallet.currencies.domain
 
 import androidx.compose.runtime.Immutable
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Immutable
 data class CurrencyModel(
     val id: Uuid,

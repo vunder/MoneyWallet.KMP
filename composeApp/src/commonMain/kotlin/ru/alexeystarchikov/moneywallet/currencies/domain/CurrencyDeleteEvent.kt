@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.currencies.domain
 
-import ru.alexeystarchikov.moneywallet.models.Currency
-
 sealed interface CurrencyDeleteEvent {
     data object None : CurrencyDeleteEvent
     data class CouldNotDeletePrimaryCurrency(val name: String, val isoCode: String) :

@@ -45,10 +45,9 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.text.SimpleDateFormat
 import java.time.YearMonth
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class AccountProjectionViewModel(
     private val database: MoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,

@@ -20,6 +20,7 @@ import org.apache.poi.ss.usermodel.Workbook
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.domain.ExportModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Split
@@ -87,8 +88,7 @@ class ExcelDataExporter(
                 workbook.write(outputStream)
             }
         } catch (e: Exception) {
-            // TODO: fix crash logging
-//            CrashesHelper.logError(e, "ExcelDataExporter.exportAllAccounts")
+            CrashesHelper.logError(e, "ExcelDataExporter.exportAllAccounts")
             e.printStackTrace()
         }
     }
@@ -115,8 +115,7 @@ class ExcelDataExporter(
             if (job.isActive)
                 workbook.write(outputStream)
         } catch (e: Exception) {
-            // TODO: fix crash logging
-//            CrashesHelper.logError(e, "ExcelDataExporter.exportSingleAccount")
+            CrashesHelper.logError(e, "ExcelDataExporter.exportSingleAccount")
             e.printStackTrace()
         }
     }

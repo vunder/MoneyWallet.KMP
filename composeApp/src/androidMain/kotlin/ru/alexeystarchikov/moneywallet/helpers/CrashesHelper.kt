@@ -10,8 +10,8 @@ import io.ktor.http.content.OutgoingContent
 import sh.measure.android.Measure
 import sh.measure.android.attributes.StringAttr
 
-object CrashesHelper {
-    fun d(source: String, message: String, props: Map<String, String>? = null) {
+actual object CrashesHelper {
+    actual fun d(source: String, message: String, props: Map<String, String>?) {
         val exception = Exception(message)
         exception.stackTrace = Thread.currentThread().stackTrace
             .drop(2)
@@ -21,11 +21,11 @@ object CrashesHelper {
     }
 
     @JvmStatic
-    suspend fun logError(response: HttpResponse, source: String) =
+    actual suspend fun logError(response: HttpResponse, source: String) =
         logError(response, source, null as Map<String, String>?)
 
     @JvmStatic
-    suspend fun logError(
+    actual suspend fun logError(
         response: HttpResponse,
         source: String,
         additionalProperties: Map<String, String>?
@@ -58,13 +58,13 @@ object CrashesHelper {
     }
 
     @JvmStatic
-    fun logError(throwable: Throwable, source: String) {
+    actual fun logError(throwable: Throwable, source: String) {
         val properties = hashMapOf("Source" to source)
         logError(throwable, properties)
     }
 
     @JvmStatic
-    fun logError(throwable: Throwable, source: String, properties: MutableMap<String, String>) {
+    actual fun logError(throwable: Throwable, source: String, properties: MutableMap<String, String>) {
         properties["Source"] = source
         logError(throwable, properties)
     }
@@ -74,7 +74,7 @@ object CrashesHelper {
 //        logError(throwable, properties, null)
 
     @JvmStatic
-    fun logError(
+    actual fun logError(
         throwable: Throwable,
         properties: MutableMap<String, String>
     ) {

@@ -13,6 +13,7 @@ import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRateInfo
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.net.ConnectException
 import java.net.SocketTimeoutException

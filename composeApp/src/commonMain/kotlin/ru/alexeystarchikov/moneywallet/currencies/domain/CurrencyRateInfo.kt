@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.services.currency
+package ru.alexeystarchikov.moneywallet.currencies.domain
 
 import kotlinx.serialization.Serializable
 import java.util.*

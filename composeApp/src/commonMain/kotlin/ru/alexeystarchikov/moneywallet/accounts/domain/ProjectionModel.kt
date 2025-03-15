@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.accounts.domain
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import java.util.Date
 
 sealed class ProjectionModel {
     data class ProjectionData(

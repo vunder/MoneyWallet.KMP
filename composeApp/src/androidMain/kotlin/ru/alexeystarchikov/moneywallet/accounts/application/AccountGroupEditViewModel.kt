@@ -33,12 +33,9 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, SavedStateHandleSaveableApi::class,
-    ExperimentalUuidApi::class
-)
+@OptIn(ExperimentalCoroutinesApi::class, SavedStateHandleSaveableApi::class)
 class AccountGroupEditViewModel(
     private val database: MoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
