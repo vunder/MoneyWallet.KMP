@@ -37,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -189,13 +188,11 @@ fun NavGraphBuilder.accountDetailsNavigation(
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
-        val localContext = LocalContext.current
 
         DeleteSelectedDialogContent(
             count = selectedItems.size,
             onConfirm = {
                 accountDetailsViewModel.deleteSelected()
-                WidgetHelper.updateAllWidgets(localContext)
                 navController.popBackStack()
             },
             onDismiss = { navController.popBackStack() }
@@ -447,7 +444,6 @@ fun NavGraphBuilder.accountDetailsNavigation(
         val accountName = backStackEntry.arguments?.getString("name") ?: ""
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
-        val localContext = LocalContext.current
 
         DeleteAccountDialog(
             item = remember { mutableStateOf(accountId to accountName) },
@@ -455,7 +451,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             onConfirm = {
                 navController.popBackStack()
                 navController.popBackStack()
-                accountDetailsViewModel.deleteAccount(it, localContext)
+                accountDetailsViewModel.deleteAccount(it)
             }
         )
     }
@@ -552,7 +548,6 @@ fun NavGraphBuilder.accountDetailsNavigation(
                             difference,
                             localContext.getString(R.string.account_details_matching_balance)
                         )
-                        WidgetHelper.updateAllWidgets(localContext)
                         navController.popBackStack()
                     }) {
                         Text(stringResource(id = R.string.dialog_yes))

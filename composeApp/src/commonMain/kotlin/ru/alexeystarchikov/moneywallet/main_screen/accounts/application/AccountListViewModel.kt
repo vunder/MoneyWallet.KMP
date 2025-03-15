@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
-import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -15,14 +13,15 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.math.max
@@ -35,7 +34,9 @@ class AccountListViewModel(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
-    private val accountUiModelFactory: AccountUiModelFactory
+    private val accountUiModelFactory: AccountUiModelFactory,
+    private val widgetHelper: WidgetHelper,
+    private val backgroundWorkerHelper: BackgroundWorkerHelper,
 ) : ViewModel() {
     private val accountsFlow = combine(
         database.accountRepo.allWithBalance.map { it.toMutableList() },
@@ -96,16 +97,16 @@ class AccountListViewModel(
         appPreferenceAccessor.setShowClosedAccounts(value)
     }
 
-    fun deleteAccount(accountId: Uuid, context: Context) =
+    fun deleteAccount(accountId: Uuid) =
         viewModelScope.launch {
             database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
                 database.accountDao.remove(account)
                 database.accountDao.updateAccountsBalance()
                 GlobalBus.post(DataChangeNotification("Account", account))
-                DatabaseMaintenanceWorker.runManually(context, true)
+                backgroundWorkerHelper.runDatabaseMaintenance(true)
                 //Clearing "Review" data
                 dashboardStorage.reset()
-                WidgetHelper.updateAllWidgets(context)
+                widgetHelper.updateAllWidgets()
             }
         }
 }

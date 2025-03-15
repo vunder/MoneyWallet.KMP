@@ -2,82 +2,17 @@
 
 package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
-import android.content.Context
 import android.graphics.Bitmap
-import android.util.Log
 import androidx.datastore.preferences.core.MutablePreferences
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.state.getAppWidgetState
-import androidx.glance.appwidget.state.updateAppWidgetState
-import androidx.glance.appwidget.updateAll
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.util.Date
 import kotlin.uuid.ExperimentalUuidApi
-import kotlin.uuid.Uuid
-
-suspend fun Context.updateAllAccountWidgets() {
-    val manager = GlanceAppWidgetManager(this)
-    val widget = AccountWidget()
-    val glanceIds = manager.getGlanceIds(widget.javaClass)
-    glanceIds.forEach { glanceId ->
-        updateAppWidgetState(this, glanceId) {
-            it[longPreferencesKey("date")] = Date().time
-        }
-    }
-    AccountWidget().updateAll(this)
-}
-
-suspend fun Context.updateAccountWidgets(accounts: List<Account>, currencies: Map<Uuid, Currency>) {
-    Log.d("account widget", "updateAll")
-    val manager = GlanceAppWidgetManager(this)
-    val widget = AccountWidget()
-    val glanceIds = manager.getGlanceIds(widget.javaClass)
-    glanceIds.forEach { glanceId ->
-        val id = widget.getAppWidgetState<Preferences>(
-            this,
-            glanceId
-        )[AccountWidget.ACCOUNT_ID_KEY]?.toUUID() ?: emptyGuid()
-        if (id.isNotEmpty())
-            accounts.firstOrNull { it.id == id }?.let { data ->
-                updateAppWidgetState(this, glanceId) {
-                    it.saveAccount(data, currencies[data.id] ?: Currency.UNKNOWN )
-                }
-                widget.update(this, glanceId)
-            }
-    }
-}
-
-suspend fun Context.updateAccountWidget(account: Account, currency: Currency) {
-    Log.d("account widget", "update some")
-    val manager = GlanceAppWidgetManager(this)
-    val widget = AccountWidget()
-    val glanceIds = manager.getGlanceIds(widget.javaClass)
-    glanceIds.forEach { glanceId ->
-        val id = widget.getAppWidgetState<Preferences>(
-            this,
-            glanceId
-        )[AccountWidget.ACCOUNT_ID_KEY]?.toUUID() ?: emptyGuid()
-        if (id.isNotEmpty() && account.id == id) {
-            updateAppWidgetState(this, glanceId) {
-                it.saveAccount(account, currency)
-            }
-            widget.update(this, glanceId)
-        }
-    }
-}
 
 fun MutablePreferences.saveAccount(account: Account, currency: Currency) {
     this[AccountWidget.ACCOUNT_ID_KEY] =

@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.Accounts
 import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.BackgroundWorkerHelperImpl
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
@@ -45,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImp
 import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.SystemContactsProviderImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.WidgetHelperImpl
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
@@ -66,6 +68,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
+import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
@@ -77,6 +80,7 @@ import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
@@ -168,6 +172,8 @@ val internalInfrastructureModule = module {
         .bind<PreferenceBackupRestore>()
     singleOf(::SecurityPreferenceAccessorImpl).bind<SecurityPreferenceAccessor>()
     singleOf(::DashboardTotalsStorageImpl).bind<DashboardTotalsStorage>()
+    singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
+    singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
 }
 
 val mobileServicesModule = module {
@@ -210,6 +216,7 @@ val synchronizationModule = module {
             get(),
             get(),
             get(named("GenericSync")),
+            get(),
             get(),
             get(),
             get(),

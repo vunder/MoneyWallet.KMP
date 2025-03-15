@@ -67,10 +67,10 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
@@ -106,7 +106,8 @@ class SynchronizationWorker(
     wdb: WorkDatabase,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val dashboardStorage: DashboardTotalsStorage
+    private val dashboardStorage: DashboardTotalsStorage,
+    private val widgetHelper: WidgetHelper
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
@@ -790,7 +791,7 @@ class SynchronizationWorker(
             // Resetting dashboard data
             if (s1.totalChangesApplied > 0 || clearCurrentData || currencyUpdated) {
                 dashboardStorage.reset()
-                WidgetHelper.updateAllWidgets(applicationContext)
+                widgetHelper.updateAllWidgets()
             }
 
             if (accountsUpdated) {

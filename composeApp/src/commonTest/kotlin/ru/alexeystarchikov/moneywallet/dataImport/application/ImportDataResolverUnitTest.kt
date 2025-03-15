@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataImport.application
 
 import io.mockk.every
+import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
@@ -64,7 +65,7 @@ class ImportDataResolverUnitTest {
                     )
                 )
             )
-            every { add(any<Category>()) } returns Unit
+            justRun { add(any<Category>()) }
         }
         receiverDaoMock = mockk {
             every { all } returns flowOf(
@@ -79,7 +80,7 @@ class ImportDataResolverUnitTest {
                     )
                 )
             )
-            every { add(any<Receiver>()) } returns Unit
+            justRun { add(any<Receiver>()) }
         }
 
         projectDaoMock = mockk {
@@ -111,7 +112,7 @@ class ImportDataResolverUnitTest {
                     )
                 )
             )
-            every { add(any<Project>()) } returns Unit
+            justRun { add(any<Project>()) }
         }
 
         val dbMock = mockk<MoneyWalletDatabaseInternal> {

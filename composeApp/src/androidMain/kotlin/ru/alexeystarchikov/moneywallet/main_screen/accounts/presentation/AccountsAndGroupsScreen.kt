@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -104,12 +103,11 @@ fun AccountsAndGroupsScreen(
             selectedAccount.value = null
         }
     )
-    val localContext = LocalContext.current
     DeleteAccountDialog(
         item = account2Delete,
         onDismiss = { account2Delete.value = null },
         onConfirm = {
-            viewModel.deleteAccount(it, localContext)
+            viewModel.deleteAccount(it)
             account2Delete.value = null
         }
     )

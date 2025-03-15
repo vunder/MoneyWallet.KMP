@@ -37,9 +37,6 @@ import org.koin.core.extension.coroutinesEngine
 import org.koin.core.runOnKoinStarted
 import org.koin.core.waitAllStartJobs
 import org.koin.mp.KoinPlatform
-import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidget
-import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAccountWidgets
-import ru.alexeystarchikov.moneywallet.accounts.accountWidget.updateAllAccountWidgets
 import ru.alexeystarchikov.moneywallet.accounts.di.accountsModule
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -61,13 +58,13 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
@@ -111,6 +108,8 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
     private val dashboardTotalsStorage: DashboardTotalsStorage by inject()
     private val appTracerConfigurator: AppTracerConfigurator by inject()
+
+    private val widgetHelper: WidgetHelper by inject()
 
     private var autoSyncWifiOnly = false
 
@@ -179,7 +178,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                         }
                     triggerRebirth(this, MainActivity::class.java)
                 }
-                WidgetHelper.updateAllWidgets(this, true)
+                widgetHelper.updateAllWidgets(true)
                 applicationPreferenceAccessor.restoreDone()
             }
         }
@@ -217,7 +216,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         CoroutineScope(Dispatchers.IO).launch {
             appPreferenceAccessor.version.collect { latestVersion ->
                 if (latestVersion != BuildConfig.VERSION_NAME) {
-                    WidgetHelper.updateAllWidgets(this@AndroidApp, true)
+                    widgetHelper.updateAllWidgets(true)
                     appPreferenceAccessor.setVersion(BuildConfig.VERSION_NAME)
                 }
             }
@@ -356,7 +355,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 if (it.dataTable == "Account") {
                     val account = it.model as Account
                     if (account.id.isEmpty() && account.currencyId.isEmpty()) {
-                        this.updateAllAccountWidgets()
+                        widgetHelper.updateAllAccountWidgets()
                     } else {
                         mDatabase.currencyRepo.observeAll
                             .map { x -> x.firstOrNull { c -> c.id == account.currencyId } }
@@ -367,7 +366,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                             }
                             .take(1)
                             .filterNotNull()
-                            .collect { currency -> updateAccountWidget(account, currency) }
+                            .collect { currency -> widgetHelper.updateAccountWidget(account, currency) }
                     }
                 } else if (it.dataTable == "Transaction") {
                     TransactionsWidgetUpdateWorker.launchOnce(this)
@@ -424,7 +423,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                     .onEach { it.setPreserveDecimals(preserveDecimals) }
                     .associateBy { it.id }
             }.first()
-            this@AndroidApp.applicationContext.updateAccountWidgets(accounts, currencies)
+            widgetHelper.updateAccountWidgets(accounts, currencies)
         }
         //AccountBalance widgets
         AccountsListUpdateWorker.launchOnce(this)

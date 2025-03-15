@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import io.mockk.every
+import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.serialization.json.Json
@@ -20,7 +21,7 @@ class DashboardTotalsAccessorImplUnitTest {
     fun setup() {
         preferencesMock = mockk {
             every { get(any<Preferences.Key<String>>()) } returns ""
-            every { set(any<Preferences.Key<String>>(), any<String>()) } returns Unit
+            justRun { set(any<Preferences.Key<String>>(), any<String>()) }
         }
 
         sut = DashboardTotalsAccessorImpl(preferencesMock)

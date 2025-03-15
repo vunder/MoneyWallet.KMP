@@ -34,11 +34,9 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,10 +75,7 @@ fun AccountEditScreen(
                         snackbarHostState.showSnackbar(localContext.getString(R.string.account_edit_name_empty_error))
                     }
                 } else {
-                    viewModel.save(localContext)
-                    if (viewModel.getBalanceValue().abs() > BigDecimal(1e-6)) {
-                        WidgetHelper.updateAllWidgets(localContext)
-                    }
+                    viewModel.save(localContext.getString(R.string.account_edit_initial_balance_transaction_memo))
                     onGoBack()
                 }
             }) {

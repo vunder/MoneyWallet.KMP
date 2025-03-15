@@ -33,8 +33,8 @@ import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -56,16 +56,15 @@ import java.util.Locale
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class DatabaseMaintenanceWorker(
     context: Context,
     workerParams: WorkerParameters,
     wdb: WorkDatabase,
     private val moneyWalletDatabase: MoneyWalletDatabase,
-    private val dashboardStorage: DashboardTotalsStorage
+    private val dashboardStorage: DashboardTotalsStorage,
+    private val widgetHelper: WidgetHelper
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private val localDateFormat = LocalDateTime.Format {
         year()
@@ -369,18 +368,18 @@ SELECT Id, FullName_calculated AS FullName from project_tree where project_tree.
             val mainCurrencyRates = mutableListOf<CurrencyRate>()
             moneyWalletDatabase.currencyRateDao.rates(mainCurrency.id)
                 .forEach { currencyRate ->
-                        if ((currencyRate.rate!! - 1) > 1e-6)
-                            wrongRates.add(currencyRate)
-                        else
-                            mainCurrencyRates.add(currencyRate)
-                    }
+                    if ((currencyRate.rate!! - 1) > 1e-6)
+                        wrongRates.add(currencyRate)
+                    else
+                        mainCurrencyRates.add(currencyRate)
+                }
             val ratesToRemove = mainCurrencyRates.drop(1).union(wrongRates)
             ratesToRemove.forEach {
                 moneyWalletDatabase.currencyRateDao.remove(it)
             }
             if (ratesToRemove.isNotEmpty()) {
                 dashboardStorage.reset()
-                WidgetHelper.updateAllWidgets(applicationContext)
+                widgetHelper.updateAllWidgets()
             }
         }
     }
@@ -597,7 +596,11 @@ SELECT Id, FullName_calculated AS FullName from project_tree where project_tree.
 
     private suspend fun checkBudgetCategoriesDuplicates() {
         moneyWalletDatabase.serviceDao.getBudgetCategoryDuplicates().forEach { item ->
-            moneyWalletDatabase.serviceDao.deleteBudgetCategory(item.id, item.categoryId, item.budgetId)
+            moneyWalletDatabase.serviceDao.deleteBudgetCategory(
+                item.id,
+                item.categoryId,
+                item.budgetId
+            )
         }
     }
 

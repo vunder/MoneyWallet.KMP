@@ -23,12 +23,12 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -55,7 +55,8 @@ class AccountEditViewModel(
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
     private val savedStateHandle: SavedStateHandle,
-    private val dateFormatUseCase: DateFormatUseCase
+    private val dateFormatUseCase: DateFormatUseCase,
+    private val widgetHelper: WidgetHelper
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _balance = savedStateHandle.getStateFlow("balance", BigDecimal.ZERO)
@@ -134,9 +135,10 @@ class AccountEditViewModel(
         savedStateHandle["image"] = value
     }
 
-    fun save(context: Context) = viewModelScope.launch(Dispatchers.IO+ SupervisorJob()) {
+    fun save(memoText: String) = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
         val accountId = _accountIdFlow.value
-        val accountModel = if (accountId.isNotEmpty()) database.accountDao.get(accountId) else Account()
+        val accountModel =
+            if (accountId.isNotEmpty()) database.accountDao.get(accountId) else Account()
         if (accountId.isNotEmpty()) {
             val oldRate =
                 AccountHelper.getValue(accountModel?.additionalInfo, Account.INTEREST_RATE_INFO, .0)
@@ -164,9 +166,7 @@ class AccountEditViewModel(
                 database.accountDao.get(accountId)!!.isConsiderBalance != accountModel.isConsiderBalance
             database.accountDao.update(accountModel)
             if (needResetDashboard)
-                viewModelScope.launch {
-                    dashboardStorage.reset()
-                }
+                dashboardStorage.reset()
         } else {
             database.accountDao.add(accountModel)
             if (getBalanceValue().abs() > BigDecimal(1e-6)) {
@@ -174,9 +174,9 @@ class AccountEditViewModel(
                 transaction.amount = getBalanceValue()
                 transaction.accountId = accountModel.id
                 transaction.isConfirmed = true
-                transaction.memo =
-                    context.getString(R.string.account_edit_initial_balance_transaction_memo)
+                transaction.memo = memoText
                 database.transactionDao.add(transaction)
+                widgetHelper.updateAllWidgets()
                 val newTransactionNotification = ModelFactory.toNotification(database, transaction)
                 GlobalBus.post(TransactionNotificationPair(null, newTransactionNotification))
             }

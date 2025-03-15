@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -17,7 +16,6 @@ import androidx.navigation.navDeepLink
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -141,13 +139,11 @@ fun NavGraphBuilder.transactionsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner =  entry)
         val selectedItems by transactionsViewModel.selectedIds.collectAsState()
-        val localContext = LocalContext.current
 
         DeleteSelectedDialogContent(
             count = selectedItems.size,
             onConfirm = {
                 transactionsViewModel.deleteSelected()
-                WidgetHelper.updateAllWidgets(localContext)
                 navController.popBackStack()
             },
             onDismiss = { navController.popBackStack() }

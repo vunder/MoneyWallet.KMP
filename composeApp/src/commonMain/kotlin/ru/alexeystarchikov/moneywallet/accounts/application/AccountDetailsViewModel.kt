@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -37,10 +36,11 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
-import ru.alexeystarchikov.moneywallet.helpers.WidgetHelper
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -54,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
-import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
@@ -72,7 +71,9 @@ class AccountDetailsViewModel(
     private val accountUiModelFactory: AccountUiModelFactory,
     private val useCasesFactory: TransactionsUseCasesFactory,
     private val dashboardStorage: DashboardTotalsStorage,
-    private val getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase
+    private val getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase,
+    private val widgetHelper: WidgetHelper,
+    private val backgroundWorkerHelper: BackgroundWorkerHelper
 ) : ViewModel() {
     private val _accountIdFlow = savedStateHandle.getStateFlow("accountId", emptyGuid())
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
@@ -290,6 +291,7 @@ class AccountDetailsViewModel(
 
     fun deleteSelected() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getDeleteTransactionsUseCase()(selectedIds.value)
+        widgetHelper.updateAllWidgets()
         clearSelectedIds()
     }
 
@@ -335,16 +337,16 @@ class AccountDetailsViewModel(
             _forceTransactionsUpdate.update { it + 1 }
     }
 
-    fun deleteAccount(accountId: Uuid, context: Context) =
+    fun deleteAccount(accountId: Uuid) =
         viewModelScope.launch {
             database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
                 database.accountDao.remove(account)
                 database.accountDao.updateAccountsBalance()
                 GlobalBus.post(DataChangeNotification("Account", account))
-                DatabaseMaintenanceWorker.runManually(context)
+                backgroundWorkerHelper.runDatabaseMaintenance()
                 //Clearing "Review" data
                 dashboardStorage.reset()
-                WidgetHelper.updateAllWidgets(context)
+                widgetHelper.updateAllWidgets()
             }
         }
 
@@ -358,15 +360,12 @@ class AccountDetailsViewModel(
         transaction.date = currentLocalDateTime()
         transaction.memo = memo
         database.transactionDao.add(transaction)
-        GlobalBus.post(
-            DataChangeNotification(
-                "Transaction", transaction
-            )
-        )
+        viewModelScope.launch(Dispatchers.IO) {
+            widgetHelper.updateAllWidgets()
+        }
+        GlobalBus.post(DataChangeNotification("Transaction", transaction))
         val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-        GlobalBus.post(
-            TransactionNotificationPair(null, newTransactionNotification)
-        )
+        GlobalBus.post(TransactionNotificationPair(null, newTransactionNotification))
     }
 
     fun getInterestInfo(accountId: Uuid, onResult: (Triple<Int?, Int?, Int?>) -> Unit) =
