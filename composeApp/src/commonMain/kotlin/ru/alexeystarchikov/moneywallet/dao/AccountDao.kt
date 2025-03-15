@@ -139,7 +139,7 @@ abstract class AccountDao {
     abstract suspend fun clearGroup(groupId: Uuid)
 
     @Query("SELECT * FROM Account WHERE CurrencyCurrencyID=:currencyId ORDER BY Name")
-    abstract fun getAccountsWithCurrency(currencyId: Uuid): List<Account>
+    abstract suspend fun getAccountsWithCurrency(currencyId: Uuid): List<Account>
 
     @Query("SELECT COUNT(1) > 0 FROM ScheduledTransaction WHERE AccountAccountID=:accountId")
     abstract fun hasProjection(accountId: Uuid): Flow<Boolean>

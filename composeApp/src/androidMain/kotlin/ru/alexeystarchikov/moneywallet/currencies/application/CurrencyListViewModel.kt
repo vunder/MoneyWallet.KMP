@@ -39,10 +39,8 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.text.SimpleDateFormat
 import kotlin.math.max
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Stable
 class CurrencyListViewModel(
     private val database: MoneyWalletDatabase,
@@ -96,48 +94,46 @@ class CurrencyListViewModel(
 
     val mainCurrency = database.currencyRepo.mainCurrency
 
-    fun getAccountsWithCurrency(currencyId: Uuid) =
+    suspend fun getAccountsWithCurrency(currencyId: Uuid) =
         database.accountDao.getAccountsWithCurrency(currencyId).map { it.name }
 
-    fun refreshCurrencyRate(currency: CurrencyModel) {
-        viewModelScope.launch {
-            val main = database.currencyRepo.mainCurrency.first()
-            val latestRates = database.currencyRateDao.latestRates().first()
-            currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
-                .catch { error ->
-                    if (error !is CancellationException) {
-                        CrashesHelper.logError(
-                            error,
-                            "CurrencyListViewModel.currency_item_menu_refresh_rate"
+    fun refreshCurrencyRate(currency: CurrencyModel) = viewModelScope.launch {
+        val main = database.currencyRepo.mainCurrency.first()
+        val latestRates = database.currencyRateDao.latestRates().first()
+        currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
+            .catch { error ->
+                if (error !is CancellationException) {
+                    CrashesHelper.logError(
+                        error,
+                        "CurrencyListViewModel.currency_item_menu_refresh_rate"
+                    )
+                }
+                _rateUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
+            }
+            .onStart { _rateUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
+            .collect { rateInfo ->
+                if (rateInfo == null || rateInfo.code.isBlank()) {
+                    _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
+                } else {
+                    val currentCalendar =
+                        LocalDateTime.fromEpochMilliseconds(rateInfo.updateTime)
+
+                    val lastUpdateDate =
+                        latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
+
+                    if (lastUpdateDate != null && lastUpdateDate < currentCalendar) {
+                        val rate = CurrencyRate(
+                            date = currentCalendar,
+                            rate = rateInfo.rate,
+                            parentCurrencyId = currency.id
                         )
-                    }
-                    _rateUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
-                }
-                .onStart { _rateUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
-                .collect { rateInfo ->
-                    if (rateInfo == null || rateInfo.code.isBlank()) {
-                        _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
-                    } else {
-                        val currentCalendar =
-                            LocalDateTime.fromEpochMilliseconds(rateInfo.updateTime)
-
-                        val lastUpdateDate =
-                            latestRates.firstOrNull { it.parentCurrencyId == currency.id }?.date
-
-                        if (lastUpdateDate != null && lastUpdateDate < currentCalendar) {
-                            val rate = CurrencyRate(
-                                date = currentCalendar,
-                                rate = rateInfo.rate,
-                                parentCurrencyId = currency.id
-                            )
-                            database.currencyRateDao.add(rate)
-                            GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
-                            _rateUpdateEventFlow.update { RateUpdateEvent.Updated() }
-                            dashboardStorage.reset()
-                        }
+                        database.currencyRateDao.add(rate)
+                        GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
+                        _rateUpdateEventFlow.update { RateUpdateEvent.Updated() }
+                        dashboardStorage.reset()
                     }
                 }
-        }
+            }
     }
 
     fun setAsPrimary(currencyId: Uuid) {

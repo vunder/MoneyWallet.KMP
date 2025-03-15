@@ -19,15 +19,13 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun CurrenciesListContent(
     modifier: Modifier = Modifier,
     currencies: State<ImmutableList<CurrencyModel>>,
-    getUsage: (Uuid) -> List<String>,
+    getUsage: suspend (Uuid) -> List<String>,
     onCurrencyEdit: (Uuid) -> Unit,
     onRefreshCurrencyRate: (CurrencyModel) -> Unit,
     onSetAsPrimary: (Uuid) -> Unit,
