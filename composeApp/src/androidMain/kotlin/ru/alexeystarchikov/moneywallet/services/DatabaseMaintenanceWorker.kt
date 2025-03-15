@@ -208,7 +208,7 @@ SELECT Id, FullName_calculated AS FullName from project_tree where project_tree.
         }
     }
 
-    private fun checkAccount(): Int {
+    private suspend fun checkAccount(): Int {
         var errorCount = 0
         moneyWalletDatabase.accountDao.query(
             RoomRawQuery(

@@ -108,14 +108,9 @@ abstract class AccountDao {
     @TypeConverters(BigDecimalTypeConverter::class)
     abstract fun getConfirmedBalance(accountId: Uuid): Flow<BigDecimal>
 
-    @Query("SELECT * FROM Account WHERE Name LIKE '%' || :name || '%' LIMIT 1")
-    abstract fun find(name: String?): Account?
-
-    @Query("SELECT * FROM Account WHERE Name LIKE :name LIMIT 1")
-    abstract fun findExact(name: String?): Account?
 
     @Query("SELECT ConsiderBalance FROM Account WHERE AccountID=:accountId")
-    abstract fun isConsidered(accountId: Uuid): Boolean
+    abstract suspend fun isConsidered(accountId: Uuid): Boolean
 
     @Query("SELECT * FROM Account LIMIT 1")
     abstract fun first(): Account?
@@ -137,14 +132,11 @@ abstract class AccountDao {
     @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
     abstract fun getGroupDetails(id: Uuid): Flow<AccountGroupDetails?>
 
-//    @Query("SELECT Account.* FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID AND AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
-//    abstract fun getGroupAccounts(groupId: Uuid): Flow<List<Account>>
-
     @Query("SELECT Account.AccountID FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID WHERE AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
     abstract fun getGroupAccountsIds(groupId: Uuid): Flow<List<Uuid>>
 
     @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
-    abstract fun clearGroup(groupId: Uuid)
+    abstract suspend fun clearGroup(groupId: Uuid)
 
     @Query("SELECT * FROM Account WHERE CurrencyCurrencyID=:currencyId ORDER BY Name")
     abstract fun getAccountsWithCurrency(currencyId: Uuid): List<Account>
@@ -153,5 +145,5 @@ abstract class AccountDao {
     abstract fun hasProjection(accountId: Uuid): Flow<Boolean>
 
     @RawQuery(observedEntities = [Account::class])
-    abstract fun query(query: RoomRawQuery): List<Account>
+    abstract suspend fun query(query: RoomRawQuery): List<Account>
 }
