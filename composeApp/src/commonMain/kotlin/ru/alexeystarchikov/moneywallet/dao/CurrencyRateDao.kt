@@ -18,22 +18,22 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class CurrencyRateDao {
-    fun add(rate: CurrencyRate) {
+    suspend fun add(rate: CurrencyRate) {
         rate.id = Uuid.new()
         addRate(rate)
     }
 
     @Insert
-    protected abstract fun addRate(rate: CurrencyRate)
+    protected abstract suspend fun addRate(rate: CurrencyRate)
 
     @Delete
     abstract fun remove(rate: CurrencyRate)
 
     @Query("DELETE FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
-    abstract fun removeRates(currencyId: Uuid)
+    abstract suspend fun removeRates(currencyId: Uuid)
 
     @Update
-    abstract fun update(rate: CurrencyRate)
+    abstract suspend fun update(rate: CurrencyRate)
 
     @Query("SELECT * FROM CurrencyRate")
     abstract fun all(): Flow<List<CurrencyRate>>
@@ -47,16 +47,16 @@ abstract class CurrencyRateDao {
     abstract fun latestRates(): Flow<List<CurrencyRate>>
 
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId ORDER BY Date DESC LIMIT 1")
-    abstract operator fun get(currencyId: Uuid): CurrencyRate?
+    abstract suspend fun get(currencyId: Uuid): CurrencyRate?
 
-    fun getActualRate(currencyId: Uuid): Double {
+    suspend fun getActualRate(currencyId: Uuid): Double {
         val seconds = TimeZone.getDefault().rawOffset / 1000
         val sql =
             "SELECT Rate FROM (SELECT *, min(abs(strftime('%s', 'now')-strftime('%s', Date)+($seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=?)"
         return exec(RoomRawQuery(sql) { it.bindText(1, currencyId.asString()) })
     }
 
-    fun getActualRate(currencyId: Uuid, date: LocalDateTime?): Double {
+    suspend fun getActualRate(currencyId: Uuid, date: LocalDateTime?): Double {
         val dateText = DateTypeConverter.toString(date)
         val seconds = TimeZone.getDefault().rawOffset / 1000
         val sql =
@@ -71,5 +71,5 @@ abstract class CurrencyRateDao {
     abstract suspend fun rates(currencyId: Uuid): List<CurrencyRate>
 
     @RawQuery
-    internal abstract fun exec(query: RoomRawQuery): Double
+    internal abstract suspend fun exec(query: RoomRawQuery): Double
 }

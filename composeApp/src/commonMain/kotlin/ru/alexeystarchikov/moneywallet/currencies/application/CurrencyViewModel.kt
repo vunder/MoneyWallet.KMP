@@ -130,7 +130,7 @@ class CurrencyViewModel(
         _prefixOrSuffixFlow.update { currency.isPrefix }
         _digitsFlow.update { currency.digits }
 
-        val model = database.currencyRateDao[_currencyId]
+        val model = database.currencyRateDao.get(_currencyId)
         val currentRate = model?.rate ?: 1.0
         val multiplier = 10.0.pow(max(currency.digits, 1) * 2)
         _rateChanged = false
