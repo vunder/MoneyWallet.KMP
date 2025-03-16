@@ -77,7 +77,7 @@ abstract class AccountDao {
     abstract val all: Flow<List<Account>>
 
     @Query("SELECT * FROM Account ORDER BY Name")
-    abstract fun all(): List<Account>
+    abstract suspend fun all(): List<Account>
 
     @Query("SELECT * FROM Account WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
     abstract fun query(query: String): Flow<List<Account>>

@@ -114,7 +114,7 @@ abstract class BudgetDao {
     @Query("SELECT Receiver.* FROM BudgetReceiver INNER JOIN Receiver ON Receiver.ReceiverID=BudgetReceiver.ReceiverReceiverID WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId AND BudgetReceiver.BudgetReceiverID IS NOT NULL")
     abstract suspend fun getReceivers(budgetId: Uuid): List<Receiver>
 
-    @Query("SELECT COUNT(*)>0 FROM BudgetReceiver WHERE BudgetReceiver.ParentBudgetBudgetID=:budgetId AND BudgetReceiver.ReceiverReceiverID IS NULL")
+    @Query("SELECT COUNT(*)>0 FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID IS NULL")
     abstract suspend fun hasNullReceiver(budgetId: Uuid): Boolean
 
     @Query("SELECT Tags.Name FROM BudgetTag INNER JOIN Tags ON Tags.Id=BudgetTag.TagId WHERE BudgetTag.ParentBudgetId=:budgetId")

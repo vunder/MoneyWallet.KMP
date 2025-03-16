@@ -1,29 +1,29 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
-import android.util.Log
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
-import androidx.lifecycle.viewmodel.compose.saveable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetEditError
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetAccount
 import ru.alexeystarchikov.moneywallet.models.BudgetCategory
@@ -43,7 +43,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.uuid.Uuid
 
-@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class BudgetEditViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
@@ -54,7 +54,11 @@ class BudgetEditViewModel(
     val isNewBudget = _budgetIdFlow.map { it.isEmpty() }
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    var name by savedStateHandle.saveable { mutableStateOf("") }
+    val name = savedStateHandle.getStateFlow("name", "")
+    fun setName(value: String) {
+        savedStateHandle["name"] = value
+    }
+
     val type = savedStateHandle.getStateFlow("type", BudgetType.Monthly)
     fun setType(value: BudgetType) {
         savedStateHandle["type"] = value
@@ -98,10 +102,7 @@ class BudgetEditViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
     val sourceCategories = database.categoryDao.getStructured().map { it.toImmutableList() }
     fun getSelectedCategories() = savedStateHandle.get<List<Uuid>>("categories") ?: emptyList()
-    fun setSelectedCategories(value: List<Uuid>) =
-        savedStateHandle.set("categories", value)
-
-    fun isCategoriesEmpty() = savedStateHandle.get<List<Uuid>>("categories")?.isEmpty() != false
+    fun setSelectedCategories(value: List<Uuid>) = savedStateHandle.set("categories", value)
 
     // Date range
     val dateStart = savedStateHandle.getStateFlow("date-start", 1)
@@ -117,7 +118,10 @@ class BudgetEditViewModel(
                 val firstDayOfWeek = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek
                 val startWeekDayIndex = (dateStart - 1 + firstDayOfWeek - 1) % 7 + 1
                 val endWeekDayIndex = (dateEnd - 1 + firstDayOfWeek - 1) % 7 + 1
-                Log.d("budget", "weekdays=[${dfs.weekdays.joinToString(", ") { "\"$it\"" }}]")
+                Log.d(
+                    "budget",
+                    "weekdays=[${dfs.weekdays.joinToString(", ") { "\"$it\"" }}]"
+                )
                 Log.d(
                     "budget",
                     "dateStart=$dateStart to $startWeekDayIndex; dateEnd=$dateEnd to $endWeekDayIndex"
@@ -178,20 +182,20 @@ class BudgetEditViewModel(
     fun getNullProject() = savedStateHandle.get<Boolean>("null_project") ?: true
 
     private suspend fun getSelectedProjects(): List<Uuid> {
-        val list = savedStateHandle.get<List<Uuid>?>("projects")
-        return list ?: database.projectDao.all().map { it.id }
+        val list = savedStateHandle.get<List<Uuid>?>("projects") ?: emptyList()
+        return list.ifEmpty { database.projectDao.all().map { it.id } }
     }
 
     val selectedProjects =
         savedStateHandle.getStateFlow<List<Uuid>?>("projects", null)
-            .map {
-                it ?: database.projectDao.all().map { x -> x.id }
+            .map { list ->
+                (list ?: emptyList()).ifEmpty { database.projectDao.all().map { x -> x.id } }
             }
 
     fun setSelectedProjects(canHasNull: Boolean, list: List<Uuid>?) {
         savedStateHandle["null_project"] = canHasNull
         if (canHasNull && list == null) {
-            savedStateHandle.remove<List<Uuid>?>("projects")
+            savedStateHandle["projects"] = null
         } else {
             savedStateHandle["projects"] = list
         }
@@ -208,12 +212,16 @@ class BudgetEditViewModel(
 
     val sourceAccounts = database.accountRepo.all.map { it.toImmutableList() }
 
-    fun getSelectedAccounts(): List<Uuid> {
+    private suspend fun getSelectedAccounts(): List<Uuid> {
         val list = savedStateHandle.get<List<Uuid>>("accounts") ?: emptyList()
         return list.ifEmpty { database.accountDao.all().map { it.id } }
     }
 
-    fun setSelectedAccounts(value: List<Uuid>) {
+    val selectedAccounts =
+        savedStateHandle.getStateFlow<List<Uuid>?>("accounts", null)
+            .map { it ?: database.accountDao.all().map { x -> x.id } }
+
+    fun setSelectedAccounts(value: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {
         savedStateHandle["accounts"] =
             if (database.accountDao.all().size == value.size)
                 emptyList()
@@ -243,15 +251,22 @@ class BudgetEditViewModel(
 
     val sourceReceivers = database.receiverDao.all.map { it.toImmutableList() }
     fun getNullReceiver() = savedStateHandle.get<Boolean>("null_receiver") ?: true
-    fun getSelectedReceivers(): List<Uuid> {
+
+    private suspend fun getSelectedReceivers(): List<Uuid> {
         val list = savedStateHandle.get<List<Uuid>>("receivers") ?: emptyList()
         return list.ifEmpty { database.receiverDao.all().map { it.id } }
     }
 
+    val selectedReceivers =
+        savedStateHandle.getStateFlow<List<Uuid>?>("receivers", null)
+            .map { list ->
+                (list ?: emptyList()).ifEmpty { database.receiverDao.all().map { it.id } }
+            }
+
     fun setSelectedReceivers(canHasNull: Boolean, list: List<Uuid>?) {
         savedStateHandle["null_receiver"] = canHasNull
         if (canHasNull && list == null) {
-            savedStateHandle.remove<List<Uuid>?>("receivers")
+            savedStateHandle["receivers"] = null
         } else {
             savedStateHandle["receivers"] = list
         }
@@ -269,14 +284,27 @@ class BudgetEditViewModel(
         savedStateHandle["tags"] = _tags.value - setOf(value)
     }
 
-    fun save() = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+    private val _saveError = MutableStateFlow<BudgetEditError>(BudgetEditError.NoError)
+    val saveError = _saveError.asStateFlow()
+
+    fun save(onSave: () -> Unit) = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+        if (name.value.isEmpty()) {
+            _saveError.update { BudgetEditError.EmptyName }
+            return@launch
+        } else if (savedStateHandle.get<List<Uuid>>("categories")?.isEmpty() != false) {
+            _saveError.update { BudgetEditError.NoCategories }
+            return@launch
+        } else {
+            _saveError.update { BudgetEditError.NoError }
+        }
+
         var needsUpdate: Boolean
         val budget = if (_budgetIdFlow.value.isEmpty())
             Budget()
         else
             database.budgetDao[_budgetIdFlow.value]!!
 
-        budget.name = name
+        budget.name = savedStateHandle["name"]!!
         budget.type = savedStateHandle["type"]!!
         budget.limit = savedStateHandle["limit"]!!
         budget.startDate = savedStateHandle["date-start"]
@@ -338,14 +366,15 @@ class BudgetEditViewModel(
 
             //Checking accounts to remove
             val currentBudgetAccounts = database.budgetDao.getAccounts(budget.id)
+            val selectedAccounts = getSelectedAccounts()
             for (account in currentBudgetAccounts) {
-                if (!getSelectedAccounts().contains(account.id)) {
+                if (!selectedAccounts.contains(account.id)) {
                     database.budgetDao.removeAccount(budget.id, account.id)
                     needsUpdate = true
                 }
             }
             //Checking accounts to add
-            for (account in getSelectedAccounts()) {
+            for (account in selectedAccounts) {
                 if (currentBudgetAccounts.find { it.id == account } == null) {
                     val budgetAccount = BudgetAccount(accountId = account, budgetId = budget.id)
                     database.budgetDao.add(budgetAccount)
@@ -388,8 +417,9 @@ class BudgetEditViewModel(
             if (database.budgetDao.hasNullReceiver(budget.id)) {
                 currentBudgetReceivers.add(null)
             }
+            val selectedReceivers = getSelectedReceivers()
             for (receiver in currentBudgetReceivers.filterNotNull()) {
-                if (!getSelectedReceivers().contains(receiver.id)) {
+                if (!selectedReceivers.contains(receiver.id)) {
                     database.budgetDao.removeReceiver(budget.id, receiver.id)
                     needsUpdate = true
                 }
@@ -399,7 +429,7 @@ class BudgetEditViewModel(
                 needsUpdate = true
             }
             //Checking receivers to add
-            for (receiver in getSelectedReceivers()) {
+            for (receiver in selectedReceivers) {
                 if (currentBudgetReceivers.find { it?.id == receiver } == null) {
                     val budgetReceiver = BudgetReceiver(receiverId = receiver, budgetId = budget.id)
                     database.budgetDao.add(budgetReceiver)
@@ -415,11 +445,17 @@ class BudgetEditViewModel(
 
         if (needsUpdate) {
             budget.balance =
-                BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
+                ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper.getBudgetBalance(
+                    budget,
+                    database,
+                    currentLocalDateTime()
+                )
             budget.lastUpdate = currentLocalDateTime()
             database.budgetDao.update(budget)
         }
         GlobalBus.post(DataChangeNotification("Budget", budget))
+
+        onSave()
     }
 
     private fun processTags(budgetId: Uuid) {
@@ -442,21 +478,22 @@ class BudgetEditViewModel(
     }
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _budgetIdFlow.collect {
                 database.budgetDao.getLive(it).firstOrNull()?.let { budget ->
-                    name = budget.name
+                    setName(budget.name)
                     setType(budget.type)
                     setLimit(budget.limit)
+
+                    setSelectedCategories(database.budgetDao.getCategories(it).map { i -> i.id })
+                    val projectIds = database.budgetDao.getProjects(it).map { i -> i.id }
+                    setSelectedProjects(database.budgetDao.hasNullProject(it), projectIds)
+                    val accountIds = database.budgetDao.getAccounts(it).map { i -> i.id }
+                    setSelectedAccounts(accountIds).join()
+                    val receiverIds = database.budgetDao.getReceivers(it).map { i -> i.id }
+                    setSelectedReceivers(database.budgetDao.hasNullReceiver(it), receiverIds)
+                    savedStateHandle["tags"] = database.budgetDao.getTags(it)
                 }
-                setSelectedCategories(database.budgetDao.getCategories(it).map { i -> i.id })
-                val projectIds = database.budgetDao.getProjects(it).map { i -> i.id }
-                setSelectedProjects(database.budgetDao.hasNullProject(it), projectIds)
-                val accountIds = database.budgetDao.getAccounts(it).map { i -> i.id }
-                setSelectedAccounts(accountIds)
-                val receiverIds = database.budgetDao.getReceivers(it).map { i -> i.id }
-                setSelectedReceivers(database.budgetDao.hasNullReceiver(it), receiverIds)
-                savedStateHandle["tags"] = database.budgetDao.getTags(it)
             }
         }
     }
