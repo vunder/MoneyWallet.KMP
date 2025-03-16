@@ -37,7 +37,7 @@ abstract class ReportCalculatorBase(
 ) : ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.Months3
 
-    override fun getChartItemTransactions(chartItem: ChartItem): Flow<PagingData<TransactionDetails>> {
+    override suspend fun getChartItemTransactions(chartItem: ChartItem): Flow<PagingData<TransactionDetails>> {
         val config = PagingConfig(
             enablePlaceholders = false,
             prefetchDistance = 50,
@@ -45,15 +45,14 @@ abstract class ReportCalculatorBase(
             initialLoadSize = 50,
             maxSize = 200 // Must be at least pageSize + 2*prefetchDist
         )
+        val query = createTransactionsQuery(chartItem)
         return Pager(
             config = config,
-            pagingSourceFactory = {
-                database.transactionDao.getTransactionsDetails(createTransactionsQuery(chartItem))
-            }
+            pagingSourceFactory = { database.transactionDao.getTransactionsDetails(query) }
         ).flow
     }
 
-    protected open fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
+    protected open suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         TODO("Not implemented")
     }
 

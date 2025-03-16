@@ -5,6 +5,11 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.Split
 
 interface SplitDataModelFactory {
-    fun from(entity: ScheduledSplit, currency: Currency, withState: SplitState): SplitDataModel
-    fun from(entity: Split, currency: Currency, withState: SplitState): SplitDataModel
+    suspend fun from(
+        entity: ScheduledSplit,
+        currency: Currency,
+        withState: SplitState
+    ): SplitDataModel
+
+    suspend fun from(entity: Split, currency: Currency, withState: SplitState): SplitDataModel
 }

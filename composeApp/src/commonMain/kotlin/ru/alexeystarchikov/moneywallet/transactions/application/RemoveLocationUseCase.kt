@@ -10,7 +10,7 @@ import kotlin.uuid.Uuid
 class RemoveLocationUseCase(
     private var database: MoneyWalletDatabase
 ) {
-    operator fun invoke(transactionIds: List<Uuid>): Boolean {
+    suspend operator fun invoke(transactionIds: List<Uuid>): Boolean {
         var hasChanged = false
         for (transactionId in transactionIds) {
             if (database.transactionDao.hasLocation(transactionId)) {

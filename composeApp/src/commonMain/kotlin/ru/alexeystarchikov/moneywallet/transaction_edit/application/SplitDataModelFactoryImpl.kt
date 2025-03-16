@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
@@ -20,9 +21,14 @@ class SplitDataModelFactoryImpl(
     private val database: MoneyWalletDatabase,
     private val categoryUiModelFactory: CategoryUiModelFactory
 ) : SplitDataModelFactory {
-    override fun from(entity: ScheduledSplit, currency: Currency, withState: SplitState): SplitDataModel  {
+    override suspend fun from(
+        entity: ScheduledSplit,
+        currency: Currency,
+        withState: SplitState
+    ): SplitDataModel {
         val c =
-            if (entity.categoryId != null) database.categoryDao[entity.categoryId] else null
+            if (entity.categoryId != null) database.categoryDao.getFlow(entity.categoryId)
+                .first() else null
         val p =
             if (entity.projectId != null) database.projectDao[entity.projectId] else null
         return create(
@@ -36,11 +42,21 @@ class SplitDataModelFactoryImpl(
         )
     }
 
-    override fun from(entity: Split, currency: Currency, withState: SplitState): SplitDataModel {
+    override suspend fun from(
+        entity: Split,
+        currency: Currency,
+        withState: SplitState
+    ): SplitDataModel {
         val c =
-            if (entity.categoryId != null) database.categoryDao[entity.categoryId] else null
+            if (entity.categoryId != null)
+                database.categoryDao.getFlow(entity.categoryId).first()
+            else
+                null
         val p =
-            if (entity.projectId != null) database.projectDao[entity.projectId] else null
+            if (entity.projectId != null)
+                database.projectDao[entity.projectId]
+            else
+                null
         return create(
             id = entity.id,
             category = c,

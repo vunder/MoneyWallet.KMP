@@ -283,7 +283,7 @@ class AccountDetailsViewModel(
     val transactionOperations = applicationPrefsAccessor.transactionOperationsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, TransactionOperations.DefaultSet)
 
-    fun maskSelectedAsConfirmed() {
+    fun maskSelectedAsConfirmed() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getConfirmTransactionsUseCase()(selectedIds.value)
         clearSelectedIds()
         _forceAccountUpdate.update { it + 1 }
@@ -295,42 +295,42 @@ class AccountDetailsViewModel(
         clearSelectedIds()
     }
 
-    fun clearReceiverForSelected() {
+    fun clearReceiverForSelected() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeReceiverUseCase()(null, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun changeReceiverForSelected(receiverId: Uuid) {
+    fun changeReceiverForSelected(receiverId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeReceiverUseCase()(receiverId, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun changeCategoryForSelected(categoryId: Uuid) {
+    fun changeCategoryForSelected(categoryId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeCategoryUseCase()(categoryId, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun clearProjectForSelected() {
+    fun clearProjectForSelected() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeProjectUseCase()(null, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun changeProjectForSelected(projectId: Uuid) {
+    fun changeProjectForSelected(projectId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeProjectUseCase()(projectId, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun clearTagsForSelected() {
+    fun clearTagsForSelected() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeTagsUseCase()(emptyList(), selectedIds.value)
         clearSelectedIds()
     }
 
-    fun changeTagsForSelected(tags: List<String>) {
+    fun changeTagsForSelected(tags: List<String>) = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeTagsUseCase()(tags, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun removeLocationForSelected() {
+    fun removeLocationForSelected() = viewModelScope.launch(Dispatchers.IO) {
         val hasChanged = useCasesFactory.getRemoveLocationUseCase()(selectedIds.value)
         clearSelectedIds()
         if (hasChanged)
@@ -350,23 +350,24 @@ class AccountDetailsViewModel(
             }
         }
 
-    fun matchBalanceTo(account: Account, value: BigDecimal, memo: String) {
-        account.balance = account.balance!!.add(value)
-        database.accountDao.update(account)
-        val transaction = Transaction()
-        transaction.amount = value
-        transaction.accountId = account.id
-        transaction.isConfirmed = true
-        transaction.date = currentLocalDateTime()
-        transaction.memo = memo
-        database.transactionDao.add(transaction)
+    fun matchBalanceTo(account: Account, value: BigDecimal, memo: String) =
         viewModelScope.launch(Dispatchers.IO) {
-            widgetHelper.updateAllWidgets()
+            account.balance = account.balance!!.add(value)
+            database.accountDao.update(account)
+            val transaction = Transaction()
+            transaction.amount = value
+            transaction.accountId = account.id
+            transaction.isConfirmed = true
+            transaction.date = currentLocalDateTime()
+            transaction.memo = memo
+            database.transactionDao.add(transaction)
+            viewModelScope.launch(Dispatchers.IO) {
+                widgetHelper.updateAllWidgets()
+            }
+            GlobalBus.post(DataChangeNotification("Transaction", transaction))
+            val newTransactionNotification = ModelFactory.toNotification(database, transaction)
+            GlobalBus.post(TransactionNotificationPair(null, newTransactionNotification))
         }
-        GlobalBus.post(DataChangeNotification("Transaction", transaction))
-        val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-        GlobalBus.post(TransactionNotificationPair(null, newTransactionNotification))
-    }
 
     fun getInterestInfo(accountId: Uuid, onResult: (Triple<Int?, Int?, Int?>) -> Unit) =
         viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {

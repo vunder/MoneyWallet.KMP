@@ -21,7 +21,7 @@ class DeleteTransactionsUseCase(
             database.accountDao.updateAccountsBalance()
     }
 
-    private fun deleteTransaction(transaction: Transaction) {
+    private suspend fun deleteTransaction(transaction: Transaction) {
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
         GlobalBus.post(TransactionNotificationPair(oldTransactionNotification, null))
         database.transactionDao.removeTransaction(transaction)

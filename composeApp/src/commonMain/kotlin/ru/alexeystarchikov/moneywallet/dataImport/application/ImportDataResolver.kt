@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataImport.application
 
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -31,7 +32,9 @@ class ImportDataResolver private constructor(
                 category = Category(parts[i], amount > BigDecimal.ZERO)
                 category.parentId = parentId
                 category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
-                database.categoryDao.add(category)
+                runBlocking {
+                    database.categoryDao.add(category)
+                }
                 categories.add(category)
             }
             parentId = category.id
@@ -66,7 +69,8 @@ class ImportDataResolver private constructor(
                 parentId = project.id
             } else {
                 for (i in parts.indices) {
-                    project = projects.find { it.parentId == parentId && it.name.equals(parts[i], true) }
+                    project =
+                        projects.find { it.parentId == parentId && it.name.equals(parts[i], true) }
                     if (project == null) {
                         project = Project(parts[i], null)
                         project.parentId = parentId

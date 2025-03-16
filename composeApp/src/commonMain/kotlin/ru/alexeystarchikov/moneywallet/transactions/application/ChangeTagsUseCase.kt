@@ -11,7 +11,7 @@ import kotlin.uuid.Uuid
 class ChangeTagsUseCase(
     private var database: MoneyWalletDatabase
 ) {
-    operator fun invoke(tags: List<String>, transactionIds: List<Uuid>) {
+    suspend operator fun invoke(tags: List<String>, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
             database.transactionDao[transactionId]?.let { transaction ->
                 changeTagsTransaction(transaction, tags)
@@ -24,7 +24,7 @@ class ChangeTagsUseCase(
         }
     }
 
-    private fun changeTagsTransaction(transaction: Transaction, tags: List<String>) {
+    private suspend fun changeTagsTransaction(transaction: Transaction, tags: List<String>) {
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
         database.tagDao.clear(transaction.id)
         tags.forEach { database.tagDao.addTag(transaction.id, it) }

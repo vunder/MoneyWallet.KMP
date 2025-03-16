@@ -189,7 +189,7 @@ abstract class TransactionEditViewModelBase(
         if (splits.isNotEmpty())
             CategoryData.Splits()
         else if (categoryId != null) {
-            database.categoryDao[categoryId]?.let { category ->
+            database.categoryDao.getFlow(categoryId).first()?.let { category ->
                 CategoryData.Category(categoryUiModelFactory.from(category))
             }
         } else if (accountId != null) {
@@ -267,9 +267,8 @@ abstract class TransactionEditViewModelBase(
             changed()
         }
 
-    protected fun checkAutoCorrectAmount() {
-        val c = database.categoryDao[categoryId]
-        if (c != null) {
+    protected suspend fun checkAutoCorrectAmount() {
+        database.categoryDao.getFlow(categoryId).first()?.let { c ->
             amount =
                 if (c.isIncome) {
                     amount.abs()
@@ -303,7 +302,9 @@ abstract class TransactionEditViewModelBase(
             savedStateHandle["other-account"] = null
             savedStateHandle["other-amount"] = BigDecimal.ZERO
             if (_autoCorrectAmount) {
-                checkAutoCorrectAmount()
+                viewModelScope.launch(Dispatchers.IO) {
+                    checkAutoCorrectAmount()
+                }
             }
             clearSplits()
             changed()
@@ -391,9 +392,6 @@ abstract class TransactionEditViewModelBase(
                     if (helper.allFields() || helper.category()) {
                         if (transaction.categoryId != null && _categoryId.value == null) {
                             this.categoryId = transaction.categoryId
-                            if (transactionPreferenceAccessor.autoCorrectAmountFlow.first()) {
-                                checkAutoCorrectAmount()
-                            }
                         } else if (transaction.otherTransactionId != null && _otherAccountId.value == null) {
                             val otherTransaction =
                                 database.transactionDao[transaction.otherTransactionId!!]
@@ -536,57 +534,55 @@ abstract class TransactionEditViewModelBase(
         projectId: Uuid?,
         amount: BigDecimal,
         memo: String
-    ) {
+    ) = viewModelScope.launch(Dispatchers.IO) {
         savedStateHandle["project"] = null
         savedStateHandle["category"] = null
-        viewModelScope.launch {
-            val category = categoryId?.let { database.categoryDao[it] }
-            val project = projectId?.let { database.projectDao[it] }
-            val currency = _accountFlow.first().second
-            _splits.update { value ->
-                val existing = value.firstOrNull { it.item.id == splitId }
-                if (existing != null) {
-                    value.map {
-                        if (it == existing)
-                            it.copy(
-                                state = if (it.state != SplitState.Add) SplitState.Edit else SplitState.Add,
-                                item = it.item.copy(
-                                    category = categoryUiModelFactory.from(category),
-                                    project = project?.let { p ->
-                                        ProjectUiModel(p.id, p.fullName ?: p.name)
-                                    },
-                                    amount = if (amount > BigDecimal.ZERO
-                                        || amount.abs().toDouble() < 1e-6
-                                    )
-                                        Amount.IncomeAmount(currency.amountToText(amount), amount)
-                                    else
-                                        Amount.ExpenseAmount(currency.amountToText(amount), amount),
-                                    memo = memo
+        val category = categoryId?.let { database.categoryDao.getFlow(it).first() }
+        val project = projectId?.let { database.projectDao[it] }
+        val currency = _accountFlow.first().second
+        _splits.update { value ->
+            val existing = value.firstOrNull { it.item.id == splitId }
+            if (existing != null) {
+                value.map {
+                    if (it == existing)
+                        it.copy(
+                            state = if (it.state != SplitState.Add) SplitState.Edit else SplitState.Add,
+                            item = it.item.copy(
+                                category = categoryUiModelFactory.from(category),
+                                project = project?.let { p ->
+                                    ProjectUiModel(p.id, p.fullName ?: p.name)
+                                },
+                                amount = if (amount > BigDecimal.ZERO
+                                    || amount.abs().toDouble() < 1e-6
                                 )
-                            )
-                        else
-                            it
-                    }
-                } else {
-                    value + listOf(
-                        SplitDataModel(
-                            SplitState.Add,
-                            SplitUiModel(
-                                splitId,
-                                categoryUiModelFactory.from(category),
-                                project?.let { ProjectUiModel(it.id, it.fullName ?: it.name) },
-                                if (amount > BigDecimal.ZERO || amount.abs().toDouble() < 1e-6)
                                     Amount.IncomeAmount(currency.amountToText(amount), amount)
                                 else
                                     Amount.ExpenseAmount(currency.amountToText(amount), amount),
-                                memo
+                                memo = memo
                             )
                         )
-                    )
+                    else
+                        it
                 }
+            } else {
+                value + listOf(
+                    SplitDataModel(
+                        SplitState.Add,
+                        SplitUiModel(
+                            splitId,
+                            categoryUiModelFactory.from(category),
+                            project?.let { ProjectUiModel(it.id, it.fullName ?: it.name) },
+                            if (amount > BigDecimal.ZERO || amount.abs().toDouble() < 1e-6)
+                                Amount.IncomeAmount(currency.amountToText(amount), amount)
+                            else
+                                Amount.ExpenseAmount(currency.amountToText(amount), amount),
+                            memo
+                        )
+                    )
+                )
             }
-            changed()
         }
+        changed()
     }
 
     fun deleteSplit(item: SplitUiModel) {

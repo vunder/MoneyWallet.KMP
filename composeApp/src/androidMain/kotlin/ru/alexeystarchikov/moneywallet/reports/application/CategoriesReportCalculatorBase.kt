@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -23,8 +24,7 @@ abstract class CategoriesReportCalculatorBase(
     database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
-    protected open val defaultCategories: List<Category>
-        get() = emptyList()
+    protected abstract suspend fun getDefaultCategories(): List<Category>
 
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
@@ -33,8 +33,8 @@ abstract class CategoriesReportCalculatorBase(
         val currency = getCurrency()
         //Categories
         val categories =
-            (configuration.categories?.mapNotNull { database.categoryDao[it] }
-                ?: defaultCategories)
+            (configuration.categories?.let { database.categoryDao.getList(it).first() }
+                ?: getDefaultCategories())
                 .toMutableList()
         val splitCategories = configuration.splitCategories()
         //Date range
@@ -178,7 +178,7 @@ abstract class CategoriesReportCalculatorBase(
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
 
-    override fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
+    override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         val categories = if (configuration.splitCategories()) {
             listOf(chartItem.Id)
         } else {
@@ -262,7 +262,7 @@ abstract class CategoriesReportCalculatorBase(
         return result
     }
 
-    private fun reorderCategory(
+    private suspend fun reorderCategory(
         category: Category,
         index: IntArray,
         list: MutableList<CategoryChartItem>
@@ -281,7 +281,7 @@ abstract class CategoriesReportCalculatorBase(
         }
     }
 
-    private fun fillCategories(parentId: Uuid, ids: MutableList<Uuid>) {
+    private suspend fun fillCategories(parentId: Uuid, ids: MutableList<Uuid>) {
         ids.add(parentId)
         val categories = database.categoryDao.getSubcategories(parentId)
         val acceptable = configuration.categories

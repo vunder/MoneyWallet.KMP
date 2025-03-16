@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -34,7 +35,7 @@ class DynamicsInCategoriesReportCalculator(
 
         //Categories
         val categories =
-            configuration.categories?.mapNotNull { database.categoryDao[it] }
+            configuration.categories?.let { database.categoryDao.getList(it).first() }
                 ?: database.categoryDao.getTopFrequentCategories(5)
 
         if (categories.isEmpty())

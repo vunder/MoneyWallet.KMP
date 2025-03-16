@@ -10,5 +10,5 @@ interface ReportCalculator {
     val defaultDateRange: ReportDateRange
 
     suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult
-    fun getChartItemTransactions(chartItem: ChartItem): Flow<PagingData<TransactionDetails>>
+    suspend fun getChartItemTransactions(chartItem: ChartItem): Flow<PagingData<TransactionDetails>>
 }

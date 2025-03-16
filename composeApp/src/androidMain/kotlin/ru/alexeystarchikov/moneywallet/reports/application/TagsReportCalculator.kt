@@ -94,7 +94,7 @@ class TagsReportCalculator(
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
 
-    override fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
+    override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         val transactionsConditions = StringBuilder("(TagTransaction.TagId=?)")
         transactionsConditions.append(" AND (`t`.Date>=?) AND (`t`.Date<?)")
         applyAccountsFilter(transactionsConditions, "t")

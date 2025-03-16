@@ -94,7 +94,7 @@ class ReceiversReportCalculator(
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
 
-    override fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
+    override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         val transactionsConditions = StringBuilder("(t.ReceiverReceiverID=?)")
         transactionsConditions.append(" AND (t.Date>=?) AND (t.Date<?)")
         applyAccountsFilter(transactionsConditions, "t")

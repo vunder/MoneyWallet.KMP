@@ -1,15 +1,16 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 
 class IncomeCategoriesReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor
-): CategoriesReportCalculatorBase(configuration, database, preferenceAccessor) {
-    override val defaultCategories: List<Category>
-        get() = database.categoryDao.allIncome()
+) : CategoriesReportCalculatorBase(configuration, database, preferenceAccessor) {
+    override suspend fun getDefaultCategories(): List<Category> =
+        database.categoryDao.all.first().filter { it.isIncome }
 }

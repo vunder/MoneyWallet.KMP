@@ -9,6 +9,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
@@ -245,7 +246,7 @@ class TransactionsListViewModel(
         get() = filter.value.isNotNone
     val hasFilterFlow = filter.map { it.isNotNone }
 
-    fun maskSelectedAsConfirmed() {
+    fun maskSelectedAsConfirmed() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getConfirmTransactionsUseCase()(selectedIds.value)
         clearSelectedIds()
     }
@@ -256,42 +257,42 @@ class TransactionsListViewModel(
         clearSelectedIds()
     }
 
-    fun clearReceiverForSelected() {
+    fun clearReceiverForSelected() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeReceiverUseCase()(null, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun changeReceiverForSelected(receiverId: Uuid) {
+    fun changeReceiverForSelected(receiverId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeReceiverUseCase()(receiverId, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun changeCategoryForSelected(categoryId: Uuid) {
+    fun changeCategoryForSelected(categoryId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeCategoryUseCase()(categoryId, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun clearProjectForSelected() {
+    fun clearProjectForSelected() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeProjectUseCase()(null, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun changeProjectForSelected(projectId: Uuid) {
+    fun changeProjectForSelected(projectId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeProjectUseCase()(projectId, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun clearTagsForSelected() {
+    fun clearTagsForSelected() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeTagsUseCase()(emptyList(), selectedIds.value)
         clearSelectedIds()
     }
 
-    fun changeTagsForSelected(tags: List<String>) {
+    fun changeTagsForSelected(tags: List<String>) = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getChangeTagsUseCase()(tags, selectedIds.value)
         clearSelectedIds()
     }
 
-    fun removeLocationForSelected() {
+    fun removeLocationForSelected() = viewModelScope.launch(Dispatchers.IO) {
         val hasChanged = useCasesFactory.getRemoveLocationUseCase()(selectedIds.value)
         clearSelectedIds()
         if (hasChanged)

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services.notifications
 
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Split
@@ -10,7 +11,10 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 
 object ModelFactory {
     @JvmStatic
-    fun toNotification(db: MoneyWalletDatabase?, transaction: Transaction?): TransactionNotification? {
+    suspend fun toNotification(
+        db: MoneyWalletDatabase?,
+        transaction: Transaction?
+    ): TransactionNotification? {
         if (transaction == null) return null
         val notification = TransactionNotification()
         if (db != null) {
@@ -25,7 +29,10 @@ object ModelFactory {
         return notification
     }
 
-    private fun toNotificationModel(transaction: Transaction?, db: MoneyWalletDatabase): TransactionNotificationModel? {
+    private suspend fun toNotificationModel(
+        transaction: Transaction?,
+        db: MoneyWalletDatabase
+    ): TransactionNotificationModel? {
         if (transaction == null) {
             return null
         }
@@ -38,7 +45,7 @@ object ModelFactory {
         model.Account = db.accountDao[transaction.accountId] ?: Account.UNKNOWN
         model.Amount = transaction.amount
         if (transaction.categoryId != null) {
-            model.Category = db.categoryDao[transaction.categoryId!!]
+            model.Category = db.categoryDao.getFlow(transaction.categoryId!!).first()
         }
         if (transaction.projectId != null) {
             model.Project = db.projectDao[transaction.projectId!!]
@@ -61,11 +68,15 @@ object ModelFactory {
         return model
     }
 
-    private fun toNotificationModel(split: Split, db: MoneyWalletDatabase): SplitNotificationModel {
+    private suspend fun toNotificationModel(
+        split: Split,
+        db: MoneyWalletDatabase
+    ): SplitNotificationModel {
         val model = SplitNotificationModel(
             id = split.id,
             amount = split.amount,
-            category = if (split.categoryId != null) db.categoryDao[split.categoryId!!] else null,
+            category = if (split.categoryId != null) db.categoryDao.getFlow(split.categoryId!!)
+                .first() else null,
             project = if (split.projectId != null) db.projectDao[split.projectId!!] else null,
             memo = split.memo
         )

@@ -19,8 +19,8 @@ import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.domain.ExportModel
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Split
@@ -277,7 +277,7 @@ class ExcelDataExporter(
         if (categoryId == null && otherTransactionId == null) return ""
         return if (categoryId != null) {
             if (!categoryNames.containsKey(categoryId)) {
-                val category = database.categoryDao[categoryId]
+                val category = database.categoryDao.getFlow(categoryId).first()
                 categoryNames[categoryId] =
                     if (category != null) category.fullName else "(category with id $categoryId does not exists)"
             }

@@ -20,28 +20,19 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class CategoryDao {
-    fun add(category: Category) {
+    suspend fun add(category: Category) {
         category.id = Uuid.new()
         addCategory(category)
     }
 
     @Insert
-    protected abstract fun addCategory(category: Category)
+    protected abstract suspend fun addCategory(category: Category)
 
     @Update
-    abstract fun update(category: Category)
+    abstract suspend fun update(category: Category)
 
     @Delete
-    abstract fun delete(category: Category)
-
-    @Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
-    abstract fun all(): List<Category>
-
-    @Query("SELECT * FROM Category WHERE IsIncome=1 ORDER BY FullName")
-    abstract fun allIncome(): List<Category>
-
-    @Query("SELECT * FROM Category WHERE IsIncome=0 ORDER BY FullName")
-    abstract fun allExpense(): List<Category>
+    abstract suspend fun delete(category: Category)
 
     @get:Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
     abstract val all: Flow<List<Category>>
@@ -64,29 +55,17 @@ abstract class CategoryDao {
     )
     abstract fun getStructured(): Flow<List<CategoryWithLevel>>
 
-    @Query("SELECT EXISTS(SELECT CategoryID FROM Category)")
-    abstract fun hasItems(): Boolean
-
-    @Query("SELECT * FROM Category WHERE CategoryID=:id")
-    abstract operator fun get(id: Uuid?): Category?
-
     @Query("SELECT * FROM Category WHERE CategoryID=:id")
     abstract fun getFlow(id: Uuid?): Flow<Category?>
 
-    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID IS NULL AND Name LIKE '%' || :name || '%' LIMIT 1")
-    abstract fun find(name: String): Category?
-
-    @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:parentId AND Name LIKE '%' || :name || '%' LIMIT 1")
-    abstract fun find(name: String, parentId: Uuid): Category?
-
-    @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :fullname || '%'")
-    abstract fun findFullname(fullname: String): Category?
+    @Query("SELECT * FROM Category WHERE CategoryID IN (:ids)")
+    abstract fun getList(ids: List<Uuid>): Flow<List<Category>>
 
     @Query("SELECT * FROM Category WHERE ParentCategoryCategoryID=:categoryId ORDER BY Name")
-    abstract fun getSubcategories(categoryId: Uuid): List<Category>
+    abstract suspend fun getSubcategories(categoryId: Uuid): List<Category>
 
     @RawQuery(observedEntities = [Category::class])
-    abstract fun query(query: RoomRawQuery): List<Category>
+    abstract suspend fun query(query: RoomRawQuery): List<Category>
 
     suspend fun getTopFrequentCategories(topLimit: Int): List<Category> {
         val query = "SELECT Category.* FROM " +

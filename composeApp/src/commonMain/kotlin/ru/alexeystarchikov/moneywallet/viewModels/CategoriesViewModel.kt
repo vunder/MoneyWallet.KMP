@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -57,7 +58,7 @@ class CategoriesViewModel(
         description: String,
         income: Boolean,
         parent: CategoryUiModel?
-    ) {
+    ) = viewModelScope.launch(Dispatchers.IO) {
         val category = Category(
             name = name,
             description = description.ifBlank { null },
@@ -69,11 +70,11 @@ class CategoriesViewModel(
         GlobalBus.post(DataChangeNotification("Category", category))
     }
 
-    fun getCategory(id: Uuid) = database.categoryDao[id]
+    suspend fun getCategory(id: Uuid) = database.categoryDao.getFlow(id).first()
 
     fun update(category: Category) = viewModelScope.launch(Dispatchers.IO) {
         database.runInTransaction {
-            val sourceCategory = database.categoryDao[category.id]
+            val sourceCategory = database.categoryDao.getFlow(category.id).first()
             database.categoryDao.update(category)
             if (sourceCategory?.fullName != category.fullName) {
                 updateFullNameOnDelete(category, category)
@@ -83,20 +84,18 @@ class CategoriesViewModel(
     }
 
     fun delete(id: Uuid) = viewModelScope.launch(Dispatchers.IO) {
-        database.runInTransaction {
-            val dbCategory = database.categoryDao[id] ?: return@runInTransaction
-            val parent = if (dbCategory.parentId != null)
-                database.categoryDao[dbCategory.parentId]
-            else
-                null
-            updateFullNameOnDelete(dbCategory, parent)
-            // Удаляем категорию из базы
-            database.categoryDao.delete(dbCategory)
-            GlobalBus.post(DataChangeNotification("Category", dbCategory))
-        }
+        val dbCategory = database.categoryDao.getFlow(id).first() ?: return@launch
+        val parent = if (dbCategory.parentId != null)
+            database.categoryDao.getFlow(dbCategory.parentId).first()
+        else
+            null
+        updateFullNameOnDelete(dbCategory, parent)
+        // Удаляем категорию из базы
+        database.categoryDao.delete(dbCategory)
+        GlobalBus.post(DataChangeNotification("Category", dbCategory))
     }
 
-    private fun updateFullNameOnDelete(category: Category?, parentCategory: Category?) {
+    private suspend fun updateFullNameOnDelete(category: Category?, parentCategory: Category?) {
         for (subCategory in database.categoryDao.getSubcategories(category!!.id)) {
             val prefix =
                 if (parentCategory != null) parentCategory.fullName + ":" else ""

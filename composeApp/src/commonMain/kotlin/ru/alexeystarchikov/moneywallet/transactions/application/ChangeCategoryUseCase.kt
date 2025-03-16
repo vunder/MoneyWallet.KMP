@@ -11,7 +11,7 @@ import kotlin.uuid.Uuid
 class ChangeCategoryUseCase(
     private val database: MoneyWalletDatabase
 ) {
-    operator fun invoke(categoryId: Uuid, transactionIds: List<Uuid>) {
+    suspend operator fun invoke(categoryId: Uuid, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
             database.transactionDao[transactionId]?.let { transaction ->
                 changeCategoryTransaction(transaction, categoryId)
@@ -24,7 +24,7 @@ class ChangeCategoryUseCase(
         }
     }
 
-    private fun changeCategoryTransaction(transaction: Transaction, categoryId: Uuid) {
+    private suspend fun changeCategoryTransaction(transaction: Transaction, categoryId: Uuid) {
         if (transaction.otherTransactionId == null) {
             val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
             if (database.transactionDao.hasSplits(transaction.id)) {

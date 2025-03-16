@@ -11,7 +11,7 @@ import kotlin.uuid.Uuid
 class ChangeProjectUseCase(
     private val database: MoneyWalletDatabase
 ) {
-    operator fun invoke(projectId: Uuid?, transactionIds: List<Uuid>) {
+    suspend operator fun invoke(projectId: Uuid?, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
             database.transactionDao[transactionId]?.let { transaction ->
                 changeProjectTransaction(transaction, projectId)
@@ -24,7 +24,7 @@ class ChangeProjectUseCase(
         }
     }
 
-    private fun changeProjectTransaction(transaction: Transaction, projectId: Uuid?) {
+    private suspend fun changeProjectTransaction(transaction: Transaction, projectId: Uuid?) {
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
         val dao = database.transactionDao
         if (dao.hasSplits(transaction.id)) {

@@ -176,7 +176,7 @@ class DatabaseMaintenanceWorker(
         throw Exception("Integrity check: $checkResult")
     }
 
-    private fun checkCategoriesFullName() {
+    private suspend fun checkCategoriesFullName() {
         val sql = """WITH RECURSIVE
 category_tree(Id, Name, FullName_calculated, FullName, Level) AS (
 SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from Category WHERE ParentCategoryCategoryID is null
@@ -186,7 +186,7 @@ SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from 
 )
 SELECT Id, FullName_calculated AS FullName from category_tree where category_tree.FullName_calculated!=category_tree.FullName"""
         moneyWalletDatabase.categoryDao.query(RoomRawQuery(sql)).forEach { item ->
-            val category = moneyWalletDatabase.categoryDao[item.id]!!
+            val category = moneyWalletDatabase.categoryDao.getFlow(item.id).first()!!
             category.fullName = item.fullName
             moneyWalletDatabase.categoryDao.update(category)
         }

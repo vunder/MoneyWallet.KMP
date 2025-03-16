@@ -11,7 +11,7 @@ import kotlin.uuid.Uuid
 class ConfirmTransactionsUseCase(
     private var database: MoneyWalletDatabase
 ) {
-    operator fun invoke(transactionIds: List<Uuid>) {
+    suspend operator fun invoke(transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
             database.transactionDao[transactionId]?.let { transaction ->
                 confirmTransaction(transaction)
@@ -19,7 +19,7 @@ class ConfirmTransactionsUseCase(
         }
     }
 
-    private fun confirmTransaction(transaction: Transaction) {
+    private suspend fun confirmTransaction(transaction: Transaction) {
         val transactionDao = database.transactionDao
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
         transaction.isConfirmed = true

@@ -91,8 +91,9 @@ class CategorySelectViewModel(
 
     val lastUsedCategoryId = preferenceAccessor.lastUsedCategoryIdFlow.distinctUntilChanged()
         .onEach { Log.d("", "lastUsedCategoryIdFlow=$it") }
-    val lastUsedTransferAccountId = preferenceAccessor.lastUsedTransferAccountIdFlow.distinctUntilChanged()
-        .onEach { Log.d("", "lastUsedTransferAccountIdFlow=$it") }
+    val lastUsedTransferAccountId =
+        preferenceAccessor.lastUsedTransferAccountIdFlow.distinctUntilChanged()
+            .onEach { Log.d("", "lastUsedTransferAccountIdFlow=$it") }
 
     fun setLastUsedTransferAccountId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setLastUsedTransferAccountId(value)
@@ -126,8 +127,9 @@ class CategorySelectViewModel(
         name: String,
         description: String,
         income: Boolean,
-        parent: CategoryUiModel?
-    ): Category {
+        parent: CategoryUiModel?,
+        onSave: (Category) -> Unit
+    ) = viewModelScope.launch(Dispatchers.IO) {
         val category = Category(
             name = name,
             description = description.ifBlank { null },
@@ -137,6 +139,6 @@ class CategorySelectViewModel(
         )
         database.categoryDao.add(category)
         GlobalBus.post(DataChangeNotification("Category", category))
-        return category
+        onSave(category)
     }
 }

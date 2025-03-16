@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -46,7 +47,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountL
 import ru.alexeystarchikov.moneywallet.map.presentation.LocationSelectionDialog
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
-import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
@@ -474,12 +474,13 @@ fun NavGraphBuilder.transactionEditNavigation(
             "", "", null, null,
             categories,
             onConfirm = { name, description, income, parent ->
-                val category = categoriesViewModel.add(name, description, income, parent)
-                entry.savedStateHandle["category"] = category.id
-                navController.popBackStack(
-                    TransactionEditScreen.EditorScreen.routeTemplate,
-                    false
-                )
+                categoriesViewModel.add(name, description, income, parent) { category ->
+                    entry.savedStateHandle["category"] = category.id
+                    navController.popBackStack(
+                        TransactionEditScreen.EditorScreen.routeTemplate,
+                        false
+                    )
+                }
             },
             onDismiss = { navController.navigateUp() }
         )
@@ -751,15 +752,16 @@ fun NavGraphBuilder.transactionEditNavigation(
             onMemoChange = splitEditViewModel::setMemo,
             onDismiss = { navController.navigateUp() },
             onSave = {
-                splitEditViewModel.checkAmount()
-                transactionEditViewModel.editSplit(
-                    splitId = splitId,
-                    categoryId = splitEditViewModel.getCategoryId(),
-                    projectId = splitEditViewModel.getProjectId(),
-                    amount = splitEditViewModel.amount.value,
-                    memo = splitEditViewModel.memo.value
-                )
-                navController.navigateUp()
+                splitEditViewModel.checkAmount {
+                    transactionEditViewModel.editSplit(
+                        splitId = splitId,
+                        categoryId = splitEditViewModel.getCategoryId(),
+                        projectId = splitEditViewModel.getProjectId(),
+                        amount = splitEditViewModel.amount.value,
+                        memo = splitEditViewModel.memo.value
+                    )
+                    navController.navigateUp()
+                }
             }
         )
     }

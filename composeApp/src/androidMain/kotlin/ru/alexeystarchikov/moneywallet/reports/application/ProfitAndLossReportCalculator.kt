@@ -159,7 +159,7 @@ class ProfitAndLossReportCalculator(
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
 
-    override fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
+    override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         val transactionsConditions = StringBuilder()
         applyAccountsFilter(transactionsConditions)
         applyReceiversFilter(transactionsConditions)

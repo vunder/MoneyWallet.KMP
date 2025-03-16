@@ -1,14 +1,16 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
+import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
-import kotlin.test.*
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlin.uuid.Uuid
 
 class CategoriesViewModelUnitTest {
@@ -30,58 +32,58 @@ class CategoriesViewModelUnitTest {
     }
 
     @Test
-    fun `add should add category with name`() {
-        sut.add("name", "", false, null)
+    fun `add should add category with name`() = runTest {
+        sut.add("name", "", false, null).join()
 
-        verify { categoryDaoMock.add(match { it.name == "name" }) }
+        coVerify { categoryDaoMock.add(match { it.name == "name" }) }
     }
 
     @Test
-    fun `add should add category with description`() {
-        sut.add("", "foo boo", false, null)
+    fun `add should add category with description`() = runTest {
+        sut.add("", "foo boo", false, null).join()
 
-        verify { categoryDaoMock.add(match { it.description == "foo boo" }) }
+        coVerify { categoryDaoMock.add(match { it.description == "foo boo" }) }
     }
 
     @Test
-    fun `add should add category with null description when description is blank`() {
-        sut.add("", "  ", false, null)
+    fun `add should add category with null description when description is blank`() = runTest {
+        sut.add("", "  ", false, null).join()
 
-        verify { categoryDaoMock.add(match { it.description == null }) }
+        coVerify { categoryDaoMock.add(match { it.description == null }) }
     }
 
     @Test
-    fun `add should add category with isIncome`() {
+    fun `add should add category with isIncome`() = runTest {
         listOf(true, false).forEach { isIncome ->
-            sut.add("name", "", isIncome, null)
+            sut.add("name", "", isIncome, null).join()
 
-            verify { categoryDaoMock.add(match { it.isIncome == isIncome }) }
+            coVerify { categoryDaoMock.add(match { it.isIncome == isIncome }) }
         }
     }
 
     @Test
-    fun `add should add category with fullName as name when parent is null`() {
-        sut.add("goo", "", false, null)
+    fun `add should add category with fullName as name when parent is null`() = runTest {
+        sut.add("goo", "", false, null).join()
 
-        verify { categoryDaoMock.add(match { it.fullName == "goo" }) }
+        coVerify { categoryDaoMock.add(match { it.fullName == "goo" }) }
     }
 
     @Test
-    fun `add should add category with fullName as name and parent's fullName`() {
+    fun `add should add category with fullName as name and parent's fullName`() = runTest {
         val parent = mockk<CategoryUiModel>(relaxed = true) { every { fullName } returns "parent" }
 
-        sut.add("name", "", false, parent)
+        sut.add("name", "", false, parent).join()
 
-        verify { categoryDaoMock.add(match { it.fullName == "parent:name" }) }
+        coVerify { categoryDaoMock.add(match { it.fullName == "parent:name" }) }
     }
 
     @Test
-    fun `add should add category with parent`() {
+    fun `add should add category with parent`() = runTest {
         val parentId = Uuid.random()
         val parent = mockk<CategoryUiModel>(relaxed = true) { every { id } returns parentId }
 
-        sut.add("", "", false, parent)
+        sut.add("", "", false, parent).join()
 
-        verify { categoryDaoMock.add(match { it.parentId == parentId }) }
+        coVerify { categoryDaoMock.add(match { it.parentId == parentId }) }
     }
 }

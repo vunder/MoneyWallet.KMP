@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -58,7 +59,8 @@ class ShortcutsViewModel(
                     accountName = account.name,
                     accountType = account.type,
                     receiverName = database.receiverDao[item.transaction.receiverId]?.name,
-                    categoryName = database.categoryDao[item.transaction.categoryId]?.name,
+                    categoryName = database.categoryDao.getFlow(item.transaction.categoryId)
+                        .first()?.name,
                     projectName = database.projectDao[item.transaction.projectId]?.name
                 )
             )

@@ -4,9 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -16,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SplitEditViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
@@ -47,7 +51,8 @@ class SplitEditViewModel(
     fun setAmount(value: BigDecimal) = savedStateHandle.set("a", value)
     fun setMemo(value: String) = savedStateHandle.set("m", value)
 
-    val categoryName = _cid.map { database.categoryDao[it]?.fullName }
+    val categoryName = _cid.flatMapLatest { database.categoryDao.getFlow(it) }
+        .map { it?.fullName }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
 
     fun getCategoryId() = _cid.value
@@ -61,7 +66,8 @@ class SplitEditViewModel(
     fun getProjectId() = _pid.value
 
     private val _currency = _curId.map { if (it != null) database.currencyDao.get(it) else null }
-    val currency = _currency.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), Currency.UNKNOWN)
+    val currency =
+        _currency.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), Currency.UNKNOWN)
     val amount = _amount
     val amountText = combine(_amount, _currency.filterNotNull()) { amount, currency ->
         currency.amountToText(amount)
@@ -69,20 +75,21 @@ class SplitEditViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
     val memo = _memo
 
-    fun checkAmount() {
+    fun checkAmount(onDone: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
         if (_cid.value != null && autoCorrectAmount) {
-            val category = database.categoryDao[_cid.value]
+            val category = database.categoryDao.getFlow(_cid.value).first()
             if (category?.isIncome == false)
                 setAmount(_amount.value.abs().negate())
             else if (category?.isIncome == true)
                 setAmount(_amount.value.abs())
         }
+        onDone()
     }
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             combine(
-                _cid.map { database.categoryDao[it] },
+                _cid.flatMapLatest { database.categoryDao.getFlow(it) },
                 _amount
             ) { category, amount ->
                 if (amount.compareTo(BigDecimal.ZERO) == 0)
@@ -92,7 +99,7 @@ class SplitEditViewModel(
             }.collect { isNegative = it }
         }
 
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             transactionPreferenceAccessor.autoCorrectAmountFlow.collect {
                 autoCorrectAmount = it
             }

@@ -11,7 +11,7 @@ import kotlin.uuid.Uuid
 class ChangeReceiverUseCase(
     private var database: MoneyWalletDatabase
 ) {
-    operator fun invoke(receiverId: Uuid?, transactionIds: List<Uuid>) {
+    suspend operator fun invoke(receiverId: Uuid?, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
             database.transactionDao[transactionId]?.let { transaction ->
                 changeReceiverTransaction(transaction, receiverId)
@@ -24,7 +24,7 @@ class ChangeReceiverUseCase(
         }
     }
 
-    private fun changeReceiverTransaction(transaction: Transaction, receiverId: Uuid?) {
+    private suspend fun changeReceiverTransaction(transaction: Transaction, receiverId: Uuid?) {
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
         transaction.receiverId = receiverId
         database.transactionDao.update(transaction)

@@ -169,7 +169,7 @@ class ProjectsReportCalculator(
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
 
-    override fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
+    override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
         val projects = if (configuration.splitProjects()) {
             listOf(chartItem.Id)
         } else {
