@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
@@ -87,10 +87,9 @@ class ShortcutEditViewModel(
                         savedStateHandle["accountId"] = it.id
                 }
             else
-                flowOf(database.accountDao.first()?.let {
+                database.accountDao.firstFlow().onEach {
                     savedStateHandle["accountId"] = it.id
-                    it
-                })
+                }
         }
         .filterNotNull()
         .distinctUntilChangedBy { it.id }
