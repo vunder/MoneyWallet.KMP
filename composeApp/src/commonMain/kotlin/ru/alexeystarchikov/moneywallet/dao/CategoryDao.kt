@@ -88,7 +88,7 @@ abstract class CategoryDao {
     @RawQuery(observedEntities = [Category::class])
     abstract fun query(query: RoomRawQuery): List<Category>
 
-    fun getTopFrequentCategories(topLimit: Int): List<Category> {
+    suspend fun getTopFrequentCategories(topLimit: Int): List<Category> {
         val query = "SELECT Category.* FROM " +
                 "(" +
                 "SELECT category, SUM(count) AS count FROM " +
@@ -112,9 +112,6 @@ abstract class CategoryDao {
             }
         )
     }
-
-    val topFrequentCategories: List<Category>
-        get() = getTopFrequentCategories(5)
 
     @Query("WITH RECURSIVE category_levels(n, Level) AS (SELECT CategoryID, 0 AS Level FROM Category WHERE ParentCategoryCategoryID IS NULL UNION ALL SELECT CategoryID, category_levels.Level+1 FROM Category JOIN category_levels ON Category.ParentCategoryCategoryID=category_levels.n) select Level from category_levels where category_levels.n=:categoryId")
     abstract fun getLevel(categoryId: Uuid): Int

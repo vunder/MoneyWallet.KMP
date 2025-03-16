@@ -1,6 +1,5 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
+package ru.alexeystarchikov.moneywallet.application
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -24,10 +24,9 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(FlowPreview::class, ExperimentalUuidApi::class)
+@OptIn(FlowPreview::class)
 class CategorySelectViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
@@ -37,7 +36,7 @@ class CategorySelectViewModel(
     private val filter = _filterFlow.debounce(300).distinctUntilChanged()
 
     val topFrequentCategories = filter
-        .map { if (it.isEmpty()) database.categoryDao.topFrequentCategories else emptyList() }
+        .map { if (it.isEmpty()) database.categoryDao.getTopFrequentCategories(5) else emptyList() }
         .map { list ->
             list.map {
                 if (it.isIncome)
@@ -87,7 +86,6 @@ class CategorySelectViewModel(
     fun setFilter(value: String) = _filterFlow.update { value }
 
     fun setLastUsedCategoryId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
-//        preferenceAccessor.setLastUsedTransferAccountId(null)
         preferenceAccessor.setLastUsedCategoryId(value)
     }
 
@@ -97,7 +95,6 @@ class CategorySelectViewModel(
         .onEach { Log.d("", "lastUsedTransferAccountIdFlow=$it") }
 
     fun setLastUsedTransferAccountId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
-//        preferenceAccessor.setLastUsedCategoryId(null)
         preferenceAccessor.setLastUsedTransferAccountId(value)
     }
 
