@@ -1,5 +1,6 @@
-package ru.alexeystarchikov.moneywallet.accounts
+package ru.alexeystarchikov.moneywallet.accounts.application
 
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -8,14 +9,10 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDateTime
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.CsvSource
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.HistoryScheduledTransactionDao
@@ -32,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import java.math.BigDecimal
+import kotlin.test.*
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -45,11 +43,9 @@ class AccountProjectionViewModelUnitTest {
 
     private lateinit var sut: AccountProjectionViewModel
 
-    private val testDispatcher = UnconfinedTestDispatcher()
-
-    @BeforeEach
+    @BeforeTest
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
+        Dispatchers.setMain(UnconfinedTestDispatcher())
 
         transactionPreferenceAccessor = mockk {
             every { preserveDecimalsFlow } returns flowOf(false)
@@ -87,39 +83,42 @@ class AccountProjectionViewModelUnitTest {
         sut = AccountProjectionViewModel(databaseMock, transactionPreferenceAccessor, memoProcessor)
     }
 
-    @ParameterizedTest
-    @CsvSource(
-        "1, 2",
-        "2, 3",
-        "11, 12",
-        "12, 24",
-        "13, 36",
-        "16, 72",
-        "20, 120"
-    )
-    fun `projection should have projection count`(factor: Float, count: Int) = runTest {
-        every { scheduleDaoMock.getProjectionFlow(any<Uuid>()) } returns flowOf(
-            listOf(
-                ScheduleDetails(
-                    transaction = ScheduledTransaction(
-                        type = ScheduleType.EveryDay,
-                        nextPayDate = currentLocalDateTime()
-                    ),
-                    currencyID = Uuid.new(),
-                    currency = Currency.UNKNOWN,
-                    tags = emptyList()
-                )
-            )
-        )
-        sut.setAccountId(Uuid.new())
-        sut.setFactor(factor)
-
-        val result = sut.projection.drop(1).first()
-
-        Assertions.assertEquals(count, result.size)
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
-    companion object {
-        val FactorAndMonths = listOf(16f to 72)
+    @Test
+    fun `projection should have projection count`() = runTest {
+        listOf(
+            Pair(1f, 2),
+            Pair(2f, 3),
+            Pair(11f, 12),
+            Pair(12f, 24),
+            Pair(13f, 36),
+            Pair(16f, 72),
+            Pair(20f, 120)
+        ).forEach { (factor, count) ->
+            clearMocks(scheduleDaoMock)
+            every { scheduleDaoMock.getProjectionFlow(any<Uuid>()) } returns flowOf(
+                listOf(
+                    ScheduleDetails(
+                        transaction = ScheduledTransaction(
+                            type = ScheduleType.EveryDay,
+                            nextPayDate = currentLocalDateTime()
+                        ),
+                        currencyID = Uuid.new(),
+                        currency = Currency.UNKNOWN,
+                        tags = emptyList()
+                    )
+                )
+            )
+            sut.setAccountId(Uuid.new())
+            sut.setFactor(factor)
+
+            val result = sut.projection.drop(1).first()
+
+            assertEquals(count, result.size)
+        }
     }
 }

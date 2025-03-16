@@ -10,10 +10,3 @@ fun Calendar.resetTime(): Calendar {
     this[Calendar.MILLISECOND] = this.getActualMinimum(Calendar.MILLISECOND)
     return this
 }
-
-fun Date.getDateYear(): Int {
-    Calendar.getInstance(Locale.getDefault()).apply {
-        time = this@getDateYear
-        return this[Calendar.YEAR]
-    }
-}

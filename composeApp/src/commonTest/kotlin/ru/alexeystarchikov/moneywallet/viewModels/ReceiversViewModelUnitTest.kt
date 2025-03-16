@@ -11,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -18,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 
@@ -28,11 +30,9 @@ class ReceiversViewModelUnitTest {
     private lateinit var locationObserver: LocationObserver
     private lateinit var sut: ReceiversViewModel
 
-    private val testDispatcher = UnconfinedTestDispatcher()
-
     @BeforeTest
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
+        Dispatchers.setMain(UnconfinedTestDispatcher())
 
         daoMock = mockk<ReceiverDao> {
             every { all } returns flowOf(emptyList())
@@ -55,6 +55,11 @@ class ReceiversViewModelUnitTest {
             preferenceAccessorMock,
             locationObserver
         )
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test

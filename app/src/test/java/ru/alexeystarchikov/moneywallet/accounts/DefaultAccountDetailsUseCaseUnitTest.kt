@@ -42,7 +42,6 @@ class DefaultAccountDetailsUseCaseUnitTest {
 
     @BeforeEach
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
 
         currencyDaoMock = mockk<CurrencyDao>()
         every { currencyDaoMock.observeAll() } returns flowOf(listOf(mainCurrency, currency))

@@ -33,11 +33,6 @@ class SynchronizationPreferencesViewModelUnitTest {
     private val testDispatcher = UnconfinedTestDispatcher()
 
     @BeforeEach
-    fun oneTimeSetup() {
-        Dispatchers.setMain(testDispatcher)
-    }
-
-    @BeforeEach
     fun setup() {
         appPrefsAccessor = mockk<ApplicationPreferenceAccessor>()
         syncPrefsAccessor = mockk<SynchronizationPreferenceAccessor>()

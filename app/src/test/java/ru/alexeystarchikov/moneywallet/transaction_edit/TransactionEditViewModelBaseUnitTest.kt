@@ -76,8 +76,6 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
     @BeforeEach
     open fun setup() {
-        Dispatchers.setMain(testDispatcher)
-
         savedStateHandle = SavedStateHandle()
 
         transactionAutoFillFlow = MutableStateFlow(false)

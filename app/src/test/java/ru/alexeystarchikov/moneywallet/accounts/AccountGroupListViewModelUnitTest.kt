@@ -46,7 +46,6 @@ class AccountGroupListViewModelUnitTest {
 
     @BeforeEach
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
 
         accountDaoMock = mockk<AccountDao> {
             every { groupsWithDetails() } returns _groupsWithDetails

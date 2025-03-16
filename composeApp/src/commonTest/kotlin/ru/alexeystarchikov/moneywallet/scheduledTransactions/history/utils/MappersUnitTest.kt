@@ -1,0 +1,111 @@
+package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils
+
+import io.mockk.clearMocks
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
+import java.text.DateFormat
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+
+class MappersUnitTest {
+    private val dateTimeFormatter = DateFormat.getDateTimeInstance()
+    private val dateFormatter = DateFormat.getDateInstance()
+    private lateinit var memoProcessorMock: MemoProcessor
+
+    @BeforeTest
+    fun setup() {
+        memoProcessorMock = mockk(relaxed = true)
+    }
+
+    @Test
+    fun `toUiModel should process memo with processingDate on Execute and EditAndExecute`() {
+        listOf(
+            ScheduleEditHistory.Execute,
+            ScheduleEditHistory.EditAndExecute
+        ).forEach { editMode ->
+            clearMocks(memoProcessorMock)
+            val details = ScheduleHistoryDetails(
+                HistoryScheduledTransaction(
+                    editMode = editMode,
+                    processingDate = LocalDate(2025, 1, 1).atTime(0, 0),
+                    nextPayDate = LocalDate(2025, 10, 10).atTime(1, 1)
+                ),
+                Account.UNKNOWN,
+                null,
+                null,
+                null,
+                emptyGuid(),
+                Currency.UNKNOWN,
+                false,
+                emptyList(),
+                null,
+                null,
+                emptyList()
+            )
+
+            details.toUiModel(dateFormatter, dateTimeFormatter, memoProcessorMock)
+
+            verify(exactly = 1) {
+                memoProcessorMock.processTemplates(
+                    any<String>(),
+                    details.schedule.processingDate!!
+                )
+            }
+            verify(exactly = 0) {
+                memoProcessorMock.processTemplates(
+                    any<String>(),
+                    details.schedule.nextPayDate
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `toUiModel should process memo with nextPayDate on everything except Execute and EditAndExecute`() {
+        (ScheduleEditHistory.entries - ScheduleEditHistory.Execute - ScheduleEditHistory.EditAndExecute).forEach { editMode ->
+            clearMocks(memoProcessorMock)
+            val details = ScheduleHistoryDetails(
+                HistoryScheduledTransaction(
+                    editMode = editMode,
+                    processingDate = LocalDate(2025, 1, 1).atTime(0, 0),
+                    nextPayDate = LocalDate(2025, 10, 10).atTime(1, 1)
+                ),
+                Account.UNKNOWN,
+                null,
+                null,
+                null,
+                emptyGuid(),
+                Currency.UNKNOWN,
+                false,
+                emptyList(),
+                null,
+                null,
+                emptyList()
+            )
+
+            details.toUiModel(dateFormatter, dateTimeFormatter, memoProcessorMock)
+
+            verify(exactly = 1) {
+                memoProcessorMock.processTemplates(
+                    any<String>(),
+                    details.schedule.nextPayDate
+                )
+            }
+            verify(exactly = 0) {
+                memoProcessorMock.processTemplates(
+                    any<String>(),
+                    details.schedule.processingDate!!
+                )
+            }
+        }
+    }
+}

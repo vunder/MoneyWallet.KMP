@@ -44,7 +44,6 @@ class CreditCardDetailsUseCaseUnitTest {
 
     @BeforeEach
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
 
         daoMock = mockk<AccountDao>()
         coEvery { daoMock.getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal.ZERO)

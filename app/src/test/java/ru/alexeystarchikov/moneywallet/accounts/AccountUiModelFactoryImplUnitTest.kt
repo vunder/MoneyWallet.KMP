@@ -45,7 +45,6 @@ class AccountUiModelFactoryImplUnitTest {
 
     @BeforeEach
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
 
         accountDao = mockk<AccountDao> {
             every { hasProjection(any<Uuid>()) } returns flowOf(false)

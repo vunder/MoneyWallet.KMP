@@ -57,7 +57,6 @@ class AccountListViewModelUnitTest {
 
     @BeforeEach
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
 
         _all = MutableSharedFlow(replay = 1)
         accountDaoMock = mockk<AccountDao> {

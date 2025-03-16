@@ -69,4 +69,49 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
         assertEquals(18, result.second)
         assertEquals(19, result.third)
     }
+
+    @Test
+    fun `should return nulls when no schedule`() = runTest {
+        coEvery { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns null
+
+        val result = sut(Uuid.random())
+
+        assertNull(result.first)
+    }
+
+    @Test
+    fun `should return nulls when no schedule for account`() = runTest {
+        coEvery { scheduleDaoMock.getAccountInterestSchedule(Uuid.random()) } returns ScheduledTransaction(
+            isExecuteAutomatically = true
+        )
+
+        val result = sut(Uuid.random())
+
+        assertNull(result.first)
+    }
+
+    @Test
+    fun `should return nulls when schedule not executed`() = runTest {
+        coEvery { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction(
+            isExecuteAutomatically = false
+        )
+
+        val result = sut(Uuid.random())
+
+        assertNull(result.first)
+    }
+
+    @Test
+    fun `should return date items`() = runTest {
+        coEvery { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction(
+            date = LocalDateTime(2024, 1, 17, 9, 24),
+            isExecuteAutomatically = true
+        )
+
+        val result = sut(Uuid.random())
+
+        assertEquals(17, result.first)
+        assertEquals(9, result.second)
+        assertEquals(24, result.third)
+    }
 }

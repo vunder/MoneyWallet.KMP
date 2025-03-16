@@ -40,7 +40,6 @@ class DebitCardDetailsUseCaseUnitTest {
 
     @BeforeEach
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
 
         daoMock = mockk<AccountDao>()
         every { daoMock.getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal.ZERO)

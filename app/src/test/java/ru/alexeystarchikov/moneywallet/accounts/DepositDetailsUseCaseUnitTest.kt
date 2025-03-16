@@ -42,7 +42,6 @@ class DepositDetailsUseCaseUnitTest {
 
     @BeforeEach
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
 
         daoMock = mockk<AccountDao>()
         coEvery { daoMock.getBalance(any<Uuid>()) } returns BigDecimal.ZERO

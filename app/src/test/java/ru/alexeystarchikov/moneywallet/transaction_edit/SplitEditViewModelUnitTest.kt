@@ -35,8 +35,6 @@ class SplitEditViewModelUnitTest {
 
     @BeforeEach
     fun setup() {
-        Dispatchers.setMain(testDispatcher)
-
         savedStateHandle = SavedStateHandle()
 
         categoryDaoMock = mockk<CategoryDao> {
