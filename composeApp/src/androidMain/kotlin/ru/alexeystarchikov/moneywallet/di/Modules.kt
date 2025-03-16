@@ -54,13 +54,14 @@ import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
-import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
@@ -105,7 +106,7 @@ import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImp
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
@@ -120,8 +121,6 @@ import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.services.TimeService
-import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
-import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
@@ -177,7 +176,18 @@ val internalInfrastructureModule = module {
 }
 
 val mobileServicesModule = module {
-    single { LocationObserverImpl(get(), true) }.bind<LocationObserver>()
+    single {
+        LocationObserverImpl(
+            get(),
+            true
+        )
+    }.bind<ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver>()
+    single {
+        LocationObserverImpl(
+            get(),
+            true
+        )
+    }.bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
     singleOf(::ApplicationUpdateChecker).bind<AppUpdateCheck>()
 }
 

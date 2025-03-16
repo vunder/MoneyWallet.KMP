@@ -9,19 +9,21 @@ import androidx.core.app.ActivityCompat
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onSubscription
+import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import java.util.concurrent.atomic.AtomicBoolean
 
 abstract class LocationObserver(
     protected val context: Context,
-    var checkLastKnowLocation: Boolean
-) {
+    override var checkLastKnowLocation: Boolean
+) : ru.alexeystarchikov.moneywallet.domain.LocationObserver {
     private var location: Location? = null
     private var temporaryValue = false
     private val tracking = AtomicBoolean(false)
-    private val _locationFlow = MutableSharedFlow<Location?>(1)
+    private val _locationFlow =
+        MutableSharedFlow<ru.alexeystarchikov.moneywallet.domain.Location?>(1)
     private var _subscribers = 0
 
-    val locations = _locationFlow
+    override val locations = _locationFlow
 //        .asSharedFlow()
         .onSubscription {
             if (_subscribers == 0) {
@@ -49,7 +51,21 @@ abstract class LocationObserver(
                         if ((sourceType shl 4) == 1) LocationManager.GPS_PROVIDER else LocationManager.NETWORK_PROVIDER
             }
             this.location = newLocation
-            _locationFlow.tryEmit(this.location!!)
+            _locationFlow.tryEmit(
+                ru.alexeystarchikov.moneywallet.domain.Location(
+                    latitude = this.location!!.latitude,
+                    longitude = this.location!!.longitude,
+                    altitude = if (this.location!!.hasAltitude()) this.location!!.altitude else null,
+                    accuracy = this.location!!.accuracy.toDouble(),
+                    verticalAccuracyMeters = if (this.location!!.hasVerticalAccuracy()) this.location!!.verticalAccuracyMeters.toDouble() else null,
+                    source = when (this.location!!.provider) {
+                        LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite.toString()
+                        LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular.toString()
+                        "fused" -> LocationSourceEnum.Unknown.toString()
+                        else -> LocationSourceEnum.Unknown.toString()
+                    }
+                )
+            )
         }
     }
 

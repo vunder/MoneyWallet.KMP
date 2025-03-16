@@ -46,6 +46,15 @@ sealed interface LocationData : Parcelable {
             }
         )
 
+        fun from(location: ru.alexeystarchikov.moneywallet.domain.Location) = Value(
+            lat = location.latitude,
+            lon = location.longitude,
+            alt = location.altitude,
+            acc = location.accuracy,
+            altAcc = location.verticalAccuracyMeters,
+            source = location.source
+        )
+
         fun from(location: TransactionLocation) = Value(
             lat = location.latitude,
             lon = location.longitude,
