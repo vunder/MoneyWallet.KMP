@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -290,9 +291,10 @@ class BudgetEditViewModel(
         val budget = if (_budgetIdFlow.value.isEmpty())
             Budget()
         else
-            database.budgetDao[_budgetIdFlow.value]!!
+            database.budgetDao.getLive(_budgetIdFlow.value).first()!!
 
         budget.name = savedStateHandle["name"]!!
+        needsUpdate = budget.type != savedStateHandle["type"]!!
         budget.type = savedStateHandle["type"]!!
         budget.limit = savedStateHandle["limit"]!!
         budget.startDate = savedStateHandle["date-start"]
@@ -330,7 +332,6 @@ class BudgetEditViewModel(
 
             needsUpdate = true
         } else {
-            needsUpdate = database.budgetDao[budget.id]!!.type !== budget.type
             database.budgetDao.update(budget)
 
             //Checking categoriesTree to remove
@@ -446,7 +447,7 @@ class BudgetEditViewModel(
         onSave()
     }
 
-    private fun processTags(budgetId: Uuid) {
+    private suspend fun processTags(budgetId: Uuid) {
         val tagsToSave: Set<String> = HashSet(_tags.value)
         val currentTags = database.budgetDao.getTags(budgetId)
         //Removing tags

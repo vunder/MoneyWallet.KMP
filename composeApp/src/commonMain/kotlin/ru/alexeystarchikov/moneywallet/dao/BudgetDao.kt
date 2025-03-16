@@ -4,8 +4,6 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
-import androidx.room.RawQuery
-import androidx.room.RoomRawQuery
 import androidx.room.TypeConverters
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
@@ -25,76 +23,70 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class BudgetDao {
-    fun add(budget: Budget) {
+    suspend fun add(budget: Budget) {
         budget.id = Uuid.new()
         addBudget(budget)
     }
 
-    fun add(budgetCategory: BudgetCategory) {
+    suspend fun add(budgetCategory: BudgetCategory) {
         budgetCategory.id = Uuid.new()
         addBudgetCategory(budgetCategory)
     }
 
-    fun add(budgetAccount: BudgetAccount) {
+    suspend fun add(budgetAccount: BudgetAccount) {
         budgetAccount.id = Uuid.new()
         addBudgetAccount(budgetAccount)
     }
 
-    fun add(budgetProject: BudgetProject) {
+    suspend fun add(budgetProject: BudgetProject) {
         budgetProject.id = Uuid.new()
         addBudgetProject(budgetProject)
     }
 
-    fun add(budgetReceiver: BudgetReceiver) {
+    suspend fun add(budgetReceiver: BudgetReceiver) {
         budgetReceiver.id = Uuid.new()
         addBudgetReceiver(budgetReceiver)
     }
 
-    fun addTag(budgetId: Uuid, tag: String) =
+    suspend fun addTag(budgetId: Uuid, tag: String) =
         addTagInternal(Uuid.new(), budgetId, tag)
 
     @Query("DELETE FROM BudgetTag WHERE ParentBudgetId=:budgetId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
     @TypeConverters(UUIDTypeConverter::class)
-    abstract fun removeTag(budgetId: Uuid, tag: String)
+    abstract suspend fun removeTag(budgetId: Uuid, tag: String)
 
     @Query("INSERT INTO BudgetTag (Id, ParentBudgetId, TagId) VALUES(:id, :budgetId, (SELECT Id FROM Tags WHERE Name=:tag))")
-    protected abstract fun addTagInternal(id: Uuid, budgetId: Uuid, tag: String)
+    protected abstract suspend fun addTagInternal(id: Uuid, budgetId: Uuid, tag: String)
 
     @Insert
-    protected abstract fun addBudget(budget: Budget)
+    protected abstract suspend fun addBudget(budget: Budget)
 
     @Insert
-    protected abstract fun addBudgetCategory(budgetCategory: BudgetCategory)
+    protected abstract suspend fun addBudgetCategory(budgetCategory: BudgetCategory)
 
     @Insert
-    protected abstract fun addBudgetAccount(budgetAccount: BudgetAccount)
+    protected abstract suspend fun addBudgetAccount(budgetAccount: BudgetAccount)
 
     @Insert
-    protected abstract fun addBudgetProject(budgetProject: BudgetProject)
+    protected abstract suspend fun addBudgetProject(budgetProject: BudgetProject)
 
     @Insert
-    protected abstract fun addBudgetReceiver(budgetReceiver: BudgetReceiver)
+    protected abstract suspend fun addBudgetReceiver(budgetReceiver: BudgetReceiver)
 
     @Insert
-    protected abstract fun addBudgetTag(budgetTag: BudgetTag)
+    protected abstract suspend fun addBudgetTag(budgetTag: BudgetTag)
 
     @Update
     abstract suspend fun update(budget: Budget)
 
     @Delete
-    abstract fun remove(budget: Budget)
+    abstract suspend fun remove(budget: Budget)
 
     @Query("UPDATE Budget SET Balance=null, BalanceLastUpdate = null")
     abstract suspend fun resetBudgetsBalance()
 
     @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
-    abstract operator fun get(budgetId: Uuid): Budget?
-
-    @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
     abstract fun getLive(budgetId: Uuid): Flow<Budget?>
-
-    @get:Query("SELECT * FROM Budget")
-    abstract val all: List<Budget>
 
     @get:Query("SELECT * FROM Budget")
     abstract val allObservable: Flow<List<Budget>>
@@ -118,26 +110,23 @@ abstract class BudgetDao {
     abstract suspend fun hasNullReceiver(budgetId: Uuid): Boolean
 
     @Query("SELECT Tags.Name FROM BudgetTag INNER JOIN Tags ON Tags.Id=BudgetTag.TagId WHERE BudgetTag.ParentBudgetId=:budgetId")
-    abstract fun getTags(budgetId: Uuid): List<String>
+    abstract suspend fun getTags(budgetId: Uuid): List<String>
 
     @Query("DELETE FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId AND CategoryCategoryID=:categoryId")
-    abstract fun removeCategory(budgetId: Uuid, categoryId: Uuid)
+    abstract suspend fun removeCategory(budgetId: Uuid, categoryId: Uuid)
 
     @Query("DELETE FROM BudgetAccount WHERE ParentBudgetBudgetID=:budgetId AND AccountAccountID=:accountId")
-    abstract fun removeAccount(budgetId: Uuid, accountId: Uuid)
+    abstract suspend fun removeAccount(budgetId: Uuid, accountId: Uuid)
 
     @Query("DELETE FROM BudgetProject WHERE ParentBudgetBudgetID=:budgetId AND ProjectProjectID=:projectId")
-    abstract fun removeProject(budgetId: Uuid, projectId: Uuid?)
+    abstract suspend fun removeProject(budgetId: Uuid, projectId: Uuid?)
 
     @Query("DELETE FROM BudgetProject WHERE ParentBudgetBudgetID=:budgetId AND ProjectProjectID IS NULL")
-    abstract fun removeEmptyProject(budgetId: Uuid)
+    abstract suspend fun removeEmptyProject(budgetId: Uuid)
 
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID=:receiverId")
-    abstract fun removeReceiver(budgetId: Uuid, receiverId: Uuid?)
+    abstract suspend fun removeReceiver(budgetId: Uuid, receiverId: Uuid?)
 
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID IS NULL")
-    abstract fun removeEmptyReceiver(budgetId: Uuid)
-
-    @RawQuery
-    internal abstract fun exec(query: RoomRawQuery): Int
+    abstract suspend fun removeEmptyReceiver(budgetId: Uuid)
 }

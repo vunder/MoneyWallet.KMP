@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -117,8 +118,9 @@ class BudgetsViewModel(
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    fun delete(budgetId: Uuid) {
-        database.budgetDao[budgetId]?.let { budget ->
+    fun delete(budgetId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
+        database.runInTransaction {
+            val budget = database.budgetDao.getLive(budgetId).first() ?: return@runInTransaction
             database.budgetDao.remove(budget)
             GlobalBus.post(DataChangeNotification("Budget", budget))
         }

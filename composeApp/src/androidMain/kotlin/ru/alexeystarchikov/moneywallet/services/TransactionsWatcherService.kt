@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.services
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.EventsReceiver
@@ -178,7 +179,7 @@ class TransactionsWatcherService(
         ) {
             return
         }
-        val budgets = database.budgetDao.all
+        val budgets = database.budgetDao.allObservable.first()
         for (budget in budgets) {
             val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
             if (notification.Transaction!!.Date!! >= budgetTypeHelper.dateStart &&
