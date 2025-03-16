@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.services.notifications
 
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SplitNotificationModel
@@ -34,7 +35,7 @@ object ModelFactory {
             model.Receiver = db.receiverDao[transaction.receiverId!!]
         }
         model.Date = transaction.date
-        model.Account = db.accountDao[transaction.accountId] ?: db.accountDao.first()
+        model.Account = db.accountDao[transaction.accountId] ?: Account.UNKNOWN
         model.Amount = transaction.amount
         if (transaction.categoryId != null) {
             model.Category = db.categoryDao[transaction.categoryId!!]

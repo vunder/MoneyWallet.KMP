@@ -113,13 +113,13 @@ abstract class AccountDao {
     abstract suspend fun isConsidered(accountId: Uuid): Boolean
 
     @Query("SELECT * FROM Account LIMIT 1")
-    abstract fun first(): Account?
+    abstract suspend fun first(): Account?
 
     @Query("SELECT * FROM Account LIMIT 1")
     abstract fun firstFlow(): Flow<Account>
 
     @Query("SELECT AccountID FROM Account WHERE IsOpen=1 ORDER BY Name LIMIT 1")
-    abstract fun firstOpenId(): Uuid?
+    abstract suspend fun firstOpenId(): Uuid?
 
     @get:Query("SELECT * FROM AccountsGroup")
     abstract val groups: Flow<List<AccountsGroup>>
