@@ -76,9 +76,6 @@ class BudgetEditViewModel(
     val limit = savedStateHandle.getStateFlow("limit", BigDecimal.ZERO)
 
     fun setLimit(value: BigDecimal) = savedStateHandle.set("limit", value)
-    val currencyDigits = database.currencyRepo.mainCurrency
-        .map { it.digits }
-        .stateIn(viewModelScope, SharingStarted.Lazily, 2)
     val limitText = combine(
         database.currencyRepo.mainCurrency.flatMapLatest { currency ->
             preferenceAccessor.preserveDecimalsFlow.map {
@@ -179,10 +176,17 @@ class BudgetEditViewModel(
 
     val sourceProjects = database.projectDao.getStructured().map { it.toImmutableList() }
     fun getNullProject() = savedStateHandle.get<Boolean>("null_project") ?: true
-    fun getSelectedProjects(): List<Uuid> {
+
+    private suspend fun getSelectedProjects(): List<Uuid> {
         val list = savedStateHandle.get<List<Uuid>?>("projects")
         return list ?: database.projectDao.all().map { it.id }
     }
+
+    val selectedProjects =
+        savedStateHandle.getStateFlow<List<Uuid>?>("projects", null)
+            .map {
+                it ?: database.projectDao.all().map { x -> x.id }
+            }
 
     fun setSelectedProjects(canHasNull: Boolean, list: List<Uuid>?) {
         savedStateHandle["null_project"] = canHasNull
@@ -355,8 +359,9 @@ class BudgetEditViewModel(
             if (database.budgetDao.hasNullProject(budget.id)) {
                 currentBudgetProjects.add(null)
             }
+            val selectedProjects = getSelectedProjects()
             for (project in currentBudgetProjects.filterNotNull()) {
-                if (!getSelectedProjects().contains(project.id)) {
+                if (!selectedProjects.contains(project.id)) {
                     database.budgetDao.removeProject(budget.id, project.id)
                     needsUpdate = true
                 }
@@ -366,9 +371,9 @@ class BudgetEditViewModel(
                 needsUpdate = true
             }
             //Checking projects to add
-            for (project in getSelectedProjects()) {
-                if (currentBudgetProjects.find { it?.id == project } == null) {
-                    val budgetProject = BudgetProject(projectId = project, budgetId = budget.id)
+            for (projectId in selectedProjects) {
+                if (currentBudgetProjects.find { it?.id == projectId } == null) {
+                    val budgetProject = BudgetProject(projectId = projectId, budgetId = budget.id)
                     database.budgetDao.add(budgetProject)
                     needsUpdate = true
                 }

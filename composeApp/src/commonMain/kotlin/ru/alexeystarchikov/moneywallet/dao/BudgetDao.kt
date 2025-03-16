@@ -79,14 +79,13 @@ abstract class BudgetDao {
     protected abstract fun addBudgetTag(budgetTag: BudgetTag)
 
     @Update
-    abstract fun update(budget: Budget)
+    abstract suspend fun update(budget: Budget)
 
     @Delete
     abstract fun remove(budget: Budget)
 
-    fun resetBudgetsBalance() {
-        exec(RoomRawQuery("UPDATE Budget SET Balance=null, BalanceLastUpdate = null"))
-    }
+    @Query("UPDATE Budget SET Balance=null, BalanceLastUpdate = null")
+    abstract suspend fun resetBudgetsBalance()
 
     @Query("SELECT * FROM Budget WHERE BudgetID=:budgetId")
     abstract operator fun get(budgetId: Uuid): Budget?

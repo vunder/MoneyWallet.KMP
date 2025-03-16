@@ -211,7 +211,7 @@ fun NavGraphBuilder.budgetsNavigation(
             koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val projects by budgetEditViewModel.sourceProjects.collectAsState(initial = emptyList())
         val nullProject = remember { budgetEditViewModel.getNullProject() }
-        val selectedProjects = remember { budgetEditViewModel.getSelectedProjects() }
+        val selectedProjects by budgetEditViewModel.selectedProjects.collectAsState(emptyList())
 
         ProjectsSelectDialog(
             title = stringResource(id = R.string.budget_projects),

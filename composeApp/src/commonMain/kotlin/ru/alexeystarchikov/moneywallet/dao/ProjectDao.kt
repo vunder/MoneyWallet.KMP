@@ -39,7 +39,7 @@ abstract class ProjectDao {
     abstract fun hasItems(): Boolean
 
     @Query("SELECT * FROM Project ORDER BY FullName")
-    abstract fun all(): List<Project>
+    abstract suspend fun all(): List<Project>
 
     @Query(
         "WITH RECURSIVE\n" +
