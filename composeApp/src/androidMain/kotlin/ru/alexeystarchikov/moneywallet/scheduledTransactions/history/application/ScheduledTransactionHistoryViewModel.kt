@@ -19,10 +19,9 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils.toUiModel
 import java.text.DateFormat
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class ScheduledTransactionHistoryViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,

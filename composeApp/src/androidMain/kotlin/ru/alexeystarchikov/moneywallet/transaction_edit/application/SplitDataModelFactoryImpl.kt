@@ -14,10 +14,8 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFac
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class SplitDataModelFactoryImpl(
     private val database: MoneyWalletDatabase,
     private val categoryUiModelFactory: CategoryUiModelFactory

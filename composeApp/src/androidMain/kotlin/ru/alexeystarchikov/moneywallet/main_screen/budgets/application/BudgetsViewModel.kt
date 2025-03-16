@@ -28,10 +28,8 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.text.SimpleDateFormat
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class BudgetsViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor

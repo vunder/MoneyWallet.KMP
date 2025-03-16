@@ -26,9 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReceiversCatalogContent(
     modifier: Modifier = Modifier,

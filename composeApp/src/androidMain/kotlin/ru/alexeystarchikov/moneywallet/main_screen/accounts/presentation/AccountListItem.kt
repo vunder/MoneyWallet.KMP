@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class, ExperimentalUuidApi::class)
-
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -27,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalFoundationApi::class)

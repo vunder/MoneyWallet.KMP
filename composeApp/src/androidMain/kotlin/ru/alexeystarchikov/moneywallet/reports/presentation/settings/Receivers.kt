@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package ru.alexeystarchikov.moneywallet.reports.presentation.settings
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -42,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @Composable

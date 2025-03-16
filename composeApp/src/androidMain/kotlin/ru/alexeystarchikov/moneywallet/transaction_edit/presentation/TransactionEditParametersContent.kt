@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.presentation.UseLocationComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CategoryData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
-import kotlin.uuid.ExperimentalUuidApi
 
 @Composable
 fun TransactionEditParametersContent(
@@ -200,7 +199,6 @@ fun TransactionEditParametersContent(
 }
 
 
-@OptIn(ExperimentalUuidApi::class)
 @PreviewLightDark
 @Composable
 private fun PreviewTransactionEditParametersContent() {

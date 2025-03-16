@@ -31,12 +31,9 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class,
-    ExperimentalUuidApi::class
-)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun ReportViewTabletScreen(
     reportsViewModel: ReportsViewModel,

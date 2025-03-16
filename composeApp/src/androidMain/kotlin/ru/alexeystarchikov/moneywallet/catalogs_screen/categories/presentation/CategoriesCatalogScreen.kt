@@ -13,9 +13,7 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditCategoryDialog
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun CategoriesCatalogScreen(viewModel: CategoriesViewModel) {
     val categories by viewModel.categories.collectAsState()

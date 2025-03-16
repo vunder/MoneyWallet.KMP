@@ -20,9 +20,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class AccountBalanceReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,

@@ -28,10 +28,9 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class ShortcutEditViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,

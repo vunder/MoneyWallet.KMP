@@ -44,7 +44,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteA
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
@@ -70,9 +70,8 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.accountDetailsNavigation(
     navController: NavHostController
 ) {

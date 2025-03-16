@@ -5,10 +5,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.LocalDateTimeSerializer
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Serializable
 @Immutable
 class LicenseStatusResponse(

@@ -23,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 class TransactionsWidgetUpdateWorker(
@@ -102,7 +101,6 @@ class TransactionsWidgetUpdateWorker(
         }
     }
 
-    @OptIn(ExperimentalUuidApi::class)
     companion object {
         private const val JOB_UNIQUE_NAME = "transactions_widget_update_task"
 

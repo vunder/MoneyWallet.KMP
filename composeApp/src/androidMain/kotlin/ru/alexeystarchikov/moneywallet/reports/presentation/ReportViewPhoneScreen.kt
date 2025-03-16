@@ -16,10 +16,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportViewPhoneScreen(
     reportViewModel: ReportDetailsViewModel,

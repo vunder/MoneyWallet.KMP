@@ -12,9 +12,7 @@ import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditReceiverDialog
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
     val receivers by viewModel.receivers.collectAsState()

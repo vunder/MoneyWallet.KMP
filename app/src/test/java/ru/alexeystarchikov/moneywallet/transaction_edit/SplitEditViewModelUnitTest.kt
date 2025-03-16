@@ -21,10 +21,9 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class SplitEditViewModelUnitTest {
     private lateinit var savedStateHandle: SavedStateHandle
     private lateinit var categoryDaoMock: CategoryDao

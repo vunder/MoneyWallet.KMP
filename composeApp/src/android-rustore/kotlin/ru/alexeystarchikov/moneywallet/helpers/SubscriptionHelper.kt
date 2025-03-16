@@ -23,10 +23,8 @@ import java.io.Closeable
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class SubscriptionHelper(
     private val purchaseService: PurchaseService,
     private val licenseService: LicenseService,

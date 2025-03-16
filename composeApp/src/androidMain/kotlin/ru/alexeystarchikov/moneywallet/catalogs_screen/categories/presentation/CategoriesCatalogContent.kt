@@ -25,9 +25,8 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CategoriesCatalogContent(
     modifier: Modifier = Modifier,

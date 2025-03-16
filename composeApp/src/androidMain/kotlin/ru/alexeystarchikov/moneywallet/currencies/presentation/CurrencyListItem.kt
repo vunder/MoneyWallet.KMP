@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -30,7 +28,6 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalFoundationApi::class)

@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.background
@@ -52,7 +50,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @Composable

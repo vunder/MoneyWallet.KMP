@@ -7,10 +7,8 @@ import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun ScheduledTransactionsHistoryContent(
     modifier: Modifier,

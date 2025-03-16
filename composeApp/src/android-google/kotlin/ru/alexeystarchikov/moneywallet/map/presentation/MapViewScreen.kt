@@ -51,12 +51,11 @@ import ru.alexeystarchikov.moneywallet.map.domain.MapMarker
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(
     ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class,
-    MapsComposeExperimentalApi::class, ExperimentalUuidApi::class
+    MapsComposeExperimentalApi::class
 )
 @Composable
 fun MapViewScreen(

@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package ru.alexeystarchikov.moneywallet.presentation.ui
 
 import androidx.compose.material3.BasicAlertDialog
@@ -16,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
 import kotlin.math.roundToInt
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class)

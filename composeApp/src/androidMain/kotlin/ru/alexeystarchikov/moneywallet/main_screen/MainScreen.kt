@@ -61,9 +61,8 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     navController: NavHostController,

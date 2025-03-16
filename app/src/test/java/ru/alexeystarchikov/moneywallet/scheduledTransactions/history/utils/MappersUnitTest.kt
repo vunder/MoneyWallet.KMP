@@ -17,9 +17,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import java.text.DateFormat
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class MappersUnitTest {
     private val dateTimeFormatter = DateFormat.getDateTimeInstance()
     private val dateFormatter = DateFormat.getDateInstance()

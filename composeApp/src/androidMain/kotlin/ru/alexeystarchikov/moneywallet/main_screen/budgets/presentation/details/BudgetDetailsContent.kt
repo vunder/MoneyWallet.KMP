@@ -21,10 +21,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoMode
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun BudgetDetailsContent(
     modifier: Modifier = Modifier,

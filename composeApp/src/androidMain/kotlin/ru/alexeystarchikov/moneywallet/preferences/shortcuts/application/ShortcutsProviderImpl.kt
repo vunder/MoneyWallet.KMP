@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
-import android.net.Uri
+import androidx.core.net.toUri
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
@@ -15,10 +15,7 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsPro
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import java.util.Calendar
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
-import androidx.core.net.toUri
 
-@OptIn(ExperimentalUuidApi::class)
 class ShortcutsProviderImpl(
     private val context: Context
 ) : ShortcutsProvider {

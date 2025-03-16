@@ -46,7 +46,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountL
 import ru.alexeystarchikov.moneywallet.map.presentation.LocationSelectionDialog
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
@@ -78,7 +78,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @Composable
@@ -95,7 +94,6 @@ private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit
     }
 }
 
-@OptIn(ExperimentalUuidApi::class)
 @SuppressLint("RestrictedApi")
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController

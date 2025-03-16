@@ -50,11 +50,8 @@ import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class,
-    ExperimentalUuidApi::class
-)
+@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
 class ExportToDataViewModel(
     private val database: MoneyWalletDatabase,
     private val exportPreferenceAccessor: DataExportPreferenceAccessor,

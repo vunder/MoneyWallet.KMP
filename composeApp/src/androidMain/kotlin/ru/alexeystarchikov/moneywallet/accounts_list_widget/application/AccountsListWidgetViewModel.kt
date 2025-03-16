@@ -12,11 +12,9 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @ExperimentalCoroutinesApi
-@OptIn(ExperimentalUuidApi::class)
 class AccountsListWidgetViewModel(
     database: MoneyWalletDatabase,
     applicationPreferenceAccessor: ApplicationPreferenceAccessor,

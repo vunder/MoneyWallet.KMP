@@ -1,10 +1,8 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class CategoryChartItem(id: Uuid, title: String, value: BigDecimal) :
     ChartItem(Id = id, Title = title, Value = value), ISecondaryValue {
     override val secondaryValue: BigDecimal

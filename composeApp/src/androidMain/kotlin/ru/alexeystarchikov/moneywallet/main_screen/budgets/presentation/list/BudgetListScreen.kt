@@ -23,10 +23,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsVi
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun BudgetListScreen(
     viewModel: BudgetsViewModel,

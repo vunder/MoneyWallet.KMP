@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class)
-
 package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
 import android.graphics.Bitmap
@@ -12,7 +10,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.ByteArrayOutputStream
 import java.io.IOException
-import kotlin.uuid.ExperimentalUuidApi
 
 fun MutablePreferences.saveAccount(account: Account, currency: Currency) {
     this[AccountWidget.ACCOUNT_ID_KEY] =

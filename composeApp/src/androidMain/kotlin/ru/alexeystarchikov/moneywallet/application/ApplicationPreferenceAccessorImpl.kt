@@ -22,10 +22,8 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.Locale
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
         produceFile = { context.preferencesDataStoreFile(APP_PREFS_NAME) }

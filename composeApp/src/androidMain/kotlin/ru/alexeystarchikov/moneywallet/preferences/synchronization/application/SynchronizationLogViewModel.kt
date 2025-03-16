@@ -9,10 +9,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class SynchronizationLogViewModel(
     private val database: WorkDatabase
 ) : ViewModel() {

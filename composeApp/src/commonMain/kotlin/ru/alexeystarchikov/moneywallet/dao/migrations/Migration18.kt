@@ -3,13 +3,11 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 import androidx.sqlite.SQLiteConnection
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
  * Removing from schedule history items "NothingToExecute" that are the first in the history
  */
-@OptIn(ExperimentalUuidApi::class)
 object Migration18 {
     @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(17, 18) {

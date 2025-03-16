@@ -45,9 +45,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.io.File
 import java.text.SimpleDateFormat
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class DatabasePreferencesViewModel(
     private val dbPreferenceAccessor: DatabasePreferenceAccessor,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,

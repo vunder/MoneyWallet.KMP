@@ -3,10 +3,8 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Immutable
 data class BudgetUiModel(
     val id: Uuid,

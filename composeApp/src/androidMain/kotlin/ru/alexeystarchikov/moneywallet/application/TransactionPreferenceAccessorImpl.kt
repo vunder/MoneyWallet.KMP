@@ -22,9 +22,7 @@ import ru.alexeystarchikov.moneywallet.models.Option
 import java.io.StringReader
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenceAccessor {
     private val _preferences = PreferenceDataStoreFactory.create(
         produceFile = { context.preferencesDataStoreFile(TRANSACTION_PREFS_NAME) }

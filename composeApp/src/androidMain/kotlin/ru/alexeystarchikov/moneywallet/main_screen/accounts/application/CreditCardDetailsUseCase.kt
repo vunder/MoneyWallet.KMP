@@ -16,9 +16,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class CreditCardDetailsUseCase(
     database: MoneyWalletDatabase,
     private val timeService: TimeService

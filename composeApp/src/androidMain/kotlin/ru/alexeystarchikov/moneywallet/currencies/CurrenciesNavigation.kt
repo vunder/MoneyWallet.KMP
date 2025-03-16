@@ -14,9 +14,7 @@ import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyListScree
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 fun NavGraphBuilder.currenciesNavigation(navController: NavController) {
     navigation(route = "currencies", startDestination = Screen.CurrenciesScreen.route) {
         composable(route = Screen.CurrenciesScreen.route) { backStackEntry ->

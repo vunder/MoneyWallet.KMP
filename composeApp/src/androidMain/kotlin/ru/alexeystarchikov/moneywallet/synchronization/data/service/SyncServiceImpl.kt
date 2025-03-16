@@ -15,10 +15,8 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataRequest
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class SyncServiceImpl(private val client: HttpClient) : SyncService {
     private val serviceAddress: String = "https://sync-api.money-wallet.net/"
 //    private val serviceAddress: String = "http://192.168.0.206:6000/"

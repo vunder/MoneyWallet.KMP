@@ -119,8 +119,6 @@ class CategorySelectViewModel(
         return result.distinctBy { it.id }.sortedBy { "${if (it.isIncome) 0 else 1}${it.fullName}" }
     }
 
-    val activateCategorySearchFlow = transactionPreferenceAccessor.activateCategorySearchFlow
-        .distinctUntilChanged()
     val activateCategorySearch = transactionPreferenceAccessor.activateCategorySearchFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 

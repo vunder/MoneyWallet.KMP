@@ -36,9 +36,8 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import kotlin.math.pow
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class SynchronizationPreferencesViewModel(
     appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,

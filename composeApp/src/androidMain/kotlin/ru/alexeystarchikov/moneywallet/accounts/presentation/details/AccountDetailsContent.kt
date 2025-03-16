@@ -23,10 +23,8 @@ import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun AccountDetailsContent(
     transactions: LazyPagingItems<AccountTransactionUiModel>,

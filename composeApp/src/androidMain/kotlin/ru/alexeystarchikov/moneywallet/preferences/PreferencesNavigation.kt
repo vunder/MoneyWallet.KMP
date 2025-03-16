@@ -37,7 +37,7 @@ import ru.alexeystarchikov.moneywallet.preferences.security.application.Security
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesScreen
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
@@ -52,9 +52,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogC
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
     navigation(route = PrefsScreen.Root.route, startDestination = PrefsScreen.ListScreen.route) {
         composable(route = PrefsScreen.ListScreen.route) { backStackEntry ->

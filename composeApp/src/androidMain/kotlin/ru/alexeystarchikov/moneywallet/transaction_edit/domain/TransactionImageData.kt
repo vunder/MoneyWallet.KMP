@@ -4,10 +4,8 @@ import android.os.Parcelable
 import androidx.compose.runtime.Immutable
 import kotlinx.parcelize.Parcelize
 import ru.alexeystarchikov.moneywallet.helpers.new
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 @Immutable
 @Parcelize
 sealed interface TransactionImageData : Parcelable {

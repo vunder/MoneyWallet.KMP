@@ -6,9 +6,7 @@ import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 class DebitCardDetailsUseCase(
     database: MoneyWalletDatabase
 ) : DefaultAccountDetailsUseCase(database) {

@@ -5,10 +5,8 @@ import android.os.Bundle
 import androidx.navigation.NavType
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class UUIDNavType : NavType<Uuid?>(true) {
     override val name: String
         get() = "uuid"

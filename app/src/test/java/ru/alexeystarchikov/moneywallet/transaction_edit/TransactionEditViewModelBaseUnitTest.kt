@@ -43,10 +43,9 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModelBase
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var savedStateHandle: SavedStateHandle
     protected lateinit var transactionPreferenceAccessorMock: TransactionPreferenceAccessor

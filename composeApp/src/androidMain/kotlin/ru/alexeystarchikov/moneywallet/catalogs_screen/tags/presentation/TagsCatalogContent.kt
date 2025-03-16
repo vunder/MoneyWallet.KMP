@@ -25,9 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.ImmutableMap
 import ru.alexeystarchikov.moneywallet.models.Tag
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TagsCatalogContent(
     modifier: Modifier = Modifier,

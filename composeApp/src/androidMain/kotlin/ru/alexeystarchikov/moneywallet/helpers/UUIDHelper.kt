@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalUuidApi::class, ExperimentalUuidApi::class)
-
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Intent
@@ -7,7 +5,6 @@ import android.content.SharedPreferences
 import android.database.Cursor
 import android.os.BaseBundle
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 fun Cursor.getUUID(columnIndex: Int): Uuid? {

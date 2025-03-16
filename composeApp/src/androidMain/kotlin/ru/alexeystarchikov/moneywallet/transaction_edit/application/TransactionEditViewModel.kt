@@ -816,7 +816,7 @@ ${item.name}"""
                 .onEach { Log.d("TransactionEditViewModel1", "onEach location $it") }
                 .filterNotNull()
                 .collect {
-                    Log.d("TransactionEditViewModel1", "provider=${it.provider}")
+                    Log.d("TransactionEditViewModel1", "provider=${it.source}")
                     savedStateHandle["location-data"] = LocationData.from(it)
                 }
         }

@@ -9,9 +9,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import java.math.BigDecimal
 import java.text.DateFormat
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 fun ScheduleHistoryDetails.toUiModel(
     dateFormat: DateFormat,
     dateTimeFormat: DateFormat,

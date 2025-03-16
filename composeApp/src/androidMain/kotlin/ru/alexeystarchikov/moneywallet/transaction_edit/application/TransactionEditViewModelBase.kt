@@ -57,10 +57,9 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 abstract class TransactionEditViewModelBase(
     protected val savedStateHandle: SavedStateHandle,
     protected val database: MoneyWalletDatabase,
@@ -738,7 +737,7 @@ abstract class TransactionEditViewModelBase(
 
         viewModelScope.launch {
             combine(
-                _categoryId.map { database.categoryDao[it] },
+                _categoryId.flatMapLatest { database.categoryDao.getFlow(it) },
                 _amount
             ) { category, amount ->
                 if (amount.compareTo(BigDecimal.ZERO) == 0)

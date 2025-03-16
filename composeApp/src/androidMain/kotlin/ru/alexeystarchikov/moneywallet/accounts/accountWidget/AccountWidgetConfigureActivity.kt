@@ -63,10 +63,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.math.BigDecimal
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class AccountWidgetConfigureActivity : AppCompatActivity() {
     private val database: MoneyWalletDatabase by inject()
     private val appPrefs: ApplicationPreferenceAccessor by inject()

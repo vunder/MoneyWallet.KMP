@@ -40,9 +40,7 @@ import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemCom
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun AccountGroupEditContent(
     modifier: Modifier = Modifier,

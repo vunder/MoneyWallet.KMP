@@ -34,10 +34,9 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import java.math.BigDecimal
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TransactionEditSplitContent(
     modifier: Modifier = Modifier,
@@ -107,7 +106,6 @@ fun TransactionEditSplitContent(
     }
 }
 
-@OptIn(ExperimentalUuidApi::class)
 @PreviewLightDark
 @Composable
 private fun PreviewTransactionEditSplitContent() {

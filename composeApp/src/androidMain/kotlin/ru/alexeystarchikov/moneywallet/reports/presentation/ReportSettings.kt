@@ -58,9 +58,7 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportSe
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportSplitCategoriesSettingsValue
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportSplitProjectsSettingsValue
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.getReportTagsSettingsValue
-import kotlin.uuid.ExperimentalUuidApi
 
-@OptIn(ExperimentalUuidApi::class)
 @Composable
 fun ReportSettingsScreen(
     modifier: Modifier = Modifier,

@@ -69,7 +69,6 @@ import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedMoreMenu
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedToolbarIcons
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @Composable
@@ -94,7 +93,7 @@ fun ListBackHandler(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
 fun AccountDetailsScreen(
     modifier: Modifier = Modifier,
