@@ -22,13 +22,8 @@ class BudgetEditViewModelUnitTest {
     @BeforeTest
     fun setup() {
         savedStateHandleMock = SavedStateHandle()
-//            mockk(relaxed = true) {
-//            every { getStateFlow("budgetId", any<Uuid>()) } returns MutableStateFlow(emptyGuid())
-//        }
 
-        budgetDaoMock = mockk(relaxed = true) {
-//            every { getLive(any<Uuid>()) } returns flowOf(null)
-        }
+        budgetDaoMock = mockk(relaxed = true)
         val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
             every { budgetDao } returns budgetDaoMock
         }
@@ -46,5 +41,32 @@ class BudgetEditViewModelUnitTest {
         sut.setSelectedCategories(ids)
 
         assertEquals(ids, savedStateHandleMock["categories"])
+    }
+
+    @Test
+    fun `setSelectedReceivers should set value`() = runTest {
+        val ids = (1..3).map { Uuid.random() }
+
+        sut.setSelectedReceivers(false, ids)
+
+        assertEquals(ids, savedStateHandleMock["receivers"])
+    }
+
+    @Test
+    fun `setSelectedProjects should set value`() = runTest {
+        val ids = (1..3).map { Uuid.random() }
+
+        sut.setSelectedProjects(false, ids)
+
+        assertEquals(ids, savedStateHandleMock["projects"])
+    }
+
+    @Test
+    fun `setSelectedAccounts should set value`() = runTest {
+        val ids = (1..3).map { Uuid.random() }
+
+        sut.setSelectedAccounts(ids)
+
+        assertEquals(ids, savedStateHandleMock["accounts"])
     }
 }

@@ -239,7 +239,7 @@ fun NavGraphBuilder.budgetsNavigation(
             currentSettings = ReportSettings.Accounts,
             onDismiss = { navController.popBackStack() },
             onConfirm = {
-                budgetEditViewModel.setSelectedAccounts(it ?: emptyList())
+                budgetEditViewModel.setSelectedAccounts(it)
                 navController.popBackStack()
             }
         )

@@ -194,11 +194,7 @@ class BudgetEditViewModel(
 
     fun setSelectedProjects(canHasNull: Boolean, list: List<Uuid>?) {
         savedStateHandle["null_project"] = canHasNull
-        if (canHasNull && list == null) {
-            savedStateHandle["projects"] = null
-        } else {
-            savedStateHandle["projects"] = list
-        }
+        savedStateHandle["projects"] = list
     }
 
     // Accounts
@@ -221,12 +217,8 @@ class BudgetEditViewModel(
         savedStateHandle.getStateFlow<List<Uuid>?>("accounts", null)
             .map { it ?: database.accountDao.all().map { x -> x.id } }
 
-    fun setSelectedAccounts(value: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {
-        savedStateHandle["accounts"] =
-            if (database.accountDao.all().size == value.size)
-                emptyList()
-            else
-                value
+    fun setSelectedAccounts(value: List<Uuid>?) {
+        savedStateHandle["accounts"] = value
     }
 
     // Receivers
@@ -265,11 +257,7 @@ class BudgetEditViewModel(
 
     fun setSelectedReceivers(canHasNull: Boolean, list: List<Uuid>?) {
         savedStateHandle["null_receiver"] = canHasNull
-        if (canHasNull && list == null) {
-            savedStateHandle["receivers"] = null
-        } else {
-            savedStateHandle["receivers"] = list
-        }
+        savedStateHandle["receivers"] = list
     }
 
     private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
@@ -489,7 +477,7 @@ class BudgetEditViewModel(
                     val projectIds = database.budgetDao.getProjects(it).map { i -> i.id }
                     setSelectedProjects(database.budgetDao.hasNullProject(it), projectIds)
                     val accountIds = database.budgetDao.getAccounts(it).map { i -> i.id }
-                    setSelectedAccounts(accountIds).join()
+                    setSelectedAccounts(accountIds)
                     val receiverIds = database.budgetDao.getReceivers(it).map { i -> i.id }
                     setSelectedReceivers(database.budgetDao.hasNullReceiver(it), receiverIds)
                     savedStateHandle["tags"] = database.budgetDao.getTags(it)
