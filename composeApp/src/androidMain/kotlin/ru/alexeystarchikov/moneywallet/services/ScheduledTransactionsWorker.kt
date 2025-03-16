@@ -126,7 +126,7 @@ class ScheduledTransactionsWorker(
         }
     }
 
-    private fun notifyAutoExecutedTransaction(id: Uuid, database: MoneyWalletDatabase) {
+    private suspend fun notifyAutoExecutedTransaction(id: Uuid, database: MoneyWalletDatabase) {
         val transaction = database.transactionDao[id]
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
@@ -227,7 +227,10 @@ class ScheduledTransactionsWorker(
         }
     }
 
-    private fun notifyAutoExecutedInterestTransaction(id: Uuid, database: MoneyWalletDatabase) {
+    private suspend fun notifyAutoExecutedInterestTransaction(
+        id: Uuid,
+        database: MoneyWalletDatabase
+    ) {
         val transaction = database.transactionDao[id]
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
@@ -268,7 +271,7 @@ class ScheduledTransactionsWorker(
     /**
      * @return True if some notification was issued
      */
-    private fun processScheduleNotifications(
+    private suspend fun processScheduleNotifications(
         database: MoneyWalletDatabase,
         lastRun: LocalDateTime
     ): Boolean {

@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataImport.application
 
+import io.mockk.coJustRun
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
@@ -65,7 +67,7 @@ class ImportDataResolverUnitTest {
                     )
                 )
             )
-            justRun { add(any<Category>()) }
+            coJustRun { add(any<Category>()) }
         }
         receiverDaoMock = mockk {
             every { all } returns flowOf(
@@ -274,7 +276,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root", BigDecimal.ONE, databaseMock)
 
-        verify { categoryDaoMock.add(match<Category> { it.name == "Root" && it.isIncome }) }
+        coVerify { categoryDaoMock.add(match<Category> { it.name == "Root" && it.isIncome }) }
     }
 
     @Test
@@ -283,7 +285,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root", BigDecimal.ZERO, databaseMock)
 
-        verify { categoryDaoMock.add(match<Category> { it.name == "Root" && !it.isIncome }) }
+        coVerify { categoryDaoMock.add(match<Category> { it.name == "Root" && !it.isIncome }) }
     }
 
     @Test
@@ -292,7 +294,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root", BigDecimal.TEN.negate(), databaseMock)
 
-        verify { categoryDaoMock.add(match<Category> { it.name == "Root" && !it.isIncome }) }
+        coVerify { categoryDaoMock.add(match<Category> { it.name == "Root" && !it.isIncome }) }
     }
 
     @Test
@@ -301,7 +303,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root2:My category", BigDecimal.ONE, databaseMock)
 
-        verify { categoryDaoMock.add(match<Category> { it.name == "My category" && it.isIncome && it.parentId == root2Id }) }
+        coVerify { categoryDaoMock.add(match<Category> { it.name == "My category" && it.isIncome && it.parentId == root2Id }) }
     }
 
     @Test

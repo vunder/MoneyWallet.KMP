@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.currencies.application
 
-import android.util.Log
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -40,33 +40,28 @@ class CurrencyViewModel(
 ) : ViewModel() {
     private var _currencyId: Uuid = emptyGuid()
     val isNew get() = _currencyId.isEmpty()
+
     private val _currencyNameFlow = MutableStateFlow("")
     val currencyName = _currencyNameFlow.asStateFlow()
 
     private val _isoCodeFlow = MutableStateFlow("")
-    val isoCode
-        get() = _isoCodeFlow.asStateFlow()
+    val isoCode = _isoCodeFlow.asStateFlow()
 
     private val _suffixFlow = MutableStateFlow("")
-    val suffix
-        get() = _suffixFlow.asStateFlow()
+    val suffix = _suffixFlow.asStateFlow()
 
     private val _prefixOrSuffixFlow = MutableStateFlow(false)
-    val prefixOrSuffix
-        get() = _prefixOrSuffixFlow.asStateFlow()
+    val prefixOrSuffix = _prefixOrSuffixFlow.asStateFlow()
 
     private val _digitsFlow = MutableStateFlow(2)
-    val digits
-        get() = _digitsFlow.asStateFlow()
+    val digits = _digitsFlow.asStateFlow()
 
     private var _rateChanged = false
     private val _rateFlow = MutableStateFlow(1.0)
-    val rate
-        get() = _rateFlow.asStateFlow()
+    val rate = _rateFlow.asStateFlow()
 
     private val _rateUpdateStatusFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
-    val rateUpdateStatus
-        get() = _rateUpdateStatusFlow.asStateFlow()
+    val rateUpdateStatus = _rateUpdateStatusFlow.asStateFlow()
 
     val currencies =
         currencyInfoRepository.getCurrencyList()
@@ -142,7 +137,7 @@ class CurrencyViewModel(
         _rateFlow.update { (currentRate * multiplier).roundToInt() / multiplier }
     }
 
-    fun trySaveCurrency(): Boolean {
+    fun saveCurrency(onSave: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
         val currency = Currency(
             id = _currencyId,
             name = _currencyNameFlow.value,
@@ -152,7 +147,8 @@ class CurrencyViewModel(
             digits = _digitsFlow.value,
             isMain = false
         )
-        if (!currency.isValid) return false
+        if (!currency.isValid)
+            return@launch
 
         if (currency.id.isEmpty()) {
             //Creating new mCurrency
@@ -177,6 +173,6 @@ class CurrencyViewModel(
             database.currencyDao.update(currency)
         }
 
-        return true
+        onSave()
     }
 }

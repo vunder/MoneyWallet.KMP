@@ -81,6 +81,7 @@ class CsvColumnAnalyzer {
         var rowsCount = 0
         val dbAccounts = database.accountDao.all()
         val dbFirstAccount = database.accountDao.first()
+        val dbCurrencies = database.currencyRepo.observeAll.first()
 
         csvReader { delimiter = separator.first() }.open(inputStream) {
             if (skipFirstRow) {
@@ -95,7 +96,11 @@ class CsvColumnAnalyzer {
                 // Processing account
                 val sourceAccount = line[accountField.position]
                 val currency = currencyField?.let {
-                    database.currencyDao.find(line[it.position])
+                    val pattern = line[it.position]
+                    dbCurrencies.firstOrNull { c ->
+                        c.isoCode.equals(pattern, true)
+                                || c.name.equals(pattern, true)
+                    }
                 } ?: run { mainCurrency }
                 processAccount(
                     dbAccounts,

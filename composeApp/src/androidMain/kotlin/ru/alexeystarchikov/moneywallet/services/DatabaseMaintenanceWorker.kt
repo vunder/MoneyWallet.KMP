@@ -271,7 +271,7 @@ SELECT Id, FullName_calculated AS FullName from project_tree where project_tree.
         return errorCount
     }
 
-    private fun checkTransfers(): Int {
+    private suspend fun checkTransfers(): Int {
         var errorCount = 0
         moneyWalletDatabase.transactionDao.getTransactions(
             RoomRawQuery(

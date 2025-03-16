@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
 import io.mockk.clearMocks
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +68,7 @@ class AccountProjectionViewModelUnitTest {
             )
         }
         currencyDaoMock = mockk {
-            every { getForAccountFlow(any<Uuid>()) } returns flowOf(Currency.UNKNOWN)
+            coEvery { getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
         }
         historyDaoMock = mockk {
             every { getLastHistory(any<Uuid>()) } returns flowOf(null)

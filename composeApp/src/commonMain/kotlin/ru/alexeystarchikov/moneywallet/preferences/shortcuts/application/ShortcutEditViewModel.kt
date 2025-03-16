@@ -16,13 +16,13 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
@@ -94,7 +94,7 @@ class ShortcutEditViewModel(
         .filterNotNull()
         .distinctUntilChangedBy { it.id }
         .flatMapLatest { account ->
-            database.currencyRepo.byId(account.currencyId).filterNotNull().map { account to it }
+            database.currencyDao.byId(account.currencyId).filterNotNull().map { account to it }
         }
     val amountText = combine(
         account,

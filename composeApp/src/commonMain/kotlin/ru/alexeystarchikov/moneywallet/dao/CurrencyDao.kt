@@ -12,19 +12,19 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class CurrencyDao {
-    fun add(currency: Currency) {
+    suspend fun add(currency: Currency) {
         currency.id = Uuid.new()
         addCurrency(currency)
     }
 
     @Insert
-    protected abstract fun addCurrency(currency: Currency)
+    protected abstract suspend fun addCurrency(currency: Currency)
 
     @Update
-    abstract fun update(currency: Currency)
+    abstract suspend fun update(currency: Currency)
 
     @Delete
-    abstract fun remove(currency: Currency)
+    abstract suspend fun remove(currency: Currency)
 
     @Query("SELECT * FROM Currency ORDER BY NOT IsMain, Name")
     abstract fun observeAll(): Flow<List<Currency>>
@@ -36,20 +36,11 @@ abstract class CurrencyDao {
     abstract fun byId(id: Uuid): Flow<Currency?>
 
     @Query("SELECT Currency.* FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
-    abstract fun getForAccount(accountId: Uuid): Currency?
-
-    @Query("SELECT Currency.* FROM Currency INNER JOIN Account ON Account.CurrencyCurrencyID=Currency.CurrencyID WHERE Account.AccountID=:accountId")
-    abstract fun getForAccountFlow(accountId: Uuid): Flow<Currency>
-
-    @Query("SELECT EXISTS(SELECT CurrencyID FROM Currency)")
-    abstract fun hasItems(): Boolean
+    abstract suspend fun getForAccount(accountId: Uuid): Currency?
 
     @Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")
     abstract fun mainCurrency(): Flow<Currency>
 
     @Query("SELECT * FROM Currency WHERE IsMain=1 LIMIT 1")
     abstract suspend fun main(): Currency?
-
-    @Query("SELECT * FROM Currency WHERE (ISOCode=:pattern) OR (Name=:pattern) LIMIT 1")
-    abstract fun find(pattern: String): Currency?
 }

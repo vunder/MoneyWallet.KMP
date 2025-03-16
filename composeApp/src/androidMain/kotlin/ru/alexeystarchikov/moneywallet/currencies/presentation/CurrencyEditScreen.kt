@@ -117,8 +117,9 @@ fun CurrencyEditScreen(
             onRateChange = { viewModel.setRate(it) },
             onRateRefresh = { viewModel.refreshRate() },
             onSave = {
-                if (viewModel.trySaveCurrency())
+                viewModel.saveCurrency() {
                     onGoBack()
+                }
             }
         )
     }

@@ -261,7 +261,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigate(
                     TransactionEditScreen.AmountScreen.edit(
                         amount = transactionEditViewModel.amount,
-                        currencyDigits = transactionEditViewModel.getCurrencyDigits(),
+                        currencyDigits = transactionEditViewModel.currencyDigits,
                         isNegative = transactionEditViewModel.isNegative
                     )
                 )

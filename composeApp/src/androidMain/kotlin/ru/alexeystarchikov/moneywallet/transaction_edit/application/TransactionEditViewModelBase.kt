@@ -115,7 +115,7 @@ abstract class TransactionEditViewModelBase(
         return@combine account
     }
         .flatMapLatest { account ->
-            database.currencyRepo.byId(account.currencyId)
+            database.currencyDao.byId(account.currencyId)
                 .flatMapLatest { currency ->
                     transactionPreferenceAccessor.preserveDecimalsFlow.map { preserveDecimals ->
                         currency?.setPreserveDecimals(preserveDecimals)
@@ -181,10 +181,14 @@ abstract class TransactionEditViewModelBase(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
     val sourceAccount = _accountFlow
-    fun getCurrencyDigits() = database.currencyRepo.getForAccount(accountId)?.digits ?: 2
+
+    var currencyDigits: Int = 2
+        protected set
+
     val amountText = combine(_accountFlow, _amount) { account, amount ->
         account.second.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
+
     val category = combine(_categoryId, _otherAccountId, splits) { categoryId, accountId, splits ->
         if (splits.isNotEmpty())
             CategoryData.Splits()
@@ -714,12 +718,12 @@ abstract class TransactionEditViewModelBase(
     }
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             savedStateHandle["auto-generate-number"] =
                 transactionPreferenceAccessor.generateTransactionNumberFlow.first()
         }
 
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             combine(_accountFlow, _otherAccountId) { account, otherId ->
                 if (otherId == null) {
                     false
@@ -731,7 +735,7 @@ abstract class TransactionEditViewModelBase(
             }.collect { isCurrencyTransfer = it }
         }
 
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             combine(
                 _categoryId.flatMapLatest { database.categoryDao.getFlow(it) },
                 _amount
@@ -743,10 +747,19 @@ abstract class TransactionEditViewModelBase(
             }.collect { isNegative = it }
         }
 
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             transactionPreferenceAccessor.autoCorrectAmountFlow.collect {
                 _autoCorrectAmount = it
             }
+        }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            _accountId.filterNotNull()
+                .map { database.currencyDao.getForAccount(it) }
+                .filterNotNull()
+                .collect {
+                    currencyDigits = it.digits
+                }
         }
     }
 }
