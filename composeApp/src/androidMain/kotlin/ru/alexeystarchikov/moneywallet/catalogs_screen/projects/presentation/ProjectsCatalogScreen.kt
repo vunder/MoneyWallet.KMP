@@ -24,8 +24,9 @@ fun ProjectsCatalogScreen(viewModel: ProjectsViewModel) {
             p = null,
             projects = extendedProjects,
             onConfirm = { name, description, parent ->
-                viewModel.add(name, description, parent)
-                newProjectDialog = false
+                viewModel.add(name, description, parent) {
+                    newProjectDialog = false
+                }
             },
             onDismiss = { newProjectDialog = false }
         )

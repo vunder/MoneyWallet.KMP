@@ -15,19 +15,19 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class ProjectDao {
-    fun add(project: Project) {
+    suspend fun add(project: Project) {
         project.id = Uuid.new()
         addProject(project)
     }
 
     @Insert
-    protected abstract fun addProject(project: Project)
+    protected abstract suspend fun addProject(project: Project)
 
     @Update
-    abstract fun update(project: Project)
+    abstract suspend fun update(project: Project)
 
     @Delete
-    abstract fun delete(project: Project)
+    abstract suspend fun delete(project: Project)
 
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
     abstract suspend fun get(id: Uuid?): Project?
@@ -53,18 +53,23 @@ abstract class ProjectDao {
     )
     abstract fun getStructured(): Flow<List<ProjectWithLevel>>
 
-    @Query("SELECT * FROM Project WHERE ParentProjectProjectID IS NULL AND Name LIKE '%' || :name || '%'")
-    abstract fun find(name: String): Project?
-
-    @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:parentId AND Name LIKE '%' || :name || '%'")
-    abstract fun find(name: String, parentId: Uuid): Project?
-
     @Query("SELECT * FROM Project WHERE ParentProjectProjectID=:projectId ORDER BY Name")
-    abstract fun getSubProjects(projectId: Uuid): List<Project>
+    abstract suspend fun getSubProjects(projectId: Uuid): List<Project>
 
     @Query("WITH RECURSIVE project_levels(n, Level) AS (SELECT ProjectID, 0 AS Level FROM Project WHERE ParentProjectProjectID IS NULL UNION ALL SELECT ProjectID, project_levels.Level+1 FROM Project JOIN project_levels ON Project.ParentProjectProjectID=project_levels.n) select Level from project_levels where project_levels.n=:projectId")
-    abstract fun getLevel(projectId: Uuid): Int
+    abstract suspend fun getLevel(projectId: Uuid): Int
 
-    @RawQuery(observedEntities = [Project::class])
-    abstract fun query(query: RoomRawQuery): List<Project>
+    @Query(
+        """
+        WITH RECURSIVE
+project_tree(Id, Name, FullName_calculated, FullName, Level) AS (
+SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Project WHERE ParentProjectProjectID is null
+    UNION ALL
+    SELECT Project.ProjectID, Project.Name, project_tree.FullName_calculated || ":" || Project.Name, Project.FullName, project_tree.level+1
+      FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE LEVEL<99
+)
+SELECT Id AS ProjectID, Name, FullName_calculated AS FullName from project_tree where project_tree.FullName_calculated!=project_tree.FullName
+"""
+    )
+    abstract suspend fun getProjectsWithIncorrectFullName(): List<Project>
 }

@@ -4,8 +4,14 @@ import androidx.lifecycle.SavedStateHandle
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
@@ -78,12 +84,19 @@ class AccountEditViewModelUnitTest {
     }
 
     @Test
-    fun `save when name is empty should set error`() = runTest {
+    fun `save when name is empty should set error`() = runTest(UnconfinedTestDispatcher()) {
         sut.setName(" ")
 
+        var error: AccountEditError? = null
+        val d = async {
+            sut.saveError.collect {
+                error = it
+            }
+        }
         sut.save("") { }.join()
 
-        assertEquals(AccountEditError.EmptyName, sut.saveError.value)
+        assertEquals(AccountEditError.EmptyName, error)
+        d.cancel()
     }
 
     @Test
@@ -100,9 +113,16 @@ class AccountEditViewModelUnitTest {
     fun `save should set not error`() = runTest {
         sut.setName("Foo")
 
+        var error: AccountEditError? = null
+        val d = async {
+            sut.saveError.collect {
+                error = it
+            }
+        }
         sut.save("") { }.join()
 
-        assertEquals(AccountEditError.NoError, sut.saveError.value)
+        assertEquals(AccountEditError.NoError, error)
+        d.cancel()
     }
 
     @Test

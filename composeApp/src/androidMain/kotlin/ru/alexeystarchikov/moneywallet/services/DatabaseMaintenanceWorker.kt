@@ -193,15 +193,7 @@ SELECT Id, FullName_calculated AS FullName from category_tree where category_tre
     }
 
     private suspend fun checkProjectsFullName() {
-        val sql = """WITH RECURSIVE
-project_tree(Id, Name, FullName_calculated, FullName, Level) AS (
-SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Project WHERE ParentProjectProjectID is null
-    UNION ALL
-    SELECT Project.ProjectID, Project.Name, project_tree.FullName_calculated || ":" || Project.Name, Project.FullName, project_tree.level+1
-      FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE LEVEL<99
-)
-SELECT Id, FullName_calculated AS FullName from project_tree where project_tree.FullName_calculated!=project_tree.FullName"""
-        moneyWalletDatabase.projectDao.query(RoomRawQuery(sql)).forEach { item ->
+        moneyWalletDatabase.projectDao.getProjectsWithIncorrectFullName().forEach { item ->
             val project = moneyWalletDatabase.projectDao.get(item.id)!!
             project.fullName = item.fullName
             moneyWalletDatabase.projectDao.update(project)

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dataImport
 
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.application.ImportDataResolver
@@ -12,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
+import java.io.File
 import java.io.InputStream
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
@@ -63,7 +65,7 @@ class CsvDataImporter {
         val dataResolver = ImportDataResolver.create(database)
 
         database.runInTransaction {
-            csvReader { delimiter = separator }.open(inputStream) {
+            csvReader { delimiter = separator }.openAsync(inputStream) {
                 var row = 0
                 if (skipFirstLine) {
                     readNext()
@@ -87,6 +89,7 @@ class CsvDataImporter {
                 val regex = "^[\\s\\S]+\\[([\\s\\S]+)\\]$".toRegex()
 
                 var transaction: Transaction? = null
+
                 while (job.isActive) {
                     val values = readNext() ?: break
 

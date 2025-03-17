@@ -523,12 +523,13 @@ fun NavGraphBuilder.transactionEditNavigation(
         EditProjectDialog(
             "", "", null, extendedProjects,
             onConfirm = { name, description, parent ->
-                val project = projectsViewModel.add(name, description, parent)
-                entry.savedStateHandle["project"] = project.id
-                navController.popBackStack(
-                    TransactionEditScreen.EditorScreen.routeTemplate,
-                    false
-                )
+                projectsViewModel.add(name, description, parent) { project ->
+                    entry.savedStateHandle["project"] = project.id
+                    navController.popBackStack(
+                        TransactionEditScreen.EditorScreen.routeTemplate,
+                        false
+                    )
+                }
             },
             onDismiss = { navController.navigateUp() }
         )

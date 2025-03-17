@@ -50,40 +50,37 @@ class ProjectsViewModel(
     fun setQuery(text: String) =
         query.update { text }
 
-    fun add(name: String, description: String, parent: Project?): Project {
-        val project = Project(name, parent)
-        project.description = description.ifBlank { null }
-        database.projectDao.add(project)
-        GlobalBus.post(DataChangeNotification("Project", project))
-        return project
-    }
+    fun add(name: String, description: String, parent: Project?, onAdded: (Project) -> Unit) =
+        viewModelScope.launch(Dispatchers.IO) {
+            val project = Project(name, parent)
+            project.description = description.trim().ifBlank { null }
+            database.projectDao.add(project)
+            GlobalBus.post(DataChangeNotification("Project", project))
+            onAdded(project)
+        }
 
     fun update(project: Project) = viewModelScope.launch(Dispatchers.IO) {
         val sourceProject = database.projectDao.get(project.id)
         database.projectDao.update(project)
         if (sourceProject!!.name != project.name) {
-            val parentProject =
-                if (project.parentId != null) database.projectDao.get(project.parentId) else null
-            updateFullNameOnDelete(project, parentProject)
+            updateFullNameOnUpdate(project)
         }
         GlobalBus.post(DataChangeNotification("Project", project))
     }
 
     fun delete(item: Project) = viewModelScope.launch(Dispatchers.IO) {
-        database.runInTransaction {
-            val dbProject = database.projectDao.get(item.id)
-            if (dbProject != null) {
-                val parent =
-                    if (dbProject.parentId != null)
-                        database.projectDao.get(dbProject.parentId)
-                    else
-                        null
-                updateFullNameOnDelete(dbProject, parent)
-                // Удаляем проект из базы
-                database.projectDao.delete(dbProject)
-            }
-            GlobalBus.post(DataChangeNotification("Project", dbProject))
+        val dbProject = database.projectDao.get(item.id)
+        if (dbProject != null) {
+            val parent =
+                if (dbProject.parentId != null)
+                    database.projectDao.get(dbProject.parentId)
+                else
+                    null
+            updateFullNameOnDelete(dbProject, parent)
+            // Удаляем проект из базы
+            database.projectDao.delete(dbProject)
         }
+        GlobalBus.post(DataChangeNotification("Project", dbProject))
     }
 
     fun setLastUsedProjectId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
@@ -92,7 +89,16 @@ class ProjectsViewModel(
 
     val lastUsedProjectId = preferenceAccessor.lastUsedProjectIdFlow
 
-    private fun updateFullNameOnDelete(project: Project, parentProject: Project?) {
+    private suspend fun updateFullNameOnUpdate(project: Project) {
+        for (subProject in database.projectDao.getSubProjects(project.id)) {
+            val prefix = project.fullName + ":"
+            subProject.fullName = prefix + subProject.name
+            database.projectDao.update(subProject)
+            updateFullNameOnUpdate(subProject)
+        }
+    }
+
+    private suspend fun updateFullNameOnDelete(project: Project, parentProject: Project?) {
         for (subProject in database.projectDao.getSubProjects(project.id)) {
             val prefix =
                 if (parentProject != null) parentProject.fullName + ":" else ""

@@ -253,7 +253,7 @@ class ProjectsReportCalculator(
         return result
     }
 
-    private fun reorderProject(
+    private suspend fun reorderProject(
         project: Project,
         index: IntArray,
         list: MutableList<ProjectChartItem>
@@ -272,7 +272,7 @@ class ProjectsReportCalculator(
         }
     }
 
-    private fun fillProjects(parentId: Uuid, ids: MutableList<Uuid>) {
+    private suspend fun fillProjects(parentId: Uuid, ids: MutableList<Uuid>) {
         ids.add(parentId)
         val projects = database.projectDao.getSubProjects(parentId)
         for ((id) in projects) {

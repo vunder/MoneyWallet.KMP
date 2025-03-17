@@ -114,7 +114,7 @@ class ImportDataResolverUnitTest {
                     )
                 )
             )
-            justRun { add(any<Project>()) }
+            coJustRun { add(any<Project>()) }
         }
 
         val dbMock = mockk<MoneyWalletDatabaseInternal> {
@@ -411,7 +411,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveProjectId("Root", databaseMock)
 
-        verify { projectDaoMock.add(match<Project> { it.name == "Root" }) }
+        coVerify { projectDaoMock.add(match<Project> { it.name == "Root" }) }
     }
 
     @Test
@@ -420,6 +420,6 @@ class ImportDataResolverUnitTest {
 
         sut.resolveProjectId("Root2:My category", databaseMock)
 
-        verify { projectDaoMock.add(match<Project> { it.name == "My category" && it.parentId == root2Id }) }
+        coVerify { projectDaoMock.add(match<Project> { it.name == "My category" && it.parentId == root2Id }) }
     }
 }
