@@ -300,13 +300,7 @@ SELECT Id, FullName_calculated AS FullName from category_tree where category_tre
     private suspend fun checkScheduledTransactionAccount(): Int {
         var errorCount = 0
         val mainCurrency = moneyWalletDatabase.currencyDao.mainCurrency().first()
-        moneyWalletDatabase.scheduledTransactionDao.query(
-            RoomRawQuery(
-                "SELECT t.* FROM `ScheduledTransaction` t " +
-                        "LEFT JOIN Account a ON a.AccountID=t.AccountAccountID " +
-                        "WHERE a.AccountID IS NULL"
-            )
-        ).forEach { item ->
+        moneyWalletDatabase.scheduledTransactionDao.getSchedulesWithoutAccount().forEach { item ->
             notifyWrongScheduledTransactionAccount(item, mainCurrency.digits)
             ++errorCount
         }

@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.dataImport.application
 import io.mockk.coJustRun
 import io.mockk.coVerify
 import io.mockk.every
-import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
@@ -82,7 +81,7 @@ class ImportDataResolverUnitTest {
                     )
                 )
             )
-            justRun { add(any<Receiver>()) }
+            coJustRun { add(any<Receiver>()) }
         }
 
         projectDaoMock = mockk {
@@ -340,7 +339,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveReceiverId("foo", databaseMock)
 
-        verify { receiverDaoMock.add(match { it.name == "foo" }) }
+        coVerify { receiverDaoMock.add(match { it.name == "foo" }) }
     }
 
     @Test

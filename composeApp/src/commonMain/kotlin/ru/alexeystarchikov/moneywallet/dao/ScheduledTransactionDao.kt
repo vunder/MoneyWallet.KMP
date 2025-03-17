@@ -84,7 +84,7 @@ abstract class ScheduledTransactionDao {
     abstract fun getSplits(transactionId: Uuid): List<ScheduledSplit>
 
     @Query("SELECT * FROM ScheduledSplit WHERE SplitID=:splitId")
-    abstract fun getSplit(splitId: Uuid): ScheduledSplit?
+    abstract suspend fun getSplit(splitId: Uuid): ScheduledSplit?
 
     @Transaction
     @TypeConverters(DateTypeConverter::class)
@@ -169,6 +169,12 @@ ORDER BY t.NextPayDate
 """)
     abstract fun getScheduleDetails(): Flow<List<ScheduleDetails>>
 
-    @RawQuery(observedEntities = [ScheduledTransaction::class])
-    abstract fun query(query: RoomRawQuery): List<ScheduledTransaction>
+    @Query(
+        """
+        SELECT t.* FROM `ScheduledTransaction` t
+        LEFT JOIN Account a ON a.AccountID=t.AccountAccountID
+        WHERE a.AccountID IS NULL
+    """
+    )
+    abstract suspend fun getSchedulesWithoutAccount(): List<ScheduledTransaction>
 }

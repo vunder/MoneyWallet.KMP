@@ -292,10 +292,10 @@ class ExcelDataExporter(
         }
     }
 
-    private fun resolveReceiver(receiverId: Uuid?): String? {
+    private suspend fun resolveReceiver(receiverId: Uuid?): String? {
         if (receiverId == null) return ""
         if (!receiverNames.containsKey(receiverId)) {
-            val receiver = database.receiverDao[receiverId]
+            val receiver = database.receiverDao.get(receiverId)
             receiverNames[receiverId] = receiver?.name
                 ?: "(receiver with id $receiverId does not exists)"
         }

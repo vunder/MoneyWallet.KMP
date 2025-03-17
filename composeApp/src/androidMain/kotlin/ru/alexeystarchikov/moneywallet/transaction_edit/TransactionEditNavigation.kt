@@ -581,12 +581,13 @@ fun NavGraphBuilder.transactionEditNavigation(
         EditReceiverDialog(
             "", "",
             onConfirm = { name, description ->
-                val receiver = receiversViewModel.add(name, description)
-                entry.savedStateHandle["receiver"] = receiver.id
-                navController.popBackStack(
-                    TransactionEditScreen.EditorScreen.routeTemplate,
-                    false
-                )
+                receiversViewModel.add(name, description) { receiver ->
+                    entry.savedStateHandle["receiver"] = receiver.id
+                    navController.popBackStack(
+                        TransactionEditScreen.EditorScreen.routeTemplate,
+                        false
+                    )
+                }
             },
             onDismiss = { navController.navigateUp() }
         )

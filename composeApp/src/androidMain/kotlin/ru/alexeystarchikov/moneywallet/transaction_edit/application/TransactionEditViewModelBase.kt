@@ -225,7 +225,7 @@ abstract class TransactionEditViewModelBase(
     val receiverName = _receiverId
         .map {
             if (it != null)
-                database.receiverDao[it]?.name
+                database.receiverDao.get(it)?.name
             else
                 null
         }

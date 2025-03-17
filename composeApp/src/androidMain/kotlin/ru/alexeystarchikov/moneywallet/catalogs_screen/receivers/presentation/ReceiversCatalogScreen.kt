@@ -23,8 +23,9 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
             n = "",
             d = "",
             onConfirm = { name, description ->
-                viewModel.add(name, description)
-                newReceiverDialog = false
+                viewModel.add(name, description) {
+                    newReceiverDialog = false
+                }
             },
             onDismiss = { newReceiverDialog = false })
     }

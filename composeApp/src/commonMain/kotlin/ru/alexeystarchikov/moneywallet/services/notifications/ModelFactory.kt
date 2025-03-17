@@ -39,7 +39,7 @@ object ModelFactory {
         val model = TransactionNotificationModel()
         model.Id = transaction.id
         if (transaction.receiverId != null) {
-            model.Receiver = db.receiverDao[transaction.receiverId!!]
+            model.Receiver = db.receiverDao.get(transaction.receiverId!!)
         }
         model.Date = transaction.date
         model.Account = db.accountDao[transaction.accountId] ?: Account.UNKNOWN

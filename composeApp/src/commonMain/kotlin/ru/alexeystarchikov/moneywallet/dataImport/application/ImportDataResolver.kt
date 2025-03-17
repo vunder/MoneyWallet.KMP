@@ -43,7 +43,7 @@ class ImportDataResolver private constructor(
         return parentId
     }
 
-    fun resolveReceiverId(name: String?, database: MoneyWalletDatabase): Uuid? {
+    suspend fun resolveReceiverId(name: String?, database: MoneyWalletDatabase): Uuid? {
         if (name.isNullOrBlank())
             return null
 

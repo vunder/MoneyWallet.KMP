@@ -17,25 +17,22 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class ReceiverDao {
-    fun add(receiver: Receiver) {
+    suspend fun add(receiver: Receiver) {
         receiver.id = Uuid.new()
         addReceiver(receiver)
     }
 
     @Insert
-    protected abstract fun addReceiver(receiver: Receiver)
+    protected abstract suspend fun addReceiver(receiver: Receiver)
 
     @Update
-    abstract fun update(receiver: Receiver)
+    abstract suspend fun update(receiver: Receiver)
 
     @Delete
-    abstract fun delete(receiver: Receiver)
+    abstract suspend fun delete(receiver: Receiver)
 
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
-    abstract operator fun get(id: Uuid?): Receiver?
-
-    @Query("SELECT EXISTS(SELECT ReceiverID FROM Receiver)")
-    abstract fun hasItems(): Flow<Boolean>
+    abstract suspend fun get(id: Uuid?): Receiver?
 
     @get:Query("SELECT * FROM Receiver ORDER BY Name")
     abstract val all: Flow<List<Receiver>>
@@ -46,7 +43,7 @@ abstract class ReceiverDao {
     @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
     abstract fun getAll(query: String): Flow<List<Receiver>>
 
-    fun getClosestReceivers(lat: Double, lon: Double): List<ReceiverWithLocation> {
+    suspend fun getClosestReceivers(lat: Double, lon: Double): List<ReceiverWithLocation> {
         val fudge = cos(Math.toRadians(lat)).pow(2.0)
         val query = """SELECT Receiver.*, Latitude, Longitude FROM (
                SELECT ReceiverReceiverID, Latitude, Longitude, min(d) as min_d FROM (
@@ -75,5 +72,5 @@ abstract class ReceiverDao {
     }
 
     @RawQuery(observedEntities = [ReceiverWithLocation::class])
-    abstract fun getReceivers(query: RoomRawQuery): List<ReceiverWithLocation>
+    abstract suspend fun getReceivers(query: RoomRawQuery): List<ReceiverWithLocation>
 }

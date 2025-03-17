@@ -371,7 +371,7 @@ class ScheduledTransactionEditViewModel(
         }
     }
 
-    private fun saveScheduledSplits(transactionId: Uuid) {
+    private suspend fun saveScheduledSplits(transactionId: Uuid) {
         val dao = database.scheduledTransactionDao
         for (split in _splits.value) {
             val entity = when (split.state) {

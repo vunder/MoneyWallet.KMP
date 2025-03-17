@@ -25,7 +25,7 @@ class ReceiversReportCalculator(
         val currency = getCurrency()
         //Receivers
         val receivers =
-            (configuration.receivers?.mapNotNull { database.receiverDao[it] }
+            (configuration.receivers?.mapNotNull { database.receiverDao.get(it) }
                 ?: database.receiverDao.all())
                 .toMutableList()
         //Date range

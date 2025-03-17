@@ -58,7 +58,7 @@ class ShortcutsViewModel(
                     hasImages = database.transactionDao.hasImages(item.transaction.id),
                     accountName = account.name,
                     accountType = account.type,
-                    receiverName = database.receiverDao[item.transaction.receiverId]?.name,
+                    receiverName = database.receiverDao.get(item.transaction.receiverId)?.name,
                     categoryName = database.categoryDao.getFlow(item.transaction.categoryId)
                         .first()?.name,
                     projectName = database.projectDao.get(item.transaction.projectId)?.name

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
@@ -85,31 +87,33 @@ class ReceiversViewModel(
 
     fun setQuery(text: String) = query.update { text }
 
-    fun add(name: String, description: String = ""): Receiver {
-        val receiver = Receiver(
-            name = name,
-            description = description.ifBlank { null }
-        )
-        database.receiverDao.add(receiver)
-        GlobalBus.post(DataChangeNotification("Receiver", receiver))
-        return receiver
-    }
+    fun add(name: String, description: String = "", onAdded: (Receiver) -> Unit) =
+        viewModelScope.launch(Dispatchers.IO) {
+            val receiver = Receiver(
+                name = name,
+                description = description.ifBlank { null }
+            )
+            database.receiverDao.add(receiver)
+            GlobalBus.post(DataChangeNotification("Receiver", receiver))
+            onAdded(receiver)
+        }
 
-    fun getReceiver(id: Uuid) = database.receiverDao[id]
+    suspend fun getReceiver(id: Uuid) = database.receiverDao.get(id)
 
-    fun update(id: Uuid, name: String, description: String) {
-        val receiver = Receiver(
-            id = id,
-            name = name,
-            description = description.ifBlank { null }
-        )
-        database.receiverDao.update(receiver)
-        GlobalBus.post(DataChangeNotification("Receiver", receiver))
-    }
+    fun update(id: Uuid, name: String, description: String) =
+        viewModelScope.launch(Dispatchers.IO) {
+            val receiver = Receiver(
+                id = id,
+                name = name,
+                description = description.ifBlank { null }
+            )
+            database.receiverDao.update(receiver)
+            GlobalBus.post(DataChangeNotification("Receiver", receiver))
+        }
 
-    fun delete(receiver: ReceiverUiModel) {
+    fun delete(receiver: ReceiverUiModel) = viewModelScope.launch(Dispatchers.IO) {
         //Удаляем получателя из базы
-        val entity = database.receiverDao[receiver.id] ?: return
+        val entity = database.receiverDao.get(receiver.id) ?: return@launch
         database.receiverDao.delete(entity)
         GlobalBus.post(DataChangeNotification("Receiver", receiver))
     }

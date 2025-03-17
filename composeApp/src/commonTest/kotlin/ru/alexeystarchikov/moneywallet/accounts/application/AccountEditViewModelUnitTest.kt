@@ -110,7 +110,7 @@ class AccountEditViewModelUnitTest {
     }
 
     @Test
-    fun `save should set not error`() = runTest {
+    fun `save should set not error`() = runTest(UnconfinedTestDispatcher()) {
         sut.setName("Foo")
 
         var error: AccountEditError? = null
