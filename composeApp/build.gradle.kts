@@ -125,7 +125,6 @@ kotlin {
         val desktopMain by getting
 
         androidMain.dependencies {
-            implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
 
             //AndroidX
@@ -156,8 +155,6 @@ kotlin {
             implementation(libs.androidx.compose.ui)
             //    implementation("androidx.compose.ui:ui-viewbinding")
             //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
-            implementation(libs.androidx.compose.material3)
-            implementation(libs.androidx.compose.material.icons.extended)
             implementation(libs.androidx.navigation.compose)
             implementation(libs.androidx.material3.adaptive.navigation.suite.android)
             implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
@@ -254,6 +251,11 @@ kotlin {
             implementation(compose.ui)
             implementation(compose.components.resources)
             implementation(compose.components.uiToolingPreview)
+            implementation(compose.material3)
+            implementation(compose.materialIconsExtended)
+            implementation(compose.material3AdaptiveNavigationSuite)
+            implementation(compose.preview)
+
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.viewmodel.savedstate)
             implementation(libs.androidx.lifecycle.runtime.compose)

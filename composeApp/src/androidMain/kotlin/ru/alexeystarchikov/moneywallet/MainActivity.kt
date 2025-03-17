@@ -65,8 +65,6 @@ import androidx.core.net.toUri
 
 val LocalSubscriptionHelper =
     staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
-val LocalSnackbarHostState =
-    staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState provided") }
 
 class MainActivity : ComposableActivityBase() {
     private val authWrapper: AuthLayerWrapper by inject(named("GenericSync"))
