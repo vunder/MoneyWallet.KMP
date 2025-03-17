@@ -23,9 +23,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.zip
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
@@ -43,6 +45,7 @@ fun ReportViewTabletScreen(
 ) {
     val newReportDialogOpened = remember { mutableStateOf(false) }
     val navigator = rememberSupportingPaneScaffoldNavigator()
+    val coroutineScope = rememberCoroutineScope()
 
     Scaffold(
         topBar = {
@@ -55,7 +58,9 @@ fun ReportViewTabletScreen(
                 navigationIcon = {
                     IconButton(onClick = {
                         if (navigator.canNavigateBack())
-                            navigator.navigateBack()
+                            coroutineScope.launch {
+                                navigator.navigateBack()
+                            }
                         else
                             onGoBack()
                     }) {
@@ -93,7 +98,9 @@ fun ReportViewTabletScreen(
         }
 
         BackHandler(navigator.canNavigateBack()) {
-            navigator.navigateBack()
+            coroutineScope.launch {
+                navigator.navigateBack()
+            }
         }
 
         SupportingPaneScaffold(
@@ -108,7 +115,9 @@ fun ReportViewTabletScreen(
                         modifier = Modifier.fillMaxSize(),
                         viewModel = reportViewModel,
                         onReportTransactionsClick = {
-                            navigator.navigateTo(SupportingPaneScaffoldRole.Extra)
+                            coroutineScope.launch {
+                                navigator.navigateTo(SupportingPaneScaffoldRole.Extra)
+                            }
                         }
                     )
                 }

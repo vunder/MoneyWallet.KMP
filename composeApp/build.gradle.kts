@@ -153,20 +153,10 @@ kotlin {
             implementation(libs.androidx.constraintlayout.compose)
             //To combine View and Compose
             implementation(libs.androidx.compose.ui)
-            //    implementation("androidx.compose.ui:ui-viewbinding")
-            //    implementation("androidx.compose.ui:ui-graphics:$compose_version")
             implementation(libs.androidx.navigation.compose)
-            implementation(libs.androidx.material3.adaptive.navigation.suite.android)
-            implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
+//            implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
             implementation(libs.androidx.compose.material3.adaptive.navigation)
-            implementation(libs.androidx.compose.animation.graphics)
-            // Android Studio Preview support
-            implementation(libs.androidx.compose.ui.tooling.preview)
-            // Optional - Integration with activities
             implementation(libs.androidx.activity.compose)
-            // Optional - Integration with ViewModels
-//            implementation(libs.lifecycle.viewmodel.compose)
-//            implementation(libs.lifecycle.runtime.compose)
             // Tracing
             //    debugImplementation("androidx.compose.runtime:runtime-tracing:1.0.0-alpha04")
 
@@ -255,6 +245,7 @@ kotlin {
             implementation(compose.materialIconsExtended)
             implementation(compose.material3AdaptiveNavigationSuite)
             implementation(compose.preview)
+            implementation(compose.animationGraphics)
 
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.viewmodel.savedstate)
