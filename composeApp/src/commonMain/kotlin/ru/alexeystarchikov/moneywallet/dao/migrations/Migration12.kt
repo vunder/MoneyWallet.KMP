@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.helpers.PreferenceMigration9
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -29,7 +30,9 @@ object Migration12 {
             updatePrimaryKeys(connection)
 
             //Step 3. Update Options table
-            updateOptions(connection)
+            runBlocking {
+                updateOptions(connection)
+            }
 
             restoreTriggersAndIndices(connection)
             Indices.createIndices(connection)
@@ -381,7 +384,7 @@ object Migration12 {
         primaryKeyMigration(connection, "TransactionLocation", "TransactionLocationID")
     }
 
-    private fun updateOptions(connection: SQLiteConnection) {
+    private suspend fun updateOptions(connection: SQLiteConnection) {
         mapId(connection, "lastusedaccountid", "Account")
         mapId(connection, "lastusedcategoryid", "Category")
         mapId(connection, "lastusedtransferaccountid", "Account")
@@ -482,7 +485,7 @@ object Migration12 {
             }
     }
 
-    private fun patchXmlId(
+    private suspend fun patchXmlId(
         connection: SQLiteConnection,
         option: Option,
         keyName: String,
@@ -511,7 +514,7 @@ object Migration12 {
 //        Log.d("Migration12", "patchXmlId ${option.name} $keyName in ${Date().time - time}ms")
     }
 
-    private fun patchXmlList(
+    private suspend fun patchXmlList(
         connection: SQLiteConnection,
         option: Option,
         keyName: String,

@@ -10,10 +10,8 @@ import androidx.core.net.toUri
 import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
 import kotlin.uuid.Uuid
@@ -76,51 +74,7 @@ object ShortcutsHelper {
             intent.putExtra(CONTACT, transaction.contact)
     }
 
-    fun migrateUUID(intent: Intent, database: MoneyWalletDatabase) {
-        if (intent.hasExtra(ACCOUNT)) {
-            val id = try {
-                intent.getIntExtra(ACCOUNT, 0)
-            } catch (e: ClassCastException) {
-                -1
-            }
-            if (id < 0)
-                return
-
-            intent.removeExtra(ACCOUNT)
-            database.idReferenceDao.get("Account", id)?.let { uuid ->
-                intent.putUUID(ACCOUNT, uuid.toUUID())
-            }
-        }
-        if (intent.hasExtra(RECEIVER)) {
-            val id = intent.getIntExtra(RECEIVER, 0)
-            intent.removeExtra(RECEIVER)
-            database.idReferenceDao.get("Receiver", id)?.let { uuid ->
-                intent.putUUID(RECEIVER, uuid.toUUID())
-            }
-        }
-        if (intent.hasExtra(CATEGORY)) {
-            val id = intent.getIntExtra(CATEGORY, 0)
-            intent.removeExtra(CATEGORY)
-            database.idReferenceDao.get("Category", id)?.let { uuid ->
-                intent.putUUID(CATEGORY, uuid.toUUID())
-            }
-        }
-        if (intent.hasExtra(PROJECT)) {
-            val id = intent.getIntExtra(PROJECT, 0)
-            intent.removeExtra(PROJECT)
-            database.idReferenceDao.get("Project", id)?.let { uuid ->
-                intent.putUUID(PROJECT, uuid.toUUID())
-            }
-        }
-    }
-
     fun hasData(bundle: Bundle?): Boolean = bundle?.getBoolean(HAS_INFO, false) == true
-
-    fun getId(bundle: Bundle): String = bundle.getString(ID, "")
-
-    fun setId(bundle: Bundle, id: String) = bundle.putString(ID, id)
-
-    fun setId(intent: Intent, id: String) = intent.putExtra(ID, id)
 
     fun getCategoryId(bundle: Bundle): Uuid? =
         if (bundle.containsKey(CATEGORY)) bundle.getUUID(CATEGORY) else null

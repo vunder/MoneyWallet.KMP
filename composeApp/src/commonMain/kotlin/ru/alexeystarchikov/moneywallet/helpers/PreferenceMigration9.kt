@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 object PreferenceMigration9 {
-    fun patchReportXmlList(
-        getReferences: (String, List<String>) -> List<String>,
+    suspend fun patchReportXmlList(
+        getReferences: suspend (String, List<String>) -> List<String>,
         value: String,
         keyName: String,
         tableName: String
@@ -57,8 +57,8 @@ object PreferenceMigration9 {
         return result
     }
 
-    fun patchReportXmlId(
-        getId: (String, Int) -> String?,
+    suspend fun patchReportXmlId(
+        getId: suspend (String, Int) -> String?,
         value: String,
         keyName: String,
         tableName: String
