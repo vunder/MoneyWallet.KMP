@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.datetime.LocalDateTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -74,7 +75,7 @@ suspend fun ScheduledTransaction.execute(
     return result.first.id
 }
 
-fun ScheduledTransaction.updateHistory(
+suspend fun ScheduledTransaction.updateHistory(
     database: MoneyWalletDatabase,
     otherModel: ScheduledTransaction?,
     scheduledSplits: List<ScheduledSplit?>,
@@ -123,7 +124,10 @@ fun ScheduledTransaction.updateHistory(
     }
 }
 
-fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: ScheduledTransaction?) {
+suspend fun ScheduledTransaction.skip(
+    database: MoneyWalletDatabase,
+    otherModel: ScheduledTransaction?
+) {
     this.payedCount += 1
     if (otherModel != null) {
         otherModel.payedCount = this.payedCount
@@ -133,8 +137,8 @@ fun ScheduledTransaction.skip(database: MoneyWalletDatabase, otherModel: Schedul
         this.delete(database, otherModel)
     } else {
         //Setting new execution date
-        val historyItem = database.historyScheduledTransactionDao
-            .getLastHistoryBlocking(this.id)
+        val historyItem =
+            database.historyScheduledTransactionDao.getLastHistory(this.id).firstOrNull()
         this.nextPayDate = if (historyItem != null) {
             this.getNextPayDate(historyItem.nextPayDate)
         } else {

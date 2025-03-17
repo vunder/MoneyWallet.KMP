@@ -237,7 +237,7 @@ class ScheduledTransactionsViewModel(
             }
         }
 
-    private fun postpone(
+    private suspend fun postpone(
         transaction: ScheduledTransaction,
         otherTransaction: ScheduledTransaction?,
         date: LocalDateTime

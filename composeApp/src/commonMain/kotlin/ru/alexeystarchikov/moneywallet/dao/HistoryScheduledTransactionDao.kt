@@ -34,10 +34,7 @@ abstract class HistoryScheduledTransactionDao {
     protected abstract fun addSplit(split: HistoryScheduledSplit)
 
     @Update
-    abstract fun update(transaction: HistoryScheduledTransaction)
-
-    @Query("SELECT EXISTS(SELECT HistoryScheduleID FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId)")
-    abstract fun hasHistory(scheduledTransactionId: Uuid): Boolean
+    abstract suspend fun update(transaction: HistoryScheduledTransaction)
 
     fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails> {
         val sql = """
@@ -65,9 +62,6 @@ ORDER BY ProcessingDate DESC
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
     abstract fun getLastHistory(scheduledTransactionId: Uuid): Flow<HistoryScheduledTransaction?>
 
-    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
-    abstract fun getLastHistoryBlocking(scheduledTransactionId: Uuid): HistoryScheduledTransaction?
-
     @Query("SELECT ExecutedTransactionId FROM HistoryScheduledTransaction WHERE HistoryScheduleID=:id LIMIT 1")
-    abstract fun getTransactionId(id: String): Uuid?
+    abstract fun getTransactionId(id: String): Flow<Uuid?>
 }

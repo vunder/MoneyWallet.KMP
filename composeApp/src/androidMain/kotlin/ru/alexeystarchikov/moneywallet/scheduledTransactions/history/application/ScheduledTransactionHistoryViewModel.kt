@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.map
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -55,7 +57,8 @@ class ScheduledTransactionHistoryViewModel(
     fun setId(value: Uuid) = savedStateHandle.set("scheduleId", value.asString())
 
     fun getTransactionId(id: String, action: (Uuid) -> Unit) =
-        viewModelScope.launch {
-            database.historyScheduledTransactionDao.getTransactionId(id)?.let { action(it) }
+        viewModelScope.launch(Dispatchers.IO) {
+            database.historyScheduledTransactionDao.getTransactionId(id).firstOrNull()
+                ?.let { action(it) }
         }
 }
