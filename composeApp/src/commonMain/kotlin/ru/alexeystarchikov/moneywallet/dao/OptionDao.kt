@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Option
 import kotlin.uuid.Uuid
@@ -12,25 +13,25 @@ import kotlin.uuid.Uuid
 @Dao
 abstract class OptionDao {
     @get:Query("SELECT * FROM Option")
-    abstract val all: List<Option>
+    abstract val all: Flow<List<Option>>
 
-    fun add(option: Option) {
+    suspend fun add(option: Option) {
         option.id = Uuid.new()
         addOption(option)
     }
 
     @Insert
-    protected abstract fun addOption(option: Option)
+    protected abstract suspend fun addOption(option: Option)
 
     @Update
-    abstract fun update(option: Option)
+    abstract suspend fun update(option: Option)
 
     @Delete
-    abstract fun remove(option: Option)
+    abstract suspend fun remove(option: Option)
 
     @Query("SELECT * FROM Option WHERE Name=:name LIMIT 1")
-    abstract fun find(name: String): Option?
+    abstract suspend fun find(name: String): Option?
 
     @Query("DELETE FROM Option")
-    abstract fun clean()
+    abstract suspend fun clean()
 }

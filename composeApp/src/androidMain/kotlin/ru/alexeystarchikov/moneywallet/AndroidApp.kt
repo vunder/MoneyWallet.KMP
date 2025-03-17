@@ -163,7 +163,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                     val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
                     PreferencesHelper.restoreValues(
                         customReportStorageProvider,
-                        database.optionDao.all,
+                        database.optionDao.all.first(),
                         database.idReferenceDao,
                         preferencesToRestore,
                         dashboardStorage
