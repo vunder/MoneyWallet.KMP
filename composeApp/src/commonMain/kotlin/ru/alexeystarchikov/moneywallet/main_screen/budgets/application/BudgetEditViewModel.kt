@@ -283,9 +283,8 @@ class BudgetEditViewModel(
         } else if (savedStateHandle.get<List<Uuid>>("categories")?.isEmpty() != false) {
             _saveError.update { BudgetEditError.NoCategories }
             return@launch
-        } else {
-            _saveError.update { BudgetEditError.NoError }
         }
+        _saveError.update { BudgetEditError.NoError }
 
         var needsUpdate: Boolean
         val budget = if (_budgetIdFlow.value.isEmpty())

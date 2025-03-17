@@ -1,18 +1,18 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
-import androidx.lifecycle.viewmodel.compose.saveable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -22,6 +22,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
@@ -48,7 +49,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.uuid.Uuid
 
-@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountEditViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
@@ -59,7 +60,7 @@ class AccountEditViewModel(
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _balance = savedStateHandle.getStateFlow("balance", BigDecimal.ZERO)
-    private val _currency = savedStateHandle.getStateFlow("currencyId", emptyGuid())
+    private val _currency = savedStateHandle.getStateFlow("currency_id", emptyGuid())
         .flatMapLatest { id ->
             if (id.isEmpty())
                 database.currencyRepo.mainCurrency
@@ -79,12 +80,24 @@ class AccountEditViewModel(
     val isNewAccount = _accountIdFlow.map { it.isEmpty() }
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
-    var name by savedStateHandle.saveable { mutableStateOf("") }
+    val name = savedStateHandle.getStateFlow("name", "")
+    fun setName(value: String) = savedStateHandle.set("name", value)
+
     val type = savedStateHandle.getStateFlow("type", AccountType.Cash)
-    var isOpen by savedStateHandle.saveable { mutableStateOf(true) }
-    var considerBalance by savedStateHandle.saveable { mutableStateOf(true) }
-    var description by savedStateHandle.saveable { mutableStateOf("") }
+
+    val isOpen = savedStateHandle.getStateFlow("is_open", true)
+    fun setIsOpen(value: Boolean) = savedStateHandle.set("is_open", value)
+
+    val considerBalance = savedStateHandle.getStateFlow("consider_balance", true)
+    fun setConsiderBalance(value: Boolean) = savedStateHandle.set("consider_balance", value)
+
+    val description = savedStateHandle.getStateFlow("description", "")
+    fun setDescription(value: String) = savedStateHandle.set("description", value)
+
     val image = savedStateHandle.getStateFlow<ByteArray?>("image", null)
+
+    private val _saveError = MutableStateFlow<AccountEditError>(AccountEditError.NoError)
+    val saveError = _saveError.asStateFlow()
 
     val balanceText = combine(
         _accountIdFlow,
@@ -112,16 +125,13 @@ class AccountEditViewModel(
             CurrencyUiModel(Uuid.new(), "", "", "", 2)
         )
 
-    fun setCurrency(value: CurrencyUiModel) {
-        savedStateHandle["currencyId"] = value.id
-    }
+    fun setCurrencyId(value: Uuid) = savedStateHandle.set("currency_id", value)
 
     fun setBalance(value: BigDecimal) {
         savedStateHandle["balance"] = value
     }
 
     fun getBalanceValue(): BigDecimal = _balance.value
-
 
     fun setType(value: AccountType) {
         if (savedStateHandle.get<AccountType>("type") != value) {
@@ -134,56 +144,69 @@ class AccountEditViewModel(
         savedStateHandle["image"] = value
     }
 
-    fun save(memoText: String) = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
-        val accountId = _accountIdFlow.value
-        val accountModel =
-            if (accountId.isNotEmpty()) database.accountDao.get(accountId) else Account()
-        if (accountId.isNotEmpty()) {
-            val oldRate =
-                AccountHelper.getValue(accountModel?.additionalInfo, Account.INTEREST_RATE_INFO, .0)
-            val newRate =
-                AccountHelper.getValue(_additionalInfo.value, Account.INTEREST_RATE_INFO, .0)
-            if (abs(oldRate - newRate) > 1e-6 && abs(newRate) < 1e-6) {
-                database.scheduledTransactionDao.getAccountInterestSchedule(accountId)?.let {
-                    if (it.isExecuteAutomatically) {
-                        it.isExecuteAutomatically = false
-                        database.scheduledTransactionDao.update(it)
+    fun save(memoText: String, onSave: () -> Unit) =
+        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+            if (name.value.trim().isEmpty()) {
+                _saveError.update { AccountEditError.EmptyName }
+                return@launch
+            }
+            _saveError.update { AccountEditError.NoError }
+
+            val accountId = _accountIdFlow.value
+            val accountModel =
+                if (accountId.isNotEmpty()) database.accountDao.get(accountId) else Account()
+            if (accountId.isNotEmpty()) {
+                val oldRate =
+                    AccountHelper.getValue(
+                        accountModel?.additionalInfo,
+                        Account.INTEREST_RATE_INFO,
+                        .0
+                    )
+                val newRate =
+                    AccountHelper.getValue(_additionalInfo.value, Account.INTEREST_RATE_INFO, .0)
+                if (abs(oldRate - newRate) > 1e-6 && abs(newRate) < 1e-6) {
+                    database.scheduledTransactionDao.getAccountInterestSchedule(accountId)?.let {
+                        if (it.isExecuteAutomatically) {
+                            it.isExecuteAutomatically = false
+                            database.scheduledTransactionDao.update(it)
+                        }
                     }
                 }
             }
-        }
-        accountModel!!.name = name
-        accountModel.type = type.value
-        accountModel.isOpen = isOpen
-        accountModel.isConsiderBalance = considerBalance
-        accountModel.description = if (description.isNotBlank()) description.trim() else null
-        accountModel.additionalInfo = _additionalInfo.value
-        accountModel.currencyId = currency.value.id
-        accountModel.image = image.value
-        if (accountId.isNotEmpty()) {
-            val needResetDashboard =
-                database.accountDao.get(accountId)!!.isConsiderBalance != accountModel.isConsiderBalance
-            database.accountDao.update(accountModel)
-            if (needResetDashboard)
-                dashboardStorage.reset()
-        } else {
-            database.accountDao.add(accountModel)
-            if (getBalanceValue().abs() > BigDecimal(1e-6)) {
-                val transaction = Transaction()
-                transaction.amount = getBalanceValue()
-                transaction.accountId = accountModel.id
-                transaction.isConfirmed = true
-                transaction.memo = memoText
-                database.transactionDao.add(transaction)
-                widgetHelper.updateAllWidgets()
-                val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-                GlobalBus.post(TransactionNotificationPair(null, newTransactionNotification))
+            accountModel!!.name = name.value.trim()
+            accountModel.type = type.value
+            accountModel.isOpen = isOpen.value
+            accountModel.isConsiderBalance = considerBalance.value
+            accountModel.description = description.value.trim().ifBlank { null }
+            accountModel.additionalInfo = _additionalInfo.value
+            accountModel.currencyId = currency.value.id
+            accountModel.image = image.value
+            if (accountId.isNotEmpty()) {
+                val dbAccount = database.accountDao.getLive(accountId).first()!!
+                val needResetDashboard =
+                    dbAccount.isConsiderBalance != accountModel.isConsiderBalance
+                database.accountDao.update(accountModel)
+                if (needResetDashboard)
+                    dashboardStorage.reset()
+            } else {
+                database.accountDao.add(accountModel)
+                if (getBalanceValue().abs() > BigDecimal(1e-6)) {
+                    val transaction = Transaction()
+                    transaction.amount = getBalanceValue()
+                    transaction.accountId = accountModel.id
+                    transaction.isConfirmed = true
+                    transaction.memo = memoText
+                    database.transactionDao.add(transaction)
+                    widgetHelper.updateAllWidgets()
+                    val newTransactionNotification =
+                        ModelFactory.toNotification(database, transaction)
+                    GlobalBus.post(TransactionNotificationPair(null, newTransactionNotification))
+                }
             }
-        }
-        GlobalBus.post(DataChangeNotification("Account", accountModel))
+            GlobalBus.post(DataChangeNotification("Account", accountModel))
 
-//        onResult(accountModel)
-    }
+            onSave()
+        }
 
     // Bank account
     fun getInterestRateValue(): Double = this.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
@@ -297,18 +320,20 @@ class AccountEditViewModel(
 
     init {
         viewModelScope.launch {
-            _accountIdFlow.filter { it.isNotEmpty() }.collect {
-                database.accountDao.get(it)?.let { account ->
-                    name = account.name
+            _accountIdFlow
+                .filter { it.isNotEmpty() }
+                .flatMapLatest { database.accountDao.getLive(it) }
+                .filterNotNull()
+                .collect { account ->
+                    setName(account.name)
                     setType(account.type)
-                    isOpen = account.isOpen
-                    considerBalance = account.isConsiderBalance
-                    description = account.description ?: ""
+                    setIsOpen(account.isOpen)
+                    setConsiderBalance(account.isConsiderBalance)
+                    setDescription(account.description ?: "")
                     setImage(account.image)
                     savedStateHandle["additional_info"] = account.additionalInfo
-                    savedStateHandle["currencyId"] = account.currencyId
+                    setCurrencyId(account.currencyId)
                 }
-            }
         }
     }
 }

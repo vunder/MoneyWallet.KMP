@@ -7,8 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -22,8 +20,12 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
-import kotlin.test.*
-import kotlin.time.Duration.Companion.seconds
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -33,6 +35,7 @@ class AccountGroupEditViewModelUnitTest {
     private lateinit var applicationPrefsAccessorMock: ApplicationPreferenceAccessor
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
     private lateinit var accountUiModelFactoryMock: AccountUiModelFactory
+
     private lateinit var sut: AccountGroupEditViewModel
 
     @BeforeTest
@@ -141,7 +144,7 @@ class AccountGroupEditViewModelUnitTest {
     }
 
     @Test
-    fun `should set name from group`() = runTest {
+    fun `should set name from db entity`() = runTest {
         val details = AccountGroupDetails().apply {
             accountsGroup = AccountsGroup(name = "My group")
             pairs = emptyList()

@@ -22,13 +22,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.exifinterface.media.ExifInterface
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
@@ -67,15 +65,12 @@ fun AccountEditScreen(
         },
         floatingActionButton = {
             val localContext = LocalContext.current
-            val coroutineScope = rememberCoroutineScope()
+            val saveError = viewModel.saveError.collectAsState()
+
+            AccountSaveErrorSnack(saveError)
 
             FloatingActionButton(onClick = {
-                if (viewModel.name.isEmpty()) {
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar(localContext.getString(R.string.account_edit_name_empty_error))
-                    }
-                } else {
-                    viewModel.save(localContext.getString(R.string.account_edit_initial_balance_transaction_memo))
+                viewModel.save(localContext.getString(R.string.account_edit_initial_balance_transaction_memo)) {
                     onGoBack()
                 }
             }) {
@@ -84,6 +79,7 @@ fun AccountEditScreen(
         }
     ) { contentPadding ->
         val isNewAccount by viewModel.isNewAccount.collectAsState()
+        val name by viewModel.name.collectAsState()
         val type by viewModel.type.collectAsState()
         val currencies by viewModel.currencies.collectAsState()
         val image by viewModel.image.collectAsState()
@@ -124,6 +120,8 @@ fun AccountEditScreen(
                 bitmap?.let { setAccountBitmap(it, rotation, viewModel::setImage) }
             }
         val balanceText by viewModel.balanceText.collectAsState()
+        val isOpen by viewModel.isOpen.collectAsState()
+        val considerBalance by viewModel.considerBalance.collectAsState()
         val currency by viewModel.currency.collectAsState()
         val interestRate by viewModel.interestRate.collectAsState()
         val incomeTax by viewModel.incomeTax.collectAsState()
@@ -133,6 +131,7 @@ fun AccountEditScreen(
         val overdraft by viewModel.overdraft.collectAsState()
         val startDate by viewModel.startDate.collectAsState()
         val endDate by viewModel.endDate.collectAsState()
+        val description by viewModel.description.collectAsState()
 
         AccountEditContent(
             modifier = Modifier
@@ -144,17 +143,17 @@ fun AccountEditScreen(
             onClearImage = { viewModel.setImage(null) },
             type = type,
             onTypeChange = viewModel::setType,
-            name = viewModel.name,
-            onNameChange = { viewModel.name = it },
+            name = name,
+            onNameChange = viewModel::setName,
             currency = currency,
             currencies = currencies,
-            onCurrencyChange = viewModel::setCurrency,
+            onCurrencyChange = { viewModel.setCurrencyId(it.id) },
             balance = balanceText,
             onBalanceClick = onAmountClick,
-            isOpen = viewModel.isOpen,
-            onOpenChange = { viewModel.isOpen = it },
-            consider = viewModel.considerBalance,
-            onConsiderChange = { viewModel.considerBalance = it },
+            isOpen = isOpen,
+            onOpenChange = viewModel::setIsOpen,
+            consider = considerBalance,
+            onConsiderChange = viewModel::setConsiderBalance,
 
             interestRate = interestRate,
             onInterestRateClick = onInterestClick,
@@ -176,8 +175,8 @@ fun AccountEditScreen(
             endDate = endDate,
             onEndDateChange = viewModel::setEndDate,
 
-            description = viewModel.description,
-            onDescriptionChange = { viewModel.description = it }
+            description = description,
+            onDescriptionChange = viewModel::setDescription
         )
     }
 }
