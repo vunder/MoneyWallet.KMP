@@ -233,7 +233,7 @@ abstract class TransactionEditViewModelBase(
     val project = combine(_projectId, splits) { projectId, splits ->
         if (splits.isNotEmpty())
             ProjectData.Splits()
-        else if (projectId != null) database.projectDao[projectId]?.let { project ->
+        else if (projectId != null) database.projectDao.get(projectId)?.let { project ->
             ProjectData.Project(project.fullName ?: project.name)
         } else
             null
@@ -542,7 +542,7 @@ abstract class TransactionEditViewModelBase(
         savedStateHandle["project"] = null
         savedStateHandle["category"] = null
         val category = categoryId?.let { database.categoryDao.getFlow(it).first() }
-        val project = projectId?.let { database.projectDao[it] }
+        val project = projectId?.let { database.projectDao.get(it) }
         val currency = _accountFlow.first().second
         _splits.update { value ->
             val existing = value.firstOrNull { it.item.id == splitId }

@@ -263,10 +263,10 @@ class ExcelDataExporter(
         return accountNames[accountId]
     }
 
-    private fun resolveProject(projectId: Uuid?): String? {
+    private suspend fun resolveProject(projectId: Uuid?): String? {
         if (projectId == null) return ""
         if (!projectNames.containsKey(projectId)) {
-            val project = database.projectDao[projectId]
+            val project = database.projectDao.get(projectId)
             projectNames[projectId] =
                 if (project != null) project.fullName else "(project with id $projectId does not exists)"
         }

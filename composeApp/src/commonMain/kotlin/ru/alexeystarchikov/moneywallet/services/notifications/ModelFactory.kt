@@ -48,7 +48,7 @@ object ModelFactory {
             model.Category = db.categoryDao.getFlow(transaction.categoryId!!).first()
         }
         if (transaction.projectId != null) {
-            model.Project = db.projectDao[transaction.projectId!!]
+            model.Project = db.projectDao.get(transaction.projectId!!)
         }
         model.Confirmed = transaction.isConfirmed
         model.Number = transaction.number
@@ -77,7 +77,7 @@ object ModelFactory {
             amount = split.amount,
             category = if (split.categoryId != null) db.categoryDao.getFlow(split.categoryId!!)
                 .first() else null,
-            project = if (split.projectId != null) db.projectDao[split.projectId!!] else null,
+            project = if (split.projectId != null) db.projectDao.get(split.projectId!!) else null,
             memo = split.memo
         )
         return model

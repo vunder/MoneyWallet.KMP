@@ -30,13 +30,10 @@ abstract class ProjectDao {
     abstract fun delete(project: Project)
 
     @Query("SELECT * FROM Project WHERE ProjectID=:id")
-    abstract operator fun get(id: Uuid?): Project?
+    abstract suspend fun get(id: Uuid?): Project?
 
     @get:Query("SELECT * FROM Project ORDER BY FullName")
     abstract val all: Flow<List<Project>>
-
-    @Query("SELECT EXISTS(SELECT ProjectID FROM Project)")
-    abstract fun hasItems(): Boolean
 
     @Query("SELECT * FROM Project ORDER BY FullName")
     abstract suspend fun all(): List<Project>

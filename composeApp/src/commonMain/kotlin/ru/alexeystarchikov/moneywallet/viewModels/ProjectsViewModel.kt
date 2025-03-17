@@ -58,12 +58,12 @@ class ProjectsViewModel(
         return project
     }
 
-    fun update(project: Project) {
-        val sourceProject = database.projectDao[project.id]
+    fun update(project: Project) = viewModelScope.launch(Dispatchers.IO) {
+        val sourceProject = database.projectDao.get(project.id)
         database.projectDao.update(project)
         if (sourceProject!!.name != project.name) {
             val parentProject =
-                if (project.parentId != null) database.projectDao[project.parentId] else null
+                if (project.parentId != null) database.projectDao.get(project.parentId) else null
             updateFullNameOnDelete(project, parentProject)
         }
         GlobalBus.post(DataChangeNotification("Project", project))
@@ -71,10 +71,13 @@ class ProjectsViewModel(
 
     fun delete(item: Project) = viewModelScope.launch(Dispatchers.IO) {
         database.runInTransaction {
-            val dbProject = database.projectDao[item.id]
+            val dbProject = database.projectDao.get(item.id)
             if (dbProject != null) {
                 val parent =
-                    if (dbProject.parentId != null) database.projectDao[dbProject.parentId] else null
+                    if (dbProject.parentId != null)
+                        database.projectDao.get(dbProject.parentId)
+                    else
+                        null
                 updateFullNameOnDelete(dbProject, parent)
                 // Удаляем проект из базы
                 database.projectDao.delete(dbProject)

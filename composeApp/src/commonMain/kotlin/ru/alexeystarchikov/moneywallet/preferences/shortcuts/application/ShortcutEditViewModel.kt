@@ -106,7 +106,7 @@ class ShortcutEditViewModel(
         .map { if (it != null) database.receiverDao[it] else null }
         .map { it?.name }
     val projectText = savedStateHandle.getStateFlow<Uuid?>("projectId", null)
-        .map { if (it != null) database.projectDao[it] else null }
+        .map { if (it != null) database.projectDao.get(it) else null }
         .map { it?.fullName }
     val isConfirmed get() = savedStateHandle.get<Boolean>("confirmation") ?: false
     val memoText get() = savedStateHandle.get<String>("memo") ?: ""

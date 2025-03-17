@@ -30,7 +30,7 @@ class SplitDataModelFactoryImpl(
             if (entity.categoryId != null) database.categoryDao.getFlow(entity.categoryId)
                 .first() else null
         val p =
-            if (entity.projectId != null) database.projectDao[entity.projectId] else null
+            if (entity.projectId != null) database.projectDao.get(entity.projectId) else null
         return create(
             id = entity.id,
             category = c,
@@ -54,7 +54,7 @@ class SplitDataModelFactoryImpl(
                 null
         val p =
             if (entity.projectId != null)
-                database.projectDao[entity.projectId]
+                database.projectDao.get(entity.projectId)
             else
                 null
         return create(

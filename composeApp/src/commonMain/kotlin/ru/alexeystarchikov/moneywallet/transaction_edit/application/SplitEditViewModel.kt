@@ -60,7 +60,7 @@ class SplitEditViewModel(
     var isNegative = true
         private set
 
-    val projectName = _pid.map { database.projectDao[it]?.fullName }
+    val projectName = _pid.map { database.projectDao.get(it)?.fullName }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
 
     fun getProjectId() = _pid.value

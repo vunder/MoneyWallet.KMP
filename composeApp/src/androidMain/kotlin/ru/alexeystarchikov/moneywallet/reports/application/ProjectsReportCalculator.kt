@@ -30,7 +30,7 @@ class ProjectsReportCalculator(
         val currency = getCurrency()
         //Projects
         val projects =
-            (configuration.projects?.mapNotNull { database.projectDao[it] }
+            (configuration.projects?.mapNotNull { database.projectDao.get(it) }
                 ?: database.projectDao.all())
                 .toMutableList()
         val splitProjects = configuration.splitProjects()
