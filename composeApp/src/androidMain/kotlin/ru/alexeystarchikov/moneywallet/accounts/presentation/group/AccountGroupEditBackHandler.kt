@@ -2,15 +2,15 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.group
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
+import androidx.compose.runtime.State
 
 @Composable
 fun AccountGroupEditBackHandler(
-    viewModel: AccountGroupEditViewModel,
+    state: State<Boolean>,
     callback: () -> Unit
 ) {
-    BackHandler(viewModel.changed) {
-        if (viewModel.changed)
+    BackHandler(state.value) {
+        if (state.value)
             callback()
     }
 }

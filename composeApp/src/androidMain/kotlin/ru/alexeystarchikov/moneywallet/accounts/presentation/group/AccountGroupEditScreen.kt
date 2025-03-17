@@ -69,7 +69,8 @@ fun AccountGroupEditScreen(
         )
     }
 
-    AccountGroupEditBackHandler(viewModel) {
+    val changedState = viewModel.changed.collectAsState()
+    AccountGroupEditBackHandler(changedState) {
         askToGoBack = true
     }
 
@@ -95,7 +96,7 @@ fun AccountGroupEditScreen(
                 title = { Text(text = stringResource(id = if (isNewAccount) R.string.account_group_create_title else R.string.account_group_edit_title)) },
                 navigationIcon = {
                     IconButton(onClick = {
-                        if (viewModel.changed)
+                        if (viewModel.changed.value)
                             askToGoBack = true
                         else
                             onGoBack()

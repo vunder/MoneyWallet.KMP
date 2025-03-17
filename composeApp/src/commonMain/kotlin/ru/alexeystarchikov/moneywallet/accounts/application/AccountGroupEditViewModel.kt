@@ -1,11 +1,9 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
-import androidx.lifecycle.viewmodel.compose.saveable
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -35,7 +33,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, SavedStateHandleSaveableApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountGroupEditViewModel(
     private val database: MoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
@@ -59,6 +57,7 @@ class AccountGroupEditViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     val name = savedStateHandle.getStateFlow("name", "")
+
     val accounts =
         combine(
             database.accountRepo.allWithBalance,
@@ -90,38 +89,36 @@ class AccountGroupEditViewModel(
     }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    var changed by savedStateHandle.saveable { mutableStateOf(false) }
+    private val _changed = savedStateHandle.getStateFlow("changed", false)
+    val changed = _changed
 
     fun setGroupId(id: Uuid) {
         _idFlow.update { id }
-        changed = false
+        doChange()
     }
 
     fun setName(value: String) {
         savedStateHandle["name"] = value
-        changed = true
+        doChange()
     }
 
     fun addAccount(accountId: Uuid) {
         savedStateHandle["accounts"] = _accounts.value + listOf(accountId)
-        changed = true
+        doChange()
     }
 
-    /**
-     * @return Previous "has changes" value in order to perform correct "undo" operation
-     */
     fun deleteAccount(accountId: Uuid) {
         savedStateHandle["accounts"] = _accounts.value.filter { it != accountId }
-        changed = true
+        doChange()
     }
 
     fun applyOrder(value: List<Uuid>) {
         savedStateHandle["accounts"] = value
-        changed = true
+        doChange()
     }
 
     fun save() {
-        if (!changed)
+        if (!_changed.value)
             return
 
         viewModelScope.launch {
@@ -149,15 +146,17 @@ class AccountGroupEditViewModel(
             GlobalBus.post(DataChangeNotification("AccountsGroup", group))
         }
 
-        changed = false
+        discardChanges()
     }
 
+    private fun doChange() = savedStateHandle.set("changed", true)
+
     fun discardChanges() {
-        changed = false
+        savedStateHandle["changed"] = false
     }
 
     init {
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             _idFlow
                 .filter { it.isNotEmpty() }
                 .flatMapLatest { database.accountDao.getGroupDetails(it) }
