@@ -65,9 +65,8 @@ fun AccountEditScreen(
         },
         floatingActionButton = {
             val localContext = LocalContext.current
-            val saveError = viewModel.saveError.collectAsState()
 
-            AccountSaveErrorSnack(saveError)
+            AccountSaveErrorSnack(viewModel.saveError)
 
             FloatingActionButton(onClick = {
                 viewModel.save(localContext.getString(R.string.account_edit_initial_balance_transaction_memo)) {

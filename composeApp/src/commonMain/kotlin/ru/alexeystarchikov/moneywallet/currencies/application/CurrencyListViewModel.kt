@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -89,8 +91,8 @@ class CurrencyListViewModel(
     private val _rateUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
     val rateUpdateEvent = _rateUpdateEventFlow.asStateFlow()
 
-    private val _currenciesUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
-    val currenciesUpdateEventFlow = _currenciesUpdateEventFlow.asStateFlow()
+    private val _currenciesUpdateEventFlow = MutableSharedFlow<RateUpdateEvent>(0)
+    val currenciesUpdateEventFlow = _currenciesUpdateEventFlow.asSharedFlow()
 
     val mainCurrency = database.currencyRepo.mainCurrency
 
@@ -212,13 +214,13 @@ class CurrencyListViewModel(
                 .flatMapMerge { currencyInfoRepository.getCurrencyRate(it, main.isoCode) }
                 .filterNotNull()
                 .catch { error ->
-                    _currenciesUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
+                    _currenciesUpdateEventFlow.emit(RateUpdateEvent.Error(error.message ?: ""))
                 }
-                .onStart { _currenciesUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
+                .onStart { _currenciesUpdateEventFlow.emit(RateUpdateEvent.GettingValue) }
                 .onCompletion {
                     Log.d("", "currenciesUpdateEvent onComplete")
-                    _currenciesUpdateEventFlow.update { RateUpdateEvent.Updated(0) }
-                    _currenciesUpdateEventFlow.update { RateUpdateEvent.Updated(updated) }
+                    _currenciesUpdateEventFlow.emit(RateUpdateEvent.Updated(0))
+                    _currenciesUpdateEventFlow.emit(RateUpdateEvent.Updated(updated))
                     if (updated > 0)
                         dashboardStorage.reset()
                 }

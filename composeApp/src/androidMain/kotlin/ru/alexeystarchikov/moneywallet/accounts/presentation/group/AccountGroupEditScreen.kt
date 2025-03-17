@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
+import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountGroupSaveErrorSnack
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -114,20 +115,10 @@ fun AccountGroupEditScreen(
             )
         },
         floatingActionButton = {
-            val localContext = LocalContext.current
+            AccountGroupSaveErrorSnack(viewModel.errors)
 
             FloatingActionButton(onClick = {
-                if (viewModel.name.value.isEmpty()) {
-                    coroutineScope.launch {
-                        snackbarHostState.showSnackbar(localContext.getString(R.string.account_group_edit_name_empty_error))
-                    }
-                } else {
-                    viewModel.save()
-                    coroutineScope.launch {
-                        delay(100)
-                        onGoBack()
-                    }
-                }
+                viewModel.save(onGoBack)
             }) {
                 Icon(Icons.Default.Save, null)
             }

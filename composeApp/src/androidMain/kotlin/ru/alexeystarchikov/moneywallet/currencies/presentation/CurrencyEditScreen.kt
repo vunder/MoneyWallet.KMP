@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
@@ -38,40 +39,39 @@ fun CurrencyEditScreen(
     val prefixOrSuffix = viewModel.prefixOrSuffix.collectAsState()
     val digits = viewModel.digits.collectAsState()
     val rate = viewModel.rate.collectAsState()
-    val rateUpdateStatus = viewModel.rateUpdateStatus.collectAsState()
-    Log.d("CurrencyFragment", "rateUpdateStatus=${rateUpdateStatus.value}")
+    val localContext = LocalContext.current
 
-    when (rateUpdateStatus.value) {
-        is RateUpdateEvent.GettingValue -> {
-            val text = stringResource(id = R.string.currency_refreshing_rate)
-            LaunchedEffect(true) {
-                snackbarHostState.showSnackbar(
-                    message = text,
-                    duration = SnackbarDuration.Indefinite
-                )
+    LaunchedEffect(Unit) {
+        viewModel.rateUpdateStatus.collect {
+            Log.d("CurrencyFragment", "rateUpdateStatus=${it}")
+            snackbarHostState.currentSnackbarData?.dismiss()
+            when (it) {
+                is RateUpdateEvent.GettingValue -> {
+                    val text = localContext.getString(R.string.currency_refreshing_rate)
+                    snackbarHostState.showSnackbar(
+                        message = text,
+                        duration = SnackbarDuration.Indefinite
+                    )
+                }
+
+                is RateUpdateEvent.Updated -> snackbarHostState.currentSnackbarData?.dismiss()
+                is RateUpdateEvent.Error -> {
+                    snackbarHostState.showSnackbar(
+                        message = "Error while getting currency rate",
+                        duration = SnackbarDuration.Long
+                    )
+                }
+
+                is RateUpdateEvent.NotFound -> {
+                    snackbarHostState.showSnackbar(
+                        message = "Rate for ${isoCode.value} not found",
+                        duration = SnackbarDuration.Long
+                    )
+                }
+
+                else -> {}
             }
         }
-
-        is RateUpdateEvent.Updated -> snackbarHostState.currentSnackbarData?.dismiss()
-        is RateUpdateEvent.Error -> {
-            LaunchedEffect(true) {
-                snackbarHostState.showSnackbar(
-                    message = "Error while getting currency rate",
-                    duration = SnackbarDuration.Long
-                )
-            }
-        }
-
-        is RateUpdateEvent.NotFound -> {
-            LaunchedEffect(true) {
-                snackbarHostState.showSnackbar(
-                    message = "Rate for ${isoCode.value} not found",
-                    duration = SnackbarDuration.Long
-                )
-            }
-        }
-
-        else -> snackbarHostState.currentSnackbarData?.dismiss()
     }
 
     Scaffold(
@@ -116,11 +116,7 @@ fun CurrencyEditScreen(
             rate = rate,
             onRateChange = { viewModel.setRate(it) },
             onRateRefresh = { viewModel.refreshRate() },
-            onSave = {
-                viewModel.saveCurrency() {
-                    onGoBack()
-                }
-            }
+            onSave = { viewModel.saveCurrency(onGoBack) }
         )
     }
 }

@@ -67,8 +67,7 @@ fun CurrencyListScreen(
         val rateUpdateEvent = viewModel.rateUpdateEvent.collectAsState()
         CurrencyRateUpdateEventHandler(rateUpdateEvent)
 
-        val currenciesUpdateEvent = viewModel.currenciesUpdateEventFlow.collectAsState()
-        CurrenciesRateUpdateEventHandler(currenciesUpdateEvent)
+        CurrenciesRateUpdateEventHandler(viewModel.currenciesUpdateEventFlow)
 
         val currencies = viewModel.currencies.collectAsState()
         CurrenciesListContent(

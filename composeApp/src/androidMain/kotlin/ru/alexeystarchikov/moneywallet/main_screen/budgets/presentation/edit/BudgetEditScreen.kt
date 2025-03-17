@@ -55,14 +55,10 @@ fun BudgetEditScreen(
             )
         },
         floatingActionButton = {
-            val saveError = viewModel.saveError.collectAsState()
-
-            BudgetSaveErrorSnack(saveError)
+            BudgetSaveErrorSnack(viewModel.saveError)
 
             FloatingActionButton(onClick = {
-                viewModel.save {
-                    onGoBack()
-                }
+                viewModel.save(onGoBack)
             }) {
                 Icon(Icons.Default.Save, null)
             }

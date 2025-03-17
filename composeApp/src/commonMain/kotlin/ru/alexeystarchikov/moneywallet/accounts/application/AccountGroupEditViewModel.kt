@@ -5,8 +5,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
@@ -18,6 +20,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountGroupEditError
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -51,6 +54,9 @@ class AccountGroupEditViewModel(
             .onEach { it.setPreserveDecimals(preserveDecimals) }
             .associateBy { it.id }
     }.shareIn(viewModelScope, SharingStarted.Lazily, 1)
+
+    private val _errors = MutableSharedFlow<AccountGroupEditError>(0)
+    val errors = _errors.asSharedFlow()
 
 
     val isNewGroup = _idFlow.map { it.isEmpty() }
@@ -117,36 +123,42 @@ class AccountGroupEditViewModel(
         doChange()
     }
 
-    fun save() {
-        if (!_changed.value)
-            return
-
-        viewModelScope.launch {
-            val id = _idFlow.value
-            val group = if (id.isNotEmpty()) {
-                val group = database.accountDao.getGroup(id).first() ?: return@launch
-                group.name = name.value
-                database.accountDao.update(group)
-                database.accountDao.clearGroup(id)
-                group
-            } else {
-                AccountsGroup(name = name.value).apply {
-                    database.accountDao.add(this)
-                }
-            }
-            _accounts.value.forEachIndexed { index, accountId ->
-                database.accountDao.add(
-                    AccountGroupPair(
-                        groupId = group.id,
-                        accountId = accountId,
-                        order = index
-                    )
-                )
-            }
-            GlobalBus.post(DataChangeNotification("AccountsGroup", group))
+    fun save(onSave: () -> Unit) = viewModelScope.launch {
+        if (!_changed.value) {
+            _errors.emit(AccountGroupEditError.NoError)
+            onSave()
+            return@launch
         }
 
+        if (name.value.trim().isEmpty()) {
+            _errors.emit(AccountGroupEditError.EmptyName)
+            return@launch
+        }
+
+        val id = _idFlow.value
+        val group = if (id.isNotEmpty()) {
+            val group = database.accountDao.getGroup(id).first() ?: return@launch
+            group.name = name.value.trim()
+            database.accountDao.update(group)
+            database.accountDao.clearGroup(id)
+            group
+        } else {
+            AccountsGroup(name = name.value).apply {
+                database.accountDao.add(this)
+            }
+        }
+        _accounts.value.forEachIndexed { index, accountId ->
+            database.accountDao.add(
+                AccountGroupPair(
+                    groupId = group.id,
+                    accountId = accountId,
+                    order = index
+                )
+            )
+        }
+        GlobalBus.post(DataChangeNotification("AccountsGroup", group))
         discardChanges()
+        onSave()
     }
 
     private fun doChange() = savedStateHandle.set("changed", true)

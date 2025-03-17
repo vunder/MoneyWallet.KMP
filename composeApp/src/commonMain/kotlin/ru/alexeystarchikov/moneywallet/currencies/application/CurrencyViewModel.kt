@@ -4,8 +4,10 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -60,8 +62,8 @@ class CurrencyViewModel(
     private val _rateFlow = MutableStateFlow(1.0)
     val rate = _rateFlow.asStateFlow()
 
-    private val _rateUpdateStatusFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
-    val rateUpdateStatus = _rateUpdateStatusFlow.asStateFlow()
+    private val _rateUpdateStatusFlow = MutableSharedFlow<RateUpdateEvent>()
+    val rateUpdateStatus = _rateUpdateStatusFlow.asSharedFlow()
 
     val currencies =
         currencyInfoRepository.getCurrencyList()
@@ -100,10 +102,10 @@ class CurrencyViewModel(
             currencyInfoRepository.getCurrencyRate(_isoCodeFlow.value, main.isoCode)
                 .catch { throwable ->
                     Log.d("", "refreshRate: getCurrencyRate error ${throwable.message}")
-                    _rateUpdateStatusFlow.update { RateUpdateEvent.Error(throwable.message ?: "") }
+                    _rateUpdateStatusFlow.emit(RateUpdateEvent.Error(throwable.message ?: ""))
                     CrashesHelper.logError(throwable, "CurrencyViewModel.refreshRate")
                 }
-                .onStart { _rateUpdateStatusFlow.update { RateUpdateEvent.GettingValue } }
+                .onStart { _rateUpdateStatusFlow.emit(RateUpdateEvent.GettingValue) }
                 .collect { rateInfo ->
                     Log.d(
                         "",
@@ -111,10 +113,10 @@ class CurrencyViewModel(
                     )
                     val multiplier = 10.0.pow(max(_digitsFlow.value, 1) * 2)
                     if (rateInfo == null || rateInfo.code.isBlank()) {
-                        _rateUpdateStatusFlow.update { RateUpdateEvent.NotFound(_isoCodeFlow.value) }
+                        _rateUpdateStatusFlow.emit(RateUpdateEvent.NotFound(_isoCodeFlow.value))
                     } else {
                         setRate((rateInfo.rate * multiplier).roundToInt() / multiplier)
-                        _rateUpdateStatusFlow.update { RateUpdateEvent.Updated() }
+                        _rateUpdateStatusFlow.emit(RateUpdateEvent.Updated())
                     }
                 }
         }
