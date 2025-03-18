@@ -21,40 +21,40 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class ScheduledTransactionDao {
-    fun add(scheduledTransaction: ScheduledTransaction) {
+    suspend fun add(scheduledTransaction: ScheduledTransaction) {
         scheduledTransaction.id = Uuid.new()
         addTransaction(scheduledTransaction)
     }
 
-    fun add(scheduledSplit: ScheduledSplit) {
+    suspend fun add(scheduledSplit: ScheduledSplit) {
         scheduledSplit.id = Uuid.new()
         addSplit(scheduledSplit)
     }
 
     @Insert
-    protected abstract fun addTransaction(transaction: ScheduledTransaction)
+    protected abstract suspend fun addTransaction(transaction: ScheduledTransaction)
 
     @Insert
-    protected abstract fun addSplit(split: ScheduledSplit)
+    protected abstract suspend fun addSplit(split: ScheduledSplit)
 
     @Update
-    abstract fun update(scheduledTransaction: ScheduledTransaction)
+    abstract suspend fun update(scheduledTransaction: ScheduledTransaction)
 
     @TypeConverters(UUIDTypeConverter::class, DateTypeConverter::class)
     @Query("UPDATE ScheduledTransaction SET PayedCount=:payedCount, NextPayDate=:nextPayDate WHERE ScheduleID=:id")
-    abstract fun updateSchedule(id: Uuid, payedCount: Int, nextPayDate: LocalDateTime)
+    abstract suspend fun updateSchedule(id: Uuid, payedCount: Int, nextPayDate: LocalDateTime)
 
     @Update
-    abstract fun update(scheduledSplit: ScheduledSplit)
+    abstract suspend fun update(scheduledSplit: ScheduledSplit)
 
     @Delete
-    abstract fun remove(scheduledTransaction: ScheduledTransaction)
+    abstract suspend fun remove(scheduledTransaction: ScheduledTransaction)
 
     @Query("DELETE FROM ScheduledSplit WHERE ParentTransactionScheduleID=:scheduledTransactionId")
-    abstract fun removeSplits(scheduledTransactionId: Uuid)
+    abstract suspend fun removeSplits(scheduledTransactionId: Uuid)
 
     @Delete
-    abstract fun remove(scheduledSplit: ScheduledSplit)
+    abstract suspend fun remove(scheduledSplit: ScheduledSplit)
 
     @get:Query("SELECT * FROM ScheduledTransaction WHERE Type>0 ORDER BY NextPayDate")
     abstract val schedule: List<ScheduledTransaction>
@@ -69,19 +69,13 @@ abstract class ScheduledTransactionDao {
     abstract fun getScheduleFlow(query: RoomRawQuery): Flow<List<ScheduledTransaction>>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
-    abstract operator fun get(id: Uuid): ScheduledTransaction?
-
-    @Query("SELECT * FROM ScheduledTransaction WHERE ScheduleID=:id LIMIT 1")
-    abstract suspend fun getItem(id: Uuid): ScheduledTransaction?
+    abstract suspend fun get(id: Uuid): ScheduledTransaction?
 
     @Query("SELECT * FROM ScheduledTransaction WHERE OtherTransactionScheduleID=:id LIMIT 1")
-    abstract fun getOther(id: Uuid): ScheduledTransaction?
-
-    @Query("SELECT EXISTS(SELECT SplitID FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId)")
-    abstract fun hasSplits(transactionId: Uuid): Boolean
+    abstract suspend fun getOther(id: Uuid): ScheduledTransaction?
 
     @Query("SELECT * FROM ScheduledSplit WHERE ParentTransactionScheduleID=:transactionId")
-    abstract fun getSplits(transactionId: Uuid): List<ScheduledSplit>
+    abstract suspend fun getSplits(transactionId: Uuid): List<ScheduledSplit>
 
     @Query("SELECT * FROM ScheduledSplit WHERE SplitID=:splitId")
     abstract suspend fun getSplit(splitId: Uuid): ScheduledSplit?

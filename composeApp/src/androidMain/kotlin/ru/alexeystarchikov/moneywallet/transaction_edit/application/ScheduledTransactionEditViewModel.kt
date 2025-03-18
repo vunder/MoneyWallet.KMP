@@ -198,7 +198,7 @@ class ScheduledTransactionEditViewModel(
             saveScheduledSplits(transactionId)
 
             val scheduledTransaction =
-                database.scheduledTransactionDao[transactionId] ?: return@runInTransaction
+                database.scheduledTransactionDao.get(transactionId) ?: return@runInTransaction
             val otherScheduledTransaction = database.scheduledTransactionDao.getOther(transactionId)
             val scheduledSplits = database.scheduledTransactionDao.getSplits(transactionId)
 
@@ -234,9 +234,9 @@ class ScheduledTransactionEditViewModel(
             ).toString()
     }
 
-    private fun saveScheduledTransaction(id: Uuid): Uuid {
+    private suspend fun saveScheduledTransaction(id: Uuid): Uuid {
         val scheduledTransaction = if (id.isNotEmpty())
-            database.scheduledTransactionDao[id] ?: return id
+            database.scheduledTransactionDao.get(id) ?: return id
         else
             ScheduledTransaction()
 
@@ -266,13 +266,13 @@ class ScheduledTransactionEditViewModel(
             scheduledTransaction.otherTransactionId = null
         }
         if (scheduledTransaction.id.isNotEmpty()) {
-            val oldTransaction = database.scheduledTransactionDao[id]
+            val oldTransaction = database.scheduledTransactionDao.get(id)
             if (oldTransaction!!.otherTransactionId != null) {
                 //Edited transfer - need to update other account balance
                 if (scheduledTransaction.otherTransactionId == null) {
                     //removing transaction when changing transfer to transaction
                     val oldOtherTransaction =
-                        database.scheduledTransactionDao[oldTransaction.otherTransactionId!!]
+                        database.scheduledTransactionDao.get(oldTransaction.otherTransactionId!!)
                     if (oldOtherTransaction != null) {
                         oldOtherTransaction.otherTransactionId =
                             null //preventing removal of initial transaction
@@ -489,7 +489,7 @@ class ScheduledTransactionEditViewModel(
                 Pair((id as Id.ScheduledTransactionId).value, duplicate)
             }.collect { (id, duplicate) ->
                 val transaction = if (id.isNotEmpty())
-                    database.scheduledTransactionDao.getItem(id)
+                    database.scheduledTransactionDao.get(id)
                 else
                     null
 

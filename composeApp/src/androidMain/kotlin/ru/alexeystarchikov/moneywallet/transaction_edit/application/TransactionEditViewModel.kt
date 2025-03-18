@@ -270,7 +270,7 @@ open class TransactionEditViewModel(
             if (_id.value is Id.EditAndExecuteScheduleId) {
                 val scheduleId = (_id.value as Id.EditAndExecuteScheduleId).value
                 val scheduledTransaction =
-                    database.scheduledTransactionDao[scheduleId] ?: return@runInTransaction
+                    database.scheduledTransactionDao.get(scheduleId) ?: return@runInTransaction
                 val otherScheduledTransaction =
                     database.scheduledTransactionDao.getOther(scheduleId)
                 // Skipping
@@ -728,33 +728,33 @@ ${item.name}"""
             _id.map { (it as? Id.EditAndExecuteScheduleId)?.value }
                 .filterNotNull()
                 .collect { id ->
-                    val transaction = database.scheduledTransactionDao.getItem(id)!!
+                    val scheduledTransaction = database.scheduledTransactionDao.get(id)!!
 
 //                    discardChanges()
                     savedStateHandle["date"] = currentLocalDateTime().toString()
 
                     fillFieldsFromTransaction(
                         Transaction(
-                            receiverId = transaction.receiverId,
-                            accountId = transaction.accountId,
-                            amount = transaction.amount,
-                            categoryId = transaction.categoryId,
-                            projectId = transaction.projectId,
-                            isConfirmed = transaction.isConfirmed,
+                            receiverId = scheduledTransaction.receiverId,
+                            accountId = scheduledTransaction.accountId,
+                            amount = scheduledTransaction.amount,
+                            categoryId = scheduledTransaction.categoryId,
+                            projectId = scheduledTransaction.projectId,
+                            isConfirmed = scheduledTransaction.isConfirmed,
                             memo = memoProcessor.processTemplates(
-                                transaction.memo,
-                                transaction.nextPayDate
+                                scheduledTransaction.memo,
+                                scheduledTransaction.nextPayDate
                             ),
-                            number = if (transaction.isGenerateNumber)
-                                getNextNumber(transaction.accountId)
+                            number = if (scheduledTransaction.isGenerateNumber)
+                                getNextNumber(scheduledTransaction.accountId)
                             else
-                                transaction.number,
-                            contact = transaction.contact
+                                scheduledTransaction.number,
+                            contact = scheduledTransaction.contact
                         ),
                         false
                     )
 
-                    if (transaction.otherTransactionId != null) {
+                    if (scheduledTransaction.otherTransactionId != null) {
                         database.scheduledTransactionDao.getOther(id)?.let { other ->
                             savedStateHandle["other-account"] = other.accountId
                             savedStateHandle["other-amount"] = other.amount
@@ -762,7 +762,8 @@ ${item.name}"""
                     }
 
                     val splits = database.scheduledTransactionDao.getSplits(id)
-                    val currency = database.currencyDao.getForAccount(transaction.accountId)
+                    val currency =
+                        database.currencyDao.getForAccount(scheduledTransaction.accountId)
                         ?: Currency.UNKNOWN
                     currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
                     _splits.update {
@@ -771,7 +772,7 @@ ${item.name}"""
                                 it.apply {
                                     memo = memoProcessor.processTemplates(
                                         memo,
-                                        transaction.nextPayDate
+                                        scheduledTransaction.nextPayDate
                                     )
                                 },
                                 currency,

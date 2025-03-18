@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.main_screen.schedule.domain
 
+import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 
+@Immutable
 sealed interface ScheduleGroup {
     val balance: String
     val items: ImmutableList<ScheduleUiModel>

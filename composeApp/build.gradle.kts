@@ -157,6 +157,8 @@ kotlin {
 //            implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.androidx.activity.compose)
+            // Android Studio Preview support
+            implementation(libs.androidx.compose.ui.tooling.preview)
             // Tracing
             //    debugImplementation("androidx.compose.runtime:runtime-tracing:1.0.0-alpha04")
 
@@ -247,9 +249,9 @@ kotlin {
             implementation(compose.preview)
             implementation(compose.animationGraphics)
 
-            implementation(libs.androidx.lifecycle.viewmodel)
-            implementation(libs.androidx.lifecycle.viewmodel.savedstate)
-            implementation(libs.androidx.lifecycle.runtime.compose)
+            implementation(libs.lifecycle.viewmodel)
+            implementation(libs.lifecycle.viewmodel.savedstate)
+            implementation(libs.lifecycle.runtime.compose)
 
             implementation(libs.room.runtime)
             implementation(libs.room.paging)

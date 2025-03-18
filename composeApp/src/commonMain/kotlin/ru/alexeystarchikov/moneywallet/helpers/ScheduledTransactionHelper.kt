@@ -35,7 +35,7 @@ suspend fun ScheduledTransaction.execute(
     val scheduledSplits: List<ScheduledSplit> = database.scheduledTransactionDao.getSplits(this.id)
     val scheduledTags = database.tagDao.getScheduledTags(this.id)
     val otherTransaction =
-        if (this.otherTransactionId != null) database.scheduledTransactionDao[this.otherTransactionId!!] else null
+        if (this.otherTransactionId != null) database.scheduledTransactionDao.get(this.otherTransactionId!!) else null
     val result = doExecuteScheduledTransaction(
         database,
         memoProcessor,
@@ -156,7 +156,10 @@ suspend fun ScheduledTransaction.skip(
     }
 }
 
-fun ScheduledTransaction.delete(database: MoneyWalletDatabase, otherModel: ScheduledTransaction?) {
+suspend fun ScheduledTransaction.delete(
+    database: MoneyWalletDatabase,
+    otherModel: ScheduledTransaction?
+) {
     val dao = database.scheduledTransactionDao
     dao.removeSplits(this.id)
     if (otherModel != null) {

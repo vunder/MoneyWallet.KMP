@@ -179,7 +179,7 @@ class ScheduledTransactionsViewModel(
 
     fun execute(transactionId: Uuid) {
         viewModelScope.launch {
-            database.scheduledTransactionDao[transactionId]?.execute(
+            database.scheduledTransactionDao.get(transactionId)?.execute(
                 database,
                 memoProcessor,
                 sync = true
@@ -189,7 +189,7 @@ class ScheduledTransactionsViewModel(
 
     fun skip(scheduleId: Uuid) = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
         database.runInTransaction {
-            database.scheduledTransactionDao[scheduleId]?.let {
+            database.scheduledTransactionDao.get(scheduleId)?.let {
                 skip(it, database.scheduledTransactionDao.getOther(scheduleId))
             }
         }
@@ -231,7 +231,7 @@ class ScheduledTransactionsViewModel(
     fun postpone(id: Uuid, date: LocalDateTime) =
         viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
             database.runInTransaction {
-                database.scheduledTransactionDao[id]?.let {
+                database.scheduledTransactionDao.get(id)?.let {
                     postpone(it, database.scheduledTransactionDao.getOther(id), date)
                 }
             }
@@ -263,44 +263,41 @@ class ScheduledTransactionsViewModel(
         )
     }
 
-    fun delete(id: Uuid) {
-        viewModelScope.launch {
-            database.scheduledTransactionDao.getItem(id)?.let { transaction ->
-                val otherTransaction = database.scheduledTransactionDao.getOther(id)
-                //Removing items
-                val scheduledSplits = database.scheduledTransactionDao.getSplits(id)
-                val scheduledTags = database.tagDao.getScheduledTags(transaction.id)
-                transaction.delete(database, otherTransaction)
-                //Updating history
-                transaction.updateHistory(
-                    database,
-                    otherTransaction,
-                    scheduledSplits,
-                    scheduledTags,
-                    ScheduleEditHistory.Delete,
-                    increaseTime = false
+    fun delete(id: Uuid) = viewModelScope.launch(Dispatchers.IO) {
+        database.scheduledTransactionDao.get(id)?.let { transaction ->
+            val otherTransaction = database.scheduledTransactionDao.getOther(id)
+            //Removing items
+            val scheduledSplits = database.scheduledTransactionDao.getSplits(id)
+            val scheduledTags = database.tagDao.getScheduledTags(transaction.id)
+            transaction.delete(database, otherTransaction)
+            //Updating history
+            transaction.updateHistory(
+                database,
+                otherTransaction,
+                scheduledSplits,
+                scheduledTags,
+                ScheduleEditHistory.Delete,
+                increaseTime = false
+            )
+            GlobalBus.post(
+                DataChangeNotification(
+                    "ScheduledTransaction",
+                    transaction
                 )
-                GlobalBus.post(
-                    DataChangeNotification(
-                        "ScheduledTransaction",
-                        transaction
-                    )
-                )
-            }
+            )
         }
     }
 
-    private fun postponeScheduledTransaction(
+    private suspend fun postponeScheduledTransaction(
         model: ScheduledTransaction,
         otherModel: ScheduledTransaction?,
         nextPayDate: LocalDateTime
     ) {
-        val dao = database.scheduledTransactionDao
         model.nextPayDate = nextPayDate
-        dao.update(model)
+        database.scheduledTransactionDao.update(model)
         if (otherModel != null) {
             otherModel.nextPayDate = nextPayDate
-            dao.update(otherModel)
+            database.scheduledTransactionDao.update(otherModel)
         }
     }
 
