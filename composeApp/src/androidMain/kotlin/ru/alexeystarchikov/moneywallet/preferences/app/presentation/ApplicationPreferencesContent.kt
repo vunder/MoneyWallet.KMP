@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.app.presentation
 
 import android.app.Activity
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Process
 import androidx.compose.animation.AnimatedVisibility
@@ -31,9 +30,10 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.core.app.TaskStackBuilder
+import androidx.core.net.toUri
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
@@ -53,7 +53,6 @@ import java.io.InputStreamReader
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import androidx.core.net.toUri
 
 
 @Composable
@@ -70,7 +69,9 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
     val transactionOperations by viewModel.transactionOperations.collectAsState()
     val extendedPreferences = viewModel.extendedPreferences.collectAsState()
 
-    Column(modifier = modifier.fillMaxSize().verticalScroll(scrollState)) {
+    Column(modifier = modifier
+        .fillMaxSize()
+        .verticalScroll(scrollState)) {
         ThemeComponent(
             value = theme,
             onChange = {
@@ -140,13 +141,13 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
             onClick = {
                 val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                     val subject =
-                        String.format("#MoneyWallet %s log info", BuildConfig.VERSION_NAME)
+                        String.format("#MoneyWallet %s log info", BuildKonfig.VERSION_NAME)
                     val body = buildString(500) {
-                        append("App ").appendLine(BuildConfig.VERSION_NAME)
+                        append("App ").appendLine(BuildKonfig.VERSION_NAME)
                         append("Android ").append(Build.VERSION.RELEASE).append(" SDK")
                             .appendLine(Build.VERSION.SDK_INT)
-                        appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
-                        append("Flavor=").appendLine(BuildConfig.FLAVOR)
+                        appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildKonfig.FLAVOR} ")
+                        append("Flavor=").appendLine(BuildKonfig.FLAVOR)
                         append("DB_VERSION=").appendLine(DB_VERSION)
 //                database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC")
 //                    .use { cursor ->

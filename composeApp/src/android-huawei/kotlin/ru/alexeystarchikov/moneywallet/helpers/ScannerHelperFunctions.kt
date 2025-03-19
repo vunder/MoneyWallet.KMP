@@ -86,12 +86,12 @@ fun onScanActivityResult(
                                 Intent.EXTRA_SUBJECT,
                                 String.format(
                                     "#MoneyWallet %s support request",
-                                    BuildConfig.VERSION_NAME
+                                    BuildKonfig.VERSION_NAME
                                 )
                             )
                             putExtra(
                                 Intent.EXTRA_TEXT,
-                                "App ${BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} "
+                                "App ${BuildKonfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} "
                             )
                         }
                         activity.startActivity(Intent.createChooser(emailIntent, "Send email..."))

@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -201,11 +201,11 @@ class SynchronizationPreferencesViewModel(
             .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
             .appendLine("License validity is ${it?.validity} (id is ${it?.id})")
             .append("UserId=").appendLine(authWrapper.userId)
-            .append("App ").appendLine(BuildConfig.VERSION_NAME)
+            .append("App ").appendLine(BuildKonfig.VERSION_NAME)
             .append("Android ").append(Build.VERSION.RELEASE).append(" SDK")
             .appendLine(Build.VERSION.SDK_INT)
-            .appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
-            .append("Flavor=").appendLine(BuildConfig.FLAVOR)
+            .appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildKonfig.FLAVOR} ")
+            .append("Flavor=").appendLine(BuildKonfig.FLAVOR)
             .appendLine("DB_VERSION=$DB_VERSION")
 //                    database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC").use {cursor ->
 //                        if (cursor.moveToNext()) {

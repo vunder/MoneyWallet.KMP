@@ -64,7 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -346,7 +346,7 @@ private fun viewImage(transactionImage: TransactionImageData, context: Context) 
     }
     val file = File(imagesFolder, filename)
     val uri =
-        FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileProvider", file)
+        FileProvider.getUriForFile(context, "${BuildKonfig.APPLICATION_ID}.fileProvider", file)
     val shareIntent = Intent()
         .setAction(Intent.ACTION_VIEW)
         .setDataAndType(uri, "image/*")

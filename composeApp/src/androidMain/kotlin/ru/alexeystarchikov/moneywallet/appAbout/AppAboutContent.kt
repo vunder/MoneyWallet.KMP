@@ -37,7 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AppAboutHelpers
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -108,7 +108,7 @@ fun AppAboutContent(
                                     interactionSource = remember { MutableInteractionSource() },
                                     onClick = {
                                         // copy to clipboard
-                                        localClipboardManager.setText(AnnotatedString(BuildConfig.VERSION_NAME))
+                                        localClipboardManager.setText(AnnotatedString(BuildKonfig.VERSION_NAME))
                                     }
                                 ),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -119,13 +119,13 @@ fun AppAboutContent(
                             )
                             Text(
                                 fontSize = 18.sp,
-                                text = BuildConfig.VERSION_NAME
+                                text = BuildKonfig.VERSION_NAME
                             )
                         }
                         Row {
                             Text(
                                 style = MaterialTheme.typography.bodySmall,
-                                text = "Build for: ${BuildConfig.FLAVOR}"
+                                text = "Build for: ${BuildKonfig.FLAVOR}"
                             )
                         }
                         Text(
@@ -133,7 +133,7 @@ fun AppAboutContent(
                             fontSize = 12.sp,
 //                        fontWeight = FontWeight.Thin,
                             fontFamily = FontFamily.Monospace,
-                            text = stringResource(R.string.app_copyright)
+                            text = BuildKonfig.AppCopyright
                         )
                         Text(
                             modifier = Modifier.padding(top = 8.dp),

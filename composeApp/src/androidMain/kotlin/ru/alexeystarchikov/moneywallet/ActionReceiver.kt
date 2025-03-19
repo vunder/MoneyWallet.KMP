@@ -3,9 +3,9 @@ package ru.alexeystarchikov.moneywallet
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -14,7 +14,6 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import androidx.core.net.toUri
 
 class ActionReceiver : BroadcastReceiver(), KoinComponent {
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
@@ -55,15 +54,15 @@ class ActionReceiver : BroadcastReceiver(), KoinComponent {
                 .appendLine()
                 .appendLine("PUT YOUR TEXT HERE")
                 .appendLine()
-                .appendLine("App ${BuildConfig.VERSION_NAME}")
-                .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
+                .appendLine("App ${BuildKonfig.VERSION_NAME}")
+                .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildKonfig.FLAVOR} ")
 
             val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                 data = "mailto:".toUri()
                 putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                 putExtra(
                     Intent.EXTRA_SUBJECT,
-                    String.format("#MoneyWallet %s support request", BuildConfig.VERSION_NAME)
+                    String.format("#MoneyWallet %s support request", BuildKonfig.VERSION_NAME)
                 )
                 putExtra(Intent.EXTRA_TEXT, messageBuilder.toString())
             }

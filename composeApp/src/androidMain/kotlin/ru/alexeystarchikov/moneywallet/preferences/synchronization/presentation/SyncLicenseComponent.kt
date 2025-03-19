@@ -1,28 +1,20 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Support
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toDate
@@ -31,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.S
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.text.DateFormat
-import androidx.core.net.toUri
 
 @Composable
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
@@ -85,7 +76,7 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
                         Intent.EXTRA_SUBJECT,
                         String.format(
                             "#MoneyWallet %s sync license support request",
-                            BuildConfig.VERSION_NAME
+                            BuildKonfig.VERSION_NAME
                         )
                     )
                     val detailsText = viewModel.supportEmailText.first()

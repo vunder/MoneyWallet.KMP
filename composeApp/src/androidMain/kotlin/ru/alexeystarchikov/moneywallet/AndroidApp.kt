@@ -192,7 +192,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         })
         AppCenter.start(
             this,
-            BuildConfig.AppCenterSecret,
+            BuildKonfig.AppCenterSecret,
             Analytics::class.java,
             Crashes::class.java
         )
@@ -215,9 +215,9 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
         CoroutineScope(Dispatchers.IO).launch {
             appPreferenceAccessor.version.collect { latestVersion ->
-                if (latestVersion != BuildConfig.VERSION_NAME) {
+                if (latestVersion != BuildKonfig.VERSION_NAME) {
                     widgetHelper.updateAllWidgets(true)
-                    appPreferenceAccessor.setVersion(BuildConfig.VERSION_NAME)
+                    appPreferenceAccessor.setVersion(BuildKonfig.VERSION_NAME)
                 }
             }
         }

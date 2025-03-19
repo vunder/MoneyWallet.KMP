@@ -11,7 +11,7 @@
 //    fun configure(app: Application) {
 //        MapGlobalConfig.setMapGlobalConfig(
 //            MapViewConfig(
-//                apiKey = BuildConfig.MapsApiKey
+//                apiKey = BuildKonfig.MapsApiKey
 //            )
 //        )
 //

@@ -7,7 +7,7 @@ import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.os.Bundle
 import androidx.core.net.toUri
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
@@ -40,7 +40,7 @@ object ShortcutsHelper {
             return
 
         val intent = Intent(Intent.ACTION_VIEW)
-            .setPackage(BuildConfig.APPLICATION_ID)
+            .setPackage(BuildKonfig.APPLICATION_ID)
             .setClass(context, MainActivity::class.java)
         intent.data = "SCAN_QR_CODE".toUri()
         intent.putExtra(ID, "qrcode_scan")

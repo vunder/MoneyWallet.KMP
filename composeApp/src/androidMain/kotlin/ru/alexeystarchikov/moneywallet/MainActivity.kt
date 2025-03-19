@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -22,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.CoroutineScope
@@ -61,7 +61,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import sh.measure.android.Measure
-import androidx.core.net.toUri
 
 val LocalSubscriptionHelper =
     staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
@@ -112,13 +111,13 @@ class MainActivity : ComposableActivityBase() {
         if (!appStoreCheck.checkCurrentStore(this)) {
             AlertDialog.Builder(this)
                 .setTitle("App store is invalid")
-                .setMessage("Looks like application was installed from the wrong application store. You need to install it from the ${BuildConfig.FLAVOR} store\nPlease create database backup before reinstalling the app")
+                .setMessage("Looks like application was installed from the wrong application store. You need to install it from the ${BuildKonfig.FLAVOR} store\nPlease create database backup before reinstalling the app")
                 .setPositiveButton("Reinstall") { _, _ ->
-                    val prefix = if (BuildConfig.FLAVOR.lowercase() == "huawei")
+                    val prefix = if (BuildKonfig.FLAVOR.lowercase() == "huawei")
                         "appmarket"
                     else
                         "market"
-                    val intentPackage = if (BuildConfig.FLAVOR.lowercase() == "huawei")
+                    val intentPackage = if (BuildKonfig.FLAVOR.lowercase() == "huawei")
                         "com.huawei.appmarket"
                     else
                         "com.android.vending"
@@ -238,7 +237,7 @@ class MainActivity : ComposableActivityBase() {
                     if (sendAnalyticsData)
                         Measure.trackScreenView(
                             it.destination.route?.replace(
-                                BuildConfig.APPLICATION_ID,
+                                BuildKonfig.APPLICATION_ID,
                                 ""
                             )?.trim('.') ?: ""
                         )

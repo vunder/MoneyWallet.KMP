@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -378,7 +378,7 @@ class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenc
         val QRCODE_SCAN_ICON_VISIBLE = booleanPreferencesKey("qrcode_scan_icon_visible")
 
         val APP_VERSION_TO_CHECK = stringPreferencesKey("APP_VERSION_TO_CHECK")
-        val NEED_RELOAD_KEY = booleanPreferencesKey(BuildConfig.APPLICATION_ID + "_needReload")
+        val NEED_RELOAD_KEY = booleanPreferencesKey(BuildKonfig.APPLICATION_ID + "_needReload")
 
         const val APP_PREFS_NAME = "ApplicationPreferences"
     }

@@ -21,7 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
@@ -148,7 +148,7 @@ fun PreferencesListContent(
 
         SettingsClickable(
             name = stringResource(id = R.string.prefs_about),
-            description = BuildConfig.ShortVersion,
+            description = BuildKonfig.ShortVersion,
             icon = { Icon(Icons.Outlined.Info, null) }
         ) {
             onScreenClick(PreferenceScreen.AppAbout)

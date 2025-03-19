@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import ru.alexeystarchikov.moneywallet.BuildConfig
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
+import sh.measure.android.BuildConfig
 import sh.measure.android.Measure
 import sh.measure.android.config.MeasureConfig
 import sh.measure.android.config.ScreenshotMaskLevel

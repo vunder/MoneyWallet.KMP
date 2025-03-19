@@ -48,7 +48,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
@@ -378,7 +378,7 @@ private suspend fun backupToOtherApp(
     }
     val uri = FileProvider.getUriForFile(
         activity,
-        "${BuildConfig.APPLICATION_ID}.fileProvider",
+        "${BuildKonfig.APPLICATION_ID}.fileProvider",
         outfile
     )
     val shareIntent = Intent().apply {

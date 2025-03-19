@@ -39,7 +39,7 @@ class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoServic
     override suspend fun login(login: String, password: String): NetworkResult<String> =
         try {
             Log.d(TAG, "Logging into service")
-            val data = LoginData(login, password, "secret")//BuildConfig.FnsClientSecret)
+            val data = LoginData(login, password, "secret")//BuildKonfig.FnsClientSecret)
             val response = client.post(AUTH) {
                 headers.append("device-id", "Android")
                 headers.append("device-os", "Android")

@@ -1,3 +1,4 @@
+import com.codingfeline.buildkonfig.compiler.FieldSpec
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -14,6 +15,7 @@ plugins {
     alias(libs.plugins.ksp)
 //    id("androidx.navigation.safeargs")
     alias(libs.plugins.room)
+    alias(libs.plugins.buildKonfig)
 
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.googlePublish)
@@ -303,7 +305,7 @@ kotlin {
     }
 }
 
-val flavor: String by project
+//val flavor: String by project
 
 android {
     namespace = "ru.alexeystarchikov.moneywallet"
@@ -360,6 +362,7 @@ android {
             enableV2Signing = true
         }
     }
+
     flavorDimensions += "store"
     productFlavors {
         val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
@@ -444,6 +447,7 @@ android {
             }
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_18
         targetCompatibility = JavaVersion.VERSION_18
@@ -460,6 +464,53 @@ android {
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
+    }
+}
+
+buildkonfig {
+    packageName = "ru.alexeystarchikov.moneywallet"
+
+    defaultConfigs {
+        buildConfigField(FieldSpec.Type.STRING, "APPLICATION_ID", "ru.alexeystarchikov.moneywallet")
+        buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "google")
+        buildConfigField(FieldSpec.Type.STRING, "VERSION_NAME", getFullVersion())
+        buildConfigField(FieldSpec.Type.INT, "VERSION_CODE", getVersionCode().toString())
+        /*
+        For DEBUG value
+        https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native/-platform/is-debug-binary.html
+            if (Platform.isDebugBinary) {
+                println("hello")
+            }
+         */
+
+        val appCenterSecret = project.properties["APP_CENTER_SECRET"] as String
+        val fnsClientSecret = project.properties["FnsClientSecret"] as String
+
+        buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecret)
+        buildConfigField(FieldSpec.Type.STRING, "ShortVersion", getVersionTag())
+        buildConfigField(FieldSpec.Type.STRING, "FullVersion", getFullVersion())
+        buildConfigField(FieldSpec.Type.STRING, "FnsClientSecret", fnsClientSecret)
+        buildConfigField(FieldSpec.Type.STRING, "AppCopyright", "Copyright © 2018-2025")
+
+        // Google
+        val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
+        buildConfigField(FieldSpec.Type.STRING, "MapsApiKey", googleMapsApiKey)
+    }
+
+    targetConfigs {
+//        // this name should be the same as target names you specified
+//        android {
+//            buildConfigField 'STRING', 'name2', 'value2'
+//            buildConfigField 'STRING', 'nullableField', 'NonNull-value', nullable: true
+//        }
+//
+//        ios {
+//            buildConfigField 'STRING', 'name', 'valueForNative'
+//        }
+
+//        getByName("desktop") {
+//            buildConfigField(FieldSpec.Type.STRING, "VERSION_NAME", getFullDesktopVersion())
+//        }
     }
 }
 

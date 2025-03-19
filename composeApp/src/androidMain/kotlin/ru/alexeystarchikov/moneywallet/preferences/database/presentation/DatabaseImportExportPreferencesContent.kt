@@ -19,7 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.FileProvider
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
@@ -136,7 +136,7 @@ fun DatabaseImportExportPreferencesContent(
             val uri =
                 FileProvider.getUriForFile(
                     localContext,
-                    "${BuildConfig.APPLICATION_ID}.fileProvider",
+                    "${BuildKonfig.APPLICATION_ID}.fileProvider",
                     state.file
                 )
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
