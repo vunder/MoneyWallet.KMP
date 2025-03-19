@@ -68,7 +68,7 @@ SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Proje
     SELECT Project.ProjectID, Project.Name, project_tree.FullName_calculated || ":" || Project.Name, Project.FullName, project_tree.level+1
       FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE LEVEL<99
 )
-SELECT Id AS ProjectID, Name, FullName_calculated AS FullName from project_tree where project_tree.FullName_calculated!=project_tree.FullName
+SELECT Id AS ProjectID, Name, FullName_calculated AS FullName, "" AS Description FROM project_tree WHERE project_tree.FullName_calculated!=project_tree.FullName
 """
     )
     abstract suspend fun getProjectsWithIncorrectFullName(): List<Project>
