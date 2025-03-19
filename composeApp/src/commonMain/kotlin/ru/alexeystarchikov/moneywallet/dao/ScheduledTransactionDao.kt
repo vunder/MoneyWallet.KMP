@@ -56,11 +56,11 @@ abstract class ScheduledTransactionDao {
     @Delete
     abstract suspend fun remove(scheduledSplit: ScheduledSplit)
 
-    @get:Query("SELECT * FROM ScheduledTransaction WHERE Type>0 ORDER BY NextPayDate")
-    abstract val schedule: List<ScheduledTransaction>
+    @Query("SELECT * FROM ScheduledTransaction WHERE Type>0 ORDER BY NextPayDate")
+    abstract suspend fun getSchedule(): List<ScheduledTransaction>
 
-    @get:Query("SELECT * FROM ScheduledTransaction WHERE Type = -1 AND date('now', '+1 day') > NextPayDate ORDER BY NextPayDate")
-    abstract val accountInterestSchedule: List<ScheduledTransaction>
+    @Query("SELECT * FROM ScheduledTransaction WHERE Type = -1 AND date('now', '+1 day') > NextPayDate ORDER BY NextPayDate")
+    abstract suspend fun getAccountInterestSchedule(): List<ScheduledTransaction>
 
     @Query("SELECT * FROM ScheduledTransaction WHERE Type<0 AND AccountAccountID=:accountId LIMIT 1")
     abstract suspend fun getAccountInterestSchedule(accountId: Uuid): ScheduledTransaction?

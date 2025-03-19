@@ -113,7 +113,7 @@ class ScheduledTransactionsWorker(
         val tomorrow = currentLocalDateTime().date
             .plus(1, DateTimeUnit.DAY)
             .atTime(0, 0)
-        val schedules = database.scheduledTransactionDao.schedule
+        val schedules = database.scheduledTransactionDao.getSchedule()
         for (scheduledTransaction in schedules) {
             if (scheduledTransaction.nextPayDate > tomorrow || !scheduledTransaction.isExecuteAutomatically)
                 continue
@@ -165,7 +165,7 @@ class ScheduledTransactionsWorker(
     }
 
     private suspend fun processAccountInterestExecution(database: MoneyWalletDatabase) {
-        val schedules = database.scheduledTransactionDao.accountInterestSchedule
+        val schedules = database.scheduledTransactionDao.getAccountInterestSchedule()
         for (scheduledTransaction in schedules) {
             val account = database.accountDao[scheduledTransaction.accountId] ?: Account.UNKNOWN
             // Interest payment
@@ -298,7 +298,7 @@ class ScheduledTransactionsWorker(
         val todayLocal = currentLocalDateTime().date
 
         val schedules =
-            database.scheduledTransactionDao.schedule.filter { it.nextPayDate < futureDate }
+            database.scheduledTransactionDao.getSchedule().filter { it.nextPayDate < futureDate }
         var expiredCount = 0
         var executeCount = 0
         var todayCount = 0
