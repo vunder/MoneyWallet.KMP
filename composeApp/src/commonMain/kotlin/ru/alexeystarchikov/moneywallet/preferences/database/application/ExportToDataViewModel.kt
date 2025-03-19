@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
-import android.content.Context
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -34,12 +32,14 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.io.File
 import java.io.FileOutputStream
@@ -54,7 +54,8 @@ class ExportToDataViewModel(
     appPreferenceAccessor: ApplicationPreferenceAccessor,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val savedStateHandle: SavedStateHandle,
-    private val accountModelFactory: AccountUiModelFactory
+    private val accountModelFactory: AccountUiModelFactory,
+    private val fileManager: FileManager
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
     private val _selectedAccount = MutableStateFlow<AccountUiModel?>(null)
@@ -154,7 +155,7 @@ class ExportToDataViewModel(
 
     val dataExportState = _dataExportStateFlow.asStateFlow()
 
-    fun launchCsvExport(context: Context) {
+    fun launchCsvExport() {
         val job = Job()
         val allAccounts = _allAccountsFlow.value
         val account = _selectedAccount.value ?: AccountUiModel.EMPTY
@@ -168,7 +169,7 @@ class ExportToDataViewModel(
                 DataExportState.ExportingSingleAccount(job, ExportType.CsvExport, account.name)
             }
         CoroutineScope(Dispatchers.IO + job).launch {
-            val exportFolder = File(context.filesDir.path + "/exports")
+            val exportFolder = fileManager.getExportsFolder()
             if (!exportFolder.exists()) {
                 if (!exportFolder.mkdir()) {
                     job.complete()
@@ -262,7 +263,7 @@ class ExportToDataViewModel(
         }
     }
 
-    fun launchExcelExport(context: Context) {
+    fun launchExcelExport() {
         val job = Job()
         val allAccounts = _allAccountsFlow.value
         val account = _selectedAccount.value ?: AccountUiModel.EMPTY
@@ -276,7 +277,7 @@ class ExportToDataViewModel(
                 DataExportState.ExportingSingleAccount(job, ExportType.ExcelExport, account.name)
             }
         CoroutineScope(Dispatchers.IO + job).launch {
-            val exportFolder = File(context.filesDir.path + "/exports")
+            val exportFolder = fileManager.getExportsFolder()
             if (!exportFolder.exists()) {
                 if (!exportFolder.mkdir()) {
                     job.complete()

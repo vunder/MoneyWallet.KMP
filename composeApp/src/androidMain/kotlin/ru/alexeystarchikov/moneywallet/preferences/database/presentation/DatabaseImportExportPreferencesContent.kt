@@ -60,7 +60,7 @@ fun DatabaseImportExportPreferencesContent(
                 viewModel = exportViewModel,
                 onConfirm = {
                     showCsvExportDialog = false
-                    exportViewModel.launchCsvExport(localContext)
+                    exportViewModel.launchCsvExport()
                 },
                 onDismiss = { showCsvExportDialog = false }
             )
@@ -77,7 +77,7 @@ fun DatabaseImportExportPreferencesContent(
                 viewModel = exportViewModel,
                 onConfirm = {
                     showExcelExportDialog = false
-                    exportViewModel.launchExcelExport(localContext)
+                    exportViewModel.launchExcelExport()
                 },
                 onDismiss = { showExcelExportDialog = false }
             )

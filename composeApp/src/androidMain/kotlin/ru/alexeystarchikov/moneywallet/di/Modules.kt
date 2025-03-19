@@ -107,6 +107,8 @@ import ru.alexeystarchikov.moneywallet.preferences.database.application.Database
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.preferences.database.application.FileManagerImpl
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
@@ -173,6 +175,7 @@ val internalInfrastructureModule = module {
     singleOf(::DashboardTotalsStorageImpl).bind<DashboardTotalsStorage>()
     singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
     singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
+    singleOf(::FileManagerImpl).bind<FileManager>()
 }
 
 val mobileServicesModule = module {
