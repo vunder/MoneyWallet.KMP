@@ -5,16 +5,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -55,8 +55,8 @@ class AccountGroupEditViewModel(
             .associateBy { it.id }
     }.shareIn(viewModelScope, SharingStarted.Lazily, 1)
 
-    private val _errors = MutableSharedFlow<AccountGroupEditError>(0)
-    val errors = _errors.asSharedFlow()
+    private val _errorsChannel = Channel<AccountGroupEditError>()
+    val errors = _errorsChannel.receiveAsFlow()
 
 
     val isNewGroup = _idFlow.map { it.isEmpty() }
@@ -123,15 +123,15 @@ class AccountGroupEditViewModel(
         doChange()
     }
 
-    fun save(onSave: () -> Unit) = viewModelScope.launch {
+    fun save(onSave: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
         if (!_changed.value) {
-            _errors.emit(AccountGroupEditError.NoError)
+//            _errorsChannel.send(AccountGroupEditError.NoError)
             onSave()
             return@launch
         }
 
         if (name.value.trim().isEmpty()) {
-            _errors.emit(AccountGroupEditError.EmptyName)
+            _errorsChannel.send(AccountGroupEditError.EmptyName)
             return@launch
         }
 

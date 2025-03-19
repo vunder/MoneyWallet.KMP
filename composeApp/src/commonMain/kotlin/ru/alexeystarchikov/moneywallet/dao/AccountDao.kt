@@ -24,17 +24,17 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class AccountDao {
-    fun add(account: Account) {
+    suspend fun add(account: Account) {
         account.id = Uuid.new()
         addAccount(account)
     }
 
-    fun add(group: AccountsGroup) {
+    suspend fun add(group: AccountsGroup) {
         group.id = Uuid.new()
         addGroup(group)
     }
 
-    fun add(pair: AccountGroupPair) {
+    suspend fun add(pair: AccountGroupPair) {
         pair.id = Uuid.new()
         addPair(pair)
     }
@@ -46,28 +46,28 @@ abstract class AccountDao {
     abstract suspend fun updateAccountBalance(id: Uuid)
 
     @Insert
-    protected abstract fun addAccount(account: Account)
+    protected abstract suspend fun addAccount(account: Account)
 
     @Insert
-    protected abstract fun addGroup(group: AccountsGroup)
+    protected abstract suspend fun addGroup(group: AccountsGroup)
 
     @Insert
-    protected abstract fun addPair(pair: AccountGroupPair)
+    protected abstract suspend fun addPair(pair: AccountGroupPair)
 
     @Update
-    abstract fun update(account: Account)
+    abstract suspend fun update(account: Account)
 
     @Update
-    abstract fun update(group: AccountsGroup)
+    abstract suspend fun update(group: AccountsGroup)
 
     @Delete
-    abstract fun remove(account: Account)
+    abstract suspend fun remove(account: Account)
 
     @Delete
-    abstract fun remove(group: AccountsGroup)
+    abstract suspend fun remove(group: AccountsGroup)
 
     @Delete
-    abstract fun remove(pair: AccountGroupPair)
+    abstract suspend fun remove(pair: AccountGroupPair)
 
     @Query("UPDATE Account SET Balance=:balance WHERE AccountID=:accountId")
     @TypeConverters(UUIDTypeConverter::class, BigDecimalTypeConverter::class)

@@ -17,6 +17,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +28,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
@@ -83,6 +85,7 @@ fun NavGraphBuilder.accountsNavigation(
             }
         }
 
+        val coroutineScope = rememberCoroutineScope()
         AccountEditScreen(
             viewModel = viewModel,
             onAmountClick = {
@@ -105,7 +108,11 @@ fun NavGraphBuilder.accountsNavigation(
                 amountDialogValue = viewModel.getOverdraftValue()
                 amountSetCallback = viewModel::setOverdraftValue
             },
-            onGoBack = { navController.popBackStack() }
+            onGoBack = {
+                coroutineScope.launch {
+                    navController.popBackStack()
+                }
+            }
         )
     }
 
@@ -120,9 +127,14 @@ fun NavGraphBuilder.accountsNavigation(
             koinViewModel<AccountGroupEditViewModel>(viewModelStoreOwner = backStackEntry)
         viewModel.setGroupId(accountGroupId)
 
+        val coroutineScope = rememberCoroutineScope()
         AccountGroupEditScreen(
             viewModel = viewModel,
-            onGoBack = { navController.popBackStack() }
+            onGoBack = {
+                coroutineScope.launch {
+                    navController.popBackStack()
+                }
+            }
         )
     }
 

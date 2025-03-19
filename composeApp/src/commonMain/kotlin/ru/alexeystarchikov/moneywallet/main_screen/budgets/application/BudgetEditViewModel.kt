@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -273,18 +274,18 @@ class BudgetEditViewModel(
         savedStateHandle["tags"] = _tags.value - setOf(value)
     }
 
-    private val _saveError = MutableStateFlow<BudgetEditError>(BudgetEditError.NoError)
-    val saveError = _saveError.asStateFlow()
+    private val _saveErrorChannel = Channel<BudgetEditError>()
+    val saveError = _saveErrorChannel.receiveAsFlow()
 
     fun save(onSave: () -> Unit) = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
         if (name.value.isEmpty()) {
-            _saveError.update { BudgetEditError.EmptyName }
+            _saveErrorChannel.send(BudgetEditError.EmptyName)
             return@launch
         } else if (savedStateHandle.get<List<Uuid>>("categories")?.isEmpty() != false) {
-            _saveError.update { BudgetEditError.NoCategories }
+            _saveErrorChannel.send(BudgetEditError.NoCategories)
             return@launch
         }
-        _saveError.update { BudgetEditError.NoError }
+//        _saveErrorChannel.send(BudgetEditError.NoError)
 
         var needsUpdate: Boolean
         val budget = if (_budgetIdFlow.value.isEmpty())
