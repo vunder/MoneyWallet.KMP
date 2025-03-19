@@ -297,6 +297,7 @@ kotlin {
             implementation(libs.test.kotlin)
             implementation(libs.test.mockk)
             implementation(libs.test.coroutines)
+            implementation(libs.test.ktor.client)
         }
         getByName("commonTest").resources.srcDirs("$projectDir/schemas")
     }

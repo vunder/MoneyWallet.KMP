@@ -381,6 +381,7 @@ val viewModelsModule = module {
     workerOf(::TransactionsWidgetUpdateWorker)
 }
 
+@OptIn(ExperimentalSerializationApi::class)
 val networkModule = module {
     single<Json> {
         Json {
@@ -391,6 +392,7 @@ val networkModule = module {
             useArrayPolymorphism = true
             prettyPrint = true
             encodeDefaults = true
+            allowTrailingComma = true
         }
     }
 
