@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transactions.application
 
+import io.mockk.coEvery
 import io.mockk.coJustRun
 import io.mockk.coVerify
 import io.mockk.every
@@ -26,8 +27,8 @@ class DeleteTransactionsUseCaseUnitTest {
     @BeforeTest
     fun setup() {
         transactionDaoMock = mockk {
-            every { getLocation(any<Uuid>()) } returns null
-            every { getSplits(any<Uuid>()) } returns emptyList()
+            coEvery { getLocation(any<Uuid>()) } returns null
+            coEvery { getSplits(any<Uuid>()) } returns emptyList()
             justRun { removeTransaction(any<Transaction>()) }
         }
         accountDaoMock = mockk {
@@ -39,7 +40,7 @@ class DeleteTransactionsUseCaseUnitTest {
             every { transactionDao } returns transactionDaoMock
             every { accountDao } returns accountDaoMock
             every { tagDao } returns mockk {
-                every { getTags(any<Uuid>()) } returns emptyList()
+                coEvery { getTags(any<Uuid>()) } returns emptyList()
             }
         }
         val databaseMock = MoneyWalletDatabase(dbMock)
