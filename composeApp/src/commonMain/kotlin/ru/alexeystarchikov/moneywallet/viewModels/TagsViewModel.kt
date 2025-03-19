@@ -26,7 +26,7 @@ class TagsViewModel(
     val tags = query
         .flatMapMerge {
             if (it.isBlank())
-                database.tagDao.observeAll()
+                database.tagDao.allFlow()
             else
                 database.tagDao.queryAll(it)
         }
@@ -42,13 +42,13 @@ class TagsViewModel(
         query.update { text }
     }
 
-    fun add(name: String) {
+    fun add(name: String) = viewModelScope.launch(Dispatchers.IO) {
         val tag = Tag(name)
         database.tagDao.add(tag)
         GlobalBus.post(DataChangeNotification("Tag", tag))
     }
 
-    fun update(id: Uuid, name: String) {
+    fun update(id: Uuid, name: String) = viewModelScope.launch(Dispatchers.IO) {
         val tag = Tag(id, name)
         database.tagDao.update(tag)
         GlobalBus.post(DataChangeNotification("Tag", tag))
@@ -56,7 +56,7 @@ class TagsViewModel(
 
     fun delete(tag: Tag) = viewModelScope.launch(Dispatchers.IO) {
         database.runInTransaction {
-            val dbTag = database.tagDao[tag.id] ?: return@runInTransaction
+            val dbTag = database.tagDao.get(tag.id) ?: return@runInTransaction
             database.tagDao.delete(dbTag)
             GlobalBus.post(DataChangeNotification("Tag", tag))
         }

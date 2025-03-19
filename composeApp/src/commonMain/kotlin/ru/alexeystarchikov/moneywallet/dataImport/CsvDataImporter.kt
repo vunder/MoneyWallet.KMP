@@ -348,7 +348,7 @@ class CsvDataImporter {
         return value.replace(Char(160).toString(), "").toBigDecimal()
     }
 
-    private fun resolveTag(name: String?, database: MoneyWalletDatabase) {
+    private suspend fun resolveTag(name: String?, database: MoneyWalletDatabase) {
         if (name.isNullOrBlank())
             return
 

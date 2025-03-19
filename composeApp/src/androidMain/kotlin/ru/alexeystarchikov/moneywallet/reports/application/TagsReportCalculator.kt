@@ -25,7 +25,7 @@ class TagsReportCalculator(
         val currency = getCurrency()
         //Tags
         val tags = (
-                configuration.tags?.mapNotNull { database.tagDao[it] }
+                configuration.tags?.mapNotNull { database.tagDao.get(it) }
                     ?: database.tagDao.all()
                 )
             .sortedBy { it.name }

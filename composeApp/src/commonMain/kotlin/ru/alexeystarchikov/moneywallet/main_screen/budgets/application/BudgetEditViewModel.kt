@@ -456,7 +456,7 @@ class BudgetEditViewModel(
             }
         }
         //Adding new tags
-        val allTags = database.tagDao.allTags
+        val allTags = database.tagDao.allTagsFlow.first()
         for (tag in tagsToSave) {
             if (!currentTags.contains(tag)) {
                 if (!allTags.contains(tag)) database.tagDao.add(Tag(tag))
