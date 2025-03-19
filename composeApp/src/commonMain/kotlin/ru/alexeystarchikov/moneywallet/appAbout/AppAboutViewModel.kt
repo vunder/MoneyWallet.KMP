@@ -1,0 +1,50 @@
+package ru.alexeystarchikov.moneywallet.appAbout
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_app_web_site_fb
+import org.jetbrains.compose.resources.getString
+import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.getPlatform
+
+class AppAboutViewModel(private val appServices: AppServices) : ViewModel() {
+    fun sendEmail() {
+        val subject = String.format("#MoneyWallet %s support request", BuildKonfig.VERSION_NAME)
+        val body = buildString(500) {
+            append("App ").appendLine(BuildKonfig.VERSION_NAME)
+            appendLine(getPlatform().name)
+            appendLine(getPlatform().deviceName)
+            appendLine("Platform ${getPlatform().platform} ")
+            append("Flavor=").appendLine(BuildKonfig.FLAVOR)
+            append("DB_VERSION=").appendLine(DB_VERSION)
+//                database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC")
+//                    .use { cursor ->
+//                        if (cursor.moveToNext()) {
+//                                append("Last DB update: ")
+//                                append("Date=").append(cursor.getString(0)).append(", ")
+//                                append("VersionMajor=").append(cursor.getInt(1)).append(", ")
+//                                append("VersionMinor=").append(cursor.getInt(2)).append(", ")
+//                                append("AndroidVersion=").appendLine(cursor.getInt(3))
+//                        }
+//                    }
+        }
+
+        appServices.launchEmail("support@money-wallet.net", subject, body)
+    }
+
+    fun sendIconAuthorEmail() {
+        appServices.launchEmail("spider3220@outlook.com")
+    }
+
+    fun openVkPage() {
+        appServices.openUrl("http://vk.com/MoneyWallet")
+    }
+
+    fun openFbPage() = viewModelScope.launch(Dispatchers.IO) {
+        appServices.openUrl(getString(Res.string.prefs_app_web_site_fb))
+    }
+}

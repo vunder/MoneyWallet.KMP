@@ -32,6 +32,9 @@ import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionVie
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
+import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
+import ru.alexeystarchikov.moneywallet.appAbout.AppServices
+import ru.alexeystarchikov.moneywallet.appAbout.AppServicesImpl
 import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
@@ -176,6 +179,7 @@ val internalInfrastructureModule = module {
     singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
     singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
     singleOf(::FileManagerImpl).bind<FileManager>()
+    singleOf(::AppServicesImpl).bind<AppServices>()
 }
 
 val mobileServicesModule = module {
@@ -313,6 +317,7 @@ val viewModelsModule = module {
     viewModelOf(::MapViewModel)
     viewModelOf(::AmountViewModel)
     viewModelOf(::AccountGroupEditViewModel)
+    viewModelOf(::AppAboutViewModel)
     // Accounts
     viewModelOf(::AccountListViewModel)
     viewModelOf(::AccountGroupListViewModel)

@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -37,9 +36,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.AppAboutHelpers
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -51,13 +50,13 @@ fun AppAboutContent(
     isRussian: Boolean,
     onGoBack: (() -> Unit)? = null
 ) {
-    val localContext = LocalContext.current
+    val viewModel = koinViewModel<AppAboutViewModel>()
 
     Scaffold(
         modifier = modifier,
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                AppAboutHelpers.sendEmail(localContext)
+                viewModel.sendEmail()
             }) {
                 Icon(Icons.Filled.Email, "")
             }
@@ -153,7 +152,7 @@ fun AppAboutContent(
                     Text(
                         modifier = Modifier
                             .padding(start = 4.dp)
-                            .clickable { AppAboutHelpers.iconAuthorEmail(localContext) },
+                            .clickable { viewModel.sendIconAuthorEmail() },
                         fontWeight = FontWeight.Bold,
                         text = stringResource(R.string.about_icons_author)
                     )
@@ -171,7 +170,7 @@ fun AppAboutContent(
                             modifier = Modifier
                                 .size(80.dp)
                                 .padding(end = 8.dp)
-                                .clickable { AppAboutHelpers.openVkPage(localContext) },
+                                .clickable { viewModel.openVkPage() },
                             painter = painterResource(R.drawable.social_vk),
                             contentDescription = null
                         )
@@ -180,7 +179,7 @@ fun AppAboutContent(
                             modifier = Modifier
                                 .size(80.dp)
                                 .padding(end = 8.dp)
-                                .clickable { AppAboutHelpers.openFbPage(localContext) },
+                                .clickable { viewModel.openFbPage() },
                             painter = painterResource(R.drawable.social_fb),
                             contentDescription = null
                         )
