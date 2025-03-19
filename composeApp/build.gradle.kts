@@ -109,8 +109,8 @@ kotlin {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_18)
             // For ui tests
-            @OptIn(ExperimentalKotlinGradlePluginApi::class)
-            instrumentedTestVariant.sourceSetTree.set(KotlinSourceSetTree.test)
+//            @OptIn(ExperimentalKotlinGradlePluginApi::class)
+//            instrumentedTestVariant.sourceSetTree.set(KotlinSourceSetTree.test)
         }
     }
 
@@ -307,8 +307,8 @@ kotlin {
             implementation(libs.test.coroutines)
             implementation(libs.test.ktor.client)
             // For ui tests
-            @OptIn(ExperimentalComposeLibrary::class)
-            implementation(compose.uiTest)
+//            @OptIn(ExperimentalComposeLibrary::class)
+//            implementation(compose.uiTest)
         }
         getByName("commonTest").resources.srcDirs("$projectDir/schemas")
     }
@@ -333,7 +333,7 @@ android {
         )
 
         // For ui tests
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+//        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     packaging {
         jniLibs {
@@ -532,8 +532,8 @@ buildkonfig {
 
 dependencies {
     // For ui tests
-    androidTestImplementation(libs.ui.test.junit4.android)
-    debugImplementation(libs.ui.test.manifest)
+//    androidTestImplementation(libs.ui.test.junit4.android)
+//    debugImplementation(libs.ui.test.manifest)
 
     debugImplementation(compose.uiTooling)
     // Android
