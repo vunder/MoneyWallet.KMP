@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
-import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
-
 sealed class ReceiptScanStatus {
     data object None : ReceiptScanStatus()
     data object GettingSplits : ReceiptScanStatus()

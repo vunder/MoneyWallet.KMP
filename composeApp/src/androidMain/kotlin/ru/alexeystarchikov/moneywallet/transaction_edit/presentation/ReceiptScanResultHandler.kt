@@ -8,6 +8,17 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.qrcode_error
+import moneywallet.composeapp.generated.resources.receipt_error_details
+import moneywallet.composeapp.generated.resources.receipt_error_login
+import moneywallet.composeapp.generated.resources.receipt_error_ticket
+import moneywallet.composeapp.generated.resources.receipt_error_title
+import moneywallet.composeapp.generated.resources.receipt_no_data_message
+import moneywallet.composeapp.generated.resources.receipt_no_data_title
+import moneywallet.composeapp.generated.resources.receipt_not_found_message
+import moneywallet.composeapp.generated.resources.receipt_not_found_title
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
@@ -32,7 +43,7 @@ fun ReceiptScanResultHandler(status: State<ReceiptScanStatus>, onNavigateToFnsLo
         ReceiptScanStatus.NOP -> {}
         ReceiptScanStatus.GettingSplits -> show("Получение данных чека...")
         is ReceiptScanStatus.ReceiptError -> show(
-            localContext.getString(R.string.qrcode_error) + "\n" + value.error.getError(localContext)
+            stringResource(Res.string.qrcode_error) + "\n" + value.error.getErrorComposable()
         )
 
         ReceiptScanStatus.LoginDataError -> {
@@ -54,36 +65,36 @@ fun ReceiptScanResultHandler(status: State<ReceiptScanStatus>, onNavigateToFnsLo
 
         is ReceiptScanStatus.SignInError -> show(
             localContext.getString(R.string.receipt_error_title) + "\n" +
-                    localContext.getString(
-                        R.string.receipt_error_login,
-                        value.error.getMessage(localContext)
+                    stringResource(
+                        Res.string.receipt_error_login,
+                        value.error.getMessageComposable()
                     )
         )
 
         is ReceiptScanStatus.GettingTicketError -> show(
             localContext.getString(R.string.receipt_error_title) + "\n" +
-                    localContext.getString(
-                        R.string.receipt_error_ticket,
-                        value.error.getMessage(localContext)
+                    stringResource(
+                        Res.string.receipt_error_ticket,
+                        value.error.getMessageComposable()
                     )
         )
 
         ReceiptScanStatus.ReceiptNotFoundError -> show(
-            localContext.getString(R.string.receipt_not_found_title) + "\n" +
-                    localContext.getString(R.string.receipt_not_found_message)
+            stringResource(Res.string.receipt_not_found_title) + "\n" +
+                    stringResource(Res.string.receipt_not_found_message)
         )
 
         is ReceiptScanStatus.GettingReceiptError -> show(
-            localContext.getString(R.string.receipt_error_title) + "\n" +
-                    localContext.getString(
-                        R.string.receipt_error_details,
-                        value.error.getMessage(localContext)
+            stringResource(Res.string.receipt_error_title) + "\n" +
+                    stringResource(
+                        Res.string.receipt_error_details,
+                        value.error.getMessageComposable()
                     )
         )
 
         ReceiptScanStatus.ReceiptNoDataError -> show(
-            localContext.getString(R.string.receipt_no_data_title) + "\n" +
-                    localContext.getString(R.string.receipt_no_data_message)
+            stringResource(Res.string.receipt_no_data_title) + "\n" +
+                    stringResource(Res.string.receipt_no_data_message)
         )
     }
 }

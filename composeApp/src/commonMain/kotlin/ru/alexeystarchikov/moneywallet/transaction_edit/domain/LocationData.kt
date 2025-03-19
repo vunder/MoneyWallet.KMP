@@ -1,18 +1,10 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
-import android.location.Location
-import android.location.LocationManager
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
-import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 
-@Parcelize
-sealed interface LocationData : Parcelable {
-    @Parcelize
+sealed interface LocationData {
     data object NoLocation : LocationData
 
-    @Parcelize
     data class Value(
         val lat: Double,
         val lon: Double,
@@ -22,30 +14,11 @@ sealed interface LocationData : Parcelable {
         val source: String? = null
     ) : LocationData
 
-    @Parcelize
     data class ManualValue(val lat: Double, val lon: Double) : LocationData
 
-    @Parcelize
     data object Removed : LocationData
 
     companion object {
-        fun from(location: Location) = Value(
-            lat = location.latitude,
-            lon = location.longitude,
-            alt = if (location.hasAltitude()) location.altitude else null,
-            acc = location.accuracy.toDouble(),
-            altAcc = if (location.hasVerticalAccuracy())
-                location.verticalAccuracyMeters.toDouble()
-            else
-                null,
-            source = when (location.provider) {
-                LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite.toString()
-                LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular.toString()
-                "fused" -> LocationSourceEnum.Unknown.toString()
-                else -> LocationSourceEnum.Unknown.toString()
-            }
-        )
-
         fun from(location: ru.alexeystarchikov.moneywallet.domain.Location) = Value(
             lat = location.latitude,
             lon = location.longitude,
@@ -65,3 +38,34 @@ sealed interface LocationData : Parcelable {
         )
     }
 }
+
+fun LocationData.convert(): String =
+    when (this) {
+        is LocationData.NoLocation -> "NoLocation"
+        is LocationData.Value -> "Value|$lat|$lon|$alt|$acc|$altAcc|$source"
+        is LocationData.ManualValue -> "ManualValue|$lat|$lon"
+        is LocationData.Removed -> "Removed"
+    }
+
+fun String.toLocationData(): LocationData =
+    if (this == "NoLocation")
+        LocationData.NoLocation
+    else if (this.startsWith("Value|"))
+        this.split('|').let {
+            LocationData.Value(
+                it[1].toDouble(),
+                it[2].toDouble(),
+                if (it[3].isEmpty()) null else it[3].toDouble(),
+                it[4].toDouble(),
+                if (it[5].isEmpty()) null else it[5].toDouble(),
+                it[6]
+            )
+        }
+    else if (this.startsWith("ManualValue|"))
+        this.split('|').let {
+            LocationData.ManualValue(it[1].toDouble(), it[2].toDouble())
+        }
+    else if (this == "Removed")
+        LocationData.Removed
+    else
+        LocationData.NoLocation

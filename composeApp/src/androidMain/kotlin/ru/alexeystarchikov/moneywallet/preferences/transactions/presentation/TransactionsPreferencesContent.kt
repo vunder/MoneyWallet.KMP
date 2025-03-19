@@ -246,7 +246,7 @@ fun TransactionsPreferencesContent(
                                 if (loginResult is NetworkResult.Error) {
                                     val messageBuilder = StringBuilder(100)
                                         .appendLine("Ошибка входа в сервис")
-                                        .append(loginResult.getMessage(localContext))
+                                        .append(loginResult.getMessage())
                                     fnsMessage = messageBuilder.toString()
                                 } else {
                                     viewModel.setFnsLogin(l)

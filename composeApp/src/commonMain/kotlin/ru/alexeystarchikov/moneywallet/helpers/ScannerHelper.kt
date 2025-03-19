@@ -1,7 +1,12 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlinx.datetime.LocalDateTime
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.qrcode_error_no_date
+import moneywallet.composeapp.generated.resources.qrcode_error_no_fn
+import moneywallet.composeapp.generated.resources.qrcode_error_wrong_amount
+import moneywallet.composeapp.generated.resources.qrcode_error_wrong_data
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
 import java.text.ParsePosition
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -9,7 +14,7 @@ import java.util.StringTokenizer
 
 fun String.parseReceipt(): ReceiptInfo {
     if (!this.contains("&"))
-        return ReceiptInfo.Error(R.string.qrcode_error_wrong_data)
+        return ReceiptInfo.Error(Res.string.qrcode_error_wrong_data)
 
     val tokens = StringTokenizer(this, "&")
     val result =
@@ -36,7 +41,7 @@ fun String.parseReceipt(): ReceiptInfo {
                         ?.let {
                             result.date = LocalDateTime.fromEpochMilliseconds(it.time)
                         } ?: run {
-                        return ReceiptInfo.Error(R.string.qrcode_error_no_date, this)
+                        return ReceiptInfo.Error(Res.string.qrcode_error_no_date, this)
                     }
                 }
 
@@ -44,7 +49,7 @@ fun String.parseReceipt(): ReceiptInfo {
                     try {
                         result.amount = value.toDouble()
                     } catch (ignored: NumberFormatException) {
-                        return ReceiptInfo.Error(R.string.qrcode_error_wrong_amount, value)
+                        return ReceiptInfo.Error(Res.string.qrcode_error_wrong_amount, value)
                     }
                 }
 
@@ -75,7 +80,7 @@ fun String.parseReceipt(): ReceiptInfo {
         }
     }
     if (result.fn.isBlank())
-        return ReceiptInfo.Error(R.string.qrcode_error_no_fn, this)
+        return ReceiptInfo.Error(Res.string.qrcode_error_no_fn, this)
 
     return result
 }

@@ -52,7 +52,9 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFac
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.isNotEmpty
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.format.DateTimeFormatter
@@ -69,10 +71,11 @@ abstract class TransactionEditViewModelBase(
     protected val splitDataModelFactory: SplitDataModelFactory,
     private val contactsReader: SystemContactsProvider
 ) : ViewModel() {
-    protected val _id = savedStateHandle.getStateFlow<Id>("id", Id.Empty)
+    protected val _id = savedStateHandle.getStateFlow("id", Id.Empty.convert())
+    protected val _id_typed = _id.map { it.toId() }
     protected val _duplicate = savedStateHandle.getStateFlow("duplicate", false)
 
-    val editMode = combine(_id, _duplicate) { id, duplicate ->
+    val editMode = combine(_id_typed, _duplicate) { id, duplicate ->
         id.isNotEmpty() && id !is Id.ScheduleRegularTransaction && !duplicate
     }
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
@@ -285,34 +288,32 @@ abstract class TransactionEditViewModelBase(
     val otherAmount: BigDecimal
         get() = savedStateHandle.get<BigDecimal>("other-amount") ?: BigDecimal.ZERO
 
-    var accountId: Uuid
+    val accountId: Uuid
         get() = savedStateHandle.get<Uuid>("account") ?: emptyGuid()
-        set(value) {
-            savedStateHandle["account"] = value
-            savedStateHandle["account-changed"] = true
-            viewModelScope.launch {
-                if (_autoGenerateNumber.first() && !editMode.first())
-                    savedStateHandle["number"] = getNextNumber(value)
-                else
-                    savedStateHandle["number"] = ""
-            }
-            changed()
-        }
 
-    var categoryId: Uuid?
+    fun setAccountId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
+        savedStateHandle["account"] = value
+        savedStateHandle["account-changed"] = true
+        if (_autoGenerateNumber.first() && !editMode.first())
+            savedStateHandle["number"] = getNextNumber(value)
+        else
+            savedStateHandle["number"] = ""
+        changed()
+    }
+
+    val categoryId: Uuid?
         get() = savedStateHandle.get<Uuid>("category")
-        set(value) {
-            savedStateHandle["category"] = value
-            savedStateHandle["other-account"] = null
-            savedStateHandle["other-amount"] = BigDecimal.ZERO
-            if (_autoCorrectAmount) {
-                viewModelScope.launch(Dispatchers.IO) {
-                    checkAutoCorrectAmount()
-                }
-            }
-            clearSplits()
-            changed()
+
+    fun setCategoryId(value: Uuid?) = viewModelScope.launch(Dispatchers.IO) {
+        savedStateHandle["category"] = value
+        savedStateHandle["other-account"] = null
+        savedStateHandle["other-amount"] = BigDecimal.ZERO
+        if (_autoCorrectAmount) {
+            checkAutoCorrectAmount()
         }
+        clearSplits()
+        changed()
+    }
 
     val preferredCategoryId = combine(
         _categoryId,
@@ -353,22 +354,21 @@ abstract class TransactionEditViewModelBase(
         changed()
     }
 
-    var receiverId: Uuid?
+    val receiverId: Uuid?
         get() = savedStateHandle.get<Uuid>("receiver")
-        set(value) {
-            viewModelScope.launch {
-                if (value != null
-                    && _receiverId.value == null
-                    && transactionPreferenceAccessor.transactionAutoFillFlow.first()
-                    && !editMode.first()
-                    && _id.first() !is Id.ScheduledTransactionId
-                ) {
-                    fillReceiverData(value)
-                }
-            }
-            savedStateHandle["receiver"] = value
-            changed()
+
+    fun setReceiverId(value: Uuid?) = viewModelScope.launch(Dispatchers.IO) {
+        if (value != null
+            && _receiverId.value == null
+            && transactionPreferenceAccessor.transactionAutoFillFlow.first()
+            && !editMode.first()
+            && _id_typed.first() !is Id.ScheduledTransactionId
+        ) {
+            fillReceiverData(value)
         }
+        savedStateHandle["receiver"] = value
+        changed()
+    }
 
     private suspend fun fillReceiverData(receiverId: Uuid) {
         val transaction = database.transactionDao.getLatestTransactionForReceiver(receiverId)
@@ -381,7 +381,7 @@ abstract class TransactionEditViewModelBase(
                     setNumber("")
                 }
                 database.accountDao.all().firstOrNull { it.id == transaction.accountId }?.let {
-                    this.accountId = it.id
+                    setAccountId(it.id).join()
                 }
             }
             //Amount
@@ -395,7 +395,7 @@ abstract class TransactionEditViewModelBase(
                     //Category
                     if (helper.allFields() || helper.category()) {
                         if (transaction.categoryId != null && _categoryId.value == null) {
-                            this.categoryId = transaction.categoryId
+                            setCategoryId(transaction.categoryId).join()
                         } else if (transaction.otherTransactionId != null && _otherAccountId.value == null) {
                             val otherTransaction =
                                 database.transactionDao[transaction.otherTransactionId!!]

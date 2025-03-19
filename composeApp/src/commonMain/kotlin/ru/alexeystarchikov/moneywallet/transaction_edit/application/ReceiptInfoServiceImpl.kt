@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
-import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -11,8 +10,11 @@ import io.ktor.http.ContentType
 import io.ktor.http.appendPathSegments
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
-import ru.alexeystarchikov.moneywallet.BuildConfig
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.receipt_error_no_receipt_value
+import moneywallet.composeapp.generated.resources.receipt_error_no_receipt_yet
+import moneywallet.composeapp.generated.resources.receipt_no_data_message
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoService
@@ -37,7 +39,7 @@ class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoServic
     override suspend fun login(login: String, password: String): NetworkResult<String> =
         try {
             Log.d(TAG, "Logging into service")
-            val data = LoginData(login, password, BuildConfig.FnsClientSecret)
+            val data = LoginData(login, password, "secret")//BuildConfig.FnsClientSecret)
             val response = client.post(AUTH) {
                 headers.append("device-id", "Android")
                 headers.append("device-os", "Android")
@@ -81,7 +83,7 @@ class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoServic
                 } kind=${receiptInfo.kind} status=${receiptInfo.status}"
             )
             if (receiptInfo.status == 3)
-                NetworkResult.Error(messageId = R.string.receipt_error_no_receipt_yet)
+                NetworkResult.Error(messageId = Res.string.receipt_error_no_receipt_yet)
             else
                 NetworkResult.Success(receiptInfo.id ?: "")
         } catch (error: Throwable) {
@@ -118,9 +120,9 @@ class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoServic
                 }
                 NetworkResult.Success(receipt)
             } else if (root.status == 3) {
-                NetworkResult.Error(messageId = R.string.receipt_no_data_message)
+                NetworkResult.Error(messageId = Res.string.receipt_no_data_message)
             } else {
-                NetworkResult.Error(messageId = R.string.receipt_error_no_receipt_value)
+                NetworkResult.Error(messageId = Res.string.receipt_error_no_receipt_value)
             }
         } catch (error: Throwable) {
             NetworkResult.Error(error)

@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
-import android.util.Log
 import kotlinx.coroutines.delay
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.receipt.Receipt
+import ru.alexeystarchikov.moneywallet.Log
 
 interface ReceiptInfoService {
     suspend fun login(login: String, password: String): NetworkResult<String>

@@ -14,10 +14,10 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -40,6 +40,8 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
 import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
@@ -78,11 +80,11 @@ class ScheduledTransactionEditViewModel(
     private val _generateNumber = savedStateHandle.getStateFlow("schedule-generate-number", false)
 
     override fun setId(value: Uuid) {
-        savedStateHandle["id"] = Id.ScheduledTransactionId(value)
+        savedStateHandle["id"] = Id.ScheduledTransactionId(value).convert()
     }
 
     fun scheduleRegularTransaction(value: Uuid) {
-        savedStateHandle["id"] = Id.ScheduleRegularTransaction(value)
+        savedStateHandle["id"] = Id.ScheduleRegularTransaction(value).convert()
     }
 
     val scheduleType = _scheduleType
@@ -185,7 +187,7 @@ class ScheduledTransactionEditViewModel(
 
     override suspend fun save(): Boolean {
         val sourceId = if (!_duplicate.value)
-            (_id.value as? Id.ScheduledTransactionId)?.value ?: emptyGuid()
+            (_id.value.toId() as? Id.ScheduledTransactionId)?.value ?: emptyGuid()
         else
             emptyGuid()
 
@@ -483,7 +485,7 @@ class ScheduledTransactionEditViewModel(
     init {
         viewModelScope.launch {
             combine(
-                _id.filter { it is Id.ScheduledTransactionId },
+                _id_typed.filter { it is Id.ScheduledTransactionId },
                 _duplicate
             ) { id, duplicate ->
                 Pair((id as Id.ScheduledTransactionId).value, duplicate)
@@ -506,7 +508,7 @@ class ScheduledTransactionEditViewModel(
         }
 
         viewModelScope.launch {
-            _id.filter { it is Id.ScheduleRegularTransaction && it.value.isNotEmpty() }
+            _id_typed.filter { it is Id.ScheduleRegularTransaction && it.value.isNotEmpty() }
                 .map { (it as Id.ScheduleRegularTransaction).value }
                 .collect { id ->
                     val transaction = database.transactionDao.getFlow(id).first()

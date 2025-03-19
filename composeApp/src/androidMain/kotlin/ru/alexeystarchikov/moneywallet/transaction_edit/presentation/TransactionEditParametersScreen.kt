@@ -224,7 +224,7 @@ fun TransactionEditParametersScreen(
         },
         receiver = receiver,
         onReceiverChangeRequest = onReceiverChangeRequest,
-        onReceiverClear = { viewModel.receiverId = null },
+        onReceiverClear = { viewModel.setReceiverId(null) },
         accountNameText = account.name,
         accountBalanceText = account.balance.text,
         onAccountChangeRequest = onAccountSelectRequest,

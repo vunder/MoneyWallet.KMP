@@ -190,11 +190,11 @@ fun NavGraphBuilder.transactionEditNavigation(
                     transactionEditViewModel.discardChanges()
                 }
                 (backStackEntry.arguments?.getSerializable("receiver") as? Uuid)?.let {
-                    transactionEditViewModel.receiverId = it
+                    transactionEditViewModel.setReceiverId(it)
                     transactionEditViewModel.discardChanges()
                 }
                 (backStackEntry.arguments?.getSerializable("category") as? Uuid)?.let {
-                    transactionEditViewModel.categoryId = it
+                    transactionEditViewModel.setCategoryId(it)
                     transactionEditViewModel.discardChanges()
                 }
                 (backStackEntry.arguments?.getSerializable("project") as? Uuid)?.let {
@@ -231,13 +231,13 @@ fun NavGraphBuilder.transactionEditNavigation(
         }
 
         backStackEntry.PassViaState<BigDecimal>("amount") { transactionEditViewModel.amount = it }
-        backStackEntry.PassViaState<Uuid>("account") { transactionEditViewModel.accountId = it }
-        backStackEntry.PassViaState<Uuid>("category") { transactionEditViewModel.categoryId = it }
+        backStackEntry.PassViaState<Uuid>("account") { transactionEditViewModel.setAccountId(it) }
+        backStackEntry.PassViaState<Uuid>("category") { transactionEditViewModel.setCategoryId(it) }
         backStackEntry.PassViaState<Uuid>("other-account") {
             transactionEditViewModel.otherAccountId = it
         }
         backStackEntry.PassViaState<Uuid>("project") { transactionEditViewModel.projectId = it }
-        backStackEntry.PassViaState<Uuid>("receiver") { transactionEditViewModel.receiverId = it }
+        backStackEntry.PassViaState<Uuid>("receiver") { transactionEditViewModel.setReceiverId(it) }
         backStackEntry.PassViaState<DoubleArray>("location") {
             transactionEditViewModel.setManualLocation(it[0], it[1])
         }

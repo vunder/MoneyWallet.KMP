@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -25,14 +24,13 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.ifNullOrEmpty
@@ -43,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.helpers.skip
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -56,17 +55,20 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.services.notifications.models.UpdateAllWidgetsNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toLocationData
 import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
@@ -98,7 +100,8 @@ open class TransactionEditViewModel(
     private val _useLocation = savedStateHandle.getStateFlow("use-location", false)
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _locationData =
-        savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
+        savedStateHandle.getStateFlow("location-data", LocationData.NoLocation.convert())
+    private val _locationData_typed = _locationData.map { it.toLocationData() }
 
     private val _images = savedStateHandle.getStateFlow("images", emptyList<TransactionImageData>())
 
@@ -108,11 +111,11 @@ open class TransactionEditViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
     override fun setId(value: Uuid) {
-        savedStateHandle["id"] = Id.TransactionId(value)
+        savedStateHandle["id"] = Id.TransactionId(value).convert()
     }
 
     fun editAndExecuteSchedule(id: Uuid) {
-        savedStateHandle["id"] = Id.EditAndExecuteScheduleId(id)
+        savedStateHandle["id"] = Id.EditAndExecuteScheduleId(id).convert()
     }
 
     /**
@@ -133,47 +136,47 @@ open class TransactionEditViewModel(
         editMode,
         _useLocation,
         _canTrackLocation,
-        _locationData
+        _locationData_typed
     ) { editMode, useLocation, canTrack, data ->
         (!editMode && useLocation && canTrack)
                 || (editMode && canTrack && (data is LocationData.ManualValue || data is LocationData.Value))
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
 
-    fun getLocationData() = _locationData.value
+    fun getLocationData() = _locationData.value.toLocationData()
     val canSetLocation = combine(
         editMode,
         _canTrackLocation,
-        _locationData.map { it is LocationData.NoLocation }.distinctUntilChanged()
+        _locationData_typed.map { it is LocationData.NoLocation }.distinctUntilChanged()
     ) { editMode, canTrack, hasNoLocation -> editMode && hasNoLocation && canTrack }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
     val canRemoveLocation = combine(
         editMode,
-        _locationData.map { it is LocationData.Value || it is LocationData.ManualValue }
+        _locationData_typed.map { it is LocationData.Value || it is LocationData.ManualValue }
             .distinctUntilChanged()
     ) { editMode, hasLocation -> editMode && hasLocation }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
 
     fun removeLocation() {
-        savedStateHandle["location-data"] = LocationData.Removed
+        savedStateHandle["location-data"] = LocationData.Removed.convert()
         changed()
     }
 
     fun setUseLocation(value: Boolean) {
         savedStateHandle["use-location"] = value
         if (!value)
-            savedStateHandle["location-data"] = LocationData.NoLocation
+            savedStateHandle["location-data"] = LocationData.NoLocation.convert()
     }
 
     fun setCanTrackLocation(value: Boolean) {
         Log.d("TransactionEditViewModel1", "setCanTrackLocation $value")
         savedStateHandle["can-track-location"] = value
         if (!value)
-            savedStateHandle["location-data"] = LocationData.NoLocation
+            savedStateHandle["location-data"] = LocationData.NoLocation.convert()
     }
 
     fun setManualLocation(latitude: Double, longitude: Double) {
-        savedStateHandle["location-data"] = LocationData.ManualValue(latitude, longitude)
+        savedStateHandle["location-data"] = LocationData.ManualValue(latitude, longitude).convert()
         changed()
     }
 
@@ -235,7 +238,7 @@ open class TransactionEditViewModel(
      * Save transaction
      */
     open suspend fun save(): Boolean {
-        val id = (_id.value as? Id.TransactionId)?.value ?: emptyGuid()
+        val id = (_id.value.toId() as? Id.TransactionId)?.value ?: emptyGuid()
 
         database.runInTransaction {
             val oldTransaction = if (id.isNotEmpty() && !_duplicate.value)
@@ -267,8 +270,8 @@ open class TransactionEditViewModel(
                 )
             )
 
-            if (_id.value is Id.EditAndExecuteScheduleId) {
-                val scheduleId = (_id.value as Id.EditAndExecuteScheduleId).value
+            if (_id.value.toId() is Id.EditAndExecuteScheduleId) {
+                val scheduleId = (_id.value.toId() as Id.EditAndExecuteScheduleId).value
                 val scheduledTransaction =
                     database.scheduledTransactionDao.get(scheduleId) ?: return@runInTransaction
                 val otherScheduledTransaction =
@@ -430,7 +433,7 @@ open class TransactionEditViewModel(
             transaction.otherTransactionId = null
             database.transactionDao.update(transaction)
         }
-        GlobalBus.post(UpdateAllWidgetsNotification())
+//        GlobalBus.post(UpdateAllWidgetsNotification())
         GlobalBus.post(DataChangeNotification("Transaction", transaction))
         if (otherTransaction != null) {
             GlobalBus.post(DataChangeNotification("Transaction", otherTransaction))
@@ -438,7 +441,7 @@ open class TransactionEditViewModel(
         return transaction.id
     }
 
-    private fun processTransactionTags(transactionId: Uuid) {
+    private suspend fun processTransactionTags(transactionId: Uuid) {
         val tagsToSave: Set<String> = HashSet(getTags())
         val currentTags = database.tagDao.getTags(transactionId)
         //Removing tags
@@ -496,10 +499,10 @@ open class TransactionEditViewModel(
         }
     }
 
-    private fun saveLocation(transactionId: Uuid) {
+    private suspend fun saveLocation(transactionId: Uuid) {
         val oldLocation = database.transactionDao.getLocation(transactionId)
             ?: TransactionLocation(transactionId = transactionId)
-        when (val locationData = _locationData.value) {
+        when (val locationData = _locationData.value.toLocationData()) {
             is LocationData.Removed,
             is LocationData.NoLocation -> database.transactionDao.removeLocation(
                 transactionId
@@ -685,9 +688,9 @@ ${item.name}"""
                 savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
                 if (!duplicate) {
                     savedStateHandle["location-data"] =
-                        database.transactionDao.getLocation(transaction.id)
+                        (database.transactionDao.getLocation(transaction.id)
                             ?.let { LocationData.from(it) }
-                            ?: LocationData.NoLocation
+                            ?: LocationData.NoLocation).convert()
 
                     savedStateHandle["images"] = readImages(transaction.id)
                 }
@@ -704,7 +707,7 @@ ${item.name}"""
     init {
         viewModelScope.launch {
             combine(
-                _id.filter { it is Id.TransactionId },
+                _id_typed.filter { it is Id.TransactionId },
                 _duplicate
             ) { id, duplicate ->
                 Pair((id as Id.TransactionId).value, duplicate)
@@ -725,7 +728,7 @@ ${item.name}"""
         }
 
         viewModelScope.launch {
-            _id.map { (it as? Id.EditAndExecuteScheduleId)?.value }
+            _id_typed.map { (it as? Id.EditAndExecuteScheduleId)?.value }
                 .filterNotNull()
                 .collect { id ->
                     val scheduledTransaction = database.scheduledTransactionDao.get(id)!!
@@ -792,7 +795,7 @@ ${item.name}"""
             combine(
                 editMode,
                 _duplicate,
-                _locationData.map { it is LocationData.Removed }
+                _locationData_typed.map { it is LocationData.Removed }
                     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
             ) { editMode, duplicate, removed -> (!editMode || duplicate) && !removed }
                 .onEach { Log.d("TransactionEditViewModel1", "onEach combine $it") }
@@ -806,7 +809,7 @@ ${item.name}"""
                         (!p1 || p2) && p3
                     }
                 }
-                .combine(_locationData.map { it is LocationData.ManualValue }
+                .combine(_locationData_typed.map { it is LocationData.ManualValue }
                     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
                 ) { autoCollect, isManual -> autoCollect && !isManual }
                 .combine(_canTrackLocation) { autoCollectAndNotManual, canTrack -> autoCollectAndNotManual && canTrack }
@@ -818,7 +821,7 @@ ${item.name}"""
                 .filterNotNull()
                 .collect {
                     Log.d("TransactionEditViewModel1", "provider=${it.source}")
-                    savedStateHandle["location-data"] = LocationData.from(it)
+                    savedStateHandle["location-data"] = LocationData.from(it).convert()
                 }
         }
 

@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Stable
@@ -61,7 +62,7 @@ class MapViewModel(
     fun setCanTrackLocation(value: Boolean) {
         savedStateHandle["can-track-location"] = value
         if (!value)
-            savedStateHandle["location-data"] = LocationData.NoLocation
+            savedStateHandle["location-data"] = LocationData.NoLocation.convert()
     }
 
     private val mViewMode = MutableStateFlow(MapMode.Markers)
@@ -146,7 +147,7 @@ class MapViewModel(
                 .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
                 .filterNotNull()
                 .collect {
-                    savedStateHandle["location-data"] = LocationData.from(it)
+                    savedStateHandle["location-data"] = LocationData.from(it).convert()
                 }
         }
     }
