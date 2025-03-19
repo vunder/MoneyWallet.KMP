@@ -57,10 +57,10 @@ abstract class TagDao {
     abstract val allTagsFlow: Flow<List<String>>
 
     @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")
-    abstract fun getTags(transactionId: Uuid): List<String>
+    abstract suspend fun getTags(transactionId: Uuid): List<String>
 
     @Query("SELECT Name FROM Tags INNER JOIN TagScheduledTransaction ON TagScheduledTransaction.TagId=Tags.Id AND TagScheduledTransaction.TransactionId=:transactionId")
-    abstract fun getScheduledTags(transactionId: Uuid): List<String>
+    abstract suspend fun getScheduledTags(transactionId: Uuid): List<String>
 
     fun addTag(transactionId: Uuid, tag: String) =
         addTagInternal(Uuid.new(), transactionId, tag)

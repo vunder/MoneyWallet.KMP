@@ -354,7 +354,7 @@ class ScheduledTransactionEditViewModel(
         return scheduledTransaction.id
     }
 
-    private fun processScheduledTransactionTags(transactionId: Uuid) {
+    private suspend fun processScheduledTransactionTags(transactionId: Uuid) {
         val tagsToSave: Set<String> = HashSet(getTags())
         val currentTags = database.tagDao.getScheduledTags(transactionId)
         //Removing tags

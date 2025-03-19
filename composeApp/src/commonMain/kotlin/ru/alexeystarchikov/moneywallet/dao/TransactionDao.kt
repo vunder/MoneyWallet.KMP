@@ -248,13 +248,13 @@ abstract class TransactionDao {
     abstract fun getOther(id: Uuid): Transaction?
 
     @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun getLocation(transactionId: Uuid): TransactionLocation?
+    abstract suspend fun getLocation(transactionId: Uuid): TransactionLocation?
 
     @Query("SELECT EXISTS(SELECT SplitID FROM Split WHERE ParentTransactionTransactionID=:transactionId)")
-    abstract fun hasSplits(transactionId: Uuid): Boolean
+    abstract suspend fun hasSplits(transactionId: Uuid): Boolean
 
     @Query("SELECT * FROM Split WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun getSplits(transactionId: Uuid): List<Split>
+    abstract suspend fun getSplits(transactionId: Uuid): List<Split>
 
     @Query("SELECT * FROM Split WHERE SplitID=:splitId")
     abstract fun getSplit(splitId: Uuid): Split?
