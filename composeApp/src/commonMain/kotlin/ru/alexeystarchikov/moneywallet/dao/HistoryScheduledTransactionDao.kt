@@ -17,21 +17,21 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class HistoryScheduledTransactionDao {
-    fun add(transaction: HistoryScheduledTransaction) {
+    suspend fun add(transaction: HistoryScheduledTransaction) {
         transaction.id = Uuid.new()
         addTransaction(transaction)
     }
 
-    fun add(split: HistoryScheduledSplit) {
+    suspend fun add(split: HistoryScheduledSplit) {
         split.id = Uuid.new()
         addSplit(split)
     }
 
     @Insert
-    protected abstract fun addTransaction(transaction: HistoryScheduledTransaction)
+    protected abstract suspend fun addTransaction(transaction: HistoryScheduledTransaction)
 
     @Insert
-    protected abstract fun addSplit(split: HistoryScheduledSplit)
+    protected abstract suspend fun addSplit(split: HistoryScheduledSplit)
 
     @Update
     abstract suspend fun update(transaction: HistoryScheduledTransaction)
