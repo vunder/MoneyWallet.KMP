@@ -6,6 +6,6 @@ import ru.alexeystarchikov.moneywallet.models.VersionChange
 
 @Dao
 interface VersionChangeDao {
-    @get:Query("SELECT * FROM VersionChange ORDER BY VersionMajor, VersionMinor, ChangeType")
-    val all: List<VersionChange>
+    @Query("SELECT * FROM VersionChange ORDER BY VersionMajor, VersionMinor, ChangeType")
+    suspend fun getAll(): List<VersionChange>
 }

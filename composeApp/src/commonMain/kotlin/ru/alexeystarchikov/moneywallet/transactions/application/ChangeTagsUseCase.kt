@@ -13,10 +13,10 @@ class ChangeTagsUseCase(
 ) {
     suspend operator fun invoke(tags: List<String>, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
-            database.transactionDao[transactionId]?.let { transaction ->
+            database.transactionDao.get(transactionId)?.let { transaction ->
                 changeTagsTransaction(transaction, tags)
                 transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
+                    database.transactionDao.get(it)?.let { otherTransaction ->
                         changeTagsTransaction(otherTransaction, tags)
                     }
                 }

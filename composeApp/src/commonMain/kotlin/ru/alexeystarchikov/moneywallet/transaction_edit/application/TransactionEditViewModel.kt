@@ -217,7 +217,7 @@ open class TransactionEditViewModel(
         }
     }
 
-    private fun saveImages(transactionId: Uuid) {
+    private suspend fun saveImages(transactionId: Uuid) {
         _images.value.forEach { image ->
             when (image) {
                 is TransactionImageData.Add -> database.transactionDao.add(
@@ -242,7 +242,7 @@ open class TransactionEditViewModel(
 
         database.runInTransaction {
             val oldTransaction = if (id.isNotEmpty() && !_duplicate.value)
-                database.transactionDao[id]
+                database.transactionDao.get(id)
             else
                 null
             val oldTransactionNotification = ModelFactory.toNotification(database, oldTransaction)
@@ -251,7 +251,7 @@ open class TransactionEditViewModel(
             }
             val transactionId = saveTransaction(id)
             saveSplits(transactionId)
-            val transaction = database.transactionDao[transactionId]
+            val transaction = database.transactionDao.get(transactionId)
             //updating location
             saveLocation(transactionId)
             if (transaction?.otherTransactionId != null)
@@ -290,7 +290,8 @@ open class TransactionEditViewModel(
                     scheduledTransaction.isConfirmed = transaction.isConfirmed
                     scheduledTransaction.number = transaction.number
                     if (otherScheduledTransaction != null && transaction.otherTransactionId != null)
-                        database.transactionDao[transaction.otherTransactionId!!]?.let { otherTransaction ->
+                        database.transactionDao.get(transaction.otherTransactionId!!)
+                            ?.let { otherTransaction ->
                             otherScheduledTransaction.accountId = otherTransaction.accountId
                             otherScheduledTransaction.amount = otherTransaction.amount
                             otherScheduledTransaction.memo = otherTransaction.memo
@@ -321,7 +322,11 @@ open class TransactionEditViewModel(
                     ScheduleEditHistory.EditAndExecute,
                     increaseTime = false,
                     executed = transaction,
-                    otherExecuted = transaction?.otherTransactionId?.let { database.transactionDao[it] }
+                    otherExecuted = transaction?.otherTransactionId?.let {
+                        database.transactionDao.get(
+                            it
+                        )
+                    }
                 )
                 if (scheduledTransaction.isNothingToExecute()) {
                     scheduledTransaction.updateHistory(
@@ -352,11 +357,11 @@ open class TransactionEditViewModel(
     private suspend fun saveTransaction(id: Uuid): Uuid {
         //updating balance
         if (editMode.value) {// && !mEditAndExecute) {
-            val oldTransaction = database.transactionDao[id]
+            val oldTransaction = database.transactionDao.get(id)
             if (oldTransaction?.otherTransactionId != null) {
                 //Edited transfer - need to update other account balance
                 val oldOtherTransaction =
-                    database.transactionDao[oldTransaction.otherTransactionId!!]
+                    database.transactionDao.get(oldTransaction.otherTransactionId!!)
                 if (oldOtherTransaction != null) {
                     if (otherAccountId == null) {
                         //removing transaction when changing transfer to transaction
@@ -393,7 +398,7 @@ open class TransactionEditViewModel(
         }
         //Saving transaction
         val transaction = if (editMode.value)
-            database.transactionDao[id]
+            database.transactionDao.get(id)
         else
             Transaction()
 
@@ -460,7 +465,7 @@ open class TransactionEditViewModel(
         }
     }
 
-    private fun saveSplits(transactionId: Uuid) {
+    private suspend fun saveSplits(transactionId: Uuid) {
         val dao = database.transactionDao
         for (split in _splits.value) {
             val entity = when (split.state) {
@@ -647,13 +652,13 @@ ${item.name}"""
         if (transaction != null) {
             savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
             if (transaction?.otherTransactionId != null) {
-                database.transactionDao[transaction.otherTransactionId!!]?.let {
+                database.transactionDao.get(transaction.otherTransactionId!!)?.let {
                     savedStateHandle["other-amount"] = it.amount
                 }
             }
             savedStateHandle["category"] = transaction?.categoryId
             savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
-                database.transactionDao[it]?.accountId
+                database.transactionDao.get(it)?.accountId
             }
             savedStateHandle["receiver"] = transaction?.receiverId
             savedStateHandle["project"] = transaction?.projectId

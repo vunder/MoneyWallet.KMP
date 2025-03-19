@@ -70,7 +70,7 @@ abstract class ReportCalculatorBase(
         return currency ?: Currency.UNKNOWN
     }
 
-    fun getDateRange(): Array<LocalDateTime> {
+    suspend fun getDateRange(): Array<LocalDateTime> {
         val dates = Array(2) { currentLocalDateTime() }
         val dateRange = configuration.getDateRange(defaultDateRange)
         if (!configuration.isAllTheTime(dateRange)) {
@@ -81,7 +81,7 @@ abstract class ReportCalculatorBase(
         return dates
     }
 
-    private fun getAllDateRange(dates: Array<LocalDateTime>) {
+    private suspend fun getAllDateRange(dates: Array<LocalDateTime>) {
         dates[0] = (database.transactionDao.minDate() ?: currentLocalDateTime())
             .date
             .atTime(0, 0)

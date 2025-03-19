@@ -13,10 +13,10 @@ class ChangeProjectUseCase(
 ) {
     suspend operator fun invoke(projectId: Uuid?, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
-            database.transactionDao[transactionId]?.let { transaction ->
+            database.transactionDao.get(transactionId)?.let { transaction ->
                 changeProjectTransaction(transaction, projectId)
                 transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
+                    database.transactionDao.get(it)?.let { otherTransaction ->
                         changeProjectTransaction(otherTransaction, projectId)
                     }
                 }

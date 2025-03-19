@@ -13,7 +13,7 @@ class DeleteTransactionsUseCase(
 ) {
     suspend operator fun invoke(transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
-            database.transactionDao[transactionId]?.let { transaction ->
+            database.transactionDao.get(transactionId)?.let { transaction ->
                 deleteTransaction(transaction)
             }
         }

@@ -13,7 +13,7 @@ class ConfirmTransactionsUseCase(
 ) {
     suspend operator fun invoke(transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
-            database.transactionDao[transactionId]?.let { transaction ->
+            database.transactionDao.get(transactionId)?.let { transaction ->
                 confirmTransaction(transaction)
             }
         }
@@ -25,7 +25,7 @@ class ConfirmTransactionsUseCase(
         transaction.isConfirmed = true
         transactionDao.update(transaction)
         if (transaction.otherTransactionId != null) {
-            val otherTransaction = transactionDao[transaction.otherTransactionId!!]
+            val otherTransaction = transactionDao.get(transaction.otherTransactionId!!)
             if (otherTransaction != null) {
                 otherTransaction.isConfirmed = true
                 transactionDao.update(otherTransaction)

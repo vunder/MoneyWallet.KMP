@@ -13,10 +13,10 @@ class ChangeReceiverUseCase(
 ) {
     suspend operator fun invoke(receiverId: Uuid?, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
-            database.transactionDao[transactionId]?.let { transaction ->
+            database.transactionDao.get(transactionId)?.let { transaction ->
                 changeReceiverTransaction(transaction, receiverId)
                 transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
+                    database.transactionDao.get(it)?.let { otherTransaction ->
                         changeReceiverTransaction(otherTransaction, receiverId)
                     }
                 }

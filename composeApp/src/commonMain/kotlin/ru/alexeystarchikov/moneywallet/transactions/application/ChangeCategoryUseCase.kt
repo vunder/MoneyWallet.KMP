@@ -13,10 +13,10 @@ class ChangeCategoryUseCase(
 ) {
     suspend operator fun invoke(categoryId: Uuid, transactionIds: List<Uuid>) {
         for (transactionId in transactionIds) {
-            database.transactionDao[transactionId]?.let { transaction ->
+            database.transactionDao.get(transactionId)?.let { transaction ->
                 changeCategoryTransaction(transaction, categoryId)
                 transaction.otherTransactionId?.let {
-                    database.transactionDao[it]?.let { otherTransaction ->
+                    database.transactionDao.get(it)?.let { otherTransaction ->
                         changeCategoryTransaction(otherTransaction, categoryId)
                     }
                 }

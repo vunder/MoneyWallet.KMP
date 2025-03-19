@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 
 object TransactionFactory {
     @JvmStatic
-    fun fromScheduledTransaction(
+    suspend fun fromScheduledTransaction(
         scheduledTransaction: ScheduledTransaction,
         db: MoneyWalletDatabase?,
         memoProcessor: MemoProcessor

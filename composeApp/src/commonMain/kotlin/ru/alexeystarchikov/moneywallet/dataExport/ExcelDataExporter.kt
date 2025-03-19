@@ -283,7 +283,7 @@ class ExcelDataExporter(
             }
             categoryNames[categoryId]
         } else {
-            val transaction = database.transactionDao[otherTransactionId!!]
+            val transaction = database.transactionDao.get(otherTransactionId!!)
             if (transaction != null) {
                 "[" + resolveAccount(transaction.accountId) + "]"
             } else {

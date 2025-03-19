@@ -140,9 +140,9 @@ fun ExportToExcelDialog(
                     if (requestStartDate) {
                         val dateState = rememberDatePickerState(
                             initialSelectedDateMillis =
-                            viewModel.startDate.atTime(0, 0)
-                                .toInstant(TimeZone.currentSystemDefault())
-                                .toEpochMilliseconds()
+                                viewModel.startDate.value.atTime(0, 0)
+                                    .toInstant(TimeZone.currentSystemDefault())
+                                    .toEpochMilliseconds()
                         )
                         DatePickerDialog(
                             onDismissRequest = { requestStartDate = false },
@@ -150,10 +150,11 @@ fun ExportToExcelDialog(
                                 TextButton(
                                     onClick = {
                                         requestStartDate = false
-                                        viewModel.startDate =
+                                        viewModel.setStartDate(
                                             LocalDate.fromEpochMilliseconds(
                                                 dateState.selectedDateMillis ?: 0
                                             )
+                                        )
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {
@@ -173,9 +174,9 @@ fun ExportToExcelDialog(
                         val dateState =
                             rememberDatePickerState(
                                 initialSelectedDateMillis =
-                                viewModel.endDate.atTime(0, 0)
-                                    .toInstant(TimeZone.currentSystemDefault())
-                                    .toEpochMilliseconds()
+                                    viewModel.endDate.value.atTime(0, 0)
+                                        .toInstant(TimeZone.currentSystemDefault())
+                                        .toEpochMilliseconds()
                             )
                         DatePickerDialog(
                             onDismissRequest = { requestEndDate = false },
@@ -183,10 +184,11 @@ fun ExportToExcelDialog(
                                 TextButton(
                                     onClick = {
                                         requestEndDate = false
-                                        viewModel.endDate =
+                                        viewModel.setEndDate(
                                             LocalDate.fromEpochMilliseconds(
                                                 dateState.selectedDateMillis ?: 0
                                             )
+                                        )
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {

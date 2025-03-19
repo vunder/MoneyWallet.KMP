@@ -24,7 +24,11 @@ class CsvDataImporter {
     private val defFormatterShortYear = SimpleDateFormat("dd.MM.yy HH:mm:ss", Locale.getDefault())
     private lateinit var dateFormat: SimpleDateFormat
 
-    fun importAccounts(database: MoneyWalletDatabase, accounts: List<ImportAccountInfo>, job: Job) {
+    suspend fun importAccounts(
+        database: MoneyWalletDatabase,
+        accounts: List<ImportAccountInfo>,
+        job: Job
+    ) {
         for (account in accounts.filter { !it.useExistingAccount }) {
             if (job.isCancelled || job.isCompleted)
                 return

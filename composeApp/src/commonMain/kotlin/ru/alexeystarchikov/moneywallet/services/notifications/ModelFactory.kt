@@ -21,7 +21,7 @@ object ModelFactory {
             notification.Transaction = toNotificationModel(transaction, db)
             if (transaction.otherTransactionId != null) {
                 notification.OtherTransaction = toNotificationModel(
-                        db.transactionDao[transaction.otherTransactionId!!],
+                    db.transactionDao.get(transaction.otherTransactionId!!),
                         db
                 )
             }

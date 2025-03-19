@@ -160,7 +160,7 @@ fun ExportToCsvDialog(
                     if (requestStartDate) {
                         val dateState = rememberDatePickerState(
                             initialSelectedDateMillis =
-                            viewModel.startDate.atTime(0, 0)
+                                viewModel.startDate.value.atTime(0, 0)
                                 .toInstant(TimeZone.currentSystemDefault())
                                 .toEpochMilliseconds()
                         )
@@ -170,8 +170,10 @@ fun ExportToCsvDialog(
                                 TextButton(
                                     onClick = {
                                         requestStartDate = false
-                                        viewModel.startDate = LocalDate.fromEpochMilliseconds(
+                                        viewModel.setStartDate(
+                                            LocalDate.fromEpochMilliseconds(
                                             dateState.selectedDateMillis ?: 0
+                                            )
                                         )
                                     },
                                     enabled = dateState.selectedDateMillis != null
@@ -191,7 +193,7 @@ fun ExportToCsvDialog(
                     if (requestEndDate) {
                         val dateState = rememberDatePickerState(
                             initialSelectedDateMillis =
-                            viewModel.endDate.atTime(0, 0)
+                                viewModel.endDate.value.atTime(0, 0)
                                 .toInstant(TimeZone.currentSystemDefault())
                                 .toEpochMilliseconds()
                         )
@@ -201,8 +203,10 @@ fun ExportToCsvDialog(
                                 TextButton(
                                     onClick = {
                                         requestEndDate = false
-                                        viewModel.endDate = LocalDate.fromEpochMilliseconds(
+                                        viewModel.setEndDate(
+                                            LocalDate.fromEpochMilliseconds(
                                             dateState.selectedDateMillis ?: 0
+                                            )
                                         )
                                     },
                                     enabled = dateState.selectedDateMillis != null

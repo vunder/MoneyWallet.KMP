@@ -398,7 +398,7 @@ abstract class TransactionEditViewModelBase(
                             setCategoryId(transaction.categoryId).join()
                         } else if (transaction.otherTransactionId != null && _otherAccountId.value == null) {
                             val otherTransaction =
-                                database.transactionDao[transaction.otherTransactionId!!]
+                                database.transactionDao.get(transaction.otherTransactionId!!)
                             otherAccountId = otherTransaction?.accountId
                         }
                     }
@@ -483,7 +483,7 @@ abstract class TransactionEditViewModelBase(
         setNumber(getNextNumber(accountId))
     }
 
-    protected fun getNextNumber(accountId: Uuid): String {
+    protected suspend fun getNextNumber(accountId: Uuid): String {
         val numberText = database.transactionDao.getLatestNumber(accountId)
         if (!numberText.isNullOrBlank()) {
             try {

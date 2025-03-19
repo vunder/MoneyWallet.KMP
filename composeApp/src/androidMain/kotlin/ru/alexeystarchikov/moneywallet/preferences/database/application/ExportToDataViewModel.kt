@@ -2,12 +2,9 @@ package ru.alexeystarchikov.moneywallet.preferences.database.application
 
 import android.content.Context
 import android.util.Log
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
-import androidx.lifecycle.viewmodel.compose.saveable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
-import ru.alexeystarchikov.moneywallet.presentation.LocalDateSaver
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.io.File
 import java.io.FileOutputStream
@@ -51,13 +47,13 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-@OptIn(SavedStateHandleSaveableApi::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class ExportToDataViewModel(
     private val database: MoneyWalletDatabase,
     private val exportPreferenceAccessor: DataExportPreferenceAccessor,
     appPreferenceAccessor: ApplicationPreferenceAccessor,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
-    savedStateHandle: SavedStateHandle,
+    private val savedStateHandle: SavedStateHandle,
     private val accountModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
@@ -107,21 +103,11 @@ class ExportToDataViewModel(
     fun setSelectedAccount(value: AccountUiModel) =
         _selectedAccount.update { value }
 
-    var startDate: LocalDate by savedStateHandle.saveable(stateSaver = LocalDateSaver) {
-        val initial = if (database.transactionDao.noTransactions())
-            currentLocalDateTime().date
-        else
-            database.transactionDao.minDate()?.date ?: currentLocalDateTime().date
-        mutableStateOf(initial)
-    }
+    val startDate = savedStateHandle.getStateFlow("startDate", currentLocalDateTime().date)
+    fun setStartDate(value: LocalDate) = savedStateHandle.set("startDate", value)
 
-    var endDate: LocalDate by savedStateHandle.saveable(stateSaver = LocalDateSaver) {
-        val initial = if (database.transactionDao.noTransactions())
-            currentLocalDateTime().date
-        else
-            database.transactionDao.maxDate()?.date ?: currentLocalDateTime().date
-        mutableStateOf(initial)
-    }
+    val endDate = savedStateHandle.getStateFlow("endDate", currentLocalDateTime().date)
+    fun setEndDate(value: LocalDate) = savedStateHandle.set("endDate", value)
 
     val dateFormat = exportPreferenceAccessor.exportDateFormatFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, "dd.MM.yyyy")
@@ -221,17 +207,19 @@ class ExportToDataViewModel(
                     database
                 )
                 FileOutputStream(File(exportFolder, filename)).use { outputStream ->
+                    val sDate = startDate.value
+                    val eDate = endDate.value
                     if (allAccounts)
                         exporter.exportAllAccounts(
-                            startDate.atTime(0, 0),
-                            endDate.atEndOfDay(),
+                            sDate.atTime(0, 0),
+                            eDate.atEndOfDay(),
                             outputStream,
                             job
                         )
                     else
                         exporter.exportSingleAccount(
-                            startDate.atTime(0, 0),
-                            endDate.atEndOfDay(),
+                            sDate.atTime(0, 0),
+                            eDate.atEndOfDay(),
                             account.id,
                             outputStream,
                             job
@@ -324,17 +312,19 @@ class ExportToDataViewModel(
                     database
                 )
                 FileOutputStream(File(exportFolder, filename)).use { outputStream ->
+                    val sDate = startDate.value
+                    val eDate = endDate.value
                     if (allAccounts)
                         exporter.exportAllAccounts(
-                            startDate.atTime(0, 0),
-                            endDate.atEndOfDay(),
+                            sDate.atTime(0, 0),
+                            eDate.atEndOfDay(),
                             outputStream,
                             job
                         )
                     else
                         exporter.exportSingleAccount(
-                            startDate.atTime(0, 0),
-                            endDate.atEndOfDay(),
+                            sDate.atTime(0, 0),
+                            eDate.atEndOfDay(),
                             account.id,
                             outputStream,
                             job
@@ -378,4 +368,15 @@ class ExportToDataViewModel(
     }
 
     fun finishExport() = _dataExportStateFlow.update { DataExportState.None }
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            database.transactionDao.minDate()?.let {
+                savedStateHandle["startDate"] = it.date
+            }
+            database.transactionDao.maxDate()?.let {
+                savedStateHandle["endDate"] = it.date
+            }
+        }
+    }
 }

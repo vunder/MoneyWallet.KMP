@@ -14,7 +14,7 @@ class RemoveLocationUseCase(
         var hasChanged = false
         for (transactionId in transactionIds) {
             if (database.transactionDao.hasLocation(transactionId)) {
-                val transaction = database.transactionDao[transactionId]
+                val transaction = database.transactionDao.get(transactionId)
                 val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
                 database.transactionDao.removeLocation(transactionId)
                 val newTransactionNotification = ModelFactory.toNotification(database, transaction)

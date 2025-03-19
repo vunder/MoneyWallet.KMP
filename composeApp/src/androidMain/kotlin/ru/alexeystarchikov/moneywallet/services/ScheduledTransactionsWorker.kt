@@ -120,14 +120,14 @@ class ScheduledTransactionsWorker(
 
             val id = scheduledTransaction.execute(database, memoProcessor, automatically = true)
             val transactionNotification =
-                ModelFactory.toNotification(database, database.transactionDao[id])!!
+                ModelFactory.toNotification(database, database.transactionDao.get(id))!!
             GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
             notifyAutoExecutedTransaction(id, database)
         }
     }
 
     private suspend fun notifyAutoExecutedTransaction(id: Uuid, database: MoneyWalletDatabase) {
-        val transaction = database.transactionDao[id]
+        val transaction = database.transactionDao.get(id)
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
         val activityIntent = Intent(
@@ -193,7 +193,7 @@ class ScheduledTransactionsWorker(
                 automatically = true,
                 mutator = { it.date = scheduleToExecute.nextPayDate }
             )
-            val interestTransaction = database.transactionDao[id]!!
+            val interestTransaction = database.transactionDao.get(id)!!
             val transactionNotification =
                 ModelFactory.toNotification(database, interestTransaction)!!
             GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
@@ -231,7 +231,7 @@ class ScheduledTransactionsWorker(
         id: Uuid,
         database: MoneyWalletDatabase
     ) {
-        val transaction = database.transactionDao[id]
+        val transaction = database.transactionDao.get(id)
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
         val activityIntent = Intent(

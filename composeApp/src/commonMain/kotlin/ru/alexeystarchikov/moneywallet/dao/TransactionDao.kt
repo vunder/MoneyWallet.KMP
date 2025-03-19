@@ -36,49 +36,49 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class TransactionDao {
-    fun add(transaction: Transaction) {
+    suspend fun add(transaction: Transaction) {
         transaction.id = Uuid.new()
         addTransaction(transaction)
     }
 
-    fun add(transactionLocation: TransactionLocation) {
+    suspend fun add(transactionLocation: TransactionLocation) {
         transactionLocation.id = Uuid.new()
         addTransactionLocation(transactionLocation)
     }
 
-    fun add(split: Split) {
+    suspend fun add(split: Split) {
         split.id = Uuid.new()
         addSplit(split)
     }
 
-    fun add(image: TransactionImage) {
+    suspend fun add(image: TransactionImage) {
         image.id = Uuid.new()
         addImage(image)
     }
 
     @Insert
-    protected abstract fun addTransaction(transaction: Transaction)
+    protected abstract suspend fun addTransaction(transaction: Transaction)
 
     @Insert
-    protected abstract fun addTransactionLocation(transactionLocation: TransactionLocation)
+    protected abstract suspend fun addTransactionLocation(transactionLocation: TransactionLocation)
 
     @Insert
-    protected abstract fun addSplit(split: Split)
+    protected abstract suspend fun addSplit(split: Split)
 
     @Insert
-    protected abstract fun addImage(image: TransactionImage)
+    protected abstract suspend fun addImage(image: TransactionImage)
 
     @Update
-    abstract fun update(transaction: Transaction)
+    abstract suspend fun update(transaction: Transaction)
 
     @Update
-    abstract fun update(transactionLocation: TransactionLocation)
+    abstract suspend fun update(transactionLocation: TransactionLocation)
 
     @Update
-    abstract fun update(split: Split)
+    abstract suspend fun update(split: Split)
 
     @androidx.room.Transaction
-    open fun removeTransaction(transaction: Transaction) {
+    open suspend fun removeTransaction(transaction: Transaction) {
         if (transaction.otherTransactionId != null) {
             val otherTransaction = get(transaction.otherTransactionId!!)
             otherTransaction?.let { remove(it) }
@@ -87,22 +87,22 @@ abstract class TransactionDao {
     }
 
     @Delete
-    abstract fun remove(transaction: Transaction)
+    abstract suspend fun remove(transaction: Transaction)
 
     @Delete
-    abstract fun remove(transactionLocation: TransactionLocation)
+    abstract suspend fun remove(transactionLocation: TransactionLocation)
 
     @Delete
-    abstract fun remove(split: Split)
+    abstract suspend fun remove(split: Split)
 
     @Delete
-    abstract fun remove(image: TransactionImage)
+    abstract suspend fun remove(image: TransactionImage)
 
     @Query("DELETE FROM `TransactionImage` WHERE TransactionImageID=:imageId")
-    abstract fun removeImage(imageId: Uuid)
+    abstract suspend fun removeImage(imageId: Uuid)
 
     @Query("DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun removeLocation(transactionId: Uuid)
+    abstract suspend fun removeLocation(transactionId: Uuid)
 
     fun getForAccount(
         accountId: Uuid,
@@ -239,13 +239,13 @@ abstract class TransactionDao {
     }
 
     @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
-    abstract operator fun get(id: Uuid): Transaction?
+    abstract suspend fun get(id: Uuid): Transaction?
 
     @Query("SELECT * FROM `Transaction` WHERE TransactionID=:id LIMIT 1")
     abstract fun getFlow(id: Uuid): Flow<Transaction?>
 
     @Query("SELECT * FROM `Transaction` WHERE OtherTransactionTransactionID=:id LIMIT 1")
-    abstract fun getOther(id: Uuid): Transaction?
+    abstract suspend fun getOther(id: Uuid): Transaction?
 
     @Query("SELECT * FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
     abstract suspend fun getLocation(transactionId: Uuid): TransactionLocation?
@@ -257,10 +257,10 @@ abstract class TransactionDao {
     abstract suspend fun getSplits(transactionId: Uuid): List<Split>
 
     @Query("SELECT * FROM Split WHERE SplitID=:splitId")
-    abstract fun getSplit(splitId: Uuid): Split?
+    abstract suspend fun getSplit(splitId: Uuid): Split?
 
     @Query("SELECT `Transaction`.* FROM `Transaction` LEFT JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID LEFT JOIN Receiver ON Receiver.ReceiverID=`Transaction`.ReceiverReceiverID LEFT JOIN Category ON Category.CategoryID=`Transaction`.CategoryCategoryID LEFT JOIN Project ON Project.ProjectID=`Transaction`.ProjectProjectID WHERE Date=:date AND Amount=:amount AND (:receiver IS NULL OR Receiver.Name=:receiver) AND (:category IS NULL OR Category.FullName=:category) AND (:project IS NULL OR Project.FullName=:project) AND Account.Name=:account LIMIT 1")
-    abstract fun find(
+    abstract suspend fun find(
         date: String?,
         amount: Double,
         account: String?,
@@ -270,16 +270,16 @@ abstract class TransactionDao {
     ): Transaction?
 
     @Query("SELECT Number FROM `Transaction` WHERE (AccountAccountID=:accountId) AND CAST(CAST(Number as NUMBER) as TEXT) = Number ORDER BY Date DESC LIMIT 1")
-    abstract fun getLatestNumber(accountId: Uuid): String?
+    abstract suspend fun getLatestNumber(accountId: Uuid): String?
 
     @Query("SELECT * FROM `Transaction` WHERE ReceiverReceiverID=:receiverId ORDER BY Date DESC LIMIT 1")
-    abstract fun getLatestTransactionForReceiver(receiverId: Uuid): Transaction?
+    abstract suspend fun getLatestTransactionForReceiver(receiverId: Uuid): Transaction?
 
     @Query("SELECT count(1) > 0 FROM TransactionLocation WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun hasLocation(transactionId: Uuid): Boolean
+    abstract suspend fun hasLocation(transactionId: Uuid): Boolean
 
     @Query("SELECT count(1) > 0 FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
-    abstract fun hasImages(transactionId: Uuid): Boolean
+    abstract suspend fun hasImages(transactionId: Uuid): Boolean
 
     fun getReviewTransactions(
         reviewType: ReviewType,
@@ -499,21 +499,21 @@ abstract class TransactionDao {
     }
 
     @Query("SELECT count(1) <= 0 FROM `Transaction`")
-    abstract fun noTransactions(): Boolean
+    abstract suspend fun noTransactions(): Boolean
 
     @TypeConverters(DateTypeConverter::class)
     @Query("SELECT min(Date) FROM `Transaction` LIMIT 1")
-    abstract fun minDate(): LocalDateTime?
+    abstract suspend fun minDate(): LocalDateTime?
 
     @TypeConverters(DateTypeConverter::class)
     @Query("SELECT max(Date) FROM `Transaction` LIMIT 1")
-    abstract fun maxDate(): LocalDateTime?
+    abstract suspend fun maxDate(): LocalDateTime?
 
     @RawQuery(observedEntities = [Transaction::class])
     abstract fun getTransactionsFlow(query: RoomRawQuery): Flow<List<Transaction>>
 
     @RawQuery(observedEntities = [Transaction::class])
-    abstract fun getTransactions(query: RoomRawQuery): List<Transaction>
+    abstract suspend fun getTransactions(query: RoomRawQuery): List<Transaction>
 
     suspend fun sumTransactions(ids: Iterable<Uuid>): BigDecimal {
         val query = String.format(
