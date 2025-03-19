@@ -48,8 +48,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         }
 
         coEvery { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
-        every { tagDaoMock.allTags } returns emptyList()
-        every { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
+        coEvery { tagDaoMock.all() } returns emptyList()
+        coEvery { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
 
         _sut = ScheduledTransactionEditViewModel(
             savedStateHandle,
@@ -311,7 +311,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
             id = id
         )
-        every { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
+        coEvery { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
 
         coEvery { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) } answers {
             (firstArg() as ScheduledTransaction).id = id
@@ -331,7 +331,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
             id = id
         )
-        every { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
+        coEvery { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
 
         sut.setId(id)
         sut.save()

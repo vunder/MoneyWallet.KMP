@@ -1,9 +1,9 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
 import io.mockk.coEvery
+import io.mockk.coJustRun
 import io.mockk.coVerify
 import io.mockk.every
-import io.mockk.justRun
 import io.mockk.mockk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
@@ -27,7 +27,7 @@ class AccountRepositoryUnitTest {
     @BeforeTest
     fun setup() {
         accountDaoMock = mockk<AccountDao> {
-            justRun { update(any<Account>()) }
+            coJustRun { update(any<Account>()) }
         }
 
         sut = AccountRepository(accountDaoMock)

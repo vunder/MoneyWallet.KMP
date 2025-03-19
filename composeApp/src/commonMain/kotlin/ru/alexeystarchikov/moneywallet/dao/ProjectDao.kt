@@ -65,10 +65,10 @@ abstract class ProjectDao {
 project_tree(Id, Name, FullName_calculated, FullName, Level) AS (
 SELECT Project.ProjectID, Project.Name, Project.Name, Project.Name, 0 from Project WHERE ParentProjectProjectID is null
     UNION ALL
-    SELECT Project.ProjectID, Project.Name, project_tree.FullName_calculated || ":" || Project.Name, Project.FullName, project_tree.level+1
-      FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE LEVEL<99
+    SELECT Project.ProjectID, Project.Name, project_tree.FullName_calculated || ":" || Project.Name, Project.FullName, project_tree.Level+1
+      FROM Project JOIN project_tree ON Project.ParentProjectProjectID=project_tree.id WHERE Level<99
 )
-SELECT Id AS ProjectID, Name, FullName_calculated AS FullName, "" AS Description FROM project_tree WHERE project_tree.FullName_calculated!=project_tree.FullName
+SELECT Id AS ProjectID, Name, FullName_calculated AS FullName, NULL AS ParentProjectProjectID, NULL AS UserId, "" AS Description FROM project_tree WHERE project_tree.FullName_calculated!=project_tree.FullName
 """
     )
     abstract suspend fun getProjectsWithIncorrectFullName(): List<Project>

@@ -1,6 +1,9 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec
+import org.jetbrains.compose.ExperimentalComposeLibrary
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSetTree
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -105,6 +108,9 @@ kotlin {
     androidTarget {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_18)
+            // For ui tests
+            @OptIn(ExperimentalKotlinGradlePluginApi::class)
+            instrumentedTestVariant.sourceSetTree.set(KotlinSourceSetTree.test)
         }
     }
 
@@ -300,6 +306,9 @@ kotlin {
             implementation(libs.test.mockk)
             implementation(libs.test.coroutines)
             implementation(libs.test.ktor.client)
+            // For ui tests
+            @OptIn(ExperimentalComposeLibrary::class)
+            implementation(compose.uiTest)
         }
         getByName("commonTest").resources.srcDirs("$projectDir/schemas")
     }
@@ -322,6 +331,9 @@ android {
                 "YANDEX_CLIENT_ID" to project.properties["YANDEX_CLIENT_ID"] as String
             )
         )
+
+        // For ui tests
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     packaging {
         jniLibs {
@@ -519,6 +531,10 @@ buildkonfig {
 //val rustoreImplementation by configurations
 
 dependencies {
+    // For ui tests
+    androidTestImplementation(libs.ui.test.junit4.android)
+    debugImplementation(libs.ui.test.manifest)
+
     debugImplementation(compose.uiTooling)
     // Android
     add("kspAndroid", libs.room.compiler)

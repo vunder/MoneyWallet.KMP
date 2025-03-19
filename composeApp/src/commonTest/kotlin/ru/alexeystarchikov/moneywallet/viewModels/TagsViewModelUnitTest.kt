@@ -3,10 +3,8 @@ package ru.alexeystarchikov.moneywallet.viewModels
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -21,7 +19,7 @@ class TagsViewModelUnitTest {
     @BeforeTest
     fun prepare() {
         daoMock = mockk<TagDao> {
-            every { observeAll() } returns flowOf(emptyList())
+            every { allFlow() } returns flowOf(emptyList())
             every { queryAll(any<String>()) } returns flowOf(emptyList())
             every { allTagsFlow } returns flowOf(emptyList())
         }
@@ -35,7 +33,7 @@ class TagsViewModelUnitTest {
     fun shouldReturnAllEntitiesOnFirstQuery() = runTest {
         sut.tags.firstOrNull()
 
-        verify { daoMock.observeAll() }
+        verify { daoMock.allFlow() }
     }
 
     @Test
@@ -43,7 +41,7 @@ class TagsViewModelUnitTest {
         sut.setQuery("foo")
         sut.tags.firstOrNull()
 
-        verify(exactly = 0) { daoMock.observeAll() }
+        verify(exactly = 0) { daoMock.allFlow() }
         verify { daoMock.queryAll("foo") }
     }
 
@@ -53,6 +51,6 @@ class TagsViewModelUnitTest {
         sut.setQuery("")
         sut.tags.firstOrNull()
 
-        verify { daoMock.observeAll() }
+        verify { daoMock.allFlow() }
     }
 }

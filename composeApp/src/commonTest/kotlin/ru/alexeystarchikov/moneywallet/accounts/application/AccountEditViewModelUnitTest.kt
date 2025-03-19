@@ -7,11 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.take
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
@@ -26,6 +21,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 import kotlin.uuid.Uuid
@@ -74,17 +70,21 @@ class AccountEditViewModelUnitTest {
     }
 
     @Test
-    fun `save when name is empty does not trigger onSave`() = runTest {
+    fun `save when name is blank does not trigger onSave`() = runTest {
         sut.setName(" ")
 
         var saved = false
+        val d = async {
+            sut.saveError.collect {}
+        }
         sut.save("") { saved = true }.join()
 
         assertFalse(saved)
+        d.cancel()
     }
 
     @Test
-    fun `save when name is empty should set error`() = runTest(UnconfinedTestDispatcher()) {
+    fun `save when name is blank should set error`() = runTest {
         sut.setName(" ")
 
         var error: AccountEditError? = null
@@ -110,7 +110,7 @@ class AccountEditViewModelUnitTest {
     }
 
     @Test
-    fun `save should set not error`() = runTest(UnconfinedTestDispatcher()) {
+    fun `save should set not error`() = runTest {
         sut.setName("Foo")
 
         var error: AccountEditError? = null
@@ -121,7 +121,9 @@ class AccountEditViewModelUnitTest {
         }
         sut.save("") { }.join()
 
-        assertEquals(AccountEditError.NoError, error)
+        Thread.sleep(500)
+
+        assertNull(error)
         d.cancel()
     }
 

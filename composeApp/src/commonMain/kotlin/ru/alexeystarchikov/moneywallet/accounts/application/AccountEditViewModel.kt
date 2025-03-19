@@ -5,12 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
@@ -99,8 +96,8 @@ class AccountEditViewModel(
 
     val image = savedStateHandle.getStateFlow<ByteArray?>("image", null)
 
-    private val _saveErrorChannel = Channel<AccountEditError>()
-    val saveError = _saveErrorChannel.receiveAsFlow()
+    private val _saveError = Channel<AccountEditError>()
+    val saveError = _saveError.receiveAsFlow()
 
     val balanceText = combine(
         _accountIdFlow,
@@ -148,12 +145,11 @@ class AccountEditViewModel(
     }
 
     fun save(memoText: String, onSave: () -> Unit) =
-        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+        viewModelScope.launch(Dispatchers.IO) {
             if (name.value.trim().isEmpty()) {
-                _saveErrorChannel.send(AccountEditError.EmptyName)
+                _saveError.send(AccountEditError.EmptyName)
                 return@launch
             }
-//            _saveErrorChannel.emit(AccountEditError.NoError)
 
             val accountId = _accountIdFlow.value
             val accountModel =

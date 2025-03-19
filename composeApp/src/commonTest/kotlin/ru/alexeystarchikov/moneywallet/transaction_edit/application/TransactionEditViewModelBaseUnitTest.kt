@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import androidx.lifecycle.SavedStateHandle
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
@@ -547,7 +548,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Test
     fun `AccountId - should generate number`() = runTest {
         savedStateHandle["auto-generate-number"] = true
-        every { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "101"
+        coEvery { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "101"
 
         _sut.setAccountId(Uuid.new()).join()
 
@@ -558,7 +559,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Test
     fun `AccountId - should generate long number`() = runTest {
         savedStateHandle["auto-generate-number"] = true
-        every { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "8032689064"
+        coEvery { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "8032689064"
 
         _sut.setAccountId(Uuid.new()).join()
 
@@ -584,7 +585,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         _sut.setReceiverId(Uuid.new()).join()
 
-        verify(exactly = 0) { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) }
+        coVerify(exactly = 0) { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) }
     }
 
     @Test
@@ -592,7 +593,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         transactionAutoFillFlow.emit(true)
 
         val accountId = Uuid.new()
-        every { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) } returns Transaction(
+        coEvery { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) } returns Transaction(
             accountId = accountId
         )
         every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("Account")
@@ -610,7 +611,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             transactionAutoFillFlow.emit(true)
 
             val accountId = Uuid.new()
-            every { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) } returns Transaction(
+            coEvery { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) } returns Transaction(
                 accountId = accountId
             )
             every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("Account")

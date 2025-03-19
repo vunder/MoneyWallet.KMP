@@ -571,7 +571,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
             )
         }
-        every { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
+        coEvery { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
 
 
         val otherId = Uuid.new()
@@ -613,7 +613,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
             )
         }
-        every { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
+        coEvery { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
 
 
         val transaction = ScheduledTransaction(
@@ -650,7 +650,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
             )
         }
-        every { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
+        coEvery { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
 
 
         val transaction = ScheduledTransaction(
@@ -694,11 +694,11 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
             )
         }
-        every { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
+        coEvery { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
 
 
         coEvery { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction()
-        every { tagDaoMock.getScheduledTags(id) } returns listOf("t1", "t3")
+        coEvery { tagDaoMock.getScheduledTags(id) } returns listOf("t1", "t3")
 
         sut.editAndExecuteSchedule(id)
 
@@ -846,7 +846,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     fun `TransactionCreation - should generate number when creating new transaction and generateTransactionNumberFlow=true`() =
         runTest {
             generateTransactionNumber.emit(true)
-            every { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "foo"
+            coEvery { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "foo"
 
             sut.setId(Uuid.new())
 
@@ -857,7 +857,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     fun `TransactionCreation - should not have number when creating new transaction and generateTransactionNumberFlow=false`() =
         runTest {
             generateTransactionNumber.emit(false)
-            every { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "foo"
+            coEvery { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "foo"
 
             sut.setId(Uuid.new())
 

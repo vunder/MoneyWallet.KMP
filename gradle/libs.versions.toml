@@ -78,6 +78,7 @@ material-icons-extended = "1.7.8"
 
 mockk = "1.13.17"
 kover = "0.9.1"
+ui-test = "1.7.8"
 
 [libraries]
 lifecycle-viewmodel = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "androidx-lifecycle" }
@@ -182,6 +183,8 @@ appcenter-crashes = { module = "com.microsoft.appcenter:appcenter-crashes", vers
 test-kotlin = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 test-mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 test-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+ui-test-junit4-android = { module = "androidx.compose.ui:ui-test-junit4-android", version.ref = "ui-test" }
+ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "ui-test" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

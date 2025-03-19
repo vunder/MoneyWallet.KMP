@@ -4,7 +4,6 @@ import io.mockk.coEvery
 import io.mockk.coJustRun
 import io.mockk.coVerify
 import io.mockk.every
-import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.test.runTest
@@ -29,7 +28,7 @@ class DeleteTransactionsUseCaseUnitTest {
         transactionDaoMock = mockk {
             coEvery { getLocation(any<Uuid>()) } returns null
             coEvery { getSplits(any<Uuid>()) } returns emptyList()
-            justRun { removeTransaction(any<Transaction>()) }
+            coJustRun { removeTransaction(any<Transaction>()) }
         }
         accountDaoMock = mockk {
             every { get(any<Uuid>()) } returns Account()
@@ -51,7 +50,7 @@ class DeleteTransactionsUseCaseUnitTest {
     @Test
     fun `invoke should not get transactions and update balance when list is empty`() {
         coVerify(exactly = 0) {
-            transactionDaoMock[any<Uuid>()]
+            transactionDaoMock.get(any<Uuid>())
             transactionDaoMock.removeTransaction(any<Transaction>())
             accountDaoMock.updateAccountsBalance()
         }
@@ -59,11 +58,11 @@ class DeleteTransactionsUseCaseUnitTest {
 
     @Test
     fun `invoke should get transactions`() = runTest {
-        every { transactionDaoMock[any<Uuid>()] } returns Transaction()
+        coEvery { transactionDaoMock.get(any<Uuid>()) } returns Transaction()
 
         sut.invoke((1..4).map { Uuid.new() })
 
-        verify(exactly = 4) { transactionDaoMock[any()] }
+        coVerify(exactly = 4) { transactionDaoMock.get(any()) }
     }
 
     @Test
@@ -74,10 +73,25 @@ class DeleteTransactionsUseCaseUnitTest {
             Transaction(),
             Transaction()
         )
-        every { transactionDaoMock[any<Uuid>()] } returnsMany (transactions)
+        coEvery { transactionDaoMock.get(any<Uuid>()) } returnsMany (transactions)
 
         sut.invoke((1..4).map { Uuid.new() })
 
-        verify(exactly = 4) { transactionDaoMock.removeTransaction(match { transactions.contains(it) }) }
+        coVerify(exactly = 4) {
+            transactionDaoMock.removeTransaction(match {
+                transactions.contains(
+                    it
+                )
+            })
+        }
+    }
+
+    @Test
+    fun `invoke update account balance`() = runTest {
+        coEvery { transactionDaoMock.get(any<Uuid>()) } returns Transaction()
+
+        sut.invoke((1..4).map { Uuid.new() })
+
+        coVerify { accountDaoMock.updateAccountsBalance() }
     }
 }
