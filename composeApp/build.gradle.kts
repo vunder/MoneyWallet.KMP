@@ -146,16 +146,13 @@ kotlin {
             implementation(libs.startup.runtime)
 
             // Koin (IoC)
-            implementation(project.dependencies.platform(libs.koin.bom))
-            implementation(libs.koin.core)
-            implementation(libs.koin.core.coroutines)
             implementation(libs.koin.android)
+            implementation(libs.koin.androidx.compose)
+            implementation(libs.koin.core.coroutines)
+            implementation(libs.koin.compose.viewmodel.navigation)
             implementation(libs.koin.navigation)
             implementation(libs.koin.workmanager)
-            //    implementation(libs.koin.startup)
-            implementation(libs.koin.compose)
-            implementation(libs.koin.compose.viewmodel)
-            implementation(libs.koin.compose.viewmodel.navigation)
+//            //    implementation(libs.koin.startup)
 
             //Compose
             implementation(libs.androidx.constraintlayout.compose)
@@ -279,6 +276,11 @@ kotlin {
             implementation(libs.jetbrains.serialization.core.jvm)
             implementation(libs.kotlinx.datetime)
 
+            // Koin (IoC)
+            api(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+
             // Third-party
             implementation(libs.kotlin.csv.jvm)
             implementation(libs.reorderable) // Compose reorder
@@ -288,7 +290,6 @@ kotlin {
             implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
 
             // Ktor
-//            implementation(libs.bundles.ktor)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.logging)
             implementation(libs.ktor.serialization.kotlinx.json)

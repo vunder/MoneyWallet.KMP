@@ -16,6 +16,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import org.koin.androidx.workmanager.dsl.worker
 import org.koin.androidx.workmanager.dsl.workerOf
+import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -152,6 +153,9 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
+actual val platformModule: Module = module {
+    singleOf(::AppServicesImpl).bind<AppServices>()
+}
 val internalInfrastructureModule = module {
     single<AuthLayerWrapper>(named("OneDrive")) {
         MSALWrapperImpl("OneDriveMSALWrapper", arrayOf("files.readwrite"))
@@ -181,7 +185,7 @@ val internalInfrastructureModule = module {
     singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
     singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
     singleOf(::FileManagerImpl).bind<FileManager>()
-    singleOf(::AppServicesImpl).bind<AppServices>()
+//    singleOf(::AppServicesImpl).bind<AppServices>() // Already in platformModule
     singleOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
 }
 

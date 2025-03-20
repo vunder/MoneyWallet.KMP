@@ -32,7 +32,6 @@ import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import org.koin.core.context.startKoin
 import org.koin.core.extension.coroutinesEngine
 import org.koin.core.runOnKoinStarted
 import org.koin.core.waitAllStartJobs
@@ -44,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.calendarModule
 import ru.alexeystarchikov.moneywallet.di.cloudBackupModule
 import ru.alexeystarchikov.moneywallet.di.databaseModule
+import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.di.internalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
 import ru.alexeystarchikov.moneywallet.di.networkModule
@@ -121,7 +121,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
     override fun onCreate() {
         super.onCreate()
 
-        startKoin {
+        initKoin {
             // Log Koin into Android logger
             androidLogger()
             // Reference Android context
