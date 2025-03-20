@@ -110,6 +110,8 @@ import ru.alexeystarchikov.moneywallet.preferences.database.application.Database
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.preferences.database.application.FileManagerImpl
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
@@ -180,6 +182,7 @@ val internalInfrastructureModule = module {
     singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
     singleOf(::FileManagerImpl).bind<FileManager>()
     singleOf(::AppServicesImpl).bind<AppServices>()
+    singleOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
 }
 
 val mobileServicesModule = module {

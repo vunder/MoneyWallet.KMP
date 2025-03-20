@@ -1,23 +1,19 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 
 class ConfirmationsPreferenceAccessorImpl(
-    context: Context
+    dataStoreFactory: DataStoreFactory
 ) : ConfirmationsPreferenceAccessor {
-    private val _preferences = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile(PREFS_NAME) }
-    )
+    private val _preferences = dataStoreFactory.create(PREFS_NAME)
 
     override suspend fun backup(): List<Option> {
         val data = _preferences.data.first()
