@@ -11,7 +11,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
-import com.kizitonwose.calendar.core.nextMonth
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -78,8 +77,8 @@ private fun PreviewChartContent() {
         ChartContent(
             entries = persistentListOf(
                 LoanData(0, YearMonth.now(), 10.0, 1000.0, 1000.0, 0.0),
-                LoanData(1, YearMonth.now().nextMonth, 10.0, 900.0, 1000.0, 50.0),
-                LoanData(2, YearMonth.now().nextMonth, 10.0, 800.0, 1000.0, 100.0),
+                LoanData(1, YearMonth.now().plusMonths(1), 10.0, 900.0, 1000.0, 50.0),
+                LoanData(2, YearMonth.now().plusMonths(1), 10.0, 800.0, 1000.0, 100.0),
             )
         )
     }

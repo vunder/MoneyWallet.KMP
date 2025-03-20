@@ -114,18 +114,18 @@ kotlin {
         }
     }
 
-//    listOf(
-//        iosX64(),
-//        iosArm64(),
-//        iosSimulatorArm64()
-//    ).forEach { iosTarget ->
-//        iosTarget.binaries.framework {
-//            baseName = "ComposeApp"
-//            isStatic = true
-//            // Required when using NativeSQLiteDriver
-//            linkerOpts.add("-lsqlite3")
-//        }
-//    }
+    listOf(
+        iosX64(),
+        iosArm64(),
+        iosSimulatorArm64()
+    ).forEach { iosTarget ->
+        iosTarget.binaries.framework {
+            baseName = "ComposeApp"
+            isStatic = true
+            // Required when using NativeSQLiteDriver
+            linkerOpts.add("-lsqlite3")
+        }
+    }
 
     jvm("desktop")
 
@@ -144,6 +144,11 @@ kotlin {
             implementation(libs.paging.runtime.ktx)
             implementation(libs.paging.compose)
             implementation(libs.startup.runtime)
+
+            // Kotlin
+//            implementation(libs.kotlin.stdlib.jdk8)
+//            implementation(libs.kotlinx.coroutines.core)
+//            implementation(libs.kotlinx.coroutines.android)
 
             // Koin (IoC)
             implementation(libs.koin.android)
@@ -224,7 +229,6 @@ kotlin {
             implementation(libs.mpandroidchart)
             implementation(libs.compose.timelineview)
             implementation(libs.accompanist.permissions)
-            implementation(libs.compose.calendar)
 
             implementation(libs.dotmimsync)
 
@@ -268,13 +272,9 @@ kotlin {
             api(libs.datastore.preferences)
 
             // Kotlin
-//            implementation(libs.kotlin.stdlib.jdk8)
-//            implementation(libs.kotlinx.coroutines.core)
-//            implementation(libs.kotlinx.coroutines.android)
             implementation(libs.jetbrains.serialization.core)
             implementation(libs.jetbrains.serialization.json)
             implementation(libs.jetbrains.serialization.core.jvm)
-            implementation(libs.kotlinx.datetime)
 
             // Koin (IoC)
             api(libs.koin.core)
@@ -282,6 +282,8 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
 
             // Third-party
+            implementation(libs.kotlinx.datetime)
+            implementation(libs.compose.calendar)
             implementation(libs.kotlin.csv.jvm)
             implementation(libs.reorderable) // Compose reorder
             implementation(libs.koalaplot.core)

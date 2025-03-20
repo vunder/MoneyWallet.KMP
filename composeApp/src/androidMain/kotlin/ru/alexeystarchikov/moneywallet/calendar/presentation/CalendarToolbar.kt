@@ -13,13 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.kizitonwose.calendar.compose.CalendarState
 import com.kizitonwose.calendar.core.atStartOfMonth
-import com.kizitonwose.calendar.core.nextMonth
-import com.kizitonwose.calendar.core.previousMonth
+import com.kizitonwose.calendar.core.minusMonths
+import com.kizitonwose.calendar.core.plusMonths
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.text.SimpleDateFormat
-import java.time.ZoneOffset
-import java.util.Date
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -32,14 +31,7 @@ fun CalendarToolbar(calendarState: CalendarState) {
             val format = remember { SimpleDateFormat("LLLL yyyy", Locale.getDefault()) }
             val monthYearText = remember(calendarState.firstVisibleMonth.yearMonth) {
                 calendarState.firstVisibleMonth.yearMonth.let {
-                    format.format(
-                        Date.from(
-                            it.atStartOfMonth()
-                                .atStartOfDay()
-                                .atZone(ZoneOffset.systemDefault())
-                                .toInstant()
-                        )
-                    )
+                    format.format(it.atStartOfMonth().toDate())
                 }
             }
             Text(
@@ -51,7 +43,11 @@ fun CalendarToolbar(calendarState: CalendarState) {
         navigationIcon = {
             IconButton(onClick = {
                 coroutineScope.launch {
-                    calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
+                    calendarState.animateScrollToMonth(
+                        calendarState.firstVisibleMonth.yearMonth.minusMonths(
+                            1
+                        )
+                    )
                 }
             }) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
@@ -60,7 +56,11 @@ fun CalendarToolbar(calendarState: CalendarState) {
         actions = {
             IconButton(onClick = {
                 coroutineScope.launch {
-                    calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
+                    calendarState.animateScrollToMonth(
+                        calendarState.firstVisibleMonth.yearMonth.plusMonths(
+                            1
+                        )
+                    )
                 }
             }) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)

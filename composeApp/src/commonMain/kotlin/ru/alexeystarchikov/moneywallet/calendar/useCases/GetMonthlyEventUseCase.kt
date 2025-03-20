@@ -7,17 +7,16 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
-import kotlinx.datetime.toJavaLocalDate
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
 
 class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
-    operator fun invoke(month: LocalDate): Flow<Map<java.time.LocalDate, ImmutableList<Int>>> {
+    operator fun invoke(month: LocalDate): Flow<Map<LocalDate, ImmutableList<Int>>> {
         val startDate = LocalDate(month.year, month.month, 1).minus(6, DateTimeUnit.DAY)
             .atTime(0, 0)
         val endDate = LocalDate(month.year, month.month, month.daysInMonth())
@@ -42,9 +41,9 @@ class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
             database.transactionDao.getTransactionsFlow(transactionQuery),
             database.scheduledTransactionDao.getScheduleFlow(scheduledTransactionQuery)
         ) { transactions, schedules ->
-            val info = mutableMapOf<java.time.LocalDate, ImmutableList<Int>>()
-            val sg = schedules.groupBy { it.nextPayDate.date.toJavaLocalDate() }
-            val tg = transactions.groupBy { it.date.date.toJavaLocalDate() }
+            val info = mutableMapOf<LocalDate, ImmutableList<Int>>()
+            val sg = schedules.groupBy { it.nextPayDate.date }
+            val tg = transactions.groupBy { it.date.date }
             (sg.keys + tg.keys).forEach {
                 val sl = sg[it]?.map { x -> x.date to 0 } ?: emptyList()
                 val tl = tg[it]?.map { x ->

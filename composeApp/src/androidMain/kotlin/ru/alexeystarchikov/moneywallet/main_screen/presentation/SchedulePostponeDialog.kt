@@ -48,27 +48,27 @@ import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.DayPosition
+import com.kizitonwose.calendar.core.YearMonth
+import com.kizitonwose.calendar.core.atStartOfMonth
 import com.kizitonwose.calendar.core.daysOfWeek
-import com.kizitonwose.calendar.core.nextMonth
-import com.kizitonwose.calendar.core.previousMonth
+import com.kizitonwose.calendar.core.minusMonths
+import com.kizitonwose.calendar.core.now
+import com.kizitonwose.calendar.core.plusMonths
 import com.kizitonwose.calendar.core.yearMonth
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
-import kotlinx.datetime.toKotlinLocalDate
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toDate
-import ru.alexeystarchikov.moneywallet.helpers.toLocalDate
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import java.text.SimpleDateFormat
-import java.time.DayOfWeek
-import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -81,7 +81,7 @@ fun SchedulePostponeDialog(
 ) {
     var option by remember { mutableIntStateOf(0) }
     val sourceDate = remember { date }
-    var calendarDate by remember { mutableStateOf(java.time.LocalDate.now()) }
+    var calendarDate by remember { mutableStateOf(LocalDate.now()) }
 
     AlertDialog(
         properties = DialogProperties(dismissOnClickOutside = false),
@@ -175,7 +175,7 @@ fun SchedulePostponeDialog(
 //                    val calendarState = rememberCalendarState()
                     val currentMonth = remember { mutableStateOf(calendarDate.yearMonth) }
 
-                    val startMonth = remember { YearMonth.of(2000, 1) } // Adjust as needed
+                    val startMonth = remember { YearMonth(2000, 1) } // Adjust as needed
                     val endMonth =
                         remember { calendarDate.yearMonth.plusMonths(100) } // Adjust as needed
 
@@ -196,12 +196,20 @@ fun SchedulePostponeDialog(
                             month = currentMonth,
                             onPrevMonth = {
                                 coroutineScope.launch {
-                                    calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.previousMonth)
+                                    calendarState.animateScrollToMonth(
+                                        calendarState.firstVisibleMonth.yearMonth.minusMonths(
+                                            1
+                                        )
+                                    )
                                 }
                             },
                             onNextMonth = {
                                 coroutineScope.launch {
-                                    calendarState.animateScrollToMonth(calendarState.firstVisibleMonth.yearMonth.nextMonth)
+                                    calendarState.animateScrollToMonth(
+                                        calendarState.firstVisibleMonth.yearMonth.plusMonths(
+                                            1
+                                        )
+                                    )
                                 }
                             }
                         )
@@ -227,7 +235,7 @@ fun SchedulePostponeDialog(
                     0 -> sourceDate.date.plus(1, DateTimeUnit.DAY)
                     1 -> sourceDate.date.plus(3, DateTimeUnit.DAY)
                     2 -> sourceDate.date.plus(7, DateTimeUnit.DAY)
-                    else -> calendarDate.toKotlinLocalDate()
+                    else -> calendarDate
                 }
                 onConfirm(calendar.atTime(sourceDate.time))
             }) {
@@ -268,7 +276,7 @@ fun MonthChangeHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onPrevMonth) { Icon(Icons.Default.ChevronLeft, null) }
-        Text(format.format(month.value.toLocalDate()))
+        Text(format.format(month.value.atStartOfMonth()))
         IconButton(onNextMonth) { Icon(Icons.Default.ChevronRight, null) }
     }
 }

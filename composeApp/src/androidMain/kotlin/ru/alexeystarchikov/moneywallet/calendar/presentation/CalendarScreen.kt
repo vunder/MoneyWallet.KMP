@@ -16,6 +16,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.kizitonwose.calendar.compose.rememberCalendarState
+import com.kizitonwose.calendar.core.YearMonth
+import com.kizitonwose.calendar.core.plusMonths
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
@@ -32,8 +34,8 @@ fun CalendarScreen(
     onEditTransaction: (Uuid) -> Unit,
     onEditScheduledTransaction: (Uuid) -> Unit,
 ) {
-    val currentMonth = remember { java.time.YearMonth.now() }
-    val startMonth = remember { java.time.YearMonth.of(2000, 1) } // Adjust as needed
+    val currentMonth = remember { YearMonth.now() }
+    val startMonth = remember { YearMonth(2000, 1) } // Adjust as needed
     val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
 
     val calendarState = rememberCalendarState(
