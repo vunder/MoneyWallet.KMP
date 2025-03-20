@@ -1,13 +1,13 @@
-package ru.alexeystarchikov.moneywallet
-
-import androidx.compose.material.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.*
-import kotlin.test.Test
-
-class ExampleTest {
+//package ru.alexeystarchikov.moneywallet
+//
+//import androidx.compose.material.*
+//import androidx.compose.runtime.*
+//import androidx.compose.ui.Modifier
+//import androidx.compose.ui.platform.testTag
+//import androidx.compose.ui.test.*
+//import kotlin.test.Test
+//
+//class ExampleTest {
 //    @OptIn(ExperimentalTestApi::class)
 //    @Test
 //    fun myTest() = runComposeUiTest {
@@ -33,4 +33,4 @@ class ExampleTest {
 //        onNodeWithTag("button").performClick()
 //        onNodeWithTag("text").assertTextEquals("Compose")
 //    }
-}
+//}

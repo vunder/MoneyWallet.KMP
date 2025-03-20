@@ -5,7 +5,6 @@ import io.mockk.coJustRun
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -31,7 +30,7 @@ class DeleteTransactionsUseCaseUnitTest {
             coJustRun { removeTransaction(any<Transaction>()) }
         }
         accountDaoMock = mockk {
-            every { get(any<Uuid>()) } returns Account()
+            coEvery { get(any<Uuid>()) } returns Account()
             coJustRun { updateAccountsBalance() }
         }
 
