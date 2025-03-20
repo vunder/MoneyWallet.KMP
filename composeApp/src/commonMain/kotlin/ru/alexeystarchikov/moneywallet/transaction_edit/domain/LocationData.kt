@@ -42,7 +42,7 @@ sealed interface LocationData {
 fun LocationData.convert(): String =
     when (this) {
         is LocationData.NoLocation -> "NoLocation"
-        is LocationData.Value -> "Value|$lat|$lon|$alt|$acc|$altAcc|$source"
+        is LocationData.Value -> "Value|$lat|$lon|${alt ?: ""}|$acc|${altAcc ?: ""}|${source ?: ""}"
         is LocationData.ManualValue -> "ManualValue|$lat|$lon"
         is LocationData.Removed -> "Removed"
     }

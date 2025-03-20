@@ -226,6 +226,8 @@ kotlin {
 
             // Third-party
             implementation(libs.mpandroidchart)
+            implementation(libs.compose.timelineview)
+            implementation(libs.accompanist.permissions)
 
             implementation(libs.dotmimsync)
 
@@ -277,8 +279,6 @@ kotlin {
 
             // Third-party
             implementation(libs.compose.calendar)
-            implementation(libs.compose.timelineview)
-            implementation(libs.accompanist.permissions)
             implementation(libs.kotlin.csv.jvm)
             implementation(libs.reorderable) // Compose reorder
             implementation(libs.koalaplot.core)
