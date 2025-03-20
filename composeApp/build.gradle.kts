@@ -161,7 +161,6 @@ kotlin {
             implementation(libs.androidx.constraintlayout.compose)
             //To combine View and Compose
             implementation(libs.androidx.compose.ui)
-            implementation(libs.androidx.navigation.compose)
 //            implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.androidx.activity.compose)
@@ -262,6 +261,8 @@ kotlin {
             implementation(libs.lifecycle.viewmodel)
             implementation(libs.lifecycle.viewmodel.savedstate)
             implementation(libs.lifecycle.runtime.compose)
+
+            implementation(libs.navigation.compose)
 
             implementation(libs.room.runtime)
             implementation(libs.room.paging)
