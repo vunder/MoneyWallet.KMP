@@ -72,7 +72,7 @@ class AccountBalanceReportCalculator(
         val items: MutableList<AccountChartItem> = ArrayList()
         val sd = dates[0]
         for (accountId in accounts) {
-            val (_, name) = database.accountDao[accountId] ?: continue
+            val (_, name) = database.accountDao.get(accountId) ?: continue
             dates[0] = sd
             val chartItem = AccountChartItem(accountId, name)
             var sum = database.transactionDao.sumTransactions(

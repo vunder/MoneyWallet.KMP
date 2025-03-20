@@ -67,7 +67,7 @@ class AccountRepository(private val dao: AccountDao) {
     }
 
     suspend fun getWithBalance(id: Uuid): Account? {
-        val account = dao[id] ?: return null
+        val account = dao.get(id) ?: return null
         if (account.balance == null) {
             val balance = dao.getBalance(account.id)
             Log.d(

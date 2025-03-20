@@ -83,7 +83,7 @@ abstract class AccountDao {
     abstract fun query(query: String): Flow<List<Account>>
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
-    abstract operator fun get(id: Uuid): Account?
+    abstract suspend fun get(id: Uuid): Account?
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
     abstract fun getLive(id: Uuid): Flow<Account?>

@@ -27,7 +27,7 @@ abstract class CurrencyRateDao {
     protected abstract suspend fun addRate(rate: CurrencyRate)
 
     @Delete
-    abstract fun remove(rate: CurrencyRate)
+    abstract suspend fun remove(rate: CurrencyRate)
 
     @Query("DELETE FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId")
     abstract suspend fun removeRates(currencyId: Uuid)

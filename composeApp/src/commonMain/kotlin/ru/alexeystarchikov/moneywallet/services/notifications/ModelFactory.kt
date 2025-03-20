@@ -42,7 +42,7 @@ object ModelFactory {
             model.Receiver = db.receiverDao.get(transaction.receiverId!!)
         }
         model.Date = transaction.date
-        model.Account = db.accountDao[transaction.accountId] ?: Account.UNKNOWN
+        model.Account = db.accountDao.get(transaction.accountId) ?: Account.UNKNOWN
         model.Amount = transaction.amount
         if (transaction.categoryId != null) {
             model.Category = db.categoryDao.getFlow(transaction.categoryId!!).first()

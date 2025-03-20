@@ -167,7 +167,7 @@ class ScheduledTransactionsWorker(
     private suspend fun processAccountInterestExecution(database: MoneyWalletDatabase) {
         val schedules = database.scheduledTransactionDao.getAccountInterestSchedule()
         for (scheduledTransaction in schedules) {
-            val account = database.accountDao[scheduledTransaction.accountId] ?: Account.UNKNOWN
+            val account = database.accountDao.get(scheduledTransaction.accountId) ?: Account.UNKNOWN
             // Interest payment
             val interestRate =
                 AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, .0)
