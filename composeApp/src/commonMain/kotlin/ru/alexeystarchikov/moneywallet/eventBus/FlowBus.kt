@@ -1,8 +1,8 @@
 package me.kosert.flowbus
 
-import android.util.Log
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import ru.alexeystarchikov.moneywallet.Log
 
 /**
  * This class holds all state flows and handles event posting.
