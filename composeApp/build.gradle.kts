@@ -227,6 +227,7 @@ kotlin {
             implementation(libs.mpandroidchart)
             implementation(libs.compose.timelineview)
             implementation(libs.accompanist.permissions)
+            implementation(libs.compose.calendar)
 
             implementation(libs.dotmimsync)
 
@@ -270,21 +271,20 @@ kotlin {
             api(libs.datastore.preferences)
 
             // Kotlin
-            implementation(libs.kotlin.stdlib.jdk8)
-            implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.kotlinx.coroutines.android)
+//            implementation(libs.kotlin.stdlib.jdk8)
+//            implementation(libs.kotlinx.coroutines.core)
+//            implementation(libs.kotlinx.coroutines.android)
             implementation(libs.jetbrains.serialization.core)
             implementation(libs.jetbrains.serialization.json)
             implementation(libs.jetbrains.serialization.core.jvm)
             implementation(libs.kotlinx.datetime)
 
             // Third-party
-            implementation(libs.compose.calendar)
             implementation(libs.kotlin.csv.jvm)
             implementation(libs.reorderable) // Compose reorder
             implementation(libs.koalaplot.core)
 
-            // Classic Android project dependencies
+            // Java lib for Excel files
             implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
 
             // Ktor
