@@ -426,24 +426,24 @@ class TransactionPreferenceAccessorImpl(
             if (value.isNullOrBlank())
                 it.safeDelete(FNS_LK_LOGIN)
             else
-                it[FNS_LK_LOGIN] = value.encrypt()
+                it[FNS_LK_LOGIN] = value.trim().encrypt()
         }
     }
 
     override val fnsLoginFlow: Flow<String?> = _preferences.data
-        .map { it[FNS_LK_LOGIN]?.decrypt() }
+        .map { it[FNS_LK_LOGIN]?.trim()?.decrypt() }
 
     override suspend fun setFnsPassword(value: String?) {
         _preferences.edit {
             if (value.isNullOrBlank())
                 it.safeDelete(FNS_LK_PASSWORD)
             else
-                it[FNS_LK_PASSWORD] = value.encrypt()
+                it[FNS_LK_PASSWORD] = value.trim().encrypt()
         }
     }
 
     override val fnsPasswordFlow: Flow<String?> = _preferences.data
-        .map { it[FNS_LK_PASSWORD]?.decrypt() }
+        .map { it[FNS_LK_PASSWORD]?.trim()?.decrypt() }
 
     private companion object {
         val PRESERVE_DECIMALS = booleanPreferencesKey("preserve_decimals")

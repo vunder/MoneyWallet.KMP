@@ -33,14 +33,14 @@ class SecurityPreferenceAccessorImpl(
                 it.remove(PASSWORD_PIN_VALUE)
                 it[PASSWORD_PROTECTION] = false
             } else {
-                it[PASSWORD_PIN_VALUE] = value.encrypt()
+                it[PASSWORD_PIN_VALUE] = value.trim().encrypt()
             }
         }
     }
 
     override val passwordPinFlow: Flow<String> =
         preferences.data
-            .map { it[PASSWORD_PIN_VALUE]?.decrypt() ?: "" }
+            .map { it[PASSWORD_PIN_VALUE]?.trim()?.decrypt() ?: "" }
 
     override suspend fun setUseBiometric(value: Boolean) {
         preferences.edit {
