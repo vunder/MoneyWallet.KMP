@@ -1,25 +1,21 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 
 class DataExportPreferenceAccessorImpl(
-    context: Context
+    dataStoreFactory: DataStoreFactory
 ) : DataExportPreferenceAccessor {
-    private val _preferences = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile(PREFS_NAME) }
-    )
+    private val _preferences = dataStoreFactory.create(PREFS_NAME)
 
     override suspend fun backup(): List<Option> {
         val data = _preferences.data.first()
@@ -96,7 +92,10 @@ class DataExportPreferenceAccessorImpl(
     }
 
     override val exportDateFormatFlow: Flow<String> = _preferences.data
-        .map { it[EXPORT_DATE_FORMAT] ?: (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern() }
+        .map {
+            it[EXPORT_DATE_FORMAT]
+                ?: (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern()
+        }
         .map {
             if (it.contains("SimpleDateFormat"))
                 (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern()

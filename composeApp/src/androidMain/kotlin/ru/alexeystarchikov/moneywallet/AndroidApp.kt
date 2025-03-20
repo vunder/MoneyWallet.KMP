@@ -200,7 +200,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         runBlocking {
             val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
             val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
-            appTracerConfigurator.init(this@AndroidApp, crashReports, analyticReports)
+            appTracerConfigurator.init(crashReports, analyticReports)
         }
 
         StoreHelper.configure(this)

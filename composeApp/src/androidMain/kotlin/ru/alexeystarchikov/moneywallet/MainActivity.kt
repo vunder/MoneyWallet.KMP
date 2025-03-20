@@ -315,7 +315,6 @@ class MainActivity : ComposableActivityBase() {
                         analyticsPreferenceAccessor.setSendAnalytics(true)
                         analyticsPreferenceAccessor.setCrashReports(true)
                         appTracerConfigurator.init(
-                            context = this@MainActivity,
                             analyticReports = true,
                             crashReports = true
                         )

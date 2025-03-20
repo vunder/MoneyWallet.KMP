@@ -1,24 +1,20 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
 class SynchronizationPreferenceAccessorImpl(
-    context: Context
+    dataStoreFactory: DataStoreFactory
 ) : SynchronizationPreferenceAccessor {
-    private val preferences = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile(SYNC_PREFS_NAME) }
-    )
+    private val preferences = dataStoreFactory.create(SYNC_PREFS_NAME)
 
     override suspend fun setEverShowedDataProcessing(value: Boolean) {
         preferences.edit { it[EVER_SHOWED] = value }

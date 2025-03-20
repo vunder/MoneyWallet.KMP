@@ -1,32 +1,29 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.decrypt
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.encrypt
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper.fillContainer
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 import java.io.StringReader
 import java.util.Locale
 import javax.xml.parsers.DocumentBuilderFactory
 
-class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenceAccessor {
-    private val _preferences = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile(TRANSACTION_PREFS_NAME) }
-    )
+class TransactionPreferenceAccessorImpl(
+    dataStoreFactory: DataStoreFactory
+) : TransactionPreferenceAccessor {
+    private val _preferences = dataStoreFactory.create(TRANSACTION_PREFS_NAME)
 
     private val allFields = listOf(
         "DatePicker",
@@ -41,9 +38,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
         "ContactEdit",
         "TagsEdit"
     )
-    private val _fieldsOrderPreferences = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile(FIELDS_ORDER_PREFS_NAME) }
-    )
+    private val _fieldsOrderPreferences = dataStoreFactory.create(FIELDS_ORDER_PREFS_NAME)
 
     override suspend fun backup(): List<Option> {
         // Transaction fields order
@@ -202,6 +197,7 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
                         "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">"
             )
             for (fieldName in all.keys) {
+                // TODO: from PreferenceHelper.fillContainer
                 fillContainer(
                     builder,
                     fieldName.name,
@@ -218,6 +214,17 @@ class TransactionPreferenceAccessorImpl(context: Context) : TransactionPreferenc
 
         return null
     }
+
+    private fun fillContainer(builder: StringBuilder, name: String, value: String, type: String) {
+        builder.appendLine("<ContainerValue>")
+            .appendLine(tagValue("Name", name))
+            .appendLine(tagValue("Value", value))
+            .appendLine(tagValue("ValueType", type))
+            .appendLine("</ContainerValue>")
+    }
+
+    private fun tagValue(tagName: String, value: String): String =
+        "<$tagName>$value</$tagName>"
 
     private suspend fun restoreTransactionFieldsOrder(xmlString: String) {
         _fieldsOrderPreferences.edit { data ->

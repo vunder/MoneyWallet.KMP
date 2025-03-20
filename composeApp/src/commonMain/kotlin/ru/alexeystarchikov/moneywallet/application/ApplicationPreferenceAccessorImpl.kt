@@ -1,18 +1,16 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -24,10 +22,10 @@ import ru.alexeystarchikov.moneywallet.models.Theme
 import java.util.Locale
 import kotlin.uuid.Uuid
 
-class ApplicationPreferenceAccessorImpl(context: Context) : ApplicationPreferenceAccessor {
-    private val _preferences = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile(APP_PREFS_NAME) }
-    )
+class ApplicationPreferenceAccessorImpl(
+    dataStoreFactory: DataStoreFactory
+) : ApplicationPreferenceAccessor {
+    private val _preferences = dataStoreFactory.create(APP_PREFS_NAME)
 
     override suspend fun backup(): List<Option> {
         val data = _preferences.data.first()

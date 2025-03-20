@@ -1,23 +1,19 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.decrypt
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.encrypt
 
 class SecurityPreferenceAccessorImpl(
-    context: Context
+    dataStoreFactory: DataStoreFactory
 ) : SecurityPreferenceAccessor {
-    private val preferences = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile(SECURITY_PREFS_NAME) }
-    )
+    private val preferences = dataStoreFactory.create(SECURITY_PREFS_NAME)
 
     override suspend fun setPasswordProtection(value: Boolean) {
         preferences.edit {

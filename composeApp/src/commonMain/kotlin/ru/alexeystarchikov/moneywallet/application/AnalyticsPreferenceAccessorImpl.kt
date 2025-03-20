@@ -1,43 +1,21 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import android.content.Context
-import androidx.datastore.core.DataMigration
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 
 class AnalyticsPreferenceAccessorImpl(
-    private val context: Context,
+    dataStoreFactory: DataStoreFactory,
     private val appTracerConfigurator: AppTracerConfigurator
 ) : AnalyticsPreferenceAccessor {
-    private val _preferences = PreferenceDataStoreFactory.create(
-        migrations = listOf(
-            object : DataMigration<Preferences> {
-                private val key = booleanPreferencesKey("crash_reports_auto_send")
-
-                override suspend fun cleanUp() {}
-
-                override suspend fun migrate(currentData: Preferences): Preferences {
-                    val mutablePreferences = currentData.toMutablePreferences()
-                    mutablePreferences -= key
-                    return mutablePreferences.toPreferences()
-                }
-
-                override suspend fun shouldMigrate(currentData: Preferences): Boolean =
-                    currentData.contains(key)
-            }
-        ),
-        produceFile = { context.preferencesDataStoreFile(PREFS_NAME) }
-    )
+    private val _preferences = dataStoreFactory.create(PREFS_NAME)
 
     override suspend fun backup(): List<Option> {
         val data = _preferences.data.first()
@@ -84,7 +62,7 @@ class AnalyticsPreferenceAccessorImpl(
     override suspend fun setSendAnalytics(value: Boolean) {
         _preferences.edit {
             it[ANALYTICS_ENABLED] = value
-            appTracerConfigurator.setAnalyticsEnabled(value, context)
+            appTracerConfigurator.setAnalyticsEnabled(value)
         }
     }
 

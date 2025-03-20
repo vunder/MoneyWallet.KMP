@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.util.Base64
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import java.io.InputStream
 import java.io.OutputStream
@@ -11,17 +10,20 @@ import javax.crypto.CipherOutputStream
 import javax.crypto.SecretKey
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 
 fun String.encrypt(): String = Encryption.encrypt(this)
 fun String.decrypt(): String = Encryption.decrypt(this)
 
+@OptIn(ExperimentalEncodingApi::class)
 object Encryption {
     const val KEY_DERIVATION_ALGORITHM = "PBKDF2WithHmacSHA1"
     private const val CIPHER_ALGORITHM = "AES/CBC/PKCS7PADDING"
     private const val KEY_LENGTH = 32
     private const val ITERATION_COUNT = 1000
-    private val KEY = Base64.decode("0l9mXwgZ8MMRPg1Cc5bFGA+VX0LwkpO9omj86HDfdX4=", Base64.DEFAULT)
-    private val SALT = Base64.decode("0l9mXwgZ8MMRPg1Cc5bFGA==", Base64.DEFAULT)
+    private val KEY = Base64.decode("0l9mXwgZ8MMRPg1Cc5bFGA+VX0LwkpO9omj86HDfdX4=")
+    private val SALT = Base64.decode("0l9mXwgZ8MMRPg1Cc5bFGA==")
 
     @JvmStatic
     fun encrypt(text: String): String {
@@ -30,7 +32,7 @@ object Encryption {
             val cipher = Cipher.getInstance(CIPHER_ALGORITHM)
             cipher.init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(SALT))
             val utf8EncryptedData = cipher.doFinal(text.toByteArray())
-            Base64.encodeToString(utf8EncryptedData, Base64.DEFAULT)
+            Base64.encode(utf8EncryptedData)
         } catch (ex: Exception) {
             ex.printStackTrace()
             text
@@ -107,10 +109,13 @@ object Encryption {
     @JvmStatic
     fun decrypt(encryptedText: String?): String {
         return try {
+            if (encryptedText.isNullOrBlank())
+                return ""
+
             val key: SecretKey = SecretKeySpec(KEY, "AES")
             val cipher = Cipher.getInstance(CIPHER_ALGORITHM)
             cipher.init(Cipher.DECRYPT_MODE, key, IvParameterSpec(SALT))
-            val utf8DecryptedData = cipher.doFinal(Base64.decode(encryptedText, Base64.DEFAULT))
+            val utf8DecryptedData = cipher.doFinal(Base64.decode(encryptedText))
             String(utf8DecryptedData, StandardCharsets.UTF_8)
         } catch (ex: Exception) {
             ex.printStackTrace()

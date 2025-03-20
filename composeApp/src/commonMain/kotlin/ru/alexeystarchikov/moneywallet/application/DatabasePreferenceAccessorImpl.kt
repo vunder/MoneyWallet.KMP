@@ -1,24 +1,22 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
-class DatabasePreferenceAccessorImpl(context: Context) : DatabasePreferenceAccessor {
-    private val _preferences = PreferenceDataStoreFactory.create(
-        produceFile = { context.preferencesDataStoreFile(DATABASE_PREFS_NAME) }
-    )
+class DatabasePreferenceAccessorImpl(
+    dataStoreFactory: DataStoreFactory
+) : DatabasePreferenceAccessor {
+    private val _preferences = dataStoreFactory.create(DATABASE_PREFS_NAME)
 
     override suspend fun backup(): List<Option> {
         val data = _preferences.data.first()
@@ -35,7 +33,10 @@ class DatabasePreferenceAccessorImpl(context: Context) : DatabasePreferenceAcces
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.autorundatabasecheck" && !it.value.isNullOrBlank() }
-                ?.let { data[AUTORUN_DATABASE_CHECK] = java.lang.Boolean.parseBoolean(it.value ?: java.lang.Boolean.toString(true)) }
+                ?.let {
+                    data[AUTORUN_DATABASE_CHECK] =
+                        java.lang.Boolean.parseBoolean(it.value ?: java.lang.Boolean.toString(true))
+                }
                 ?: run { data.safeDelete(AUTORUN_DATABASE_CHECK) }
             options.firstOrNull { it.name == "application.resetdatabasesettings" && !it.value.isNullOrBlank() }
                 ?.let { data[RESET_DATABASE_SETTINGS] = it.value!! }
