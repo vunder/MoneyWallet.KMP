@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorI
 import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
@@ -23,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
@@ -43,7 +45,7 @@ val sharedModule = module {
 //    }
 //    singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
 //    singleOf(::StoreCheck).bind<AppStoreCheck>()
-//    singleOf(::TimeServiceImpl).bind<TimeService>()
+    singleOf(::TimeServiceImpl).bind<TimeService>()
 //    singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
     singleOf(::AnalyticsPreferenceAccessorImpl)
         .bind<AnalyticsPreferenceAccessor>()

@@ -1,30 +1,25 @@
-package ru.alexeystarchikov.moneywallet.accounts
+package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.Rule
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.DefaultAccountDetailsUseCase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class DefaultAccountDetailsUseCaseUnitTest {
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var currencyRateDaoMock: CurrencyRateDao
@@ -35,22 +30,19 @@ class DefaultAccountDetailsUseCaseUnitTest {
     private val mainCurrency =
         Currency(id = Uuid.new(), suffix = "X", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
 
-    @get:Rule
-    var rule = InstantTaskExecutorRule()
-
-    private val testDispatcher = UnconfinedTestDispatcher()
-
-    @BeforeEach
+    @BeforeTest
     fun setup() {
+        currencyDaoMock = mockk<CurrencyDao> {
+            every { observeAll() } returns flowOf(listOf(mainCurrency, currency))
+        }
+        currencyRateDaoMock = mockk<CurrencyRateDao> {
+            coEvery { getRateForCurrency(any<Uuid>()) } returns 1.0
+        }
 
-        currencyDaoMock = mockk<CurrencyDao>()
-        every { currencyDaoMock.observeAll() } returns flowOf(listOf(mainCurrency, currency))
-        currencyRateDaoMock = mockk<CurrencyRateDao>()
-        every { currencyRateDaoMock.getRateForCurrency(any<Uuid>()) } returns 1.0
-
-        val dbMock = mockk<MoneyWalletDatabaseInternal>()
-        every { dbMock.currencyDao } returns currencyDaoMock
-        every { dbMock.currencyRateDao } returns currencyRateDaoMock
+        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+            every { currencyDao } returns currencyDaoMock
+            every { currencyRateDao } returns currencyRateDaoMock
+        }
 
         sut = DefaultAccountDetailsUseCase(MoneyWalletDatabase(dbMock))
     }
@@ -58,40 +50,40 @@ class DefaultAccountDetailsUseCaseUnitTest {
     @Test
     fun mapAdditionalDetails_shouldNotHaveExchangeRate_whenAccountCurrencyIsMain() = runTest {
         val details = sut(account, mainCurrency)
-        Assertions.assertFalse(details.any { it.first == "exchange_rate" })
+        assertFalse(details.any { it.first == "exchange_rate" })
     }
 
     @Test
     fun mapAdditionalDetails_shouldNotHaveExchangeRate_whenAccountCurrencyIsNotMain_but_same_id() = runTest {
         mainCurrency.id = currency.id
         val details = sut(account, currency)
-        Assertions.assertFalse(details.any { it.first == "exchange_rate" })
+        assertFalse(details.any { it.first == "exchange_rate" })
     }
 
     @Test
     fun mapAdditionalDetails_shouldHaveExchangeRate_whenAccountCurrencyIsNotMain() = runTest {
         val details = sut(account, currency)
 
-        Assertions.assertTrue(details.any { it.first == "exchange_rate" })
-        Assertions.assertTrue(details.any { it.first == "exchange_rate_balance" })
+        assertTrue(details.any { it.first == "exchange_rate" })
+        assertTrue(details.any { it.first == "exchange_rate_balance" })
     }
 
     @Test
     fun mapAdditionalDetails_shouldHaveExchangeRateBalance_whenAccountCurrencyIsNotMain() =
         runTest {
             val details = sut(account, currency)
-            Assertions.assertTrue(details.any { it.first == "exchange_rate_balance" })
+            assertTrue(details.any { it.first == "exchange_rate_balance" })
         }
 
     @Test
     fun mapAdditionalDetails_shouldCalculateExchangeRateBalance_whenAccountCurrencyIsNotMain() =
         runTest {
             account.balance = BigDecimal(500)
-            every { currencyRateDaoMock.getRateForCurrency(any<Uuid>()) } returns 1.5
+            coEvery { currencyRateDaoMock.getRateForCurrency(any<Uuid>()) } returns 1.5
 
             val details = sut(account, currency)
 
-            Assertions.assertEquals(
+            assertEquals(
                 details.first { it.first == "exchange_rate_balance" }.second,
                 "X750"
             )

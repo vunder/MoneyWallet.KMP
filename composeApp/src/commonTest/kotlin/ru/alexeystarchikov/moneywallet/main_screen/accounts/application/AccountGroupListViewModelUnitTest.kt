@@ -1,17 +1,10 @@
-package ru.alexeystarchikov.moneywallet.accounts
+package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.setMain
-import org.junit.Rule
-import org.junit.jupiter.api.BeforeEach
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
@@ -19,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
@@ -27,9 +19,8 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import java.math.BigDecimal
-import kotlin.uuid.Uuid
+import kotlin.test.BeforeTest
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class AccountGroupListViewModelUnitTest {
     private lateinit var accountDaoMock: AccountDao
     private lateinit var sut: AccountGroupListViewModel
@@ -39,18 +30,10 @@ class AccountGroupListViewModelUnitTest {
     private lateinit var accountUiModelFactory: AccountUiModelFactory
     private val _groupsWithDetails = MutableSharedFlow<List<AccountGroupDetails>>(replay = 2)
 
-    @get:Rule
-    var rule = InstantTaskExecutorRule()
-
-    private val testDispatcher = UnconfinedTestDispatcher()
-
-    @BeforeEach
+    @BeforeTest
     fun setup() {
-
-        accountDaoMock = mockk<AccountDao> {
+        accountDaoMock = mockk<AccountDao>(relaxed = true) {
             every { groupsWithDetails() } returns _groupsWithDetails
-            every { hasProjection(any<Uuid>()) } returns flowOf(false)
-            every { update(any<Account>()) } returns Unit
         }
 
         currencyDaoMock = mockk<CurrencyDao>()
@@ -85,5 +68,4 @@ class AccountGroupListViewModelUnitTest {
             accountUiModelFactory
         )
     }
-
 }

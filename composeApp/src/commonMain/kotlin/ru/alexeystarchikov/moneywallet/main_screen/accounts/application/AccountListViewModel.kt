@@ -98,7 +98,7 @@ class AccountListViewModel(
     }
 
     fun deleteAccount(accountId: Uuid) =
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
             database.accountDao.getLive(accountId).firstOrNull()?.let { account ->
                 database.accountDao.remove(account)
                 database.accountDao.updateAccountsBalance()

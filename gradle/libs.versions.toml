@@ -73,6 +73,7 @@ appcenter = "5.0.6"
 
 kotlin = "2.1.0"
 kotlinx-coroutines = "1.10.1"
+human-readable = "1.11.0"
 
 material-icons-extended = "1.7.8"
 
@@ -174,6 +175,8 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 ktor-client-encoding = { module = "io.ktor:ktor-client-encoding", version.ref = "ktor" }
 #ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktor" }
 test-ktor-client = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+
+humanReadable = { module = "nl.jacobras:Human-Readable", version.ref = "human-readable" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }

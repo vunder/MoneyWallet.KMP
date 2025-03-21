@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
-import android.text.format.DateUtils
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
@@ -8,6 +7,7 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
+import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -60,15 +60,8 @@ class DepositDetailsUseCase(
 
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2)) {
                 result.add("possible_interest" to currency.amountToText(interest))
-                val daysDifference = timeService.getLocalDate().daysUntil(endDate.date)
                 result.add(
-                    "interest_after" to (DateUtils.getRelativeTimeSpanString(
-                        endDate.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
-                        timeService.getLocalDateTime().toInstant(TimeZone.currentSystemDefault())
-                            .toEpochMilliseconds(),
-                        if (daysDifference > 7) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
-                        DateUtils.FORMAT_ABBREV_ALL or DateUtils.FORMAT_ABBREV_RELATIVE
-                    )?.toString() ?: "")
+                    "interest_after" to timeService.timeAgo(endDate)
                 )
             }
         }

@@ -6,4 +6,6 @@ import kotlinx.datetime.LocalDateTime
 interface TimeService {
     fun getLocalDateTime(): LocalDateTime
     fun getLocalDate(): LocalDate
+    fun timeAgo(fromDate: LocalDate): String
+    fun timeAgo(fromDateTime: LocalDateTime): String
 }

@@ -1,15 +1,11 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
-import android.text.format.DateUtils
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -71,22 +67,8 @@ class CreditCardDetailsUseCase(
                 }
                 val graceExpirationDate = calendar
 
-                val daysDifference = timeService.getLocalDate().daysUntil(graceExpirationDate)
-                result.add(
-                    "days_to_payback" to (DateUtils.getRelativeTimeSpanString(
-                        graceExpirationDate.atTime(0, 0)
-                            .toInstant(TimeZone.currentSystemDefault())
-                            .toEpochMilliseconds(),
-                        timeService.getLocalDateTime().toInstant(TimeZone.currentSystemDefault())
-                            .toEpochMilliseconds(),
-                        if (daysDifference > 7) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
-                        DateUtils.FORMAT_ABBREV_ALL
-                    )?.toString() ?: "")
-                )
-
-                result.add(
-                    "grace_period_expiration_date" to graceExpirationDate.toString()
-                )
+                result.add("days_to_payback" to timeService.timeAgo(graceExpirationDate))
+                result.add("grace_period_expiration_date" to graceExpirationDate.toString())
 
                 val incomeAfterStatement = database.accountDao.getIncomesBetween(
                     account.id,

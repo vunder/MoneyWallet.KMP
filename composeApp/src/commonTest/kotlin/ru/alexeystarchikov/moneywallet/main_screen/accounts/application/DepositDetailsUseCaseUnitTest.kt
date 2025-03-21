@@ -1,32 +1,21 @@
-package ru.alexeystarchikov.moneywallet.accounts
+package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
-import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import io.mockk.coEvery
-import io.mockk.every
 import io.mockk.mockk
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.Rule
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Test
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.DepositDetailsUseCase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import java.math.BigDecimal
 import java.text.NumberFormat
-import java.util.Calendar
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class DepositDetailsUseCaseUnitTest {
     private lateinit var daoMock: AccountDao
     private lateinit var timeServiceMock: TimeService
@@ -35,24 +24,16 @@ class DepositDetailsUseCaseUnitTest {
     private val currency =
         Currency(suffix = "$", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
 
-    @get:Rule
-    var rule = InstantTaskExecutorRule()
-
-    private val testDispatcher = UnconfinedTestDispatcher()
-
-    @BeforeEach
+    @BeforeTest
     fun setup() {
-
         daoMock = mockk<AccountDao>()
         coEvery { daoMock.getBalance(any<Uuid>()) } returns BigDecimal.ZERO
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal>()
-        coEvery { dbMock.accountDao } returns daoMock
+        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
+            coEvery { accountDao } returns daoMock
+        }
 
-        timeServiceMock = mockk<TimeService>()
-        every { timeServiceMock.getLocalDateTime() } returns currentLocalDateTime()
-        every { timeServiceMock.getLocalDate() } returns currentLocalDateTime().date
-        every { timeServiceMock.getCurrent() } returns Calendar.getInstance()
+        timeServiceMock = mockk<TimeService>(relaxed = true)
 
         sut = DepositDetailsUseCase(
             MoneyWalletDatabase(dbMock),
@@ -73,7 +54,7 @@ class DepositDetailsUseCaseUnitTest {
 //            .thenReturn(account.balance)
 
         val details = sut(account, currency)
-        Assertions.assertEquals(
+        assertEquals(
             "$${NumberFormat.getInstance().format(41.67)}",
             details.firstOrNull { it.first == "possible_interest" }?.second
         )

@@ -58,7 +58,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
-import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
@@ -111,7 +110,6 @@ import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
-import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
@@ -148,7 +146,6 @@ val androidInternalInfrastructureModule = module {
     }
     singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
     singleOf(::StoreCheck).bind<AppStoreCheck>()
-    singleOf(::TimeServiceImpl).bind<TimeService>()
     singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
     singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
     singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()

@@ -290,6 +290,7 @@ kotlin {
             implementation(libs.kotlin.csv.jvm)
             implementation(libs.reorderable) // Compose reorder
             implementation(libs.koalaplot.core)
+            implementation(libs.humanReadable)
 
             // Java lib for Excel files
             implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
