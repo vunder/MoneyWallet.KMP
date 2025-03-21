@@ -31,6 +31,8 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -48,10 +50,12 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
 import java.util.Locale
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.abs
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, ExperimentalEncodingApi::class)
 class AccountEditViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
@@ -61,7 +65,8 @@ class AccountEditViewModel(
     private val widgetHelper: WidgetHelper
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
-    private val _balance = savedStateHandle.getStateFlow("balance", BigDecimal.ZERO)
+    private val _balance =
+        savedStateHandle.getStateFlow("balance", BigDecimal.ZERO.convertToString())
     private val _currency = savedStateHandle.getStateFlow("currency_id", emptyGuid().asString())
         .map { it.toUUID() }
         .flatMapLatest { id ->
@@ -86,8 +91,8 @@ class AccountEditViewModel(
     val name = savedStateHandle.getStateFlow("name", "")
     fun setName(value: String) = savedStateHandle.set("name", value)
 
-    val type = savedStateHandle.getStateFlow("type", AccountType.Cash.value)
-        .map { AccountType.fromInt(it) }
+    val type = savedStateHandle.getStateFlow("type", AccountType.Cash.name)
+        .map { AccountType.valueOf(it) }
 
     val isOpen = savedStateHandle.getStateFlow("is_open", true)
     fun setIsOpen(value: Boolean) = savedStateHandle.set("is_open", value)
@@ -98,7 +103,8 @@ class AccountEditViewModel(
     val description = savedStateHandle.getStateFlow("description", "")
     fun setDescription(value: String) = savedStateHandle.set("description", value)
 
-    val image = savedStateHandle.getStateFlow<ByteArray?>("image", null)
+    val image = savedStateHandle.getStateFlow<String?>("image", null)
+        .map { x -> x?.let { Base64.decode(it) } }
 
     private val _saveError = Channel<AccountEditError>()
     val saveError = _saveError.receiveAsFlow()
@@ -106,7 +112,7 @@ class AccountEditViewModel(
     val balanceText = combine(
         _accountIdFlow,
         _currency,
-        _balance
+        _balance.map { it.convertToBigDecimal() }
     ) { id, currency, balance ->
         if (id.isNotEmpty())
             ""
@@ -132,20 +138,20 @@ class AccountEditViewModel(
     fun setCurrencyId(value: Uuid) = savedStateHandle.set("currency_id", value.asString())
 
     fun setBalance(value: BigDecimal) {
-        savedStateHandle["balance"] = value
+        savedStateHandle["balance"] = value.convertToString()
     }
 
-    fun getBalanceValue(): BigDecimal = _balance.value
+    fun getBalanceValue(): BigDecimal = _balance.value.convertToBigDecimal()
 
     fun setType(value: AccountType) {
-        if (savedStateHandle.get<Int>("type") != value.value) {
-            savedStateHandle["type"] = value.value
+        if (savedStateHandle.get<String>("type") != value.name) {
+            savedStateHandle["type"] = value.name
             savedStateHandle["additional_info"] = null
         }
     }
 
     fun setImage(value: ByteArray?) {
-        savedStateHandle["image"] = value
+        savedStateHandle["image"] = value?.let { Base64.encode(it) }
     }
 
     fun save(memoText: String, onSave: () -> Unit) =
@@ -183,7 +189,7 @@ class AccountEditViewModel(
             accountModel.description = description.value.trim().ifBlank { null }
             accountModel.additionalInfo = _additionalInfo.value
             accountModel.currencyId = currency.value.id
-            accountModel.image = image.value
+            accountModel.image = image.first()
             if (accountId.isNotEmpty()) {
                 val dbAccount = database.accountDao.getLive(accountId).first()!!
                 val needResetDashboard =

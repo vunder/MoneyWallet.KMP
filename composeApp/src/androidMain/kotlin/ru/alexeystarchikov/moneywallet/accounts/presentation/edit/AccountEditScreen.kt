@@ -82,7 +82,7 @@ fun AccountEditScreen(
         val name by viewModel.name.collectAsState()
         val type by viewModel.type.collectAsState(AccountType.Cash)
         val currencies by viewModel.currencies.collectAsState()
-        val image by viewModel.image.collectAsState()
+        val image by viewModel.image.collectAsState(initial = null)
         val imageData = remember(image) {
             ByteArrayWrapper(image)
         }

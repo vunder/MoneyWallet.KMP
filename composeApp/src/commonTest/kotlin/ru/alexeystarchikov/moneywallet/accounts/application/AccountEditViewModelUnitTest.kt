@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.lifecycle.SavedStateHandle
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
@@ -10,14 +11,18 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import java.math.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -29,6 +34,8 @@ import kotlin.uuid.Uuid
 
 class AccountEditViewModelUnitTest {
     private lateinit var accountFlow: MutableSharedFlow<Account?>
+    private lateinit var accountDaoMock: AccountDao
+    private lateinit var transactionDaoMock: TransactionDao
     private lateinit var savedStateHandlerMock: SavedStateHandle
     private lateinit var applicationPrefsAccessorMock: ApplicationPreferenceAccessor
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
@@ -39,10 +46,13 @@ class AccountEditViewModelUnitTest {
     @BeforeTest
     fun setup() {
         accountFlow = MutableSharedFlow(1)
+        accountDaoMock = mockk(relaxed = true) {
+            every { getLive(any<Uuid>()) } returns accountFlow
+        }
+        transactionDaoMock = mockk(relaxed = true)
         val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
-            every { accountDao } returns mockk(relaxed = true) {
-                every { getLive(any<Uuid>()) } returns accountFlow
-            }
+            every { accountDao } returns accountDaoMock
+            every { transactionDao } returns transactionDaoMock
         }
         val databaseMock = MoneyWalletDatabase(dbMock)
 
@@ -151,7 +161,7 @@ class AccountEditViewModelUnitTest {
 
         assertEquals(dbEntity.name, savedStateHandlerMock["name"])
         assertEquals(dbEntity.description, savedStateHandlerMock["description"])
-        assertEquals(dbEntity.type, AccountType.fromInt(savedStateHandlerMock["type"] ?: -1))
+        assertEquals(dbEntity.type, AccountType.valueOf(savedStateHandlerMock["type"]!!))
         assertEquals(dbEntity.isOpen, savedStateHandlerMock["is_open"] ?: fail("is_open"))
         assertEquals(
             dbEntity.isConsiderBalance,
@@ -159,5 +169,62 @@ class AccountEditViewModelUnitTest {
         )
         assertEquals(dbEntity.additionalInfo, savedStateHandlerMock["additional_info"])
         assertEquals(currencyId, savedStateHandlerMock.get<String>("currency_id")?.toUUID())
+    }
+
+    @Test
+    fun `should save image`() = runTest {
+        sut.setName("123")
+        sut.setImage(listOf<Byte>(1, 2, 3).toByteArray())
+
+        sut.save("") {}.join()
+
+        coVerify {
+            accountDaoMock.add(match<Account> {
+                it.image.contentEquals(listOf<Byte>(1, 2, 3).toByteArray())
+            })
+        }
+    }
+
+    @Test
+    fun `should save description`() = runTest {
+        sut.setName("123")
+        sut.setType(AccountType.DebitCard)
+        sut.setDescription("my account")
+
+        sut.save("") {}.join()
+
+        coVerify { accountDaoMock.add(match<Account> { it.description == "my account" }) }
+    }
+
+    @Test
+    fun `should save type`() = runTest {
+        sut.setName("123")
+        AccountType.entries.forEach { type ->
+            sut.setType(type)
+
+            sut.save("") {}.join()
+
+            coVerify { accountDaoMock.add(match<Account> { it.type == type }) }
+        }
+    }
+
+    @Test
+    fun `save add transaction when balance is 123,456`() = runTest {
+        sut.setName("123")
+        sut.setBalance(BigDecimal(123.456))
+
+        sut.save("") {}.join()
+
+        coVerify { transactionDaoMock.add(match<Transaction> { it.amount == BigDecimal(123.456) }) }
+    }
+
+    @Test
+    fun `save add transaction when balance is -42`() = runTest {
+        sut.setName("123")
+        sut.setBalance(BigDecimal(-42))
+
+        sut.save("") {}.join()
+
+        coVerify { transactionDaoMock.add(match<Transaction> { it.amount == BigDecimal(-42) }) }
     }
 }
