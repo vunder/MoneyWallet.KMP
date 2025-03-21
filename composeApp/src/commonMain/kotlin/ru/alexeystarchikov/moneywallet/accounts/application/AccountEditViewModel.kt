@@ -30,11 +30,13 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -60,7 +62,8 @@ class AccountEditViewModel(
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _balance = savedStateHandle.getStateFlow("balance", BigDecimal.ZERO)
-    private val _currency = savedStateHandle.getStateFlow("currency_id", emptyGuid())
+    private val _currency = savedStateHandle.getStateFlow("currency_id", emptyGuid().asString())
+        .map { it.toUUID() }
         .flatMapLatest { id ->
             if (id.isEmpty())
                 database.currencyRepo.mainCurrency
@@ -125,7 +128,7 @@ class AccountEditViewModel(
             CurrencyUiModel(Uuid.new(), "", "", "", 2)
         )
 
-    fun setCurrencyId(value: Uuid) = savedStateHandle.set("currency_id", value)
+    fun setCurrencyId(value: Uuid) = savedStateHandle.set("currency_id", value.asString())
 
     fun setBalance(value: BigDecimal) {
         savedStateHandle["balance"] = value

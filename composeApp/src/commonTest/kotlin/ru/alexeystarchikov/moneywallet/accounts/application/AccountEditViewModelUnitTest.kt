@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -66,7 +67,7 @@ class AccountEditViewModelUnitTest {
 
         sut.setCurrencyId(id)
 
-        assertEquals(id, savedStateHandlerMock["currency_id"])
+        assertEquals(id, savedStateHandlerMock.get<String>("currency_id")?.toUUID())
     }
 
     @Test
