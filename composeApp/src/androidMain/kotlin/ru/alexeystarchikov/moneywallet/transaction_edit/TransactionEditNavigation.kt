@@ -720,6 +720,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         val amountText = splitEditViewModel.amountText.collectAsState()
         val memo = splitEditViewModel.memo.collectAsState()
 
+        val coroutineScope = rememberCoroutineScope()
+
         SplitEditDialogContent(
             isNew = !edit,
             categoryName = categoryName,
@@ -742,13 +744,15 @@ fun NavGraphBuilder.transactionEditNavigation(
             onProjectClear = { splitEditViewModel.setProjectId(null) },
             amount = amountText,
             onAmountClick = {
-                navController.navigate(
-                    TransactionEditScreen.AmountSplitScreen.edit(
-                        splitEditViewModel.amount.value,
-                        splitEditViewModel.currency.value?.digits ?: 2,
-                        splitEditViewModel.isNegative
+                coroutineScope.launch {
+                    navController.navigate(
+                        TransactionEditScreen.AmountSplitScreen.edit(
+                            splitEditViewModel.amount.first(),
+                            splitEditViewModel.currency.value?.digits ?: 2,
+                            splitEditViewModel.isNegative
+                        )
                     )
-                )
+                }
             },
             memo,
             onMemoChange = splitEditViewModel::setMemo,
@@ -759,10 +763,12 @@ fun NavGraphBuilder.transactionEditNavigation(
                         splitId = splitId,
                         categoryId = splitEditViewModel.getCategoryId(),
                         projectId = splitEditViewModel.getProjectId(),
-                        amount = splitEditViewModel.amount.value,
+                        amount = splitEditViewModel.amount.first(),
                         memo = splitEditViewModel.memo.value
                     )
-                    navController.navigateUp()
+                    coroutineScope.launch {
+                        navController.navigateUp()
+                    }
                 }
             }
         )

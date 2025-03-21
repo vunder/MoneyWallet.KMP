@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
@@ -31,6 +32,9 @@ import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.ifNullOrEmpty
@@ -41,7 +45,6 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.helpers.skip
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -66,8 +69,10 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFac
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convertToString
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toImageData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toLocationData
 import java.math.BigDecimal
 import kotlin.uuid.Uuid
@@ -103,9 +108,10 @@ open class TransactionEditViewModel(
         savedStateHandle.getStateFlow("location-data", LocationData.NoLocation.convert())
     private val _locationData_typed = _locationData.map { it.toLocationData() }
 
-    private val _images = savedStateHandle.getStateFlow("images", emptyList<TransactionImageData>())
+    private val _images = savedStateHandle.getStateFlow("images", emptyList<String>())
 
     val images = _images
+        .map { list -> list.map { it.toImageData() } }
         .map { list -> list.filter { it !is TransactionImageData.Remove } }
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
@@ -187,7 +193,7 @@ open class TransactionEditViewModel(
         val localImages = readImages(id)
         savedStateHandle["images"] =
             localImages.map { it as TransactionImageData.Image }.map {
-                TransactionImageData.Add(it.data, it.note)
+                TransactionImageData.Add(it.data, it.note).convertToString()
             }
     }
 
@@ -196,29 +202,32 @@ open class TransactionEditViewModel(
      */
     fun addImage(bytes: ByteArray) {
         Log.d("", "Adding new image")
-        val image = TransactionImageData.Add(bytes, "")
+        val image = TransactionImageData.Add(bytes, "").convertToString()
         savedStateHandle["images"] = _images.value + listOf(image)
         changed()
     }
 
     fun deleteImages(images: List<TransactionImageData>) {
-        savedStateHandle["images"] = _images.value.mapNotNull {
-            if (!images.contains(it))
-                it
-            else when (it) {
-                is TransactionImageData.Remove -> it
-                is TransactionImageData.Image -> {
-                    changed()
-                    TransactionImageData.Remove(it.id)
-                }
+        savedStateHandle["images"] = _images.value
+            .map { it.toImageData() }
+            .mapNotNull {
+                if (!images.contains(it))
+                    it
+                else when (it) {
+                    is TransactionImageData.Remove -> it
+                    is TransactionImageData.Image -> {
+                        changed()
+                        TransactionImageData.Remove(it.id)
+                    }
 
-                is TransactionImageData.Add -> null
+                    is TransactionImageData.Add -> null
+                }
             }
-        }
+            .map { it.convertToString() }
     }
 
     private suspend fun saveImages(transactionId: Uuid) {
-        _images.value.forEach { image ->
+        _images.value.map { it.toImageData() }.forEach { image ->
             when (image) {
                 is TransactionImageData.Add -> database.transactionDao.add(
                     TransactionImage(
@@ -292,16 +301,16 @@ open class TransactionEditViewModel(
                     if (otherScheduledTransaction != null && transaction.otherTransactionId != null)
                         database.transactionDao.get(transaction.otherTransactionId!!)
                             ?.let { otherTransaction ->
-                            otherScheduledTransaction.accountId = otherTransaction.accountId
-                            otherScheduledTransaction.amount = otherTransaction.amount
-                            otherScheduledTransaction.memo = otherTransaction.memo
-                            otherScheduledTransaction.contact = otherTransaction.contact
-                            otherScheduledTransaction.receiverId = otherTransaction.receiverId
-                            otherScheduledTransaction.categoryId = otherTransaction.categoryId
-                            otherScheduledTransaction.projectId = otherTransaction.projectId
-                            otherScheduledTransaction.isConfirmed = otherTransaction.isConfirmed
-                            otherScheduledTransaction.number = otherTransaction.number
-                        }
+                                otherScheduledTransaction.accountId = otherTransaction.accountId
+                                otherScheduledTransaction.amount = otherTransaction.amount
+                                otherScheduledTransaction.memo = otherTransaction.memo
+                                otherScheduledTransaction.contact = otherTransaction.contact
+                                otherScheduledTransaction.receiverId = otherTransaction.receiverId
+                                otherScheduledTransaction.categoryId = otherTransaction.categoryId
+                                otherScheduledTransaction.projectId = otherTransaction.projectId
+                                otherScheduledTransaction.isConfirmed = otherTransaction.isConfirmed
+                                otherScheduledTransaction.number = otherTransaction.number
+                            }
                 }
                 val scheduledSplits = database.transactionDao.getSplits(transactionId)
                     .map {
@@ -350,7 +359,7 @@ open class TransactionEditViewModel(
 
     fun confirmTransfer(destAmount: BigDecimal, onSave: (changed: Boolean) -> Unit) =
         viewModelScope.launch(Dispatchers.IO) {
-            savedStateHandle["other-amount"] = destAmount
+            savedStateHandle["other-amount"] = destAmount.convertToString()
             onSave(save())
         }
 
@@ -365,7 +374,8 @@ open class TransactionEditViewModel(
                 if (oldOtherTransaction != null) {
                     if (otherAccountId == null) {
                         //removing transaction when changing transfer to transaction
-                        oldOtherTransaction.otherTransactionId = null //preventing removal of initial transaction
+                        oldOtherTransaction.otherTransactionId =
+                            null //preventing removal of initial transaction
                         database.transactionDao.removeTransaction(oldOtherTransaction)
                         oldTransaction.otherTransactionId = null
                         database.transactionDao.update(oldTransaction)
@@ -380,18 +390,18 @@ open class TransactionEditViewModel(
                     database.transactionDao.getOther(id) ?: Transaction()
                 else
                     Transaction()
-            otherTransaction.receiverId = _receiverId.value
+            otherTransaction.receiverId = this@TransactionEditViewModel.receiverId
             otherTransaction.date = date.value.value
             otherTransaction.accountId = otherAccountId!!
             if (isCurrencyTransfer) {
-                val otherAmount = (_otherAmount.value ?: amount).abs()
+                val otherAmount = (_otherAmount.value?.convertToBigDecimal() ?: amount).abs()
                     .multiply(BigDecimal.valueOf(amount.negate().signum().toLong()))
                 otherTransaction.amount = otherAmount
             } else {
                 otherTransaction.amount = amount.negate()
             }
             otherTransaction.categoryId = null
-            otherTransaction.projectId = _projectId.value
+            otherTransaction.projectId = this@TransactionEditViewModel.projectId
             otherTransaction.isConfirmed = _confirmed.value
             otherTransaction.memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
             otherTransaction.contact = contactText.value.ifBlank { null }
@@ -404,11 +414,11 @@ open class TransactionEditViewModel(
 
         transaction!!.apply {
             date = this@TransactionEditViewModel.date.value.value
-            receiverId = _receiverId.value
-            amount = _amount.value
+            receiverId = this@TransactionEditViewModel.receiverId
+            amount = this@TransactionEditViewModel.amount
             accountId = this@TransactionEditViewModel.accountId
-            categoryId = _categoryId.value
-            projectId = _projectId.value
+            categoryId = this@TransactionEditViewModel.categoryId
+            projectId = this@TransactionEditViewModel.projectId
             isConfirmed = _confirmed.value
             number = numberText.value.ifBlank { null }
             memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
@@ -569,7 +579,7 @@ open class TransactionEditViewModel(
             val sign = if (receipt.type == 1) -1 else 1
             val amount = BigDecimal.valueOf(receipt.amount * sign)
             savedStateHandle["date"] = receipt.date.toString()
-            savedStateHandle["amount"] = amount
+            savedStateHandle["amount"] = amount.convertToString()
             // Splits
             scanSplits(receipt)
         }
@@ -640,28 +650,30 @@ ${item.name}"""
 
     protected suspend fun fillFieldsFromTransaction(transaction: Transaction?, duplicate: Boolean) {
         if (accountId.isEmpty()) {
-            savedStateHandle["account"] = transaction?.accountId
-                ?: appPreferenceAccessor.lastUsedAccountIdFlow.first().ifNullOrEmpty {
-                    database.accountDao.firstOpenId() ?: database.accountDao.first()?.id
-                } ?: emptyGuid()
+            savedStateHandle["account"] = (
+                    transaction?.accountId
+                        ?: appPreferenceAccessor.lastUsedAccountIdFlow.first().ifNullOrEmpty {
+                            database.accountDao.firstOpenId() ?: database.accountDao.first()?.id
+                        } ?: emptyGuid()
+                    ).asString()
         }
 
         savedStateHandle["use-location"] =
             transactionPreferenceAccessor.useLocationByDefaultFlow.first()
 
         if (transaction != null) {
-            savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
+            savedStateHandle["amount"] = (transaction?.amount ?: BigDecimal.ZERO).convertToString()
             if (transaction?.otherTransactionId != null) {
                 database.transactionDao.get(transaction.otherTransactionId!!)?.let {
-                    savedStateHandle["other-amount"] = it.amount
+                    savedStateHandle["other-amount"] = it.amount.convertToString()
                 }
             }
-            savedStateHandle["category"] = transaction?.categoryId
+            savedStateHandle["category"] = transaction?.categoryId?.asString()
             savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
                 database.transactionDao.get(it)?.accountId
             }
-            savedStateHandle["receiver"] = transaction?.receiverId
-            savedStateHandle["project"] = transaction?.projectId
+            savedStateHandle["receiver"] = transaction?.receiverId?.asString()
+            savedStateHandle["project"] = transaction?.projectId?.asString()
             savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
             savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
             savedStateHandle["number"] = if (!duplicate && transaction != null)
@@ -701,7 +713,7 @@ ${item.name}"""
                 }
             } else {
                 savedStateHandle["tags"] = emptyList<String>()
-                savedStateHandle["images"] = emptyList<TransactionImageData>()
+                savedStateHandle["images"] = emptyList<String>()
             }
         } else {
             if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
@@ -764,15 +776,15 @@ ${item.name}"""
 
                     if (scheduledTransaction.otherTransactionId != null) {
                         database.scheduledTransactionDao.getOther(id)?.let { other ->
-                            savedStateHandle["other-account"] = other.accountId
-                            savedStateHandle["other-amount"] = other.amount
+                            savedStateHandle["other-account"] = other.accountId.asString()
+                            savedStateHandle["other-amount"] = other.amount.convertToString()
                         }
                     }
 
                     val splits = database.scheduledTransactionDao.getSplits(id)
                     val currency =
                         database.currencyDao.getForAccount(scheduledTransaction.accountId)
-                        ?: Currency.UNKNOWN
+                            ?: Currency.UNKNOWN
                     currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
                     _splits.update {
                         splits.map {

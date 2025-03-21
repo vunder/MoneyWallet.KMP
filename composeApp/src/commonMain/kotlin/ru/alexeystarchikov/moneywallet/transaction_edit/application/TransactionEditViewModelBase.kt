@@ -33,11 +33,15 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -84,14 +88,17 @@ abstract class TransactionEditViewModelBase(
     protected val _date = savedStateHandle.getStateFlow("date", currentLocalDateTime().toString())
     private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
     private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    protected val _amount = savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
-    protected val _otherAmount = savedStateHandle.getStateFlow("other-amount", BigDecimal.ZERO)
+    protected val _amount =
+        savedStateHandle.getStateFlow("amount", BigDecimal.ZERO.convertToString())
+    protected val _otherAmount =
+        savedStateHandle.getStateFlow<String?>("other-amount", BigDecimal.ZERO.convertToString())
     protected var _autoCorrectAmount = false
-    private val _accountId = savedStateHandle.getStateFlow<Uuid?>("account", null)
+    private val _accountId = savedStateHandle.getStateFlow<String?>("account", null)
     private val _accountChanged = savedStateHandle.getStateFlow("account-changed", false)
 
     private val _accountFlow = combine(
         _accountId
+            .map { it?.toUUID() }
 //            .flatMapLatest {
 //                if (it != null)
 //                    flowOf(it)
@@ -128,10 +135,10 @@ abstract class TransactionEditViewModelBase(
                 .map { account to (it ?: Currency.UNKNOWN) }
         }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
-    protected val _categoryId = savedStateHandle.getStateFlow<Uuid?>("category", null)
-    private val _otherAccountId = savedStateHandle.getStateFlow<Uuid?>("other-account", null)
-    protected val _receiverId = savedStateHandle.getStateFlow<Uuid?>("receiver", null)
-    protected val _projectId = savedStateHandle.getStateFlow<Uuid?>("project", null)
+    protected val _categoryId = savedStateHandle.getStateFlow<String?>("category", null)
+    private val _otherAccountId = savedStateHandle.getStateFlow<String?>("other-account", null)
+    protected val _receiverId = savedStateHandle.getStateFlow<String?>("receiver", null)
+    protected val _projectId = savedStateHandle.getStateFlow<String?>("project", null)
     protected val _confirmed = savedStateHandle.getStateFlow("confirmed", false)
     private val _memo = savedStateHandle.getStateFlow("memo", "")
     private val _number = savedStateHandle.getStateFlow("number", "")
@@ -188,11 +195,16 @@ abstract class TransactionEditViewModelBase(
     var currencyDigits: Int = 2
         protected set
 
-    val amountText = combine(_accountFlow, _amount) { account, amount ->
+    val amountText =
+        combine(_accountFlow, _amount.map { it.convertToBigDecimal() }) { account, amount ->
         account.second.amountToText(amount)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
 
-    val category = combine(_categoryId, _otherAccountId, splits) { categoryId, accountId, splits ->
+    val category = combine(
+        _categoryId.map { it?.toUUID() },
+        _otherAccountId.map { it?.toUUID() },
+        splits
+    ) { categoryId, accountId, splits ->
         if (splits.isNotEmpty())
             CategoryData.Splits()
         else if (categoryId != null) {
@@ -226,6 +238,7 @@ abstract class TransactionEditViewModelBase(
         private set
 
     val receiverName = _receiverId
+        .map { it?.toUUID() }
         .map {
             if (it != null)
                 database.receiverDao.get(it)?.name
@@ -233,7 +246,7 @@ abstract class TransactionEditViewModelBase(
                 null
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
-    val project = combine(_projectId, splits) { projectId, splits ->
+    val project = combine(_projectId.map { it?.toUUID() }, splits) { projectId, splits ->
         if (splits.isNotEmpty())
             ProjectData.Splits()
         else if (projectId != null) database.projectDao.get(projectId)?.let { project ->
@@ -268,9 +281,9 @@ abstract class TransactionEditViewModelBase(
     }
 
     var amount: BigDecimal
-        get() = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO
+        get() = savedStateHandle.get<String>("amount")?.convertToBigDecimal() ?: BigDecimal.ZERO
         set(value) {
-            savedStateHandle["amount"] = value
+            savedStateHandle["amount"] = value.convertToString()
             changed()
         }
 
@@ -286,13 +299,14 @@ abstract class TransactionEditViewModelBase(
     }
 
     val otherAmount: BigDecimal
-        get() = savedStateHandle.get<BigDecimal>("other-amount") ?: BigDecimal.ZERO
+        get() = savedStateHandle.get<String>("other-amount")?.convertToBigDecimal()
+            ?: BigDecimal.ZERO
 
     val accountId: Uuid
-        get() = savedStateHandle.get<Uuid>("account") ?: emptyGuid()
+        get() = savedStateHandle.get<String>("account")?.toUUID() ?: emptyGuid()
 
     fun setAccountId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
-        savedStateHandle["account"] = value
+        savedStateHandle["account"] = value.asString()
         savedStateHandle["account-changed"] = true
         if (_autoGenerateNumber.first() && !editMode.first())
             savedStateHandle["number"] = getNextNumber(value)
@@ -302,12 +316,12 @@ abstract class TransactionEditViewModelBase(
     }
 
     val categoryId: Uuid?
-        get() = savedStateHandle.get<Uuid>("category")
+        get() = savedStateHandle.get<String>("category")?.toUUID()
 
     fun setCategoryId(value: Uuid?) = viewModelScope.launch(Dispatchers.IO) {
-        savedStateHandle["category"] = value
+        savedStateHandle["category"] = value?.asString()
         savedStateHandle["other-account"] = null
-        savedStateHandle["other-amount"] = BigDecimal.ZERO
+        savedStateHandle["other-amount"] = BigDecimal.ZERO.convertToString()
         if (_autoCorrectAmount) {
             checkAutoCorrectAmount()
         }
@@ -316,7 +330,7 @@ abstract class TransactionEditViewModelBase(
     }
 
     val preferredCategoryId = combine(
-        _categoryId,
+        _categoryId.map { it?.toUUID() },
         _otherAccountId,
         appPreferenceAccessor.lastUsedCategoryIdFlow
     ) { category, otherAccount, lastUsedCategory ->
@@ -327,8 +341,8 @@ abstract class TransactionEditViewModelBase(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val preferredAccountId = combine(
-        _categoryId,
-        _otherAccountId,
+        _categoryId.map { it?.toUUID() },
+        _otherAccountId.map { it?.toUUID() },
         appPreferenceAccessor.lastUsedTransferAccountIdFlow
     ) { category, otherAccount, lastUsedTransferAccount ->
         if (category == null && otherAccount == null)
@@ -338,11 +352,11 @@ abstract class TransactionEditViewModelBase(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     var otherAccountId: Uuid?
-        get() = savedStateHandle.get<Uuid>("other-account")
+        get() = savedStateHandle.get<String>("other-account")?.toUUID()
         set(value) {
-            savedStateHandle["other-account"] = value
+            savedStateHandle["other-account"] = value?.asString()
             savedStateHandle["category"] = null
-            savedStateHandle["other-amount"] = amount
+            savedStateHandle["other-amount"] = amount.convertToString()
             clearSplits()
             changed()
         }
@@ -355,7 +369,7 @@ abstract class TransactionEditViewModelBase(
     }
 
     val receiverId: Uuid?
-        get() = savedStateHandle.get<Uuid>("receiver")
+        get() = savedStateHandle.get<String>("receiver")?.toUUID()
 
     fun setReceiverId(value: Uuid?) = viewModelScope.launch(Dispatchers.IO) {
         if (value != null
@@ -366,7 +380,7 @@ abstract class TransactionEditViewModelBase(
         ) {
             fillReceiverData(value)
         }
-        savedStateHandle["receiver"] = value
+        savedStateHandle["receiver"] = value?.asString()
         changed()
     }
 
@@ -377,7 +391,7 @@ abstract class TransactionEditViewModelBase(
                 AutoFillingFieldsHelper(transactionPreferenceAccessor.autoFillingFieldsFlow.first())
             //Account
             if (!_accountChanged.value && (helper.allFields() || helper.account())) {
-                if (_accountId.value != transaction.accountId) {
+                if (_accountId.value?.toUUID() != transaction.accountId) {
                     setNumber("")
                 }
                 database.accountDao.all().firstOrNull { it.id == transaction.accountId }?.let {
@@ -442,15 +456,15 @@ abstract class TransactionEditViewModelBase(
     protected open suspend fun readTransactionData(id: Uuid) {}
 
     var projectId: Uuid?
-        get() = savedStateHandle.get<Uuid>("project")
+        get() = savedStateHandle.get<String>("project")?.toUUID()
         set(value) {
-            savedStateHandle["project"] = value
+            savedStateHandle["project"] = value?.asString()
             clearSplits()
             changed()
         }
 
     val preferredProjectId = combine(
-        _projectId,
+        _projectId.map { it?.toUUID() },
         appPreferenceAccessor.lastUsedProjectIdFlow
     ) { project, lastUsedProject ->
         project ?: lastUsedProject?.ifEmpty { null }
@@ -506,7 +520,11 @@ abstract class TransactionEditViewModelBase(
     /**
      * Splits
      */
-    val splitsSum = combine(_accountFlow, _amount, splits) { account, amount, splits ->
+    val splitsSum = combine(
+        _accountFlow,
+        _amount.map { it.convertToBigDecimal() },
+        splits
+    ) { account, amount, splits ->
         val sum = splits.sumOf { it.amount.value }
 
         //Calculating extra
@@ -627,7 +645,8 @@ abstract class TransactionEditViewModelBase(
     val fieldsOrder = transactionPreferenceAccessor.fieldsOrderFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), emptyList())
 
-    val splitsHasRemain = combine(splits, _amount) { splits, amount ->
+    val splitsHasRemain =
+        combine(splits, _amount.map { it.convertToBigDecimal() }) { splits, amount ->
         val sum = splits.sumOf { it.amount.value }
         //Calculating extra
         val extra = amount.subtract(sum)
@@ -724,7 +743,7 @@ abstract class TransactionEditViewModelBase(
         }
 
         viewModelScope.launch(Dispatchers.IO) {
-            combine(_accountFlow, _otherAccountId) { account, otherId ->
+            combine(_accountFlow, _otherAccountId.map { it?.toUUID() }) { account, otherId ->
                 if (otherId == null) {
                     false
                 } else {
@@ -737,8 +756,8 @@ abstract class TransactionEditViewModelBase(
 
         viewModelScope.launch(Dispatchers.IO) {
             combine(
-                _categoryId.flatMapLatest { database.categoryDao.getFlow(it) },
-                _amount
+                _categoryId.map { it?.toUUID() }.flatMapLatest { database.categoryDao.getFlow(it) },
+                _amount.map { it.convertToBigDecimal() }
             ) { category, amount ->
                 if (amount.compareTo(BigDecimal.ZERO) == 0)
                     category == null || !category.isIncome
@@ -755,6 +774,7 @@ abstract class TransactionEditViewModelBase(
 
         viewModelScope.launch(Dispatchers.IO) {
             _accountId.filterNotNull()
+                .map { it.toUUID() }
                 .map { database.currencyDao.getForAccount(it) }
                 .filterNotNull()
                 .collect {

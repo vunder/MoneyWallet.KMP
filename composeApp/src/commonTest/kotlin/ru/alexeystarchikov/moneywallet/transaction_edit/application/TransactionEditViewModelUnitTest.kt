@@ -23,8 +23,12 @@ import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
@@ -382,7 +386,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             date.toString(),
             savedStateHandle["date"]
         )
-        assertEquals(BigDecimal.valueOf(75.3), savedStateHandle["amount"])
+        assertEquals(BigDecimal.valueOf(75.3).convertToString(), savedStateHandle["amount"])
     }
 
     @Test
@@ -586,8 +590,11 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         sut.editAndExecuteSchedule(id)
 
-        assertEquals(otherAccountId, savedStateHandle["other-account"])
-        assertEquals(BigDecimal(17.4), savedStateHandle["other-amount"])
+        assertEquals(otherAccountId, savedStateHandle.get<String>("other-account")?.toUUID())
+        assertEquals(
+            BigDecimal(17.4),
+            savedStateHandle.get<String>("other-amount")?.convertToBigDecimal()
+        )
     }
 
     @Test
@@ -822,7 +829,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
                 )
             )
         )
-        savedStateHandle["account"] = Uuid.new()
+        savedStateHandle["account"] = Uuid.new().asString()
         sut.setId(Uuid.new())
 //        kotlinx.coroutines.delay(1000)
 
@@ -832,7 +839,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `should use unknown account when no accounts`() = runTest {
         allAccountsFlow.emit(emptyList())
-        savedStateHandle["account"] = Uuid.new()
+        savedStateHandle["account"] = Uuid.new().asString()
         sut.setId(Uuid.new())
 //        kotlinx.coroutines.delay(1000)
 

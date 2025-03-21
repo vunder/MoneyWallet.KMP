@@ -32,6 +32,8 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -168,7 +170,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     fun `ExpenseCategoryAmount - should change amount sign to negative when category is expense`() =
         runTest {
             every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = false))
-            savedStateHandle["amount"] = BigDecimal.ONE
+            savedStateHandle["amount"] = BigDecimal.ONE.convertToString()
 
             autoCorrectAmount.emit(true)
 
@@ -181,7 +183,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     fun `ExpenseCategoryAmount - should not change amount sign to negative when category is expense but not auto-correction`() =
         runTest {
             every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = false))
-            savedStateHandle["amount"] = BigDecimal.ONE
+            savedStateHandle["amount"] = BigDecimal.ONE.convertToString()
 
             autoCorrectAmount.emit(false)
 
@@ -193,7 +195,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Test
     fun `NullCategoryAmount - should not change amount sign to negative when category is null`() =
         runTest {
-            savedStateHandle["amount"] = BigDecimal.ONE
+            savedStateHandle["amount"] = BigDecimal.ONE.convertToString()
 
             autoCorrectAmount.emit(true)
 
@@ -205,7 +207,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Test
     fun `NullCategoryAmount - should not change amount sign to negative when category is null but not auto-correction`() =
         runTest {
-            savedStateHandle["amount"] = BigDecimal.ONE
+            savedStateHandle["amount"] = BigDecimal.ONE.convertToString()
 
             autoCorrectAmount.emit(false)
 
@@ -217,11 +219,11 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Test
     fun `TransferCategoryAmount - should change not amount sign to negative for transfer`() =
         runTest {
-            savedStateHandle["amount"] = BigDecimal.ONE
+            savedStateHandle["amount"] = BigDecimal.ONE.convertToString()
 
             listOf(1.0, -1.0).forEach { value ->
                 autoCorrectAmount.emit(true)
-                savedStateHandle["amount"] = BigDecimal(value)
+                savedStateHandle["amount"] = BigDecimal(value).convertToString()
 
                 _sut.otherAccountId = Uuid.new()
 
@@ -233,7 +235,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     fun `IncomeCategoryAmount - should change amount sign to negative when category is income`() =
         runTest {
             every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = true))
-            savedStateHandle["amount"] = BigDecimal.TEN.negate()
+            savedStateHandle["amount"] = BigDecimal.TEN.negate().convertToString()
 
             CoroutineScope(testDispatcher).launch {
                 _sut.category.collect {}
@@ -250,7 +252,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     fun `IncomeCategoryAmount - should not change amount sign to negative when category is income but not auto-correction`() =
         runTest {
             every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = true))
-            savedStateHandle["amount"] = BigDecimal.TEN.negate()
+            savedStateHandle["amount"] = BigDecimal.TEN.negate().convertToString()
 
             CoroutineScope(testDispatcher).launch {
                 _sut.category.collect {}
@@ -271,7 +273,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         assertEquals(
             value,
-            savedStateHandle.get<BigDecimal>("other-amount"),
+            savedStateHandle.get<String>("other-amount")?.convertToBigDecimal(),
             "should set other amount"
         )
     }
@@ -284,7 +286,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         assertEquals(
             BigDecimal.ZERO,
-            savedStateHandle.get<BigDecimal>("other-amount"),
+            savedStateHandle.get<String>("other-amount")?.convertToBigDecimal(),
             "should reset other amount"
         )
     }

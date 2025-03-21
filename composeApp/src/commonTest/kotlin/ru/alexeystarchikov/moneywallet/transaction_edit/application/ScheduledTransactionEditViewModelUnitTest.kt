@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -457,10 +458,13 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
                 )
             )
         )
-        savedStateHandle["account"] = Uuid.new()
+        savedStateHandle["account"] = Uuid.new().asString()
         sut.setId(Uuid.new())
 //        kotlinx.coroutines.delay(1000)
 
+        withContext(Dispatchers.Default) {
+            delay(100)
+        }
         assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }
 
@@ -468,7 +472,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
     fun `should use unknown account when no accounts`() = runTest {
         allAccountsFlow.emit(emptyList())
         coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns null
-        savedStateHandle["account"] = Uuid.new()
+        savedStateHandle["account"] = Uuid.new().asString()
         sut.setId(Uuid.new())
 //        kotlinx.coroutines.delay(1000)
 

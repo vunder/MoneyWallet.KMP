@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 
 @Composable
@@ -17,7 +18,7 @@ fun TransactionEditRecurringScreen(
     viewModel: ScheduledTransactionEditViewModel,
 ) {
     val date = viewModel.date.collectAsState()
-    val type = viewModel.scheduleType.collectAsState()
+    val type = viewModel.scheduleType.collectAsState(ScheduleType.Once)
 
     val repeatCount = remember(type) { mutableStateOf("") }
     LaunchedEffect(Unit) {

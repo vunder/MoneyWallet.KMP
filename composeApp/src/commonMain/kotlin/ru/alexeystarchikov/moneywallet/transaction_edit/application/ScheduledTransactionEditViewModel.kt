@@ -21,6 +21,9 @@ import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
@@ -69,7 +72,8 @@ class ScheduledTransactionEditViewModel(
     receiptInfoServiceFactory,
     memoProcessor
 ) {
-    private val _scheduleType = savedStateHandle.getStateFlow("schedule-type", ScheduleType.Once)
+    private val _scheduleType =
+        savedStateHandle.getStateFlow("schedule-type", ScheduleType.Once.name)
     private val _repeatPeriod = savedStateHandle.getStateFlow<Int?>("schedule-repeat-period", null)
     private val _repeatCount = savedStateHandle.getStateFlow<Int?>("schedule-repeat-count", null)
     private val _payedCount = savedStateHandle.getStateFlow("schedule-payed-count", 0)
@@ -87,10 +91,11 @@ class ScheduledTransactionEditViewModel(
         savedStateHandle["id"] = Id.ScheduleRegularTransaction(value).convert()
     }
 
-    val scheduleType = _scheduleType
+    val scheduleType = _scheduleType.map { ScheduleType.valueOf(it) }
     val repeatCount = _repeatCount
     val repeatPeriod = _repeatPeriod
     val daysOfWeek = _scheduleType
+        .map { ScheduleType.valueOf(it) }
         .filter { it == ScheduleType.EveryDaysOfWeek }
         .flatMapLatest { _repeatPeriod.filterNotNull() }
         .map { period ->
@@ -103,11 +108,13 @@ class ScheduledTransactionEditViewModel(
             }.filter { it >= 0 }
         }
     val dayOfWeek = _scheduleType
+        .map { ScheduleType.valueOf(it) }
         .filter { it == ScheduleType.EverySomeDayOfWeekOfMonth }
         .flatMapLatest { _repeatPeriod }
         .map { it ?: 0 }
         .map { period -> period.extractDayOfWeek() }
     val weekOfMonth = _scheduleType
+        .map { ScheduleType.valueOf(it) }
         .filter { it == ScheduleType.EverySomeDayOfWeekOfMonth }
         .flatMapLatest { _repeatPeriod }
         .map { it ?: 0 }
@@ -118,7 +125,7 @@ class ScheduledTransactionEditViewModel(
     val generateNumber = _generateNumber
 
     fun isScheduleCorrect(): Boolean {
-        val type = _scheduleType.value
+        val type = ScheduleType.valueOf(_scheduleType.value)
         val period = _repeatPeriod.value
         var isCorrect = false
 
@@ -142,7 +149,7 @@ class ScheduledTransactionEditViewModel(
     }
 
     fun setScheduleType(value: ScheduleType) {
-        savedStateHandle["schedule-type"] = value
+        savedStateHandle["schedule-type"] = value.name
         savedStateHandle["schedule-repeat-period"] = null
         savedStateHandle["schedule-repeat-count"] = null
         changed()
@@ -227,7 +234,7 @@ class ScheduledTransactionEditViewModel(
     private fun updateNextPayDate() {
         val dt = LocalDateTime.parse(_date.value)
         savedStateHandle["schedule-next-pay-date"] =
-            _scheduleType.value.getNextPayDate(
+            ScheduleType.valueOf(_scheduleType.value).getNextPayDate(
                 dt,
                 dt,
                 _payedCount.value,
@@ -242,7 +249,7 @@ class ScheduledTransactionEditViewModel(
         else
             ScheduledTransaction()
 
-        scheduledTransaction.type = _scheduleType.value
+        scheduledTransaction.type = ScheduleType.valueOf(_scheduleType.value)
         scheduledTransaction.repeatPeriod = _repeatPeriod.value
         scheduledTransaction.repeatCount = _repeatCount.value
         scheduledTransaction.nextPayDate =
@@ -254,12 +261,12 @@ class ScheduledTransactionEditViewModel(
         scheduledTransaction.isExecuteAutomatically = _executeAutomatically.value
         scheduledTransaction.isGenerateNumber = _generateNumber.value
 
-        scheduledTransaction.receiverId = _receiverId.value
+        scheduledTransaction.receiverId = this@ScheduledTransactionEditViewModel.receiverId
         scheduledTransaction.date = date.value.value
         scheduledTransaction.accountId = this@ScheduledTransactionEditViewModel.accountId
         scheduledTransaction.amount = amount
-        scheduledTransaction.categoryId = _categoryId.value
-        scheduledTransaction.projectId = _projectId.value
+        scheduledTransaction.categoryId = this@ScheduledTransactionEditViewModel.categoryId
+        scheduledTransaction.projectId = this@ScheduledTransactionEditViewModel.projectId
         scheduledTransaction.isConfirmed = _confirmed.value
         scheduledTransaction.number = numberText.value.trim { it <= ' ' }.ifBlank { null }
         scheduledTransaction.memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
@@ -313,18 +320,18 @@ class ScheduledTransactionEditViewModel(
                 scheduledTransaction.isExecuteAutomatically
             otherScheduledTransaction.isGenerateNumber = scheduledTransaction.isGenerateNumber
             // Transaction parameters for paired schedule
-            otherScheduledTransaction.receiverId = _receiverId.value
+            otherScheduledTransaction.receiverId = this@ScheduledTransactionEditViewModel.receiverId
             otherScheduledTransaction.date = date.value.value
             otherScheduledTransaction.accountId = otherAccountId!!
             if (isCurrencyTransfer) {
-                val otherAmount = (_otherAmount.value ?: amount).abs()
+                val otherAmount = (_otherAmount.value?.convertToBigDecimal() ?: amount).abs()
                     .multiply(BigDecimal.valueOf(amount.negate().signum().toLong()))
                 otherScheduledTransaction.amount = otherAmount
             } else {
                 otherScheduledTransaction.amount = amount.negate()
             }
             otherScheduledTransaction.categoryId = null
-            otherScheduledTransaction.projectId = _projectId.value
+            otherScheduledTransaction.projectId = this@ScheduledTransactionEditViewModel.projectId
             otherScheduledTransaction.isConfirmed = _confirmed.value
             otherScheduledTransaction.memo = memoText.value.trim { it <= ' ' }.ifBlank { null }
             otherScheduledTransaction.contact =
@@ -417,21 +424,23 @@ class ScheduledTransactionEditViewModel(
         duplicate: Boolean
     ) {
         if (accountId.isEmpty()) {
-            savedStateHandle["account"] = transaction?.accountId
+            savedStateHandle["account"] = (
+                    transaction?.accountId
                 ?: appPreferenceAccessor.lastUsedAccountIdFlow.first().ifNullOrEmpty {
                     database.accountDao.firstOpenId() ?: database.accountDao.first()?.id
                 } ?: emptyGuid()
+                    ).asString()
         }
-        savedStateHandle["amount"] = transaction?.amount ?: BigDecimal.ZERO
-        savedStateHandle["category"] = transaction?.categoryId
+        savedStateHandle["amount"] = (transaction?.amount ?: BigDecimal.ZERO).convertToString()
+        savedStateHandle["category"] = transaction?.categoryId?.asString()
         if (transaction?.otherTransactionId != null) {
             database.scheduledTransactionDao.getOther(transaction.id)?.let { other ->
                 savedStateHandle["other-account"] = other.accountId
-                savedStateHandle["other-amount"] = other.amount
+                savedStateHandle["other-amount"] = other.amount.convertToString()
             }
         }
-        savedStateHandle["receiver"] = transaction?.receiverId
-        savedStateHandle["project"] = transaction?.projectId
+        savedStateHandle["receiver"] = transaction?.receiverId?.asString()
+        savedStateHandle["project"] = transaction?.projectId?.asString()
         savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
         savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
         savedStateHandle["number"] = if (!duplicate && transaction != null)
@@ -465,7 +474,8 @@ class ScheduledTransactionEditViewModel(
 
     private fun fillScheduleFields(transaction: ScheduledTransaction?, duplicate: Boolean) {
         savedStateHandle["schedule-type"] =
-            if (!duplicate) (transaction?.type ?: ScheduleType.Once) else ScheduleType.Once
+            if (!duplicate) (transaction?.type
+                ?: ScheduleType.Once).name else ScheduleType.Once.name
         savedStateHandle["schedule-repeat-period"] = transaction?.repeatPeriod
         savedStateHandle["schedule-repeat-count"] = transaction?.repeatCount
         savedStateHandle["schedule-payed-count"] =
@@ -526,7 +536,7 @@ class ScheduledTransactionEditViewModel(
 
         viewModelScope.launch {
             combine(
-                _scheduleType,
+                _scheduleType.map { ScheduleType.valueOf(it) },
                 _date.map { LocalDateTime.parse(it) },
                 _payedCount,
                 _repeatPeriod,
