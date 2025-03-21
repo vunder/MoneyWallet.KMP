@@ -151,13 +151,13 @@ class AccountEditViewModelUnitTest {
 
         assertEquals(dbEntity.name, savedStateHandlerMock["name"])
         assertEquals(dbEntity.description, savedStateHandlerMock["description"])
-        assertEquals(dbEntity.type, savedStateHandlerMock["type"])
+        assertEquals(dbEntity.type, AccountType.fromInt(savedStateHandlerMock["type"] ?: -1))
         assertEquals(dbEntity.isOpen, savedStateHandlerMock["is_open"] ?: fail("is_open"))
         assertEquals(
             dbEntity.isConsiderBalance,
             savedStateHandlerMock["consider_balance"] ?: fail("consider_balance")
         )
         assertEquals(dbEntity.additionalInfo, savedStateHandlerMock["additional_info"])
-        assertEquals(currencyId, savedStateHandlerMock["currency_id"])
+        assertEquals(currencyId, savedStateHandlerMock.get<String>("currency_id")?.toUUID())
     }
 }

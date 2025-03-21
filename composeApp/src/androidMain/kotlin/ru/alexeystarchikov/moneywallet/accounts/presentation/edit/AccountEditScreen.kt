@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -33,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -66,7 +66,6 @@ fun AccountEditScreen(
         },
         floatingActionButton = {
             val localContext = LocalContext.current
-            val coroutineScope = rememberCoroutineScope()
 
             AccountSaveErrorSnack(viewModel.saveError)
 
@@ -81,7 +80,7 @@ fun AccountEditScreen(
     ) { contentPadding ->
         val isNewAccount by viewModel.isNewAccount.collectAsState()
         val name by viewModel.name.collectAsState()
-        val type by viewModel.type.collectAsState()
+        val type by viewModel.type.collectAsState(AccountType.Cash)
         val currencies by viewModel.currencies.collectAsState()
         val image by viewModel.image.collectAsState()
         val imageData = remember(image) {

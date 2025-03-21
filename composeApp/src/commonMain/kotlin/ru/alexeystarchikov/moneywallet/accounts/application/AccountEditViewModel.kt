@@ -86,7 +86,8 @@ class AccountEditViewModel(
     val name = savedStateHandle.getStateFlow("name", "")
     fun setName(value: String) = savedStateHandle.set("name", value)
 
-    val type = savedStateHandle.getStateFlow("type", AccountType.Cash)
+    val type = savedStateHandle.getStateFlow("type", AccountType.Cash.value)
+        .map { AccountType.fromInt(it) }
 
     val isOpen = savedStateHandle.getStateFlow("is_open", true)
     fun setIsOpen(value: Boolean) = savedStateHandle.set("is_open", value)
@@ -137,8 +138,8 @@ class AccountEditViewModel(
     fun getBalanceValue(): BigDecimal = _balance.value
 
     fun setType(value: AccountType) {
-        if (savedStateHandle.get<AccountType>("type") != value) {
-            savedStateHandle["type"] = value
+        if (savedStateHandle.get<Int>("type") != value.value) {
+            savedStateHandle["type"] = value.value
             savedStateHandle["additional_info"] = null
         }
     }
@@ -176,7 +177,7 @@ class AccountEditViewModel(
                 }
             }
             accountModel!!.name = name.value.trim()
-            accountModel.type = type.value
+            accountModel.type = type.first()
             accountModel.isOpen = isOpen.value
             accountModel.isConsiderBalance = considerBalance.value
             accountModel.description = description.value.trim().ifBlank { null }
