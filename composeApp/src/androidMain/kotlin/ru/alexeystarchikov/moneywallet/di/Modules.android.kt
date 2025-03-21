@@ -16,7 +16,6 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import org.koin.androidx.workmanager.dsl.worker
 import org.koin.androidx.workmanager.dsl.workerOf
-import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -36,20 +35,15 @@ import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.Accounts
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppServices
 import ru.alexeystarchikov.moneywallet.appAbout.AppServicesImpl
-import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
-import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.BackgroundWorkerHelperImpl
+import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
-import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
-import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
-import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
-import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.SystemContactsProviderImpl
-import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.WidgetHelperImpl
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
@@ -67,23 +61,17 @@ import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
-import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
-import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
-import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
-import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
@@ -97,9 +85,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.application.PinAskViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
 import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
@@ -109,12 +95,9 @@ import ru.alexeystarchikov.moneywallet.preferences.confirmations.application.Con
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
-import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
-import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
-import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.preferences.database.application.FileManagerImpl
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
+import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
@@ -153,10 +136,13 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
-actual val platformModule: Module = module {
+actual val platformModule = module {
     singleOf(::AppServicesImpl).bind<AppServices>()
+    singleOf(::FileManagerImpl).bind<FileManager>()
+    singleOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
 }
-val internalInfrastructureModule = module {
+
+val androidInternalInfrastructureModule = module {
     single<AuthLayerWrapper>(named("OneDrive")) {
         MSALWrapperImpl("OneDriveMSALWrapper", arrayOf("files.readwrite"))
     }
@@ -164,29 +150,8 @@ val internalInfrastructureModule = module {
     singleOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::TimeServiceImpl).bind<TimeService>()
     singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
-    singleOf(::AnalyticsPreferenceAccessorImpl)
-        .bind<AnalyticsPreferenceAccessor>()
-        .bind<PreferenceBackupRestore>()
-    singleOf(::ConfirmationsPreferenceAccessorImpl)
-        .bind<ConfirmationsPreferenceAccessor>()
-        .bind<PreferenceBackupRestore>()
-    singleOf(::DataExportPreferenceAccessorImpl)
-        .bind<DataExportPreferenceAccessor>()
-        .bind<PreferenceBackupRestore>()
-    singleOf(::ApplicationPreferenceAccessorImpl)
-        .bind<ApplicationPreferenceAccessor>()
-        .bind<PreferenceBackupRestore>()
-    singleOf(::SynchronizationPreferenceAccessorImpl).bind<SynchronizationPreferenceAccessor>()
-    singleOf(::TransactionPreferenceAccessorImpl)
-        .bind<TransactionPreferenceAccessor>()
-        .bind<PreferenceBackupRestore>()
-    singleOf(::SecurityPreferenceAccessorImpl).bind<SecurityPreferenceAccessor>()
-    singleOf(::DashboardTotalsStorageImpl).bind<DashboardTotalsStorage>()
     singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
     singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
-    singleOf(::FileManagerImpl).bind<FileManager>()
-//    singleOf(::AppServicesImpl).bind<AppServices>() // Already in platformModule
-    singleOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
 }
 
 val mobileServicesModule = module {

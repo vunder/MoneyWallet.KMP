@@ -40,11 +40,11 @@ import ru.alexeystarchikov.moneywallet.accounts.di.accountsModule
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.di.androidInternalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.di.calendarModule
 import ru.alexeystarchikov.moneywallet.di.cloudBackupModule
 import ru.alexeystarchikov.moneywallet.di.databaseModule
 import ru.alexeystarchikov.moneywallet.di.initKoin
-import ru.alexeystarchikov.moneywallet.di.internalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
 import ru.alexeystarchikov.moneywallet.di.networkModule
 import ru.alexeystarchikov.moneywallet.di.synchronizationModule
@@ -131,7 +131,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
             workManagerFactory()
             modules(
                 viewModelsModule,
-                internalInfrastructureModule,
+                androidInternalInfrastructureModule,
                 mobileServicesModule,
                 synchronizationModule,
                 transactionProcessingModule,
