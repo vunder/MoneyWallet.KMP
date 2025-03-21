@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.appAbout
 import java.awt.Desktop
 import java.net.URI
 
-class AppServicesImpl() : AppServices {
+class AppServicesImpl : AppServices {
     override fun launchEmail(receiver: String, subject: String, body: String) {
         TODO("Not yet implemented")
     }

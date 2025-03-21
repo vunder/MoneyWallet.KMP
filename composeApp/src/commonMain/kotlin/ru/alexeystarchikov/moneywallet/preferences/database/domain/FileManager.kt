@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.domain
 
-import java.io.File
+import kotlinx.io.files.Path
 
 interface FileManager {
-    fun getExportsFolder(): File
+    fun getExportsFolder(): Path
 }

@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
+import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
-import java.io.File
 
 class FileManagerImpl : FileManager {
-    override fun getExportsFolder(): File {
+    override fun getExportsFolder(): Path {
         TODO("Not yet implemented")
     }
 }
