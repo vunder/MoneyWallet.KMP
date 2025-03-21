@@ -7,5 +7,5 @@ import java.io.File
 
 class FileManagerImpl(private val context: Context) : FileManager {
     override fun getExportsFolder(): Path =
-        Path(File(context.filesDir.path + "/exports").absolutePath)
+        Path(File(context.filesDir, "exports").absolutePath)
 }
