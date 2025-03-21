@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
@@ -65,7 +66,7 @@ fun BudgetEditScreen(
         }
     ) { contentPadding ->
         val name by viewModel.name.collectAsState()
-        val type by viewModel.type.collectAsState()
+        val type by viewModel.type.collectAsState(initial = BudgetType.Monthly)
         val limit by viewModel.limitText.collectAsState()
         val categories by viewModel.categoriesText.collectAsState()
         val dateRange by viewModel.dateRangeText.collectAsState()

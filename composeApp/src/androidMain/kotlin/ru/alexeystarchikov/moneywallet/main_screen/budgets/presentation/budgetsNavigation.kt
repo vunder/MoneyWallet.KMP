@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.details.
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.BudgetEditScreen
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.BudgetRangeSelector
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
@@ -171,7 +172,7 @@ fun NavGraphBuilder.budgetsNavigation(
     dialog(route = Screen.BudgetEditDateRange.route) {
         val budgetEditViewModel =
             koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
-        val type by budgetEditViewModel.type.collectAsState()
+        val type by budgetEditViewModel.type.collectAsState(initial = BudgetType.Monthly)
         val start by budgetEditViewModel.dateStart.collectAsState()
         val end by budgetEditViewModel.dateEnd.collectAsState()
 
