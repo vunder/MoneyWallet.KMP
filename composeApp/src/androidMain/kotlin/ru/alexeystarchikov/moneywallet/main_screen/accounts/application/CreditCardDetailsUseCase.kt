@@ -77,7 +77,8 @@ class CreditCardDetailsUseCase(
                         graceExpirationDate.atTime(0, 0)
                             .toInstant(TimeZone.currentSystemDefault())
                             .toEpochMilliseconds(),
-                        timeService.getCurrent().timeInMillis,
+                        timeService.getLocalDateTime().toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
                         if (daysDifference > 7) DateUtils.WEEK_IN_MILLIS else DateUtils.DAY_IN_MILLIS,
                         DateUtils.FORMAT_ABBREV_ALL
                     )?.toString() ?: "")
