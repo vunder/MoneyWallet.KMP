@@ -54,6 +54,8 @@ fun ExportToExcelDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         text = {
+            val startDateText by viewModel.startDate.collectAsState("")
+            val endDateText by viewModel.endDate.collectAsState("")
             Column {
                 CheckboxRow(
                     name = stringResource(id = R.string.prefs_database_export_csv_all_accounts),
@@ -103,7 +105,7 @@ fun ExportToExcelDialog(
                         Row {
                             Icon(Icons.Default.DateRange, contentDescription = null)
                             Text(
-                                viewModel.startDate.toString(),
+                                startDateText,
                                 style = MaterialTheme.typography.bodyLarge
                             )
                         }
@@ -119,7 +121,7 @@ fun ExportToExcelDialog(
                         Row {
                             Icon(Icons.Default.DateRange, contentDescription = null)
                             Text(
-                                viewModel.endDate.toString(),
+                                endDateText,
                                 style = MaterialTheme.typography.bodyLarge
                             )
                         }
@@ -140,7 +142,7 @@ fun ExportToExcelDialog(
                     if (requestStartDate) {
                         val dateState = rememberDatePickerState(
                             initialSelectedDateMillis =
-                                viewModel.startDate.value.atTime(0, 0)
+                                viewModel.startDateValue.atTime(0, 0)
                                     .toInstant(TimeZone.currentSystemDefault())
                                     .toEpochMilliseconds()
                         )
@@ -171,13 +173,12 @@ fun ExportToExcelDialog(
                         }
                     }
                     if (requestEndDate) {
-                        val dateState =
-                            rememberDatePickerState(
-                                initialSelectedDateMillis =
-                                    viewModel.endDate.value.atTime(0, 0)
-                                        .toInstant(TimeZone.currentSystemDefault())
-                                        .toEpochMilliseconds()
-                            )
+                        val dateState = rememberDatePickerState(
+                            initialSelectedDateMillis =
+                                viewModel.endDateValue.atTime(0, 0)
+                                    .toInstant(TimeZone.currentSystemDefault())
+                                    .toEpochMilliseconds()
+                        )
                         DatePickerDialog(
                             onDismissRequest = { requestEndDate = false },
                             confirmButton = {

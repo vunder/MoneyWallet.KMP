@@ -60,6 +60,13 @@ class ExportToDataViewModel(
     private val _allAccountsFlow = MutableStateFlow(true)
     private val _selectedAccount = MutableStateFlow<AccountUiModel?>(null)
     private val _dataExportStateFlow = MutableStateFlow<DataExportState>(DataExportState.None)
+    private val localDateFormat = LocalDate.Format {
+        dayOfMonth()
+        char('.')
+        monthNumber()
+        char('.')
+        year()
+    }
 
     val allAccounts = _allAccountsFlow.asStateFlow()
 
@@ -104,11 +111,21 @@ class ExportToDataViewModel(
     fun setSelectedAccount(value: AccountUiModel) =
         _selectedAccount.update { value }
 
-    val startDate = savedStateHandle.getStateFlow("startDate", currentLocalDateTime().date)
-    fun setStartDate(value: LocalDate) = savedStateHandle.set("startDate", value)
+    val startDate = savedStateHandle.getStateFlow(
+        "startDate",
+        localDateFormat.format(currentLocalDateTime().date)
+    )
+    val startDateValue = localDateFormat.parse(startDate.value)
+    fun setStartDate(value: LocalDate) =
+        savedStateHandle.set("startDate", localDateFormat.format(value))
 
-    val endDate = savedStateHandle.getStateFlow("endDate", currentLocalDateTime().date)
-    fun setEndDate(value: LocalDate) = savedStateHandle.set("endDate", value)
+    val endDate = savedStateHandle.getStateFlow(
+        "endDate",
+        localDateFormat.format(currentLocalDateTime().date)
+    )
+    val endDateValue = localDateFormat.parse(endDate.value)
+    fun setEndDate(value: LocalDate) =
+        savedStateHandle.set("endDate", localDateFormat.format(value))
 
     val dateFormat = exportPreferenceAccessor.exportDateFormatFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, "dd.MM.yyyy")
@@ -149,7 +166,7 @@ class ExportToDataViewModel(
             }
         }
 
-    fun setFieldsOrder(value: List<Pair<ExportField, Boolean>>) = runBlocking{
+    fun setFieldsOrder(value: List<Pair<ExportField, Boolean>>) = runBlocking {
         exportPreferenceAccessor.setExportFieldsOrder(value.joinToString("&") { it.first.toString() + "=" + it.second.toString() })
     }
 
@@ -373,10 +390,10 @@ class ExportToDataViewModel(
     init {
         viewModelScope.launch(Dispatchers.IO) {
             database.transactionDao.minDate()?.let {
-                savedStateHandle["startDate"] = it.date
+                savedStateHandle["startDate"] = localDateFormat.format(it.date)
             }
             database.transactionDao.maxDate()?.let {
-                savedStateHandle["endDate"] = it.date
+                savedStateHandle["endDate"] = localDateFormat.format(it.date)
             }
         }
     }

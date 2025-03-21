@@ -55,6 +55,8 @@ fun ExportToCsvDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         text = {
+            val startDateText by viewModel.startDate.collectAsState("")
+            val endDateText by viewModel.endDate.collectAsState("")
             Column {
                 CheckboxRow(
                     name = stringResource(id = R.string.prefs_database_export_csv_all_accounts),
@@ -107,7 +109,7 @@ fun ExportToCsvDialog(
                         Row {
                             Icon(Icons.Default.DateRange, contentDescription = null)
                             Text(
-                                viewModel.startDate.toString(),
+                                startDateText,
                                 style = MaterialTheme.typography.bodyLarge
                             )
                         }
@@ -123,7 +125,7 @@ fun ExportToCsvDialog(
                         Row {
                             Icon(Icons.Default.DateRange, contentDescription = null)
                             Text(
-                                viewModel.endDate.toString(),
+                                endDateText,
                                 style = MaterialTheme.typography.bodyLarge
                             )
                         }
@@ -160,9 +162,9 @@ fun ExportToCsvDialog(
                     if (requestStartDate) {
                         val dateState = rememberDatePickerState(
                             initialSelectedDateMillis =
-                                viewModel.startDate.value.atTime(0, 0)
-                                .toInstant(TimeZone.currentSystemDefault())
-                                .toEpochMilliseconds()
+                                viewModel.startDateValue.atTime(0, 0)
+                                    .toInstant(TimeZone.currentSystemDefault())
+                                    .toEpochMilliseconds()
                         )
                         DatePickerDialog(
                             onDismissRequest = { requestStartDate = false },
@@ -172,7 +174,7 @@ fun ExportToCsvDialog(
                                         requestStartDate = false
                                         viewModel.setStartDate(
                                             LocalDate.fromEpochMilliseconds(
-                                            dateState.selectedDateMillis ?: 0
+                                                dateState.selectedDateMillis ?: 0
                                             )
                                         )
                                     },
@@ -193,9 +195,9 @@ fun ExportToCsvDialog(
                     if (requestEndDate) {
                         val dateState = rememberDatePickerState(
                             initialSelectedDateMillis =
-                                viewModel.endDate.value.atTime(0, 0)
-                                .toInstant(TimeZone.currentSystemDefault())
-                                .toEpochMilliseconds()
+                                viewModel.endDateValue.atTime(0, 0)
+                                    .toInstant(TimeZone.currentSystemDefault())
+                                    .toEpochMilliseconds()
                         )
                         DatePickerDialog(
                             onDismissRequest = { requestEndDate = false },
@@ -205,7 +207,7 @@ fun ExportToCsvDialog(
                                         requestEndDate = false
                                         viewModel.setEndDate(
                                             LocalDate.fromEpochMilliseconds(
-                                            dateState.selectedDateMillis ?: 0
+                                                dateState.selectedDateMillis ?: 0
                                             )
                                         )
                                     },
