@@ -272,6 +272,9 @@ kotlin {
             api(libs.datastore.preferences)
 
             // Kotlin
+//            implementation(libs.kotlin.stdlib.jdk8)
+//            implementation(libs.kotlinx.coroutines.core)
+//            implementation(libs.kotlinx.coroutines.android)
             implementation(libs.jetbrains.serialization.core)
             implementation(libs.jetbrains.serialization.json)
             implementation(libs.jetbrains.serialization.core.jvm)
@@ -304,6 +307,7 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
+//            implementation("com.crossoid:kotlin-native-bigdecimal:1.0")
         }
         commonTest.dependencies {
             implementation(libs.test.kotlin)

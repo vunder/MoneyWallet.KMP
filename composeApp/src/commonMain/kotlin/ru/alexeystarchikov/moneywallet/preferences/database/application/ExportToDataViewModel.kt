@@ -22,6 +22,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.char
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.files.SystemPathSeparator
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
@@ -32,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -175,7 +179,7 @@ class ExportToDataViewModel(
     fun launchCsvExport() {
         val job = Job()
         val allAccounts = _allAccountsFlow.value
-        val account = _selectedAccount.value ?: AccountUiModel.EMPTY
+        val account = selectedAccount.value
 
         if (allAccounts)
             _dataExportStateFlow.update {
@@ -187,19 +191,22 @@ class ExportToDataViewModel(
             }
         CoroutineScope(Dispatchers.IO + job).launch {
             val exportFolder = fileManager.getExportsFolder()
-            if (!exportFolder.exists()) {
-                if (!exportFolder.mkdir()) {
+            if (!SystemFileSystem.exists(exportFolder)) {
+                try {
+                    SystemFileSystem.createDirectories(exportFolder)
+                } catch (ex: Throwable) {
+                    Log.e("", "Error creating folder", ex)
                     job.complete()
                     _dataExportStateFlow.update { DataExportState.None }
                     return@launch
                 }
             } else {
-                val files = exportFolder.listFiles()
-                if (files != null) {
-                    for (file in files) {
-                        if (!file.delete()) {
-                            Log.e(this.javaClass.simpleName, "Not able to delete file " + file.name)
-                        }
+                val files = SystemFileSystem.list(exportFolder)
+                for (file in files) {
+                    try {
+                        SystemFileSystem.delete(file)
+                    } catch (ex: Throwable) {
+                        Log.e(this.javaClass.simpleName, "Not able to delete file " + file.name, ex)
                     }
                 }
             }
@@ -224,9 +231,9 @@ class ExportToDataViewModel(
                     exportPreferenceAccessor.exportGroupSeparatorFlow.first(),
                     database
                 )
-                FileOutputStream(File(exportFolder, filename)).use { outputStream ->
-                    val sDate = startDate.value
-                    val eDate = endDate.value
+                FileOutputStream(File(getPath(exportFolder), filename)).use { outputStream ->
+                    val sDate = startDateValue
+                    val eDate = endDateValue
                     if (allAccounts)
                         exporter.exportAllAccounts(
                             sDate.atTime(0, 0),
@@ -247,26 +254,30 @@ class ExportToDataViewModel(
                 if (job.isActive) {
                     _dataExportStateFlow.update {
                         DataExportState.ExportCompleted(
-                            File(exportFolder, filename),
+                            File(getPath(exportFolder), filename),
                             ExportType.CsvExport
                         )
                     }
                 } else {
-                    File(exportFolder, filename).delete()
+                    if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                        SystemFileSystem.delete(Path(exportFolder, filename))
                     _dataExportStateFlow.update { DataExportState.None }
                 }
             } catch (e: CancellationException) {
-                File(exportFolder, filename).delete()
+                if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                    SystemFileSystem.delete(Path(exportFolder, filename))
                 _dataExportStateFlow.update { DataExportState.None }
             } catch (e: Exception) {
                 job.cancel()
-                File(exportFolder, filename).delete()
+                if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                    SystemFileSystem.delete(Path(exportFolder, filename))
                 val properties = mutableMapOf<String, String>(
                     "Source" to "CsvExport",
                     "AllAccounts" to java.lang.Boolean.toString(allAccounts),
-                    "startDate" to startDate.toString(),
-                    "endDate" to endDate.toString(),
-                    "Filename" to filename
+                    "startDate" to startDate.value,
+                    "endDate" to endDate.value,
+                    "Filename" to filename,
+                    "exportFolder" to getPath(exportFolder)
                 )
                 CrashesHelper.logError(e, properties)
 
@@ -283,7 +294,7 @@ class ExportToDataViewModel(
     fun launchExcelExport() {
         val job = Job()
         val allAccounts = _allAccountsFlow.value
-        val account = _selectedAccount.value ?: AccountUiModel.EMPTY
+        val account = selectedAccount.value
 
         if (allAccounts)
             _dataExportStateFlow.update {
@@ -295,19 +306,22 @@ class ExportToDataViewModel(
             }
         CoroutineScope(Dispatchers.IO + job).launch {
             val exportFolder = fileManager.getExportsFolder()
-            if (!exportFolder.exists()) {
-                if (!exportFolder.mkdir()) {
+            if (!SystemFileSystem.exists(exportFolder)) {
+                try {
+                    SystemFileSystem.createDirectories(exportFolder)
+                } catch (ex: Throwable) {
+                    Log.e("", "Error creating folder", ex)
                     job.complete()
                     _dataExportStateFlow.update { DataExportState.None }
                     return@launch
                 }
             } else {
-                val files = exportFolder.listFiles()
-                if (files != null) {
-                    for (file in files) {
-                        if (!file.delete()) {
-                            Log.e(this.javaClass.simpleName, "Not able to delete file " + file.name)
-                        }
+                val files = SystemFileSystem.list(exportFolder)
+                for (file in files) {
+                    try {
+                        SystemFileSystem.delete(file)
+                    } catch (ex: Throwable) {
+                        Log.e(this.javaClass.simpleName, "Not able to delete file " + file.name, ex)
                     }
                 }
             }
@@ -329,9 +343,9 @@ class ExportToDataViewModel(
                     map,
                     database
                 )
-                FileOutputStream(File(exportFolder, filename)).use { outputStream ->
-                    val sDate = startDate.value
-                    val eDate = endDate.value
+                FileOutputStream(File(getPath(exportFolder), filename)).use { outputStream ->
+                    val sDate = startDateValue
+                    val eDate = endDateValue
                     if (allAccounts)
                         exporter.exportAllAccounts(
                             sDate.atTime(0, 0),
@@ -352,26 +366,30 @@ class ExportToDataViewModel(
                 if (job.isActive) {
                     _dataExportStateFlow.update {
                         DataExportState.ExportCompleted(
-                            File(exportFolder, filename),
+                            File(getPath(exportFolder), filename),
                             ExportType.ExcelExport
                         )
                     }
                 } else {
-                    File(exportFolder, filename).delete()
+                    if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                        SystemFileSystem.delete(Path(exportFolder, filename))
                     _dataExportStateFlow.update { DataExportState.None }
                 }
             } catch (e: CancellationException) {
-                File(exportFolder, filename).delete()
+                if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                    SystemFileSystem.delete(Path(exportFolder, filename))
                 _dataExportStateFlow.update { DataExportState.None }
             } catch (e: Exception) {
                 job.cancel()
-                File(exportFolder, filename).delete()
+                if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                    SystemFileSystem.delete(Path(exportFolder, filename))
                 val properties = mutableMapOf<String, String>(
                     "Source" to "ExcelExport",
                     "AllAccounts" to java.lang.Boolean.toString(allAccounts),
-                    "startDate" to startDate.toString(),
-                    "endDate" to endDate.toString(),
-                    "Filename" to filename
+                    "startDate" to startDate.value,
+                    "endDate" to endDate.value,
+                    "Filename" to filename,
+                    "exportFolder" to getPath(exportFolder)
                 )
                 CrashesHelper.logError(e, properties)
 
@@ -386,6 +404,9 @@ class ExportToDataViewModel(
     }
 
     fun finishExport() = _dataExportStateFlow.update { DataExportState.None }
+
+    private fun getPath(path: Path): String =
+        (path.parent?.let { getPath(it) + SystemPathSeparator } ?: "") + path.name
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
