@@ -28,17 +28,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.about_author
+import moneywallet.composeapp.generated.resources.about_icons_author
+import moneywallet.composeapp.generated.resources.about_icons_by
+import moneywallet.composeapp.generated.resources.ic_icon
+import moneywallet.composeapp.generated.resources.prefs_about
+import moneywallet.composeapp.generated.resources.prefs_about_version
+import moneywallet.composeapp.generated.resources.social_fb
+import moneywallet.composeapp.generated.resources.social_vk
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildKonfig
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -65,7 +72,7 @@ fun AppAboutContent(
             if (onGoBack != null)
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
-                    title = { Text(text = stringResource(id = R.string.prefs_about)) },
+                    title = { Text(text = stringResource(Res.string.prefs_about)) },
                     navigationIcon = {
                         IconButton(onClick = onGoBack) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -89,7 +96,7 @@ fun AppAboutContent(
                         modifier = Modifier
                             .size(120.dp)
                             .padding(8.dp),
-                        painter = painterResource(R.drawable.ic_icon),
+                        painter = painterResource(Res.drawable.ic_icon),
                         contentDescription = null
                     )
 
@@ -114,7 +121,7 @@ fun AppAboutContent(
                         ) {
                             Text(
                                 modifier = Modifier.padding(top = 9.dp),
-                                text = stringResource(R.string.prefs_about_version)
+                                text = stringResource(Res.string.prefs_about_version)
                             )
                             Text(
                                 fontSize = 18.sp,
@@ -139,7 +146,7 @@ fun AppAboutContent(
                             fontWeight = FontWeight.Bold,
                             fontSize = 24.sp,
                             color = customColors.colorAccent,
-                            text = stringResource(R.string.about_author)
+                            text = stringResource(Res.string.about_author)
                         )
                     }
                 }
@@ -148,13 +155,13 @@ fun AppAboutContent(
                 Row(
                     modifier = Modifier.padding(top = 8.dp, start = 8.dp)
                 ) {
-                    Text(stringResource(R.string.about_icons_by))
+                    Text(stringResource(Res.string.about_icons_by))
                     Text(
                         modifier = Modifier
                             .padding(start = 4.dp)
                             .clickable { viewModel.sendIconAuthorEmail() },
                         fontWeight = FontWeight.Bold,
-                        text = stringResource(R.string.about_icons_author)
+                        text = stringResource(Res.string.about_icons_author)
                     )
                 }
 
@@ -171,7 +178,7 @@ fun AppAboutContent(
                                 .size(80.dp)
                                 .padding(end = 8.dp)
                                 .clickable { viewModel.openVkPage() },
-                            painter = painterResource(R.drawable.social_vk),
+                            painter = painterResource(Res.drawable.social_vk),
                             contentDescription = null
                         )
                     else
@@ -180,7 +187,7 @@ fun AppAboutContent(
                                 .size(80.dp)
                                 .padding(end = 8.dp)
                                 .clickable { viewModel.openFbPage() },
-                            painter = painterResource(R.drawable.social_fb),
+                            painter = painterResource(Res.drawable.social_fb),
                             contentDescription = null
                         )
                 }
@@ -189,7 +196,7 @@ fun AppAboutContent(
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewAppAboutEng() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -200,7 +207,7 @@ private fun PreviewAppAboutEng() {
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewAppAboutRus() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
