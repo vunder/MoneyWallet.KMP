@@ -19,12 +19,15 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -102,18 +105,21 @@ class AccountGroupEditViewModelUnitTest {
     fun `addAccount should add account`() = runTest {
         val id1 = Uuid.new()
         val id2 = Uuid.new()
-        savedStateHandlerMock["accounts"] = listOf(id1)
+        savedStateHandlerMock["accounts"] = listOf(id1.asString())
 
         sut.addAccount(id2)
 
-        assertEquals(listOf(id1, id2), savedStateHandlerMock["accounts"])
+        assertContentEquals(
+            listOf(id1.asString(), id2.asString()),
+            savedStateHandlerMock["accounts"]
+        )
     }
 
     @Test
     fun `deleteAccount should set changed`() {
         val id1 = Uuid.new()
         val id2 = Uuid.new()
-        savedStateHandlerMock["accounts"] = listOf(id1, id2)
+        savedStateHandlerMock["accounts"] = listOf(id1.asString(), id2.asString())
 
         sut.deleteAccount(id2)
 
@@ -124,11 +130,11 @@ class AccountGroupEditViewModelUnitTest {
     fun `deleteAccount should delete account`() = runTest {
         val id1 = Uuid.new()
         val id2 = Uuid.new()
-        savedStateHandlerMock["accounts"] = listOf(id1, id2)
+        savedStateHandlerMock["accounts"] = listOf(id1.asString(), id2.asString())
 
         sut.deleteAccount(id2)
 
-        assertEquals(listOf(id1), savedStateHandlerMock["accounts"])
+        assertContentEquals(listOf(id1.asString()), savedStateHandlerMock["accounts"])
     }
 
     @Test
@@ -163,6 +169,32 @@ class AccountGroupEditViewModelUnitTest {
         }
 
         assertEquals("My group", savedStateHandlerMock["name"])
+    }
+
+    @Test
+    fun `should set ordered accounts from db entity`() = runTest {
+        val accountId1 = Uuid.random()
+        val accountId2 = Uuid.random()
+        val details = AccountGroupDetails().apply {
+            accountsGroup = AccountsGroup(name = "My group")
+            pairs = listOf(
+                AccountGroupPair(accountId = accountId1, accountGroupId = Uuid.random(), order = 2),
+                AccountGroupPair(accountId = accountId2, accountGroupId = Uuid.random(), order = 1)
+            )
+        }
+        groupDetailsFlow.emit(details)
+
+        sut.setGroupId(Uuid.random())
+
+        // Making a delay to wait for a coroutine in init section
+        withContext(Dispatchers.Default) {
+            delay(1000)
+        }
+
+        assertContentEquals(
+            listOf(accountId2.asString(), accountId1.asString()),
+            savedStateHandlerMock["accounts"]
+        )
     }
 
     @Test

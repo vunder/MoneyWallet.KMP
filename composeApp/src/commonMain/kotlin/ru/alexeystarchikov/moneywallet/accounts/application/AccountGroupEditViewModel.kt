@@ -24,9 +24,11 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountGroupEditError
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
@@ -45,7 +47,7 @@ class AccountGroupEditViewModel(
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _idFlow = MutableStateFlow(emptyGuid())
-    private val _accounts = savedStateHandle.getStateFlow<List<Uuid>>("accounts", emptyList())
+    private val _accounts = savedStateHandle.getStateFlow<List<String>>("accounts", emptyList())
     private val _currencies = combine(
         database.currencyRepo.observeAll,
         transactionPreferenceAccessor.preserveDecimalsFlow
@@ -67,7 +69,7 @@ class AccountGroupEditViewModel(
     val accounts =
         combine(
             database.accountRepo.allWithBalance,
-            _accounts,
+            _accounts.map { it.map { x -> x.toUUID() } },
             _currencies
         ) { accounts, ids, currencies ->
             ids
@@ -83,7 +85,7 @@ class AccountGroupEditViewModel(
 
     val availableAccounts = combine(
         database.accountRepo.allWithBalance,
-        _accounts,
+        _accounts.map { it.map { x -> x.toUUID() } },
         _currencies,
         preferenceAccessor.showClosedAccountsFlow
     ) { accounts, groupAccounts, currencies, showClosed ->
@@ -109,17 +111,17 @@ class AccountGroupEditViewModel(
     }
 
     fun addAccount(accountId: Uuid) {
-        savedStateHandle["accounts"] = _accounts.value + listOf(accountId)
+        savedStateHandle["accounts"] = _accounts.value + listOf(accountId.asString())
         doChange()
     }
 
     fun deleteAccount(accountId: Uuid) {
-        savedStateHandle["accounts"] = _accounts.value.filter { it != accountId }
+        savedStateHandle["accounts"] = _accounts.value.filter { it != accountId.asString() }
         doChange()
     }
 
     fun applyOrder(value: List<Uuid>) {
-        savedStateHandle["accounts"] = value
+        savedStateHandle["accounts"] = value.map { it.asString() }
         doChange()
     }
 
@@ -151,7 +153,7 @@ class AccountGroupEditViewModel(
             database.accountDao.add(
                 AccountGroupPair(
                     groupId = group.id,
-                    accountId = accountId,
+                    accountId = accountId.toUUID(),
                     order = index
                 )
             )
@@ -176,7 +178,7 @@ class AccountGroupEditViewModel(
                 .collect { group ->
                     savedStateHandle["name"] = group.accountsGroup.name
                     savedStateHandle["accounts"] =
-                        group.pairs.sortedBy { it.order }.map { it.accountId }
+                        group.pairs.sortedBy { it.order }.map { it.accountId.asString() }
                 }
         }
     }
