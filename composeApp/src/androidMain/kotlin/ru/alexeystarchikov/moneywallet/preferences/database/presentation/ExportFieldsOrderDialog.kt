@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
@@ -27,13 +28,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import org.burnoutcrew.reorderable.ReorderableItem
-import org.burnoutcrew.reorderable.detectReorder
-import org.burnoutcrew.reorderable.rememberReorderableLazyListState
-import org.burnoutcrew.reorderable.reorderable
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @Composable
 fun ExportFieldsOrderDialog(
@@ -46,16 +45,15 @@ fun ExportFieldsOrderDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         text = {
-            val state = rememberReorderableLazyListState({ from, to ->
+            val lazyColumnState = rememberLazyListState()
+            val state = rememberReorderableLazyListState(lazyColumnState) { from, to ->
                 data = data.toMutableList().apply {
                     add(to.index, removeAt(from.index))
                 }
-            })
+            }
             LazyColumn(
-                state = state.listState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .reorderable(state)
+                state = lazyColumnState,
+                modifier = Modifier.fillMaxWidth()
             ) {
                 items(count = data.size, key = { data[it].first }) { index ->
                     ReorderableItem(state = state, key = data[index].first) { isDragging ->
@@ -115,8 +113,7 @@ fun ExportFieldsOrderDialog(
                             }
 
                             Icon(
-                                modifier = Modifier
-                                    .detectReorder(state),
+                                modifier = Modifier.draggableHandle(),
                                 imageVector = Icons.Default.Menu,
                                 contentDescription = null
                             )

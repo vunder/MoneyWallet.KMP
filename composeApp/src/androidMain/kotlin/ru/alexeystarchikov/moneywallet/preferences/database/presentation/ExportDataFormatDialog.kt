@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AlertDialog
@@ -30,13 +31,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.burnoutcrew.reorderable.ReorderableItem
-import org.burnoutcrew.reorderable.detectReorder
-import org.burnoutcrew.reorderable.rememberReorderableLazyListState
-import org.burnoutcrew.reorderable.reorderable
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
@@ -179,16 +178,16 @@ fun FormatListComponent(
     onOrderChange: (List<Char>) -> Unit
 ) {
     var data by remember { mutableStateOf(items) }
-    val state = rememberReorderableLazyListState({ from, to ->
+    val lazyListState = rememberLazyListState()
+    val state = rememberReorderableLazyListState(lazyListState) { from, to ->
         data = data.toMutableList().apply {
             add(to.index, removeAt(from.index))
             onOrderChange(this)
         }
-    })
+    }
     LazyColumn(
-        state = state.listState,
+        state = lazyListState,
         modifier = modifier
-            .reorderable(state)
     ) {
         items(count = data.size, key = { data[it] }) { index ->
             ReorderableItem(state = state, key = data[index]) { isDragging ->
@@ -214,7 +213,7 @@ fun FormatListComponent(
                     Icon(
                         modifier = Modifier
                             .padding(start = 16.dp)
-                            .detectReorder(state),
+                            .draggableHandle(),
                         imageVector = Icons.Default.Menu,
                         contentDescription = null
                     )

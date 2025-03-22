@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AlertDialog
@@ -19,11 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.burnoutcrew.reorderable.ReorderableItem
-import org.burnoutcrew.reorderable.detectReorder
-import org.burnoutcrew.reorderable.rememberReorderableLazyListState
-import org.burnoutcrew.reorderable.reorderable
 import ru.alexeystarchikov.moneywallet.R
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 import kotlin.uuid.Uuid
 
 @Composable
@@ -37,13 +36,13 @@ fun ReorderItemsDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(id = R.string.account_list_reorder)) },
         text = {
-            val reorderState = rememberReorderableLazyListState({ from, to ->
+            val lazyColumnState = rememberLazyListState()
+            val reorderState = rememberReorderableLazyListState(lazyColumnState) { from, to ->
                 list.add(to.index, list.removeAt(from.index))
-            })
+            }
 
             LazyColumn(
-                state = reorderState.listState,
-                modifier = Modifier.reorderable(reorderState)
+                state = lazyColumnState
             ) {
                 items(items = list, key = { it.first }) {
                     ReorderableItem(reorderState, key = it.first) { isDragging ->
@@ -62,7 +61,7 @@ fun ReorderItemsDialog(
                             Icon(
                                 modifier = Modifier
                                     .padding(start = 16.dp)
-                                    .detectReorder(reorderState),
+                                    .draggableHandle(),
                                 imageVector = Icons.Default.Menu,
                                 contentDescription = null
                             )

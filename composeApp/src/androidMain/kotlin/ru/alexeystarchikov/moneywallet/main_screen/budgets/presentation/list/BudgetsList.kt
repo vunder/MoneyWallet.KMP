@@ -36,6 +36,7 @@ fun BudgetsList(
                 onLongClick = onItemLongClick,
                 modifier = Modifier
                     .background(MaterialTheme.colorScheme.surface)
+                    .animateItem()
             )
         }
     }

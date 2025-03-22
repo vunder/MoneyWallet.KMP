@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.BasicAlertDialog
@@ -32,10 +33,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import org.burnoutcrew.reorderable.ReorderableItem
-import org.burnoutcrew.reorderable.detectReorder
-import org.burnoutcrew.reorderable.rememberReorderableLazyListState
-import org.burnoutcrew.reorderable.reorderable
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -51,6 +48,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ReceiverComponent
 import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
 import ru.alexeystarchikov.moneywallet.presentation.UseLocationComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -63,9 +62,10 @@ fun TransactionFieldsReorderDialog(
 ) {
     if (visibleState.value) {
         val list = remember { mutableStateListOf(*fields.value.toTypedArray()) }
-        val reorderState = rememberReorderableLazyListState({ from, to ->
+        val lazyColumnState = rememberLazyListState()
+        val reorderState = rememberReorderableLazyListState(lazyColumnState) { from, to ->
             list.add(to.index, list.removeAt(from.index))
-        })
+        }
 
         BasicAlertDialog(onDismissRequest = onDismiss) {
             Column(
@@ -74,13 +74,11 @@ fun TransactionFieldsReorderDialog(
                     .padding(16.dp)
             ) {
                 LazyColumn(
-                    state = reorderState.listState,
-                    modifier = Modifier
-                        .weight(1f)
-                        .reorderable(reorderState)
+                    state = lazyColumnState,
+                    modifier = Modifier.weight(1f)
                 ) {
                     items(items = list, key = { it }) {
-                        ReorderableItem(reorderableState = reorderState, key = it) { isDragging ->
+                        ReorderableItem(state = reorderState, key = it) { isDragging ->
                             val elevation =
                                 animateDpAsState(
                                     if (isDragging) 16.dp else 0.dp,
@@ -101,7 +99,7 @@ fun TransactionFieldsReorderDialog(
                                 Icon(
                                     modifier = Modifier
                                         .padding(start = 16.dp)
-                                        .detectReorder(reorderState),
+                                        .draggableHandle(),
                                     imageVector = Icons.Default.Menu,
                                     contentDescription = null
                                 )

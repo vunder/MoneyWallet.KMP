@@ -277,7 +277,7 @@ kotlin {
 //            implementation(libs.kotlinx.coroutines.android)
             implementation(libs.jetbrains.serialization.core)
             implementation(libs.jetbrains.serialization.json)
-            implementation(libs.jetbrains.serialization.core.jvm)
+//            implementation(libs.jetbrains.serialization.core.jvm)
 
             // Koin (IoC)
             api(libs.koin.core)
