@@ -44,7 +44,6 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.text.SimpleDateFormat
-import java.time.YearMonth
 import java.util.Locale
 import kotlin.uuid.Uuid
 
@@ -147,7 +146,7 @@ class AccountProjectionViewModel(
                 if (transactionPreferenceAccessor.showTimeFlow.first()) { date ->
                     timeFormat.format(date)
                 } else { _ -> "" }
-            val currentYear = YearMonth.now().year
+            val currentYear = currentLocalDateTime().year
             val yearProvider: ((LocalDateTime) -> Int?) = {
                 val yearValue = it.year
                 if (yearValue != currentYear)

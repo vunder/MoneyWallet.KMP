@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.appAbout
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_app_web_site_fb

@@ -5,7 +5,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.math.BigDecimal
-import java.util.*
 
 data class ImportAccountInfo(
     val sourceName: String,

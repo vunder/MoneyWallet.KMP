@@ -11,6 +11,7 @@ import androidx.paging.map
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,7 +60,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import java.math.BigDecimal
-import java.time.YearMonth
 import kotlin.uuid.Uuid
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
@@ -147,7 +147,7 @@ class AccountDetailsViewModel(
                     { date -> date.format(timeFormat) }
                 else
                     { _ -> "" }
-            val currentYear = YearMonth.now().year
+            val currentYear = currentLocalDateTime().year
             val yearProvider: ((LocalDateTime) -> Int?) = {
                 val yearValue = it.year
                 if (yearValue != currentYear)

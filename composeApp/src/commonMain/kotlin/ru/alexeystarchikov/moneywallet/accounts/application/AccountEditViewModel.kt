@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
@@ -49,7 +51,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
-import java.util.Locale
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.abs
@@ -223,11 +224,7 @@ class AccountEditViewModel(
         _currency,
         _additionalInfo
     ) { currency, _ ->
-        String.format(
-            Locale.getDefault(),
-            "%.${currency.digits}f%%",
-            getInterestRateValue()
-        )
+        getInterestRateValue().format(currency.digits)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     fun getIncomeTaxValue(): Double = this.getAdditionalValue(Account.INCOME_TAX, 0.0)
@@ -235,11 +232,7 @@ class AccountEditViewModel(
         _currency,
         _additionalInfo
     ) { currency, _ ->
-        String.format(
-            Locale.getDefault(),
-            "%.${currency.digits}f%%",
-            getIncomeTaxValue()
-        )
+        getIncomeTaxValue().format(currency.digits)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     fun setInterestRateValue(value: Double) =

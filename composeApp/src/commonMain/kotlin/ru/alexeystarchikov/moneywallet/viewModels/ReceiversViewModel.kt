@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlin.math.PI
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filter
@@ -130,10 +132,10 @@ class ReceiversViewModel(
         lon2: Double
     ): Double {
         val r = 6371e3 // metres
-        val f1 = lat1 * Math.PI / 180 // φ, λ in radians
-        val f2 = lat2 * Math.PI / 180
-        val df = (lat2 - lat1) * Math.PI / 180
-        val dl = (lon2 - lon1) * Math.PI / 180
+        val f1 = lat1 * PI / 180.0 // φ, λ in radians
+        val f2 = lat2 * PI / 180.0
+        val df = (lat2 - lat1) * PI / 180.0
+        val dl = (lon2 - lon1) * PI / 180.0
         val a = sin(df / 2) * sin(df / 2) +
                 cos(f1) * cos(f2) *
                 sin(dl / 2) * sin(dl / 2)
