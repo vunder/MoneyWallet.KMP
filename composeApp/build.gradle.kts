@@ -551,9 +551,9 @@ dependencies {
 //    add("kspMacosX64", libs.room.compiler)
 //    add("kspMacosArm64", libs.room.compiler)
     // iOS
-//    add("kspIosSimulatorArm64", libs.room.compiler)
-//    add("kspIosX64", libs.room.compiler)
-//    add("kspIosArm64", libs.room.compiler)
+    add("kspIosSimulatorArm64", libs.room.compiler)
+    add("kspIosX64", libs.room.compiler)
+    add("kspIosArm64", libs.room.compiler)
     // JVM (Desktop)
 //    add("kspJvm", libs.room.compiler)
     add("kspDesktop", libs.room.compiler)
