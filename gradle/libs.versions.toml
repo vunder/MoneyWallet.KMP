@@ -36,8 +36,7 @@ hms-location = "6.11.0.301"
 hms-maps = "6.11.2.301"
 hms-scanplus = "2.12.0.301"
 huawei-publish = "1.4.2"
-kotlin-csv-jvm = "1.10.0"
-kotlin-ksp = "2.1.0-1.0.29"
+kotlin-ksp = "2.1.10-1.0.31"
 androidx-lifecycle = "2.8.4"
 maps-compose = "6.4.4"
 mp-android-chart = "3.1.0"
@@ -72,7 +71,7 @@ measure-android-sdk = "0.9.0"
 appcenter = "5.0.6"
 kotlin-native-bigdecimal = "1.0.1"
 
-kotlin = "2.1.0"
+kotlin = "2.1.10"
 kotlinx-coroutines = "1.10.1"
 human-readable = "1.11.0"
 
@@ -117,7 +116,6 @@ hms-scanplus = { module = "com.huawei.hms:scanplus", version.ref = "hms-scanplus
 jetbrains-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 jetbrains-serialization-core-jvm = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm", version.ref = "serialization" }
 jetbrains-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
-kotlin-csv-jvm = { module = "com.jsoizo:kotlin-csv-jvm", version.ref = "kotlin-csv-jvm" }
 kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }

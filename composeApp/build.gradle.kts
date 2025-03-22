@@ -257,7 +257,7 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.materialIconsExtended)
             implementation(compose.material3AdaptiveNavigationSuite)
-            implementation(compose.preview)
+//            implementation(compose.preview)
             implementation(compose.animationGraphics)
 
             implementation(libs.lifecycle.viewmodel)
@@ -287,7 +287,6 @@ kotlin {
             // Third-party
             implementation(libs.kotlinx.datetime)
             implementation(libs.compose.calendar)
-//            implementation(libs.kotlin.csv.jvm)
             implementation(libs.reorderable) // Compose reorder
             implementation(libs.koalaplot.core)
             implementation(libs.humanReadable)
