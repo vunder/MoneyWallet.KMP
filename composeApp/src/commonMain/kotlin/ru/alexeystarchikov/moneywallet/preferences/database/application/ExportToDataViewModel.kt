@@ -7,6 +7,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,7 +22,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -45,11 +48,6 @@ import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportSta
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.io.File
-import java.io.FileOutputStream
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ExportToDataViewModel(
@@ -70,6 +68,20 @@ class ExportToDataViewModel(
         monthNumber()
         char('.')
         year()
+    }
+    private val localDateTimeFormat = LocalDateTime.Format {
+        dayOfMonth(Padding.ZERO)
+        char('-')
+        monthNumber(Padding.ZERO)
+        char('-')
+        year(Padding.ZERO)
+        char(' ')
+        hour(Padding.ZERO)
+        char('-')
+        minute(Padding.ZERO)
+        char('-')
+        second(Padding.ZERO)
+//        byUnicodePattern("dd-MM-yyyy HH-mm-ss")
     }
 
     val allAccounts = _allAccountsFlow.asStateFlow()
@@ -160,7 +172,7 @@ class ExportToDataViewModel(
                     val values = pairString.split('=')
                     if (values.size == 2) {
                         val key = ExportField.valueOf(values[0])
-                        val flag = java.lang.Boolean.parseBoolean(values[1])
+                        val flag = values[1].toBoolean()
                         result[key] = flag
                     }
                 }
@@ -206,17 +218,18 @@ class ExportToDataViewModel(
                     try {
                         SystemFileSystem.delete(file)
                     } catch (ex: Throwable) {
-                        Log.e(this.javaClass.simpleName, "Not able to delete file " + file.name, ex)
+                        Log.e(
+                            this::class.simpleName ?: "",
+                            "Not able to delete file " + file.name,
+                            ex
+                        )
                     }
                 }
             }
 
             val filename = (
                     if (allAccounts)
-                        "MoneyWallet "
-                                + SimpleDateFormat(
-                            "dd-MM-yyyy HH-mm-ss", Locale.getDefault()
-                        ).format(Calendar.getInstance(Locale.getDefault()).time)
+                        "MoneyWallet ${localDateTimeFormat.format(currentLocalDateTime())}"
                     else
                         account.name
                     ) + ".csv"
@@ -231,14 +244,14 @@ class ExportToDataViewModel(
                     exportPreferenceAccessor.exportGroupSeparatorFlow.first(),
                     database
                 )
-                FileOutputStream(File(getPath(exportFolder), filename)).use { outputStream ->
+                SystemFileSystem.sink(Path(exportFolder, filename)).use { sink ->
                     val sDate = startDateValue
                     val eDate = endDateValue
                     if (allAccounts)
                         exporter.exportAllAccounts(
                             sDate.atTime(0, 0),
                             eDate.atEndOfDay(),
-                            outputStream,
+                            sink,
                             job
                         )
                     else
@@ -246,7 +259,7 @@ class ExportToDataViewModel(
                             sDate.atTime(0, 0),
                             eDate.atEndOfDay(),
                             account.id,
-                            outputStream,
+                            sink,
                             job
                         )
                 }
@@ -254,7 +267,7 @@ class ExportToDataViewModel(
                 if (job.isActive) {
                     _dataExportStateFlow.update {
                         DataExportState.ExportCompleted(
-                            File(getPath(exportFolder), filename),
+                            Path(exportFolder, filename),
                             ExportType.CsvExport
                         )
                     }
@@ -271,9 +284,9 @@ class ExportToDataViewModel(
                 job.cancel()
                 if (SystemFileSystem.exists(Path(exportFolder, filename)))
                     SystemFileSystem.delete(Path(exportFolder, filename))
-                val properties = mutableMapOf<String, String>(
+                val properties = mutableMapOf(
                     "Source" to "CsvExport",
-                    "AllAccounts" to java.lang.Boolean.toString(allAccounts),
+                    "AllAccounts" to allAccounts.toString(),
                     "startDate" to startDate.value,
                     "endDate" to endDate.value,
                     "Filename" to filename,
@@ -283,7 +296,7 @@ class ExportToDataViewModel(
 
                 _dataExportStateFlow.update {
                     DataExportState.ExportError(
-                        e.message ?: e.javaClass.name,
+                        e.message ?: e::class.simpleName ?: "",
                         ExportType.CsvExport
                     )
                 }
@@ -321,17 +334,18 @@ class ExportToDataViewModel(
                     try {
                         SystemFileSystem.delete(file)
                     } catch (ex: Throwable) {
-                        Log.e(this.javaClass.simpleName, "Not able to delete file " + file.name, ex)
+                        Log.e(
+                            this@ExportToDataViewModel::class.simpleName ?: "",
+                            "Not able to delete file " + file.name,
+                            ex
+                        )
                     }
                 }
             }
 
             val filename = (
                     if (allAccounts)
-                        "MoneyWallet "
-                                + SimpleDateFormat(
-                            "dd-MM-yyyy HH-mm-ss", Locale.getDefault()
-                        ).format(Calendar.getInstance(Locale.getDefault()).time)
+                        "MoneyWallet ${localDateTimeFormat.format(currentLocalDateTime())}"
                     else
                         account.name
                     ) + ".xls"
@@ -343,14 +357,14 @@ class ExportToDataViewModel(
                     map,
                     database
                 )
-                FileOutputStream(File(getPath(exportFolder), filename)).use { outputStream ->
+                SystemFileSystem.sink(Path(exportFolder, filename)).use { sink ->
                     val sDate = startDateValue
                     val eDate = endDateValue
                     if (allAccounts)
                         exporter.exportAllAccounts(
                             sDate.atTime(0, 0),
                             eDate.atEndOfDay(),
-                            outputStream,
+                            sink,
                             job
                         )
                     else
@@ -358,7 +372,7 @@ class ExportToDataViewModel(
                             sDate.atTime(0, 0),
                             eDate.atEndOfDay(),
                             account.id,
-                            outputStream,
+                            sink,
                             job
                         )
                 }
@@ -366,7 +380,7 @@ class ExportToDataViewModel(
                 if (job.isActive) {
                     _dataExportStateFlow.update {
                         DataExportState.ExportCompleted(
-                            File(getPath(exportFolder), filename),
+                            Path(exportFolder, filename),
                             ExportType.ExcelExport
                         )
                     }
@@ -383,9 +397,9 @@ class ExportToDataViewModel(
                 job.cancel()
                 if (SystemFileSystem.exists(Path(exportFolder, filename)))
                     SystemFileSystem.delete(Path(exportFolder, filename))
-                val properties = mutableMapOf<String, String>(
+                val properties = mutableMapOf(
                     "Source" to "ExcelExport",
-                    "AllAccounts" to java.lang.Boolean.toString(allAccounts),
+                    "AllAccounts" to allAccounts.toString(),
                     "startDate" to startDate.value,
                     "endDate" to endDate.value,
                     "Filename" to filename,
@@ -395,7 +409,7 @@ class ExportToDataViewModel(
 
                 _dataExportStateFlow.update {
                     DataExportState.ExportError(
-                        e.message ?: e.javaClass.name,
+                        e.message ?: e::class.simpleName ?: "",
                         ExportType.ExcelExport
                     )
                 }
@@ -405,7 +419,7 @@ class ExportToDataViewModel(
 
     fun finishExport() = _dataExportStateFlow.update { DataExportState.None }
 
-    private fun getPath(path: Path): String =
+    fun getPath(path: Path): String =
         (path.parent?.let { getPath(it) + SystemPathSeparator } ?: "") + path.name
 
     init {

@@ -287,7 +287,7 @@ kotlin {
             // Third-party
             implementation(libs.kotlinx.datetime)
             implementation(libs.compose.calendar)
-            implementation(libs.kotlin.csv.jvm)
+//            implementation(libs.kotlin.csv.jvm)
             implementation(libs.reorderable) // Compose reorder
             implementation(libs.koalaplot.core)
             implementation(libs.humanReadable)

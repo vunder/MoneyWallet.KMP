@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Prefs
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import java.io.File
 
 @Composable
 fun DatabaseImportExportPreferencesContent(
@@ -137,7 +138,7 @@ fun DatabaseImportExportPreferencesContent(
                 FileProvider.getUriForFile(
                     localContext,
                     "${BuildKonfig.APPLICATION_ID}.fileProvider",
-                    state.file
+                    File(exportViewModel.getPath(state.file))
                 )
             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                 type = when (state.exportType) {

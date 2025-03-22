@@ -11,12 +11,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.take
 import kotlinx.datetime.LocalDateTime
-import org.apache.poi.hssf.usermodel.HSSFWorkbook
-import org.apache.poi.ss.usermodel.CellStyle
-import org.apache.poi.ss.usermodel.IndexedColors
-import org.apache.poi.ss.usermodel.Row
-import org.apache.poi.ss.usermodel.Sheet
-import org.apache.poi.ss.usermodel.Workbook
+import kotlinx.io.RawSink
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.domain.ExportModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -24,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Split
-import java.io.OutputStream
 import kotlin.uuid.Uuid
 
 class ExcelDataExporter(
@@ -39,54 +33,54 @@ class ExcelDataExporter(
     override suspend fun exportAllAccounts(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
-        outputStream: OutputStream,
+        sink: RawSink,
         job: Job
     ) {
         try {
-            val workbook = HSSFWorkbook()
-            val names = mutableObjectListOf("All accounts")
-            val sheet: Sheet = workbook.createSheet(names.first())
-            exportTransactions(
-                workbook,
-                sheet,
-                "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
-                DateTypeConverter.toString(startDate),
-                DateTypeConverter.toString(endDate),
-                null,
-                job
-            )
-            if (job.isActive) {
-                for ((id, name, type) in database.accountDao.all()) {
-                    val screenedName = name
-                        .replace("/", "<slash>")
-                        .replace("\\", "<backslash>")
-                        .replace("*", "<multiply>")
-                        .replace("?", "<question-mark>")
-                        .replace("[", "<left-square-bracket>")
-                        .replace("]", "<right-square-bracket>")
-                    var sheetName = "$screenedName (${type})"
-                    if (names.contains(sheetName)) {
-                        var index = 1
-                        var newName: String
-                        do {
-                            newName = "$sheetName (${index++})"
-                        } while (names.contains(newName))
-                        sheetName = newName
-                    }
-                    names.add(sheetName)
-                    val accountSheet: Sheet = workbook.createSheet(sheetName)
-                    exportTransactions(
-                        workbook,
-                        accountSheet,
-                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
-                        DateTypeConverter.toString(startDate),
-                        DateTypeConverter.toString(endDate),
-                        id.asString(),
-                        job
-                    )
-                }
-                workbook.write(outputStream)
-            }
+//            val workbook = HSSFWorkbook()
+//            val names = mutableObjectListOf("All accounts")
+//            val sheet: Sheet = workbook.createSheet(names.first())
+//            exportTransactions(
+//                workbook,
+//                sheet,
+//                "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
+//                DateTypeConverter.toString(startDate),
+//                DateTypeConverter.toString(endDate),
+//                null,
+//                job
+//            )
+//            if (job.isActive) {
+//                for ((id, name, type) in database.accountDao.all()) {
+//                    val screenedName = name
+//                        .replace("/", "<slash>")
+//                        .replace("\\", "<backslash>")
+//                        .replace("*", "<multiply>")
+//                        .replace("?", "<question-mark>")
+//                        .replace("[", "<left-square-bracket>")
+//                        .replace("]", "<right-square-bracket>")
+//                    var sheetName = "$screenedName (${type})"
+//                    if (names.contains(sheetName)) {
+//                        var index = 1
+//                        var newName: String
+//                        do {
+//                            newName = "$sheetName (${index++})"
+//                        } while (names.contains(newName))
+//                        sheetName = newName
+//                    }
+//                    names.add(sheetName)
+//                    val accountSheet: Sheet = workbook.createSheet(sheetName)
+//                    exportTransactions(
+//                        workbook,
+//                        accountSheet,
+//                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+//                        DateTypeConverter.toString(startDate),
+//                        DateTypeConverter.toString(endDate),
+//                        id.asString(),
+//                        job
+//                    )
+//                }
+//                workbook.write(outputStream)
+//            }
         } catch (e: Exception) {
             CrashesHelper.logError(e, "ExcelDataExporter.exportAllAccounts")
             e.printStackTrace()
@@ -97,161 +91,161 @@ class ExcelDataExporter(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
         accountId: Uuid,
-        outputStream: OutputStream,
+        sink: RawSink,
         job: Job
     ) {
         try {
-            val workbook = HSSFWorkbook()
-            val sheet: Sheet = workbook.createSheet(database.accountDao.get(accountId)!!.name)
-            exportTransactions(
-                workbook,
-                sheet,
-                "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
-                DateTypeConverter.toString(startDate),
-                DateTypeConverter.toString(endDate),
-                accountId.asString(),
-                job
-            )
-            if (job.isActive)
-                workbook.write(outputStream)
+//            val workbook = HSSFWorkbook()
+//            val sheet: Sheet = workbook.createSheet(database.accountDao.get(accountId)!!.name)
+//            exportTransactions(
+//                workbook,
+//                sheet,
+//                "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+//                DateTypeConverter.toString(startDate),
+//                DateTypeConverter.toString(endDate),
+//                accountId.asString(),
+//                job
+//            )
+//            if (job.isActive)
+//                workbook.write(outputStream)
         } catch (e: Exception) {
             CrashesHelper.logError(e, "ExcelDataExporter.exportSingleAccount")
             e.printStackTrace()
         }
     }
 
-    private suspend fun exportTransactions(
-        workbook: Workbook,
-        sheet: Sheet,
-        sqlQuery: String,
-        dateStart: String,
-        dateEnd: String,
-        accountId: String?,
-        job: Job
-    ) {
-        val headerFont = workbook.createFont()
-        headerFont.boldweight = 800
-//        headerFont.fontHeightInPoints = 12.toShort()
-        headerFont.color = IndexedColors.RED.index
-        val headerCellStyle = workbook.createCellStyle()
-        headerCellStyle.setFont(headerFont)
-        val headerRow = sheet.createRow(0)
-        var i = 0
-        for ((key, value) in fieldsOrder) {
-            if (value) {
-                val cell = headerRow.createCell(i++)
-                cell.cellStyle = headerCellStyle
-                cell.setCellValue(key.toString())
-            }
-        }
-        val dateCellStyle = workbook.createCellStyle()
-        dateCellStyle.dataFormat = 22.toShort()
+//    private suspend fun exportTransactions(
+//        workbook: Workbook,
+//        sheet: Sheet,
+//        sqlQuery: String,
+//        dateStart: String,
+//        dateEnd: String,
+//        accountId: String?,
+//        job: Job
+//    ) {
+//        val headerFont = workbook.createFont()
+//        headerFont.boldweight = 800
+////        headerFont.fontHeightInPoints = 12.toShort()
+//        headerFont.color = IndexedColors.RED.index
+//        val headerCellStyle = workbook.createCellStyle()
+//        headerCellStyle.setFont(headerFont)
+//        val headerRow = sheet.createRow(0)
+//        var i = 0
+//        for ((key, value) in fieldsOrder) {
+//            if (value) {
+//                val cell = headerRow.createCell(i++)
+//                cell.cellStyle = headerCellStyle
+//                cell.setCellValue(key.toString())
+//            }
+//        }
+//        val dateCellStyle = workbook.createCellStyle()
+//        dateCellStyle.dataFormat = 22.toShort()
+//
+//        // TODO: Text Excel export
+//        val config = PagingConfig(
+//            enablePlaceholders = false,
+//            prefetchDistance = 50,
+//            pageSize = 25,
+//            initialLoadSize = 50,
+//            maxSize = 200 // Must be at least pageSize + 2*prefetchDist
+//        )
+//        var rowNum = 1
+//        Pager(
+//            config = config,
+//            pagingSourceFactory = {
+//                database.transactionDao.getExportTransactions(RoomRawQuery(sqlQuery) {
+//                    it.bindText(1, dateStart)
+//                    it.bindText(2, dateEnd)
+//                    if (accountId != null)
+//                        it.bindText(3, accountId)
+//                })
+//            }
+//        )
+//            .flow
+//            .take(1)
+//            .map {
+//                it.map { item ->
+//                    recordItem(item, sheet.createRow(rowNum++), dateCellStyle)
+//                    if (item.hasSplits) {
+//                        database.transactionDao.getSplits(item.id).forEach { split ->
+//                            recordSplits(split, sheet.createRow(rowNum++))
+//                        }
+//                    }
+//                }
+//            }
+//            .onCompletion { }
+//            .first()
+//    }
 
-        // TODO: Text Excel export
-        val config = PagingConfig(
-            enablePlaceholders = false,
-            prefetchDistance = 50,
-            pageSize = 25,
-            initialLoadSize = 50,
-            maxSize = 200 // Must be at least pageSize + 2*prefetchDist
-        )
-        var rowNum = 1
-        Pager(
-            config = config,
-            pagingSourceFactory = {
-                database.transactionDao.getExportTransactions(RoomRawQuery(sqlQuery) {
-                    it.bindText(1, dateStart)
-                    it.bindText(2, dateEnd)
-                    if (accountId != null)
-                        it.bindText(3, accountId)
-                })
-            }
-        )
-            .flow
-            .take(1)
-            .map {
-                it.map { item ->
-                    recordItem(item, sheet.createRow(rowNum++), dateCellStyle)
-                    if (item.hasSplits) {
-                        database.transactionDao.getSplits(item.id).forEach { split ->
-                            recordSplits(split, sheet.createRow(rowNum++))
-                        }
-                    }
-                }
-            }
-            .onCompletion { }
-            .first()
-    }
+//    private suspend fun recordItem(item: ExportModel, row: Row, dateCellStyle: CellStyle) {
+//        var fieldIndex = 0
+//        for (field in fieldsOrder.keys) {
+//            val visibility = fieldsOrder[field]
+//            if (visibility == null || !visibility) {
+//                continue
+//            }
+//            val cell = row.createCell(fieldIndex++)
+//            when (field) {
+//                ExportField.Account -> cell.setCellValue(resolveAccount(item.accountId))
+//
+//                ExportField.Date -> {
+//                    // Putting date/time without formatting
+//                    val date = item.date
+//                    val javaDate = date.toDate()
+//                    cell.setCellValue(javaDate)
+//                    cell.cellStyle = dateCellStyle
+//                }
+//
+//                ExportField.Number -> cell.setCellValue(item.number ?: "")
+//
+//                ExportField.Category ->
+//                    cell.setCellValue(resolveCategory(item.categoryId, item.otherId))
+//
+//                ExportField.Receiver -> cell.setCellValue(resolveReceiver(item.receiverId))
+//
+//                ExportField.Project -> cell.setCellValue(resolveProject(item.projectId))
+//
+//                ExportField.Amount -> cell.setCellValue(item.amount.toDouble())
+//
+//                ExportField.Confirmation -> if (item.confirmed) cell.setCellValue("X")
+//
+//                ExportField.Notes -> cell.setCellValue(item.memo ?: "")
+//
+//                ExportField.Contact -> cell.setCellValue(item.contact ?: "")
+//
+//                ExportField.Tags -> if (item.hasTags) {
+//                    cell.setCellValue(database.tagDao.getTags(item.id).joinToString(","))
+//                }
+//
+//                ExportField.Location -> if (item.latitude != null) {
+//                    cell.setCellValue("${item.longitude};${item.longitude};${item.accuracy}")
+//                }
+//            }
+//        }
+//    }
 
-    private suspend fun recordItem(item: ExportModel, row: Row, dateCellStyle: CellStyle) {
-        var fieldIndex = 0
-        for (field in fieldsOrder.keys) {
-            val visibility = fieldsOrder[field]
-            if (visibility == null || !visibility) {
-                continue
-            }
-            val cell = row.createCell(fieldIndex++)
-            when (field) {
-                ExportField.Account -> cell.setCellValue(resolveAccount(item.accountId))
-
-                ExportField.Date -> {
-                    // Putting date/time without formatting
-                    val date = item.date
-                    val javaDate = date.toDate()
-                    cell.setCellValue(javaDate)
-                    cell.cellStyle = dateCellStyle
-                }
-
-                ExportField.Number -> cell.setCellValue(item.number ?: "")
-
-                ExportField.Category ->
-                    cell.setCellValue(resolveCategory(item.categoryId, item.otherId))
-
-                ExportField.Receiver -> cell.setCellValue(resolveReceiver(item.receiverId))
-
-                ExportField.Project -> cell.setCellValue(resolveProject(item.projectId))
-
-                ExportField.Amount -> cell.setCellValue(item.amount.toDouble())
-
-                ExportField.Confirmation -> if (item.confirmed) cell.setCellValue("X")
-
-                ExportField.Notes -> cell.setCellValue(item.memo ?: "")
-
-                ExportField.Contact -> cell.setCellValue(item.contact ?: "")
-
-                ExportField.Tags -> if (item.hasTags) {
-                    cell.setCellValue(database.tagDao.getTags(item.id).joinToString(","))
-                }
-
-                ExportField.Location -> if (item.latitude != null) {
-                    cell.setCellValue("${item.longitude};${item.longitude};${item.accuracy}")
-                }
-            }
-        }
-    }
-
-    private suspend fun recordSplits(item: Split, row: Row) {
-        var fieldIndex = 0
-        for (field in fieldsOrder.keys) {
-            val visibility = fieldsOrder[field]
-            if (visibility == null || !visibility) {
-                continue
-            }
-            val cell = row.createCell(fieldIndex++)
-            when (field) {
-                ExportField.Category ->
-                    cell.setCellValue(resolveCategory(item.categoryId, null))
-
-                ExportField.Project -> cell.setCellValue(resolveProject(item.projectId))
-
-                ExportField.Amount -> cell.setCellValue(item.amount.toDouble())
-
-                ExportField.Notes -> cell.setCellValue(item.memo ?: "")
-
-                else -> {}
-            }
-        }
-    }
+//    private suspend fun recordSplits(item: Split, row: Row) {
+//        var fieldIndex = 0
+//        for (field in fieldsOrder.keys) {
+//            val visibility = fieldsOrder[field]
+//            if (visibility == null || !visibility) {
+//                continue
+//            }
+//            val cell = row.createCell(fieldIndex++)
+//            when (field) {
+//                ExportField.Category ->
+//                    cell.setCellValue(resolveCategory(item.categoryId, null))
+//
+//                ExportField.Project -> cell.setCellValue(resolveProject(item.projectId))
+//
+//                ExportField.Amount -> cell.setCellValue(item.amount.toDouble())
+//
+//                ExportField.Notes -> cell.setCellValue(item.memo ?: "")
+//
+//                else -> {}
+//            }
+//        }
+//    }
 
     private suspend fun resolveAccount(accountId: Uuid?): String? {
         if (accountId == null) return ""

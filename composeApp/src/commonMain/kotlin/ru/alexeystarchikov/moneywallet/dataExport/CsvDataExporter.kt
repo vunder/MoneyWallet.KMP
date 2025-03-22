@@ -4,23 +4,17 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.map
 import androidx.room.RoomRawQuery
-import com.github.doyaaaaaken.kotlincsv.dsl.csvWriter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.take
 import kotlinx.datetime.LocalDateTime
+import kotlinx.io.RawSink
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.application.ExportDataResolver
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import java.io.OutputStream
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlin.uuid.Uuid
 
 class CsvDataExporter(
@@ -38,11 +32,11 @@ class CsvDataExporter(
     override suspend fun exportAllAccounts(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
-        outputStream: OutputStream,
+        sink: RawSink,
         job: Job
     ) {
         exportTransactions(
-            outputStream,
+            sink,
             "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS HasTags, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
             DateTypeConverter.toString(startDate),
             DateTypeConverter.toString(endDate),
@@ -55,11 +49,11 @@ class CsvDataExporter(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
         accountId: Uuid,
-        outputStream: OutputStream,
+        sink: RawSink,
         job: Job
     ) {
         exportTransactions(
-            outputStream,
+            sink,
             "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
             DateTypeConverter.toString(startDate),
             DateTypeConverter.toString(endDate),
@@ -69,7 +63,7 @@ class CsvDataExporter(
     }
 
     private suspend fun exportTransactions(
-        outputStream: OutputStream,
+        sink: RawSink,
         sqlQuery: String,
         dateStart: String,
         dateEnd: String,
@@ -80,23 +74,23 @@ class CsvDataExporter(
         for ((_, value) in fieldsOrder) {
             if (value) ++fieldsCount
         }
-        val sdf = try {
-            SimpleDateFormat("$dateFormat HH:mm:ss", Locale.getDefault())
-        } catch (ex: Throwable) {
-            CrashesHelper.logError(
-                ex,
-                "CsvDataExporter.SimpleDateFormat",
-                mutableMapOf("dateFormat" to dateFormat)
-            )
-        }
-        val symbols = DecimalFormatSymbols(Locale.getDefault())
-        symbols.decimalSeparator = decimalSeparator.firstOrNull() ?: Char.MIN_VALUE
-        symbols.groupingSeparator = groupSeparator.firstOrNull() ?: Char.MIN_VALUE
-        val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
+//        val sdf = try {
+//            SimpleDateFormat("$dateFormat HH:mm:ss", Locale.getDefault())
+//        } catch (ex: Throwable) {
+//            CrashesHelper.logError(
+//                ex,
+//                "CsvDataExporter.SimpleDateFormat",
+//                mutableMapOf("dateFormat" to dateFormat)
+//            )
+//        }
+//        val symbols = DecimalFormatSymbols(Locale.getDefault())
+//        symbols.decimalSeparator = decimalSeparator.firstOrNull() ?: Char.MIN_VALUE
+//        symbols.groupingSeparator = groupSeparator.firstOrNull() ?: Char.MIN_VALUE
+//        val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
 
-        csvWriter().open(outputStream) {
-            writeRow(fieldsOrder.filter { it.value }.map { it.key.toString() })
-        }
+//        csvWriter().open(outputStream) {
+//            writeRow(fieldsOrder.filter { it.value }.map { it.key.toString() })
+//        }
 
         val config = PagingConfig(
             enablePlaceholders = false,

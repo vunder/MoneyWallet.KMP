@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.domain
 
 import kotlinx.coroutines.Job
-import java.io.File
+import kotlinx.io.files.Path
 
 sealed interface DataExportState {
     data object None : DataExportState
@@ -15,7 +15,7 @@ sealed interface DataExportState {
     class ExportingSingleAccount(job: Job, exportType: ExportType, val accountName: String) :
         Exporting(job, exportType)
 
-    class ExportCompleted(val file: File, val exportType: ExportType) : DataExportState
+    class ExportCompleted(val file: Path, val exportType: ExportType) : DataExportState
 
     class ExportError(val message: String, val exportType: ExportType) : DataExportState
 

@@ -1,20 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
-import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.datetime.LocalDateTime
+import kotlinx.io.RawSource
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.application.ImportDataResolver
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Split
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.models.TransactionLocation
-import java.io.File
-import java.io.InputStream
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -54,7 +49,7 @@ class CsvDataImporter {
     }
 
     suspend fun importTransactions(
-        inputStream: InputStream,
+        source: RawSource,
         skipFirstLine: Boolean,
         separator: Char,
         database: MoneyWalletDatabase,
@@ -69,144 +64,144 @@ class CsvDataImporter {
         val dataResolver = ImportDataResolver.create(database)
 
         database.runInTransaction {
-            csvReader { delimiter = separator }.openAsync(inputStream) {
-                var row = 0
-                if (skipFirstLine) {
-                    readNext()
-                    progress(++row)
-                }
-
-                val receiver = fields.firstOrNull { it.field == DataField.Receiver }?.position ?: -1
-                val date = fields.first { it.field == DataField.Date }.position
-                val account = fields.first { it.field == DataField.Account }.position
-                val amount = fields.first { it.field == DataField.Amount }.position
-                val category = fields.firstOrNull { it.field == DataField.Category }?.position ?: -1
-                val project = fields.firstOrNull { it.field == DataField.Project }?.position ?: -1
-                val contact = fields.firstOrNull { it.field == DataField.Contact }?.position ?: -1
-                val number = fields.firstOrNull { it.field == DataField.Number }?.position ?: -1
-                val memo = fields.firstOrNull { it.field == DataField.Notes }?.position ?: -1
-                val isConfirmed =
-                    fields.firstOrNull { it.field == DataField.Confirmation }?.position ?: -1
-                val tags = fields.firstOrNull { it.field == DataField.Tags }?.position ?: -1
-                val location = fields.firstOrNull { it.field == DataField.Location }?.position ?: -1
-                val rAccounts = accounts.associate { it.sourceName to it.existingAccount.id }
-                val regex = "^[\\s\\S]+\\[([\\s\\S]+)\\]$".toRegex()
-
-                var transaction: Transaction? = null
-
-                while (job.isActive) {
-                    val values = readNext() ?: break
-
-                    if (values[account].isBlank()) {
-                        if (transaction == null)
-                            throw Exception("Found split without transaction")
-
-                        ++splitsCount
-                        val splitAmount = resolveAmount(values[amount])
-                        val split = Split(
-                            amount = splitAmount,
-                            categoryId =
-                                if (category >= 0)
-                                    dataResolver.resolveCategoryId(
-                                        values[category],
-                                        splitAmount,
-                                        database
-                                    )
-                                else
-                                    null,
-                            projectId =
-                                if (project >= 0)
-                                    dataResolver.resolveProjectId(values[project], database)
-                                else
-                                    null,
-                            memo = if (memo >= 0) values[memo] else null,
-                            transactionId = transaction.id
-                        )
-                        database.transactionDao.add(split)
-                    } else {
-                        ++transactionsCount
-                        val transactionAmount = resolveAmount(values[amount])
-                        transaction = Transaction(
-                            receiverId =
-                                if (receiver >= 0)
-                                    dataResolver.resolveReceiverId(values[receiver], database)
-                                else
-                                    null,
-                            date = resolveDate(values[date])
-                                ?: throw Exception("Error parsing date \"${values[date]}\""),
-                            accountId = rAccounts[values[account]]
-                                ?: throw Exception("Account \"${values[account]}\" was not found"),
-                            amount = transactionAmount,
-                            categoryId =
-                                if (category >= 0)
-                                    dataResolver.resolveCategoryId(
-                                        values[category],
-                                        transactionAmount,
-                                        database
-                                    )
-                                else
-                                    null,
-                            projectId =
-                                if (project >= 0)
-                                    dataResolver.resolveProjectId(values[project], database)
-                                else
-                                    null,
-                            contact = if (contact >= 0) values[contact] else null,
-                            number = if (number >= 0) values[number] else null,
-                            memo = if (memo >= 0) values[memo] else null,
-                            isConfirmed = isConfirmed >= 0 && values[isConfirmed].trim()
-                                .isNotBlank()
-                        )
-                        database.transactionDao.add(transaction)
-
-                        // Tags
-                        if (tags >= 0) {
-                            for (tag in values[tags].split(',').filter { it.isNotBlank() }) {
-                                resolveTag(tag, database)
-                                database.tagDao.addTag(transaction.id, tag)
-                            }
-                        }
-
-                        //Location
-                        if (location >= 0) {
-                            val items = values[location].split(';').filter { it.isNotBlank() }
-                                .map { it.toDouble() }
-                            if (items.size > 1)
-                                database.transactionDao.add(
-                                    TransactionLocation(
-                                        transactionId = transaction.id,
-                                        latitude = items[0],
-                                        longitude = items[1],
-                                        accuracy = if (items.size > 2) items[2] else 0.0
-                                    )
-                                )
-                        }
-
-                        val transferMatch = regex.find(values[category])
-                        if (transferMatch != null && transferMatch.groupValues.size > 1) {
-                            ++transfersCount
-                            val otherTransaction = Transaction(
-                                receiverId = transaction.receiverId,
-                                date = transaction.date,
-                                accountId = rAccounts[transferMatch.groupValues[1]]
-                                    ?: throw Exception("Account \"${values[account]}\" was not found"),
-                                amount = -transaction.amount,
-                                categoryId = transaction.categoryId,
-                                projectId = transaction.projectId,
-                                contact = transaction.contact,
-                                number = transaction.number,
-                                memo = transaction.memo,
-                                isConfirmed = transaction.isConfirmed,
-                                otherTransactionId = transaction.id
-                            )
-                            database.transactionDao.add(otherTransaction)
-                            transaction.otherTransactionId = otherTransaction.id
-                            database.transactionDao.update(transaction)
-                        }
-                    }
-                    progress(++row)
-                }
-            }
+//            csvReader { delimiter = separator }.openAsync(inputStream) {
+//                var row = 0
+//                if (skipFirstLine) {
+//                    readNext()
+//                    progress(++row)
+//                }
+//
+//                val receiver = fields.firstOrNull { it.field == DataField.Receiver }?.position ?: -1
+//                val date = fields.first { it.field == DataField.Date }.position
+//                val account = fields.first { it.field == DataField.Account }.position
+//                val amount = fields.first { it.field == DataField.Amount }.position
+//                val category = fields.firstOrNull { it.field == DataField.Category }?.position ?: -1
+//                val project = fields.firstOrNull { it.field == DataField.Project }?.position ?: -1
+//                val contact = fields.firstOrNull { it.field == DataField.Contact }?.position ?: -1
+//                val number = fields.firstOrNull { it.field == DataField.Number }?.position ?: -1
+//                val memo = fields.firstOrNull { it.field == DataField.Notes }?.position ?: -1
+//                val isConfirmed =
+//                    fields.firstOrNull { it.field == DataField.Confirmation }?.position ?: -1
+//                val tags = fields.firstOrNull { it.field == DataField.Tags }?.position ?: -1
+//                val location = fields.firstOrNull { it.field == DataField.Location }?.position ?: -1
+//                val rAccounts = accounts.associate { it.sourceName to it.existingAccount.id }
+//                val regex = "^[\\s\\S]+\\[([\\s\\S]+)\\]$".toRegex()
+//
+//                var transaction: Transaction? = null
+//
+//                while (job.isActive) {
+//                    val values = readNext() ?: break
+//
+//                    if (values[account].isBlank()) {
+//                        if (transaction == null)
+//                            throw Exception("Found split without transaction")
+//
+//                        ++splitsCount
+//                        val splitAmount = resolveAmount(values[amount])
+//                        val split = Split(
+//                            amount = splitAmount,
+//                            categoryId =
+//                                if (category >= 0)
+//                                    dataResolver.resolveCategoryId(
+//                                        values[category],
+//                                        splitAmount,
+//                                        database
+//                                    )
+//                                else
+//                                    null,
+//                            projectId =
+//                                if (project >= 0)
+//                                    dataResolver.resolveProjectId(values[project], database)
+//                                else
+//                                    null,
+//                            memo = if (memo >= 0) values[memo] else null,
+//                            transactionId = transaction.id
+//                        )
+//                        database.transactionDao.add(split)
+//                    } else {
+//                        ++transactionsCount
+//                        val transactionAmount = resolveAmount(values[amount])
+//                        transaction = Transaction(
+//                            receiverId =
+//                                if (receiver >= 0)
+//                                    dataResolver.resolveReceiverId(values[receiver], database)
+//                                else
+//                                    null,
+//                            date = resolveDate(values[date])
+//                                ?: throw Exception("Error parsing date \"${values[date]}\""),
+//                            accountId = rAccounts[values[account]]
+//                                ?: throw Exception("Account \"${values[account]}\" was not found"),
+//                            amount = transactionAmount,
+//                            categoryId =
+//                                if (category >= 0)
+//                                    dataResolver.resolveCategoryId(
+//                                        values[category],
+//                                        transactionAmount,
+//                                        database
+//                                    )
+//                                else
+//                                    null,
+//                            projectId =
+//                                if (project >= 0)
+//                                    dataResolver.resolveProjectId(values[project], database)
+//                                else
+//                                    null,
+//                            contact = if (contact >= 0) values[contact] else null,
+//                            number = if (number >= 0) values[number] else null,
+//                            memo = if (memo >= 0) values[memo] else null,
+//                            isConfirmed = isConfirmed >= 0 && values[isConfirmed].trim()
+//                                .isNotBlank()
+//                        )
+//                        database.transactionDao.add(transaction)
+//
+//                        // Tags
+//                        if (tags >= 0) {
+//                            for (tag in values[tags].split(',').filter { it.isNotBlank() }) {
+//                                resolveTag(tag, database)
+//                                database.tagDao.addTag(transaction.id, tag)
+//                            }
+//                        }
+//
+//                        //Location
+//                        if (location >= 0) {
+//                            val items = values[location].split(';').filter { it.isNotBlank() }
+//                                .map { it.toDouble() }
+//                            if (items.size > 1)
+//                                database.transactionDao.add(
+//                                    TransactionLocation(
+//                                        transactionId = transaction.id,
+//                                        latitude = items[0],
+//                                        longitude = items[1],
+//                                        accuracy = if (items.size > 2) items[2] else 0.0
+//                                    )
+//                                )
+//                        }
+//
+//                        val transferMatch = regex.find(values[category])
+//                        if (transferMatch != null && transferMatch.groupValues.size > 1) {
+//                            ++transfersCount
+//                            val otherTransaction = Transaction(
+//                                receiverId = transaction.receiverId,
+//                                date = transaction.date,
+//                                accountId = rAccounts[transferMatch.groupValues[1]]
+//                                    ?: throw Exception("Account \"${values[account]}\" was not found"),
+//                                amount = -transaction.amount,
+//                                categoryId = transaction.categoryId,
+//                                projectId = transaction.projectId,
+//                                contact = transaction.contact,
+//                                number = transaction.number,
+//                                memo = transaction.memo,
+//                                isConfirmed = transaction.isConfirmed,
+//                                otherTransactionId = transaction.id
+//                            )
+//                            database.transactionDao.add(otherTransaction)
+//                            transaction.otherTransactionId = otherTransaction.id
+//                            database.transactionDao.update(transaction)
+//                        }
+//                    }
+//                    progress(++row)
+//                }
+//            }
         }
 
         return ImportStatistics(

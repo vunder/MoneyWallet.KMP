@@ -1,64 +1,63 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
 import androidx.collection.mutableObjectListOf
-import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.io.RawSource
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.io.InputStream
 import java.math.BigDecimal
-import java.util.Date
 
 class CsvColumnAnalyzer {
     fun hasHeaders(
-        inputStream: InputStream,
+        source: RawSource,
         separator: String
     ): Boolean {
         val fields = mutableObjectListOf<DataField>()
         var headersSize = 0
-        csvReader { delimiter = separator.first() }.open(inputStream) {
-            val headers = readNext()!!
-            headersSize = headers.size
-            for (value in headers) {
-                val field = try {
-                    DataField.valueOf(value)
-                } catch (ex: Throwable) {
-                    DataField.Ignore
-                }
-                fields.add(field)
-            }
-        }
+//        csvReader { delimiter = separator.first() }.open(inputStream) {
+//            val headers = readNext()!!
+//            headersSize = headers.size
+//            for (value in headers) {
+//                val field = try {
+//                    DataField.valueOf(value)
+//                } catch (ex: Throwable) {
+//                    DataField.Ignore
+//                }
+//                fields.add(field)
+//            }
+//        }
         return fields.size > (headersSize / 2.0)
     }
 
     fun analyzeColumns(
-        inputStream: InputStream,
+        source: RawSource,
         separator: String
     ): List<FieldPositionInfo> {
         val result = mutableListOf<FieldPositionInfo>()
-        csvReader { delimiter = separator.first() }.open(inputStream) {
-            val headers = readNext()!!
-            for ((index, value) in headers.withIndex()) {
-                val field = try {
-                    val fld = DataField.valueOf(value)
-                    if (result.find { it.field == fld } == null)
-                        fld
-                    else
-                        DataField.Ignore
-                } catch (ex: Throwable) {
-                    DataField.Ignore
-                }
-                result.add(FieldPositionInfo(index, field, value))
-            }
-        }
+//        csvReader { delimiter = separator.first() }.open(inputStream) {
+//            val headers = readNext()!!
+//            for ((index, value) in headers.withIndex()) {
+//                val field = try {
+//                    val fld = DataField.valueOf(value)
+//                    if (result.find { it.field == fld } == null)
+//                        fld
+//                    else
+//                        DataField.Ignore
+//                } catch (ex: Throwable) {
+//                    DataField.Ignore
+//                }
+//                result.add(FieldPositionInfo(index, field, value))
+//            }
+//        }
         return result
     }
 
     suspend fun analyzeAccounts(
-        inputStream: InputStream,
+        source: RawSource,
         separator: String,
         skipFirstRow: Boolean,
         clearDatabase: Boolean,
@@ -83,49 +82,49 @@ class CsvColumnAnalyzer {
         val dbFirstAccount = database.accountDao.first()
         val dbCurrencies = database.currencyRepo.observeAll.first()
 
-        csvReader { delimiter = separator.first() }.open(inputStream) {
-            if (skipFirstRow) {
-                readNext()
-                ++rowsCount
-            }
-
-            while (true) {
-                val line = readNext() ?: break
-                ++rowsCount
-
-                // Processing account
-                val sourceAccount = line[accountField.position]
-                val currency = currencyField?.let {
-                    val pattern = line[it.position]
-                    dbCurrencies.firstOrNull { c ->
-                        c.isoCode.equals(pattern, true)
-                                || c.name.equals(pattern, true)
-                    }
-                } ?: run { mainCurrency }
-                processAccount(
-                    dbAccounts,
-                    dbFirstAccount,
-                    sourceAccount,
-                    currency,
-                    clearDatabase,
-                    hasAccounts,
-                    result
-                )
-                //Adding account from transfer
-                val category = line[categoryField.position]
-                val transferMatch = regex.find(category)
-                if (transferMatch != null)
-                    processAccount(
-                        dbAccounts,
-                        dbFirstAccount,
-                        if (transferMatch.groupValues.size > 1) transferMatch.groupValues[1] else "",
-                        mainCurrency,
-                        clearDatabase,
-                        hasAccounts,
-                        result
-                    )
-            }
-        }
+//        csvReader { delimiter = separator.first() }.open(inputStream) {
+//            if (skipFirstRow) {
+//                readNext()
+//                ++rowsCount
+//            }
+//
+//            while (true) {
+//                val line = readNext() ?: break
+//                ++rowsCount
+//
+//                // Processing account
+//                val sourceAccount = line[accountField.position]
+//                val currency = currencyField?.let {
+//                    val pattern = line[it.position]
+//                    dbCurrencies.firstOrNull { c ->
+//                        c.isoCode.equals(pattern, true)
+//                                || c.name.equals(pattern, true)
+//                    }
+//                } ?: run { mainCurrency }
+//                processAccount(
+//                    dbAccounts,
+//                    dbFirstAccount,
+//                    sourceAccount,
+//                    currency,
+//                    clearDatabase,
+//                    hasAccounts,
+//                    result
+//                )
+//                //Adding account from transfer
+//                val category = line[categoryField.position]
+//                val transferMatch = regex.find(category)
+//                if (transferMatch != null)
+//                    processAccount(
+//                        dbAccounts,
+//                        dbFirstAccount,
+//                        if (transferMatch.groupValues.size > 1) transferMatch.groupValues[1] else "",
+//                        mainCurrency,
+//                        clearDatabase,
+//                        hasAccounts,
+//                        result
+//                    )
+//            }
+//        }
         return Pair(result, rowsCount)
     }
 
@@ -159,7 +158,7 @@ class CsvColumnAnalyzer {
                 description = "",
                 isOpen = true,
                 startBalance = BigDecimal.ZERO,
-                startBalanceDate = Date()
+                startBalanceDate = currentLocalDateTime()
             )
         )
     }

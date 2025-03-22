@@ -831,7 +831,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         )
         savedStateHandle["account"] = Uuid.new().asString()
         sut.setId(Uuid.new())
-//        kotlinx.coroutines.delay(1000)
+
+        withContext(Dispatchers.Default) { delay(100) }
 
         assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }

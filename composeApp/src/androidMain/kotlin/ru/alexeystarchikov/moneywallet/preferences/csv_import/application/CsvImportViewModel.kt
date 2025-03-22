@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.io.RawSource
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
@@ -25,9 +26,6 @@ import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportCo
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.ImportProgressStatus
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
-import java.io.InputStream
 import java.math.BigDecimal
 import kotlin.time.measureTime
 
@@ -36,8 +34,8 @@ class CsvImportViewModel(
 ) : ViewModel() {
     override fun onCleared() {
         super.onCleared()
-        _inputStream?.close()
-        _inputStream = null
+        _inputSource?.close()
+        _inputSource = null
     }
 
     private val _hasNextFlow = MutableStateFlow(false)
@@ -58,7 +56,7 @@ class CsvImportViewModel(
     private val _resultsFlow = MutableStateFlow<ImportStatistics?>(null)
     private val _errorsFlow = MutableStateFlow("")
 
-    private var _inputStream: InputStream? = null
+    private var _inputSource: RawSource? = null
     private var _totalRows: Int = 0
     private var _job: Job? = null
 
@@ -131,25 +129,10 @@ class CsvImportViewModel(
         analyzeColumns()
     }
 
-    var inputStream: InputStream?
-        get() = _inputStream
+    var inputStream: RawSource?
+        get() = _inputSource
         set(value) {
-            val baos = ByteArrayOutputStream()
-            // Code simulating the copy
-            // You could alternatively use NIO
-            // And please, unlike me, do something about the Exceptions :D
-
-            // Code simulating the copy
-            // You could alternatively use NIO
-            // And please, unlike me, do something about the Exceptions :D
-            val buffer = ByteArray(1024)
-            var len: Int
-            while (value!!.read(buffer).also { len = it } > -1) {
-                baos.write(buffer, 0, len)
-            }
-            baos.flush()
-            _inputStream = ByteArrayInputStream(baos.toByteArray())
-            _inputStream?.mark(0)
+            _inputSource = value
             _skipSetted = false
             goForward()
         }
@@ -240,7 +223,7 @@ class CsvImportViewModel(
         when (step) {
             CsvImportConfigurationStep.WelcomeAndFileSelect -> {
                 _canDoPrevFlow.emit(false)
-                _canDoNextFlow.emit(_inputStream != null)
+                _canDoNextFlow.emit(_inputSource != null)
             }
 
             CsvImportConfigurationStep.FileParameters -> {
@@ -268,9 +251,8 @@ class CsvImportViewModel(
     private fun analyzeHeaders() {
         if (_separatorFlow.value.isNotBlank()) {
             viewModelScope.launch {
-                _inputStream!!.reset()
                 val hasHeaders = CsvColumnAnalyzer().hasHeaders(
-                    _inputStream!!,
+                    _inputSource!!,
                     _separatorFlow.value
                 )
                 _skipFirstRowFlow.emit(hasHeaders)
@@ -282,9 +264,8 @@ class CsvImportViewModel(
     private fun analyzeColumns() {
         if (_separatorFlow.value.isNotBlank()) {
             viewModelScope.launch {
-                _inputStream!!.reset()
                 val fields = CsvColumnAnalyzer().analyzeColumns(
-                    _inputStream!!,
+                    _inputSource!!,
                     _separatorFlow.value
                 )
                 _fieldsMappingFlow.emit(fields.toImmutableList())
@@ -296,9 +277,8 @@ class CsvImportViewModel(
     private fun analyzeAccounts() {
         if (_separatorFlow.value.isNotBlank()) {
             viewModelScope.launch {
-                _inputStream!!.reset()
                 val result = CsvColumnAnalyzer().analyzeAccounts(
-                    _inputStream!!,
+                    _inputSource!!,
                     _separatorFlow.value,
                     _skipFirstRowFlow.value,
                     _clearDatabaseFlow.value,
@@ -315,7 +295,6 @@ class CsvImportViewModel(
     private fun startImport() {
         _job = Job()
         CoroutineScope(Dispatchers.IO + _job!!).launch {
-            _inputStream!!.reset()
             var importStatistics: ImportStatistics? = null
             try {
                 mDatabase.runInTransaction {
@@ -327,7 +306,7 @@ class CsvImportViewModel(
 
                         setImportStatus(ImportProgressStatus.ImportingTransactions)
                         importStatistics = importer.importTransactions(
-                            _inputStream!!,
+                            _inputSource!!,
                             _skipFirstRowFlow.value,
                             _separatorFlow.value.first(),
                             mDatabase,

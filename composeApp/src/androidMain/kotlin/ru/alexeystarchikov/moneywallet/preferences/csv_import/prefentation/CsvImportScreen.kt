@@ -13,6 +13,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
+import kotlinx.io.asSource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -103,7 +104,7 @@ fun CsvImportScreen(
                     onUriSelected = { uri ->
                         try {
                             localContext.contentResolver.openInputStream(uri).use { inputStream ->
-                                viewModel.inputStream = inputStream!!
+                                viewModel.inputStream = inputStream!!.asSource()
                             }
                         } catch (e: Throwable) {
                             if (e is FileNotFoundException) {
