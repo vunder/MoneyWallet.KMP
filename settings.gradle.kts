@@ -30,6 +30,25 @@ dependencyResolutionManagement {
         maven { url = uri("https://developer.huawei.com/repo/") }
         maven { url = uri("https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1") }
         maven { url = uri("https://artifactory-external.vkpartner.ru/artifactory/maven") }
+        maven {
+            url = uri("https://maven.pkg.github.com/crossoid/Kotlin-Native-BigDecimal/")
+            credentials {
+                val localProperties = File(rootDir, "local.properties").inputStream().use {
+                    java.util.Properties().apply { load(it) }
+                }
+                val ghUsername: String
+                val ghPassword: String
+                try {
+                    ghUsername = localProperties.getValue("github_user") as String
+                    ghPassword = localProperties.getValue("github_token") as String
+                } catch (_: NoSuchElementException) {
+                    throw RuntimeException("ERROR: 'github_user' or 'github_token' not defined in local.properties, please consult https://github.com/Crossoid/Kotlin-Native-BigDecimal/blob/master/README.md")
+                }
+
+                username = ghUsername
+                password = ghPassword
+            }
+        }
     }
 }
 

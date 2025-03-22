@@ -308,7 +308,7 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
-//            implementation("com.crossoid:kotlin-native-bigdecimal:1.0")
+            implementation(libs.kotlin.native.bigdecimal)
         }
         commonTest.dependencies {
             implementation(libs.test.kotlin)
