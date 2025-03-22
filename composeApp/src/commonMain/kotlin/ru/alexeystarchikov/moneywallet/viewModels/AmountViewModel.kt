@@ -1,235 +1,244 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.math.MathContext
 import java.math.RoundingMode
 
-class AmountViewModel : ViewModel() {
-    var currentNumber = BigDecimal.ZERO!!
-        private set
+class AmountViewModel(
+    private val savedStateHandle: SavedStateHandle
+) : ViewModel() {
+    val currentNumber = savedStateHandle.getStateFlow("current-number", "")
+    val history = savedStateHandle.getStateFlow("history", "")
 
-    private var mAmount: BigDecimal? = null
-    private var mIsNegative = false
-    private var mDigits = 0
-    private var mFraction = 0
-    private var mHasFraction = false
-    private var mHistory = StringBuilder()
-    private var mOperation = ""
-    private var mStartInput = true
-    private var precision = 2
+    private fun setCurrentNumber(value: BigDecimal) =
+        savedStateHandle.set("current-number", value.convertToString())
 
-    val canHaveDecimals = precision > 0
+    private fun setHistory(value: String) = savedStateHandle.set("history", value)
+    private fun getHistory(): String = savedStateHandle["history"] ?: ""
+    private fun setOperation(value: String) = savedStateHandle.set("operation", value)
+    private fun getOperation(): String = savedStateHandle["operation"] ?: ""
+    private fun setAmount(value: BigDecimal?) =
+        savedStateHandle.set("amount", value?.convertToString())
 
-    //RxJava sources
-    private val _currentNumberSubjectFlow = MutableStateFlow(currentNumber.toString())
-    private val _historySubjectFlow = MutableStateFlow("")
+    private fun getAmount(): BigDecimal? =
+        savedStateHandle.get<String>("amount")?.convertToBigDecimal()
+
+    private fun setHasDecimalSeparator(value: Boolean) =
+        savedStateHandle.set("has-decimal-separator", value)
+
+    private fun hasDecimalSeparator(): Boolean =
+        savedStateHandle.get<Boolean>("has-decimal-separator") ?: false
+
+    private fun setDecimalPoints(value: Int) = savedStateHandle.set("decimal-points", value)
+    private fun getDecimalPoints(): Int = savedStateHandle.get<Int>("decimal-points") ?: 0
+    private fun setDigits(value: Int) = savedStateHandle.set("digits", value)
+    private fun getDigits(): Int = savedStateHandle.get<Int>("digits") ?: 0
+    private fun setPrecision(value: Int) = savedStateHandle.set("precision", value)
+    private fun getPrecision(): Int = savedStateHandle.get<Int>("precision") ?: 0
+    private fun setNegative(value: Boolean) = savedStateHandle.set("negative", value)
+    private fun isNegative(): Boolean = savedStateHandle.get<Boolean>("negative") ?: false
+    private fun setNewInput(value: Boolean) = savedStateHandle.set("new-input", value)
+    private fun isNewInput(): Boolean = savedStateHandle.get<Boolean>("new-input") ?: true
+
+    val canHaveDecimals = getPrecision() > 0
 
     fun setup(
         amount: BigDecimal,
         precision: Int,
         isNegative: Boolean
     ) {
-        mAmount = null
-        this.precision = precision
-        mIsNegative = isNegative || amount < BigDecimal.ZERO
-        currentNumber = amount
+        setAmount(null)
+        setPrecision(precision)
+        setNegative(isNegative || amount < BigDecimal.ZERO)
+        setCurrentNumber(amount)
+        val fraction: Int
         if (amount.compareTo(BigDecimal.ZERO) != 0) {
-            mDigits = currentNumber.unscaledValue().toString().length
-            mFraction = currentNumber.scale()
+            setDigits(amount.unscaledValue().toString().length)
+            fraction = amount.scale()
         } else {
-            mDigits = 0
-            mFraction = 0
+            setDigits(0)
+            fraction = 0
         }
-        mHasFraction = mFraction > 0
-        mHistory = StringBuilder()
-        mOperation = ""
-        mStartInput = true
-        raiseCurrentNumber()
-        raiseHistory()
+        setHasDecimalSeparator(fraction > 0)
+        setDecimalPoints(fraction)
+        setHistory("")
+        setOperation("")
+        setNewInput(true)
     }
 
     fun inputNumber(digit: String) {
-        if (mStartInput) {
-            currentNumber = BigDecimal.ZERO
-            mDigits = 0
-            mFraction = 0
-            mHasFraction = false
-            mStartInput = false
-            if (mHistory.isNotEmpty()) {
-                mIsNegative = false
+        if (isNewInput()) {
+            setCurrentNumber(BigDecimal.ZERO)
+            setDigits(0)
+            setDecimalPoints(0)
+            setHasDecimalSeparator(false)
+            setNewInput(false)
+            if (getHistory().isNotEmpty()) {
+                setNegative(false)
             }
         }
+        var current = getCurrentNumber()
         val number = digit.toInt()
-        if (mDigits > 0) {
-            currentNumber = BigDecimal(currentNumber.unscaledValue()).multiply(BigDecimal.TEN)
+        val digits = getDigits()
+        if (digits > 0) {
+            current = BigDecimal(current.unscaledValue()).multiply(BigDecimal.TEN)
         }
-        if (mDigits > 0 || number != 0) ++mDigits
+        if (digits > 0 || number != 0)
+            setDigits(digits + 1)
         if (number != 0) {
-            currentNumber =
-                if (mIsNegative) currentNumber.subtract(BigDecimal.valueOf(number.toLong())) else currentNumber.add(
-                    BigDecimal.valueOf(number.toLong())
-                )
+            current =
+                if (isNegative())
+                    current.subtract(BigDecimal.valueOf(number.toLong()))
+                else
+                    current.add(BigDecimal.valueOf(number.toLong()))
         }
-        if (mHasFraction) {
-            ++mFraction
-            currentNumber = BigDecimal.valueOf(currentNumber.toLong(), mFraction)
+        if (hasDecimalSeparator()) {
+            val fraction = getDecimalPoints() + 1
+            setDecimalPoints(fraction)
+            current = BigDecimal.valueOf(current.toLong(), fraction)
         }
-        raiseCurrentNumber()
+        setCurrentNumber(current)
     }
 
+    fun getCurrentNumber(): BigDecimal =
+        currentNumber.value.convertToBigDecimal()
+
+
     fun separator() {
-        if (!mHasFraction) {
-            mHasFraction = true
-            if ( /*!StringUtils.isEmpty(mOperation) &&*/mStartInput) {
-                mStartInput = false
-                currentNumber = BigDecimal.ZERO
-                if (mHistory.isNotEmpty()) {
-                    mIsNegative = false
-                }
-                raiseCurrentNumber()
+        if (hasDecimalSeparator())
+            return
+
+        setHasDecimalSeparator(true)
+        if ( /*!StringUtils.isEmpty(mOperation) &&*/isNewInput()) {
+            setNewInput(false)
+            setCurrentNumber(BigDecimal.ZERO)
+            if (getHistory().isNotEmpty()) {
+                setNegative(false)
             }
         }
     }
 
     //"Backspace" operation
     fun back() {
-        if ((!mStartInput || mOperation.isBlank()) && mDigits > 0) {
-            mStartInput = false
-            --mDigits
-            if (mHasFraction) {
-                if (mFraction > 0) {
-                    currentNumber = BigDecimal(
-                        currentNumber.unscaledValue().divide(BigInteger.TEN),
-                        --mFraction
-                    )
-                } else {
-                    currentNumber = BigDecimal(currentNumber.unscaledValue().divide(BigInteger.TEN))
-                    mHasFraction = false
-                }
+        val hasOperation = getOperation().isNotBlank()
+        val digits = getDigits()
+        if ((isNewInput() && hasOperation) || digits == 0)
+            return
+
+        setNewInput(false)
+        setDigits(digits - 1)
+        var current = getCurrentNumber()
+        if (hasDecimalSeparator()) {
+            var fraction = getDecimalPoints()
+            if (fraction > 0) {
+                current = BigDecimal(
+                    current.unscaledValue().divide(BigInteger.TEN),
+                    --fraction
+                )
+                setDecimalPoints(fraction)
             } else {
-                currentNumber = BigDecimal(currentNumber.unscaledValue().divide(BigInteger.TEN))
+                current = BigDecimal(current.unscaledValue().divide(BigInteger.TEN))
+                setHasDecimalSeparator(false)
             }
-            raiseCurrentNumber()
+        } else {
+            current = BigDecimal(current.unscaledValue().divide(BigInteger.TEN))
         }
+        setCurrentNumber(current)
     }
 
     //"Plus" operation
-    fun plus() {
-        operation("+")
-    }
+    fun plus() = operation("+")
 
     //"Minus" operation
-    fun minus() {
-        operation("-")
-    }
+    fun minus() = operation("-")
 
     //"Multiply" operation
-    fun multiply() {
-        operation("×")
-    }
+    fun multiply() = operation("×")
 
     //"Divide" operation
-    fun divide() {
-        operation("÷")
-    }
+    fun divide() = operation("÷")
 
     //"Equals" operation
     fun equals() {
         if (calculate()) {
-            currentNumber = mAmount!!
-            mAmount = null
-            mDigits = currentNumber.unscaledValue().toString().length
-            mFraction = currentNumber.scale()
-            mHasFraction = mFraction > 0
-            mHistory = StringBuilder()
-            mStartInput = true
-            raiseCurrentNumber()
-            raiseHistory()
+            setCurrentNumber(getAmount() ?: BigDecimal.ZERO)
+            setAmount(null)
+            setDigits(getCurrentNumber().unscaledValue().toString().length)
+            val fraction = getCurrentNumber().scale()
+            setHasDecimalSeparator(fraction > 0)
+            setDecimalPoints(fraction)
+            setHistory("")
+            setNewInput(true)
         }
     }
 
     //"Change sign" operation
     fun sign() {
-        mIsNegative = !mIsNegative
-        currentNumber = currentNumber.negate()
-        raiseCurrentNumber()
+        setNegative(!isNegative())
+        setCurrentNumber(getCurrentNumber().negate())
     }
 
     //"Clear" operation
     fun reset() {
-        mAmount = null
-        currentNumber = BigDecimal.ZERO
-        mDigits = 0
-        mFraction = 0
-        mHasFraction = false
-        mStartInput = true
-        mHistory = StringBuilder()
-        mOperation = ""
-        raiseCurrentNumber()
-        raiseHistory()
+        setAmount(null)
+        setCurrentNumber(BigDecimal.ZERO)
+        setDigits(0)
+        setDecimalPoints(0)
+        setHasDecimalSeparator(false)
+        setNewInput(true)
+        setHistory("")
+        setOperation("")
     }
 
-    private fun operation(operation: String) {
-        if (mAmount != null) {
-            if (!mStartInput && !calculate())
+    private fun operation(value: String) {
+        if (getAmount() != null) {
+            if (!isNewInput() && !calculate())
                 return
         } else {
-            mAmount = currentNumber
+            setAmount(getCurrentNumber())
         }
-        if (mOperation.isNotBlank()) {
+        val changingOperation = getOperation().isNotBlank()
+        if (changingOperation) {
             //Already pressed some operation. Just replacing it
-            mHistory.delete(mHistory.length - 3, mHistory.length)
+            val history = getHistory()
+            setHistory(history.removeRange(history.length - 3, history.length))
         } else {
             //There were no operations
-            mHistory.append(currentNumber)
+            setHistory(getHistory() + getCurrentNumber().toString())
         }
-        currentNumber = mAmount!!
-        mHistory.append(" ").append(operation).append(" ")
-        mOperation = operation
-        mStartInput = true
-        raiseCurrentNumber()
-        raiseHistory()
+        setCurrentNumber(getAmount() ?: BigDecimal.ZERO)
+        setHistory(getHistory() + " $value ")
+        setOperation(value)
+        setNewInput(true)
     }
 
     private fun calculate(): Boolean {
-        if (mOperation.isNotBlank()) {
-            when (mOperation) {
-                "+" -> mAmount = mAmount!!.add(currentNumber)
-                "-" -> mAmount = mAmount!!.subtract(currentNumber)
-                "×" -> mAmount = mAmount!!.multiply(currentNumber)
-                "÷" -> {
-                    if (currentNumber.compareTo(BigDecimal.ZERO) == 0) {
-                        return false
-                    }
-                    mAmount = mAmount!!.divide(currentNumber, MathContext.DECIMAL128)
-                    if (mAmount!!.scale() > precision) {
-                        mAmount = mAmount!!.setScale(precision, RoundingMode.HALF_EVEN)
-                    }
+        if (getOperation().isBlank())
+            return false
+
+        var amount = getAmount() ?: BigDecimal.ZERO
+        when (getOperation()) {
+            "+" -> amount = amount.add(getCurrentNumber())
+            "-" -> amount = amount.subtract(getCurrentNumber())
+            "×" -> amount = amount.multiply(getCurrentNumber())
+            "÷" -> {
+                if (getCurrentNumber().compareTo(BigDecimal.ZERO) == 0) {
+                    return false
+                }
+                amount = amount.divide(getCurrentNumber(), MathContext.DECIMAL128)
+                val precision = getPrecision()
+                if (amount.scale() > precision) {
+                    amount = amount.setScale(precision, RoundingMode.HALF_EVEN)
                 }
             }
-            mOperation = ""
-            return true
         }
-        return false
+        setAmount(amount)
+        setOperation("")
+        return true
     }
-
-    private fun raiseHistory() {
-        _historySubjectFlow.update { mHistory.toString() }
-    }
-
-    fun history() = _historySubjectFlow.asStateFlow()
-
-    val history: String
-        get() = mHistory.toString()
-
-    private fun raiseCurrentNumber() {
-        _currentNumberSubjectFlow.update { currentNumber.toString() }
-    }
-
-    fun currentNumberText() = _currentNumberSubjectFlow.asStateFlow()
 }

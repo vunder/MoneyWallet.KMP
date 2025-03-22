@@ -93,7 +93,7 @@ fun ShortcutEditPreferencesScreen(
                     viewModel = amountViewModel,
                     onDismiss = { amountDialog = false },
                     onAmountSelected = {
-                        viewModel.setAmount(amountViewModel.currentNumber)
+                        viewModel.setAmount(amountViewModel.getCurrentNumber())
                         amountDialog = false
                     })
             }

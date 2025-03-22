@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import kotlinx.coroutines.test.runTest
-import ru.alexeystarchikov.moneywallet.models.NegativeSignUsage
+import androidx.lifecycle.SavedStateHandle
 import java.math.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -12,7 +11,7 @@ class AmountViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        sut = AmountViewModel()
+        sut = AmountViewModel(SavedStateHandle())
         sut.setup(BigDecimal.ZERO, 2, false)
     }
 
@@ -21,7 +20,7 @@ class AmountViewModelUnitTest {
         sut.inputNumber("5")
         sut.inputNumber("2")
         sut.inputNumber("4")
-        assertEquals(524.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(524.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
@@ -30,7 +29,7 @@ class AmountViewModelUnitTest {
         sut.inputNumber("2")
         sut.inputNumber("4")
         sut.separator()
-        assertEquals(524.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(524.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
@@ -40,7 +39,7 @@ class AmountViewModelUnitTest {
         sut.inputNumber("4")
         sut.separator()
         sut.inputNumber("1")
-        assertEquals(524.1, sut.currentNumber.toDouble(), 0.01)
+        assertEquals(524.1, sut.getCurrentNumber().toDouble(), 0.01)
     }
 
     @Test
@@ -52,7 +51,7 @@ class AmountViewModelUnitTest {
         sut.inputNumber("4")
         sut.inputNumber("5")
         sut.inputNumber("6")
-        assertEquals(123.456, sut.currentNumber.toDouble(), 1e-4)
+        assertEquals(123.456, sut.getCurrentNumber().toDouble(), 1e-4)
     }
 
     @Test
@@ -68,7 +67,7 @@ class AmountViewModelUnitTest {
         sut.inputNumber("8")
         sut.inputNumber("3")
         sut.inputNumber("1")
-        assertEquals(583839.5831, sut.currentNumber.toDouble(), 1e-5)
+        assertEquals(583839.5831, sut.getCurrentNumber().toDouble(), 1e-5)
     }
 
     @Test
@@ -83,7 +82,7 @@ class AmountViewModelUnitTest {
         sut.back()
         sut.back()
         sut.back()
-        assertEquals(123.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(123.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
@@ -99,7 +98,7 @@ class AmountViewModelUnitTest {
         sut.back()
         sut.back()
         sut.inputNumber("1")
-        assertEquals(123.1, sut.currentNumber.toDouble(), 1e-2)
+        assertEquals(123.1, sut.getCurrentNumber().toDouble(), 1e-2)
     }
 
     @Test
@@ -115,7 +114,7 @@ class AmountViewModelUnitTest {
         sut.back()
         sut.back()
         sut.back()
-        assertEquals(12.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(12.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
@@ -132,7 +131,7 @@ class AmountViewModelUnitTest {
         sut.back()
         sut.back()
         sut.inputNumber("1")
-        assertEquals(121.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(121.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
@@ -145,12 +144,12 @@ class AmountViewModelUnitTest {
         sut.inputNumber("2")
         sut.separator()
         sut.inputNumber("1")
-        assertEquals("101 + ", sut.history)
-        assertEquals(42.1, sut.currentNumber.toDouble(), 1e-2)
+        assertEquals("101 + ", sut.history.value)
+        assertEquals(42.1, sut.getCurrentNumber().toDouble(), 1e-2)
     }
 
     @Test
-    fun plus_operation() = runTest {
+    fun plus_operation() {
         sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("0")
@@ -161,12 +160,12 @@ class AmountViewModelUnitTest {
         sut.separator()
         sut.inputNumber("1")
         sut.equals()
-        assertEquals(143.1, sut.currentNumber.toDouble(), 1e-2)
-        assertEquals("", sut.history)
+        assertEquals(143.1, sut.getCurrentNumber().toDouble(), 1e-2)
+        assertEquals("", sut.history.value)
     }
 
     @Test
-    fun plus_minus_operations() = runTest {
+    fun plus_minus_operations() {
         sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.plus()
@@ -182,34 +181,34 @@ class AmountViewModelUnitTest {
         sut.separator()
         sut.inputNumber("1")
         sut.equals()
-        assertEquals(11.1, sut.currentNumber.toDouble(), 1e-2)
+        assertEquals(11.1, sut.getCurrentNumber().toDouble(), 1e-2)
     }
 
     @Test
-    fun inputingNegative() = runTest {
+    fun inputingNegative() {
         sut.setup(BigDecimal.TEN, 2, true)
         sut.inputNumber("3")
         sut.multiply()
         sut.inputNumber("2")
-        assertEquals("-3 × ", sut.history)
+        assertEquals("-3 × ", sut.history.value)
         sut.equals()
-        assertEquals(-6.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(-6.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
-    fun startsFromTen() = runTest {
+    fun startsFromTen() {
         sut.setup(BigDecimal.TEN, 2, false)
         sut.minus()
         sut.inputNumber("3")
         sut.multiply()
         sut.inputNumber("2")
-        assertEquals("10 - 3 × ", sut.history)
+        assertEquals("10 - 3 × ", sut.history.value)
         sut.equals()
-        assertEquals(14.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(14.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
-    fun changingSign() = runTest {
+    fun changingSign() {
         sut.setup(BigDecimal.TEN, 2, false)
         sut.plus()
         sut.inputNumber("1")
@@ -217,20 +216,20 @@ class AmountViewModelUnitTest {
         sut.sign()
         sut.inputNumber("4")
         sut.equals()
-        assertEquals(-94.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(-94.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
-    fun deviceByZeroInEquals() = runTest {
+    fun deviceByZeroInEquals() {
         sut.setup(BigDecimal.TEN, 2, false)
         sut.divide()
         sut.inputNumber("0")
         sut.equals()
-        assertEquals(0.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(0.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
-    fun clearOperation() = runTest {
+    fun clearOperation() {
         sut.setup(BigDecimal.TEN, 2, false)
         sut.plus()
         sut.inputNumber("1")
@@ -238,12 +237,12 @@ class AmountViewModelUnitTest {
         sut.sign()
         sut.inputNumber("4")
         sut.reset()
-        assertEquals(0.0, sut.currentNumber.toDouble(), 0.0)
-        assertEquals("", sut.history)
+        assertEquals(0.0, sut.getCurrentNumber().toDouble(), 0.0)
+        assertEquals("", sut.history.value)
     }
 
     @Test
-    fun longFraction() = runTest {
+    fun longFraction() {
         sut.inputNumber("4")
         sut.inputNumber("7")
         sut.separator()
@@ -253,34 +252,34 @@ class AmountViewModelUnitTest {
         sut.inputNumber("4")
         sut.inputNumber("5")
         sut.plus()
-        assertEquals("47.12345 + ", sut.history)
+        assertEquals("47.12345 + ", sut.history.value)
         sut.inputNumber("1")
         sut.equals()
-        assertEquals(48.12345, sut.currentNumber.toDouble(), 1e-6)
+        assertEquals(48.12345, sut.getCurrentNumber().toDouble(), 1e-6)
     }
 
     @Test
-    fun backAfterSetup() = runTest {
+    fun backAfterSetup() {
         sut.setup(BigDecimal.valueOf(144.55), 2, false)
         sut.back()
         sut.back()
         sut.separator()
         sut.inputNumber("3")
-        assertEquals(144.3, sut.currentNumber.toDouble(), 1e-2)
+        assertEquals(144.3, sut.getCurrentNumber().toDouble(), 1e-2)
     }
 
     @Test
-    fun operationsAfterEquals() = runTest {
+    fun operationsAfterEquals() {
         sut.inputNumber("1")
         sut.inputNumber("0")
         sut.minus()
         sut.inputNumber("3")
         sut.equals()
         sut.plus()
-        assertEquals("7 + ", sut.history)
+        assertEquals("7 + ", sut.history.value)
         sut.inputNumber("3")
         sut.equals()
-        assertEquals(10.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(10.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
@@ -296,12 +295,12 @@ class AmountViewModelUnitTest {
         sut.separator()
         sut.inputNumber("0")
         sut.minus()
-        assertEquals("26.0 - ", sut.history)
-        assertEquals(26.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals("26.0 - ", sut.history.value)
+        assertEquals(26.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
-    fun crashOnClear() = runTest {
+    fun crashOnClear() {
         sut.inputNumber("7")
         sut.inputNumber("6")
         sut.inputNumber("9")
@@ -320,8 +319,8 @@ class AmountViewModelUnitTest {
         sut.reset()
         sut.reset()
         sut.equals()
-        assertEquals("", sut.history)
-        assertEquals(0.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals("", sut.history.value)
+        assertEquals(0.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
@@ -340,11 +339,11 @@ class AmountViewModelUnitTest {
         sut.separator()
         sut.inputNumber("9")
         sut.inputNumber("8")
-        assertEquals(12.98, sut.currentNumber.toDouble(), 1e-3)
+        assertEquals(12.98, sut.getCurrentNumber().toDouble(), 1e-3)
     }
 
     @Test
-    fun fullNumberDeleteInCalculation() = runTest {
+    fun fullNumberDeleteInCalculation() {
         sut.inputNumber("1")
         sut.inputNumber("0")
         sut.inputNumber("0")
@@ -356,11 +355,11 @@ class AmountViewModelUnitTest {
         sut.inputNumber("1")
         sut.inputNumber("2")
         sut.equals()
-        assertEquals(112.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(112.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
-    fun fullNumberDeleteInCalculation1() = runTest {
+    fun fullNumberDeleteInCalculation1() {
         sut.inputNumber("1")
         sut.inputNumber("0")
         sut.inputNumber("0")
@@ -372,11 +371,11 @@ class AmountViewModelUnitTest {
         sut.inputNumber("1")
         sut.inputNumber("2")
         sut.equals()
-        assertEquals(112.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(112.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
-    fun shouldResetAfterEqual() = runTest {
+    fun shouldResetAfterEqual() {
         sut.inputNumber("1")
         sut.inputNumber("0")
         sut.separator()
@@ -385,11 +384,11 @@ class AmountViewModelUnitTest {
         sut.inputNumber("2")
         sut.equals()
         sut.inputNumber("1")
-        assertEquals(1.0, sut.currentNumber.toDouble(), 0.0)
+        assertEquals(1.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
-    fun shouldRoundAfterDevice() = runTest {
+    fun shouldRoundAfterDevice() {
         sut.setup(BigDecimal.ZERO, 1, false)
         sut.inputNumber("8")
         sut.separator()
@@ -397,11 +396,11 @@ class AmountViewModelUnitTest {
         sut.divide()
         sut.inputNumber("4")
         sut.equals() //2.125
-        assertEquals(2.1, sut.currentNumber.toDouble(), 1e-2)
+        assertEquals(2.1, sut.getCurrentNumber().toDouble(), 1e-2)
     }
 
     @Test
-    fun shouldCalculateAfterMultipleOnPoint() = runTest {
+    fun shouldCalculateAfterMultipleOnPoint() {
         sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("0")
@@ -409,20 +408,20 @@ class AmountViewModelUnitTest {
         sut.separator()
         sut.inputNumber("5")
         sut.equals()
-        assertEquals(5.0, sut.currentNumber.toDouble(), 1e-2)
+        assertEquals(5.0, sut.getCurrentNumber().toDouble(), 1e-2)
     }
 
     @Test
-    fun shouldGetFloatAfterSeparator() = runTest {
+    fun shouldGetFloatAfterSeparator() {
         sut.setup(BigDecimal.ZERO, 2, false)
         sut.separator()
         sut.inputNumber("1")
         sut.inputNumber("7")
-        assertEquals(0.17, sut.currentNumber.toDouble(), 1e-2)
+        assertEquals(0.17, sut.getCurrentNumber().toDouble(), 1e-2)
     }
 
     @Test
-    fun shouldReplaceOperation() = runTest {
+    fun shouldReplaceOperation() {
         sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("7")
@@ -434,11 +433,11 @@ class AmountViewModelUnitTest {
         sut.plus()
         sut.inputNumber("3")
         sut.equals()
-        assertEquals(15, sut.currentNumber.toInt())
+        assertEquals(15, sut.getCurrentNumber().toInt())
     }
 
     @Test
-    fun shouldPassDivisionByZeroWithoutInputingNumber() = runTest {
+    fun shouldPassDivisionByZeroWithoutInputingNumber() {
         sut.setup(BigDecimal.ZERO, 2, false)
         sut.multiply()
         sut.divide()
@@ -446,7 +445,7 @@ class AmountViewModelUnitTest {
     }
 
     @Test
-    fun shouldPassDivisionByZero() = runTest {
+    fun shouldPassDivisionByZero() {
         sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("0")
         sut.separator()
@@ -456,5 +455,15 @@ class AmountViewModelUnitTest {
         sut.multiply()
         sut.divide()
         sut.equals()
+    }
+
+    @Test
+    fun `should limit decimals with precision value`() {
+        sut.setup(BigDecimal(5), 1, false)
+        sut.divide()
+        sut.inputNumber("4")
+        sut.equals()
+
+        assertEquals(BigDecimal(12).divide(BigDecimal.TEN), sut.getCurrentNumber())
     }
 }

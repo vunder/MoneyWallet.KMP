@@ -492,7 +492,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     onAmountSelected = {
                         navController.navigate(
                             AccountDetailsScreen.MatchBalanceApplyDialog.amount(
-                                amountViewModel.currentNumber
+                                amountViewModel.getCurrentNumber()
                             )
                         ) {
                             popUpTo(AccountDetailsScreen.Details.route + "/{accountId}")

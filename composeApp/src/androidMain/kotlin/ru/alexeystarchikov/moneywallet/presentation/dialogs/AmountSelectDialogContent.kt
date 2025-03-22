@@ -45,8 +45,8 @@ fun AmountSelectDialogContent(
     onDismiss: () -> Unit,
     onAmountSelected: () -> Unit
 ) {
-    val history by viewModel.history().collectAsState()
-    val currentNumber by viewModel.currentNumberText().collectAsState()
+    val history by viewModel.history.collectAsState()
+    val currentNumber by viewModel.currentNumber.collectAsState()
 
     Surface {
         Column(Modifier.padding(16.dp)) {

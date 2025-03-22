@@ -163,7 +163,7 @@ fun NavGraphBuilder.budgetsNavigation(
             viewModel = amountViewModel,
             onDismiss = { navController.popBackStack() },
             onAmountSelected = {
-                budgetEditViewModel.setLimit(amountViewModel.currentNumber)
+                budgetEditViewModel.setLimit(amountViewModel.getCurrentNumber())
                 navController.popBackStack()
             }
         )
