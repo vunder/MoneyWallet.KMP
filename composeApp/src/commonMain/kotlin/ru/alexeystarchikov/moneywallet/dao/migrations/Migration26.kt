@@ -7,7 +7,6 @@ import androidx.sqlite.SQLiteConnection
  * Some values were not migrated within Migration25
  */
 object Migration26 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(25, 26) {
         override fun doMigrate(connection: SQLiteConnection) {
             connection.prepare("SELECT AccountID, AdditionalInfo FROM Account").use { cursor ->

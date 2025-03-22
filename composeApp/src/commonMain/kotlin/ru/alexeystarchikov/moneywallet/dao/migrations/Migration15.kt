@@ -9,7 +9,6 @@ import androidx.sqlite.execSQL
  * Category.ParentCategoryCategoryID: INTEGER instead of TEXT
  */
 object Migration15 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(14, 15) {
         override fun doMigrate(connection: SQLiteConnection) {
             connection.execSQL("DROP INDEX IF EXISTS `index_ScheduledTransaction_Date`")

@@ -9,7 +9,6 @@ import androidx.sqlite.execSQL
  * because in version 6 should be UserId and SyncId
  */
 object Migration10 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(9, 10) {
         override fun doMigrate(connection: SQLiteConnection) {
             if (connection.hasNotColumn("ScheduledTransaction", "UserId")) {

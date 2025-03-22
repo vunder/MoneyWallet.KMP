@@ -9,7 +9,6 @@ import kotlin.uuid.Uuid
  * Removing from schedule history items "NothingToExecute" that are the first in the history
  */
 object Migration18 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(17, 18) {
         override fun doMigrate(connection: SQLiteConnection) {
             val sql = """

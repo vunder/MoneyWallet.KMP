@@ -8,7 +8,6 @@ import androidx.sqlite.execSQL
  * Add indices over "legacy Id" columns
  */
 object Migration11 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(10, 11) {
         override fun doMigrate(connection: SQLiteConnection) {
             val masterInfo = connection.getSqlInfo()

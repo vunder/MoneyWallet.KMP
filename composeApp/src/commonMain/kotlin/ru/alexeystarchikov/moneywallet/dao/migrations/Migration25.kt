@@ -1,36 +1,31 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
 import androidx.sqlite.SQLiteConnection
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
+import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
-import kotlinx.datetime.toLocalDateTime
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 /**
  * Update Account.AdditionalInfo date values so they can parsed without errors
  * Some values were not migrated to a new format after switching from Date to LocalDateTime
  */
 object Migration25 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(24, 25) {
         override fun doMigrate(connection: SQLiteConnection) {
-            val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+//            val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
             val localDateTimeFormat = LocalDateTime.Format {
-                year()
+                year(Padding.ZERO)
                 char('-')
-                monthNumber()
+                monthNumber(Padding.ZERO)
                 char('-')
-                dayOfMonth()
+                dayOfMonth(Padding.ZERO)
                 char(' ')
-                hour()
+                hour(Padding.ZERO)
                 char(':')
-                minute()
+                minute(Padding.ZERO)
                 char(':')
-                second()
+                second(Padding.ZERO)
             }
             connection.prepare("SELECT AccountID, AdditionalInfo FROM Account").use { cursor ->
                 while (cursor.step()) {
@@ -52,11 +47,7 @@ object Migration25 {
                                     .replace('T', ' ')
                                     .replace("Z", "")
                                 try {
-                                    val date =
-                                        simpleDateFormat.parse(filteredValue) ?: return@map values
-                                    val localDateTime =
-                                        Instant.fromEpochMilliseconds(date.time)
-                                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                                    val localDateTime = localDateTimeFormat.parse(filteredValue)
                                     return@map listOf(
                                         values[0],
                                         localDateTime.format(localDateTimeFormat)

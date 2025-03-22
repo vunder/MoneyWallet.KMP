@@ -8,7 +8,6 @@ import androidx.sqlite.execSQL
  * mismatch
  */
 object Migration2 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(1, 2) {
         override fun doMigrate(connection: SQLiteConnection) {
             //Getting sequences

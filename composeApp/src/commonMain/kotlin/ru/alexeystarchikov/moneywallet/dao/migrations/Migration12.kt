@@ -3,8 +3,11 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.helpers.PreferenceMigration9
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.Option
@@ -15,7 +18,6 @@ import java.util.Date
  * Need to remove "primary id" column and replace it with "SyncId"
  */
 object Migration12 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(11, 12) {
         override fun doMigrate(connection: SQLiteConnection) {
             connection.execSQL("CREATE TABLE IF NOT EXISTS `IdReference` (`pk` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TableName` TEXT NOT NULL, `Id` INTEGER NOT NULL, `SyncId` TEXT NOT NULL)")
@@ -520,7 +522,7 @@ object Migration12 {
         keyName: String,
         tableName: String
     ) {
-        val time = Date().time
+//        val time = currentLocalDateTime().toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
         option.value = PreferenceMigration9.patchReportXmlList(
             getReferences = { tn, ids ->
                 val list = ids.joinToString(",")

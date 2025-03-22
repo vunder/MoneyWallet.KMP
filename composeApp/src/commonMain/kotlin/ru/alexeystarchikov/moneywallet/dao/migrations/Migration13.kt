@@ -10,7 +10,6 @@ import androidx.sqlite.execSQL
  * - drop indices index_ScheduledTransaction_Date, index_Transaction_Date from version 1
  */
 object Migration13 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(12, 13) {
         override fun doMigrate(connection: SQLiteConnection) {
             connection.execSQL("DROP INDEX IF EXISTS `index_ScheduledTransaction_Date`")

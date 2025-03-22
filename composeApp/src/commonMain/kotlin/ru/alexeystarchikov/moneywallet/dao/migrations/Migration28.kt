@@ -7,7 +7,6 @@ import androidx.sqlite.SQLiteConnection
  * Default null columns got explicit property "notNull": false
  */
 object Migration28 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(27, 28) {
         override fun doMigrate(connection: SQLiteConnection) {
         }

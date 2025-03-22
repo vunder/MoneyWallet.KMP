@@ -4,7 +4,6 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
 object Migration20 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(19, 20) {
         override fun doMigrate(connection: SQLiteConnection) {
             connection.execSQL("CREATE TABLE IF NOT EXISTS `BudgetTag` (`Id` TEXT NOT NULL, `ParentBudgetId` TEXT NOT NULL, `TagId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")

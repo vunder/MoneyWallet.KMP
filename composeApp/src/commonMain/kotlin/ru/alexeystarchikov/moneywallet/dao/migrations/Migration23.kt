@@ -7,7 +7,6 @@ import androidx.sqlite.execSQL
  * Update trigger on ScheduledTransaction delete: wrong column name on tags for schedules
  */
 object Migration23 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(22, 23) {
         override fun doMigrate(connection: SQLiteConnection) {
             // Triggers

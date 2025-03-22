@@ -4,7 +4,6 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
 object Indices {
-    @JvmStatic
     fun createIndices(connection: SQLiteConnection) {
         //CurrencyRate
         connection.execSQL("CREATE INDEX IF NOT EXISTS `CurrencyRateIndex` ON `CurrencyRate` (ParentCurrencyCurrencyID)")

@@ -8,7 +8,6 @@ import androidx.sqlite.execSQL
  * After database population it will get values in lower-case, but should be in upper-case
  */
 object Migration16 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(15, 16) {
         override fun doMigrate(connection: SQLiteConnection) {
             connection.execSQL("UPDATE Category SET ParentCategoryCategoryID=upper(ParentCategoryCategoryID) WHERE ParentCategoryCategoryID IS NOT NULL")

@@ -4,7 +4,6 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
 object Migration4 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(3, 4) {
         override fun doMigrate(connection: SQLiteConnection) {
             var hasAndroidVersion = false

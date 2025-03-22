@@ -4,7 +4,6 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
 object Migration8 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(7, 8) {
         override fun doMigrate(connection: SQLiteConnection) {
             connection.execSQL("UPDATE `Budget` SET BalanceLastUpdate=datetime(BalanceLastUpdate) WHERE BalanceLastUpdate IS NOT NULL")

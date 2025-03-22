@@ -4,7 +4,6 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
 object Migration5 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(4, 5) {
         override fun doMigrate(connection: SQLiteConnection) {
             listOf(

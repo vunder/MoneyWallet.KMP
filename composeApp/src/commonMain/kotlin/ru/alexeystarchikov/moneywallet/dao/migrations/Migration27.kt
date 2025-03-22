@@ -8,7 +8,6 @@ import androidx.sqlite.execSQL
  * They must be on TagScheduledTransaction table
  */
 object Migration27 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(26, 27) {
         override fun doMigrate(connection: SQLiteConnection) {
             connection.execSQL("DROP INDEX IF EXISTS `TagScheduledTransactionTagIndex`")

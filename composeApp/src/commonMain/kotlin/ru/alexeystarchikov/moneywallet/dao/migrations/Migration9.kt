@@ -9,7 +9,6 @@ import androidx.sqlite.execSQL
  * because in some cases fix was not applied
  */
 object Migration9 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(8, 9) {
         override fun doMigrate(connection: SQLiteConnection) {
             var hasError = false

@@ -8,7 +8,6 @@ import androidx.sqlite.execSQL
  * to support tags in scheduled transaction
  */
 object Migration22 {
-    @JvmStatic
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(21, 22) {
         override fun doMigrate(connection: SQLiteConnection) {
             connection.execSQL("CREATE TABLE IF NOT EXISTS `TagScheduledTransaction` (`Id` TEXT NOT NULL, `TagId` TEXT NOT NULL, `TransactionId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")

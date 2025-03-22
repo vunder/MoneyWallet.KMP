@@ -4,7 +4,6 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
 object Triggers {
-    @JvmStatic
     fun createTriggers(connection: SQLiteConnection) {
         connection.execSQL(
             "CREATE TRIGGER IF NOT EXISTS delete_transaction BEFORE DELETE ON `Transaction` FOR EACH ROW " +
