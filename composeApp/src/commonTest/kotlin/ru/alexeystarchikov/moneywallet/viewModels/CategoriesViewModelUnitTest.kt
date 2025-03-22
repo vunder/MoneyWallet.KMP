@@ -1,20 +1,26 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
+import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.spyk
+import io.mockk.verify
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.models.Category
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
 class CategoriesViewModelUnitTest {
     private lateinit var categoryDaoMock: CategoryDao
+    private lateinit var databaseMock: MoneyWalletDatabase
     private lateinit var modelFactoryMock: CategoryUiModelFactory
     private lateinit var sut: CategoriesViewModel
 
@@ -24,7 +30,9 @@ class CategoriesViewModelUnitTest {
         val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
             every { categoryDao } returns categoryDaoMock
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
+        databaseMock = spyk(MoneyWalletDatabase(dbMock)) {
+            coEvery { runInTransaction(any()) } coAnswers { firstArg<suspend () -> Unit>()() }
+        }
 
         modelFactoryMock = mockk()
 
@@ -85,5 +93,38 @@ class CategoriesViewModelUnitTest {
         sut.add("", "", false, parent).join()
 
         coVerify { categoryDaoMock.add(match { it.parentId == parentId }) }
+    }
+
+    @Test
+    fun `update should run code in transaction`() = runTest {
+        every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(null)
+
+        sut.update(Category()).join()
+
+        coVerify { databaseMock.runInTransaction(any()) }
+    }
+
+    @Test
+    fun `update should call update once when fullName did not change`() = runTest {
+        every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(fullName = "1:2:3"))
+
+        sut.update(Category(fullName = "1:2:3")).join()
+
+        coVerify(exactly = 1) { categoryDaoMock.update(any<Category>()) }
+    }
+
+    @Test
+    fun `update should call update multiple times when fullName did not change`() = runTest {
+        val id = Uuid.random()
+        every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(fullName = "1"))
+        coEvery { categoryDaoMock.getSubcategories(id) } returns listOf(
+            Category(fullName = "1"),
+            Category(fullName = "1"),
+            Category(fullName = "1")
+        )
+
+        sut.update(Category(id = id, fullName = "1:2:3")).join()
+
+        coVerify(exactly = 4) { categoryDaoMock.update(any<Category>()) }
     }
 }

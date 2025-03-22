@@ -160,8 +160,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { currencyDao } returns currencyDaoMock
             every { categoryDao } returns categoryDaoMock
         }
-        databaseMock = spyk(MoneyWalletDatabase(dbMock))
-        coEvery { databaseMock.runInTransaction(any()) } coAnswers { firstArg<suspend () -> Unit>()() }
+        databaseMock = spyk(MoneyWalletDatabase(dbMock)) {
+            coEvery { runInTransaction(any()) } coAnswers { firstArg<suspend () -> Unit>()() }
+        }
 
         splitDataModelFactoryMock = mockk<SplitDataModelFactory>()
     }
