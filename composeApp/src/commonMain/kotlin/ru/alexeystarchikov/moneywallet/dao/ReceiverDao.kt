@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.uuid.Uuid
@@ -44,7 +45,7 @@ abstract class ReceiverDao {
     abstract fun getAll(query: String): Flow<List<Receiver>>
 
     suspend fun getClosestReceivers(lat: Double, lon: Double): List<ReceiverWithLocation> {
-        val fudge = cos(Math.toRadians(lat)).pow(2.0)
+        val fudge = cos(lat * PI / 180).pow(2.0)
         val query = """SELECT Receiver.*, Latitude, Longitude FROM (
                SELECT ReceiverReceiverID, Latitude, Longitude, min(d) as min_d FROM (
                   SELECT

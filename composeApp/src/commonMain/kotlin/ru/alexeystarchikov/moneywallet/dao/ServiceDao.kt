@@ -37,9 +37,8 @@ abstract class ServiceDao {
     @Query("SELECT * FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId AND Date!='0001-01-01 00:00:00' ORDER BY Date DESC LIMIT 1")
     abstract suspend fun getRateWithLatestDate(currencyId: Uuid): List<CurrencyRate>
 
-    @Query("SELECT MIN(BudgetCategoryID) AS BudgetCategoryID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1")
     @RewriteQueriesToDropUnusedColumns
-    @SuppressWarnings(RoomWarnings.QUERY_MISMATCH)
+    @Query("SELECT MIN(BudgetCategoryID) AS BudgetCategoryID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1")
     abstract suspend fun getBudgetCategoryDuplicates(): List<BudgetCategory>
 
     @Query("DELETE FROM BudgetCategory WHERE BudgetCategoryID<>:budgetCategoryId AND CategoryCategoryID=:categoryId AND ParentBudgetBudgetID=:budgetId")

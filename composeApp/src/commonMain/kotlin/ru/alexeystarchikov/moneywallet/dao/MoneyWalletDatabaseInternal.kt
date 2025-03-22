@@ -1,11 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dao
 
+import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import ru.alexeystarchikov.moneywallet.dao.migrations.Indices
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration10
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration11
@@ -112,6 +115,7 @@ val ALL_MIGRATIONS = arrayOf(
     version = DB_VERSION
 )
 @TypeConverters(UUIDTypeConverter::class)
+@ConstructedBy(MoneyWalletInternalDatabaseConstructor::class)
 abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     abstract val currencyDao: CurrencyDao
     abstract val currencyRateDao: CurrencyRateDao
@@ -138,7 +142,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     companion object {
         const val CHANNEL_ID = "database_errors_channel"
 
-        @Synchronized
+        //        @Synchronized
         fun createInstance(builder: RoomDatabase.Builder<MoneyWalletDatabaseInternal>): MoneyWalletDatabaseInternal =
             builder
                 .addMigrations(*ALL_MIGRATIONS)
@@ -305,4 +309,10 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
 //            }
 //        }
     }
+}
+
+@Suppress("NO_ACTUAL_FOR_EXPECT")
+expect object MoneyWalletInternalDatabaseConstructor :
+    RoomDatabaseConstructor<MoneyWalletDatabaseInternal> {
+    override fun initialize(): MoneyWalletDatabaseInternal
 }
