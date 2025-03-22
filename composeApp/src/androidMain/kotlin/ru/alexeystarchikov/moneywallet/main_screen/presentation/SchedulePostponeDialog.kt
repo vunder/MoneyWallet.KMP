@@ -65,6 +65,7 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.getPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -256,16 +257,9 @@ fun MonthChangeHeader(
     onPrevMonth: () -> Unit,
     onNextMonth: () -> Unit
 ) {
-    val sdf = remember { SimpleDateFormat("LLLL", Locale.getDefault()) }
-    val mn = remember {
-        (1..12).map {
-            val date = LocalDate(YearMonth.now().year, it, 1).toDate()
-            return@map sdf.format(date)
-        }
-    }
     val format = remember {
         LocalDate.Format {
-            monthName(MonthNames(mn))
+            monthName(MonthNames(getPlatform().getMonthNames()))
             char(' ')
             year()
         }

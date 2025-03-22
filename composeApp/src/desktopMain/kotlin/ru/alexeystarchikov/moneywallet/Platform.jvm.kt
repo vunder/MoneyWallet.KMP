@@ -1,5 +1,11 @@
 package ru.alexeystarchikov.moneywallet
 
+import com.kizitonwose.calendar.core.YearMonth
+import kotlinx.datetime.LocalDate
+import ru.alexeystarchikov.moneywallet.helpers.toDate
+import java.text.SimpleDateFormat
+import java.util.Locale
+
 class JVMPlatform: Platform {
     override val name: String = "Java ${System.getProperty("java.version")}"
     override val deviceName: String = "?"
@@ -10,6 +16,15 @@ class JVMPlatform: Platform {
                         "java.vm.version"
                     )
                 } java.runtime.version=${System.getProperty("java.runtime.version")}"
+    override fun getMonthNames(): List<String> {
+        val sdf = SimpleDateFormat("LLLL", Locale.getDefault())
+        val mn =
+            (1..12).map {
+                val date = LocalDate(YearMonth.now().year, it, 1).toDate()
+                return@map sdf.format(date)
+            }
+        return mn
+    }
 }
 
 actual fun getPlatform(): Platform = JVMPlatform()
