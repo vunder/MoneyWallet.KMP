@@ -3,15 +3,12 @@ package ru.alexeystarchikov.moneywallet.helpers
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
+import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.models.BudgetType
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 
@@ -24,17 +21,16 @@ class BudgetTypeHelper {
         private set
     var dateEnd: LocalDateTime = currentLocalDateTime()
         private set
-    private var mLocale: Locale
+    private var mLocale: String
 
-    @JvmOverloads
     constructor(
         budgetType: BudgetType,
         start: Int?,
         end: Int?,
         date: LocalDateTime = currentLocalDateTime()
-    ) : this(budgetType, start, end, date, Locale.getDefault())
+    ) : this(budgetType, start, end, date, "")
 
-    internal constructor(budgetType: BudgetType, date: LocalDateTime, locale: Locale) {
+    internal constructor(budgetType: BudgetType, date: LocalDateTime, locale: String) {
         mBudgetType = budgetType
         mLocale = locale
         defaultRange(date)
@@ -46,7 +42,7 @@ class BudgetTypeHelper {
         start: Int?,
         end: Int?,
         date: LocalDateTime,
-        locale: Locale
+        locale: String
     ) {
         mBudgetType = budgetType
         if (start == null || end == null) {
@@ -67,10 +63,7 @@ class BudgetTypeHelper {
             }
 
             mBudgetType === BudgetType.Monthly -> {
-                val calendar = Calendar.getInstance(mLocale)
-                calendar.timeInMillis = date.toInstant(TimeZone.currentSystemDefault())
-                    .toEpochMilliseconds()
-                mEnd = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
+                mEnd = date.daysInMonth()
             }
 
             mBudgetType === BudgetType.Yearly -> {
@@ -82,36 +75,34 @@ class BudgetTypeHelper {
     private fun calculateDateRange(date: LocalDateTime) {
         dateStart = date
         dateEnd = dateStart
-        val calendar = Calendar.getInstance(mLocale).apply {
-            timeInMillis = date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
-        }
         if (mBudgetType === BudgetType.Weekly) {
             mStart = min(7, max(1, mStart!!))
             mEnd = min(7, max(1, mEnd!!))
             //Calculating first day of week: shifting back current day to a day of week, when shifting forward to a first day of week
-            val fdow = calendar.firstDayOfWeek
-            val dow = calendar[Calendar.DAY_OF_WEEK]
-            var someDate = date.date.plus(-dow + fdow, DateTimeUnit.DAY)
-            if (fdow != 1 && dow == 1) {
-                someDate = someDate.minus(1, DateTimeUnit.WEEK)
-            }
-            setDateEnd(someDate.plus(mEnd!!, DateTimeUnit.DAY).toDate())
+            val fdow =
+                if (mLocale.isBlank()) currentPlatform.firstDayOfWeek else currentPlatform.getFirstDayOfWeek(
+                    mLocale
+                )
+            val dow = date.dayOfWeek.isoDayNumber
+            val someDate = date.date.plus(-dow + fdow, DateTimeUnit.DAY)
+//            if (fdow != 7 && dow == 7) {
+//                someDate = someDate.minus(1, DateTimeUnit.WEEK)
+//            }
+            setDateEnd(someDate.plus(mEnd!!, DateTimeUnit.DAY))
             if (mEnd!! > mStart!!) {
-                setDateStart(someDate.plus(mStart!! - 1, DateTimeUnit.DAY).toDate())
+                setDateStart(someDate.plus(mStart!! - 1, DateTimeUnit.DAY))
             } else {
-                if (dow > mEnd!! + 1) {
-                    setDateStart(someDate.plus(mStart!! - 1, DateTimeUnit.DAY).toDate())
+                if (dow > mEnd!!) {
+                    setDateStart(someDate.plus(mStart!! - 1, DateTimeUnit.DAY))
                     setDateEnd(
                         dateEnd.date
                             .plus(1, DateTimeUnit.WEEK)
-                            .toDate()
                     )
                 } else {
                     setDateStart(
                         someDate
-                            .plus(-(dow - 1), DateTimeUnit.DAY)
+                            .plus(-dow, DateTimeUnit.DAY)
                             .plus(-(7 - mStart!!), DateTimeUnit.DAY)
-                            .toDate()
                     )
                 }
             }
@@ -120,14 +111,14 @@ class BudgetTypeHelper {
             if (mEnd!! > mStart!!) {
                 var day = min(max(1, min(daysInMonth, max(1, mEnd!!))), daysInMonth)
                 setDateEnd(
-                    LocalDate(date.year, date.monthNumber, day).plus(1, DateTimeUnit.DAY).toDate()
+                    LocalDate(date.year, date.monthNumber, day).plus(1, DateTimeUnit.DAY)
                 )
                 day = min(daysInMonth, max(1, mStart!!))
-                setDateStart(LocalDate(date.year, date.monthNumber, day).toDate())
+                setDateStart(LocalDate(date.year, date.monthNumber, day))
             } else {
                 if (date.dayOfMonth > mEnd!!) {
                     var day = min(max(1, min(daysInMonth, max(1, mStart!!))), daysInMonth)
-                    setDateStart(LocalDate(date.year, date.monthNumber, day).toDate())
+                    setDateStart(LocalDate(date.year, date.monthNumber, day))
                     val nextMonthAfterStartDate = dateEnd.date.plus(1, DateTimeUnit.MONTH)
                     daysInMonth =
                         nextMonthAfterStartDate.daysInMonth()// calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
@@ -137,11 +128,11 @@ class BudgetTypeHelper {
                             nextMonthAfterStartDate.year,
                             nextMonthAfterStartDate.monthNumber,
                             day
-                        ).toDate()
+                        )
                     )
                 } else {
                     var day = min(daysInMonth, max(1, mEnd!!))
-                    setDateEnd(LocalDate(date.year, date.monthNumber, day).toDate())
+                    setDateEnd(LocalDate(date.year, date.monthNumber, day))
                     val nextDayAfterEndDate = dateEnd.date.plus(1, DateTimeUnit.DAY)
                     daysInMonth = nextDayAfterEndDate.daysInMonth()
                     day = min(daysInMonth, max(1, mStart!!))
@@ -151,22 +142,22 @@ class BudgetTypeHelper {
                             previousMonth.year,
                             previousMonth.monthNumber,
                             day
-                        ).toDate()
+                        )
                     )
                 }
             }
         } else if (mBudgetType === BudgetType.Yearly) {
             mStart = min(12, max(1, mStart!!))
             mEnd = min(12, max(1, mEnd!!))
-            setDateEnd(LocalDate(date.year, mEnd!!, 1).plus(1, DateTimeUnit.MONTH).toDate())
+            setDateEnd(LocalDate(date.year, mEnd!!, 1).plus(1, DateTimeUnit.MONTH))
             if (mEnd!! > mStart!!) {
-                setDateStart(LocalDate(date.year, mStart!!, 1).toDate())
+                setDateStart(LocalDate(date.year, mStart!!, 1))
             } else {
                 if (date.monthNumber > mEnd!!) {
-                    setDateStart(LocalDate(date.year, mStart!!, 1).toDate())
-                    setDateEnd(dateEnd.date.plus(1, DateTimeUnit.YEAR).toDate())
+                    setDateStart(LocalDate(date.year, mStart!!, 1))
+                    setDateEnd(dateEnd.date.plus(1, DateTimeUnit.YEAR))
                 } else {
-                    setDateStart(LocalDate(date.year, mStart!!, 1).toDate())
+                    setDateStart(LocalDate(date.year, mStart!!, 1))
                 }
             }
         }
@@ -175,11 +166,11 @@ class BudgetTypeHelper {
     val budgetDateEnd: LocalDateTime
         get() = dateEnd.date.minus(1, DateTimeUnit.DAY).atTime(dateEnd.time)
 
-    private fun setDateStart(value: Date) {
-        dateStart = LocalDateTime.fromEpochMilliseconds(value.time)
+    private fun setDateStart(value: LocalDate) {
+        dateStart = value.atTime(0, 0)
     }
 
-    private fun setDateEnd(value: Date) {
-        dateEnd = LocalDateTime.fromEpochMilliseconds(value.time)
+    private fun setDateEnd(value: LocalDate) {
+        dateEnd = value.atTime(0, 0)
     }
 }

@@ -6,6 +6,7 @@ import com.kizitonwose.calendar.core.YearMonth
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 
 class AndroidPlatform : Platform {
@@ -21,6 +22,18 @@ class AndroidPlatform : Platform {
             }
         return mn
     }
+
+    override val firstDayOfWeek: Int =
+        when (val value = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek) {
+            1 -> 7
+            else -> value - 1
+        }
+
+    override fun getFirstDayOfWeek(locale: String): Int =
+        when (val value = Calendar.getInstance(Locale(locale, locale)).firstDayOfWeek) {
+            1 -> 7
+            else -> value - 1
+        }
 }
 
 actual fun getPlatform(): Platform = AndroidPlatform()

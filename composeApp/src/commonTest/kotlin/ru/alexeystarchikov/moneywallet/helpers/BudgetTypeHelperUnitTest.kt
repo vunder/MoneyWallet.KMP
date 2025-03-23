@@ -3,13 +3,12 @@ package ru.alexeystarchikov.moneywallet.helpers
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 import ru.alexeystarchikov.moneywallet.models.BudgetType
-import java.util.Locale
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class BudgetTypeHelperUnitTest {
-    private lateinit var mLocale: Locale
+    private lateinit var mLocale: String
     private val sdf = LocalDateTime.Format {
         dayOfMonth()
         char('/')
@@ -20,7 +19,7 @@ class BudgetTypeHelperUnitTest {
 
     @BeforeTest
     fun setup() {
-        mLocale = Locale("ru", "ru")
+        mLocale = "ru"
     }
 
     @Test
@@ -47,7 +46,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateWeeklyRangeForDate_13Oct2017_1_4() {
-        val helper = BudgetTypeHelper(BudgetType.Weekly, 1, 4, LocalDateTime(2017, 10, 13, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Weekly, 1, 4, LocalDateTime(2017, 10, 13, 0, 0), mLocale)
         assertEquals("09/10/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("13/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -55,7 +55,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateWeeklyRangeForDate_13Oct2017_4_1() {
-        val helper = BudgetTypeHelper(BudgetType.Weekly, 4, 1, LocalDateTime(2017, 10, 13, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Weekly, 4, 1, LocalDateTime(2017, 10, 13, 0, 0), mLocale)
         assertEquals("12/10/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("17/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -63,7 +64,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateWeeklyRangeForDate_13Oct2017_3_1() {
-        val helper = BudgetTypeHelper(BudgetType.Weekly, 3, 1, LocalDateTime(2017, 10, 13, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Weekly, 3, 1, LocalDateTime(2017, 10, 13, 0, 0), mLocale)
         assertEquals("11/10/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("17/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -71,7 +73,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateWeeklyRangeForDate_09Oct2017_3_1() {
-        val helper = BudgetTypeHelper(BudgetType.Weekly, 3, 1, LocalDateTime(2017, 10, 9, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Weekly, 3, 1, LocalDateTime(2017, 10, 9, 0, 0), mLocale)
         assertEquals("04/10/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("10/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -79,7 +82,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateWeeklyRangeForDate_09Oct2017_5_3() {
-        val helper = BudgetTypeHelper(BudgetType.Weekly, 5, 3, LocalDateTime(2017, 10, 9, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Weekly, 5, 3, LocalDateTime(2017, 10, 9, 0, 0), mLocale)
         assertEquals("06/10/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("12/10/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -87,7 +91,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateMonthlyRangeForDate_Oct2017() {
-        val helper = BudgetTypeHelper(BudgetType.Monthly, LocalDateTime(2017, 10, 13, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Monthly, LocalDateTime(2017, 10, 13, 0, 0), mLocale)
         assertEquals("01/10/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("01/11/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -103,7 +108,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateMonthlyRangeForDate_Apr2016_3_30() {
-        val helper = BudgetTypeHelper(BudgetType.Monthly, 3, 30, LocalDateTime(2016, 4, 20, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Monthly, 3, 30, LocalDateTime(2016, 4, 20, 0, 0), mLocale)
         assertEquals("03/04/2016", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("01/05/2016", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -111,7 +117,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateMonthlyRangeForDate_Apr2016_29_3() {
-        val helper = BudgetTypeHelper(BudgetType.Monthly, 29, 3, LocalDateTime(2016, 4, 20, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Monthly, 29, 3, LocalDateTime(2016, 4, 20, 0, 0), mLocale)
         assertEquals("29/04/2016", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("03/05/2016", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -119,7 +126,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateMonthlyRangeForDate_Apr2016_15_10() {
-        val helper = BudgetTypeHelper(BudgetType.Monthly, 15, 10, LocalDateTime(2016, 4, 20, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Monthly, 15, 10, LocalDateTime(2016, 4, 20, 0, 0), mLocale)
         assertEquals("15/04/2016", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("10/05/2016", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -127,7 +135,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateYearlyRangeForDate_14Oct2017_2_11() {
-        val helper = BudgetTypeHelper(BudgetType.Yearly, 2, 11, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Yearly, 2, 11, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
         assertEquals("01/02/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("01/12/2017", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -135,7 +144,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateYearlyRangeForDate_14Oct2017_1_12() {
-        val helper = BudgetTypeHelper(BudgetType.Yearly, 1, 12, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Yearly, 1, 12, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
         assertEquals("01/01/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("01/01/2018", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -143,7 +153,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateYearlyRangeForDate_14Oct2017_9_5() {
-        val helper = BudgetTypeHelper(BudgetType.Yearly, 9, 5, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Yearly, 9, 5, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
         assertEquals("01/09/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("01/06/2018", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -151,7 +162,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateYearlyRangeForDate_14Oct2017_10_5() {
-        val helper = BudgetTypeHelper(BudgetType.Yearly, 10, 5, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Yearly, 10, 5, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
         assertEquals("01/10/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("01/06/2018", sdf.format(helper.dateEnd), "Wrong end date")
     }
@@ -159,7 +171,8 @@ class BudgetTypeHelperUnitTest {
     @Test
     @Throws(Exception::class)
     fun dateYearlyRangeForDate_14Oct2017_11_5() {
-        val helper = BudgetTypeHelper(BudgetType.Yearly, 11, 5, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
+        val helper =
+            BudgetTypeHelper(BudgetType.Yearly, 11, 5, LocalDateTime(2017, 10, 14, 0, 0), mLocale)
         assertEquals("01/11/2017", sdf.format(helper.dateStart), "Wrong start date")
         assertEquals("01/06/2018", sdf.format(helper.dateEnd), "Wrong end date")
     }

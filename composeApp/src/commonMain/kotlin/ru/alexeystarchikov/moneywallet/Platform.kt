@@ -6,6 +6,21 @@ interface Platform {
     val platform: String
 
     fun getMonthNames(): List<String>
+
+    /**
+     * Week day in ISO (1..7)
+     */
+    val firstDayOfWeek: Int
+    fun getFirstDayOfWeek(locale: String): Int
 }
 
 expect fun getPlatform(): Platform
+
+private var platform: Platform? = null
+
+val currentPlatform: Platform
+    get() {
+        if (platform == null)
+            platform = getPlatform()
+        return platform!!
+    }

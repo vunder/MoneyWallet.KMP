@@ -1,15 +1,24 @@
 package ru.alexeystarchikov.moneywallet
 
+import platform.Foundation.NSCalendar
 import platform.Foundation.NSDateFormatter
+import platform.Foundation.NSLocale
 import platform.UIKit.UIDevice
 
-class IOSPlatform: Platform {
+class IOSPlatform : Platform {
     override val name: String =
         UIDevice.currentDevice.systemName + " " + UIDevice.currentDevice.systemVersion
     override val deviceName: String = UIDevice.currentDevice.model
     override val platform: String = "ios"
     override fun getMonthNames(): List<String> {
         return NSDateFormatter().monthSymbols.map { it.toString() }
+    }
+
+    override val firstDayOfWeek: Int = NSCalendar.currentCalendar.firstWeekday.toInt()
+    override fun getFirstDayOfWeek(locale: String): Int {
+        val calendar = NSCalendar()
+        calendar.locale = NSLocale(locale)
+        return calendar.firstWeekday.toInt()
     }
 }
 

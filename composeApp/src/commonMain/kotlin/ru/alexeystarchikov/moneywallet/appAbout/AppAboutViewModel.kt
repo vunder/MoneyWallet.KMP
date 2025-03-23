@@ -9,6 +9,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_app_web_site_fb
 import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.getPlatform
 
@@ -17,9 +18,9 @@ class AppAboutViewModel(private val appServices: AppServices) : ViewModel() {
         val subject = String.format("#MoneyWallet %s support request", BuildKonfig.VERSION_NAME)
         val body = buildString(500) {
             append("App ").appendLine(BuildKonfig.VERSION_NAME)
-            appendLine(getPlatform().name)
-            appendLine(getPlatform().deviceName)
-            appendLine("Platform ${getPlatform().platform} ")
+            appendLine(currentPlatform.name)
+            appendLine(currentPlatform.deviceName)
+            appendLine("Platform ${currentPlatform.platform} ")
             append("Flavor=").appendLine(BuildKonfig.FLAVOR)
             append("DB_VERSION=").appendLine(DB_VERSION)
 //                database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC")

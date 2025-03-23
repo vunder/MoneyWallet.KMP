@@ -4,9 +4,10 @@ import com.kizitonwose.calendar.core.YearMonth
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 
-class JVMPlatform: Platform {
+class JVMPlatform : Platform {
     override val name: String = "Java ${System.getProperty("java.version")}"
     override val deviceName: String = "?"
     override val platform: String =
@@ -16,6 +17,7 @@ class JVMPlatform: Platform {
                         "java.vm.version"
                     )
                 } java.runtime.version=${System.getProperty("java.runtime.version")}"
+
     override fun getMonthNames(): List<String> {
         val sdf = SimpleDateFormat("LLLL", Locale.getDefault())
         val mn =
@@ -25,6 +27,18 @@ class JVMPlatform: Platform {
             }
         return mn
     }
+
+    override val firstDayOfWeek: Int =
+        when (val value = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek) {
+            1 -> 7
+            else -> value - 1
+        }
+
+    override fun getFirstDayOfWeek(locale: String): Int =
+        when (val value = Calendar.getInstance(Locale(locale, locale)).firstDayOfWeek) {
+            1 -> 7
+            else -> value - 1
+        }
 }
 
 actual fun getPlatform(): Platform = JVMPlatform()
