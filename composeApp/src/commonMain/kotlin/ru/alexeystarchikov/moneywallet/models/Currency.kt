@@ -59,7 +59,6 @@ data class Currency(
         isMain = main
     )
 
-    @JvmOverloads
     fun amountToText(amount: BigDecimal?, addSuffix: Boolean = true): String {
         val amountValue = amount ?: BigDecimal.ZERO
         val numberFormat = NumberFormat.getInstance()

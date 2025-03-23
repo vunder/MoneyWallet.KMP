@@ -69,6 +69,7 @@ data class Account(
     override fun equals(other: Any?): Boolean {
         if (super.equals(other)) return true
         val otherAccount = other as Account?
+
         return id == otherAccount?.id
                 && name == otherAccount.name
                 && description == otherAccount.description

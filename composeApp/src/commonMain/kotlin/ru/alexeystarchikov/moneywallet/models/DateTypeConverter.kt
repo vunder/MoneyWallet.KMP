@@ -26,7 +26,6 @@ object DateTypeConverter {
         }
     }
 
-    @JvmStatic
     @TypeConverter
     fun toDate(value: String?): LocalDateTime {
         return try {
@@ -55,7 +54,6 @@ object DateTypeConverter {
         }
     }
 
-    @JvmStatic
     @TypeConverter
     fun toString(value: LocalDateTime?): String {
         return value?.format(FMT) ?: ""

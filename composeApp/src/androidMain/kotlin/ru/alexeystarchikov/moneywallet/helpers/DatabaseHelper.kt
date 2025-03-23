@@ -7,6 +7,8 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import kotlinx.io.asSink
+import kotlinx.io.asSource
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -33,7 +35,6 @@ object DatabaseHelper {
         fun hasNoError() = this == NoError
     }
 
-    @JvmStatic
     suspend fun checkDatabase(context: Context, databaseName: String): Error {
         val inputFile = context.getDatabasePath(databaseName)
         inputFile.inputStream().use { stream ->
@@ -216,8 +217,8 @@ object DatabaseHelper {
                 FileInputStream(databaseCopyFile)//applicationContext.getDatabasePath("moneywallet.sqlite"))
             outputFile.outputStream().use { outputStream ->
                 Encryption.encrypt(
-                    inputStream,
-                    outputStream
+                    inputStream.asSource(),
+                    outputStream.asSink()
                 )
                 Log.d("db helper", "prepare: encrypt finish")
             }

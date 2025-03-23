@@ -847,7 +847,7 @@ ${item.name}"""
         }
 
         eventsReceiver.subscribe<ReceiptInfo.Success> {
-            GlobalBus.dropEvent(it.javaClass)
+            GlobalBus.dropEvent(it::class)
             Log.d("", "Receipt info within TransactionEditViewModel1 $it")
             handleReceiptInfo(it)
         }

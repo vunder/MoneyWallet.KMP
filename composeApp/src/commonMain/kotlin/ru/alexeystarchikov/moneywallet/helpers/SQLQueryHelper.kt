@@ -4,18 +4,15 @@ import java.util.TimeZone
 import kotlin.uuid.Uuid
 
 object SQLQueryHelper {
-    @JvmStatic
     val currencyRateStatement: String
         get() = getCurrencyRateStatementForCurrencyInternal("Account.CurrencyCurrencyID", "'now'", "Rate")
 
-    @JvmStatic
     fun getCurrencyRateStatementForCurrency(
             currencyId: String = "?",
             date: String = "'now'"): String {
         return getCurrencyRateStatementForCurrencyInternal(currencyId, date, "Rate")
     }
 
-    @JvmStatic
     fun getCurrencyRateStatementForCurrency(
             currencyId: String = "?"): String {
         return try {

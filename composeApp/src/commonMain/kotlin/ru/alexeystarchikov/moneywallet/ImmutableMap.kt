@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
 import androidx.compose.runtime.Immutable
+import kotlin.jvm.JvmInline
 
 @JvmInline
 @Immutable

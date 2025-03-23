@@ -36,7 +36,6 @@ import org.koin.core.extension.coroutinesEngine
 import org.koin.core.runOnKoinStarted
 import org.koin.core.waitAllStartJobs
 import org.koin.mp.KoinPlatform
-import ru.alexeystarchikov.moneywallet.accounts.di.accountsModule
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -139,7 +138,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 cloudBackupModule,
                 calendarModule,
                 viewModelScopedModule,
-                accountsModule,
                 appRateModule,
                 shortcutsPreferencesModule,
                 syncDiModule,

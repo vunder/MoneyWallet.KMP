@@ -3,6 +3,7 @@ package me.kosert.flowbus
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import ru.alexeystarchikov.moneywallet.Log
+import kotlin.reflect.KClass
 
 /**
  * This class holds all state flows and handles event posting.
@@ -10,13 +11,13 @@ import ru.alexeystarchikov.moneywallet.Log
  */
 open class FlowBus {
 
-    private val flows = mutableMapOf<Class<*>, MutableSharedFlow<*>>()
+    private val flows = mutableMapOf<KClass<*>, MutableSharedFlow<*>>()
 
     /**
      * Gets a MutableSharedFlow for events of the given type. Creates new if one doesn't exist.
      * @return MutableSharedFlow for events that are instances of clazz
      */
-    internal fun <T : Any> forEvent(clazz: Class<T>, replay: Int = 10): MutableSharedFlow<T?> {
+    internal fun <T : Any> forEvent(clazz: KClass<T>, replay: Int = 10): MutableSharedFlow<T?> {
         return flows.getOrPut(clazz) { MutableSharedFlow<T?>(replay = replay) } as MutableSharedFlow<T?>
     }
 
@@ -30,7 +31,7 @@ open class FlowBus {
      * You are entirely responsible to cancel this flow. To cancel this flow, the scope in which the coroutine is running needs to be cancelled.
      * @see [SharedFlow]
      */
-    fun <T : Any> getFlow(clazz: Class<T>): Flow<T> {
+    fun <T : Any> getFlow(clazz: KClass<T>): Flow<T> {
         return forEvent(clazz).asSharedFlow().filterNotNull()
     }
 
@@ -38,9 +39,8 @@ open class FlowBus {
      * Posts new event to SharedFlow of the [event] type.
      * @param retain If the [event] should be retained in the flow for future subscribers. This is true by default.
      */
-    @JvmOverloads
     fun <T : Any> post(event: T, retain: Boolean = true) {
-        val flow = forEvent(event.javaClass)
+        val flow = forEvent(event::class as KClass<T>)
         flow.tryEmit(event).also {
             if (!it) {
                 Log.d("", "Cannot push item, pushing it in coroutine")
@@ -54,7 +54,7 @@ open class FlowBus {
             // without starting a coroutine here, the event is dropped immediately
             // and not delivered to subscribers
             CoroutineScope(Job() + Dispatchers.Unconfined).launch {
-                dropEvent(event.javaClass)
+                dropEvent(event::class)
             }
         }
     }
@@ -70,9 +70,16 @@ open class FlowBus {
     /**
      *  Removes retained event of type [clazz]
      */
-    fun <T> dropEvent(clazz: Class<T>) {
+//    fun <T> dropEvent(clazz: KClass<T>) {
+//        if (!flows.contains(clazz)) return
+//        val channel = flows[clazz] as MutableSharedFlow<T?>
+////        channel.tryEmit(null)
+//        channel.resetReplayCache()
+//    }
+
+    fun dropEvent(clazz: KClass<*>) {
         if (!flows.contains(clazz)) return
-        val channel = flows[clazz] as MutableSharedFlow<T?>
+        val channel = flows[clazz] as MutableSharedFlow<*>
 //        channel.tryEmit(null)
         channel.resetReplayCache()
     }

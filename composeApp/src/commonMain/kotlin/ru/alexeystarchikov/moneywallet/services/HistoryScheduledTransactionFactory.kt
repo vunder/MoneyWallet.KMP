@@ -11,7 +11,6 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import kotlin.uuid.Uuid
 
 object HistoryScheduledTransactionFactory {
-    @JvmStatic
     fun fromScheduledTransaction(
         scheduledTransaction: ScheduledTransaction?,
         editMode: ScheduleEditHistory?,
@@ -52,7 +51,6 @@ object HistoryScheduledTransactionFactory {
         }
     }
 
-    @JvmStatic
     fun fromScheduledSplit(scheduledSplit: ScheduledSplit): HistoryScheduledSplit {
         return HistoryScheduledSplit().apply {
             amount = scheduledSplit.amount

@@ -6,7 +6,6 @@ import ru.alexeystarchikov.moneywallet.models.Theme
 
 object AppThemeHelper {
     @Composable
-    @JvmStatic
     fun isDarkTheme(theme: Theme): Boolean {
         return when (theme) {
             Theme.Light -> false

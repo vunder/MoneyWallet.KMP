@@ -10,7 +10,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
 
 object ModelFactory {
-    @JvmStatic
     suspend fun toNotification(
         db: MoneyWalletDatabase?,
         transaction: Transaction?

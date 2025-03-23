@@ -3,7 +3,7 @@ package me.kosert.flowbus
 /**
  * @see FlowBus.dropEvent
  */
-inline fun <reified T : Any> FlowBus.dropEvent() = dropEvent(T::class.java)
+inline fun <reified T : Any> FlowBus.dropEvent() = dropEvent(T::class)
 
 /**
  * @see FlowBus.getLastEvent
@@ -13,7 +13,7 @@ inline fun <reified T : Any> FlowBus.dropEvent() = dropEvent(T::class.java)
 /**
  * @see FlowBus.getFlow
  */
-inline fun <reified T : Any> FlowBus.getFlow() = getFlow(T::class.java)
+inline fun <reified T : Any> FlowBus.getFlow() = getFlow(T::class)
 
 /**
  * Simplified [EventsReceiver.subscribeTo] for Kotlin.
@@ -24,7 +24,7 @@ inline fun <reified T : Any> FlowBus.getFlow() = getFlow(T::class.java)
  * @return This instance of [EventsReceiver] for chaining
  */
 inline fun <reified T : Any> EventsReceiver.subscribe(skipRetained: Boolean = false, noinline callback: suspend (event: T) -> Unit): EventsReceiver {
-    return subscribeTo(T::class.java, skipRetained, callback)
+    return subscribeTo(T::class, skipRetained, callback)
 }
 
 /**
@@ -36,5 +36,5 @@ inline fun <reified T : Any> EventsReceiver.subscribe(skipRetained: Boolean = fa
  * @see [subscribe]
  */
 inline fun <reified T : Any> EventsReceiver.subscribe(callback: EventCallback<T>, skipRetained: Boolean = false): EventsReceiver {
-    return subscribeTo(T::class.java, callback, skipRetained)
+    return subscribeTo(T::class, callback, skipRetained)
 }

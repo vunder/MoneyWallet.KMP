@@ -16,11 +16,9 @@ actual object CrashesHelper {
         logError(exception, source, (props ?: emptyMap()).toMutableMap())
     }
 
-    @JvmStatic
     actual suspend fun logError(response: HttpResponse, source: String) =
         logError(response, source, null as Map<String, String>?)
 
-    @JvmStatic
     actual suspend fun logError(
         response: HttpResponse,
         source: String,
@@ -53,7 +51,6 @@ actual object CrashesHelper {
 //        )
     }
 
-    @JvmStatic
     actual fun logError(throwable: Throwable, source: String) {
         val properties = hashMapOf("Source" to source)
         logError(throwable, properties)
@@ -69,7 +66,6 @@ actual object CrashesHelper {
 //    fun logError(throwable: Throwable, properties: MutableMap<String, String>) =
 //        logError(throwable, properties, null)
 
-    @JvmStatic
     actual fun logError(
         throwable: Throwable,
         properties: MutableMap<String, String>

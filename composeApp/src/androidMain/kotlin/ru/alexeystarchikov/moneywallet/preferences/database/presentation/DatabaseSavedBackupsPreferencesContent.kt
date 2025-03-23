@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.io.asSink
+import kotlinx.io.asSource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.R
@@ -78,8 +80,8 @@ fun DatabaseSavedBackupsPreferencesContent() {
                         FileInputStream(savedFile).use { inputStream ->
                             outputFile.outputStream().use { outputStream ->
                                 Encryption.encrypt(
-                                    inputStream,
-                                    outputStream
+                                    inputStream.asSource(),
+                                    outputStream.asSink()
                                 )
                                 Log.d("db prefs", "save backup: encrypt finish")
                             }

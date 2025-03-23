@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import java.util.*
-
 class AutoFillingFieldsHelper(value: String?) {
     private var allFields = false
     private var account = false

@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.helpers
 import androidx.sqlite.SQLiteStatement
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
-import kotlin.uuid.toKotlinUuid
 
 fun emptyGuid(): Uuid = Uuid.NIL
 
@@ -17,7 +16,7 @@ inline fun Uuid.ifEmpty(defaultValue: () -> Uuid?) =
 inline fun Uuid?.ifNullOrEmpty(defaultValue: () -> Uuid?) =
     if (this == null || isEmpty()) defaultValue() else this
 
-fun Uuid.Companion.new() = UUIDv7.randomUUID().toKotlinUuid()
+fun Uuid.Companion.new() = UUIDv7.randomUUID()
 
 fun Uuid.asString() = UUIDTypeConverter.fromUUID(this)!!
 

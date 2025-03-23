@@ -1,18 +1,26 @@
 package me.kosert.flowbus
 
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.reflect.KClass
 
 /**
  * Class for receiving events posted to [FlowBus]
  *
  *@param bus [FlowBus] instance to subscribe to. If not set, [GlobalBus] will be used
  */
-open class EventsReceiver @JvmOverloads constructor(
+open class EventsReceiver constructor(
     private val bus: FlowBus = GlobalBus
 ) {
 
-    private val jobs = mutableMapOf<Class<*>, Job>()
+    private val jobs = mutableMapOf<KClass<*>, Job>()
 
     private var returnDispatcher: CoroutineDispatcher = DispatcherProvider.get()
 
@@ -36,9 +44,8 @@ open class EventsReceiver @JvmOverloads constructor(
      * @param callback The callback function
      * @return This instance of [EventsReceiver] for chaining
      */
-    @JvmOverloads
     fun <T : Any> subscribeTo(
-        clazz: Class<T>,
+        clazz: KClass<T>,
         skipRetained: Boolean = false,
         callback: suspend (event: T) -> Unit
     ): EventsReceiver {
@@ -70,9 +77,8 @@ open class EventsReceiver @JvmOverloads constructor(
      * @return This instance of [EventsReceiver] for chaining
      * @see [subscribeTo]
      */
-    @JvmOverloads
     fun <T : Any> subscribeTo(
-        clazz: Class<T>,
+        clazz: KClass<T>,
         callback: EventCallback<T>,
         skipRetained: Boolean = false
     ): EventsReceiver = subscribeTo(clazz, skipRetained) { callback.onEvent(it) }
@@ -80,7 +86,7 @@ open class EventsReceiver @JvmOverloads constructor(
     /**
      * Unsubscribe from events type of [clazz]
      */
-    fun <T : Any> unsubscribe(clazz: Class<T>) {
+    fun <T : Any> unsubscribe(clazz: KClass<T>) {
         jobs.remove(clazz)?.cancel()
     }
 

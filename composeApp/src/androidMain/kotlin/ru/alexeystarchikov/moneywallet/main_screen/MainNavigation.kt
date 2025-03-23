@@ -162,7 +162,7 @@ fun MainNavigation(
                         if (it.destination.route == "main") {
                             Log.d("main-navigation", "subscribe")
                             e.subscribe<ReceiptInfo.Success> { r ->
-                                GlobalBus.dropEvent(r.javaClass)
+                                GlobalBus.dropEvent(r::class)
 //                            delay(300)
                                 lifeCycleOwner.lifecycle.withCreated {
                                     navController.navigate(

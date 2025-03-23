@@ -11,7 +11,6 @@ import androidx.core.os.LocaleListCompat
 import java.util.Locale
 
 object AppLanguageHelper {
-    @JvmStatic
     fun changeLanguage(
         context: Context,
         lang: String,

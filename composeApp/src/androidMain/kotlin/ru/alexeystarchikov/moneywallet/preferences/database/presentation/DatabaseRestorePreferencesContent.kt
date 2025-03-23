@@ -18,6 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import kotlinx.io.asSink
+import kotlinx.io.asSource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.Encryption
 import ru.alexeystarchikov.moneywallet.R
@@ -114,7 +116,7 @@ fun DatabaseRestorePreferencesContent() {
 private fun decode(header: ByteArray, inputStream: InputStream, outputStream: OutputStream) {
     if (String(header) != "SQLite format 3") {
         //No SQLite header - decrypting
-        Encryption.decrypt(inputStream, outputStream)
+        Encryption.decrypt(inputStream.asSource(), outputStream.asSink())
     } else {
         //SQLite header - coping file "as is"
         outputStream.write(header, 0, header.size)

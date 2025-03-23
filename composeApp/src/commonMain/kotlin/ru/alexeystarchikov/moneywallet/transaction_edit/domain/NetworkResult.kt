@@ -41,7 +41,7 @@ sealed class NetworkResult<out T> {
         sb.append("IsSuccess=${this is Success};")
         if (this is Success) {
             if (data != null)
-                sb.append("Result type is ${data.javaClass.name};")
+                sb.append("Result type is ${data::class.simpleName};")
             else
                 sb.append("Data is NULL;")
         } else {
@@ -49,7 +49,7 @@ sealed class NetworkResult<out T> {
             var exception = (this as? Error)?.error
             while (exception != null) {
                 sb.append("level=$level ")
-                sb.append("type=${exception.javaClass.name} ")
+                sb.append("type=${exception::class.simpleName} ")
                 sb.append("message=${exception.message};")
                 exception = exception.cause
                 ++level

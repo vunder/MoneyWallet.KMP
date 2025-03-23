@@ -16,16 +16,15 @@ package ru.alexeystarchikov.moneywallet.helpers
  *   0. You just DO WHAT THE FUCK YOU WANT TO.
  */
 
-import java.security.SecureRandom
-import java.util.UUID
+import kotlinx.datetime.Clock
+import kotlin.uuid.Uuid
 
 object UUIDv7 {
-    private val numberGenerator = SecureRandom()
-
     /**
      * @return A UUID object representing a ru.alexeystarchikov.moneywallet.helpers.UUIDv7 value.
      */
-    fun randomUUID(): UUID {
+    fun randomUUID(): Uuid {
+        Uuid.random()
         val value = randomBytes()
 
         val src = value
@@ -69,7 +68,7 @@ object UUIDv7 {
 //        val low = value.toLong(8)
         val high = dst.toLong(0)
         val low = dst.toLong(8)
-        return UUID(high, low)
+        return Uuid.fromLongs(high, low)
     }
 
     /**
@@ -80,9 +79,9 @@ object UUIDv7 {
      * @return A ByteArray of 16 bytes representing the ru.alexeystarchikov.moneywallet.helpers.UUIDv7.
      */
     private fun randomBytes(): ByteArray {
-        val value = ByteArray(16).also { numberGenerator.nextBytes(it) }
+        val value = Uuid.random().toByteArray()
 
-        val timestamp = System.currentTimeMillis()
+        val timestamp = Clock.System.now().toEpochMilliseconds()
         value[0] = ((timestamp shr 40) and 0xFF).toByte()
         value[1] = ((timestamp shr 32) and 0xFF).toByte()
         value[2] = ((timestamp shr 24) and 0xFF).toByte()

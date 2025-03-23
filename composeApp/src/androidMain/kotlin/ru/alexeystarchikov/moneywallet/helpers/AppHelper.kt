@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 
 object AppHelper {
-    @JvmStatic
     fun triggerRebirth(context: Context, cls: Class<*>?) {
         val intent = Intent(context, cls).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP

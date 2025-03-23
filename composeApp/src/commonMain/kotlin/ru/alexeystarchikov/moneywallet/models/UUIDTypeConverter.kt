@@ -5,11 +5,9 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import kotlin.uuid.Uuid
 
 object UUIDTypeConverter {
-    @JvmStatic
     @TypeConverter
     fun fromUUID(value: Uuid?): String? = value?.toString()?.uppercase()
 
-    @JvmStatic
     @TypeConverter
     fun toUUID(value: String?): Uuid? = if (value.isNullOrBlank()) null else {
         try {

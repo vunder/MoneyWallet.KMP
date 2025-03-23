@@ -8,7 +8,6 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 
 object TransactionFactory {
-    @JvmStatic
     suspend fun fromScheduledTransaction(
         scheduledTransaction: ScheduledTransaction,
         db: MoneyWalletDatabase?,
