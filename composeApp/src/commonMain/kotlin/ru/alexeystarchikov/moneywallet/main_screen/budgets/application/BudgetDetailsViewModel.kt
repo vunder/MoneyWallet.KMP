@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toDate
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
@@ -64,10 +65,11 @@ class BudgetDetailsViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
-    private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid())
+    private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid().asString())
     private val _dateFlow = savedStateHandle.getStateFlow("date", currentLocalDateTime().toString())
         .map { LocalDateTime.parse(it) }
     private val _triggerFlow = _budgetIdFlow
+        .map { it.toUUID() }
         .filter { it.isNotEmpty() }
 
     private val _budgetFlow = _triggerFlow
@@ -83,7 +85,7 @@ class BudgetDetailsViewModel(
         }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
 
-    val budgetId get() = _budgetIdFlow.value
+    val budgetId get() = _budgetIdFlow.value.toUUID()
 
     val budgetInfo = combine(
         _budgetFlow,

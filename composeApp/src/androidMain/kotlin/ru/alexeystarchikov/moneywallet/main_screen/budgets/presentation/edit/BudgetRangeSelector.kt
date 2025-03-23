@@ -16,11 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.text.DateFormatSymbols
-import java.util.Calendar
-import java.util.Locale
 
 @Composable
 fun BudgetRangeSelector(
@@ -39,24 +37,12 @@ fun BudgetRangeSelector(
             BudgetType.Yearly -> 1..12
         }
     }
-    val dfs = remember { DateFormatSymbols.getInstance(Locale.getDefault()) }
 
     val labels = remember(type) {
         when (type) {
-            BudgetType.Weekly -> {
-                val dow = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek
-                (0..6)
-                    .map {
-                        val day = if ((dow + it) > Calendar.SATURDAY)
-                            Calendar.SUNDAY
-                        else
-                            dow + it
-                        dfs.weekdays[day]
-                    }
-            }
-
+            BudgetType.Weekly -> currentPlatform.getWeekNames()
             BudgetType.Monthly -> (1..31).map { it.toString() }
-            BudgetType.Yearly -> dfs.months.toList()
+            BudgetType.Yearly -> currentPlatform.getMonthNames()
         }
     }
 

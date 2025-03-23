@@ -176,7 +176,8 @@ fun NavGraphBuilder.budgetsNavigation(
         val end by budgetEditViewModel.dateEnd.collectAsState()
 
         BudgetRangeSelector(
-            type = type, start = start,
+            type = type,
+            start = start,
             end = end,
             onDismiss = { navController.popBackStack() },
             onConfirm = { s, e ->
