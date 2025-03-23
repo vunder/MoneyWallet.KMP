@@ -7,6 +7,6 @@ import ru.alexeystarchikov.moneywallet.accounts.di.accountsModule
 fun initKoin(config: KoinAppDeclaration? = null) {
     startKoin {
         config?.invoke(this)
-        modules(sharedModule, accountsModule, platformModule)
+        modules(sharedModule, accountsModule, transactionProcessingModule, platformModule)
     }
 }

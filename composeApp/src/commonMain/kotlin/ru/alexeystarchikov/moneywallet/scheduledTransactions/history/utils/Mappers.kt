@@ -10,7 +10,7 @@ import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.Hist
 import java.math.BigDecimal
 import java.text.DateFormat
 
-fun ScheduleHistoryDetails.toUiModel(
+suspend fun ScheduleHistoryDetails.toUiModel(
     dateFormat: DateFormat,
     dateTimeFormat: DateFormat,
     memoProcessor: MemoProcessor

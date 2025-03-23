@@ -57,7 +57,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
@@ -211,10 +210,6 @@ val synchronizationModule = module {
             get()
         )
     }
-}
-
-val transactionProcessingModule = module {
-    singleOf(::MemoProcessorImpl).bind<MemoProcessor>()
 }
 
 val databaseModule = module {

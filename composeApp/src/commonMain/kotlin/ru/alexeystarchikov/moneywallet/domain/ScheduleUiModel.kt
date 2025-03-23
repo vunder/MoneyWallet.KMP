@@ -35,7 +35,7 @@ data class ScheduleUiModel(
     companion object {
         val EMPTY = ScheduleUiModel()
 
-        fun from(
+        suspend fun from(
             details: ScheduleDetails,
             currencyMultiplier: Double,
             yearProvider: (LocalDateTime) -> Int?,
@@ -97,7 +97,7 @@ data class ScheduleUiModel(
             )
         }
 
-        fun from(
+        suspend fun from(
             details: ScheduleDetails,
             yearProvider: (LocalDateTime) -> Int?,
             dateProvider: (LocalDateTime) -> String,

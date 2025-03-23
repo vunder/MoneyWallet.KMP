@@ -13,11 +13,13 @@ import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorI
 import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -67,4 +69,8 @@ val sharedModule = module {
     singleOf(::DashboardTotalsStorageImpl).bind<DashboardTotalsStorage>()
 //    singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
 //    singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
+}
+
+val transactionProcessingModule = module {
+    singleOf(::MemoProcessorImpl).bind<MemoProcessor>()
 }

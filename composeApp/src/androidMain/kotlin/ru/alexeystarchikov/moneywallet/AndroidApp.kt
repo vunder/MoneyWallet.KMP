@@ -133,7 +133,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 androidInternalInfrastructureModule,
                 mobileServicesModule,
                 synchronizationModule,
-                transactionProcessingModule,
                 databaseModule,
                 cloudBackupModule,
                 calendarModule,

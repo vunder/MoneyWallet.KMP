@@ -33,7 +33,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.execute
@@ -63,10 +63,8 @@ class ScheduledTransactionsWorker(
     wdb: WorkDatabase,
     private val database: MoneyWalletDatabase,
     private val calculateInterestUseCase: CalculateInterestUseCase,
+    private val memoProcessor: MemoProcessor
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
-
-    private val memoProcessor = MemoProcessorImpl(applicationContext)
-
     enum class State {
         Execute,
         Today,
@@ -89,7 +87,7 @@ class ScheduledTransactionsWorker(
         createNotificationChannel()
         processAutoExecution(database)
         processAccountInterestExecution(database)
-        val lastRun = wdb.workDao.getLastRun(this.javaClass.name)
+        val lastRun = wdb.workDao.getLastRun(this::class.simpleName ?: "")
         val notificationShowed =
             processScheduleNotifications(
                 database,
