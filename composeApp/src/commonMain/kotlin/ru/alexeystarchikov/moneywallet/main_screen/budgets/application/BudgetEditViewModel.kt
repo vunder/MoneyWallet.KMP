@@ -5,10 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -17,7 +19,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -26,6 +28,8 @@ import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetEditError
 import ru.alexeystarchikov.moneywallet.models.Budget
@@ -40,9 +44,6 @@ import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
-import java.text.DateFormatSymbols
-import java.util.Calendar
-import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.uuid.Uuid
@@ -51,7 +52,8 @@ import kotlin.uuid.Uuid
 class BudgetEditViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor
+    private val preferenceAccessor: TransactionPreferenceAccessor,
+    private val platform: Platform
 ) : ViewModel() {
     private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid().asString())
 
@@ -119,45 +121,25 @@ class BudgetEditViewModel(
         combine(type, dateStart, dateEnd) { t, s, e ->
             var dateStart = s
             var dateEnd = e
-            val dfs = DateFormatSymbols.getInstance(Locale.getDefault())
             when (t) {
                 BudgetType.Weekly -> {
                     dateStart = min(max(1, dateStart), 7)
                     dateEnd = min(max(1, dateEnd), 7)
-                    val firstDayOfWeek = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek
-                    val startWeekDayIndex = (dateStart - 1 + firstDayOfWeek - 1) % 7 + 1
-                    val endWeekDayIndex = (dateEnd - 1 + firstDayOfWeek - 1) % 7 + 1
-                    Log.d(
-                        "budget",
-                        "weekdays=[${dfs.weekdays.joinToString(", ") { "\"$it\"" }}]"
-                    )
-                    Log.d(
-                        "budget",
-                        "dateStart=$dateStart to $startWeekDayIndex; dateEnd=$dateEnd to $endWeekDayIndex"
-                    )
-                    String.format(
-                        Locale.getDefault(),
-                        "%s - %s",
-                        dfs.weekdays[startWeekDayIndex],
-                        dfs.weekdays[endWeekDayIndex]
-                    )
+                    val weekNames = platform.getWeekNames()
+                    "${weekNames[dateStart - 1]} - ${weekNames[dateEnd - 1]}"
                 }
 
                 BudgetType.Monthly -> {
                     dateStart = min(max(1, dateStart), 31)
                     dateEnd = min(max(1, dateEnd), 31)
-                    String.format("%s - %s", dateStart.toString(), dateEnd.toString())
+                    "$dateStart - $dateEnd"
                 }
 
                 else -> { //if (mBudget.getType() == BudgetType.Yearly) {
+                    val monthNames = platform.getMonthNames()
                     dateStart = min(max(1, dateStart), 12)
                     dateEnd = min(max(1, dateEnd), 12)
-                    String.format(
-                        Locale.getDefault(),
-                        "%s - %s",
-                        dfs.months[dateStart - 1],
-                        dfs.months[dateEnd - 1]
-                    )
+                    "${monthNames[dateStart - 1]} - ${monthNames[dateEnd - 1]}"
                 }
             }
         }.stateIn(viewModelScope, SharingStarted.Lazily, "")
@@ -518,22 +500,34 @@ class BudgetEditViewModel(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            _budgetIdFlow.map { it.toUUID() }.collect {
-                database.budgetDao.getLive(it).firstOrNull()?.let { budget ->
-                    setName(budget.name)
-                    setType(budget.type)
-                    setLimit(budget.limit)
+            _budgetIdFlow.map { it.toUUID() }
+                .filter { it.isNotEmpty() }
+                .collect {
+                    database.budgetDao.getLive(it).firstOrNull()?.let { budget ->
+                        setName(budget.name)
+                        if (budget.startDate != null && budget.endDate != null)
+                            setDateRange(budget.startDate!!, budget.endDate!!)
+                        setType(budget.type)
+                        setLimit(budget.limit)
 
-                    setSelectedCategories(database.budgetDao.getCategories(it).map { i -> i.id })
-                    val projectIds = database.budgetDao.getProjects(it).map { i -> i.id }
-                    setSelectedProjects(database.budgetDao.hasNullProject(it), projectIds)
-                    val accountIds = database.budgetDao.getAccounts(it).map { i -> i.id }
-                    setSelectedAccounts(accountIds)
-                    val receiverIds = database.budgetDao.getReceivers(it).map { i -> i.id }
-                    setSelectedReceivers(database.budgetDao.hasNullReceiver(it), receiverIds)
-                    savedStateHandle["tags"] = database.budgetDao.getTags(it)
+                        setSelectedCategories(
+                            database.budgetDao.getCategories(budget.id).map { i -> i.id })
+                        val projectIds = database.budgetDao.getProjects(budget.id).map { i -> i.id }
+                        setSelectedProjects(
+                            database.budgetDao.hasNullProject(budget.id),
+                            projectIds
+                        )
+                        val accountIds = database.budgetDao.getAccounts(budget.id).map { i -> i.id }
+                        setSelectedAccounts(accountIds)
+                        val receiverIds =
+                            database.budgetDao.getReceivers(budget.id).map { i -> i.id }
+                        setSelectedReceivers(
+                            database.budgetDao.hasNullReceiver(budget.id),
+                            receiverIds
+                        )
+                        savedStateHandle["tags"] = database.budgetDao.getTags(budget.id)
+                    }
                 }
-            }
         }
     }
 }

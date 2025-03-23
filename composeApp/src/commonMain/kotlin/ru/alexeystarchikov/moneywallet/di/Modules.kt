@@ -5,6 +5,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
@@ -26,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.StringResourceProvider
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.getPlatform
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -72,6 +74,7 @@ val sharedModule = module {
 //    singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
 //    singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
     singleOf(::StringResourceProviderImpl).bind<StringResourceProvider>()
+    single<Platform> { getPlatform() }
 }
 
 val transactionProcessingModule = module {

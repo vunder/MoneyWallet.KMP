@@ -3,8 +3,16 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 import androidx.lifecycle.SavedStateHandle
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -12,36 +20,48 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import java.math.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.test.fail
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class BudgetEditViewModelUnitTest {
     private lateinit var savedStateHandleMock: SavedStateHandle
+    private lateinit var budgetFlow: MutableSharedFlow<Budget>
     private lateinit var budgetDaoMock: BudgetDao
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
+    private lateinit var platformMock: Platform
     private lateinit var sut: BudgetEditViewModel
 
     @BeforeTest
     fun setup() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+
         savedStateHandleMock = SavedStateHandle()
 
-        budgetDaoMock = mockk(relaxed = true)
+        budgetFlow = MutableSharedFlow(1)
+        budgetDaoMock = mockk(relaxed = true) {
+            every { getLive(any<Uuid>()) } returns budgetFlow
+        }
         val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
             every { budgetDao } returns budgetDaoMock
         }
         val databaseMock = MoneyWalletDatabase(dbMock)
 
         transactionPrefsAccessorMock = mockk(relaxed = true)
+        platformMock = mockk(relaxed = true)
 
-        sut = BudgetEditViewModel(savedStateHandleMock, databaseMock, transactionPrefsAccessorMock)
+        sut = BudgetEditViewModel(
+            savedStateHandleMock,
+            databaseMock,
+            transactionPrefsAccessorMock,
+            platformMock
+        )
     }
 
     @Test
@@ -176,5 +196,49 @@ class BudgetEditViewModelUnitTest {
         sut.setSelectedAccounts(ids)
 
         assertEquals(ids.map { it.asString() }, savedStateHandleMock["accounts"])
+    }
+
+    @Test
+    fun `should set budget data when loading data`() = runTest(UnconfinedTestDispatcher()) {
+        val budget = Budget(
+            id = Uuid.new(),
+            startDate = 2,
+            endDate = 6
+        )
+        budgetFlow.emit(budget)
+        savedStateHandleMock["budgetId"] = Uuid.random().asString()
+
+        withContext(Dispatchers.Main) {
+            delay(100)
+        }
+
+        assertEquals(budget.startDate, savedStateHandleMock["date-start"])
+        assertEquals(budget.endDate, savedStateHandleMock["date-end"])
+    }
+
+    @Test
+    fun `dateRangeText should have value for weekly budget`() = runTest {
+        every { platformMock.getWeekNames() } returns (1..7).map { "w$it" }
+        budgetFlow.emit(Budget(type = BudgetType.Weekly, startDate = 4, endDate = 1))
+        savedStateHandleMock["budgetId"] = Uuid.random().asString()
+
+        assertEquals("w4 - w1", sut.dateRangeText.first())
+    }
+
+    @Test
+    fun `dateRangeText should have value for monthly budget`() = runTest {
+        budgetFlow.emit(Budget(type = BudgetType.Monthly, startDate = 1, endDate = 21))
+        savedStateHandleMock["budgetId"] = Uuid.random().asString()
+
+        assertEquals("1 - 21", sut.dateRangeText.first())
+    }
+
+    @Test
+    fun `dateRangeText should have value for yearly budget`() = runTest {
+        every { platformMock.getMonthNames() } returns (1..12).map { "m$it" }
+        budgetFlow.emit(Budget(type = BudgetType.Yearly, startDate = 4, endDate = 9))
+        savedStateHandleMock["budgetId"] = Uuid.random().asString()
+
+        assertEquals("m4 - m9", sut.dateRangeText.first())
     }
 }
