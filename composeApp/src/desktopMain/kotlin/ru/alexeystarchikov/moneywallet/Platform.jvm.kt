@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
-import com.kizitonwose.calendar.core.YearMonth
-import kotlinx.datetime.LocalDate
-import ru.alexeystarchikov.moneywallet.helpers.toDate
+import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -18,13 +16,29 @@ class JVMPlatform : Platform {
                     )
                 } java.runtime.version=${System.getProperty("java.runtime.version")}"
 
+    override fun getShortWeekNames(): List<String> {
+        val sdf = SimpleDateFormat("E", Locale.getDefault())
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        val mn = ((Calendar.MONDAY..Calendar.SATURDAY) + Calendar.SUNDAY).map {
+            calendar[Calendar.DAY_OF_WEEK] = it
+            return@map sdf.format(calendar.time)
+        }
+        return mn
+    }
+
+    override fun getWeekNames(): List<String> {
+        val dfs = DateFormatSymbols.getInstance(Locale.getDefault())
+        val weekDays = dfs.weekdays
+        return weekDays.slice(2..<weekDays.size) + weekDays[1]
+    }
+
     override fun getMonthNames(): List<String> {
         val sdf = SimpleDateFormat("LLLL", Locale.getDefault())
-        val mn =
-            (1..12).map {
-                val date = LocalDate(YearMonth.now().year, it, 1).toDate()
-                return@map sdf.format(date)
-            }
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        val mn = (1..12).map {
+            calendar[Calendar.MONTH] = it - 1
+            return@map sdf.format(calendar.time)
+        }
         return mn
     }
 

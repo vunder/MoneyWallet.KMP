@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
@@ -10,13 +11,19 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.DayOfWeekNames
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
@@ -27,14 +34,24 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.math.BigDecimal
 import java.math.MathContext
-import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlin.uuid.Uuid
 
 class BudgetsViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
+    private val weeklyDateFormat = LocalDateTime.Format {
+        dayOfWeek(DayOfWeekNames(currentPlatform.getShortWeekNames()))
+    }
+    private val monthlyDateFormat = LocalDateTime.Format {
+        dayOfMonth()
+        char('.')
+        monthNumber()
+    }
+    private val yearlyDateFormat = LocalDateTime.Format {
+        monthName(MonthNames(currentPlatform.getMonthNames()))
+    }
+
     private val _budgetsFlow = combine(
         database.budgetRepo.all,
         database.currencyRepo.mainCurrency
@@ -55,20 +72,12 @@ class BudgetsViewModel(
             }
 
             val dateFormat = when (budget.type) {
-                BudgetType.Weekly -> {
-                    SimpleDateFormat("E", Locale.getDefault())
-                }
-
-                BudgetType.Monthly -> {
-                    SimpleDateFormat("dd.MM", Locale.getDefault())
-                }
-
-                BudgetType.Yearly -> {
-                    SimpleDateFormat("LLLL", Locale.getDefault())
-                }
+                BudgetType.Weekly -> weeklyDateFormat
+                BudgetType.Monthly -> monthlyDateFormat
+                BudgetType.Yearly -> yearlyDateFormat
             }
             val text =
-                "${dateFormat.format(helper.dateStart.toDate())} - ${dateFormat.format(helper.budgetDateEnd.toDate())}"
+                "${dateFormat.format(helper.dateStart)} - ${dateFormat.format(helper.budgetDateEnd)}"
             val progress =
                 if (budget.balance != null && budget.limit.compareTo(BigDecimal.ZERO) != 0) {
                     budget.balance!!
@@ -83,7 +92,7 @@ class BudgetsViewModel(
                 period = text,
                 name = budget.name,
                 percent = progress,
-                percentText = String.format(Locale.getDefault(), "%.2f%%", progress * 100),
+                percentText = (progress * 100).format(2),
                 limit = budget.limit,
                 limitText = currency.amountToText(budget.limit),
                 balance = budget.balance!!,

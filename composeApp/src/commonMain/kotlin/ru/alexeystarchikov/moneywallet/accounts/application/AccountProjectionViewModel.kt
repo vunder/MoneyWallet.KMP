@@ -18,13 +18,17 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format
+import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -39,12 +43,9 @@ import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -154,7 +155,11 @@ class AccountProjectionViewModel(
                 else
                     null
             }
-            val dateFormatter = SimpleDateFormat("LLLL yyyy", Locale.getDefault())
+            val dateFormatter = LocalDate.Format {
+                monthName(MonthNames(currentPlatform.getMonthNames()))
+                char(' ')
+                year()
+            }
             val fields = transactionPreferenceAccessor.transactionTemplateFieldsFlow.first()
             val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
             val hasProjectField = fields.contains(TransactionTemplateFields.Project)
@@ -166,7 +171,7 @@ class AccountProjectionViewModel(
                 balance += amount
 
                 ProjectionModel.ProjectionHeader(
-                    dateFormatter.format(it.key.toDate()),
+                    dateFormatter.format(it.key),
                     currency.amountToText(amount),
                     currency.amountToText(balance)
                 ) to it.value

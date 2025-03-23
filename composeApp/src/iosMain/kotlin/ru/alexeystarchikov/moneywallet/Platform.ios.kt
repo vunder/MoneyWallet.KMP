@@ -10,6 +10,11 @@ class IOSPlatform : Platform {
         UIDevice.currentDevice.systemName + " " + UIDevice.currentDevice.systemVersion
     override val deviceName: String = UIDevice.currentDevice.model
     override val platform: String = "ios"
+
+    override fun getShortWeekNames(): List<String> {
+        return NSDateFormatter().monthSymbols.map { it.toString() }
+    }
+
     override fun getMonthNames(): List<String> {
         return NSDateFormatter().monthSymbols.map { it.toString() }
     }

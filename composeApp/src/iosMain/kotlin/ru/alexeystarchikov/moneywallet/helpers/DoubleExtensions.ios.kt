@@ -10,3 +10,11 @@ actual fun Double.format(fraction: Int): String {
     formatter.numberStyle = 1u //Decimal
     return formatter.stringFromNumber(NSNumber(this))!!
 }
+
+actual fun Float.format(fraction: Int): String {
+    val formatter = NSNumberFormatter()
+    formatter.minimumFractionDigits = 0u
+    formatter.maximumFractionDigits = 2u
+    formatter.numberStyle = 1u //Decimal
+    return formatter.stringFromNumber(NSNumber(this))!!
+}
