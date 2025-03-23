@@ -758,7 +758,9 @@ abstract class TransactionEditViewModelBase(
         viewModelScope.launch(Dispatchers.IO) {
             combine(
                 _categoryId.map { it?.toUUID() }.flatMapLatest { database.categoryDao.getFlow(it) },
-                _amount.map { it.convertToBigDecimal() }
+                _amount.map {
+                    it.convertToBigDecimal()
+                }
             ) { category, amount ->
                 if (amount.compareTo(BigDecimal.ZERO) == 0)
                     category == null || !category.isIncome

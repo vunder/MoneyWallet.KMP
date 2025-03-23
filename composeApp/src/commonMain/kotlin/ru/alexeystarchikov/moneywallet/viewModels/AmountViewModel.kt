@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import java.math.BigDecimal
@@ -12,7 +13,9 @@ import java.math.RoundingMode
 class AmountViewModel(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    val currentNumber = savedStateHandle.getStateFlow("current-number", "")
+    private val _currentNumber = savedStateHandle.getStateFlow("current-number", "")
+    val currentNumber = _currentNumber.map { it.convertToBigDecimal().toString() }
+
     val history = savedStateHandle.getStateFlow("history", "")
 
     private fun setCurrentNumber(value: BigDecimal) =
@@ -45,7 +48,8 @@ class AmountViewModel(
     private fun setNewInput(value: Boolean) = savedStateHandle.set("new-input", value)
     private fun isNewInput(): Boolean = savedStateHandle.get<Boolean>("new-input") ?: true
 
-    val canHaveDecimals = getPrecision() > 0
+    val canHaveDecimals = savedStateHandle.getStateFlow("precision", 0)
+        .map { it > 0 }
 
     fun setup(
         amount: BigDecimal,
@@ -106,7 +110,7 @@ class AmountViewModel(
     }
 
     fun getCurrentNumber(): BigDecimal =
-        currentNumber.value.convertToBigDecimal()
+        _currentNumber.value.convertToBigDecimal()
 
 
     fun separator() {

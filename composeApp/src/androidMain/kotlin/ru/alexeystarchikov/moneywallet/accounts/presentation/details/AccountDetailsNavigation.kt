@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewMo
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
+import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -44,7 +45,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteA
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
@@ -52,7 +52,6 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeCategoryDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeProjectDialog
@@ -80,7 +79,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
         deepLinks = listOf(navDeepLink {
             uriPattern = "mwapp://${AccountDetailsScreen.Details.route}/{accountId}"
         }),
-        arguments = listOf(navArgument("accountId") { type = UUIDNavType() })
+        arguments = listOf(navArgument("accountId") { type = NavType.StringType })
     ) { backStackEntry ->
         val viewModel = koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = backStackEntry)
         val selectedItems by viewModel.selectedIds.collectAsState()

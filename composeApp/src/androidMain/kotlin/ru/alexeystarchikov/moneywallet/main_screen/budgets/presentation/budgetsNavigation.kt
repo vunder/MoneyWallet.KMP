@@ -36,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.settings.CategoriesS
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ProjectsSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import java.math.BigDecimal
 import java.math.BigInteger
@@ -64,7 +63,7 @@ fun NavGraphBuilder.budgetsNavigation(
 
     composable(
         route = Screen.BudgetDetails.route + "/{budgetId}",
-        arguments = listOf(navArgument("budgetId") { type = UUIDNavType() })
+        arguments = listOf(navArgument("budgetId") { type = NavType.StringType })
     ) { backStackEntry ->
         val budgetDetailsViewModel =
             koinViewModel<BudgetDetailsViewModel>(viewModelStoreOwner = backStackEntry)
@@ -84,7 +83,7 @@ fun NavGraphBuilder.budgetsNavigation(
     composable(
         route = Screen.BudgetEdit.route + "?budgetId={budgetId}",
         arguments = listOf(navArgument("budgetId") {
-            type = UUIDNavType()
+            type = NavType.StringType
             nullable = true
         })
     ) { backStackEntry ->

@@ -46,14 +46,15 @@ fun AmountSelectDialogContent(
     onAmountSelected: () -> Unit
 ) {
     val history by viewModel.history.collectAsState()
-    val currentNumber by viewModel.currentNumber.collectAsState()
+    val currentNumber by viewModel.currentNumber.collectAsState(initial = "")
+    val canHaveDecimals by viewModel.canHaveDecimals.collectAsState(initial = false)
 
     Surface {
         Column(Modifier.padding(16.dp)) {
             AmountSelectDialogContentInternal(
                 historyText = history,
                 resultText = currentNumber,
-                hasDecimals = viewModel.canHaveDecimals,
+                hasDecimals = canHaveDecimals,
                 onDigit = { viewModel.inputNumber(it) },
                 onSeparator = { viewModel.separator() },
                 onSignChange = { viewModel.sign() },

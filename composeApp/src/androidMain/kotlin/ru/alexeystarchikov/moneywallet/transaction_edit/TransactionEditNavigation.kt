@@ -39,6 +39,9 @@ import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
@@ -61,12 +64,10 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocat
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.BigDecimalNavType
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NavTypeDouble
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.UUIDNavType
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.CurrencyTransferDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.RefreshCurrencyRateState
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.SplitEditDialogContent
@@ -113,7 +114,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 defaultValue = false
             },
             navArgument("account") {
-                type = UUIDNavType()
+                type = NavType.StringType
                 defaultValue = null
                 nullable = true
             },
@@ -135,23 +136,23 @@ fun NavGraphBuilder.transactionEditNavigation(
                 defaultValue = false
             },
             navArgument("receiver") {
-                type = UUIDNavType()
+                type = NavType.StringType
                 defaultValue = null
                 nullable = true
             },
             navArgument("category") {
-                type = UUIDNavType()
+                type = NavType.StringType
                 defaultValue = null
                 nullable = true
             },
             navArgument("project") {
-                type = UUIDNavType()
+                type = NavType.StringType
                 defaultValue = null
                 nullable = true
             },
             navArgument("amount") {
-                type = BigDecimalNavType()
-                defaultValue = BigDecimal.ZERO
+                type = NavType.StringType
+                defaultValue = BigDecimal.ZERO.convertToString()
                 nullable = false
             },
             navArgument("shortcutId") {
@@ -230,14 +231,18 @@ fun NavGraphBuilder.transactionEditNavigation(
             backStackEntry.savedStateHandle["foo"] = true
         }
 
-        backStackEntry.PassViaState<BigDecimal>("amount") { transactionEditViewModel.amount = it }
-        backStackEntry.PassViaState<Uuid>("account") { transactionEditViewModel.setAccountId(it) }
-        backStackEntry.PassViaState<Uuid>("category") { transactionEditViewModel.setCategoryId(it) }
-        backStackEntry.PassViaState<Uuid>("other-account") {
-            transactionEditViewModel.otherAccountId = it
+        backStackEntry.PassViaState<String>("amount") {
+            transactionEditViewModel.amount = it.convertToBigDecimal()
         }
-        backStackEntry.PassViaState<Uuid>("project") { transactionEditViewModel.projectId = it }
-        backStackEntry.PassViaState<Uuid>("receiver") { transactionEditViewModel.setReceiverId(it) }
+        backStackEntry.PassViaState<String>("account") { transactionEditViewModel.setAccountId(it.toUUID()) }
+        backStackEntry.PassViaState<String>("category") { transactionEditViewModel.setCategoryId(it.toUUID()) }
+        backStackEntry.PassViaState<String>("other-account") {
+            transactionEditViewModel.otherAccountId = it.toUUID()
+        }
+        backStackEntry.PassViaState<String>("project") {
+            transactionEditViewModel.projectId = it.toUUID()
+        }
+        backStackEntry.PassViaState<String>("receiver") { transactionEditViewModel.setReceiverId(it.toUUID()) }
         backStackEntry.PassViaState<DoubleArray>("location") {
             transactionEditViewModel.setManualLocation(it[0], it[1])
         }
@@ -400,7 +405,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             accounts = accounts,
             onAccountSelected = {
                 accountListViewModel.setAccountId(it.id)
-                navController.previousBackStackEntry?.savedStateHandle?.set("account", it.id)
+                navController.previousBackStackEntry?.savedStateHandle?.set(
+                    "account",
+                    it.id.asString()
+                )
                 navController.navigateUp()
             },
             selectedAccount = selectedId
@@ -445,14 +453,17 @@ fun NavGraphBuilder.transactionEditNavigation(
             accounts = accounts,
             onCategorySelect = {
                 categoriesViewModel.setLastUsedCategoryId(it.id)
-                navController.previousBackStackEntry?.savedStateHandle?.set("category", it.id)
+                navController.previousBackStackEntry?.savedStateHandle?.set(
+                    "category",
+                    it.id.asString()
+                )
                 navController.navigateUp()
             },
             onAccountSelect = {
                 categoriesViewModel.setLastUsedTransferAccountId(it.id)
                 navController.previousBackStackEntry?.savedStateHandle?.set(
                     "other-account",
-                    it.id
+                    it.id.asString()
                 )
                 navController.navigateUp()
             },
@@ -504,7 +515,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             onQueryChange = projectsViewModel::setQuery,
             onSelected = {
                 projectsViewModel.setLastUsedProjectId(it.id)
-                navController.previousBackStackEntry?.savedStateHandle?.set("project", it.id)
+                navController.previousBackStackEntry?.savedStateHandle?.set(
+                    "project",
+                    it.id.asString()
+                )
                 navController.navigateUp()
             },
             isSearchActive = activateProjectSearch,
@@ -564,7 +578,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             scrollToItem = selectedReceiver,
             onQueryChange = receiversViewModel::setQuery,
             onSelected = {
-                navController.previousBackStackEntry?.savedStateHandle?.set("receiver", it.id)
+                navController.previousBackStackEntry?.savedStateHandle?.set(
+                    "receiver",
+                    it.id.asString()
+                )
                 navController.navigateUp()
             },
             isSearchActive = activateReceiverSearch,
@@ -630,9 +647,9 @@ fun NavGraphBuilder.transactionEditNavigation(
             viewModel = amountViewModel,
             onDismiss = { navController.navigateUp() },
             onAmountSelected = {
-                navController.previousBackStackEntry?.savedStateHandle?.set(
+                navController.previousBackStackEntry?.savedStateHandle?.set<String>(
                     "amount",
-                    amountViewModel.currentNumber
+                    amountViewModel.getCurrentNumber().convertToString()
                 )
                 navController.navigateUp()
             }
@@ -882,7 +899,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onAmountSelected = {
                 navController.previousBackStackEntry?.savedStateHandle?.set(
                     "amount",
-                    amountViewModel.currentNumber
+                    amountViewModel.getCurrentNumber().convertToString()
                 )
                 navController.navigateUp()
             }

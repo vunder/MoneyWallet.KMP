@@ -671,7 +671,7 @@ ${item.name}"""
             savedStateHandle["category"] = transaction?.categoryId?.asString()
             savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
                 database.transactionDao.get(it)?.accountId
-            }
+            }?.asString()
             savedStateHandle["receiver"] = transaction?.receiverId?.asString()
             savedStateHandle["project"] = transaction?.projectId?.asString()
             savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
