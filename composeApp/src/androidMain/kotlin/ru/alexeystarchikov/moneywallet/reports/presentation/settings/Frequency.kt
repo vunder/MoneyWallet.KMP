@@ -27,19 +27,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toJavaLocalDate
-import kotlinx.datetime.toJavaLocalDateTime
+import kotlinx.datetime.format.MonthNames
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import java.text.SimpleDateFormat
-import java.time.ZoneId
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun getReportFrequencySettingsValue(viewModel: ReportSettingsViewModel): String {
@@ -145,36 +139,34 @@ private fun MonthSelector(
         .padding(top = 8.dp)
         .clickable { yearMonthSelectorExpanded = true }
     ) {
-        val formatter = SimpleDateFormat("LLLL", Locale.getDefault())
+        val formatter = remember {
+            LocalDate.Format {
+                monthName(MonthNames(currentPlatform.getMonthNames()))
+            }
+        }
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
                 text = stringResource(id = R.string.report_settings_dates_custom_year_month_name),
                 style = MaterialTheme.typography.labelMedium
             )
             Text(
-                text = formatter.format(date.toDate()),
+                text = formatter.format(date),
                 style = MaterialTheme.typography.bodyLarge
             )
         }
 
         if (yearMonthSelectorExpanded) {
+            val currentYear = remember { currentLocalDateTime().date.year }
             DropdownMenu(
                 expanded = yearMonthSelectorExpanded,
                 onDismissRequest = { yearMonthSelectorExpanded = false }
             ) {
-                kotlinx.datetime.Month.entries.forEach {
+                currentPlatform.getMonthNames().forEachIndexed { index, name ->
                     DropdownMenuItem(
-                        text = {
-                            Text(
-                                formatter.format(
-                                    LocalDateTime(currentLocalDateTime().date.year, it, 1, 0, 0)
-                                        .toDate()
-                                )
-                            )
-                        },
+                        text = { Text(name) },
                         onClick = {
                             onDateChange(
-                                LocalDate(currentLocalDateTime().date.year, it, 1)
+                                LocalDate(currentYear, index + 1, 1)
                             )
                             yearMonthSelectorExpanded = false
                         }

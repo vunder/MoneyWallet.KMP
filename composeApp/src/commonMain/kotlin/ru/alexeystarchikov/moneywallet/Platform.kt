@@ -7,6 +7,7 @@ interface Platform {
 
     fun getShortWeekNames(): List<String>
     fun getWeekNames(): List<String>
+    fun getShortMonthNames(): List<String>
     fun getMonthNames(): List<String>
 
     /**

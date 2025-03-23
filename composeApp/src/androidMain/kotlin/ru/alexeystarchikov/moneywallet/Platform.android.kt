@@ -28,6 +28,16 @@ class AndroidPlatform : Platform {
         return weekDays.slice(2..<weekDays.size) + weekDays[1]
     }
 
+    override fun getShortMonthNames(): List<String> {
+        val sdf = SimpleDateFormat("MMM", Locale.getDefault())
+        val calendar = Calendar.getInstance(Locale.getDefault())
+        val mn = (1..12).map {
+            calendar[Calendar.MONTH] = it - 1
+            return@map sdf.format(calendar.time)
+        }
+        return mn
+    }
+
     override fun getMonthNames(): List<String> {
         val sdf = SimpleDateFormat("LLLL", Locale.getDefault())
         val calendar = Calendar.getInstance(Locale.getDefault())

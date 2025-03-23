@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -68,14 +72,21 @@ class DailyExpensesReportCalculator(
         val items = ArrayList<ChartItem>()
         val total = dates[0].date.daysUntil(dates[1].date).toDouble()
         val sdf = when (frequency) {
-            ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat(
-                "d MMMM",
-                Locale.getDefault()
-            )
+            ReportFrequency.Day, ReportFrequency.Week -> LocalDate.Format {
+                dayOfMonth()
+                char(' ')
+                monthName(MonthNames(currentPlatform.getMonthNames()))
+            }
 
-            ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year, ReportFrequency.CustomYear ->
-                SimpleDateFormat("yyyy", Locale.getDefault())
+            ReportFrequency.Month -> LocalDate.Format {
+                monthName(MonthNames(currentPlatform.getShortMonthNames()))
+                char(' ')
+                yearTwoDigits(2000)
+            }
+
+            ReportFrequency.Year, ReportFrequency.CustomYear -> LocalDate.Format {
+                year()
+            }
         }
         while (dates[0] < dates[1]) {
             val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
@@ -109,7 +120,7 @@ class DailyExpensesReportCalculator(
             if ((transactionsCount + splitsCount) > 0) {
                 val item = ChartItem(
                     Id = Uuid.new(),
-                    Title = sdf.format(dates[0].toDate()),
+                    Title = sdf.format(dates[0].date),
                     Date = dates[0],
                     Value = sum.abs(),
                     ValueText = currency.amountToText(sum.abs())

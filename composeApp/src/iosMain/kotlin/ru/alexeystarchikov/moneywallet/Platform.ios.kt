@@ -12,7 +12,15 @@ class IOSPlatform : Platform {
     override val platform: String = "ios"
 
     override fun getShortWeekNames(): List<String> {
-        return NSDateFormatter().monthSymbols.map { it.toString() }
+        return NSDateFormatter().shortWeekdaySymbols.map { it.toString() }
+    }
+
+    override fun getWeekNames(): List<String> {
+        return NSDateFormatter().weekdaySymbols.map { it.toString() }
+    }
+
+    override fun getShortMonthNames(): List<String> {
+        return NSDateFormatter().shortMonthSymbols.map { it.toString() }
     }
 
     override fun getMonthNames(): List<String> {

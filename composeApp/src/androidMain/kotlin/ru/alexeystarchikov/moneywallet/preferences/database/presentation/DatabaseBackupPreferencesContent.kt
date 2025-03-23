@@ -46,6 +46,8 @@ import androidx.core.content.FileProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.char
 import org.koin.compose.getKoin
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildKonfig
@@ -55,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
@@ -70,9 +73,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvid
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableMap
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 
 @Composable
 fun DatabaseBackupPreferencesContent() {
@@ -349,10 +349,19 @@ private suspend fun backupToOtherApp(
             }
         }
     }
-    val filename = SimpleDateFormat(
-        "yyyy-MM-dd-HH-mm-ss",
-        Locale.getDefault()
-    ).format(Calendar.getInstance(Locale.getDefault()).time) + ".sqlite"
+    val filename = LocalDateTime.Format {
+        year()
+        char('-')
+        monthNumber()
+        char('-')
+        dayOfMonth()
+        char('-')
+        hour()
+        char('-')
+        minute()
+        char('-')
+        second()
+    }.format(currentLocalDateTime()) + ".sqlite"
     val outfile = File(backupFolder, filename)
     try {
         val prepared = DatabaseHelper.prepareDatabaseBackup(

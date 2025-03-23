@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.RoomRawQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -18,22 +19,24 @@ import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
-import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.util.Calendar
-import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModel(
@@ -41,12 +44,34 @@ class DashboardViewModel(
     private val savedStateHandle: SavedStateHandle,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val dashboardStorage: DashboardTotalsStorage
+    private val dashboardStorage: DashboardTotalsStorage,
+    private val platform: Platform
 ) : ViewModel() {
+    private val dailyFormat = LocalDate.Format {
+        dayOfMonth()
+        char(' ')
+        monthName(MonthNames(platform.getShortMonthNames()))
+    }
+    private val monthlyFormat = LocalDate.Format {
+        monthName(MonthNames(platform.getShortMonthNames()))
+        char(' ')
+        year()
+    }
+    private val yearlyFormat = LocalDate.Format {
+        year()
+    }
+    private val dateFormat = LocalDate.Format {
+        dayOfMonth()
+        char('.')
+        monthNumber()
+        char('.')
+        year()
+    }
+
     private val _valuesState = MutableStateFlow(DashboardValuesState.Empty)
     private val _currentDate = savedStateHandle.getStateFlow(
         "Date",
-        LocalDate.now()
+        dateFormat.format(currentLocalDateTime().date)
     ).onEach { Log.d("ViewModel", "DashboardViewModel _currentDate=$it") }
 
     private val _initialDashboardState = combine(
@@ -61,17 +86,14 @@ class DashboardViewModel(
         )
     }
         .map { state ->
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            val dailyText =
-                SimpleDateFormat("dd MMM", Locale.getDefault()).format(calendar.time)
-            val monthlyText =
-                SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(calendar.time)
-            val yearlyText =
-                SimpleDateFormat("yyyy", Locale.getDefault()).format(calendar.time)
+            val today = currentLocalDateTime().date
+            val dailyText = dailyFormat.format(today)
+            val monthlyText = monthlyFormat.format(today)
+            val yearlyText = yearlyFormat.format(today)
 
             state.copy(
                 dailyTitle = dailyText,
-                weekNumber = calendar[Calendar.WEEK_OF_YEAR],
+                weekNumber = today.isoWeekNumber(),
                 monthTitle = monthlyText,
                 yearlyTitle = yearlyText
             )
@@ -137,7 +159,7 @@ class DashboardViewModel(
 
     val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
 
-    fun triggerDate() = savedStateHandle.set("Date", LocalDate.now())
+    fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(currentLocalDateTime().date))
 
     private suspend fun updateValues(forceUpdate: Boolean) {
         val month = appPreferenceAccessor.yearlyDashboardValuesMonthFlow.first()

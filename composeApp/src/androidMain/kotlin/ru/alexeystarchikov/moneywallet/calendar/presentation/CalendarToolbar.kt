@@ -16,10 +16,11 @@ import com.kizitonwose.calendar.core.atStartOfMonth
 import com.kizitonwose.calendar.core.minusMonths
 import com.kizitonwose.calendar.core.plusMonths
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.helpers.toDate
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -28,10 +29,16 @@ fun CalendarToolbar(calendarState: CalendarState) {
 
     CenterAlignedTopAppBar(
         title = {
-            val format = remember { SimpleDateFormat("LLLL yyyy", Locale.getDefault()) }
+            val format = remember {
+                LocalDate.Format {
+                    monthName(MonthNames(currentPlatform.getMonthNames()))
+                    char(' ')
+                    year()
+                }
+            }
             val monthYearText = remember(calendarState.firstVisibleMonth.yearMonth) {
                 calendarState.firstVisibleMonth.yearMonth.let {
-                    format.format(it.atStartOfMonth().toDate())
+                    format.format(it.atStartOfMonth())
                 }
             }
             Text(

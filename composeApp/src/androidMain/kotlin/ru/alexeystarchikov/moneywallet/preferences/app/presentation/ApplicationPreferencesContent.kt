@@ -37,8 +37,8 @@ import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.app.application.ApplicationPreferencesViewModel
@@ -50,9 +50,6 @@ import ru.alexeystarchikov.moneywallet.toImmutableMap
 import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 
 
 @Composable
@@ -298,14 +295,10 @@ fun YearlyDashboardValuesMonthComponent(
     onChange: (Int) -> Unit
 ) {
     val items = remember {
-        val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-            resetTime()
-        }
-        val sdf = SimpleDateFormat("LLLL", Locale.getDefault())
-        (0..11).associateWith {
-            calendar[Calendar.MONTH] = it
-            sdf.format(calendar.time)
-        }.toImmutableMap()
+        currentPlatform.getMonthNames()
+            .withIndex()
+            .associate { it.index to it.value }
+            .toImmutableMap()
     }
     SettingsSelector(
         name = stringResource(id = R.string.prefs_app_yearly_values_on_dashboard_month),
