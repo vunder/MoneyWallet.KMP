@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
@@ -146,14 +147,15 @@ class AccountGroupEditViewModel(
             database.accountDao.clearGroup(id)
             group
         } else {
-            AccountsGroup(name = name.value).apply {
-                database.accountDao.add(this)
+            AccountsGroup(id = Uuid.new(), name = name.value).apply {
+                database.accountDao.addGroup(this)
             }
         }
         _accounts.value.forEachIndexed { index, accountId ->
-            database.accountDao.add(
+            database.accountDao.addPair(
                 AccountGroupPair(
-                    groupId = group.id,
+                    id = Uuid.new(),
+                    accountGroupId = group.id,
                     accountId = accountId.toUUID(),
                     order = index
                 )

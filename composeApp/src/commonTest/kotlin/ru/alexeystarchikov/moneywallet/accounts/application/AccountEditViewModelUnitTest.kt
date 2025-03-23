@@ -179,7 +179,7 @@ class AccountEditViewModelUnitTest {
         sut.save("") {}.join()
 
         coVerify {
-            accountDaoMock.add(match<Account> {
+            accountDaoMock.addAccount(match<Account> {
                 it.image.contentEquals(listOf<Byte>(1, 2, 3).toByteArray())
             })
         }
@@ -193,7 +193,7 @@ class AccountEditViewModelUnitTest {
 
         sut.save("") {}.join()
 
-        coVerify { accountDaoMock.add(match<Account> { it.description == "my account" }) }
+        coVerify { accountDaoMock.addAccount(match<Account> { it.description == "my account" }) }
     }
 
     @Test
@@ -204,7 +204,7 @@ class AccountEditViewModelUnitTest {
 
             sut.save("") {}.join()
 
-            coVerify { accountDaoMock.add(match<Account> { it.type == type }) }
+            coVerify { accountDaoMock.addAccount(match<Account> { it.type == type }) }
         }
     }
 

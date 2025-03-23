@@ -199,7 +199,8 @@ class AccountEditViewModel(
                 if (needResetDashboard)
                     dashboardStorage.reset()
             } else {
-                database.accountDao.add(accountModel)
+                accountModel.id = Uuid.new()
+                database.accountDao.addAccount(accountModel)
                 if (getBalanceValue().abs() > BigDecimal(1e-6)) {
                     val transaction = Transaction()
                     transaction.amount = getBalanceValue()

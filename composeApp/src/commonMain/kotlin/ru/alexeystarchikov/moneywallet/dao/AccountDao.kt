@@ -12,7 +12,6 @@ import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
-import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
@@ -23,82 +22,67 @@ import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @Dao
-abstract class AccountDao {
-    suspend fun add(account: Account) {
-        account.id = Uuid.new()
-        addAccount(account)
-    }
-
-    suspend fun add(group: AccountsGroup) {
-        group.id = Uuid.new()
-        addGroup(group)
-    }
-
-    suspend fun add(pair: AccountGroupPair) {
-        pair.id = Uuid.new()
-        addPair(pair)
-    }
-
+interface AccountDao {
     @Query("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID)")
-    abstract suspend fun updateAccountsBalance()
+    suspend fun updateAccountsBalance()
 
     @Query("UPDATE Account SET Balance=(SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=AccountID) WHERE AccountID=:id")
-    abstract suspend fun updateAccountBalance(id: Uuid)
+    suspend fun updateAccountBalance(id: Uuid)
 
     @Insert
-    protected abstract suspend fun addAccount(account: Account)
+    suspend fun addAccount(account: Account)
 
     @Insert
-    protected abstract suspend fun addGroup(group: AccountsGroup)
+    suspend fun addGroup(group: AccountsGroup)
 
     @Insert
-    protected abstract suspend fun addPair(pair: AccountGroupPair)
+    suspend fun addPair(pair: AccountGroupPair)
 
     @Update
-    abstract suspend fun update(account: Account)
+    suspend fun update(account: Account)
 
     @Update
-    abstract suspend fun update(group: AccountsGroup)
+    suspend fun update(group: AccountsGroup)
 
     @Delete
-    abstract suspend fun remove(account: Account)
+    suspend fun remove(account: Account)
 
     @Delete
-    abstract suspend fun remove(group: AccountsGroup)
+    suspend fun remove(group: AccountsGroup)
 
     @Delete
-    abstract suspend fun remove(pair: AccountGroupPair)
+    suspend fun remove(pair: AccountGroupPair)
 
     @Query("UPDATE Account SET Balance=:balance WHERE AccountID=:accountId")
     @TypeConverters(UUIDTypeConverter::class, BigDecimalTypeConverter::class)
-    abstract suspend fun updateBalance(accountId: Uuid, balance: BigDecimal)
+    suspend fun updateBalance(accountId: Uuid, balance: BigDecimal)
 
     @get:Query("SELECT * FROM Account ORDER BY Name")
-    abstract val all: Flow<List<Account>>
+    val all: Flow<List<Account>>
 
     @Query("SELECT * FROM Account ORDER BY Name")
-    abstract suspend fun all(): List<Account>
+    suspend fun all(): List<Account>
 
     @Query("SELECT * FROM Account WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    abstract fun query(query: String): Flow<List<Account>>
+    fun query(query: String): Flow<List<Account>>
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
-    abstract suspend fun get(id: Uuid): Account?
+    suspend fun get(id: Uuid): Account?
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
-    abstract fun getLive(id: Uuid): Flow<Account?>
+    fun getLive(id: Uuid): Flow<Account?>
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId")
     @TypeConverters(BigDecimalTypeConverter::class)
-    abstract suspend fun getBalance(accountId: Uuid): BigDecimal
+    suspend fun getBalance(accountId: Uuid): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND date(`Transaction`.Date) < date(:date)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
-    abstract fun getBalanceBeforeDate(accountId: Uuid, date: LocalDateTime): Flow<BigDecimal>
+    fun getBalanceBeforeDate(accountId: Uuid, date: LocalDateTime): Flow<BigDecimal>
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND Amount > 0 AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
-    abstract suspend fun getIncomesBetween(
+    suspend fun getIncomesBetween(
         accountId: Uuid,
         startDate: LocalDateTime,
         endDate: LocalDateTime
@@ -106,47 +90,47 @@ abstract class AccountDao {
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
     @TypeConverters(BigDecimalTypeConverter::class)
-    abstract fun getConfirmedBalance(accountId: Uuid): Flow<BigDecimal>
+    fun getConfirmedBalance(accountId: Uuid): Flow<BigDecimal>
 
 
     @Query("SELECT ConsiderBalance FROM Account WHERE AccountID=:accountId")
-    abstract suspend fun isConsidered(accountId: Uuid): Boolean
+    suspend fun isConsidered(accountId: Uuid): Boolean
 
     @Query("SELECT * FROM Account LIMIT 1")
-    abstract suspend fun first(): Account?
+    suspend fun first(): Account?
 
     @Query("SELECT * FROM Account LIMIT 1")
-    abstract fun firstFlow(): Flow<Account>
+    fun firstFlow(): Flow<Account>
 
     @Query("SELECT AccountID FROM Account WHERE IsOpen=1 ORDER BY Name LIMIT 1")
-    abstract suspend fun firstOpenId(): Uuid?
+    suspend fun firstOpenId(): Uuid?
 
     @get:Query("SELECT * FROM AccountsGroup")
-    abstract val groups: Flow<List<AccountsGroup>>
+    val groups: Flow<List<AccountsGroup>>
 
     @Transaction
     @Query("SELECT * FROM AccountsGroup")
-    abstract fun groupsWithDetails(): Flow<List<AccountGroupDetails>>
+    fun groupsWithDetails(): Flow<List<AccountGroupDetails>>
 
     @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
-    abstract fun getGroup(id: Uuid): Flow<AccountsGroup?>
+    fun getGroup(id: Uuid): Flow<AccountsGroup?>
 
     @Transaction
     @Query("SELECT * FROM AccountsGroup WHERE AccountsGroupID=:id")
-    abstract fun getGroupDetails(id: Uuid): Flow<AccountGroupDetails?>
+    fun getGroupDetails(id: Uuid): Flow<AccountGroupDetails?>
 
     @Query("SELECT Account.AccountID FROM AccountGroupPair INNER JOIN Account ON AccountGroupPair.AccountAccountID=Account.AccountID WHERE AccountGroupPair.ParentGroupAccountsGroupID=:groupId ORDER BY [Order]")
-    abstract fun getGroupAccountsIds(groupId: Uuid): Flow<List<Uuid>>
+    fun getGroupAccountsIds(groupId: Uuid): Flow<List<Uuid>>
 
     @Query("DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=:groupId")
-    abstract suspend fun clearGroup(groupId: Uuid)
+    suspend fun clearGroup(groupId: Uuid)
 
     @Query("SELECT * FROM Account WHERE CurrencyCurrencyID=:currencyId ORDER BY Name")
-    abstract suspend fun getAccountsWithCurrency(currencyId: Uuid): List<Account>
+    suspend fun getAccountsWithCurrency(currencyId: Uuid): List<Account>
 
     @Query("SELECT COUNT(1) > 0 FROM ScheduledTransaction WHERE AccountAccountID=:accountId")
-    abstract fun hasProjection(accountId: Uuid): Flow<Boolean>
+    fun hasProjection(accountId: Uuid): Flow<Boolean>
 
     @RawQuery(observedEntities = [Account::class])
-    abstract suspend fun query(query: RoomRawQuery): List<Account>
+    suspend fun query(query: RoomRawQuery): List<Account>
 }
