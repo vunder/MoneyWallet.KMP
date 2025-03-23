@@ -480,13 +480,14 @@ android {
             metricsDestination = layout.buildDirectory.dir("compose_compiler")
         }
     }
-    room {
-        schemaDirectory("$projectDir/schemas")
-        generateKotlin = true
-    }
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
+    generateKotlin = true
 }
 
 buildkonfig {
