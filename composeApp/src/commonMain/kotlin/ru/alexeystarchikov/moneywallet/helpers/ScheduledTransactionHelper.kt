@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.services.HistoryScheduledTransactionFacto
 import ru.alexeystarchikov.moneywallet.services.TransactionFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory.toNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import java.util.Locale
 import kotlin.uuid.Uuid
 
 suspend fun ScheduledTransaction.execute(
@@ -87,7 +86,12 @@ suspend fun ScheduledTransaction.updateHistory(
 ) {
     val dao = database.historyScheduledTransactionDao
     val historyScheduledTransaction =
-        HistoryScheduledTransactionFactory.fromScheduledTransaction(this, editMode, increaseTime, executed?.id)
+        HistoryScheduledTransactionFactory.fromScheduledTransaction(
+            this,
+            editMode,
+            increaseTime,
+            executed?.id
+        )
     if (historyScheduledTransaction != null) {
         historyScheduledTransaction.memo = executed?.memo
         dao.add(historyScheduledTransaction)
@@ -99,7 +103,12 @@ suspend fun ScheduledTransaction.updateHistory(
         }
         if (otherModel != null) {
             val otherHistoryScheduledTransaction =
-                HistoryScheduledTransactionFactory.fromScheduledTransaction(otherModel, editMode, increaseTime, otherExecuted?.id)
+                HistoryScheduledTransactionFactory.fromScheduledTransaction(
+                    otherModel,
+                    editMode,
+                    increaseTime,
+                    otherExecuted?.id
+                )
             if (otherHistoryScheduledTransaction != null) {
                 otherHistoryScheduledTransaction.memo = otherExecuted?.memo
                 otherHistoryScheduledTransaction.type = ScheduleType.None
@@ -108,15 +117,13 @@ suspend fun ScheduledTransaction.updateHistory(
                 historyScheduledTransaction.otherId = otherHistoryScheduledTransaction.id
                 dao.update(historyScheduledTransaction)
                 scheduledTags.forEach { tag ->
-                    database.tagDao.addHistoryScheduledTag(
-                        otherHistoryScheduledTransaction.id,
-                        tag
-                    )
+                    database.tagDao.addHistoryScheduledTag(otherHistoryScheduledTransaction.id, tag)
                 }
             }
         } else {
             for (scheduledSplit in scheduledSplits) {
-                val historyScheduledSplit = HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit!!)
+                val historyScheduledSplit =
+                    HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit!!)
                 historyScheduledSplit.parentId = historyScheduledTransaction.id
                 dao.add(historyScheduledSplit)
             }
@@ -186,7 +193,8 @@ private suspend fun doExecuteScheduledTransaction(
     scheduledTags.forEach { tag -> database.tagDao.addTag(transaction.id, tag) }
     var otherTransaction: Transaction? = null
     if (otherModel != null) {
-        otherTransaction = TransactionFactory.fromScheduledTransaction(otherModel, database, memoProcessor)
+        otherTransaction =
+            TransactionFactory.fromScheduledTransaction(otherModel, database, memoProcessor)
         otherTransaction.otherTransactionId = transaction.id
         database.transactionDao.add(otherTransaction)
         transaction.otherTransactionId = otherTransaction.id
@@ -216,7 +224,7 @@ private suspend fun doExecuteScheduledTransaction(
     return Pair(transaction, otherTransaction)
 }
 
-fun ScheduledTransaction.getNextPayDate(locale: Locale): LocalDateTime {
+fun ScheduledTransaction.getNextPayDate(locale: String): LocalDateTime {
     return this.type.getNextPayDate(
         this.date,
         this.nextPayDate,
@@ -228,12 +236,12 @@ fun ScheduledTransaction.getNextPayDate(locale: Locale): LocalDateTime {
 }
 
 fun ScheduledTransaction.getNextPayDate(): LocalDateTime {
-    return this.getNextPayDate(Locale.getDefault())
+    return this.getNextPayDate("")
 }
 
 fun ScheduledTransaction.getNextPayDate(
     lastPayedDate: LocalDateTime,
-    locale: Locale
+    locale: String
 ): LocalDateTime {
     return this.type.getNextPayDate(
         this.date,
@@ -246,7 +254,7 @@ fun ScheduledTransaction.getNextPayDate(
 }
 
 fun ScheduledTransaction.getNextPayDate(lastPayedDate: LocalDateTime): LocalDateTime {
-    return this.getNextPayDate(lastPayedDate, Locale.getDefault())
+    return this.getNextPayDate(lastPayedDate, "")
 }
 
 fun ScheduledTransaction.isNothingToExecute(): Boolean {

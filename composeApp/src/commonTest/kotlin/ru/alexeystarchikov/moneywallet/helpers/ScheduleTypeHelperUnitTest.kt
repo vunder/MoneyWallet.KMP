@@ -3,11 +3,10 @@ package ru.alexeystarchikov.moneywallet.helpers
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import java.util.Locale
 import kotlin.test.*
 
 class ScheduleTypeHelperUnitTest {
-    private lateinit var mLocale: Locale
+    private lateinit var mLocale: String
     private val sdf = LocalDateTime.Format {
         dayOfMonth()
         char('.')
@@ -18,7 +17,7 @@ class ScheduleTypeHelperUnitTest {
 
     @BeforeTest
     fun setup() {
-        mLocale = Locale("ru", "ru")
+        mLocale = "ru"
     }
 
     @Test

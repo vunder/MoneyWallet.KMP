@@ -1,11 +1,15 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
+import kotlinx.datetime.atTime
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import java.util.Calendar
-import java.util.Locale
 
 fun ScheduleType.getNextPayDate(
     startDate: LocalDateTime,
@@ -13,63 +17,98 @@ fun ScheduleType.getNextPayDate(
     payedCount: Int,
     repeatPeriod: Int?,
     businessDaysOnly: Boolean,
-    locale: Locale
+    locale: String
 ): LocalDateTime {
-    val nextPayDate = Calendar.getInstance(locale)
-    nextPayDate.timeInMillis = lastDate.toInstant(TimeZone.currentSystemDefault())
-        .toEpochMilliseconds()
-    val maxPeriodDate = Calendar.getInstance(locale)
-    maxPeriodDate[Calendar.DATE] = maxPeriodDate.getMaximum(Calendar.DATE)
-    val startCalendar = Calendar.getInstance(locale)
-    startCalendar.timeInMillis = startDate.toInstant(TimeZone.currentSystemDefault())
-        .toEpochMilliseconds()
+    var nextPayDate = lastDate
+    var maxPeriodDate = currentLocalDateTime().let {
+        LocalDate(it.year, it.monthNumber, it.date.daysInMonth()).atTime(it.time)
+    }
+    var startCalendar = startDate
     if (this === ScheduleType.EveryDay) {
-        if (payedCount > 0) nextPayDate.add(Calendar.DATE, 1)
+        if (payedCount > 0)
+            nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
     } else if (this === ScheduleType.EveryNDays) {
-        if (payedCount > 0) nextPayDate.add(Calendar.DATE, repeatPeriod ?: 1)
+        if (payedCount > 0)
+            nextPayDate =
+                nextPayDate.date.plus(repeatPeriod ?: 1, DateTimeUnit.DAY).atTime(nextPayDate.time)
     } else if (this === ScheduleType.EveryWeek) {
-        startCalendar.add(Calendar.DATE, 7 * payedCount)
-        nextPayDate.time = startCalendar.time
-        maxPeriodDate.time = nextPayDate.time
-        maxPeriodDate.add(
-            Calendar.DATE,
-            7 - nextPayDate[Calendar.DAY_OF_WEEK] + nextPayDate.firstDayOfWeek
-        )
+        startCalendar =
+            startCalendar.date.plus(payedCount, DateTimeUnit.WEEK).atTime(startCalendar.time)
+        nextPayDate = startCalendar
+        maxPeriodDate = nextPayDate
+        maxPeriodDate = maxPeriodDate.date
+            .plus(
+                7 - nextPayDate.dayOfWeek.isoDayNumber + currentPlatform.getFirstDayOfWeek(locale),
+                DateTimeUnit.DAY
+            )
+            .atTime(maxPeriodDate.time)
     } else if (this === ScheduleType.EveryNWeeks) {
-        startCalendar.add(Calendar.DATE, 7 * (repeatPeriod ?: 1) * payedCount)
-        nextPayDate.time = startCalendar.time
-        maxPeriodDate.time = nextPayDate.time
-        maxPeriodDate.add(
-            Calendar.DATE,
-            7 - nextPayDate[Calendar.DAY_OF_WEEK] + nextPayDate.firstDayOfWeek
-        )
+        startCalendar = startCalendar.date
+            .plus((repeatPeriod ?: 1) * payedCount, DateTimeUnit.WEEK)
+            .atTime(startCalendar.time)
+        nextPayDate = startCalendar
+        maxPeriodDate = nextPayDate
+        maxPeriodDate = maxPeriodDate.date
+            .plus(
+                7 - nextPayDate.dayOfWeek.isoDayNumber + currentPlatform.getFirstDayOfWeek(locale),
+                DateTimeUnit.DAY
+            )
+            .atTime(maxPeriodDate.time)
     } else if (this === ScheduleType.EveryMonth || this == ScheduleType.AccountInterest) {
-        startCalendar.add(Calendar.MONTH, payedCount)
-        nextPayDate.time = startCalendar.time
-        maxPeriodDate.time = nextPayDate.time
-        maxPeriodDate[Calendar.DAY_OF_MONTH] = maxPeriodDate.getActualMaximum(Calendar.DAY_OF_MONTH)
+        startCalendar = startCalendar.date
+            .plus(payedCount, DateTimeUnit.MONTH)
+            .atTime(startCalendar.time)
+        nextPayDate = startCalendar
+        maxPeriodDate = nextPayDate
+        maxPeriodDate = LocalDate(
+            maxPeriodDate.year,
+            maxPeriodDate.monthNumber,
+            maxPeriodDate.daysInMonth()
+        ).atTime(maxPeriodDate.time)
     } else if (this === ScheduleType.EveryNMonths) {
-        startCalendar.add(Calendar.MONTH, (repeatPeriod ?: 1) * payedCount)
-        nextPayDate.time = startCalendar.time
-        maxPeriodDate.time = nextPayDate.time
-        maxPeriodDate[Calendar.DAY_OF_MONTH] = maxPeriodDate.getActualMaximum(Calendar.DAY_OF_MONTH)
+        startCalendar =
+            startCalendar.date.plus((repeatPeriod ?: 1) * payedCount, DateTimeUnit.MONTH)
+                .atTime(startCalendar.time)
+        nextPayDate = startCalendar
+        maxPeriodDate = nextPayDate
+        maxPeriodDate = LocalDate(
+            maxPeriodDate.year,
+            maxPeriodDate.monthNumber,
+            maxPeriodDate.daysInMonth()
+        ).atTime(maxPeriodDate.time)
     } else if (this === ScheduleType.LastDayOfEveryMonth) {
         //Getting month of next payment
-        if (payedCount > 0) nextPayDate.add(Calendar.MONTH, 1)
-        nextPayDate[Calendar.DATE] = nextPayDate.getActualMaximum(Calendar.DAY_OF_MONTH)
-        maxPeriodDate.time = nextPayDate.time
+        if (payedCount > 0)
+            nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.MONTH).atTime(nextPayDate.time)
+        nextPayDate =
+            LocalDate(nextPayDate.year, nextPayDate.monthNumber, nextPayDate.daysInMonth()).atTime(
+                nextPayDate.time
+            )
+        maxPeriodDate = nextPayDate
     } else if (this === ScheduleType.EveryYear) {
-        startCalendar.add(Calendar.YEAR, payedCount)
-        nextPayDate.time = startCalendar.time
-        maxPeriodDate.time = nextPayDate.time
-        maxPeriodDate[Calendar.DAY_OF_MONTH] = maxPeriodDate.getActualMaximum(Calendar.DAY_OF_MONTH)
+        startCalendar =
+            startCalendar.date.plus(payedCount, DateTimeUnit.YEAR).atTime(startCalendar.time)
+        nextPayDate = startCalendar
+        maxPeriodDate = nextPayDate
+        maxPeriodDate = LocalDate(
+            maxPeriodDate.year,
+            maxPeriodDate.monthNumber,
+            maxPeriodDate.daysInMonth()
+        ).atTime(maxPeriodDate.time)
     } else if (this === ScheduleType.EveryDaysOfWeek) {
-        if (payedCount > 0) nextPayDate.add(Calendar.DATE, 1)
+        if (payedCount > 0)
+            nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
         if (repeatPeriod != null) {
             while (true) {
-                val shift = 1 shl nextPayDate[Calendar.DAY_OF_WEEK] - 1
+                // Align day of week number with C# (it is the same as Java: Sunday=1, Monday=2, etc.)
+                val dow = when (val x = nextPayDate.dayOfWeek.isoDayNumber) {
+                    7 -> 0
+                    else -> x
+                }
+                val shift = 1 shl dow
                 if (repeatPeriod and shift == 0) {
-                    nextPayDate.add(Calendar.DATE, 1)
+                    nextPayDate =
+                        nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
                 } else {
                     break
                 }
@@ -77,97 +116,96 @@ fun ScheduleType.getNextPayDate(
         }
         //TODO: Add maxPeriodDate or override workingDaysOnly calculation
     } else if (this === ScheduleType.EverySomeDayOfWeekOfMonth) {
-        if (payedCount > 0) nextPayDate.add(Calendar.MONTH, 1)
-        nextPayDate[Calendar.AM_PM] = startCalendar[Calendar.AM_PM]
-        nextPayDate[Calendar.HOUR_OF_DAY] = startCalendar[Calendar.HOUR_OF_DAY]
-        nextPayDate[Calendar.MINUTE] = startCalendar[Calendar.MINUTE]
-        nextPayDate[Calendar.SECOND] = startCalendar[Calendar.SECOND]
-        nextPayDate[Calendar.MILLISECOND] = startCalendar[Calendar.MILLISECOND]
-        nextPayDate[Calendar.DAY_OF_MONTH] = 1
+        if (payedCount > 0)
+            nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.MONTH).atTime(nextPayDate.time)
+        nextPayDate = LocalDate(nextPayDate.year, nextPayDate.monthNumber, 1)
+            .atTime(startCalendar.time)
         if (repeatPeriod != null) {
-            val dayOfWeek = repeatPeriod and 0xff
+            val dayOfWeek = when (val dow = repeatPeriod and 0xff) {
+                0 -> 7 // Sunday
+                else -> dow
+            }
             when (val weekNumber = repeatPeriod shr 8 and 0xff) {
-                0 -> while (nextPayDate[Calendar.DAY_OF_WEEK] - 1 != dayOfWeek) nextPayDate.add(
-                    Calendar.DATE,
-                    1
-                )
+                // Sunday
+                0 -> while (nextPayDate.dayOfWeek.isoDayNumber != dayOfWeek)
+                    nextPayDate =
+                        nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
 
                 1, 2, 3 -> {
                     //Shifting to the next week
                     var weeksShift = weekNumber
-                    if (nextPayDate[Calendar.DAY_OF_WEEK] != nextPayDate.firstDayOfWeek || dayOfWeek > nextPayDate[Calendar.DAY_OF_WEEK] - 1) {
-                        if (nextPayDate[Calendar.DAY_OF_WEEK] != nextPayDate.firstDayOfWeek) {
-                            --weeksShift
-                            nextPayDate.add(
-                                Calendar.DATE,
-                                (7 - (nextPayDate[Calendar.DAY_OF_WEEK] - nextPayDate.firstDayOfWeek)) % 7
+                    if (nextPayDate.dayOfWeek.isoDayNumber != currentPlatform.getFirstDayOfWeek(
+                            locale
+                        ) || dayOfWeek > nextPayDate.dayOfWeek.isoDayNumber
+                    ) {
+                        if (nextPayDate.dayOfWeek.isoDayNumber != currentPlatform.getFirstDayOfWeek(
+                                locale
                             )
+                        ) {
+                            --weeksShift
+                            nextPayDate = nextPayDate.date
+                                .plus(
+                                    (7 - (nextPayDate.dayOfWeek.isoDayNumber - currentPlatform.getFirstDayOfWeek(
+                                        locale
+                                    ))) % 7,
+                                    DateTimeUnit.DAY
+                                )
+                                .atTime(nextPayDate.time)
                         }
                     }
-                    nextPayDate.add(Calendar.DATE, 7 * weeksShift)
-                    while (nextPayDate[Calendar.DAY_OF_WEEK] - 1 != dayOfWeek) nextPayDate.add(
-                        Calendar.DATE,
-                        1
-                    )
+                    nextPayDate = nextPayDate.date.plus(weeksShift, DateTimeUnit.WEEK)
+                        .atTime(nextPayDate.time)
+                    while (nextPayDate.dayOfWeek.isoDayNumber != dayOfWeek)
+                        nextPayDate =
+                            nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
                 }
 
                 else -> {
-                    nextPayDate[Calendar.DAY_OF_MONTH] =
-                        nextPayDate.getActualMaximum(Calendar.DAY_OF_MONTH)
-                    while (nextPayDate[Calendar.DAY_OF_WEEK] - 1 != dayOfWeek) nextPayDate.add(
-                        Calendar.DATE,
-                        -1
-                    )
+                    nextPayDate = LocalDate(
+                        nextPayDate.year,
+                        nextPayDate.monthNumber,
+                        nextPayDate.daysInMonth()
+                    ).atTime(nextPayDate.time)
+                    while (nextPayDate.dayOfWeek.isoDayNumber != dayOfWeek)
+                        nextPayDate =
+                            nextPayDate.date.minus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
                 }
             }
         }
     } else if (this === ScheduleType.EveryFirstBankingDayOfMonth) {
-        if (payedCount > 0) nextPayDate.add(Calendar.MONTH, 1)
-        nextPayDate[Calendar.AM_PM] = startCalendar[Calendar.AM_PM]
-        nextPayDate[Calendar.HOUR_OF_DAY] = startCalendar[Calendar.HOUR_OF_DAY]
-        nextPayDate[Calendar.MINUTE] = startCalendar[Calendar.MINUTE]
-        nextPayDate[Calendar.SECOND] = startCalendar[Calendar.SECOND]
-        nextPayDate[Calendar.MILLISECOND] = startCalendar[Calendar.MILLISECOND]
-        nextPayDate[Calendar.DAY_OF_MONTH] = 1
-        while (nextPayDate[Calendar.DAY_OF_WEEK] == Calendar.SATURDAY || nextPayDate[Calendar.DAY_OF_WEEK] == Calendar.SUNDAY) nextPayDate.add(
-            Calendar.DATE,
-            1
-        )
+        if (payedCount > 0)
+            nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.MONTH).atTime(nextPayDate.time)
+        nextPayDate =
+            LocalDate(nextPayDate.year, nextPayDate.monthNumber, 1).atTime(startCalendar.time)
+        while (nextPayDate.dayOfWeek == DayOfWeek.SATURDAY || nextPayDate.dayOfWeek == DayOfWeek.SUNDAY)
+            nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
     } else if (this === ScheduleType.EveryLastBankingDayOfMonth) {
-        if (payedCount > 0) nextPayDate.add(Calendar.MONTH, 1)
-        nextPayDate[Calendar.DAY_OF_MONTH] = nextPayDate.getActualMaximum(Calendar.DAY_OF_MONTH)
-        maxPeriodDate.time = nextPayDate.time
-        while (nextPayDate[Calendar.DAY_OF_WEEK] == Calendar.SATURDAY || nextPayDate[Calendar.DAY_OF_WEEK] == Calendar.SUNDAY) nextPayDate.add(
-            Calendar.DATE,
-            -1
-        )
+        if (payedCount > 0)
+            nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.MONTH).atTime(nextPayDate.time)
+        nextPayDate =
+            LocalDate(nextPayDate.year, nextPayDate.monthNumber, nextPayDate.daysInMonth()).atTime(
+                startCalendar.time
+            )
+        maxPeriodDate = nextPayDate
+        while (nextPayDate.dayOfWeek == DayOfWeek.SATURDAY || nextPayDate.dayOfWeek == DayOfWeek.SUNDAY)
+            nextPayDate = nextPayDate.date.minus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
     }
     if (businessDaysOnly) {
-        val date = Calendar.getInstance(locale)
-        date.time = nextPayDate.time
-        while (date[Calendar.DAY_OF_WEEK] == Calendar.SATURDAY || date[Calendar.DAY_OF_WEEK] == Calendar.SUNDAY) date.add(
-            Calendar.DATE,
-            1
-        )
-        if (date.time.after(maxPeriodDate.time)) {
-            date.time = nextPayDate.time
-            while (date[Calendar.DAY_OF_WEEK] == Calendar.SATURDAY || date[Calendar.DAY_OF_WEEK] == Calendar.SUNDAY) date.add(
-                Calendar.DATE,
-                -1
-            )
-            if (date.time.before(
-                    java.util.Date(
-                        lastDate.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
-                    )
-                )
-            ) {
-                date.time = nextPayDate.time
+        var date = nextPayDate
+        while (date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY)
+            date = date.date.plus(1, DateTimeUnit.DAY).atTime(date.time)
+        if (date > maxPeriodDate) {
+            date = nextPayDate
+            while (date.dayOfWeek == DayOfWeek.SATURDAY || date.dayOfWeek == DayOfWeek.SUNDAY)
+                date = date.date.minus(1, DateTimeUnit.DAY).atTime(date.time)
+            if (date < lastDate) {
+                date = nextPayDate
             }
         }
-        nextPayDate.time = date.time
+        nextPayDate = date
     }
 
-    return LocalDateTime.fromEpochMilliseconds(nextPayDate.timeInMillis)
+    return nextPayDate
 }
 
 fun ScheduleType.getNextPayDate(
@@ -183,6 +221,6 @@ fun ScheduleType.getNextPayDate(
         payedCount,
         repeatPeriod,
         businessDaysOnly,
-        Locale.getDefault()
+        ""
     )
 }
