@@ -7,12 +7,14 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.application.ImportDataResolver
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
 import java.text.SimpleDateFormat
 import java.util.Locale
+import kotlin.uuid.Uuid
 
 class CsvDataImporter {
     private val defFormatterLongYear = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
@@ -29,12 +31,13 @@ class CsvDataImporter {
                 return
 
             account.existingAccount = Account(
+                id = Uuid.new(),
                 name = account.name,
                 type = account.type,
                 currencyId = account.currency.id,
                 description = account.description
             )
-            database.accountDao.add(account.existingAccount)
+            database.accountDao.addAccount(account.existingAccount)
             if (account.startBalance > BigDecimal.ZERO) {
                 database.transactionDao.add(
                     Transaction(
