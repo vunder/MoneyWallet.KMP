@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.StringResourceProviderImpl
 import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
@@ -22,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.StringResourceProvider
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
@@ -69,6 +71,7 @@ val sharedModule = module {
     singleOf(::DashboardTotalsStorageImpl).bind<DashboardTotalsStorage>()
 //    singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
 //    singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
+    singleOf(::StringResourceProviderImpl).bind<StringResourceProvider>()
 }
 
 val transactionProcessingModule = module {

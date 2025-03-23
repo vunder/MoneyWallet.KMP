@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
+import io.mockk.coVerify
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -555,7 +555,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `EditAndExecute - should set transfer account and amount from the other transaction`() {
         val id = Uuid.new()
-        every {
+        coEvery {
             memoProcessorMock.processTemplates(
                 any<String>(),
                 any<LocalDateTime>()
@@ -600,7 +600,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `EditAndExecute - should process memo with nextPayDate`() {
         val id = Uuid.new()
-        every {
+        coEvery {
             memoProcessorMock.processTemplates(
                 any<String>(),
                 any<LocalDateTime>()
@@ -631,13 +631,13 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         sut.editAndExecuteSchedule(id)
 
-        verify { memoProcessorMock.processTemplates(transaction.memo, transaction.nextPayDate) }
+        coVerify { memoProcessorMock.processTemplates(transaction.memo, transaction.nextPayDate) }
     }
 
     @Test
     fun `EditAndExecute - should process splits memo with nextPayDate`() {
         val id = Uuid.new()
-        every {
+        coEvery {
             memoProcessorMock.processTemplates(
                 any<String>(),
                 any<LocalDateTime>()
@@ -673,7 +673,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         sut.editAndExecuteSchedule(id)
 
-        verify(exactly = 3) {
+        coVerify(exactly = 3) {
             memoProcessorMock.processTemplates("s", transaction.nextPayDate)
         }
     }
@@ -681,7 +681,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `EditAndExecute - should have tags from scheduled transaction`() = runTest {
         val id = Uuid.new()
-        every {
+        coEvery {
             memoProcessorMock.processTemplates(
                 any<String>(),
                 any<LocalDateTime>()

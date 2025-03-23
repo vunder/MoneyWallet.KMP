@@ -29,6 +29,7 @@ plugins {
     alias(libs.plugins.sh.measure.android.gradle) apply false
 
     alias(libs.plugins.test.kover)
+    alias(libs.plugins.test.mokkery)
 }
 
 fun String.runCommand(workingDir: File = file("./")): String {
@@ -314,6 +315,7 @@ kotlin {
             implementation(libs.test.mockk)
             implementation(libs.test.coroutines)
             implementation(libs.test.ktor.client)
+            implementation(libs.test.mokkery.gradle)
             // For ui tests
 //            @OptIn(ExperimentalComposeLibrary::class)
 //            implementation(compose.uiTest)

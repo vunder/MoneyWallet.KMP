@@ -56,7 +56,7 @@ class AccountProjectionViewModelUnitTest {
             every { transactionTemplateFieldsFlow } returns flowOf(TransactionTemplateFields(0))
         }
         memoProcessor = mockk {
-            every { processTemplates(any<String>(), any<LocalDateTime>()) } answers { firstArg() }
+            coEvery { processTemplates(any<String>(), any<LocalDateTime>()) } answers { firstArg() }
         }
 
         scheduleDaoMock = mockk {

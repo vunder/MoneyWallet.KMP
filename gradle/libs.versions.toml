@@ -80,6 +80,7 @@ material-icons-extended = "1.7.8"
 mockk = "1.13.17"
 kover = "0.9.1"
 ui-test = "1.7.8"
+mokkery = "2.7.2"
 
 [libraries]
 lifecycle-viewmodel = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycle" }
@@ -188,6 +189,7 @@ test-mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 test-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 ui-test-junit4-android = { module = "androidx.compose.ui:ui-test-junit4-android", version.ref = "ui-test" }
 ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "ui-test" }
+test-mokkery-gradle = { module = "dev.mokkery:mokkery-gradle", version.ref = "mokkery" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
@@ -210,3 +212,4 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
 sh-measure-android-gradle = { id = "sh.measure.android.gradle", version.ref = "measure-android-gradle" }
 room = { id = "androidx.room", version.ref = "room" }
 test-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
+test-mokkery = { id = "dev.mokkery", version.ref = "mokkery" }
