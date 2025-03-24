@@ -21,9 +21,7 @@ class SynchronizationPreferenceAccessorImpl(
     }
 
     override val everShowedDataProcessing: Flow<Boolean> = preferences.data
-        .map {
-            it[EVER_SHOWED] ?: false
-        }
+        .map { it[EVER_SHOWED] ?: false }
 
     override suspend fun setAuthProvider(value: AuthProvider) {
         preferences.edit { it[AUTH_PROVIDER] = value.name }
@@ -59,7 +57,10 @@ class SynchronizationPreferenceAccessorImpl(
     }
 
     override val autoSyncPeriodFlow: Flow<SyncPeriod> = preferences.data
-        .map { data -> SyncPeriod.entries.first { x -> x.value == (data[AUTO_SYNC_PERIOD] ?: 0) } }
+        .map { data ->
+            val lookupValue = data[AUTO_SYNC_PERIOD] ?: 0
+            SyncPeriod.entries.first { x -> x.value == lookupValue }
+        }
 
     override suspend fun setAutoSyncWifiOnly(value: Boolean) {
         preferences.edit {
