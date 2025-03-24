@@ -19,15 +19,15 @@ class ConfirmationsPreferenceAccessorImpl(
         val data = _preferences.data.first()
         return listOfNotNull(
             data[APP_EXIT_CONFIRMATION]?.let {
-                Option("application.appexitconfirmation", java.lang.Boolean.toString(it))
+                Option("application.appexitconfirmation", it.toString())
             },
             data[SCHEDULE_EXECUTION_CONFIRMATION]?.let {
-                Option("application.scheduleexecuteconfirmation", java.lang.Boolean.toString(it))
+                Option("application.scheduleexecuteconfirmation", it.toString())
             },
             data[TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION]?.let {
                 Option(
                     "application.transactionchangescancellationconfirmation",
-                    java.lang.Boolean.toString(it)
+                    it.toString()
                 )
             }
         )
@@ -36,17 +36,16 @@ class ConfirmationsPreferenceAccessorImpl(
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.appexitconfirmation" }
-                ?.let { data[APP_EXIT_CONFIRMATION] = java.lang.Boolean.parseBoolean(it.value) }
+                ?.let { data[APP_EXIT_CONFIRMATION] = it.value.toBoolean() }
                 ?: run { data.safeDelete(APP_EXIT_CONFIRMATION) }
             options.firstOrNull { it.name == "application.scheduleexecuteconfirmation" }
                 ?.let {
-                    data[SCHEDULE_EXECUTION_CONFIRMATION] = java.lang.Boolean.parseBoolean(it.value)
+                    data[SCHEDULE_EXECUTION_CONFIRMATION] = it.value.toBoolean()
                 }
                 ?: run { data.safeDelete(SCHEDULE_EXECUTION_CONFIRMATION) }
             options.firstOrNull { it.name == "application.transactionchangescancellationconfirmation" }
                 ?.let {
-                    data[TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION] =
-                        java.lang.Boolean.parseBoolean(it.value)
+                    data[TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION] = it.value.toBoolean()
                 }
                 ?: run { data.safeDelete(TRANSACTION_CHANGES_CANCELLATION_CONFIRMATION) }
         }
