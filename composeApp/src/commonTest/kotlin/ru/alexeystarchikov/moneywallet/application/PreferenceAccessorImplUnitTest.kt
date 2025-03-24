@@ -30,21 +30,20 @@ open class PreferenceAccessorImplUnitTest {
 
     protected lateinit var dataStoreFactoryMock: DataStoreFactory
     protected lateinit var dataStoreMock: DataStore<Preferences>
-    private var fileName: String = ""
+    protected val dataStories = ArrayList<Triple<String, String, DataStore<Preferences>>>()
 
     @BeforeTest
     fun setupBase() {
         Dispatchers.setMain(testDispatcher)
 
         dataStoreFactoryMock = mock {
-            every { create(any<String>()) } calls {
+            every { create(any<String>()) } calls { (name: String) ->
+                val fileName = "PreferenceAccessorUnitTest${Random.nextInt()}.preferences_pb"
                 dataStoreMock = PreferenceDataStoreFactory.createWithPath(
                     scope = testScope,
-                    produceFile = {
-                        fileName = "PreferenceAccessorUnitTest${Random.nextInt()}}.preferences_pb"
-                        fileName.toPath()
-                    }
+                    produceFile = { fileName.toPath() }
                 )
+                dataStories.add(Triple(name, fileName, dataStoreMock))
                 dataStoreMock
             }
         }
@@ -55,6 +54,8 @@ open class PreferenceAccessorImplUnitTest {
         Dispatchers.resetMain()
         testScope.cancel()
         testDispatcher.cancel()
-        SystemFileSystem.delete(Path(fileName), false)
+        dataStories.forEach { (_, fileName, _) ->
+            SystemFileSystem.delete(Path(fileName), false)
+        }
     }
 }
