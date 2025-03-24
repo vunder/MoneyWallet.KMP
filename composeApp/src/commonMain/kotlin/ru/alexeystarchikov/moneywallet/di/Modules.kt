@@ -15,11 +15,13 @@ import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImp
 import ru.alexeystarchikov.moneywallet.application.StringResourceProviderImpl
 import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -75,6 +77,7 @@ val sharedModule = module {
 //    singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
     singleOf(::StringResourceProviderImpl).bind<StringResourceProvider>()
     single<Platform> { getPlatform() }
+    single<Crypto> { getCrypto() }
 }
 
 val transactionProcessingModule = module {

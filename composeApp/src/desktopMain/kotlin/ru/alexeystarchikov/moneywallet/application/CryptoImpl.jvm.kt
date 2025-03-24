@@ -1,9 +1,11 @@
-package ru.alexeystarchikov.moneywallet
+package ru.alexeystarchikov.moneywallet.application
 
 import kotlinx.io.RawSink
 import kotlinx.io.RawSource
 import kotlinx.io.buffered
 import kotlinx.io.readByteArray
+import ru.alexeystarchikov.moneywallet.domain.Crypto
+import ru.alexeystarchikov.moneywallet.domain.Progress
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
@@ -16,12 +18,14 @@ import javax.crypto.spec.SecretKeySpec
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
+actual fun getCrypto(): Crypto = CryptoImpl()
+
 @OptIn(ExperimentalEncodingApi::class)
-actual object Encryption : IEncryption {
-    const val KEY_DERIVATION_ALGORITHM = "PBKDF2WithHmacSHA1"
-    private const val CIPHER_ALGORITHM = "AES/CBC/PKCS5PADDING"
-    private const val KEY_LENGTH = 32
-    private const val ITERATION_COUNT = 1000
+actual class CryptoImpl : Crypto {
+    private val KEY_DERIVATION_ALGORITHM = "PBKDF2WithHmacSHA1"
+    private val CIPHER_ALGORITHM = "AES/CBC/PKCS5PADDING"
+    private val KEY_LENGTH = 32
+    private val ITERATION_COUNT = 1000
     private val KEY = Base64.decode("0l9mXwgZ8MMRPg1Cc5bFGA+VX0LwkpO9omj86HDfdX4=")
     private val SALT = Base64.decode("0l9mXwgZ8MMRPg1Cc5bFGA==")
 
@@ -116,19 +120,7 @@ actual object Encryption : IEncryption {
         }
     }
 
-    fun decrypt(inputStream: RawSource, outputStream: RawSink) {
-        decryptStream(inputStream, outputStream, null)
-    }
-
-    fun decrypt(inputStream: RawSource, outputStream: RawSink, progress: Progress?) {
-        decryptStream(inputStream, outputStream, progress)
-    }
-
-    private fun decryptStream(
-        inputStream: RawSource,
-        outputStream: RawSink,
-        progress: Progress?
-    ) {
+    override fun decrypt(inputStream: RawSource, outputStream: RawSink, progress: Progress?) {
         var cipher: Cipher? = null
         try {
             val key: SecretKey = SecretKeySpec(KEY, "AES")

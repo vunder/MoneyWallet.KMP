@@ -5,13 +5,13 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import ru.alexeystarchikov.moneywallet.decrypt
+import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.encrypt
 
 class SecurityPreferenceAccessorImpl(
-    dataStoreFactory: DataStoreFactory
+    dataStoreFactory: DataStoreFactory,
+    private val crypto: Crypto
 ) : SecurityPreferenceAccessor {
     private val preferences = dataStoreFactory.create(SECURITY_PREFS_NAME)
 
@@ -33,14 +33,13 @@ class SecurityPreferenceAccessorImpl(
                 it.remove(PASSWORD_PIN_VALUE)
                 it[PASSWORD_PROTECTION] = false
             } else {
-                it[PASSWORD_PIN_VALUE] = value.trim().encrypt()
+                it[PASSWORD_PIN_VALUE] = crypto.encrypt(value.trim())
             }
         }
     }
 
     override val passwordPinFlow: Flow<String> =
-        preferences.data
-            .map { it[PASSWORD_PIN_VALUE]?.trim()?.decrypt() ?: "" }
+        preferences.data.map { crypto.decrypt(it[PASSWORD_PIN_VALUE]?.trim()) }
 
     override suspend fun setUseBiometric(value: Boolean) {
         preferences.edit {
