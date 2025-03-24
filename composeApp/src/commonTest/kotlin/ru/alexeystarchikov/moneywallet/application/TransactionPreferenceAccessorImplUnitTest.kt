@@ -121,4 +121,32 @@ class TransactionPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest
 
         assertFalse(sut.isRussian)
     }
+
+    @Test
+    fun `should restore transaction fields order`() = runTest {
+        val builder = StringBuilder(
+            "<?xml version=\"1.0\" encoding=\"utf-16\"?>\n" +
+                    "<ArrayOfContainerValue xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\">\n"
+        )
+        builder.appendLine("<ContainerValue>")
+            .appendLine("<Name>FooField</Name>")
+            .appendLine("<Value>&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;int&gt;42&lt;/int&gt;</Value>")
+            .appendLine("<ValueType>System.Int32</ValueType>")
+            .appendLine("</ContainerValue>")
+        builder.appendLine("</ArrayOfContainerValue>")
+
+        sut.restore(
+            listOf(
+                Option(
+                    name = "container_transactiobeditfieldsorder",
+                    value = builder.toString()
+                )
+            )
+        )
+
+        val dataStore = dataStories.find { it.first == "TransactionFieldsOrder" }?.third
+            ?: fail("Could not file transactions data store")
+        val d = dataStore.data.first()
+        assertEquals(42, d[intPreferencesKey("FooField")])
+    }
 }

@@ -69,11 +69,12 @@ ktor = "3.1.1"
 measure-android-gradle = "0.7.0"
 measure-android-sdk = "0.9.0"
 appcenter = "5.0.6"
+human-readable = "1.11.0"
+ksoup = "0.2.2"
 kotlin-native-bigdecimal = "1.0.1"
 
 kotlin = "2.1.10"
 kotlinx-coroutines = "1.10.1"
-human-readable = "1.11.0"
 
 material-icons-extended = "1.7.8"
 
@@ -177,6 +178,7 @@ ktor-client-encoding = { module = "io.ktor:ktor-client-encoding", version.ref = 
 test-ktor-client = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 
 humanReadable = { module = "nl.jacobras:Human-Readable", version.ref = "human-readable" }
+kotlin-ksoup = { module = "com.fleeksoft.ksoup:ksoup", version.ref = "ksoup" }
 kotlin-native-bigdecimal = { module = "com.crossoid:kotlin-native-bigdecimal", version.ref = "kotlin-native-bigdecimal" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }

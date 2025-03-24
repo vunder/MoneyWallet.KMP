@@ -4,10 +4,12 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.fleeksoft.ksoup.Ksoup
+import com.fleeksoft.ksoup.nodes.Document
+import com.fleeksoft.ksoup.parser.Parser
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import org.xml.sax.InputSource
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
@@ -16,9 +18,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
-import java.io.StringReader
-import java.util.Locale
-import javax.xml.parsers.DocumentBuilderFactory
 
 class TransactionPreferenceAccessorImpl(
     dataStoreFactory: DataStoreFactory,
@@ -230,22 +229,21 @@ class TransactionPreferenceAccessorImpl(
 
     private suspend fun restoreTransactionFieldsOrder(xmlString: String) {
         _fieldsOrderPreferences.edit { data ->
-            val factory = DocumentBuilderFactory.newInstance()
             try {
-                val builder = factory.newDocumentBuilder()
-                val dom = builder.parse(InputSource(StringReader(xmlString)))
-                val root = dom.documentElement
-                val valueNodes = root.getElementsByTagName("ContainerValue")
+                val parser = Parser.xmlParser()
+                val doc: Document = Ksoup.parse(xmlString, parser = parser)
+                val root = doc.root()
+                val valueNodes = root.getElementsByTag("ContainerValue")
                 data.clear()
-                for (i in 0 until valueNodes.length) {
-                    val valueNode = valueNodes.item(i)
-                    val subNodes = valueNode.childNodes
+                for (i in 0 until valueNodes.size) {
+                    val valueNode = valueNodes.get(i)
+                    val subNodes = valueNode.children()
                     var fieldName: String? = ""
                     var fieldPosition = -1
-                    for (j in 0 until subNodes.length) {
-                        val childNode = subNodes.item(j)
-                        val value = childNode.textContent
-                        when (childNode.nodeName) {
+                    for (j in 0 until subNodes.size) {
+                        val childNode = subNodes.get(j)
+                        val value = childNode.text()
+                        when (childNode.nodeName()) {
                             "Name" -> fieldName = value
                             "Value" -> fieldPosition = extractIntFromXml(value)
                         }
@@ -265,12 +263,11 @@ class TransactionPreferenceAccessorImpl(
     }
 
     private fun extractIntFromXml(xmlString: String): Int {
-        val factory = DocumentBuilderFactory.newInstance()
         return try {
-            val builder = factory.newDocumentBuilder()
-            val dom = builder.parse(InputSource(StringReader(xmlString)))
-            val root = dom.documentElement
-            root.textContent.toInt()
+            val parser = Parser.xmlParser()
+            val doc: Document = Ksoup.parse(xmlString, parser = parser)
+            val root = doc.root()
+            root.text().toInt()
         } catch (e: Exception) {
             val properties = hashMapOf(
                 "Source" to "TransactionPreferenceAccessorImpl.extractIntFromXml",
