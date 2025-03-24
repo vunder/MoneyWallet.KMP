@@ -137,7 +137,7 @@ class ConfirmationsPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTe
     }
 
     @Test
-    fun `setScheduledTransactionExecution should change confirmation`() = runTest {
+    fun `setScheduledTransactionExecution should change schedule execution`() = runTest {
         listOf(false, true).forEach { flag ->
             sut.setScheduledTransactionExecution(flag)
 
@@ -146,7 +146,7 @@ class ConfirmationsPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTe
     }
 
     @Test
-    fun `setConfirmChangesCancellation should change confirmation`() = runTest {
+    fun `setConfirmChangesCancellation should change changes confirmation`() = runTest {
         listOf(false, true).forEach { flag ->
             sut.setConfirmChangesCancellation(flag)
 

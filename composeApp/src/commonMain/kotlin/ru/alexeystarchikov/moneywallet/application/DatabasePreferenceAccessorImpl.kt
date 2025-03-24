@@ -22,7 +22,7 @@ class DatabasePreferenceAccessorImpl(
         val data = _preferences.data.first()
         return listOfNotNull(
             data[AUTORUN_DATABASE_CHECK]?.let {
-                Option("application.autorundatabasecheck", java.lang.Boolean.toString(it))
+                Option("application.autorundatabasecheck", it.toString())
             },
             data[RESET_DATABASE_SETTINGS]?.let {
                 Option("application.resetdatabasesettings", it)
@@ -34,8 +34,7 @@ class DatabasePreferenceAccessorImpl(
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.autorundatabasecheck" && !it.value.isNullOrBlank() }
                 ?.let {
-                    data[AUTORUN_DATABASE_CHECK] =
-                        java.lang.Boolean.parseBoolean(it.value ?: java.lang.Boolean.toString(true))
+                    data[AUTORUN_DATABASE_CHECK] = it.value?.toBoolean() ?: true
                 }
                 ?: run { data.safeDelete(AUTORUN_DATABASE_CHECK) }
             options.firstOrNull { it.name == "application.resetdatabasesettings" && !it.value.isNullOrBlank() }
