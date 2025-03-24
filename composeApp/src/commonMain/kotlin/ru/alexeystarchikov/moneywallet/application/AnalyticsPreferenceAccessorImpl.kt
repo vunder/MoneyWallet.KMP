@@ -21,10 +21,10 @@ class AnalyticsPreferenceAccessorImpl(
         val data = _preferences.data.first()
         return listOfNotNull(
             data[CRASH_REPORTS_ENABLED]?.let {
-                Option("application.crashesenabled", java.lang.Boolean.toString(it))
+                Option("application.crashesenabled", it.toString())
             },
             data[ANALYTICS_ENABLED]?.let {
-                Option("application.analyticsenabled", java.lang.Boolean.toString(it))
+                Option("application.analyticsenabled", it.toString())
             }
         )
     }
@@ -32,10 +32,10 @@ class AnalyticsPreferenceAccessorImpl(
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->
             options.firstOrNull { it.name == "application.crashesenabled" }
-                ?.let { data[CRASH_REPORTS_ENABLED] = java.lang.Boolean.parseBoolean(it.value) }
+                ?.let { data[CRASH_REPORTS_ENABLED] = it.value.toBoolean() }
                 ?: run { data.safeDelete(CRASH_REPORTS_ENABLED) }
             options.firstOrNull { it.name == "application.analyticsenabled" }
-                ?.let { data[ANALYTICS_ENABLED] = java.lang.Boolean.parseBoolean(it.value) }
+                ?.let { data[ANALYTICS_ENABLED] = it.value.toBoolean() }
                 ?: run { data.safeDelete(ANALYTICS_ENABLED) }
         }
     }

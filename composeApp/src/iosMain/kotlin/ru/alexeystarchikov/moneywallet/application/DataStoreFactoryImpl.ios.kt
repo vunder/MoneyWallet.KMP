@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.dao
+package ru.alexeystarchikov.moneywallet.application
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
