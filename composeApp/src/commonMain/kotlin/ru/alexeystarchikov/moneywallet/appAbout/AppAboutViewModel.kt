@@ -11,11 +11,10 @@ import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
-import ru.alexeystarchikov.moneywallet.getPlatform
 
 class AppAboutViewModel(private val appServices: AppServices) : ViewModel() {
     fun sendEmail() {
-        val subject = String.format("#MoneyWallet %s support request", BuildKonfig.VERSION_NAME)
+        val subject = "#MoneyWallet ${BuildKonfig.VERSION_NAME} support request"
         val body = buildString(500) {
             append("App ").appendLine(BuildKonfig.VERSION_NAME)
             appendLine(currentPlatform.name)

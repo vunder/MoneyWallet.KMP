@@ -16,6 +16,9 @@ class JVMPlatform : Platform {
                     )
                 } java.runtime.version=${System.getProperty("java.runtime.version")}"
 
+    override val language: String = Locale.getDefault().language
+    override val country: String = Locale.getDefault().country
+
     override fun getShortWeekNames(): List<String> {
         val sdf = SimpleDateFormat("E", Locale.getDefault())
         val calendar = Calendar.getInstance(Locale.getDefault())

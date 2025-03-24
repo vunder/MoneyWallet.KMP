@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
@@ -19,11 +20,11 @@ import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.models.Theme
-import java.util.Locale
 import kotlin.uuid.Uuid
 
 class ApplicationPreferenceAccessorImpl(
-    dataStoreFactory: DataStoreFactory
+    dataStoreFactory: DataStoreFactory,
+    private val platform: Platform
 ) : ApplicationPreferenceAccessor {
     private val _preferences = dataStoreFactory.create(APP_PREFS_NAME)
 
@@ -34,7 +35,7 @@ class ApplicationPreferenceAccessorImpl(
                 Option("application.theme", it)
             },
             data[USE_DYNAMIC_COLOR]?.let {
-                Option("application.usedynamiccolor", java.lang.Boolean.toString(it))
+                Option("application.usedynamiccolor", it.toString())
             },
             data[APP_LANGUAGE]?.let {
                 if (it != "System")
@@ -43,7 +44,7 @@ class ApplicationPreferenceAccessorImpl(
                     null
             },
             data[SHOW_YEARLY_VALUES_ON_DASHBOARD]?.let {
-                Option("application.yearlyvaluesondashboard", java.lang.Boolean.toString(it))
+                Option("application.yearlyvaluesondashboard", it.toString())
             },
             data[YEARLY_VALUES_ON_DASHBOARD_MONTH]?.let {
                 Option("application.yearlyvaluesondashboardmonth", it.toString())
@@ -72,10 +73,10 @@ class ApplicationPreferenceAccessorImpl(
                 Option("application.budgetsorder", it)
             },
             data[SHOW_CLOSED_ACCOUNTS]?.let {
-                Option("application.viewclosedaccount", java.lang.Boolean.toString(it))
+                Option("application.viewclosedaccount", it.toString())
             },
             data[VIEW_GROUPS_OF_ACCOUNTS]?.let {
-                Option("application.viewgroupsofaccounts", java.lang.Boolean.toString(it))
+                Option("application.viewgroupsofaccounts", it.toString())
             },
         )
     }
@@ -86,7 +87,7 @@ class ApplicationPreferenceAccessorImpl(
                 ?.let { data[APP_THEME] = it.value!! }
                 ?: run { data.safeDelete(APP_THEME) }
             options.firstOrNull { it.name == "application.usedynamiccolor" && !it.value.isNullOrBlank() }
-                ?.let { data[USE_DYNAMIC_COLOR] = java.lang.Boolean.parseBoolean(it.value) }
+                ?.let { data[USE_DYNAMIC_COLOR] = it.value.toBoolean() }
                 ?: run { data -= USE_DYNAMIC_COLOR }
             options.firstOrNull { it.name == "application.currentlanguage" && !it.value.isNullOrBlank() && it.value != "System" }
                 ?.let {
@@ -97,7 +98,7 @@ class ApplicationPreferenceAccessorImpl(
                 }
             options.firstOrNull { it.name == "application.yearlyvaluesondashboard" && !it.value.isNullOrBlank() }
                 ?.let {
-                    data[SHOW_YEARLY_VALUES_ON_DASHBOARD] = java.lang.Boolean.parseBoolean(it.value)
+                    data[SHOW_YEARLY_VALUES_ON_DASHBOARD] = it.value.toBoolean()
                 }
                 ?: run { data.safeDelete(SHOW_YEARLY_VALUES_ON_DASHBOARD) }
             options.firstOrNull { it.name == "application.yearlyvaluesondashboardmonth" && !it.value.isNullOrBlank() }
@@ -127,16 +128,16 @@ class ApplicationPreferenceAccessorImpl(
                 ?.let { data[BUDGETS_ORDER] = it.value!!.uppercase() }
                 ?: run { data.safeDelete(BUDGETS_ORDER) }
             options.firstOrNull { it.name == "application.viewclosedaccount" && !it.value.isNullOrBlank() }
-                ?.let { data[SHOW_CLOSED_ACCOUNTS] = java.lang.Boolean.parseBoolean(it.value) }
+                ?.let { data[SHOW_CLOSED_ACCOUNTS] = it.value.toBoolean() }
                 ?: run { data.safeDelete(SHOW_CLOSED_ACCOUNTS) }
             options.firstOrNull { it.name == "application.viewgroupsofaccounts" && !it.value.isNullOrBlank() }
-                ?.let { data[VIEW_GROUPS_OF_ACCOUNTS] = java.lang.Boolean.parseBoolean(it.value) }
+                ?.let { data[VIEW_GROUPS_OF_ACCOUNTS] = it.value.toBoolean() }
                 ?: run { data.safeDelete(VIEW_GROUPS_OF_ACCOUNTS) }
         }
     }
 
     override val isRussian: Boolean
-        get() = Locale.getDefault().language == "ru" || Locale.getDefault().country == "ru"
+        get() = platform.language == "ru" || platform.country == "ru"
 
     override suspend fun setTheme(value: Theme) {
         _preferences.edit { it[APP_THEME] = value.name }

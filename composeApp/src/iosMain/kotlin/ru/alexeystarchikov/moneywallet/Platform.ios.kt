@@ -3,6 +3,9 @@ package ru.alexeystarchikov.moneywallet
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
+import platform.Foundation.countryCode
+import platform.Foundation.languageCode
+import platform.Foundation.localeIdentifier
 import platform.UIKit.UIDevice
 
 class IOSPlatform : Platform {
@@ -10,6 +13,9 @@ class IOSPlatform : Platform {
         UIDevice.currentDevice.systemName + " " + UIDevice.currentDevice.systemVersion
     override val deviceName: String = UIDevice.currentDevice.model
     override val platform: String = "ios"
+
+    override val language: String = NSLocale().languageCode
+    override val country: String = NSLocale().countryCode ?: ""
 
     override fun getShortWeekNames(): List<String> {
         return NSDateFormatter().shortWeekdaySymbols.map { it.toString() }

@@ -5,6 +5,8 @@ interface Platform {
     val deviceName: String
     val platform: String
 
+    val language: String
+    val country: String
     fun getShortWeekNames(): List<String>
     fun getWeekNames(): List<String>
     fun getShortMonthNames(): List<String>

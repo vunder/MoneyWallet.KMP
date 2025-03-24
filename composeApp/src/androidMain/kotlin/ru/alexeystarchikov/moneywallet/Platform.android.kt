@@ -11,6 +11,9 @@ class AndroidPlatform : Platform {
     override val deviceName: String = "${Build.MANUFACTURER}, ${Build.BRAND}, ${Build.MODEL}"
     override val platform: String = BuildKonfig.FLAVOR
 
+    override val language: String = Locale.getDefault().language
+    override val country: String = Locale.getDefault().country
+
     override fun getShortWeekNames(): List<String> {
         val sdf = SimpleDateFormat("E", Locale.getDefault())
         val calendar = Calendar.getInstance(Locale.getDefault())
