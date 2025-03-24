@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
-import java.util.Calendar
-import java.util.Locale
+import kotlinx.datetime.atTime
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.currentPlatform
 
-class DashboardHelper(locale: Locale, date: LocalDateTime, startMonth: Int) {
+class DashboardHelper(locale: String, date: LocalDateTime, startMonth: Int) {
     var dayStart: LocalDateTime? = null
         private set
     var dayEnd: LocalDateTime? = null
@@ -24,56 +27,44 @@ class DashboardHelper(locale: Locale, date: LocalDateTime, startMonth: Int) {
     var yearEnd: LocalDateTime? = null
         private set
 
-    constructor(startMonth: Int) : this(Locale.getDefault(), currentLocalDateTime(), startMonth)
+    constructor(startMonth: Int) : this(
+        currentPlatform.language,
+        currentLocalDateTime(),
+        startMonth
+    )
 
-    private fun calculateDates(locale: Locale, date: LocalDateTime, startMonth: Int) {
-        var calendar = Calendar.getInstance(locale).apply {
-            timeInMillis = date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
-            resetTime()
-        }
-        val currentMonth = calendar[Calendar.MONTH]
-        dayStart = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
-        calendar.add(Calendar.DATE, 1)
-        dayEnd = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
-        calendar = Calendar.getInstance(locale).apply {
-            timeInMillis = date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
-            resetTime()
-        }
-        var dow = calendar[Calendar.DAY_OF_WEEK]
-        if (dow == 1) dow = 8
-        var fdow = calendar.firstDayOfWeek
-        if (fdow == 1) {
-            fdow = 8
-            calendar.add(Calendar.DATE, dow - fdow - 1)
-        } else {
-            calendar.add(Calendar.DATE, -dow + fdow)
-        }
-        weekStart = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
-        calendar.add(Calendar.DATE, 7)
-        weekEnd = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
-        calendar = Calendar.getInstance(locale).apply {
-            timeInMillis = date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
-            resetTime()
-            this[Calendar.DAY_OF_MONTH] = 1
-        }
-        monthStart = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
-        calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-        calendar.add(Calendar.DATE, 1)
-        monthEnd = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
+    private fun calculateDates(locale: String, date: LocalDateTime, startMonth: Int) {
+        var calendar = date.date
+        dayStart = calendar.atTime(0, 0)
+        calendar = calendar.plus(1, DateTimeUnit.DAY)
+        dayEnd = calendar.atTime(0, 0)
+        calendar = date.date
+        val dow = calendar.dayOfWeek.isoDayNumber
+        val fdow = currentPlatform.getFirstDayOfWeek(locale)
+        calendar = if (fdow > dow)
+            calendar.minus(fdow - dow + 1, DateTimeUnit.DAY)
+        else
+            calendar.minus(dow - fdow, DateTimeUnit.DAY)
+        weekStart = calendar.atTime(0, 0)
+        calendar = calendar.plus(1, DateTimeUnit.WEEK)
+        weekEnd = calendar.atTime(0, 0)
+        calendar = LocalDate(date.year, date.monthNumber, 1)
+        monthStart = calendar.atTime(0, 0)
+        calendar = LocalDate(calendar.year, calendar.monthNumber, calendar.daysInMonth())
+        calendar = calendar.plus(1, DateTimeUnit.DAY)
+        monthEnd = calendar.atTime(0, 0)
 
         //year
-        calendar.timeInMillis = date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
-        calendar[Calendar.DAY_OF_MONTH] = 1
-        calendar[Calendar.MONTH] = startMonth
+        calendar = LocalDate(date.year, startMonth + 1, 1)
         if (startMonth > 0) {
             // If current date is ahead of the start month (current month is after the fiscal month)
             // then we need to get "previous" year results
-            if (currentMonth < startMonth)
-                calendar.add(Calendar.YEAR, -1)
+            if (date.monthNumber <= startMonth)
+                calendar = calendar.minus(1, DateTimeUnit.YEAR)
         }
-        yearStart = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
-        calendar.add(Calendar.YEAR, 1)
-        yearEnd = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
+        yearStart = calendar.atTime(0, 0)
+        calendar = calendar.plus(1, DateTimeUnit.YEAR)
+        yearEnd = calendar.atTime(0, 0)
     }
 
     init {

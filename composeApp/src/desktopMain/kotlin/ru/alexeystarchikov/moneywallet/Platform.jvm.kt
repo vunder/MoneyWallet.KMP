@@ -72,11 +72,18 @@ class JVMPlatform : Platform {
                 else -> value - 1
             }
 
-    override fun getFirstDayOfWeek(locale: String): Int =
-        when (val value = Calendar.getInstance(Locale(locale, locale)).firstDayOfWeek) {
+    override fun getFirstDayOfWeek(locale: String): Int {
+        val localeInstance = locale.split('-').let {
+            if (it.size > 1)
+                Locale(it[0], it[1])
+            else
+                Locale(it[0])
+        }
+        return when (val value = Calendar.getInstance(localeInstance).firstDayOfWeek) {
             1 -> 7
             else -> value - 1
         }
+    }
 }
 
 actual fun getPlatform(): Platform = JVMPlatform()

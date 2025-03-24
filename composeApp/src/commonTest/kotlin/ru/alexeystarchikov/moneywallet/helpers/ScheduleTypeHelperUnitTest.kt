@@ -17,7 +17,7 @@ class ScheduleTypeHelperUnitTest {
 
     @BeforeTest
     fun setup() {
-        mLocale = "ru"
+        mLocale = "ru-ru"
     }
 
     @Test

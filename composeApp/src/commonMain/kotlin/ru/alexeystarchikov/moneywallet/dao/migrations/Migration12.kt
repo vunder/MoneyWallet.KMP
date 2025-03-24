@@ -3,15 +3,11 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.helpers.PreferenceMigration9
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.models.Option
-import java.util.Date
 
 /**
  * Change integer ids to uuid
@@ -394,7 +390,7 @@ object Migration12 {
         mapId(connection, "quickinputaccountid", "Account")
 
         getOption(connection, "accountsorder")?.let { value ->
-            val time = Date().time
+//            val time = Date().time
             val items = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
             val with = items.joinToString(", ")
@@ -413,7 +409,7 @@ object Migration12 {
         }
 
         getOption(connection, "accountsontile")?.let { value ->
-            val time = Date().time
+//            val time = Date().time
             val items = value.split("&".toRegex())
                 .mapNotNull { it.split("=".toRegex()).lastOrNull() }
             val with = items.joinToString(", ")
@@ -432,7 +428,7 @@ object Migration12 {
         }
 
         getOption(connection, "groupsviewastiles")?.let { value ->
-            val time = Date().time
+//            val time = Date().time
             val ids = value.split("&".toRegex()).map { it.split("=".toRegex()).toTypedArray() }
             ids.forEach { pair ->
                 pair[0] = getSyncId(connection, "AccountsGroup", pair[0]) ?: ""
@@ -444,7 +440,7 @@ object Migration12 {
         }
 
         getOption(connection, "backupcloudservices")?.let { value ->
-            val time = Date().time
+//            val time = Date().time
             val ids = value.split("&".toRegex()).map { it.split("=".toRegex()).last() }
             setOption(
                 connection, "backupcloudservices",
@@ -467,7 +463,7 @@ object Migration12 {
                 items
             }
             .forEach { option ->
-                val time = Date().time
+//                val time = Date().time
                 patchXmlList(connection, option, "Accounts", "Account")
                 patchXmlList(connection, option, "Categories", "Category")
                 patchXmlList(connection, option, "Projects", "Project")
@@ -493,7 +489,7 @@ object Migration12 {
         keyName: String,
         tableName: String
     ) {
-        val time = Date().time
+//        val time = Date().time
         option.value = PreferenceMigration9.patchReportXmlId(
             getId = { tableName, id ->
                 connection.prepare("SELECT SyncId FROM IdReference WHERE TableName=:tableName AND Id=:id")
@@ -600,7 +596,7 @@ object Migration12 {
         secondaryTableName: String,
         vararg keys: ForeignKeyData
     ) {
-        val time = Date().time
+//        val time = Date().time
         connection.execSQL("UPDATE `$secondaryTableName` SET SyncId=UPPER(SyncId) WHERE SyncId!=UPPER(SyncId)")
         connection.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId IN (SELECT SyncId FROM `$secondaryTableName` GROUP BY SyncId HAVING COUNT(*)>1)")
         connection.execSQL("UPDATE `$secondaryTableName` SET SyncId=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE SyncId='${emptyGuid().asString()}'")
@@ -692,7 +688,7 @@ object Migration12 {
         tableName: String,
         idColumn: String
     ) {
-        val time = Date().time
+//        val time = Date().time
         connection.execSQL("INSERT INTO `IdReference` (TableName, Id, SyncId) SELECT '$tableName', `$idColumn`, SyncId FROM `$tableName`")
 
         var createSQLQuery = connection.getCreateSql(tableName)

@@ -5,7 +5,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.appAbout.AppServices
 import ru.alexeystarchikov.moneywallet.appAbout.AppServicesImpl
-import ru.alexeystarchikov.moneywallet.dao.DataStoreFactoryImpl
+import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.preferences.database.application.FileManagerImpl
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager

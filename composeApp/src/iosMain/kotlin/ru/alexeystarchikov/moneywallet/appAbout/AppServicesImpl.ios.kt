@@ -9,6 +9,6 @@ class AppServicesImpl : AppServices {
     }
 
     override fun openUrl(url: String) {
-        UIApplication.sharedApplication.openURL(NSURL(url))
+        UIApplication.sharedApplication.openURL(NSURL(fileURLWithPath = url))
     }
 }

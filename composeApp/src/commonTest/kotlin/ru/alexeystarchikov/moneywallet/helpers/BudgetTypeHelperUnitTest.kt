@@ -19,7 +19,7 @@ class BudgetTypeHelperUnitTest {
 
     @BeforeTest
     fun setup() {
-        mLocale = "ru"
+        mLocale = "ru-ru"
     }
 
     @Test

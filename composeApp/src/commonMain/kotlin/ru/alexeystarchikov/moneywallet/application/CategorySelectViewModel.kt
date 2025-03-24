@@ -62,11 +62,7 @@ class CategorySelectViewModel(
     }
         .map { list ->
             list.map {
-                val name = String.format(
-                    "%s%s",
-                    String(CharArray(it.level * 5)).replace('\u0000', ' '),
-                    it.name
-                )
+                val name = CharArray(it.level * 5) { ' ' }.concatToString() + it.name
                 if (it.isIncome)
                     CategoryUiModel.IncomeCategoryUiModel(
                         it.id,

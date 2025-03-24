@@ -47,41 +47,39 @@ object AccountHelper {
 
     fun <T> setValue(info: String?, name: String?, value: T?): String {
         if (info.isNullOrBlank()) return name + "=" + getStringValue(value)
-        val tokens = StringTokenizer(info, "&")
+        val tokens = info.split('&')
         val pairs: MutableList<String?> = ArrayList()
         var added = false
-        while (tokens.hasMoreTokens()) {
-            val pair = tokens.nextToken()
-            val tokenPairs = StringTokenizer(pair, "=")
-            if (tokenPairs.hasMoreTokens()) {
-                val nameToken = tokenPairs.nextToken()
-                if (nameToken.isNullOrBlank()) {
-                    continue
-                }
-                if (nameToken == name && tokenPairs.hasMoreElements()) {
-                    added = true
-                    if (value != null) pairs.add(name + "=" + getStringValue(value))
-                } else {
-                    pairs.add(pair)
+        tokens.forEach { pair ->
+            val tokenPairs = pair.split('=')
+            if (tokenPairs.isNotEmpty()) {
+                val nameToken = tokenPairs[0]
+                if (nameToken.isNotBlank()) {
+                    if (nameToken == name && tokenPairs.size > 1) {
+                        added = true
+                        if (value != null) pairs.add(name + "=" + getStringValue(value))
+                    } else {
+                        pairs.add(pair)
+                    }
                 }
             }
         }
-        if (!added && value != null) pairs.add(name + "=" + getStringValue(value))
+        if (!added && value != null)
+            pairs.add(name + "=" + getStringValue(value))
         return pairs.joinToString("&")
     }
 
     private fun getValueToken(info: String?, name: String?): String? {
         if (info.isNullOrBlank()) return null
-        val tokens = StringTokenizer(info, "&")
-        while (tokens.hasMoreTokens()) {
-            val tokenPairs = StringTokenizer(tokens.nextToken(), "=")
-            if (tokenPairs.hasMoreTokens()) {
-                val nameToken = tokenPairs.nextToken()
-                if (nameToken.isNullOrBlank()) {
-                    continue
-                }
-                if (nameToken == name && tokenPairs.hasMoreElements()) {
-                    return tokenPairs.nextToken()
+        val tokens = info.split('&')
+        tokens.forEach { pair ->
+            val tokenPairs = pair.split('=')
+            if (tokenPairs.isNotEmpty()) {
+                val nameToken = tokenPairs[0]
+                if (nameToken.isNotBlank()) {
+                    if (nameToken == name && tokenPairs.size > 1) {
+                        return tokenPairs[1]
+                    }
                 }
             }
         }

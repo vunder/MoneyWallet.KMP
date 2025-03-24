@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.text.SimpleDateFormat
@@ -63,14 +64,7 @@ class CurrencyListViewModel(
                 val r = allRates.filter { it.parentCurrencyId == c.id }
                     .maxByOrNull { it.date ?: currentLocalDateTime() }
 
-                val format = "%.${max(c.digits, 1) * 2}f"
-                val rateText = r?.rate?.let {
-                    String.format(
-//                            Locale.getDefault(),
-                        format,
-                        it
-                    )
-                } ?: "-"
+                val rateText = r?.rate?.format(max(c.digits, 1) * 2) ?: "-"
 
                 val dateText = r?.date?.let {
                     SimpleDateFormat.getDateInstance().format(it.toDate())

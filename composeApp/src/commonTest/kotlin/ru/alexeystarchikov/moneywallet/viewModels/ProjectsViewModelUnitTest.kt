@@ -4,24 +4,33 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
+import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.models.Project
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 class ProjectsViewModelUnitTest {
+    private val structuredFlow = MutableSharedFlow<List<ProjectWithLevel>>(1)
     private lateinit var projectDaoMock: ProjectDao
 
     private lateinit var sut: ProjectsViewModel
 
     @BeforeTest
     fun setup() {
-        projectDaoMock = mockk(relaxed = true)
+        projectDaoMock = mockk(relaxed = true) {
+            every { getStructured() } returns structuredFlow
+        }
 
         val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
             every { projectDao } returns projectDaoMock
@@ -130,5 +139,22 @@ class ProjectsViewModelUnitTest {
 
         coVerify { projectDaoMock.update(match { it.id == project31.id && it.fullName == "root:grandchild1" && it.parentId == project1.id }) }
         coVerify { projectDaoMock.update(match { it.id == project32.id && it.fullName == "root:grandchild2" && it.parentId == project1.id }) }
+    }
+
+    @Test
+    fun `projectsTree should form projects with paddings according to level`() = runTest {
+        structuredFlow.emit(
+            listOf(
+                ProjectWithLevel(name = "C1", level = 0),
+                ProjectWithLevel(name = "C2", level = 1),
+                ProjectWithLevel(name = "C3", level = 2)
+            )
+        )
+
+        val result = sut.projectsTree.first()
+
+        assertEquals("C1", result[0].name)
+        assertEquals("     C2", result[1].name)
+        assertEquals("          C3", result[2].name)
     }
 }

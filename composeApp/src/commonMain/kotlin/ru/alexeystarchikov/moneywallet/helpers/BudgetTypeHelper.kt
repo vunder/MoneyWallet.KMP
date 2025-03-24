@@ -80,9 +80,10 @@ class BudgetTypeHelper {
             mEnd = min(7, max(1, mEnd!!))
             //Calculating first day of week: shifting back current day to a day of week, when shifting forward to a first day of week
             val fdow =
-                if (mLocale.isBlank()) currentPlatform.firstDayOfWeek else currentPlatform.getFirstDayOfWeek(
-                    mLocale
-                )
+                if (mLocale.isBlank())
+                    currentPlatform.firstDayOfWeek
+                else
+                    currentPlatform.getFirstDayOfWeek(mLocale)
             val dow = date.dayOfWeek.isoDayNumber
             val someDate = date.date.plus(-dow + fdow, DateTimeUnit.DAY)
 //            if (fdow != 7 && dow == 7) {

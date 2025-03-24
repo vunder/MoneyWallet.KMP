@@ -40,7 +40,7 @@ class ProjectsViewModel(
             list.map {
                 Project(
                     id = it.id,
-                    name = String(CharArray(5 * it.level).apply { fill(' ') }) + it.name,
+                    name = CharArray(5 * it.level) { ' ' }.concatToString() + it.name,
                     parentId = it.parentId,
                     fullName = it.fullName
                 )
