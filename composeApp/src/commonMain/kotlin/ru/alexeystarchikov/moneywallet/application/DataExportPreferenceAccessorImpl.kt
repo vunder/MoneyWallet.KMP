@@ -5,15 +5,15 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
-import java.text.DecimalFormatSymbols
-import java.text.SimpleDateFormat
 
 class DataExportPreferenceAccessorImpl(
-    dataStoreFactory: DataStoreFactory
+    dataStoreFactory: DataStoreFactory,
+    private val platform: Platform
 ) : DataExportPreferenceAccessor {
     private val _preferences = dataStoreFactory.create(PREFS_NAME)
 
@@ -62,10 +62,7 @@ class DataExportPreferenceAccessorImpl(
     }
 
     override val exportDecimalSeparatorFlow: Flow<String> = _preferences.data
-        .map {
-            it[EXPORT_DECIMAL_SEPARATOR]
-                ?: DecimalFormatSymbols.getInstance().decimalSeparator.toString()
-        }
+        .map { it[EXPORT_DECIMAL_SEPARATOR] ?: platform.decimalSeparator }
 
     override suspend fun setExportGroupSeparator(value: String) {
         _preferences.edit {
@@ -77,10 +74,7 @@ class DataExportPreferenceAccessorImpl(
     }
 
     override val exportGroupSeparatorFlow: Flow<String> = _preferences.data
-        .map {
-            it[EXPORT_GROUP_SEPARATOR]
-                ?: DecimalFormatSymbols.getInstance().groupingSeparator.toString()
-        }
+        .map { it[EXPORT_GROUP_SEPARATOR] ?: platform.groupingSeparator }
 
     override suspend fun setExportDateFormat(value: String) {
         _preferences.edit {
@@ -93,12 +87,11 @@ class DataExportPreferenceAccessorImpl(
 
     override val exportDateFormatFlow: Flow<String> = _preferences.data
         .map {
-            it[EXPORT_DATE_FORMAT]
-                ?: (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern()
+            it[EXPORT_DATE_FORMAT] ?: platform.dateFormat
         }
         .map {
             if (it.contains("SimpleDateFormat"))
-                (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern()
+                platform.dateFormat
             else
                 it
         }

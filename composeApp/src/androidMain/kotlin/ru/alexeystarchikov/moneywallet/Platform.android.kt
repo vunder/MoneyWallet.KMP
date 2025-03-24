@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet
 
 import android.os.Build
 import java.text.DateFormatSymbols
+import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -11,8 +12,10 @@ class AndroidPlatform : Platform {
     override val deviceName: String = "${Build.MANUFACTURER}, ${Build.BRAND}, ${Build.MODEL}"
     override val platform: String = BuildKonfig.FLAVOR
 
-    override val language: String = Locale.getDefault().language
-    override val country: String = Locale.getDefault().country
+    override val language: String
+        get() = Locale.getDefault().language
+    override val country: String
+        get() = Locale.getDefault().country
 
     override fun getShortWeekNames(): List<String> {
         val sdf = SimpleDateFormat("E", Locale.getDefault())
@@ -51,8 +54,15 @@ class AndroidPlatform : Platform {
         return mn
     }
 
-    override val firstDayOfWeek: Int =
-        when (val value = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek) {
+    override val decimalSeparator: String
+        get() = DecimalFormatSymbols.getInstance().decimalSeparator.toString()
+    override val groupingSeparator: String
+        get() = DecimalFormatSymbols.getInstance().groupingSeparator.toString()
+    override val dateFormat: String =
+        (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern()
+
+    override val firstDayOfWeek: Int
+        get() = when (val value = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek) {
             1 -> 7
             else -> value - 1
         }

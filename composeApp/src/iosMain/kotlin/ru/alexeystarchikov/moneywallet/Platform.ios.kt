@@ -3,9 +3,9 @@ package ru.alexeystarchikov.moneywallet
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
+import platform.Foundation.NSNumberFormatter
 import platform.Foundation.countryCode
 import platform.Foundation.languageCode
-import platform.Foundation.localeIdentifier
 import platform.UIKit.UIDevice
 
 class IOSPlatform : Platform {
@@ -14,8 +14,10 @@ class IOSPlatform : Platform {
     override val deviceName: String = UIDevice.currentDevice.model
     override val platform: String = "ios"
 
-    override val language: String = NSLocale().languageCode
-    override val country: String = NSLocale().countryCode ?: ""
+    override val language: String
+        get() = NSLocale().languageCode
+    override val country: String
+        get() = NSLocale().countryCode ?: ""
 
     override fun getShortWeekNames(): List<String> {
         return NSDateFormatter().shortWeekdaySymbols.map { it.toString() }
@@ -33,7 +35,16 @@ class IOSPlatform : Platform {
         return NSDateFormatter().monthSymbols.map { it.toString() }
     }
 
-    override val firstDayOfWeek: Int = NSCalendar.currentCalendar.firstWeekday.toInt()
+    override val decimalSeparator: String
+        get() = NSNumberFormatter().decimalSeparator
+    override val groupingSeparator: String
+        get() = NSNumberFormatter().groupingSeparator
+    override val dateFormat: String
+        get() = NSDateFormatter().dateFormat
+
+    override val firstDayOfWeek: Int
+        get() = NSCalendar.currentCalendar.firstWeekday.toInt()
+
     override fun getFirstDayOfWeek(locale: String): Int {
         val calendar = NSCalendar()
         calendar.locale = NSLocale(locale)

@@ -11,6 +11,9 @@ interface Platform {
     fun getWeekNames(): List<String>
     fun getShortMonthNames(): List<String>
     fun getMonthNames(): List<String>
+    val decimalSeparator: String
+    val groupingSeparator: String
+    val dateFormat: String
 
     /**
      * Week day in ISO (1..7)

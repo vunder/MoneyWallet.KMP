@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
 import java.text.DateFormatSymbols
+import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -16,8 +17,10 @@ class JVMPlatform : Platform {
                     )
                 } java.runtime.version=${System.getProperty("java.runtime.version")}"
 
-    override val language: String = Locale.getDefault().language
-    override val country: String = Locale.getDefault().country
+    override val language: String
+        get() = Locale.getDefault().language
+    override val country: String
+        get() = Locale.getDefault().country
 
     override fun getShortWeekNames(): List<String> {
         val sdf = SimpleDateFormat("E", Locale.getDefault())
@@ -55,11 +58,19 @@ class JVMPlatform : Platform {
         return mn
     }
 
-    override val firstDayOfWeek: Int =
-        when (val value = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek) {
-            1 -> 7
-            else -> value - 1
-        }
+    override val decimalSeparator: String
+        get() = DecimalFormatSymbols.getInstance().decimalSeparator.toString()
+    override val groupingSeparator: String
+        get() = DecimalFormatSymbols.getInstance().groupingSeparator.toString()
+    override val dateFormat: String =
+        (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern()
+
+    override val firstDayOfWeek: Int
+        get() =
+            when (val value = Calendar.getInstance(Locale.getDefault()).firstDayOfWeek) {
+                1 -> 7
+                else -> value - 1
+            }
 
     override fun getFirstDayOfWeek(locale: String): Int =
         when (val value = Calendar.getInstance(Locale(locale, locale)).firstDayOfWeek) {
