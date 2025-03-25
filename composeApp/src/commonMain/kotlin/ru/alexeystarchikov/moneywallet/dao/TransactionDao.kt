@@ -106,11 +106,10 @@ abstract class TransactionDao {
 
     fun getForAccount(
         accountId: Uuid,
-        filter: String,
-        filterMode: TransactionFilterModeEnum
+        filters: List<TransactionFilter>
     ): PagingSource<Int, TransactionDetails> {
         val parameters = SqlParameters()
-        val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
+        val sqlBody = getAccountBasicQuery(accountId, filters, parameters)
         return getTransactionsDetails(
             createTransactionsDetailsQuery(
                 "SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody",
@@ -121,11 +120,10 @@ abstract class TransactionDao {
 
     fun getSumForAccount(
         accountId: Uuid,
-        filter: String,
-        filterMode: TransactionFilterModeEnum
+        filters: List<TransactionFilter>
     ): Flow<BigDecimal> {
         val parameters = SqlParameters()
-        val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
+        val sqlBody = getAccountBasicQuery(accountId, filters, parameters)
         val sqlQuery =
             "SELECT TOTAL(Amount) FROM (SELECT `Transaction`.Amount FROM `Transaction` $sqlBody)"
         return sumTransactionsLive(RoomRawQuery(sqlQuery) { parameters.bind(it) })
@@ -133,11 +131,10 @@ abstract class TransactionDao {
 
     fun getCountForAccount(
         accountId: Uuid,
-        filter: String,
-        filterMode: TransactionFilterModeEnum
+        filters: List<TransactionFilter>
     ): Flow<Int> {
         val parameters = SqlParameters()
-        val sqlBody = getAccountBasicQuery(accountId, filter, filterMode, parameters)
+        val sqlBody = getAccountBasicQuery(accountId, filters, parameters)
         val sqlQuery =
             "SELECT COUNT(1) FROM (SELECT `Transaction`.TransactionID FROM `Transaction` $sqlBody)"
         return countTransactionsLive(RoomRawQuery(sqlQuery) { parameters.bind(it) })
@@ -145,14 +142,16 @@ abstract class TransactionDao {
 
     private fun getAccountBasicQuery(
         accountId: Uuid,
-        filter: String,
-        filterMode: TransactionFilterModeEnum,
+        filters: List<TransactionFilter>,
         parameters: SqlParameters
     ): String {
-        val filterValue = filter.lowercase(Locale.getDefault())
         val queryBuilder = StringBuilder()
         val conditionsBuilder = StringBuilder("WHERE (`Transaction`.AccountAccountID=?)")
         parameters.add(accountId.asString())
+
+        val filterMode = filters.find { it is TransactionFilter.TransactionTypeFilter }?.let {
+            (it as TransactionFilter.TransactionTypeFilter).value
+        } ?: TransactionFilterModeEnum.None
         when (filterMode) {
             TransactionFilterModeEnum.ConfirmedOnly, TransactionFilterModeEnum.NotConfirmedOnly -> {
                 conditionsBuilder.append(" AND (`Transaction`.IsConfirmed=?)")
@@ -177,7 +176,8 @@ abstract class TransactionDao {
 
             else -> {}
         }
-        if (filterValue.isNotBlank()) {
+
+        if (filters.any { it !is TransactionFilter.TransactionTypeFilter }) {
             queryBuilder.append(" LEFT JOIN Split ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID")
             queryBuilder.append(" LEFT JOIN Category ON `Transaction`.CategoryCategoryID=Category.CategoryID")
             queryBuilder.append(" LEFT JOIN Project ON `Transaction`.ProjectProjectID=Project.ProjectID")
@@ -187,54 +187,62 @@ abstract class TransactionDao {
             queryBuilder.append(" LEFT JOIN Account as OtherAccount ON OtherTransaction.AccountAccountID=OtherAccount.AccountID")
             queryBuilder.append(" LEFT JOIN Category AS SplitCategory ON Split.CategoryCategoryID=SplitCategory.CategoryID")
             queryBuilder.append(" LEFT JOIN Project AS SplitProject ON Split.ProjectProjectID=SplitProject.ProjectID")
-            val dateFormat = DateFormat.getDateInstance(DateFormat.SHORT)
-            var date: LocalDateTime? = null
-            try {
-                date = dateFormat.parse(filterValue)?.toLocalDateTime()
-            } catch (ignored: ParseException) {
-            }
-            var amount: BigDecimal? = null
-            try {
-                amount = BigDecimal.valueOf(filterValue.toDouble()).abs()
-            } catch (ignored: NumberFormatException) {
-            }
-            conditionsBuilder.append(" AND (")
-            conditionsBuilder.append(" (`Transaction`.Memo IS NOT NULL AND (`Transaction`.Memo LIKE ?))")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(" OR (Receiver.Name IS NOT NULL AND (Receiver.Name LIKE ?))")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(" OR (Category.FullName IS NOT NULL AND (Category.FullName LIKE ?))")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(" OR (Project.FullName IS NOT NULL AND (Project.FullName LIKE ?))")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(" OR (Account.Name IS NOT NULL AND (Account.Name LIKE ?))")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(" OR (`Transaction`.Number IS NOT NULL AND (`Transaction`.Number LIKE ?))")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(" OR (`Transaction`.Contact IS NOT NULL AND (`Transaction`.Contact LIKE ?))")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(" OR (OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE ?))")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(" OR (Split.Memo IS NOT NULL AND (Split.Memo LIKE ?))")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(" OR (SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE ?))")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(" OR (SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE ?))")
-            parameters.add("%$filterValue%")
-            if (date != null) {
-                conditionsBuilder.append(" OR (date(`Transaction`.Date)=date(?))")
-                parameters.add(DateTypeConverter.toString(date))
-            }
-            if (amount != null) {
-                conditionsBuilder.append(" OR ((abs(`Transaction`.Amount)>=?) AND (abs(`Transaction`.Amount)<=?))")
-                parameters.add(amount.toDouble() * 0.95)
-                parameters.add(amount.toDouble() * 1.05)
-            }
-            conditionsBuilder.append(" OR ((SELECT COUNT(1) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)")
-            parameters.add("%$filterValue%")
-            conditionsBuilder.append(")")
         }
-        if (filterValue.isNotBlank()) conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
+
+        val orConditions = ArrayList<String>()
+        for (filter in filters) {
+            when (filter) {
+                is TransactionFilter.TextFilter -> {
+                    val filterValue = filter.value.lowercase()
+                    orConditions.add("(`Transaction`.Memo IS NOT NULL AND (`Transaction`.Memo LIKE ?))")
+                    parameters.add("%$filterValue%")
+                    orConditions.add("(Receiver.Name IS NOT NULL AND (Receiver.Name LIKE ?))")
+                    parameters.add("%$filterValue%")
+                    orConditions.add("(Category.FullName IS NOT NULL AND (Category.FullName LIKE ?))")
+                    parameters.add("%$filterValue%")
+                    orConditions.add(" (Project.FullName IS NOT NULL AND (Project.FullName LIKE ?))")
+                    parameters.add("%$filterValue%")
+                    orConditions.add("(Account.Name IS NOT NULL AND (Account.Name LIKE ?))")
+                    parameters.add("%$filterValue%")
+                    orConditions.add("(`Transaction`.Number IS NOT NULL AND (`Transaction`.Number LIKE ?))")
+                    parameters.add("%$filterValue%")
+                    orConditions.add("(`Transaction`.Contact IS NOT NULL AND (`Transaction`.Contact LIKE ?))")
+                    parameters.add("%$filterValue%")
+                    orConditions.add("(OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE ?))")
+                    parameters.add("%$filterValue%")
+                    orConditions.add("(Split.Memo IS NOT NULL AND (Split.Memo LIKE ?))")
+                    parameters.add("%$filterValue%")
+                    orConditions.add("(SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE ?))")
+                    parameters.add("%$filterValue%")
+                    orConditions.add("(SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE ?))")
+                    parameters.add("%$filterValue%")
+
+                    orConditions.add("((SELECT COUNT(1) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)")
+                    parameters.add("%$filterValue%")
+                }
+
+                is TransactionFilter.DateFilter -> {
+                    orConditions.add("(date(`Transaction`.Date)=date(?))")
+                    parameters.add(DateTypeConverter.toString(filter.value))
+                }
+
+                is TransactionFilter.AmountFilter -> {
+                    orConditions.add("((abs(`Transaction`.Amount)>=?) AND (abs(`Transaction`.Amount)<=?))")
+                    parameters.add(filter.valueFrom.toDouble())
+                    parameters.add(filter.valueTo.toDouble())
+                }
+
+                else -> {}
+            }
+        }
+
+        if (orConditions.isNotEmpty()) {
+            conditionsBuilder.append(" AND ( ")
+            conditionsBuilder.append(orConditions.joinToString(" OR "))
+            conditionsBuilder.append(")")
+            conditionsBuilder.append(" GROUP BY `Transaction`.TransactionID")
+        }
+
         return "$queryBuilder $conditionsBuilder"
     }
 

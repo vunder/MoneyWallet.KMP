@@ -26,16 +26,21 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.byUnicodePattern
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.TransactionFilter
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
@@ -73,11 +78,15 @@ class AccountDetailsViewModel(
     private val dashboardStorage: DashboardTotalsStorage,
     private val getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase,
     private val widgetHelper: WidgetHelper,
-    private val backgroundWorkerHelper: BackgroundWorkerHelper
+    private val backgroundWorkerHelper: BackgroundWorkerHelper,
+    private val platform: Platform
 ) : ViewModel() {
     private val _accountIdFlow = savedStateHandle.getStateFlow("accountId", emptyGuid().asString())
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
-    private val _interpolatedSearchPattern = _searchPattern.debounce(400).distinctUntilChanged()
+    private val _interpolatedSearchPattern = _searchPattern
+        .debounce(400)
+        .map { it.trim() }
+        .distinctUntilChanged()
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
     private val _forceAccountUpdate = MutableStateFlow(0)
     private val _forceTransactionsUpdate = MutableStateFlow(0)
@@ -112,10 +121,36 @@ class AccountDetailsViewModel(
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
 
     private val commonParameters = combine(
-        _accountIdFlow.map { it.toUUID() }.filter { it.isNotEmpty() },
-        _interpolatedSearchPattern,
-        filter
-    ) { accountId, pattern, filter -> Triple(accountId, pattern, filter) }
+        _accountIdFlow.map { it.toUUID() }.filter { it.isNotEmpty() }
+            .onEach { println("account $it") },
+        _interpolatedSearchPattern.onEach { println("pattern $it") },
+        filter.onEach { println("filter $it") }
+    ) { accountId, pattern, filter ->
+        val filters = ArrayList<TransactionFilter>()
+        if (filter != TransactionFilterModeEnum.None)
+            filters.add(TransactionFilter.TransactionTypeFilter(filter))
+
+        if (pattern.isNotBlank()) {
+            filters.add(TransactionFilter.TextFilter(pattern.lowercase()))
+
+            val dateFormat = LocalDate.Format { byUnicodePattern(platform.shortDateFormat) }
+            dateFormat.parseOrNull(pattern)?.let { date ->
+                filters.add(TransactionFilter.DateFilter(date.atTime(0, 0)))
+            }
+
+            pattern.toDoubleOrNull()?.let { doubleValue ->
+                val amount = BigDecimal.valueOf(doubleValue).abs()
+                filters.add(
+                    TransactionFilter.AmountFilter(
+                        amount * BigDecimal(0.95),
+                        amount * BigDecimal(1.05)
+                    )
+                )
+            }
+        }
+
+        accountId to filters
+    }
 
     val transactions: Flow<PagingData<AccountTransactionUiModel>> = commonParameters
         .combine(_forceTransactionsUpdate) { source, _ -> source }
@@ -129,11 +164,10 @@ class AccountDetailsViewModel(
                 pagingSourceFactory = {
                     database.transactionDao.getForAccount(
                         it.first,
-                        it.second,
-                        it.third
+                        it.second
                     )
                 }
-            ).flow.map { x -> x to (it.second.isEmpty() && it.third.isNone) }
+            ).flow.map { x -> x to it.second.isEmpty() }
         }
         .map { (pagingData, hasNoFilter) ->
             val dateFormat =
@@ -223,20 +257,18 @@ class AccountDetailsViewModel(
 
     val filterPanelText = commonParameters
         .flatMapLatest {
-            if (it.second.isBlank() && it.third.isNone)
+            if (it.second.isEmpty())
                 flowOf("" to 0)
             else
                 combine(
                     database.currencyRepo.mainCurrency,
                     database.transactionDao.getSumForAccount(
                         it.first,
-                        it.second,
-                        it.third
+                        it.second
                     ),
                     database.transactionDao.getCountForAccount(
                         it.first,
-                        it.second,
-                        it.third
+                        it.second
                     )
                 ) { currency, amount, count ->
                     currency.amountToText(amount) to count

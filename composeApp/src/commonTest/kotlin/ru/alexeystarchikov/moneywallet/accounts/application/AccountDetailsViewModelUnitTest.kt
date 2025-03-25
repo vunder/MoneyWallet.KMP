@@ -6,6 +6,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -33,6 +34,8 @@ class AccountDetailsViewModelUnitTest {
     private lateinit var getAccountInterestInfoUseCaseMock: GetAccountInterestInfoUseCase
     private lateinit var widgetHelperMock: WidgetHelper
     private lateinit var backgroundWorkerHelperMock: BackgroundWorkerHelper
+    private lateinit var platformMock: Platform
+
     private lateinit var sut: AccountDetailsViewModel
 
     @BeforeTest
@@ -51,6 +54,9 @@ class AccountDetailsViewModelUnitTest {
         getAccountInterestInfoUseCaseMock = mockk(relaxed = true)
         widgetHelperMock = mockk(relaxed = true)
         backgroundWorkerHelperMock = mockk(relaxed = true)
+        platformMock = mockk {
+            every { shortDateFormat } returns "dd.MM"
+        }
 
         sut = AccountDetailsViewModel(
             databaseMock,
@@ -62,7 +68,8 @@ class AccountDetailsViewModelUnitTest {
             dashboardTotalsStorageMock,
             getAccountInterestInfoUseCaseMock,
             widgetHelperMock,
-            backgroundWorkerHelperMock
+            backgroundWorkerHelperMock,
+            platformMock
         )
     }
 
