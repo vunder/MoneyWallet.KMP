@@ -2,11 +2,11 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.BigDecimalSerializer
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessor
 import java.math.BigDecimal
-import java.util.Date
 
 class DashboardTotalsAccessorImpl(
     private val preferences: MutablePreferences
@@ -65,7 +65,8 @@ class DashboardTotalsAccessorImpl(
         if (oldValue != newValue) {
             _changed = true
             preferences[key] = Json.encodeToString(BigDecimalSerializer, newValue)
-            preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] = Date().time
+            preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] =
+                Clock.System.now().toEpochMilliseconds()
         }
     }
 }

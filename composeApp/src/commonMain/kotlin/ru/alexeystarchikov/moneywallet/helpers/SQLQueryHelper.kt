@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import ru.alexeystarchikov.moneywallet.currentPlatform
-import java.util.TimeZone
 import kotlin.uuid.Uuid
 
 object SQLQueryHelper {

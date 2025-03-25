@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.dataImport
 
 import kotlinx.coroutines.Job
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.DateTimeFormat
+import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.io.RawSource
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.application.ImportDataResolver
@@ -12,14 +14,14 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import java.math.BigDecimal
-import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlin.uuid.Uuid
 
 class CsvDataImporter {
-    private val defFormatterLongYear = SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault())
-    private val defFormatterShortYear = SimpleDateFormat("dd.MM.yy HH:mm:ss", Locale.getDefault())
-    private lateinit var dateFormat: SimpleDateFormat
+    private val defFormatterLongYear =
+        LocalDateTime.Format { byUnicodePattern("dd.MM.yyyy HH:mm:ss") }
+    private val defFormatterShortYear =
+        LocalDateTime.Format { byUnicodePattern("dd.MM.yy HH:mm:ss") }
+    private lateinit var dateFormat: DateTimeFormat<LocalDateTime>
 
     suspend fun importAccounts(
         database: MoneyWalletDatabase,
@@ -337,7 +339,7 @@ class CsvDataImporter {
                         defFormatterLongYear
                 }
                 val parsedDate = dateFormat.parse(value)
-                LocalDateTime.fromEpochMilliseconds(parsedDate.time)
+                parsedDate
             } catch (ex: IllegalArgumentException) {
                 null
             }
