@@ -11,12 +11,13 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.EditCategoryDialog
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 
 @Composable
 fun CategoriesCatalogScreen(viewModel: CategoriesViewModel) {
-    val categories by viewModel.categories.collectAsState()
+    val categories by viewModel.categories.collectAsState(initial = persistentListOf())
 
     var newCategoryDialog by remember { mutableStateOf(false) }
     if (newCategoryDialog) {

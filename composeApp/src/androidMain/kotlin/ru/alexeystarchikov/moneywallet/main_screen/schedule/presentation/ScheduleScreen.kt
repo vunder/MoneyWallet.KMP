@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import kotlin.uuid.Uuid
 
 @Composable
@@ -15,7 +16,7 @@ fun ScheduleScreen(
     onDuplicateSchedule: (Uuid) -> Unit,
     onScheduleHistory: (Uuid) -> Unit
 ) {
-    val schedules by viewModel.scheduleGroups.collectAsState()
+    val schedules by viewModel.scheduleGroups.collectAsState(initial = persistentListOf())
     val noAccounts = viewModel.noAccountsFlow.collectAsState(initial = true)
 
     ScheduleContent(

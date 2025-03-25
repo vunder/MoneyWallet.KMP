@@ -75,7 +75,7 @@ class AccountDetailsViewModel(
     private val widgetHelper: WidgetHelper,
     private val backgroundWorkerHelper: BackgroundWorkerHelper
 ) : ViewModel() {
-    private val _accountIdFlow = savedStateHandle.getStateFlow("accountId", emptyGuid())
+    private val _accountIdFlow = savedStateHandle.getStateFlow("accountId", emptyGuid().asString())
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
     private val _interpolatedSearchPattern = _searchPattern.debounce(400).distinctUntilChanged()
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
@@ -83,6 +83,7 @@ class AccountDetailsViewModel(
     private val _forceTransactionsUpdate = MutableStateFlow(0)
 
     private val _accountFlow = _accountIdFlow
+        .map { it.toUUID() }
         .filter { it.isNotEmpty() }
         .flatMapLatest { id -> database.accountRepo.allWithBalance.map { list -> list.firstOrNull { it.id == id } } }
         .filterNotNull()
@@ -111,7 +112,7 @@ class AccountDetailsViewModel(
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
 
     private val commonParameters = combine(
-        _accountIdFlow.filter { it.isNotEmpty() },
+        _accountIdFlow.map { it.toUUID() }.filter { it.isNotEmpty() },
         _interpolatedSearchPattern,
         filter
     ) { accountId, pattern, filter -> Triple(accountId, pattern, filter) }

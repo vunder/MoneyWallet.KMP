@@ -10,12 +10,11 @@ import android.util.Pair
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteQuery
 import androidx.sqlite.db.SupportSQLiteStatement
-import org.apache.poi.ss.formula.eval.NotImplementedException
 import java.util.*
 
 class SupportSQLiteDatabaseWrapper(private val database: SQLiteDatabase) : SupportSQLiteDatabase {
     override fun compileStatement(sql: String): SupportSQLiteStatement {
-        throw NotImplementedException("compileStatement")
+        TODO("Not implemented - compileStatement")
     }
 
     override fun beginTransaction() {
@@ -90,20 +89,20 @@ class SupportSQLiteDatabaseWrapper(private val database: SQLiteDatabase) : Suppo
     }
 
     override fun query(query: SupportSQLiteQuery): Cursor {
-        throw NotImplementedException("query(SupportSQLiteQuery query)")
+        TODO("Not implemented - query(SupportSQLiteQuery query)")
     }
 
     override fun query(query: SupportSQLiteQuery, cancellationSignal: CancellationSignal?): Cursor {
-        throw NotImplementedException("compileStatement")
+        TODO("Not implemented - query")
     }
 
     @Throws(SQLException::class)
     override fun insert(table: String, conflictAlgorithm: Int, values: ContentValues): Long {
-        throw NotImplementedException("insert")
+        TODO("Not implemented - insert")
     }
 
     override fun delete(table: String, whereClause: String?, whereArgs: Array<out Any?>?): Int {
-        throw NotImplementedException("delete")
+        TODO("Not implemented - delete")
     }
 
     override fun update(
@@ -113,7 +112,7 @@ class SupportSQLiteDatabaseWrapper(private val database: SQLiteDatabase) : Suppo
         whereClause: String?,
         whereArgs: Array<out Any?>?
     ): Int {
-        throw NotImplementedException("update")
+        TODO("Not implemented - update")
     }
 
     @Throws(SQLException::class)

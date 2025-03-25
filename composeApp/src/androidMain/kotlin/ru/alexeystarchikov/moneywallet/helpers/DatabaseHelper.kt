@@ -9,7 +9,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.io.asSink
 import kotlinx.io.asSource
-import ru.alexeystarchikov.moneywallet.Encryption
+import ru.alexeystarchikov.moneywallet.application.CryptoImpl
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -216,7 +216,7 @@ object DatabaseHelper {
             inputStream =
                 FileInputStream(databaseCopyFile)//applicationContext.getDatabasePath("moneywallet.sqlite"))
             outputFile.outputStream().use { outputStream ->
-                Encryption.encrypt(
+                CryptoImpl().encrypt(
                     inputStream.asSource(),
                     outputStream.asSink()
                 )
