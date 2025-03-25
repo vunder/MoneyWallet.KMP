@@ -5,20 +5,24 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.spyk
-import io.mockk.verify
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Category
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 class CategoriesViewModelUnitTest {
+    private val structuredFlow = MutableSharedFlow<List<CategoryWithLevel>>(1)
     private lateinit var categoryDaoMock: CategoryDao
     private lateinit var databaseMock: MoneyWalletDatabase
     private lateinit var modelFactoryMock: CategoryUiModelFactory
@@ -26,7 +30,9 @@ class CategoriesViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        categoryDaoMock = mockk(relaxed = true)
+        categoryDaoMock = mockk(relaxed = true) {
+            every { getStructured() } returns structuredFlow
+        }
         val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
             every { categoryDao } returns categoryDaoMock
         }
@@ -126,5 +132,32 @@ class CategoriesViewModelUnitTest {
         sut.update(Category(id = id, fullName = "1:2:3")).join()
 
         coVerify(exactly = 4) { categoryDaoMock.update(any<Category>()) }
+    }
+
+    @Test
+    fun `categories should form categories with paddings according to level`() = runTest {
+        every { modelFactoryMock.from(any<Category>(), any<String>()) } answers {
+            val c = firstArg<Category>()
+            val n = secondArg<String?>()
+            CategoryUiModel.IncomeCategoryUiModel(
+                id = c.id,
+                name = c.name,
+                sourceName = n ?: c.name,
+                fullName = c.fullName ?: c.name
+            )
+        }
+        structuredFlow.emit(
+            listOf(
+                CategoryWithLevel(name = "C1", level = 0),
+                CategoryWithLevel(name = "C2", level = 1),
+                CategoryWithLevel(name = "C3", level = 2)
+            )
+        )
+
+        val result = sut.categories.first()
+
+        assertEquals("C1", result[0].name)
+        assertEquals("     C2", result[1].name)
+        assertEquals("          C3", result[2].name)
     }
 }

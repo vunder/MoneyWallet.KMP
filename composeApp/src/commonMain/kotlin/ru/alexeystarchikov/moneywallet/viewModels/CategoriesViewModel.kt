@@ -6,11 +6,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -19,18 +17,17 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Category
-import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CategoriesViewModel(
     private val database: MoneyWalletDatabase,
     private val modelFactory: CategoryUiModelFactory
 ) : ViewModel() {
     private val query = MutableStateFlow("")
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     val categories = query.map { it.trim() }
         .flatMapLatest { query ->
             database.categoryDao.getStructured().map { filterCategories(it, query) }
@@ -40,7 +37,7 @@ class CategoriesViewModel(
                 modelFactory.from(
                     entity = Category(
                         id = it.id,
-                        name = String(CharArray(5 * it.level).apply { fill(' ') }) + it.name,
+                        name = CharArray(5 * it.level) { ' ' }.concatToString() + it.name,
                         isIncome = it.isIncome,
                         parentId = it.parentId,
                         fullName = it.fullName
@@ -49,7 +46,6 @@ class CategoriesViewModel(
                 )
             }.toImmutableList()
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
     fun setQuery(text: String) =
         query.update { text }
