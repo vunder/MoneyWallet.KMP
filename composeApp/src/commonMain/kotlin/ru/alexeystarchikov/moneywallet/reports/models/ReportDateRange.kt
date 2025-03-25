@@ -1,61 +1,49 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
-import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
-import java.util.Calendar
-import java.util.Locale
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
 
 enum class ReportDateRange {
     Months1, PrevMonth, Months3, HalfYear, Year, Custom, AllTheTime;
 
     fun getDates(dates: Array<LocalDateTime>) {
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        getDates(calendar, dates)
+        getDates(currentLocalDateTime(), dates)
     }
 
-    fun getDates(date: LocalDateTime, dates: Array<LocalDateTime>) {
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.timeInMillis = date.toInstant(TimeZone.currentSystemDefault())
-            .toEpochMilliseconds()
-        getDates(calendar, dates)
-    }
-
-    private fun getDates(calendar: Calendar, dates: Array<LocalDateTime>) {
-        calendar.resetTime().apply {
-            add(Calendar.DATE, 1)
-            add(Calendar.MILLISECOND, -1)
-        }
+    fun getDates(atDate: LocalDateTime, dates: Array<LocalDateTime>) {
+        var date = atDate.date.plus(1, DateTimeUnit.DAY).atEndOfDay()
         when {
             this == Months1 -> {
-                calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                dates[1] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
+                dates[1] = LocalDate(date.year, date.month, date.daysInMonth()).atTime(date.time)
             }
+
             this == PrevMonth -> {
-                calendar.add(Calendar.MONTH, -1)
-                calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                dates[1] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
+                date = date.date.minus(1, DateTimeUnit.MONTH).atTime(date.time)
+                dates[1] = LocalDate(date.year, date.month, date.daysInMonth()).atTime(date.time)
             }
+
             this == Months3 -> {
-                calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                dates[1] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
-                calendar.add(Calendar.MONTH, -2)
+                dates[1] = LocalDate(date.year, date.month, date.daysInMonth()).atTime(date.time)
+                date = date.date.minus(2, DateTimeUnit.MONTH).atTime(date.time)
             }
+
             this == HalfYear -> {
-                calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                dates[1] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
-                calendar.add(Calendar.MONTH, -5)
+                dates[1] = LocalDate(date.year, date.month, date.daysInMonth()).atTime(date.time)
+                date = date.date.minus(5, DateTimeUnit.MONTH).atTime(date.time)
             }
+
             this == Year -> {
-                calendar[Calendar.DAY_OF_MONTH] = calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
-                dates[1] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
-                calendar.add(Calendar.MONTH, -11)
+                dates[1] = LocalDate(date.year, date.month, date.daysInMonth()).atTime(date.time)
+                date = date.date.minus(11, DateTimeUnit.MONTH).atTime(date.time)
             }
         }
-        calendar[Calendar.DAY_OF_MONTH] = 1
-        calendar.resetTime()
-        dates[0] = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
+        dates[0] = LocalDate(date.year, date.monthNumber, 1).atTime(0, 0)
     }
 }
