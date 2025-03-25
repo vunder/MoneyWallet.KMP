@@ -22,9 +22,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
-import kotlinx.datetime.format.byUnicodePattern
-import kotlinx.datetime.toJavaLocalDateTime
-import ru.alexeystarchikov.moneywallet.currentPlatform
+import kotlinx.datetime.format.char
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -64,8 +62,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.isNotEmpty
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
 import java.math.BigDecimal
 import java.math.RoundingMode
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -89,8 +85,16 @@ abstract class TransactionEditViewModelBase(
 
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
     protected val _date = savedStateHandle.getStateFlow("date", currentLocalDateTime().toString())
-    private val _dateFormat = LocalDate.Format { byUnicodePattern(currentPlatform.shortDateFormat) }
-    private val _timeFormat = LocalTime.Format { byUnicodePattern(currentPlatform.shortTimeFormat) }
+    private val _dateFormat = LocalDate.Format {
+        dayOfMonth()
+        char('.')
+        year()
+    }
+    private val _timeFormat = LocalTime.Format {
+        hour()
+        char(':')
+        minute()
+    }
     protected val _amount =
         savedStateHandle.getStateFlow("amount", BigDecimal.ZERO.convertToString())
     protected val _otherAmount =
@@ -199,8 +203,8 @@ abstract class TransactionEditViewModelBase(
 
     val amountText =
         combine(_accountFlow, _amount.map { it.convertToBigDecimal() }) { account, amount ->
-        account.second.amountToText(amount)
-    }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
+            account.second.amountToText(amount)
+        }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
 
     val category = combine(
         _categoryId.map { it?.toUUID() },
@@ -649,11 +653,11 @@ abstract class TransactionEditViewModelBase(
 
     val splitsHasRemain =
         combine(splits, _amount.map { it.convertToBigDecimal() }) { splits, amount ->
-        val sum = splits.sumOf { it.amount.value }
-        //Calculating extra
-        val extra = amount.subtract(sum)
-        return@combine splits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6)
-    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
+            val sum = splits.sumOf { it.amount.value }
+            //Calculating extra
+            val extra = amount.subtract(sum)
+            return@combine splits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6)
+        }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     /**
      * If split sum does not equal to transaction amount and number of split is 2 or more,

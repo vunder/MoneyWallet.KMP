@@ -1,24 +1,25 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.DateTimeFormat
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import java.math.BigDecimal
-import java.text.DateFormat
 
 suspend fun ScheduleHistoryDetails.toUiModel(
-    dateFormat: DateFormat,
-    dateTimeFormat: DateFormat,
+    dateFormat: DateTimeFormat<LocalDate>,
+    dateTimeFormat: DateTimeFormat<LocalDateTime>,
     memoProcessor: MemoProcessor
 ): HistoryItemModel =
     HistoryItemModel(
         id = schedule.id.asString(),
         editMode = schedule.editMode,
-        processingDateText = dateTimeFormat.format(schedule.processingDate!!.toDate()),
+        processingDateText = dateTimeFormat.format(schedule.processingDate!!),
         receiverName = receiver?.name,
         accountName = account.name,
         amount = when {
@@ -40,9 +41,9 @@ suspend fun ScheduleHistoryDetails.toUiModel(
         type = schedule.type,
         repeatPeriod = schedule.repeatPeriod,
         repeatCount = schedule.repeatCount,
-        nextPayDateText = dateFormat.format(schedule.nextPayDate.toDate()),
+        nextPayDateText = dateFormat.format(schedule.nextPayDate.date),
         payedCount = schedule.payedCount,
-        dateText = dateTimeFormat.format(schedule.date.toDate()),
+        dateText = dateTimeFormat.format(schedule.date),
         isConfirmed = schedule.isConfirmed,
         number = schedule.number,
         contact = schedule.contact,
