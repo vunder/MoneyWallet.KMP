@@ -22,7 +22,8 @@ open class EventsReceiver constructor(
 
     private val jobs = mutableMapOf<KClass<*>, Job>()
 
-    private var returnDispatcher: CoroutineDispatcher = DispatcherProvider.get()
+    private var returnDispatcher: CoroutineDispatcher =
+        Dispatchers.Default//DispatcherProvider.get()
 
     /**
      * Set the `CoroutineDispatcher` which will be used to launch your callbacks.
