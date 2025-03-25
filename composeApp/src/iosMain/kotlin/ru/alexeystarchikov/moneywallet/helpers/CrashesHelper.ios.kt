@@ -8,11 +8,12 @@ import ru.alexeystarchikov.moneywallet.Log
 
 actual object CrashesHelper {
     actual fun d(source: String, message: String, props: Map<String, String>?) {
-        val exception = Exception(message)
-        exception.stackTrace = Thread.currentThread().stackTrace
-            .drop(2)
-            .dropWhile { it.className == CrashesHelper::class.java.name }
-            .toTypedArray()
+        val exception = Throwable(message)
+        // TODO: get StackTrace
+//        exception.stackTrace = Thread.currentThread().stackTrace
+//            .drop(2)
+//            .dropWhile { it.className == CrashesHelper::class.simpleName }
+//            .toTypedArray()
         logError(exception, source, (props ?: emptyMap()).toMutableMap())
     }
 
@@ -56,7 +57,6 @@ actual object CrashesHelper {
         logError(throwable, properties)
     }
 
-    @JvmStatic
     actual fun logError(throwable: Throwable, source: String, properties: MutableMap<String, String>) {
         properties["Source"] = source
         logError(throwable, properties)

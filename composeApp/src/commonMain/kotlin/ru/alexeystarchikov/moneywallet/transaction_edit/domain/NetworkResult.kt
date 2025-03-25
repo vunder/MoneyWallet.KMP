@@ -14,10 +14,10 @@ sealed class NetworkResult<out T> {
             val messageBuilder = StringBuilder(100)
             if (messageId != null)
                 messageBuilder.append(getString(messageId))
-            if (error?.localizedMessage?.isNotBlank() == true) {
+            if (error?.message?.isNotBlank() == true) {
                 if (messageBuilder.isNotEmpty())
                     messageBuilder.appendLine()
-                messageBuilder.append(error.localizedMessage)
+                messageBuilder.append(error.message)
             }
             return messageBuilder.toString()
         }
@@ -27,10 +27,10 @@ sealed class NetworkResult<out T> {
             val messageBuilder = StringBuilder(100)
             if (messageId != null)
                 messageBuilder.append(stringResource(messageId))
-            if (error?.localizedMessage?.isNotBlank() == true) {
+            if (error?.message?.isNotBlank() == true) {
                 if (messageBuilder.isNotEmpty())
                     messageBuilder.appendLine()
-                messageBuilder.append(error.localizedMessage)
+                messageBuilder.append(error.message)
             }
             return messageBuilder.toString()
         }
@@ -41,7 +41,7 @@ sealed class NetworkResult<out T> {
         sb.append("IsSuccess=${this is Success};")
         if (this is Success) {
             if (data != null)
-                sb.append("Result type is ${data::class.simpleName};")
+                sb.append("Result type is ${data!!::class.simpleName};")
             else
                 sb.append("Data is NULL;")
         } else {

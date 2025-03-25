@@ -22,7 +22,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toJavaLocalDateTime
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -87,8 +89,8 @@ abstract class TransactionEditViewModelBase(
 
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
     protected val _date = savedStateHandle.getStateFlow("date", currentLocalDateTime().toString())
-    private val _dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
-    private val _timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+    private val _dateFormat = LocalDate.Format { byUnicodePattern(currentPlatform.shortDateFormat) }
+    private val _timeFormat = LocalTime.Format { byUnicodePattern(currentPlatform.shortTimeFormat) }
     protected val _amount =
         savedStateHandle.getStateFlow("amount", BigDecimal.ZERO.convertToString())
     protected val _otherAmount =
@@ -169,11 +171,10 @@ abstract class TransactionEditViewModelBase(
 
     val date = _date.map { LocalDateTime.parse(it) }
         .map {
-            val d = it.toJavaLocalDateTime()
             TransactionDate(
                 year = null,
-                dateText = _dateFormat.format(d),
-                timeText = _timeFormat.format(d),
+                dateText = _dateFormat.format(it.date),
+                timeText = _timeFormat.format(it.time),
                 value = it
             )
         }

@@ -1,8 +1,11 @@
 package ru.alexeystarchikov.moneywallet
 
+import java.text.DateFormat
 import java.text.DateFormatSymbols
 import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -65,6 +68,10 @@ class JVMPlatform : Platform {
         get() = DecimalFormatSymbols.getInstance().groupingSeparator.toString()
     override val dateFormat: String =
         (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern()
+    override val shortDateFormat: String
+        get() = (SimpleDateFormat.getDateInstance(DateFormat.SHORT) as SimpleDateFormat).toPattern()
+    override val shortTimeFormat: String
+        get() = (SimpleDateFormat.getTimeInstance(DateFormat.SHORT) as SimpleDateFormat).toPattern()
 
     override val firstDayOfWeek: Int
         get() =

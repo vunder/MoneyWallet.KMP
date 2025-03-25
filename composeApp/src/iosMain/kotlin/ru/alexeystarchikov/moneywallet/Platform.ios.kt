@@ -43,6 +43,20 @@ class IOSPlatform : Platform {
         get() = NSNumberFormatter().groupingSeparator
     override val dateFormat: String
         get() = NSDateFormatter().dateFormat
+    override val shortDateFormat: String
+        get() {
+            val dateFormatter = NSDateFormatter()
+            dateFormatter.dateStyle = 1u //short
+            dateFormatter.timeStyle = 0u //none
+            return dateFormatter.dateFormat
+        }
+    override val shortTimeFormat: String
+        get() {
+            val dateFormatter = NSDateFormatter()
+            dateFormatter.dateStyle = 0u //none
+            dateFormatter.timeStyle = 1u //short
+            return dateFormatter.dateFormat
+        }
 
     override val firstDayOfWeek: Int
         get() = NSCalendar.currentCalendar.firstWeekday.toInt()

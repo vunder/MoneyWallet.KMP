@@ -20,7 +20,8 @@ suspend fun <T> (suspend () -> NetworkResult<T>).retry(
 //        val delay = retryDelayMillis * 2.0.pow(retryCount - 1.0) // retryDelayMillis * 2^x
 //        val delay = retryDelayMillis * retryCount // retryDelayMillis * x
         val delay = retryDelayMillis
-        val stackTrace = Thread.currentThread().stackTrace.joinToString("|")
+        // TODO: get StackTrace
+        val stackTrace = "(without stackTrace)"//Thread.currentThread().stackTrace.joinToString("|")
         Log.d(
             "ReceiptInfoService",
             "Retry network operation ($stackTrace): delay=$delay retryCount=$retryCount maxRetries=$maxRetries retryDelayMillis=$retryDelayMillis. Result=$result"

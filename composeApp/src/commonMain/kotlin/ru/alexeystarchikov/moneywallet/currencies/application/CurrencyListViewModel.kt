@@ -24,24 +24,23 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
-import ru.alexeystarchikov.moneywallet.helpers.toDate
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
-import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.text.SimpleDateFormat
 import kotlin.math.max
 import kotlin.uuid.Uuid
 
@@ -52,6 +51,7 @@ class CurrencyListViewModel(
     private val dashboardStorage: DashboardTotalsStorage
 ) : ViewModel() {
     private val _localChangesFlow = MutableStateFlow(0)
+    private val dateFormat = LocalDate.Formats.ISO
 
     val currencies = combine(
         database.currencyDao.observeAll(),
@@ -65,10 +65,7 @@ class CurrencyListViewModel(
                     .maxByOrNull { it.date ?: currentLocalDateTime() }
 
                 val rateText = r?.rate?.format(max(c.digits, 1) * 2) ?: "-"
-
-                val dateText = r?.date?.let {
-                    SimpleDateFormat.getDateInstance().format(it.toDate())
-                } ?: "-"
+                val dateText = r?.date?.let { dateFormat.format(it.date) } ?: "-"
 
                 CurrencyModel(
                     c.id,

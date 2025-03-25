@@ -14,6 +14,8 @@ interface Platform {
     val decimalSeparator: String
     val groupingSeparator: String
     val dateFormat: String
+    val shortDateFormat: String
+    val shortTimeFormat: String
 
     /**
      * Week day in ISO (1..7)
