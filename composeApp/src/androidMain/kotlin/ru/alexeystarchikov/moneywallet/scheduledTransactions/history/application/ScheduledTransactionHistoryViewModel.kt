@@ -13,6 +13,10 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.byUnicodePattern
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -20,14 +24,14 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils.toUiModel
-import java.text.DateFormat
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScheduledTransactionHistoryViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
-    private val memoProcessor: MemoProcessor
+    private val memoProcessor: MemoProcessor,
+    private val platform: Platform,
 ) : ViewModel() {
     private val _scheduleIdFlow =
         savedStateHandle.getStateFlow("scheduleId", emptyGuid().asString())
@@ -49,8 +53,9 @@ class ScheduledTransactionHistoryViewModel(
             ).flow
         }
         .map {
-            val dateTimeFormatter = DateFormat.getDateTimeInstance()
-            val dateFormatter = DateFormat.getDateInstance()
+            val dateTimeFormatter =
+                LocalDateTime.Format { byUnicodePattern(platform.dateTimeFormat) }
+            val dateFormatter = LocalDate.Format { byUnicodePattern(platform.dateFormat) }
             it.map { x -> x.toUiModel(dateFormatter, dateTimeFormatter, memoProcessor) }
         }
 

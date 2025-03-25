@@ -3,9 +3,9 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils
 import io.mockk.clearMocks
 import io.mockk.mockk
 import io.mockk.coVerify
-import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -14,13 +14,12 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
-import java.text.DateFormat
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 
 class MappersUnitTest {
-    private val dateTimeFormatter = DateFormat.getDateTimeInstance()
-    private val dateFormatter = DateFormat.getDateInstance()
+    private val dateTimeFormatter = LocalDateTime.Formats.ISO //DateFormat.getDateTimeInstance()
+    private val dateFormatter = LocalDate.Formats.ISO //DateFormat.getDateInstance()
     private lateinit var memoProcessorMock: MemoProcessor
 
     @BeforeTest

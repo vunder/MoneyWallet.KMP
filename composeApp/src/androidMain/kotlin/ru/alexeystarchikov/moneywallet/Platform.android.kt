@@ -62,6 +62,8 @@ class AndroidPlatform : Platform {
         get() = DecimalFormatSymbols.getInstance().groupingSeparator.toString()
     override val dateFormat: String =
         (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern()
+    override val dateTimeFormat: String =
+        (SimpleDateFormat.getDateTimeInstance() as SimpleDateFormat).toPattern()
     override val shortDateFormat: String
         get() = (SimpleDateFormat.getDateInstance(DateFormat.SHORT) as SimpleDateFormat).toPattern()
     override val shortTimeFormat: String
