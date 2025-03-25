@@ -13,4 +13,7 @@ sealed class TransactionFilter {
     data class TransactionTypeFilter(val value: TransactionFilterModeEnum) : TransactionFilter()
     data class DateRangeFilter(val start: LocalDateTime, val end: LocalDateTime) :
         TransactionFilter()
+
+    data object IncomesFilter : TransactionFilter()
+    data object ExpensesFilter : TransactionFilter()
 }

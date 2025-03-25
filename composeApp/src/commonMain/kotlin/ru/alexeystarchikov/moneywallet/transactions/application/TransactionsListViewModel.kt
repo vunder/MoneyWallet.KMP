@@ -25,25 +25,32 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.byUnicodePattern
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.TransactionFilter
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
+import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -53,7 +60,8 @@ class TransactionsListViewModel(
     applicationPrefsAccessor: ApplicationPreferenceAccessor,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
     private val useCasesFactory: TransactionsUseCasesFactory,
-    private val widgetHelper: WidgetHelper
+    private val widgetHelper: WidgetHelper,
+    private val platform: Platform
 ) : ViewModel() {
     data class Params(
         val reviewType: ReviewType,
@@ -64,7 +72,8 @@ class TransactionsListViewModel(
 
     private val _reviewTypeFlow = MutableSharedFlow<ReviewType>(1)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
-    private val _interpolatedSearchPattern = _searchPattern.debounce(400).distinctUntilChanged()
+    private val _interpolatedSearchPattern =
+        _searchPattern.debounce(400).distinctUntilChanged().map { it.trim() }
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
     private val _forceUpdate = MutableStateFlow(0)
 
@@ -75,7 +84,7 @@ class TransactionsListViewModel(
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
 
     private val commonParameters = combine(
-        _reviewTypeFlow,
+        _reviewTypeFlow.distinctUntilChanged(),
         _interpolatedSearchPattern,
         filter,
         applicationPrefsAccessor.yearlyDashboardValuesMonthFlow
@@ -83,8 +92,67 @@ class TransactionsListViewModel(
         Params(reviewType, pattern, filter, yearlyMonth)
     }
 
+    private fun paramsToFilters(params: Params): List<TransactionFilter> {
+        val filters = ArrayList<TransactionFilter>()
+        if (params.reviewType != ReviewType.Total) {
+            val reviewHelper = DashboardHelper(params.yearlyMonth)
+            val dateStart: LocalDateTime
+            val dateEnd: LocalDateTime
+            when {
+                params.reviewType.isDay -> {
+                    dateStart = reviewHelper.dayStart!!
+                    dateEnd = reviewHelper.dayEnd!!
+                }
+
+                params.reviewType.isWeek -> {
+                    dateStart = reviewHelper.weekStart!!
+                    dateEnd = reviewHelper.weekEnd!!
+                }
+
+                params.reviewType.isYear -> {
+                    dateStart = reviewHelper.yearStart!!
+                    dateEnd = reviewHelper.yearEnd!!
+                }
+
+                else -> { //if (reviewType.isMonth()) {
+                    dateStart = reviewHelper.monthStart!!
+                    dateEnd = reviewHelper.monthEnd!!
+                }
+            }
+            filters.add(TransactionFilter.DateRangeFilter(dateStart, dateEnd))
+            if (params.reviewType.isExpense)
+                filters.add(TransactionFilter.ExpensesFilter)
+            else if (params.reviewType.isIncome)
+                filters.add(TransactionFilter.ExpensesFilter)
+        }
+
+        if (params.filterMode != TransactionFilterModeEnum.None)
+            filters.add(TransactionFilter.TransactionTypeFilter(params.filterMode))
+
+        if (params.searchPattern.isNotBlank()) {
+            filters.add(TransactionFilter.TextFilter(params.searchPattern.lowercase()))
+
+            val dateFormat = LocalDate.Format { byUnicodePattern(platform.shortDateFormat) }
+            dateFormat.parseOrNull(params.searchPattern)?.let { date ->
+                filters.add(TransactionFilter.DateFilter(date.atTime(0, 0)))
+            }
+
+            params.searchPattern.toDoubleOrNull()?.let { doubleValue ->
+                val amount = BigDecimal.valueOf(doubleValue).abs()
+                filters.add(
+                    TransactionFilter.AmountFilter(
+                        amount * BigDecimal(0.95),
+                        amount * BigDecimal(1.05)
+                    )
+                )
+            }
+        }
+
+        return filters
+    }
+
     val transactions: Flow<PagingData<TransactionUiModel>> = commonParameters
-        .combine(_forceUpdate) { source, _ -> source }
+        .combine(_forceUpdate) { source, _ -> paramsToFilters(source) }
         .flatMapLatest {
             val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
             val dateFormat = transactionPrefsAccessor.dateFormatFlow.first().let { fmt ->
@@ -120,14 +188,7 @@ class TransactionsListViewModel(
             )
             Pager(
                 config = config,
-                pagingSourceFactory = {
-                    database.transactionDao.getReviewTransactions(
-                        it.reviewType,
-                        it.searchPattern,
-                        it.filterMode,
-                        it.yearlyMonth
-                    )
-                }
+                pagingSourceFactory = { database.transactionDao.getReviewTransactions(it) }
             ).flow
                 .map { pagingData ->
                     pagingData.map { x ->
@@ -184,24 +245,16 @@ class TransactionsListViewModel(
         .flatMapLatest {
             if (it.searchPattern.isBlank() && it.filterMode.isNone)
                 flowOf("" to 0)
-            else
+            else {
+                val filters = paramsToFilters(it)
                 combine(
                     database.currencyRepo.mainCurrency,
-                    database.transactionDao.getReviewSum(
-                        it.reviewType,
-                        it.searchPattern,
-                        it.filterMode,
-                        it.yearlyMonth
-                    ),
-                    database.transactionDao.getReviewCount(
-                        it.reviewType,
-                        it.searchPattern,
-                        it.filterMode,
-                        it.yearlyMonth
-                    )
+                    database.transactionDao.getReviewSum(filters),
+                    database.transactionDao.getReviewCount(filters)
                 ) { currency, amount, count ->
                     currency.amountToText(amount) to count
                 }
+            }
         }
 
     fun setReviewType(value: ReviewType) = viewModelScope.launch {

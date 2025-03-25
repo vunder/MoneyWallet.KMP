@@ -7,6 +7,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -23,6 +24,7 @@ class TransactionsListViewModelUnitTest {
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
     private lateinit var useCasesFactoryMock: TransactionsUseCasesFactory
     private lateinit var widgetHelperMock: WidgetHelper
+    private lateinit var platformMock: Platform
     private lateinit var sut: TransactionsListViewModel
 
     @BeforeTest
@@ -50,13 +52,16 @@ class TransactionsListViewModelUnitTest {
             coJustRun { updateAllWidgets(any<Boolean>()) }
         }
 
+        platformMock = mockk()
+
         sut = TransactionsListViewModel(
             databaseMock,
             SavedStateHandle(),
             applicationPrefsAccessorMock,
             transactionPrefsAccessorMock,
             useCasesFactoryMock,
-            widgetHelperMock
+            widgetHelperMock,
+            platformMock
         )
     }
 

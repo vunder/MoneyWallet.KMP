@@ -62,7 +62,8 @@ data class Currency(
     fun amountToText(amount: BigDecimal?, addSuffix: Boolean = true): String {
         val amountValue = amount ?: BigDecimal.ZERO
         val numberFormat = NumberFormat.getInstance()
-        if (preserveDecimals) numberFormat.minimumFractionDigits = digits
+        if (preserveDecimals)
+            numberFormat.minimumFractionDigits = digits
         val stringAmount = StringBuilder(
             numberFormat.format(
                 amountValue!!.setScale(digits, RoundingMode.HALF_EVEN).toDouble()

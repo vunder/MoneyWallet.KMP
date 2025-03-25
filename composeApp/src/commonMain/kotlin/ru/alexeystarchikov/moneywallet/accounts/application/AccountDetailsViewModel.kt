@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -121,10 +120,9 @@ class AccountDetailsViewModel(
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
 
     private val commonParameters = combine(
-        _accountIdFlow.map { it.toUUID() }.filter { it.isNotEmpty() }
-            .onEach { println("account $it") },
-        _interpolatedSearchPattern.onEach { println("pattern $it") },
-        filter.onEach { println("filter $it") }
+        _accountIdFlow.map { it.toUUID() }.filter { it.isNotEmpty() },
+        _interpolatedSearchPattern,
+        filter
     ) { accountId, pattern, filter ->
         val filters = ArrayList<TransactionFilter>()
         if (filter != TransactionFilterModeEnum.None)
@@ -161,12 +159,7 @@ class AccountDetailsViewModel(
             )
             Pager(
                 config,
-                pagingSourceFactory = {
-                    database.transactionDao.getForAccount(
-                        it.first,
-                        it.second
-                    )
-                }
+                pagingSourceFactory = { database.transactionDao.getForAccount(it.first, it.second) }
             ).flow.map { x -> x to it.second.isEmpty() }
         }
         .map { (pagingData, hasNoFilter) ->
