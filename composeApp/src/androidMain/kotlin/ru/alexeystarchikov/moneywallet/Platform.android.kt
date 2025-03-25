@@ -6,6 +6,7 @@ import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 
 class AndroidPlatform : Platform {
     override val name: String = "Android ${Build.VERSION.RELEASE} SDK ${Build.VERSION.SDK_INT}"
@@ -79,6 +80,9 @@ class AndroidPlatform : Platform {
             else -> value - 1
         }
     }
+
+    override val timeZoneSeconds: Int
+        get() = TimeZone.getDefault().rawOffset / 1000
 }
 
 actual fun getPlatform(): Platform = AndroidPlatform()

@@ -5,6 +5,7 @@ import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import java.util.TimeZone
 
 class JVMPlatform : Platform {
     override val name: String = "Java ${System.getProperty("java.version")}"
@@ -84,6 +85,9 @@ class JVMPlatform : Platform {
             else -> value - 1
         }
     }
+
+    override val timeZoneSeconds: Int
+        get() = TimeZone.getDefault().rawOffset / 1000
 }
 
 actual fun getPlatform(): Platform = JVMPlatform()

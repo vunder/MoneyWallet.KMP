@@ -4,8 +4,10 @@ import platform.Foundation.NSCalendar
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
 import platform.Foundation.NSNumberFormatter
+import platform.Foundation.NSTimeZone
 import platform.Foundation.countryCode
 import platform.Foundation.languageCode
+import platform.Foundation.secondsFromGMT
 import platform.UIKit.UIDevice
 
 class IOSPlatform : Platform {
@@ -50,6 +52,9 @@ class IOSPlatform : Platform {
         calendar.locale = NSLocale(locale)
         return calendar.firstWeekday.toInt()
     }
+
+    override val timeZoneSeconds: Int
+        get() = NSTimeZone().secondsFromGMT.toInt()
 }
 
 actual fun getPlatform(): Platform = IOSPlatform()

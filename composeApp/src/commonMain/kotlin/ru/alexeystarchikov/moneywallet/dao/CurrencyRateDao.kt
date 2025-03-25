@@ -9,11 +9,11 @@ import androidx.room.RoomRawQuery
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import java.util.TimeZone
 import kotlin.uuid.Uuid
 
 @Dao
@@ -50,7 +50,7 @@ abstract class CurrencyRateDao {
     abstract suspend fun get(currencyId: Uuid): CurrencyRate?
 
     suspend fun getActualRate(currencyId: Uuid): Double {
-        val seconds = TimeZone.getDefault().rawOffset / 1000
+        val seconds = currentPlatform.timeZoneSeconds
         val sql =
             "SELECT Rate FROM (SELECT *, min(abs(strftime('%s', 'now')-strftime('%s', Date)+($seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=?)"
         return exec(RoomRawQuery(sql) { it.bindText(1, currencyId.asString()) })
@@ -58,7 +58,7 @@ abstract class CurrencyRateDao {
 
     suspend fun getActualRate(currencyId: Uuid, date: LocalDateTime?): Double {
         val dateText = DateTypeConverter.toString(date)
-        val seconds = TimeZone.getDefault().rawOffset / 1000
+        val seconds = currentPlatform.timeZoneSeconds
         val sql =
             "SELECT Rate FROM (SELECT *, min(abs(strftime('%s', ?)-strftime('%s', Date)+($seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=?)"
         return exec(RoomRawQuery(sql) {

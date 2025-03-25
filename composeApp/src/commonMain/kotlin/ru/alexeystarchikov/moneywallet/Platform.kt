@@ -20,6 +20,8 @@ interface Platform {
      */
     val firstDayOfWeek: Int
     fun getFirstDayOfWeek(locale: String): Int
+
+    val timeZoneSeconds: Int
 }
 
 expect fun getPlatform(): Platform
