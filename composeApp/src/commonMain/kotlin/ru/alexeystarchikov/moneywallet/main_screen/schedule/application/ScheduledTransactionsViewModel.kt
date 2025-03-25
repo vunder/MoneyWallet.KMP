@@ -4,26 +4,28 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -35,20 +37,16 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.delete
 import ru.alexeystarchikov.moneywallet.helpers.execute
-import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.skip
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.util.Calendar
-import java.util.Locale
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -57,7 +55,9 @@ class ScheduledTransactionsViewModel(
     confirmationsPreferenceAccessor: ConfirmationsPreferenceAccessor,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
-    private val overdueCalculator: ScheduleOverdueCalculator
+    private val overdueCalculator: ScheduleOverdueCalculator,
+    private val timeService: TimeService,
+    private val platform: Platform
 ) : ViewModel() {
     private val _notificationsFlow = MutableSharedFlow<Int>(0)
     private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
@@ -113,7 +113,6 @@ class ScheduledTransactionsViewModel(
         }
     }
         .map { it.toImmutableList() }
-        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val scheduleGroups = combine(
         schedules,
@@ -124,26 +123,18 @@ class ScheduledTransactionsViewModel(
             }
         }
     ) { scheduledTransactions, mainCurrency ->
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.resetTime()
-        val now = currentLocalDateTime().date
-        val dayOfWeek = calendar[Calendar.DAY_OF_WEEK]
-        val firstDayOfWeek = calendar.getActualMinimum(Calendar.DAY_OF_WEEK)
+        val calendar = timeService.getLocalDate()
+        val now = timeService.getLocalDate()
+
+        val dayOfWeek = calendar.dayOfWeek.isoDayNumber
+        val firstDayOfWeek = platform.firstDayOfWeek
         var shift = 7 + (firstDayOfWeek - dayOfWeek)
-        shift += 1 //!!! because of weeks numbers
         while (shift > 7) {
             shift -= 7
         }
-        calendar.add(Calendar.DATE, shift)
-        val week = LocalDateTime.fromEpochMilliseconds(calendar.timeInMillis)
-        calendar.add(Calendar.DATE, -shift)
-        calendar.add(Calendar.MONTH, 1)
-        val monthCalendar = Calendar.getInstance(java.util.TimeZone.getDefault())
-        calendar.resetTime()
-        monthCalendar[Calendar.YEAR] = calendar[Calendar.YEAR]
-        monthCalendar[Calendar.MONTH] = calendar[Calendar.MONTH]
-        monthCalendar[Calendar.DAY_OF_MONTH] = 1
-//        currentLocalDateTime().date
+
+        val week = calendar.plus(shift, DateTimeUnit.DAY).atTime(0, 0)
+
         val month = now
             .minus(now.dayOfMonth - 1, DateTimeUnit.DAY)
             .plus(1, DateTimeUnit.MONTH)
@@ -171,7 +162,6 @@ class ScheduledTransactionsViewModel(
             }
             .toImmutableList()
     }
-        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
 
