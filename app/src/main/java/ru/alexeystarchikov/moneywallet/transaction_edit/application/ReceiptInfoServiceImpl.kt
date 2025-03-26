@@ -6,6 +6,7 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.appendPathSegments
 import io.ktor.http.contentType
@@ -45,13 +46,15 @@ class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoServic
             }
             if (!response.status.isSuccess()) {
                 logError(response, "ReceiptInfoService.login")
+                NetworkResult.Error(Throwable(response.bodyAsText()))
+            } else {
+                val session = response.body<SessionInfo>()
+                Log.d(TAG, "Logged into service: ${session.sessionId?.substring(0, 5)} ...")
+                if (session.sessionId.isNullOrBlank())
+                    NetworkResult.Error()
+                else
+                    NetworkResult.Success(session.sessionId ?: "")
             }
-            val session = response.body<SessionInfo>()
-            Log.d(TAG, "Logged into service: ${session.sessionId?.substring(0, 5)} ...")
-            if (session.sessionId.isNullOrBlank())
-                NetworkResult.Error()
-            else
-                NetworkResult.Success(session.sessionId ?: "")
         } catch (error: Throwable) {
             NetworkResult.Error(error)
         }
